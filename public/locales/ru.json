@@ -148,7 +148,7 @@
       },
       "culture": {
         "label": "Культура и сообщество",
-        "description": "Язык, дрэг, искусство, флаги, сообщества, вера и квир-мысль."
+        "description": "Язык, драг, искусство, флаги, сообщества, вера и квир-мысль."
       },
       "personalities": {
         "label": "Личности",
@@ -873,8 +873,8 @@
       "daysPlanned_few": "{{count}} дня запланировано",
       "daysPlanned_many": "{{count}} дней запланировано",
       "daysPlanned_other": "{{count}} дней запланировано",
-      "travelBuddies": "[RU] Let travellers heading to {{city}} find you",
-      "travelBuddiesNoCity": "[RU] Let other travellers on this trip find you",
+      "travelBuddies": "Пусть вас найдут те, кто едет туда же: {{city}}",
+      "travelBuddiesNoCity": "Пусть вас найдут другие участники этой поездки",
       "saveOfflineAria": "Сохранить поездку для просмотра без интернета",
       "savedOffline": "Сохранено для просмотра без интернета",
       "savedOfflineDescription": "Откройте раздел «Сегодня», чтобы посмотреть маршрут и бронирования без интернета."
@@ -922,24 +922,24 @@
       "removed": "Место удалено",
       "dayUpdated": "День обновлён",
       "dragHandleAria": "Перетащите для перестановки",
-      "a11yCoverage": "[RU] {{withData}} of {{total}} places here publish accessibility information. Nothing is ruled out for staying silent.",
+      "a11yCoverage": "Сведения о доступности публикуют {{withData}} из {{total}} мест. Места без таких сведений не исключаются.",
       "applied": "Добавлено остановок: {{count}}",
-      "apply": "[RU] Add {{count}} stops to the trip",
-      "applyFailed": "[RU] Could not add the plan",
-      "budgetCoverage": "[RU] {{withData}} of {{total}} places here list a price. Budget nudges the order; it does not filter.",
+      "apply": "Добавить остановки в поездку ({{count}})",
+      "applyFailed": "Не удалось добавить план",
+      "budgetCoverage": "Цена указана у {{withData}} из {{total}} мест. Бюджет влияет на порядок, но ничего не отсеивает.",
       "event": "Событие",
-      "exhausted": "[RU] Nothing left. The matches here are already on other days.",
-      "loadFailed": "[RU] Could not load places for these cities. Try again in a moment.",
+      "exhausted": "Больше ничего нет. Подходящие места уже распределены по другим дням.",
+      "loadFailed": "Не удалось загрузить места для этих городов. Попробуйте чуть позже.",
       "matchesNeeds": "Соответствует вашим потребностям",
-      "needDates": "[RU] Set the trip dates and a destination city, and the days can be built from them.",
-      "noCandidate": "[RU] Nothing listed here for this time of day.",
-      "paceLabel": "[RU] How full a day",
+      "needDates": "Укажите даты поездки и город назначения, и по ним можно будет составить план на каждый день.",
+      "noCandidate": "На это время суток здесь ничего не указано.",
+      "paceLabel": "Насыщенность дня",
       "reroll": "Попробовать другой",
-      "summary": "[RU] {{filled}} of {{requested}} slots filled",
-      "timeUnknown": "[RU] time of day not known",
-      "tooFew": "[RU] Only {{count}} places here match that. Not enough to build days from. Try another vibe, or add stops by hand.",
-      "vibeAny": "[RU] A bit of everything",
-      "vibeLabel": "[RU] What you are after",
+      "summary": "Заполнено: {{filled}} из {{requested}}",
+      "timeUnknown": "время суток неизвестно",
+      "tooFew": "Подходящих мест здесь: {{count}}. Этого мало, чтобы составить план по дням. Выберите другое настроение или добавьте остановки вручную.",
+      "vibeAny": "Всего понемногу",
+      "vibeLabel": "Чего вам хочется",
       "addStop": "Добавить остановку",
       "moveStop": "Переместить остановку",
       "moveUp": "Переместить выше",
@@ -1705,8 +1705,8 @@
     },
     "inbox": {
       "openThread": "Проверить в чате",
-      "forwardHint": "[RU] Forward Booking.com, Airbnb or airline confirmations to {{address}} — they appear in your Travel Inbox, ready to add to a trip. Or paste one here to add it straight to this trip.",
-      "forwardHintNoAddress": "[RU] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip."
+      "forwardHint": "Пересылайте подтверждения от Booking.com, Airbnb или авиакомпаний на {{address}}. Они появятся во входящих поездок, и их можно будет добавить в поездку. Или вставьте подтверждение здесь, чтобы сразу добавить его в эту поездку.",
+      "forwardHintNoAddress": "Пересылайте подтверждения бронирования на свой адрес queer.guide, и они появятся во входящих поездок. Или вставьте подтверждение здесь, чтобы сразу добавить его в эту поездку."
     },
     "templates": {
       "heading": "Начать с шаблона",
@@ -1963,7 +1963,7 @@
     "skip": "Пропустить",
     "steps": {
       "profile": "Ваше имя",
-      "profileDesc": "[RU] Pick a username and avatar, or keep the ones we assigned.",
+      "profileDesc": "Выберите имя пользователя и аватар или оставьте те, что мы назначили.",
       "profilePhotoDesc": "Выберите имя пользователя и добавьте фото или оставьте то, что мы назначили.",
       "identity": "Идентичность",
       "identityDesc": "Гендер, ориентация и флаги. Делитесь тем, чем хотите; вы решаете, кто это видит.",
@@ -2030,9 +2030,9 @@
     "inTrip": "В поездке",
     "duringYourTrip": "Во время вашей поездки",
     "featured": "Рекомендуемое",
-    "rsvpEmptyMember": "[RU] No RSVPs yet. Be the first.",
-    "rsvpEmptyAnon": "[RU] No RSVPs yet. Sign in to be the first.",
-    "peopleYouMayKnow": "[RU] People you may know",
+    "rsvpEmptyMember": "Пока никто не записался. Запишитесь первыми.",
+    "rsvpEmptyAnon": "Пока никто не записался. Войдите, чтобы записаться первыми.",
+    "peopleYouMayKnow": "Возможно, вы знакомы",
     "detail": {
       "timePending": "Время будет объявлено позже",
       "timeUnknown": "Время начала неизвестно",
@@ -3635,7 +3635,7 @@
         "events": "Событий: {{n}}",
         "eventsUpcoming": "{{n}} предстоящих событий",
         "cities": "Городов: {{n}}",
-        "inView": "[RU] {{n}} places in view"
+        "inView": "Мест на экране: {{n}}"
       },
       "invite": "Открыть карту"
     },
@@ -4233,19 +4233,19 @@
         "title": "Забронировать напрямую",
         "subtitle": "Ищите рейсы, отели и активности — без необходимости в поездке.",
         "headline": "Забронировать без путешествия",
-        "tripContext": "[RU] Searching for your {{city}} trip",
+        "tripContext": "Поиск для вашей поездки: {{city}}",
         "tripContextChange": "изменить"
       },
       "plan": {
         "switchTrip": "Переключить активное путешествие"
       },
-      "lede": "[RU] Pick a place, build the trip, book the pieces — with the legal picture built in.",
+      "lede": "Выберите место, составьте поездку, забронируйте всё нужное. Правовая ситуация уже учтена.",
       "activeLede": "Продолжайте открывать {{city}} и добавляйте места и события прямо в активную поездку.",
       "sections": {
         "plan": "Спланируйте поездку",
         "planKicker": "Планировщик",
         "map": "Смотреть карту",
-        "mapKicker": "[RU] Destinations at a glance",
+        "mapKicker": "Все направления на одной карте",
         "inspiration": "Куда пойти",
         "inspirationKicker": "Направления",
         "villages": "Районы",
@@ -4253,13 +4253,13 @@
         "pride": "Сезон прайдов",
         "book": "Как добраться",
         "bookKicker": "Перелёты и жильё",
-        "safety": "[RU] Know before you go",
+        "safety": "Что нужно знать перед поездкой",
         "safetyKicker": "Правовая ситуация",
         "cruises": "Круизы"
       },
       "map": {
-        "fullMap": "[RU] Full map with venues and filters",
-        "openFull": "[RU] Open the full map"
+        "fullMap": "Полная карта с местами и фильтрами",
+        "openFull": "Открыть полную карту"
       },
       "goNow": {
         "kicker": "В этом месяце",
@@ -4274,7 +4274,7 @@
         "next": "Следующее предложение"
       },
       "destinations": {
-        "empty": "[RU] No destinations match this filter."
+        "empty": "Нет направлений, подходящих под этот фильтр."
       },
       "collections": "Подборки",
       "trending": "Сейчас в тренде",
@@ -4764,7 +4764,7 @@
         "modern": "Современность (с 1997)"
       },
       "professions": {
-        "drag-queen": "Дрэг-квин",
+        "drag-queen": "Драг-квин",
         "activist": "Активизм",
         "artist": "Искусство",
         "actor": "Актёрское искусство",
@@ -5087,10 +5087,10 @@
     },
     "forwarding": {
       "title": "Ваша почта queer.guide",
-      "description": "[RU] Mail sent to your address appears in your inbox. Forward booking confirmations (Booking.com, Airbnb, Lufthansa and more) and they also show up as trip cards awaiting your approval.",
+      "description": "Письма на ваш адрес появляются во входящих. Пересылайте подтверждения бронирования (Booking.com, Airbnb, Lufthansa и другие), и они появятся ещё и как карточки поездок, ожидающие вашего одобрения.",
       "copy": "Скопировать адрес",
       "openInbox": "Открыть входящие",
-      "claimFirst": "[RU] Choose a username above to activate your address."
+      "claimFirst": "Чтобы активировать адрес, выберите имя пользователя выше."
     },
     "title": "Настройки",
     "viewProfile": "Открыть свой профиль",
@@ -5408,7 +5408,7 @@
         "familyFriendly": "для семей",
         "sober": "трезвость",
         "kink": "кинк",
-        "drag": "дрэг",
+        "drag": "драг",
         "intellectual": "интеллектуальная",
         "queerFemme": "квир-фем",
         "transFriendly": "дружелюбно к транс-людям",
@@ -6215,17 +6215,17 @@
     "share": {
       "title": "Вид на карте",
       "copied": "Ссылка скопирована",
-      "copiedDescription": "[RU] Paste to share this view",
+      "copiedDescription": "Вставьте ссылку, чтобы поделиться этим видом карты",
       "failed": "Не удалось поделиться"
     },
     "commandBar": {
       "searchThisMap": "Искать на карте",
       "searching": "Поиск",
       "clearSearch": "Очистить поиск",
-      "typeMore": "[RU] Type at least 2 characters",
-      "filterMapFor": "[RU] Filter map for “{{query}}”",
-      "jumpToPlace": "[RU] Jump to a place",
-      "noMatches": "[RU] No places match — Enter still filters the map.",
+      "typeMore": "Введите не менее 2 символов",
+      "filterMapFor": "Фильтровать карту: «{{query}}»",
+      "jumpToPlace": "Перейти к месту",
+      "noMatches": "Подходящих мест нет. Клавиша Enter всё равно отфильтрует карту.",
       "filters": "Фильтры",
       "filtersActive": "Фильтры, активных: {{count}}",
       "filtersAndLayers": "Фильтры и слои",
@@ -6271,8 +6271,8 @@
       "label": "Период",
       "anyTime": "В любое время",
       "chooseDates": "Выбрать даты",
-      "pickRange": "[RU] Pick a start & end",
-      "untilEndDate": "[RU] {{start}} – end date",
+      "pickRange": "Выберите начало и конец",
+      "untilEndDate": "{{start}} – дата окончания",
       "clear": "Очистить",
       "apply": "Применить даты"
     },
@@ -6287,35 +6287,39 @@
       "show": "Показать обозначения",
       "hide": "Скрыть обозначения",
       "title": "Что на карте",
-      "featured": "[RU] Ringed = featured spot",
-      "live": "[RU] Pulsing = open now / live",
+      "featured": "В кольце = рекомендуемое место",
+      "live": "Пульсирует = открыто сейчас / идёт сейчас",
       "areas": "Районы",
-      "densityTitle": "[RU] Density of queer life",
+      "densityTitle": "Плотность квир-жизни",
       "fewer": "Меньше",
       "more": "Больше"
     },
     "rail": {
-      "inView_one": "[RU] {{count}} place in view",
-      "inView_other": "[RU] {{count}} places in view",
+      "inView_one": "{{count}} место на экране",
+      "inView_other": "{{count}} места на экране",
       "hide": "Скрыть места рядом",
       "listLabel": "Места на экране",
       "atSpot_one": "{{count}} место в этой точке",
       "atSpot_other": "{{count}} мест в этой точке",
       "showAll": "Все места в поле зрения",
       "stackListLabel": "Места в этой точке",
-      "showOnMap": "[RU] Show {{name}} on the map"
+      "showOnMap": "Показать на карте: {{name}}",
+      "inView_few": "{{count}} места на экране",
+      "inView_many": "{{count}} мест на экране"
     },
     "firstRun": {
-      "spotsInView_one": "[RU] {{count}} queer spot in view",
-      "spotsInView_other": "[RU] {{count}} queer spots in view",
-      "dismiss": "Закрыть"
+      "spotsInView_one": "{{count}} квир-место на экране",
+      "spotsInView_other": "{{count}} квир-места на экране",
+      "dismiss": "Закрыть",
+      "spotsInView_few": "{{count}} квир-места на экране",
+      "spotsInView_many": "{{count}} квир-мест на экране"
     },
     "canvas": {
       "loading": "Загрузка",
       "loadingEllipsis": "Загрузка...",
-      "resultsInView_one": "[RU] {{count}} result in view",
-      "resultsInView_other": "[RU] {{count}} results in view",
-      "clickToZoom": "[RU] Click to zoom in",
+      "resultsInView_one": "{{count}} результат на экране",
+      "resultsInView_other": "{{count}} результата на экране",
+      "clickToZoom": "Нажмите, чтобы приблизить",
       "venueCount_one": "{{count}} место",
       "venueCount_other": "{{count}} места",
       "venueCount_few": "{{count}} места",
@@ -6336,10 +6340,12 @@
       "placeCount_other": "{{count}} места",
       "placeCount_few": "{{count}} места",
       "placeCount_many": "{{count}} мест",
-      "emptyOpenNow": "[RU] Nothing open right now in view — turn off Open now or try later.",
-      "emptyTimeRange": "[RU] No events in this time range here — widen the dates or pan out.",
-      "emptySearch": "[RU] No matches for \"{{query}}\" here — clear search or pan out.",
-      "emptyDefault": "[RU] No spots here yet — pan, zoom out, or put one on the map."
+      "emptyOpenNow": "На этом участке сейчас ничего не открыто. Отключите «Открыто сейчас» или загляните позже.",
+      "emptyTimeRange": "За этот период событий здесь нет. Расширьте даты или отдалите карту.",
+      "emptySearch": "По запросу «{{query}}» здесь ничего нет. Очистите поиск или отдалите карту.",
+      "emptyDefault": "Здесь пока нет мест. Сдвиньте или отдалите карту либо добавьте место.",
+      "resultsInView_few": "{{count}} результата на экране",
+      "resultsInView_many": "{{count}} результатов на экране"
     },
     "layers": {
       "venues": "Места",
@@ -6441,7 +6447,7 @@
       "sections": "Разделы",
       "loadingVenues": "Загрузка мест",
       "openEvent": "Открыть",
-      "openMap": "[RU] Open the full map",
+      "openMap": "Открыть полную карту",
       "createTrip": "Создать поездку",
       "officialWebsite": "Официальный сайт",
       "favorite": "Добавить в избранное",
@@ -6453,10 +6459,10 @@
       },
       "section": {
         "rights": "Безопасность и права",
-        "rightsNote": "[RU] Know before you go.",
+        "rightsNote": "Что нужно знать перед поездкой.",
         "venues": "Куда пойти",
         "districts": "Квир-районы",
-        "districtsNote": "[RU] Walkable clusters of bars, cafés and community spaces.",
+        "districtsNote": "Бары, кафе и общественные пространства в пешей доступности друг от друга.",
         "events": "Ближайшие события",
         "overview": "О городе {{city}}",
         "travel": "Как добраться",
@@ -6487,15 +6493,15 @@
       },
       "travel": {
         "gettingAround": "Транспорт",
-        "noDealsTitle": "[RU] We don't promote travel deals for destinations where LGBTQ+ people face criminal penalties.",
-        "noDealsBody": "[RU] If you need to travel to {{city}}, read the safety and rights section first and use the trip planner — it includes a safety briefing for high-risk destinations.",
+        "noDealsTitle": "Мы не рекламируем туристические предложения для направлений, где ЛГБТК+ людям грозит уголовное наказание.",
+        "noDealsBody": "Если вам необходимо поехать сюда ({{city}}), сначала прочитайте раздел о безопасности и правах и используйте планировщик поездок. В нём есть брифинг по безопасности для направлений высокого риска.",
         "noAirport": "Нет",
         "nearestAirports": "Ближайшие аэропорты"
       },
       "endOfLine": {
         "eyebrow": "Конечная",
         "title": "Едете дальше?",
-        "body": "[RU] Every city on the guide carries the same modules: safety and rights first, then the places.",
+        "body": "Страницы всех городов в гиде устроены одинаково: сначала безопасность и права, потом места.",
         "allCities": "Все города",
         "country": "Ещё: {{country}}"
       },
@@ -6519,10 +6525,10 @@
     "continentsTitle": "Континенты",
     "counting": "Подсчёт…",
     "highRisk": "Криминализировано",
-    "inView": "[RU] {{count}} cities in the directory, ranked by how much of each one we hold.",
-    "lineEyebrow": "[RU] Cities · Green line",
-    "mapTeaserLede": "[RU] Every city as a pin, coloured by its country’s equality score.",
-    "mapTeaserTitle": "[RU] See it on the map",
+    "inView": "Городов в каталоге: {{count}}. Порядок зависит от того, сколько данных у нас есть о каждом.",
+    "lineEyebrow": "Города · Зелёная линия",
+    "mapTeaserLede": "Каждый город отмечен на карте. Цвет метки показывает индекс равенства страны.",
+    "mapTeaserTitle": "Посмотреть на карте",
     "networkMode": {
       "subway": "Сеть метро",
       "light_rail": "Сеть легкорельса",
@@ -6705,7 +6711,7 @@
       "news": "Новости",
       "map": "Карта",
       "history": "История законов",
-      "historyNote": "[RU] What changed and when. Safety information without a date is not safety information.",
+      "historyNote": "Что изменилось и когда. Информация о безопасности без даты — это не информация о безопасности.",
       "about": "О стране {{country}}"
     },
     "practical": {
@@ -6745,8 +6751,8 @@
     "travel": {
       "activities": "Развлечения и туры",
       "activitiesBody": "Впечатления в стране {{country}}",
-      "noDealsTitle": "[RU] We don't promote travel deals for destinations where LGBTQ+ people face criminal penalties.",
-      "noDealsBody": "[RU] If you need to travel to {{country}}, read the rights section on this page first and use the trip planner — it includes a safety briefing for high-risk destinations."
+      "noDealsTitle": "Мы не рекламируем туристические предложения для направлений, где ЛГБТК+ людям грозит уголовное наказание.",
+      "noDealsBody": "Если вам необходимо поехать сюда ({{country}}), сначала прочитайте раздел о правах на этой странице и используйте планировщик поездок. В нём есть брифинг по безопасности для направлений высокого риска."
     },
     "news": {
       "emptyTitle": "Пока нет местных новостей",
@@ -6792,12 +6798,12 @@
       "conversionTherapy": "Конверсионная терапия",
       "intersex": "Телесная неприкосновенность интерсекс-людей",
       "ilgaLink": "ILGA World Database",
-      "deathPenaltyPossible": "[RU] death penalty possible, no legal certainty"
+      "deathPenaltyPossible": "возможна смертная казнь, правовой определённости нет"
     },
-    "planTripHighRisk": "[RU] Plan carefully — safety briefing included",
+    "planTripHighRisk": "Планируйте с осторожностью. С брифингом по безопасности",
     "eyebrow": "Страна",
     "sections": "Разделы",
-    "openMap": "[RU] Open the full map",
+    "openMap": "Открыть полную карту",
     "census": {
       "cities": "Городов: {{n}}",
       "stops": "Остановок: {{n}}",
@@ -6810,9 +6816,9 @@
     },
     "endOfLine": {
       "eyebrow": "Конечная",
-      "title": "[RU] Compare the law elsewhere",
-      "body": "[RU] Every country page carries the same legal breakdown, from the same sources, with the date it was checked.",
-      "rights": "[RU] Rights across the world"
+      "title": "Сравните с законами других стран",
+      "body": "На странице каждой страны — такой же правовой обзор по тем же источникам и с датой проверки.",
+      "rights": "Права по всему миру"
     },
     "overview": "Обзор",
     "gallery": {
@@ -6844,7 +6850,7 @@
       "matches": "Совпадения",
       "matchesUnread": "{{count}} новых совпадений",
       "groups": "Группы",
-      "groupsUnread": "[RU] {{count}} unread group messages",
+      "groupsUnread": "Непрочитанных сообщений в группах: {{count}}",
       "unread": "Непрочитанных: {{count}}",
       "conversations": "Переписки",
       "updates": "Обновления",
@@ -7402,29 +7408,29 @@
     "goingOut": "Куда пойти",
     "backToHub": "Знакомства",
     "groupMembers": "{{count}} участников",
-    "titleCity": "[RU] Meet people in {{city}}",
-    "fullGuide": "[RU] Full guide to {{city}}",
-    "lede": "[RU] The spaces, groups and events where queer people actually gather — plus the members, travel buddies and dates you can find here.",
-    "safetyBody": "[RU] Meeting strangers carries different risk in different countries. Check the legal position for where you are before you arrange to meet someone.",
-    "safetyCta": "[RU] LGBTQ+ rights by country",
+    "titleCity": "Знакомства: {{city}}",
+    "fullGuide": "Полный гид: {{city}}",
+    "lede": "Пространства, группы и события, где квир-люди действительно собираются, а также участники, попутчики и свидания, которые можно найти здесь.",
+    "safetyBody": "В разных странах встреча с незнакомыми людьми связана с разным риском. Прежде чем договариваться о встрече, проверьте правовую ситуацию там, где вы находитесь.",
+    "safetyCta": "Права ЛГБТК+ по странам",
     "sections": {
       "spaces": "Общественные пространства",
-      "spacesKicker": "[RU] Places built for meeting people",
-      "spacesKickerCity": "[RU] Places built for meeting people in {{city}}",
-      "spacesEmpty": "[RU] No community spaces are listed for {{where}} yet.",
-      "spacesCountryFallback": "[RU] Nothing is listed in {{where}} itself, so these are elsewhere in the country. Community centres are recorded for 120 cities and queer villages for 104 — a gap here means we have no record, not that there is nowhere to go.",
+      "spacesKicker": "Места, созданные для знакомств",
+      "spacesKickerCity": "Места, созданные для знакомств, в городе {{city}}",
+      "spacesEmpty": "Общественных пространств в каталоге пока нет: {{where}}.",
+      "spacesCountryFallback": "Именно здесь ({{where}}) ничего не указано, поэтому показаны места в других частях страны. Общественные центры есть у нас для 120 городов, квир-кварталы — для 104. Пробел означает, что у нас нет записи, а не что пойти некуда.",
       "groups": "Группы для вступления",
-      "groupsKicker": "[RU] Smaller rooms than a whole city",
-      "groupsEmpty": "[RU] No public groups yet.",
+      "groupsKicker": "Круг поменьше, чем целый город",
+      "groupsEmpty": "Открытых групп пока нет.",
       "whatsOn": "Афиша",
-      "whatsOnKicker": "[RU] Turning up somewhere beats messaging",
+      "whatsOnKicker": "Прийти куда-то лучше, чем переписываться",
       "regulars": "Бары и кафе",
-      "regularsKicker": "[RU] Where people become regulars",
+      "regularsKicker": "Места, куда возвращаются",
       "members": "Участники",
-      "membersKicker": "[RU] People you can message directly",
+      "membersKicker": "Люди, которым можно написать напрямую",
       "safety": "Перед выходом",
       "elsewhere": "В других местах",
-      "elsewhereKicker": "[RU] Cities with the deepest scenes",
+      "elsewhereKicker": "Города с самой развитой квир-сценой",
       "groupsKickerWorldwide": "Открытые группы отовсюду. Группы пока не привязаны к городу."
     },
     "spaceKind": {
@@ -7444,26 +7450,26 @@
       "youShareMore": "+{{count}}"
     },
     "members": {
-      "emptyTitle": "[RU] No members are listed here yet",
-      "emptyBody": "[RU] Member profiles are new. Community spaces, groups and events are where people are meeting in the meantime.",
+      "emptyTitle": "Здесь пока нет участников",
+      "emptyBody": "Профили участников появились недавно. Пока люди знакомятся в общественных пространствах, группах и на событиях.",
       "emptyCtaAnon": "Создать профиль",
-      "emptyCtaMember": "[RU] Set up your profile",
-      "discoveryOffTitle": "[RU] You are not discoverable yet",
-      "discoveryOffBody": "[RU] Discovery is off by default, so you are hidden — and so is everyone else who has left it off. Turn it on to appear to other members, and to see the {{count}} who are listed.",
+      "emptyCtaMember": "Заполнить профиль",
+      "discoveryOffTitle": "Вас пока нельзя найти",
+      "discoveryOffBody": "По умолчанию видимость в поиске выключена, поэтому вас не видно. Как и всех, кто её не включил. Включите её, чтобы другие участники видели вас, а вы — тех, кто уже в списке (сейчас: {{count}}).",
       "discoveryOffCta": "Включить видимость",
       "discoveryOnPending": "Включение…",
-      "countHere": "[RU] {{count}} members listed in {{city}}",
-      "countTotal": "[RU] {{count}} members are listed",
-      "signedOutBody": "[RU] Member profiles are only shown to signed-in members, never to visitors or search engines.",
-      "signedOutCta": "[RU] Sign in to view",
-      "noneInScope": "[RU] No members to suggest in {{city}} right now.",
-      "noneGlobal": "[RU] No members to suggest right now.",
-      "emptyBodyLink": "[RU] See where to go"
+      "countHere": "Участников в списке, город {{city}}: {{count}}",
+      "countTotal": "Участников в списке: {{count}}",
+      "signedOutBody": "Профили видны только участникам, вошедшим в аккаунт. Посетители и поисковые системы их не видят.",
+      "signedOutCta": "Войти, чтобы посмотреть",
+      "noneInScope": "Сейчас некого предложить в городе {{city}}.",
+      "noneGlobal": "Сейчас некого предложить.",
+      "emptyBodyLink": "Куда пойти"
     },
     "community": {
-      "groups": "[RU] Local and interest groups you can join",
-      "feed": "[RU] What the community is posting",
-      "members": "[RU] Browse everyone who is listed"
+      "groups": "Местные группы и группы по интересам, в которые можно вступить",
+      "feed": "Что публикует сообщество",
+      "members": "Посмотреть всех, кто есть в списке"
     },
     "tabs": {
       "friends": "Друзья",
@@ -7472,7 +7478,7 @@
       "nearby": "Рядом"
     },
     "empty": {
-      "nearby": "[RU] No one nearby right now. Check back later."
+      "nearby": "Сейчас рядом никого нет. Загляните позже."
     },
     "signals": {
       "chemistryHigh": "Сильная химия",
@@ -7488,9 +7494,9 @@
       "groups_many": "{{count}} групп"
     },
     "interests": {
-      "title": "[RU] What are you into?",
+      "title": "Что вам интересно?",
       "blurb": "Выбери несколько. Они определяют, какие места, события и людей мы предлагаем.",
-      "blurbSignedOut": "[RU] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
+      "blurbSignedOut": "Войдите и выберите несколько интересов. От них зависят наши рекомендации, и по ним вас находят участники, с которыми у вас есть что-то общее.",
       "count": "Выбрано: {{count}}",
       "signIn": "Войдите, чтобы выбрать интересы",
       "limit": "Выбрано {{count}} из {{max}}",
@@ -7584,13 +7590,13 @@
       "cellItems_other": "{{count}} записи",
       "cellItems_few": "{{count}} записи",
       "cellItems_many": "{{count}} записей",
-      "historyCount": "[RU] Queer history · {{count}}",
+      "historyCount": "Квир-история · {{count}}",
       "more": "ещё {{count}}",
-      "dayEmpty": "[RU] Nothing on this day.",
+      "dayEmpty": "В этот день ничего нет.",
       "weekEmpty": "На этой неделе ничего.",
-      "onThisDay": "[RU] On this day in queer history",
-      "bornYearsAgo": "[RU] born {{count}} years ago",
-      "diedYearsAgo": "[RU] died {{count}} years ago",
+      "onThisDay": "Этот день в квир-истории",
+      "bornYearsAgo": "лет со дня рождения: {{count}}",
+      "diedYearsAgo": "лет со дня смерти: {{count}}",
       "tripsDrawer": {
         "title": "Ваши поездки"
       },
@@ -7612,7 +7618,7 @@
       "yourMatchesBody": "{{count}} бесед по совпадениям",
       "yourMatchesEmpty": "Пока нет совпадений.",
       "groupsEmptyTitle": "Пока нет групп.",
-      "groupsEmptyBody": "[RU] Join a group to find people and events near you.",
+      "groupsEmptyBody": "Вступите в группу, чтобы найти людей и события рядом.",
       "groupMembers": "{{count}} участников",
       "browseMoreGroups": "Другие группы"
     },
@@ -7672,25 +7678,25 @@
   },
   "city": {
     "rights": {
-      "safetyNotesTitle": "[RU] Safety notes for {{name}}",
-      "nationalDisclaimer": "[RU] The rights status below applies to <countryLink>{{country}}</countryLink> at the national level. Local laws and enforcement in {{city}} may vary.",
-      "nationalDisclaimerNoCountry": "[RU] The rights status below applies to this country at the national level. Local laws and enforcement in {{city}} may vary.",
+      "safetyNotesTitle": "Заметки о безопасности: {{name}}",
+      "nationalDisclaimer": "Указанный ниже правовой статус относится ко всей стране: <countryLink>{{country}}</countryLink>. Местные законы и их применение в городе {{city}} могут отличаться.",
+      "nationalDisclaimerNoCountry": "Указанный ниже правовой статус относится ко всей стране. Местные законы и их применение в городе {{city}} могут отличаться.",
       "loading": "Загрузка данных о правах…",
-      "noData": "[RU] Rights data is not available for this location."
+      "noData": "Данных о правах для этого места нет."
     },
     "loadingDetails": "Загрузка данных о городе…",
     "notFoundTitle": "Город не найден",
-    "notFoundDescription": "[RU] The city you're looking for doesn't exist.",
-    "backToPlaces": "[RU] ← Back to Places",
+    "notFoundDescription": "Города, который вы ищете, не существует.",
+    "backToPlaces": "← Назад к местам",
     "similarCities": "Похожие города",
-    "localsToMeet": "[RU] Locals and travellers to meet in {{city}}"
+    "localsToMeet": "Местные и путешественники, с которыми можно познакомиться: {{city}}"
   },
   "favorites": {
     "removedTitle": "Удалено из избранного",
     "addedTitle": "Добавлено в избранное",
-    "removedDescription": "[RU] {{name}} removed from your favorites",
-    "addedDescription": "[RU] {{name}} added to your favorites",
-    "updateFailed": "[RU] Failed to update favorites"
+    "removedDescription": "Удалено из избранного: {{name}}",
+    "addedDescription": "Добавлено в избранное: {{name}}",
+    "updateFailed": "Не удалось обновить избранное"
   },
   "social": {
     "friendsGoing": "друзей идут",
@@ -7721,14 +7727,14 @@
   "connections": {
     "title": "Связи",
     "subtitle": "Посмотрите, как места, события и люди на queer.guide связаны между собой.",
-    "hint": "[RU] Click a card to expand its connections. Drag to rearrange, scroll to zoom. The arrow opens the detail page.",
+    "hint": "Нажмите на карточку, чтобы раскрыть её связи. Перетаскивайте, чтобы изменить расположение, прокручивайте, чтобы менять масштаб. Стрелка открывает подробную страницу.",
     "mobileHint": "Сначала ближайшие связи. Сместите центр, чтобы начать с другого объекта.",
-    "stats": "[RU] {{nodes}} entities, {{links}} links",
+    "stats": "Объектов: {{nodes}}, связей: {{links}}",
     "open": "Открыть: {{title}}",
     "openShort": "Открыть",
     "recenter": "Связи",
-    "error": "[RU] Could not load connections. Please try again later.",
-    "emptyTitle": "[RU] Pick a starting point",
+    "error": "Не удалось загрузить связи. Попробуйте позже.",
+    "emptyTitle": "Выберите, с чего начать",
     "emptyDescription": "Откройте место, событие, город или человека и нажмите «Связи», чтобы начать оттуда.",
     "emptyCta": "Искать в гиде",
     "explore": "Показать связи"
@@ -7774,7 +7780,7 @@
       "sameYear": "В других местах, {{year}}",
       "story": "Что произошло",
       "whatChanged": "Что изменилось",
-      "sameYearNote": "[RU] What was happening in other countries the same year."
+      "sameYearNote": "Что происходило в других странах в том же году."
     },
     "sidebar": {
       "facts": "Факты",
@@ -7816,15 +7822,15 @@
       },
       "empire-criminalization": {
         "title": "Империя и криминализация",
-        "intro": "[RU] Colonial empires exported sodomy laws across the globe in the 19th century, while a few states — revolutionary France first among them — quietly removed their own. Much of today's legal map was drawn in this era."
+        "intro": "В XIX веке колониальные империи распространили законы о содомии по всему миру, а несколько государств, и первой среди них революционная Франция, без лишнего шума отменили свои. Во многом именно тогда сложилась сегодняшняя правовая карта."
       },
       "birth-of-movement": {
-        "title": "[RU] Birth of a movement",
-        "intro": "[RU] Between the 1860s and the early 1930s the first words, organizations and campaigns emerged: Kertbeny coined 'homosexual', Hirschfeld founded the first gay rights organization, and Berlin briefly became the queer capital of the world."
+        "title": "Рождение движения",
+        "intro": "С 1860-х до начала 1930-х годов появились первые термины, организации и кампании: Кертбени придумал слово «гомосексуал», Хиршфельд основал первую организацию за права геев, а Берлин ненадолго стал квир-столицей мира."
       },
       "destruction": {
         "title": "Уничтожение",
-        "intro": "[RU] Fascism destroyed the first movement. The Nazis burned Hirschfeld's institute, tightened Paragraph 175 and deported thousands of gay men to concentration camps. Remembering this era is part of why this timeline exists."
+        "intro": "Фашизм уничтожил первое движение. Нацисты сожгли институт Хиршфельда, ужесточили параграф 175 и отправили тысячи геев в концентрационные лагеря. Память об этой эпохе — одна из причин, по которым существует эта хронология."
       },
       "homophile-years": {
         "title": "Гомофильские годы",
@@ -7832,7 +7838,7 @@
       },
       "liberation": {
         "title": "Освобождение",
-        "intro": "[RU] Stonewall in 1969 turned decades of quiet organizing into open revolt. Pride marches spread worldwide, homosexuality left the psychiatric manuals, and the first anti-discrimination laws were won."
+        "intro": "Стоунволл в 1969 году превратил десятилетия тихой организационной работы в открытое восстание. Прайд-марши распространились по всему миру, гомосексуальность исчезла из психиатрических справочников, и удалось добиться первых антидискриминационных законов."
       },
       "aids-crisis": {
         "title": "Кризис СПИДа",
@@ -7840,33 +7846,33 @@
       },
       "recognition": {
         "title": "Признание",
-        "intro": "[RU] From the first registered partnerships to the Netherlands opening marriage in 2001, courts and parliaments began recognizing queer lives: decriminalization accelerated and trans rights entered the legal mainstream."
+        "intro": "От первых зарегистрированных партнёрств до открытия брака для всех в Нидерландах в 2001 году суды и парламенты начали признавать жизнь квир-людей: декриминализация ускорилась, а права транс-людей вошли в правовой мейнстрим."
       },
       "equality-wave": {
         "title": "Волна равенства",
-        "intro": "[RU] The 2010s brought marriage equality to dozens of countries on every continent, landmark court rulings from the United States to India, and unprecedented queer visibility in public life."
+        "intro": "2010-е принесли равный брак десяткам стран на всех континентах, знаковые судебные решения от США до Индии и беспрецедентную видимость квир-людей в общественной жизни."
       },
       "backlash-now": {
         "title": "Откат и наши дни",
-        "intro": "[RU] Progress continues — and so does organized backlash: 'LGBT-free zones', anti-trans legislation and new criminalization drives. The timeline is still being written."
+        "intro": "Прогресс продолжается. Продолжается и организованный откат: «зоны, свободные от ЛГБТ», законы против транс-людей и новые кампании криминализации. Эта хронология ещё пишется."
       }
     },
     "era": {
-      "showAll": "[RU] Show all {{count}} events",
+      "showAll": "Показать все события ({{count}})",
       "showFewer": "Показать меньше",
-      "keyFigures": "[RU] Key figures of this era"
+      "keyFigures": "Ключевые фигуры этой эпохи"
     },
     "partOf": "Часть эпохи: {{era}}",
     "prev": "Раньше",
     "next": "Позже",
     "onThisDay": "В этот день",
     "eraNav": "Перейти к эпохе",
-    "stats": "[RU] {{count}} milestones across {{eras}} eras",
+    "stats": "Вех: {{count}} · Эпох: {{eras}}",
     "timelineNav": "Навигация по хронологии",
     "explore": {
       "country": "Путеводитель: {{name}}",
       "city": "Гид по городу: {{name}}",
-      "events": "[RU] Events in {{name}} today"
+      "events": "События сегодня: {{name}}"
     },
     "facts": {
       "impact": "Значение",
@@ -7874,9 +7880,9 @@
       "era": "Эпоха"
     },
     "photoCredit": "Фото",
-    "eraNavHeading": "[RU] The line, end to end",
+    "eraNavHeading": "Вся линия, от начала до конца",
     "eraNavStation": "{{era}}, событий: {{count}}",
-    "emptyTitle": "[RU] No service on this stretch of the line",
+    "emptyTitle": "На этом участке линии движения нет",
     "eraNavInk": "Чёрным отмечены эпохи преследований.",
     "photoOriginal": "Исходный файл",
     "photoLicenceNotice": "Лицензионное уведомление фотографа",
@@ -7889,7 +7895,7 @@
       "lede": "Сравнительные гиды, списки, собранные вручную, и задания сообщества. Пишут редакторы, без воды.",
       "metaDescription": "Гиды от редакции, списки, собранные вручную, и задания сообщества о ЛГБТК+ местах, событиях и покупках.",
       "empty": "Пока нет гидов.",
-      "emptyHint": "[RU] New guides land regularly. Check back soon."
+      "emptyHint": "Новые гиды выходят регулярно. Загляните позже."
     },
     "format": {
       "guide": "Гид",
@@ -7943,7 +7949,7 @@
       "fallbackTitle": "Гид",
       "notFound": {
         "title": "Гид не найден.",
-        "description": "[RU] It may have been moved or unpublished."
+        "description": "Возможно, страницу переместили или сняли с публикации."
       },
       "keyDetail": "Главное",
       "onePick": "1 рекомендация",
@@ -7969,13 +7975,13 @@
       "tags": "Теги",
       "region": "Регион",
       "recapTitle": "Итоги опубликованы",
-      "recapBody": "[RU] Read the editorial recap with named contributor credits in the News section.",
+      "recapBody": "Итоги от редакции с именами участников читайте в разделе «Новости».",
       "progress": "Прогресс",
-      "progressCaption": "[RU] {{contributors}} contributors · {{pending}} pending review",
+      "progressCaption": "Участников: {{contributors}} · На проверке: {{pending}}",
       "join": "Вступить",
       "signIn": "Войти",
       "toParticipate": "чтобы участвовать.",
-      "showMe": "[RU] Show me in contributors",
+      "showMe": "Показывать меня среди участников",
       "displayName": "Отображаемое имя (необязательно)",
       "anonymous": "Анонимно",
       "saving": "Сохранение…",
@@ -7985,8 +7991,8 @@
       "joinCta": "Присоединиться к квесту",
       "joined": "Вы участвуете в квесте",
       "contributors": "Участники",
-      "noContributors": "[RU] No public contributors yet.",
-      "activeBanner": "[RU] Community quest · live now"
+      "noContributors": "Публичных участников пока нет.",
+      "activeBanner": "Квест сообщества · идёт сейчас"
     },
     "rail": {
       "title": "Гиды",
@@ -8026,14 +8032,14 @@
     "value": {
       "legal": "Законно",
       "criminalised": "Криминализировано",
-      "noKnownLegalBarriers": "[RU] No known legal barriers",
+      "noKnownLegalBarriers": "Нет известных правовых барьеров",
       "nonExplicitLegalBarriers": "Неявные правовые барьеры",
       "explicitLegalBarriers": "Явные правовые барьеры",
-      "legalBarriersLikely": "[RU] Legal barriers likely to exist",
+      "legalBarriersLikely": "Правовые барьеры вероятны",
       "marriage": "Брак",
-      "marriageAndCivilUnion": "[RU] Marriage & civil union",
+      "marriageAndCivilUnion": "Брак и гражданский союз",
       "civilUnionOnly": "Только гражданский союз",
-      "jointAndSecondParentAdoption": "[RU] Joint & second-parent adoption",
+      "jointAndSecondParentAdoption": "Совместное усыновление и усыновление вторым родителем",
       "secondParentAdoptionOnly": "Только усыновление вторым родителем",
       "noAdoptionPossible": "Усыновление невозможно",
       "banned": "Запрещено",
@@ -8042,8 +8048,8 @@
       "possible": "Возможно",
       "nominallyPossible": "Номинально возможно",
       "notPossible": "Невозможно",
-      "notPossibleWithExceptions": "[RU] Not possible (exceptions documented)",
-      "yesNonBinaryMarkerOnly": "[RU] Yes (non-binary marker only)",
+      "notPossibleWithExceptions": "Невозможно (зафиксированы исключения)",
+      "yesNonBinaryMarkerOnly": "Да (только небинарный гендерный маркер)",
       "yes": "Да",
       "no": "Нет",
       "varies": "По-разному",
@@ -8073,45 +8079,45 @@
     "sources": {
       "breadcrumb": "Источники",
       "eyebrow": "Метод",
-      "title": "[RU] Where this data comes from",
-      "lede": "[RU] We publish the legal status of LGBTQ+ people in every country and territory we cover. This page says who recorded it, how often we refresh it, how much of it we actually hold, and the questions it cannot answer.",
-      "metaTitle": "[RU] Where our LGBTQ+ rights data comes from",
-      "metaDescription": "[RU] The sources, refresh cadence, coverage and known limits behind the legal status we publish for every country and territory.",
+      "title": "Откуда эти данные",
+      "lede": "Мы публикуем правовой статус ЛГБТК+ людей во всех странах и территориях, которые охватываем. Здесь указано, кто собрал эти данные, как часто мы их обновляем, какая их часть у нас действительно есть и на какие вопросы они не отвечают.",
+      "metaTitle": "Откуда наши данные о правах ЛГБТК+",
+      "metaDescription": "Источники, частота обновления, охват и известные ограничения данных о правовом статусе, которые мы публикуем для каждой страны и территории.",
       "backToRights": "Назад к правам",
       "section": {
         "source": "Источник",
         "coverage": "Охват",
         "score": "Индекс равенства",
-        "limits": "[RU] What this data cannot tell you",
+        "limits": "Чего эти данные не показывают",
         "download": "Скачать данные"
       },
       "kicker": {
         "source": "ILGA World",
-        "coverage": "[RU] What we actually hold",
-        "score": "[RU] How it is built, and what it hides",
+        "coverage": "Что у нас действительно есть",
+        "score": "Как он строится и что скрывает",
         "download": "CSV или JSON, все страны"
       },
       "coverage": {
-        "status": "[RU] Countries with a recorded legal status",
-        "scored": "[RU] Countries with an equality score",
-        "rights": "[RU] Distinct rights tracked per country"
+        "status": "Страны с зафиксированным правовым статусом",
+        "scored": "Страны с индексом равенства",
+        "rights": "Отдельных прав, отслеживаемых по каждой стране"
       },
       "body": {
         "source": "Любой правовой статус на этом сайте взят из ILGA World Database — эталонного набора данных, который ведёт International Lesbian, Gay, Bisexual, Trans and Intersex Association. Он охватывает криминализацию, признание партнёрств, защиту от дискриминации, признание гендера, конверсионную терапию и телесную неприкосновенность интерсекс-людей.",
-        "refresh": "[RU] We re-import it nightly. Where a country page shows an \"Updated\" date, that is the date ILGA last revised that record, not the date we fetched it.",
+        "refresh": "Мы импортируем данные заново каждую ночь. Если на странице страны указана дата «Обновлено», это день, когда ILGA в последний раз пересмотрела запись, а не день, когда мы её загрузили.",
         "link": "База данных ILGA World",
-        "unscored": "[RU] The unscored rows are uninhabited or near-uninhabited territories with no ILGA entry. We list them as \"not scored\" rather than giving them a default, because a default would read as a measurement.",
-        "scoreHow": "[RU] The score runs 0–100. It starts at 50 and moves up or down as each recorded right is added: decriminalisation and marriage weigh heaviest, then anti-discrimination protections, hate-crime law, adoption, legal gender recognition and a conversion-therapy ban.",
-        "scoreLimit": "[RU] Because it opens at 50 and adds from there, a country we hold almost nothing about lands mid-scale rather than reading as unknown. A middling score can mean middling rights or thin data, and the number cannot tell you which.",
-        "scoreLens": "[RU] It is also a single number for very different lives. Protections are recorded separately for sexual orientation, gender identity, gender expression and sex characteristics, and those four rarely move together — a country can protect sexual orientation thoroughly and gender identity not at all. Read the per-right breakdown on a country page rather than the score alone.",
-        "scoreNotSafety": "[RU] The score describes law on paper. It is not a safety rating, and it says nothing about enforcement, policing or how welcome you will be made to feel."
+        "unscored": "Строки без оценки — это необитаемые или почти необитаемые территории, которых нет в базе ILGA. Мы помечаем их «без оценки» и не присваиваем значение по умолчанию, потому что его приняли бы за результат измерения.",
+        "scoreHow": "Индекс принимает значения от 0 до 100. Он начинается с 50 и растёт или снижается с каждым учтённым правом: больше всего весят декриминализация и брак, затем защита от дискриминации, законы о преступлениях на почве ненависти, усыновление, юридическое признание гендера и запрет конверсионной терапии.",
+        "scoreLimit": "Поскольку отсчёт начинается с 50, страна, о которой у нас почти нет данных, оказывается в середине шкалы, а не отображается как неизвестная. Средний индекс может означать и средний уровень прав, и нехватку данных, а само число не покажет, что именно.",
+        "scoreLens": "Кроме того, это одно число для очень разных жизней. Защита учитывается отдельно по сексуальной ориентации, гендерной идентичности, гендерному самовыражению и половым признакам, и эти четыре показателя редко меняются вместе. Страна может всесторонне защищать сексуальную ориентацию и совсем не защищать гендерную идентичность. Смотрите на странице страны разбивку по отдельным правам, а не только индекс.",
+        "scoreNotSafety": "Индекс описывает закон на бумаге. Это не оценка безопасности, и он ничего не говорит о применении законов, о работе полиции и о том, насколько вам будут рады."
       },
       "limits": {
         "national": "Данные национальные. Там, где права различаются по штатам или провинциям, как в США, Индонезии, Нигерии и Мексике, единая цифра по стране усредняет эту разницу.",
-        "enforcement": "[RU] It records statutes, not enforcement. A law that is rarely applied and a law applied constantly look identical here.",
-        "trans": "[RU] Several facts that matter most to trans travellers are not in this dataset at all: bathroom and facility access, how identity documents are treated at borders, and access to gender-affirming healthcare.",
-        "personal": "[RU] It knows nothing about you. Your citizenship, residency, gender marker and relationship status all change what applies, and we hold none of them.",
-        "corrections": "[RU] If something here is wrong, tell us — corrections to the underlying record should also go to ILGA, who maintain it."
+        "enforcement": "Данные фиксируют законы, а не их применение. Закон, который применяют редко, и закон, который применяют постоянно, выглядят здесь одинаково.",
+        "trans": "Некоторых сведений, особенно важных для транс-людей в поездках, в этих данных нет совсем: доступ к туалетам и другим помещениям, отношение к документам на границе и доступ к гендерно-аффирмативной медицинской помощи.",
+        "personal": "Эти данные ничего не знают о вас. Гражданство, место жительства, гендерный маркер и семейное положение влияют на то, какие нормы действуют для вас, и ни одного из этих сведений у нас нет.",
+        "corrections": "Если здесь есть ошибка, сообщите нам. Исправления к исходной записи отправляйте также в ILGA, которая её ведёт."
       },
       "methodologyLink": "Все веса, границы уровней и как ссылаться",
       "download": {
@@ -8122,17 +8128,17 @@
       }
     },
     "lens": {
-      "title": "[RU] Who the law protects",
+      "title": "Кого защищает закон",
       "lgb": "Лесбиянки, геи, бисексуалы",
       "trans": "Транс",
       "intersex": "Интерсекс",
-      "notCovered": "[RU] Not recorded by our source:",
-      "noData": "[RU] We hold no recorded legal status for this country or territory."
+      "notCovered": "Наш источник не фиксирует:",
+      "noData": "У нас нет данных о правовом статусе в этой стране или на этой территории."
     },
     "verdict": {
       "criminalized-severe": "Криминализировано: смертная казнь",
       "criminalized": "Криминализировано",
-      "hostile": "[RU] Few or no protections",
+      "hostile": "Защиты мало или нет совсем",
       "partial": "Частичная защита",
       "protected": "Широкая защита",
       "unknown": "Недостаточно данных"
@@ -8585,7 +8591,7 @@
       "seeByCountry": "Посмотреть статус по странам",
       "spansAllRights": "Это целая область права, а не один закон. Мы отслеживаем 18 отдельных прав по каждой стране.",
       "seeAllRights": "Посмотреть все 18 прав по странам",
-      "seeAllInSearch": "[RU] See all in search",
+      "seeAllInSearch": "Показать все в поиске",
       "shopAll": "Смотреть все",
       "figure": "Схема",
       "workbooks": {
@@ -8617,7 +8623,7 @@
       "title": "Флаги"
     },
     "preview": {
-      "adultGated": "[RU] 18+ term. Open the entry to confirm your age.",
+      "adultGated": "Термин 18+. Откройте статью, чтобы подтвердить возраст.",
       "open": "Читать статью"
     },
     "fromGlossary": {
@@ -8630,14 +8636,14 @@
       "bandTitle": "Схема",
       "bandTitlePlural": "Схемы",
       "loading": "Рисуем схему",
-      "readAsTable": "[RU] Read as a table",
+      "readAsTable": "Показать в виде таблицы",
       "hideTable": "Скрыть таблицу",
       "readMore": "Читать статью",
       "sources": "По данным",
-      "checkedOn": "[RU] Claims last checked against these sources on {{date}}.",
-      "sensitiveBody": "[RU] This diagram covers a subject some readers find difficult. It is a definition, not advice.",
-      "adultBody": "[RU] This diagram is for adults.",
-      "adultReveal": "[RU] 18+ · Show diagram",
+      "checkedOn": "Утверждения последний раз сверены с этими источниками {{date}}.",
+      "sensitiveBody": "Эта схема касается темы, которая для некоторых может быть тяжёлой. Это определение, а не совет.",
+      "adultBody": "Эта схема для взрослых.",
+      "adultReveal": "18+ · Показать схему",
       "table": {
         "line": "Линия",
         "stops": "Остановки",
@@ -8767,20 +8773,20 @@
     }
   },
   "village": {
-    "eyebrow": "[RU] District · Green line",
-    "loading": "Загрузка района",
-    "loadingVenues": "[RU] Loading the stop list",
+    "eyebrow": "Квартал · Зелёная линия",
+    "loading": "Загрузка квартала",
+    "loadingVenues": "Загружаем список остановок",
     "sections": "Разделы",
-    "planTrip": "[RU] Plan a trip to {{name}}",
+    "planTrip": "Спланировать поездку: {{name}}",
     "relatedByTag": "Похожее по тегам",
     "notFound": {
-      "title": "Такого района нет.",
-      "body": "[RU] This stop is not on the line.",
+      "title": "Такого квартала нет.",
+      "body": "Такой остановки нет на линии.",
       "cta": "Все квир-кварталы"
     },
     "toast": {
       "errorTitle": "Ошибка",
-      "loadFailed": "[RU] Failed to load village details"
+      "loadFailed": "Не удалось загрузить информацию о квартале"
     },
     "facts": {
       "city": "Город",
@@ -8798,12 +8804,12 @@
     "section": {
       "about": "О {{name}}",
       "walk": "Заведения",
-      "walkNote": "[RU] Stops in order, with the straight-line gap between them.",
+      "walkNote": "Остановки по порядку с расстоянием между ними по прямой.",
       "events": "Ближайшие события",
       "photos": "Фото",
       "city": "Город",
       "map": "Карта",
-      "directoryNote": "Места в этом районе. Это не пешеходный маршрут.",
+      "directoryNote": "Места в этом квартале. Это не пешеходный маршрут.",
       "visit": "Посещение"
     },
     "action": {
@@ -8822,30 +8828,30 @@
       "alt": "{{name}}, фото {{n}}"
     },
     "parentCity": {
-      "body": "[RU] The wider city this district sits in.",
+      "body": "Город, в котором находится этот квартал.",
       "action": "Открыть"
     },
     "map": {
-      "caption": "[RU] Walking distance in {{city}}."
+      "caption": "Пешие расстояния: {{city}}."
     },
     "endOfLine": {
       "eyebrow": "Конечная",
-      "title": "[RU] Looking for another district?",
-      "body": "[RU] Queer villages are walkable clusters of bars, cafés and community spaces. There are more of them.",
+      "title": "Ищете другой квартал?",
+      "body": "Квир-кварталы — это бары, кафе и общественные пространства в пешей доступности друг от друга. Есть и другие.",
       "city": "Ещё: {{city}}"
     },
     "loadingPlaces": "Загрузка мест",
     "directory": {
       "showAll": "Показать все места ({{count}})"
     },
-    "eyebrowIn": "Район · {{city}}",
-    "eyebrowPlain": "Район",
+    "eyebrowIn": "Квартал · {{city}}",
+    "eyebrowPlain": "Квартал",
     "exploreMore": "За пределами: {{name}}",
     "explorePeople": "Люди и местный контекст",
-    "explorePeopleNote": "Люди и истории, связанные с этим районом.",
+    "explorePeopleNote": "Люди и истории, связанные с этим кварталом.",
     "exploreMarketplace": "Местный маркетплейс",
     "exploreMarketplaceNote": "Поддержите работу, связанную с городом.",
-    "exploreRelated": "Похожие районы",
+    "exploreRelated": "Похожие кварталы",
     "exploreRelatedNote": "Продолжите с другим квир-кварталом.",
     "visit": {
       "bestTime": "Лучшее время для посещения",
@@ -8854,20 +8860,20 @@
   },
   "competitions": {
     "eyebrow": "Конкурсы",
-    "title": "[RU] Every season, every queen, every placement",
-    "intro": "[RU] The Drag Race television franchises and the LGBTQ+ titleholder pageants, in one place. Season tables, the full roster, and the episode-by-episode grid.",
-    "metaTitle": "[RU] Drag Race seasons, pageants and every queen who competed",
-    "metaDescription": "[RU] Every season of the Drag Race franchises and the LGBTQ+ titleholder pageant circuit: winners, runners-up, Miss Congeniality, and an episode-by-episode placement grid.",
-    "totals": "[RU] {{competitions}} competitions · {{editions}} editions · {{entrants}} entries · {{linked}} linked to a profile",
+    "title": "Шесть видов конкурсов, шесть отдельных архивов",
+    "intro": "Телешоу идут выпусками, и у них есть таблица результатов. Конкурс красоты решается за один вечер. Титул кожаной сцены присуждают на конвенте. У каждого вида своя страница, потому что общий рейтинг не отвечает ни на один реальный вопрос.",
+    "metaTitle": "Драг-конкурсы, конкурсы красоты и титулы | Queer Guide",
+    "metaDescription": "Телевизионные драг-конкурсы, драг- и трансгендерные конкурсы красоты, гей-титулы и титулы кожаной сцены. Шесть видов, все выпуски и все участники каждого.",
+    "totals": "Конкурсов: {{competitions}} · Выпусков: {{editions}} · Участий: {{entrants}} · Связано с профилем: {{linked}}",
     "viewNav": "Выбрать вид",
     "viewSeasons": "Сезоны и выпуски",
     "viewRoster": "Все, кто участвовал",
     "viewGrid": "Таблица результатов",
     "viewCharts": "Цифры",
     "pickSeason": "Сезон",
-    "noGrid": "[RU] No placement grid is recorded for this season.",
-    "loadFailed": "[RU] This data could not be loaded right now.",
-    "credit": "[RU] Season, contestant and placement data from Wikipedia, published under CC BY-SA.",
+    "noGrid": "Для этого сезона таблицы результатов нет.",
+    "loadFailed": "Сейчас не удалось загрузить эти данные.",
+    "credit": "Данные о сезонах, участниках и местах взяты из Википедии и опубликованы по лицензии CC BY-SA.",
     "competition": "Конкурс",
     "edition": "Выпуск",
     "entrants": "Участники",
@@ -8877,8 +8883,8 @@
     "winner": "Победа",
     "winners": {
       "title": "Победители",
-      "caption": "[RU] {{withPhoto}} of {{total}} winners have a photograph on file.",
-      "captionCapped": "[RU] The {{shown}} most recent of {{withPhoto}} winners with a photograph. {{total}} winners in total.",
+      "caption": "Победителей с фотографией: {{withPhoto}} из {{total}}.",
+      "captionCapped": "Показаны последние {{shown}} из {{withPhoto}} победителей с фотографией. Всего победителей: {{total}}.",
       "spoilerHint": "Показывает результаты"
     },
     "runnerUp": "Второе место",
@@ -8893,10 +8899,10 @@
     "age": "Возраст",
     "hometown": "Родной город",
     "showAll": "Показать все ({{count}})",
-    "searchPlaceholder": "[RU] Search by name, season or hometown",
-    "noResults": "[RU] Nothing matches that search.",
-    "legend": "[RU] What the colours mean",
-    "notInEpisode": "[RU] Not in this episode",
+    "searchPlaceholder": "Поиск по имени, сезону или родному городу",
+    "noResults": "По этому запросу ничего не найдено.",
+    "legend": "Что означают цвета",
+    "notInEpisode": "Не в этом выпуске",
     "kindDragRace": "Drag Race",
     "kindPageant": "Конкурс красоты",
     "allKinds": "Все",
@@ -8905,49 +8911,49 @@
     "entrantsPerCompetition": "Участники по конкурсам",
     "editionsPerYear": "Выпусков в год",
     "ageDistribution": "Возраст на съёмках",
-    "forPerson": "[RU] Drag Race & pageants",
+    "forPerson": "Drag Race и конкурсы на титул",
     "charts": {
       "ageUnder": "До 20",
       "ageOver": "45 и старше",
       "perYear": "Сезонов в год",
-      "perYearNote": "[RU] Counted by the date the first episode aired. Seasons with no air date yet are left off and counted below.",
-      "perYearAlt": "[RU] {{total}} seasons aired between {{first}} and {{last}}. The busiest year is {{peakYear}} with {{peakCount}}.",
+      "perYearNote": "Сезоны учтены по дате выхода первого выпуска. Сезоны без даты эфира не показаны на графике, их число указано ниже.",
+      "perYearAlt": "Сезонов, вышедших в эфир с {{first}} по {{last}} год: {{total}}. Больше всего в {{peakYear}} году: {{peakCount}}.",
       "perYearTotal": "Сезонов с датой: {{n}}",
-      "perYearUndated": "[RU] {{n}} with no air date",
-      "noDates": "[RU] No season carries an air date.",
+      "perYearUndated": "без даты эфира: {{n}}",
+      "noDates": "Ни у одного сезона нет даты эфира.",
       "perCompetition": "Участники по конкурсам",
-      "perCompetitionNote": "[RU] The 15 largest of {{n}} competitions. Percentages are of all entrants.",
-      "perCompetitionNoteAll": "[RU] Percentages are of all entrants.",
-      "noEntrants": "[RU] No entrants on file.",
-      "ages": "[RU] Age at the time of competing",
-      "agesNote": "[RU] Only entrants whose age is on file. Percentages are of that group, not of everyone.",
-      "agesSummary": "[RU] {{known}} of {{total}} entrants have an age on file. Youngest {{min}}, oldest {{max}}, mean {{mean}}.",
-      "noAges": "[RU] No entrant has an age on file.",
-      "linkage": "[RU] Entrants with a page on this site",
-      "linkageNote": "[RU] An entrant is linked only when a public personality page exists. The rest are named here and nowhere else.",
+      "perCompetitionNote": "15 крупнейших конкурсов из {{n}}. Проценты рассчитаны от всех участников.",
+      "perCompetitionNoteAll": "Проценты рассчитаны от всех участников.",
+      "noEntrants": "Данных об участниках нет.",
+      "ages": "Возраст на момент участия",
+      "agesNote": "Только участники с известным возрастом. Проценты рассчитаны от этой группы, а не от всех.",
+      "agesSummary": "Возраст известен у {{known}} из {{total}} участников. Минимальный: {{min}}, максимальный: {{max}}, средний: {{mean}}.",
+      "noAges": "Ни для одного участника возраст не указан.",
+      "linkage": "Участники, у которых есть страница на этом сайте",
+      "linkageNote": "Ссылка есть, только если у участника есть публичная страница в разделе «Личности». Остальные упомянуты только здесь.",
       "linked": "Есть страница",
       "unlinked": "Нет страницы",
-      "linkageSummary": "[RU] {{linked}} of {{total}} entrants have a page."
+      "linkageSummary": "Страница есть у {{linked}} из {{total}} участников."
     },
     "grid": {
-      "legend": "[RU] What each mark means",
-      "legendAbsent": "[RU] Blank: not in this episode",
-      "caption": "[RU] Episode by episode placements for {{edition}}. Each row is one entrant, each column one episode.",
+      "legend": "Что означают обозначения",
+      "legendAbsent": "Пусто: не в этом выпуске",
+      "caption": "Результаты по выпускам: {{edition}}. Каждая строка — один участник, каждый столбец — один выпуск.",
       "entrant": "Участник",
       "episodeN": "Выпуск {{n}}",
-      "absent": "[RU] not in this episode"
+      "absent": "не в этом выпуске"
     },
     "roster": {
       "place": "Место: {{n}}",
       "winnersOnly": "Победители",
       "search": "Искать участников",
-      "searchPlaceholder": "[RU] Search by name, season or hometown…",
+      "searchPlaceholder": "Поиск по имени, сезону или родному городу…",
       "filter": "Фильтровать участников",
-      "count": "[RU] {{shown}} of {{total}} entrants",
+      "count": "Участники: {{shown}} из {{total}}",
       "challengeWins": "Победы в испытаниях",
       "lipSyncs": "Липсинки",
       "age": "Возраст",
-      "showAll": "[RU] Show all {{n}} entrants",
+      "showAll": "Показать всех участников ({{n}})",
       "empty": "Участники не найдены."
     },
     "kind": {
@@ -8958,8 +8964,8 @@
     "table": {
       "search": "Искать сезоны",
       "searchPlaceholder": "Искать сезоны…",
-      "filterKind": "[RU] Filter by kind of competition",
-      "caption": "[RU] One row per season or edition, with its entrants, air dates and results.",
+      "filterKind": "Фильтр по виду конкурса",
+      "caption": "Одна строка на сезон или выпуск, с участниками и результатами.",
       "competition": "Конкурс",
       "edition": "Выпуск",
       "entrants": "Участники",
@@ -8970,7 +8976,7 @@
       "runnersUp": "Второе место",
       "missCongeniality": "Мисс Конгениальность",
       "outlet": "Канал / организатор",
-      "showAll": "[RU] Show all {{n}} seasons",
+      "showAll": "Показать все сезоны ({{n}})",
       "empty": "Сезоны не найдены.",
       "filterFormat": "Фильтр по формату",
       "hidden": "Скрыто",
@@ -8982,33 +8988,33 @@
     },
     "category": {
       "dragSeries": "Драг-шоу с конкурсом",
-      "dragSeriesBlurb": "[RU] Episodic television: the Drag Race franchises alongside independent shows like Dragula, La Más Draga and Drag Den. Each season carries an episode-by-episode placement grid.",
-      "dragKing": "Конкурсы дрэг-кингов",
-      "dragKingBlurb": "[RU] Competitions for drag kings. King of Drag is a television series and sits here rather than with the other series, because filed among the queen franchises it would be one row in thirty-three.",
+      "dragSeriesBlurb": "Многосерийные телешоу: франшизы Drag Race и независимые проекты, такие как Dragula, La Más Draga и Drag Den. Для каждого сезона есть таблица результатов по выпускам.",
+      "dragKing": "Конкурсы драг-кингов",
+      "dragKingBlurb": "Конкурсы для драг-кингов. King of Drag — телешоу, но оно находится здесь, а не среди других шоу: рядом с франшизами для драг-квин оно было бы одной строкой из тридцати трёх.",
       "dragPageant": "Драг-конкурсы красоты",
-      "dragPageantBlurb": "[RU] Drag pageantry systems, decided at a single event rather than across a season. Miss Gay America has run since 1973 and Miss Continental since 1980 — both older than the television.",
+      "dragPageantBlurb": "Драг-конкурсы красоты, которые решаются на одном мероприятии, а не за целый сезон. Miss Gay America проводится с 1973 года, Miss Continental — с 1980-го. Оба старше телевизионных шоу.",
       "transPageant": "Транс-конкурсы красоты",
-      "transPageantBlurb": "[RU] Beauty pageants for transgender women, including Miss International Queen — which describes itself as the world’s largest — and Miss T World.",
+      "transPageantBlurb": "Конкурсы красоты для трансгендерных женщин, в том числе Miss International Queen, который называет себя крупнейшим в мире, и Miss T World.",
       "gayTitle": "Гей-конкурсы на титул",
-      "gayTitleBlurb": "[RU] Titleholder contests for gay men. Mr Gay World is an international final; Mr Gay Europe describes itself as a competition about LGBTQIA+ themes rather than a pageant.",
-      "leatherTitle": "[RU] Leather & fetish titles",
-      "leatherTitleBlurb": "[RU] Leather and fetish title contests, both run as multi-day conventions. International Mr. Leather has been held since 1979 and calls itself a convention and competition, not a pageant.",
+      "gayTitleBlurb": "Конкурсы на титул для геев. Mr Gay World — международный финал. Mr Gay Europe называет себя конкурсом, посвящённым темам ЛГБТКИА+, а не конкурсом красоты.",
+      "leatherTitle": "Титулы кожаной и фетиш-сцены",
+      "leatherTitleBlurb": "Конкурсы на титулы кожаной и фетиш-сцены. Оба проходят как многодневные конвенты. International Mr. Leather проводится с 1979 года и называет себя конвентом и состязанием, а не конкурсом красоты.",
       "hubTitle": "Конкурсы по типам",
-      "hubIntro": "[RU] Comparison only makes sense between similar contests, so each type has its own page.",
+      "hubIntro": "Сравнивать имеет смысл только похожие конкурсы, поэтому у каждого вида своя страница.",
       "backToHub": "Все типы конкурсов",
-      "countLine": "[RU] {{competitions}} competitions · {{editions}} editions",
-      "dragSeriesMetaTitle": "[RU] Drag Competition Series: Every Season | Queer Guide",
-      "dragSeriesMetaDescription": "[RU] Every season of the Drag Race franchises and the independent drag competition series, with winners, runners-up and an episode-by-episode placement grid.",
-      "dragKingMetaTitle": "[RU] Drag King Competitions | Queer Guide",
-      "dragKingMetaDescription": "[RU] Drag king competitions: King of Drag and the San Francisco Drag King Contest, which has run since 1994.",
-      "dragPageantMetaTitle": "[RU] Drag Pageantry: Miss Gay America and Miss Continental | Queer Guide",
-      "dragPageantMetaDescription": "[RU] Drag pageantry systems: Miss Gay America since 1973 and Miss Continental since 1980, with every titleholder by year.",
-      "transPageantMetaTitle": "[RU] Transgender Beauty Pageants | Queer Guide",
-      "transPageantMetaDescription": "[RU] Transgender beauty pageants: Miss International Queen, Miss T World, Miss Star International and Miss Fabulous Thailand, with every titleholder by year.",
-      "gayTitleMetaTitle": "[RU] Gay Titleholder Contests: Mr Gay World and Mr Gay Europe | Queer Guide",
-      "gayTitleMetaDescription": "[RU] Gay titleholder contests: Mr Gay World, Mr Gay Europe and Mr. Gay India, with every titleholder by year.",
-      "leatherTitleMetaTitle": "[RU] Leather and Fetish Titles: IML and MIR | Queer Guide",
-      "leatherTitleMetaDescription": "[RU] Leather and fetish title contests: International Mr. Leather since 1979 and Mister International Rubber, with every titleholder by year."
+      "countLine": "Конкурсов: {{competitions}} · Выпусков: {{editions}}",
+      "dragSeriesMetaTitle": "Телевизионные драг-конкурсы: все сезоны | Queer Guide",
+      "dragSeriesMetaDescription": "Все сезоны франшиз Drag Race и независимых драг-шоу с победителями, вторыми местами и таблицей результатов по выпускам.",
+      "dragKingMetaTitle": "Конкурсы драг-кингов | Queer Guide",
+      "dragKingMetaDescription": "Конкурсы драг-кингов: King of Drag и San Francisco Drag King Contest, который проводится с 1994 года.",
+      "dragPageantMetaTitle": "Драг-конкурсы красоты: Miss Gay America и Miss Continental | Queer Guide",
+      "dragPageantMetaDescription": "Драг-конкурсы красоты: Miss Gay America с 1973 года и Miss Continental с 1980 года, все обладатели титулов по годам.",
+      "transPageantMetaTitle": "Конкурсы красоты для трансгендерных женщин | Queer Guide",
+      "transPageantMetaDescription": "Конкурсы красоты для трансгендерных женщин: Miss International Queen, Miss T World, Miss Star International и Miss Fabulous Thailand, все обладательницы титулов по годам.",
+      "gayTitleMetaTitle": "Гей-конкурсы на титул: Mr Gay World и Mr Gay Europe | Queer Guide",
+      "gayTitleMetaDescription": "Гей-конкурсы на титул: Mr Gay World, Mr Gay Europe и Mr. Gay India, все обладатели титулов по годам.",
+      "leatherTitleMetaTitle": "Титулы кожаной и фетиш-сцены: IML и MIR | Queer Guide",
+      "leatherTitleMetaDescription": "Конкурсы на титулы кожаной и фетиш-сцены: International Mr. Leather с 1979 года и Mister International Rubber, все обладатели титулов по годам."
     },
     "hubCountCompetitions_one": "{{count}} конкурс",
     "hubCountCompetitions_other": "{{count}} конкурса",
@@ -9023,33 +9029,33 @@
       "competitions": "Конкурсы",
       "editions": "Выпуски",
       "entrants": "Участий",
-      "linked": "[RU] Linked to a profile"
+      "linked": "Связано с профилем"
     },
     "backToPersonalities": "← Личности",
     "competedAs": "как {{name}}",
     "backToHub": "Назад ко всем конкурсам"
   },
   "styleguide": {
-    "metaTitle": "[RU] Editorial styleguide and tone of voice",
-    "metaDescription": "[RU] How queer.guide writes: the voice rules, the terminology we use and avoid, and the reasons for both. The same standard our automated content pipelines are given.",
+    "metaTitle": "Редакционное руководство по стилю и тону",
+    "metaDescription": "Как пишет queer.guide: правила стиля, термины, которые мы используем и которых избегаем, и причины этого. Тот же стандарт получают наши автоматические процессы работы с контентом.",
     "section": {
       "terminology": "Терминология",
       "examples": "Примеры",
       "machine": "Для машин"
     },
-    "terminologyLede": "[RU] Struck-through on the left is what we do not write. Bold on the right is what we write instead. The reason matters more than the rule: an editor who knows why a word is wrong can handle the word this table has not reached yet.",
+    "terminologyLede": "Слева зачёркнуто то, что мы не пишем. Справа жирным выделено то, что мы пишем вместо этого. Причина важнее правила: если редактор знает, почему слово не подходит, он справится и со словом, которого в этой таблице ещё нет.",
     "before": "До",
     "after": "После",
     "machine": {
-      "intro": "[RU] Everything above is compiled into a versioned system prompt and handed to every automated writing and enrichment job on this platform. It is published, not internal. If you build on our data, you can read exactly what our pipelines were told.",
-      "params": "[RU] format=text|json · profile=full|core|compact · v=1.0.0 pins a version. Versions are immutable, so a pinned request returns the same text forever.",
-      "semver": "[RU] Patch releases change wording. Minor releases add or relax a rule. Major releases reverse one, which is the only case where output validated against an earlier version needs re-checking."
+      "intro": "Всё, что изложено выше, собирается в системный промпт с номером версии и передаётся каждой автоматической задаче по написанию и дополнению контента на этой платформе. Он опубликован, а не скрыт. Если вы используете наши данные, вы можете прочитать, какие именно инструкции получили наши процессы.",
+      "params": "format=text|json · profile=full|core|compact · v=1.0.0 закрепляет версию. Версии неизменяемы, поэтому запрос с закреплённой версией всегда возвращает один и тот же текст.",
+      "semver": "Патч-версии меняют формулировки. Минорные версии добавляют или смягчают правило. Мажорные версии меняют правило на противоположное, и только в этом случае тексты, проверенные по более ранней версии, нужно проверить заново."
     },
     "breadcrumb": "Руководство по стилю",
     "eyebrow": "Редакционный стандарт v{{version}}",
     "eyebrowUnpublished": "Редакционный стандарт",
     "title": "Как мы пишем",
-    "lede": "[RU] The voice rules, the words we use and the words we do not, and the reasoning behind both. Community editors maintain this page, and the same rules are compiled into the instructions our automated content pipelines run on."
+    "lede": "Правила стиля, слова, которые мы используем и которых не используем, и причины этого. Страницу ведут редакторы из сообщества, и эти же правила входят в инструкции для наших автоматических процессов работы с контентом."
   },
   "podcasts": {
     "metaTitle": "ЛГБТК+ подкасты",
