@@ -1225,7 +1225,7 @@ main:has(.knowledge-header, #knowledge-sections, .knowledge-destination) {
 
 .knowledge-section-search button[type='submit'] {
   color: white;
-  background-color: var(--color-swatch-navy);
+  background-color: var(--color-track-ring);
 }
 
 :focus:not(:focus-visible) {
