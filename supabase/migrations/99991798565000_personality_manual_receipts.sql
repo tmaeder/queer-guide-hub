@@ -1,5 +1,6 @@
 -- Phase 1: private, non-fetching staff-submitted personality evidence receipts.
--- No personality, source, claim, queue, verification or publication state is changed.
+-- No personality, source, claim, queue, verification or publication fields are changed.
+-- A private sidecar records actual identity/supported-field/eligibility changes.
 -- Source URLs are untrusted TEXT. There is no fetch, link preview, promotion or UI
 -- in this migration. A separate, security-reviewed phase must handle those.
 set local lock_timeout = '15s';
@@ -35,6 +36,74 @@ create index personality_manual_receipts_field_time_idx
 
 comment on table api_private.personality_manual_receipts is
   'Private pending staff evidence intake; not verified claims, not worker input, never part of public projections. Receipts removed on legitimate parent deletion.';
+
+-- A durable change token for the exact relevant fields. The live personalities
+-- table has no guaranteed updated_at trigger, and PostgreSQL tuple/XID values
+-- are not durable identifiers across vacuum, rewrites and wraparound.
+-- Existing records start at token 0; no historical rows are rewritten/backfilled.
+-- New records and actual supported-field, identity or eligibility changes get a
+-- never-reused token. Unrelated maintenance updates do not advance the token.
+create sequence api_private.personality_manual_receipt_version_seq as bigint
+  minvalue 1 no cycle cache 1;
+revoke all on sequence api_private.personality_manual_receipt_version_seq
+  from public, anon, authenticated, service_role;
+
+create table api_private.personality_manual_receipt_versions (
+  personality_id uuid primary key references public.personalities(id) on delete cascade,
+  version bigint not null check (version > 0)
+);
+alter table api_private.personality_manual_receipt_versions enable row level security;
+revoke all on table api_private.personality_manual_receipt_versions
+  from public, anon, authenticated, service_role;
+comment on table api_private.personality_manual_receipt_versions is
+  'Private server-owned evidence version; one row per personality changed since activation. Initial absent token is 0.';
+
+create function api_private.advance_personality_manual_receipt_version()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  -- Existing table-row locks serialize all writes with the receipt RPC.
+  -- Sequence values may be skipped on rollback; reuse/cycling is prohibited.
+  insert into api_private.personality_manual_receipt_versions (personality_id, version)
+  values (new.id, nextval('api_private.personality_manual_receipt_version_seq'::regclass))
+  on conflict (personality_id)
+    do update set version = excluded.version;
+  return null;
+end;
+$function$;
+revoke all on function api_private.advance_personality_manual_receipt_version()
+  from public, anon, authenticated, service_role;
+
+-- INSERT must assign a fresh token even when a legitimate deletion/recreation
+-- reuses an ID. DELETE only cascades the private sidecar; the audit stays intact.
+create trigger personality_manual_receipt_version_insert
+  after insert on public.personalities for each row
+  execute function api_private.advance_personality_manual_receipt_version();
+
+-- Exact value comparison avoids side effects from unrelated/no-op writes.
+-- Inspect the final row after other before-triggers, not submitted values.
+-- No UPDATE OF filter: other BEFORE triggers can change a relevant field on
+-- updates targeting an unrelated column. The WHEN predicate restricts actual
+-- trigger execution and sidecar writes to changes in relevant values only.
+create trigger personality_manual_receipt_version_update
+  after update on public.personalities for each row
+  when (
+    row(old.name, old.wikidata_qid, old.birth_date, old.description,
+      old.lgbti_details, old.lgbti_connection, old.bio, old.profession,
+      old.pronouns, old.visibility, old.review_status, old.verification_status,
+      old.duplicate_of_id, old.is_adult, old.sanctions_status,
+      old.enrichment_status->'personhood'->>'verdict')
+    is distinct from
+    row(new.name, new.wikidata_qid, new.birth_date, new.description,
+      new.lgbti_details, new.lgbti_connection, new.bio, new.profession,
+      new.pronouns, new.visibility, new.review_status, new.verification_status,
+      new.duplicate_of_id, new.is_adult, new.sanctions_status,
+      new.enrichment_status->'personhood'->>'verdict')
+  )
+  execute function api_private.advance_personality_manual_receipt_version();
 
 -- Both RPCs require an authenticated, non-anonymous human staff request and live
 -- DB role membership, not editable user metadata or an old JWT staff claim.
@@ -79,6 +148,7 @@ declare
   v_identity jsonb;
   v_snapshot jsonb;
   v_basis text;
+  v_version text;
 begin
   if p_field_name is null or p_field_name not in
     ('description','lgbti_details','lgbti_connection','bio','profession','pronouns') then
@@ -92,7 +162,7 @@ begin
   end if;
 
   -- Intentionally the same error for unknown, archived, public, duplicate,
-  -- adult, non-person, sanctioned, unverified-QID or otherwise ineligible rows.
+  -- adult, non-person, sanctioned, missing/malformed-QID or otherwise ineligible rows.
   -- This phase is private draft evidence only, not public profile correction.
   if not found or r.duplicate_of_id is not null
     or coalesce(r.visibility, '') not in ('draft','private')
@@ -123,10 +193,16 @@ begin
     end if;
   end if;
   v_identity := api_private.personality_editorial_identity(to_jsonb(r));
+  -- Read only after holding the personality lock. In an existing untouched
+  -- row, the missing private sidecar is the initial version, not a wildcard.
+  -- Preserve bigint accuracy by serializing as text in the snapshot.
+  select coalesce((select version::text
+    from api_private.personality_manual_receipt_versions
+    where personality_id = r.id), '0') into v_version;
   v_snapshot := jsonb_build_object(
     'personality_id', r.id, 'field_name', p_field_name,
     'field_value', v_value, 'identity', v_identity,
-    'record_version', extract(epoch from r.updated_at),
+    'record_version', v_version,
     'visibility', r.visibility, 'review_status', r.review_status,
     'verification_status', r.verification_status,
     'connection_basis', v_basis
