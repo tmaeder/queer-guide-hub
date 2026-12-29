@@ -21,6 +21,7 @@ import { buildTagSuggestions } from '../_shared/scan-tags.ts'
 import { mergeExtractedItems } from '../_shared/scan-merge.ts'
 import { inheritPageVenueLocation } from '../_shared/scan-page-venue.ts'
 import { sameNightDuplicates, type DatedCandidate } from '../_shared/scan-event-duplicates.ts'
+import { resolveScannedDate, type DateQuestion } from '../_shared/scan-event-date.ts'
 
 /** A pasted link could not be read server-side (bot-blocked, JS-only, non-HTML,
  *  empty). Surfaced as a 422 so the client shows actionable copy instead of a 500. */
@@ -73,6 +74,8 @@ interface ExtractedItem {
   detected_type: DetectedType
   fields: Record<string, ExtractedField>
   raw_tags: string[]
+  /** Parts of an event's date that are not printed; the submitter is asked. */
+  date_question?: DateQuestion | null
 }
 
 /** Unified duplicate match shape returned to the client across all entity types. */
@@ -178,7 +181,7 @@ async function visionDescribeOnce(imageBase64: string, cfToken: string): Promise
 3. Visual hierarchy (what text is largest/most prominent?)
 4. Any logos, icons, or symbols
 5. Design patterns suggesting event type (party, workshop, pride, drag show, etc.)
-6. Any dates, times, prices, addresses, URLs, social media handles
+6. Any dates, times, prices, addresses, URLs, social media handles (dates exactly as printed: never add a year, day or time that is not there)
 7. Any venue names, organizer names, or brand names
 8. Language(s) used on the flyer
 9. Whether this appears to be an EVENT flyer or a VENUE/business card/listing
@@ -312,7 +315,8 @@ Rules:
 - Omit fields you cannot determine (see COMPACTNESS) rather than emitting null
 - For detected_type: "event" if there's a specific date/time; "hotel" for any accommodation; "news" for an article/blog post; "marketplace" for a product/service for sale; "organization" for a group/association/collective/operator that is not a physical place you visit; "venue" for any other business listing/card
 - tags: 2-6 SHORT lowercase topical keywords per item (themes, audience, vibe, category — e.g. "drag", "techno", "lesbian", "leather", "brunch"). Omit generic words like "event"/"venue"/"lgbtq". Omit the tags array entirely if none apply.
-- Parse dates to ISO 8601 when possible (use current year if year not specified)
+- date_text: the date and time copied word for word from the content.
+- start_date / end_date: ISO 8601, only with parts that are written in the content. If the year is not written, put XXXX in its place ("XXXX-01-15T22:00") — NEVER guess a year. If no time is written, give the date only ("2027-01-15"). If the day or month is not written, omit the field.
 - Extract ALL visible text into raw_text
 - Fill BOTH event_fields and venue_fields per item when possible (an event flyer often has venue data)
 - For pricing: extract presale price (advance tickets) into price_presale, box office/door price into price_box_office. If only one price exists, use price_box_office. If prices show different tiers (e.g., "€10 presale / €15 door"), extract both separately.
@@ -656,11 +660,13 @@ async function findDuplicates(entityType: string, title: string, supabase: Supab
 
 async function checkEventDuplicates(
   title: string | null | undefined,
-  startDate: string | null | undefined,
+  /** The scanned start, or every date it may turn out to be. */
+  startDates: string[],
   cityId: string | null,
   supabase: SupabaseClient,
 ): Promise<Array<{ id: string; title: string; start_date: string; score: number }>> {
-  if (!title || title.trim().length < 2) return []
+  // Without any date every past edition of a recurring night would match.
+  if (!title || title.trim().length < 2 || startDates.length === 0) return []
 
   const dups = await findDuplicates('event', title, supabase)
   if (dups.length > 0) {
@@ -671,31 +677,31 @@ async function checkEventDuplicates(
       .select('id, start_date')
       .in('id', dups.map((d) => d.id))
     const startById = new Map(((dated ?? []) as DatedCandidate[]).map((e) => [e.id, e.start_date]))
-    const sameNight = sameNightDuplicates(
-      dups.map((d) => ({
-        id: d.id as string,
-        title: d.title as string,
-        start_date: startById.get(d.id) ?? null,
-        score: d.title_sim ?? d.vec_sim ?? 0.6,
-      })),
-      startDate,
-    )
+    const candidates = dups.map((d) => ({
+      id: d.id as string,
+      title: d.title as string,
+      start_date: startById.get(d.id) ?? null,
+      score: d.title_sim ?? d.vec_sim ?? 0.6,
+    }))
+    const sameNight = candidates.filter((d) => startDates.some((s) => sameNightDuplicates([d], s).length > 0))
     if (sameNight.length > 0) return sameNight.map((d) => ({ ...d, start_date: d.start_date ?? '' }))
   }
 
   // Fallback: title + date proximity check
-  if (!startDate) return []
-  const { data } = await supabase
-    .from('events')
-    .select('id, title, start_date')
-    .ilike('title', `%${title.trim().slice(0, 50)}%`)
-    .gte('start_date', new Date(new Date(startDate).getTime() - 86400000).toISOString())
-    .lte('start_date', new Date(new Date(startDate).getTime() + 86400000).toISOString())
-    .limit(5)
+  const found = await Promise.all(startDates.map((startDate) =>
+    supabase
+      .from('events')
+      .select('id, title, start_date')
+      .ilike('title', `%${title.trim().slice(0, 50)}%`)
+      .gte('start_date', new Date(new Date(startDate).getTime() - 86400000).toISOString())
+      .lte('start_date', new Date(new Date(startDate).getTime() + 86400000).toISOString())
+      .limit(5)
+  ))
+  const data = found.flatMap((f) => f.data ?? [])
 
   // deno-lint-ignore no-explicit-any
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (data || []).map((e: any) => ({
+  return data.map((e: any) => ({
     ...e,
     score: e.title.toLowerCase() === title.toLowerCase() ? 1.0 : 0.6,
   }))
@@ -1064,6 +1070,26 @@ Deno.serve(async (req) => {
     const extraction = await structureExtraction(contentForStructuring, supabase, isTextMode, hint_city, hint_country)
     console.log(`Extracted ${extraction.items.length} item(s)`)
 
+    // A year, day or time the model filled in without it being on the flyer is
+    // dropped here and asked for on the results screen.
+    const scannedAt = new Date()
+    for (const item of extraction.items) {
+      if (item.detected_type !== 'event') continue
+      const { start_date, end_date, date_text } = item.fields
+      const { start, end, question } = resolveScannedDate({
+        start: start_date?.value,
+        end: end_date?.value,
+        dateText: date_text?.value,
+        source: contentForStructuring,
+        now: scannedAt,
+      })
+      if (start) item.fields.start_date = { ...start_date, value: start }
+      else delete item.fields.start_date
+      if (end) item.fields.end_date = { ...end_date, value: end }
+      else delete item.fields.end_date
+      item.date_question = question
+    }
+
     // Step 3: Per-item entity matching
     console.log('Matching entities...')
     const itemsWithMatches = await Promise.all(
@@ -1081,13 +1107,16 @@ Deno.serve(async (req) => {
         const matchedCity = await resolveCity(cityName, matchedCountry?.id || null, supabase)
         const cityId = matchedCity?.id || null
 
+        const startValue = item.fields.start_date?.value as string | undefined
+        const possibleStarts = startValue ? [startValue] : item.date_question?.occurrences ?? []
+
         // venue_candidates: link an event/hotel to an existing venue.
         const venueName = type === 'event' ? item.fields.venue_name?.value as string : title
 
         const [venueCandidates, duplicateEvents, duplicateVenues, simpleDups, tagSuggestions] = await Promise.all([
           matchVenues(venueName, cityId, supabase),
           type === 'event'
-            ? checkEventDuplicates(title, item.fields.start_date?.value as string, cityId, supabase)
+            ? checkEventDuplicates(title, possibleStarts, cityId, supabase)
             : Promise.resolve([]),
           isVenueLike ? checkVenueDuplicates(title, cityId, supabase) : Promise.resolve([]),
           type === 'news'
@@ -1110,6 +1139,7 @@ Deno.serve(async (req) => {
         return {
           detected_type: type,
           fields: item.fields,
+          date_question: item.date_question ?? null,
           tag_suggestions: tagSuggestions,
           matches: {
             venue_candidates: venueCandidates,

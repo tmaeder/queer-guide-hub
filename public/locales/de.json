@@ -284,6 +284,21 @@
     "retreat": "Retreat"
   },
   "submission": {
+    "dateQuestion": {
+      "title": "Das Datum ist unvollständig",
+      "year": "Es steht kein Jahr dabei. Welches Jahr ist richtig?",
+      "time": "Es steht keine Uhrzeit dabei. Wann beginnt es?",
+      "date": "Es wurde kein eindeutiges Datum gefunden. Wann ist es?",
+      "printed": "Gedruckt: {{text}}",
+      "weekdayFits": "passt zum gedruckten Wochentag",
+      "otherYear": "Anderes Jahr",
+      "startTime": "Beginn",
+      "timeUnknown": "Uhrzeit unbekannt",
+      "forAll": "Deine Antwort gilt für alle Events, bei denen die Angabe fehlt. Du kannst jedes unten einzeln ändern.",
+      "openItem": "Beantworte oben die Frage zum Datum",
+      "enterStart": "Gib ein Startdatum ein",
+      "blocked": "Beantworte vor dem Absenden oben die Fragen zum Datum."
+    },
     "errors": {
       "title": "Scan fehlgeschlagen",
       "retry": "Erneut versuchen",
@@ -2165,26 +2180,14 @@
       "description": "Wer benachrichtigt wird, wenn du SOS sendest. Die Personen bekommen einen Alarm auf Queer Guide, mit deinem Standort, falls dein Gerät ihn teilt.",
       "toggle": "SOS-Kontakt",
       "toggleLabel": "SOS-Kontakt: {{name}}",
-      "choose": "Kontakte auswählen",
-      "audienceAll": "Alle Freund*innen ({{total}})",
-      "audienceChosen": "Nur ausgewählte Personen ({{total}})",
       "nobody": "Niemand ist ausgewählt. Ein SOS würde niemanden erreichen. Wähle mindestens eine Person.",
       "search": "Freund*innen suchen",
-      "notice": "Ausgewählte Personen bekommen eine Nachricht, damit sie vorbereitet sind. Wenn du sie entfernst, erfahren sie das nicht.",
+      "notice": "Wen du einschaltest, der bekommt eine Nachricht, um vorbereitet zu sein. Vom Ausschalten erfährt niemand.",
       "loading": "SOS-Kontakte werden geladen",
       "loadFailed": "Deine SOS-Kontakte konnten nicht geladen werden.",
       "saveFailed": "Deine SOS-Kontakte konnten nicht gespeichert werden.",
-      "promptTitle": "Diese Person bei einem SOS benachrichtigen?",
-      "promptBody": "Die Person erfährt, dass du sie ausgewählt hast.",
-      "promptPendingBody": "Gilt, sobald die Person deine Anfrage annimmt.",
-      "promptYes": "Ja, benachrichtigen",
-      "promptAllTitle": "Dein SOS geht an alle deine Freund*innen",
-      "promptAllBody": "Das schließt jetzt auch diese Person ein.",
-      "narrowTitle": "Nur ausgewählte Personen benachrichtigen?",
-      "narrowBody": "Dein SOS geht gerade an alle deine Freund*innen. Wenn du {{name}} auswählst, geht es nur noch an ausgewählte Personen. {{name}} bekommt eine Nachricht.",
-      "narrowConfirm": "Nur ausgewählte Personen",
-      "keepAll": "Weiter alle benachrichtigen",
-      "confirmChosen": "Dies benachrichtigt sofort {{names}}. Dein Standort wird geteilt, falls verfügbar."
+      "confirmChosen": "Dies benachrichtigt sofort {{names}}. Dein Standort wird geteilt, falls verfügbar.",
+      "summary": "{{on}} von {{total}} Freund*innen bekommen dein SOS"
     },
     "howItWorks": "So funktioniert SOS",
     "notEmergency": "SOS ruft weder Polizei noch Rettungsdienst. Bei akuter Gefahr ruf zuerst den Notruf an.",
@@ -2217,6 +2220,17 @@
       "accuracy": "Auf etwa {{meters}} m genau",
       "directions": "Route in Google Maps",
       "locationDeleted": "Der Standort wurde nach 7 Tagen gelöscht."
+    },
+    "ask": {
+      "someone": "diese Person",
+      "title": "Soll {{name}} dein SOS bekommen?",
+      "body": "Bei einem SOS wird {{name}} sofort alarmiert und sieht deinen Standort, falls verfügbar.",
+      "pending": "Das gilt, sobald deine Anfrage angenommen wurde.",
+      "yesSend": "Ja, und Anfrage senden",
+      "noSend": "Nein, nur Anfrage senden",
+      "yesAccept": "Ja, und annehmen",
+      "noAccept": "Nein, nur annehmen",
+      "hint": "Du kannst das jederzeit unter Profil → SOS-Kontakte ändern."
     }
   },
   "events": {
@@ -4923,6 +4937,7 @@
       "signedOutEmptyTitle": "Melde dich an, um Mitglieder zu sehen",
       "signedOutEmptyBody": "Mitgliederprofile sind sichtbar, sobald du angemeldet bist.",
       "ageFilterHint": "Es erscheinen nur Mitglieder, die ihr Alter im Profil zeigen.",
+      "genderFilterHint": "Es erscheinen nur Mitglieder, die dir ihr Geschlecht zeigen.",
       "interestFilterHint": "Mitglieder, die eines davon gewählt haben und ihre Interessen zeigen."
     },
     "friends": {
