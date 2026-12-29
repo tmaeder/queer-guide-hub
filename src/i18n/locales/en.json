@@ -1611,6 +1611,31 @@
       "error": "Your answer could not be saved. Try again.",
       "invalidLink": "Enter a full web address, starting with https://.",
       "rateLimited": "You have answered for 10 places today. Try again tomorrow."
+    },
+    "checkInDialog": {
+      "title": "Private check-in",
+      "privacyTitle": "Your location is protected",
+      "privacyBody": "Your exact location is deleted after 30 days. The check-in itself stays. Choose who can see it below.",
+      "visible": "Make check-in visible to others",
+      "locationVisibility": "Location visibility",
+      "optionPrivate": "Private (only you)",
+      "optionFriends": "Friends only (approximate)",
+      "optionPublic": "Public (very approximate)",
+      "hintPrivate": "Only you can see your exact location.",
+      "hintFriends": "Friends see your location to within about 100 m.",
+      "hintPublic": "Others see your location to within about 1 km.",
+      "submitting": "Checking in…",
+      "tooFarTitle": "Too far from the venue",
+      "tooFarBody": "You must be within {{max}} m of the venue to check in. You are {{distance}} m away.",
+      "successTitle": "You are checked in",
+      "successPrivate": "Only you can see this check-in.",
+      "successPublic": "Your friends can see this check-in.",
+      "deniedTitle": "Location access denied",
+      "deniedBody": "Allow location access to check in at venues.",
+      "timeoutTitle": "Location timed out",
+      "timeoutBody": "Your location could not be determined. Please try again.",
+      "failedTitle": "Check-in failed",
+      "failedBody": "The check-in did not work. Please try again."
     }
   },
   "marketplace": {

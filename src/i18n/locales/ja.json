@@ -2390,6 +2390,31 @@
       "error": "回答を保存できませんでした。もう一度お試しください。",
       "invalidLink": "https:// で始まる完全なURLを入力してください。",
       "rateLimited": "今日はすでに10か所について回答しました。明日もう一度お試しください。"
+    },
+    "checkInDialog": {
+      "title": "プライベートチェックイン",
+      "privacyTitle": "位置情報は保護されます",
+      "privacyBody": "正確な位置情報は30日後に削除されます。チェックインの記録は残ります。公開範囲を下で選んでください。",
+      "visible": "チェックインを他の人に公開する",
+      "locationVisibility": "位置情報の公開範囲",
+      "optionPrivate": "非公開（自分のみ）",
+      "optionFriends": "友達のみ（おおよその位置）",
+      "optionPublic": "公開（かなり大まかな位置）",
+      "hintPrivate": "正確な位置を見られるのは自分だけです。",
+      "hintFriends": "友達には約100mの精度で位置が表示されます。",
+      "hintPublic": "他の人には約1kmの精度で位置が表示されます。",
+      "submitting": "チェックイン中…",
+      "tooFarTitle": "場所から離れすぎています",
+      "tooFarBody": "チェックインするには場所から{{max}}m以内にいる必要があります。現在{{distance}}m離れています。",
+      "successTitle": "チェックインしました",
+      "successPrivate": "このチェックインは自分だけに表示されます。",
+      "successPublic": "このチェックインは友達に表示されます。",
+      "deniedTitle": "位置情報へのアクセスが拒否されました",
+      "deniedBody": "チェックインするには位置情報へのアクセスを許可してください。",
+      "timeoutTitle": "位置情報の取得がタイムアウトしました",
+      "timeoutBody": "位置を特定できませんでした。もう一度お試しください。",
+      "failedTitle": "チェックインに失敗しました",
+      "failedBody": "チェックインできませんでした。もう一度お試しください。"
     }
   },
   "marketplace": {

@@ -2390,6 +2390,31 @@
       "error": "Não foi possível guardar a tua resposta. Tenta novamente.",
       "invalidLink": "Introduz um endereço web completo que comece por https://.",
       "rateLimited": "Hoje já respondeste sobre 10 lugares. Tenta novamente amanhã."
+    },
+    "checkInDialog": {
+      "title": "Check-in privado",
+      "privacyTitle": "Sua localização está protegida",
+      "privacyBody": "Sua localização exata é excluída após 30 dias. O check-in é mantido. Escolha abaixo quem pode vê-lo.",
+      "visible": "Tornar o check-in visível para outras pessoas",
+      "locationVisibility": "Visibilidade da localização",
+      "optionPrivate": "Privada (só você)",
+      "optionFriends": "Só amizades (aproximada)",
+      "optionPublic": "Pública (muito aproximada)",
+      "hintPrivate": "Só você pode ver sua localização exata.",
+      "hintFriends": "Suas amizades veem sua localização com precisão de cerca de 100 m.",
+      "hintPublic": "Outras pessoas veem sua localização com precisão de cerca de 1 km.",
+      "submitting": "Fazendo check-in…",
+      "tooFarTitle": "Longe demais do local",
+      "tooFarBody": "Você precisa estar a no máximo {{max}} m do local para fazer check-in. Você está a {{distance}} m.",
+      "successTitle": "Check-in feito",
+      "successPrivate": "Só você pode ver este check-in.",
+      "successPublic": "Suas amizades podem ver este check-in.",
+      "deniedTitle": "Acesso à localização negado",
+      "deniedBody": "Permita o acesso à localização para fazer check-in nos locais.",
+      "timeoutTitle": "Tempo de localização esgotado",
+      "timeoutBody": "Não foi possível determinar sua localização. Tente novamente.",
+      "failedTitle": "Falha no check-in",
+      "failedBody": "O check-in não funcionou. Tente novamente."
     }
   },
   "marketplace": {

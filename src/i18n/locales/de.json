@@ -2635,6 +2635,31 @@
       "error": "Deine Antwort konnte nicht gespeichert werden. Versuche es erneut.",
       "invalidLink": "Gib eine vollständige Webadresse ein, die mit https:// beginnt.",
       "rateLimited": "Du hast heute schon für 10 Orte geantwortet. Versuche es morgen wieder."
+    },
+    "checkInDialog": {
+      "title": "Privat einchecken",
+      "privacyTitle": "Dein Standort ist geschützt",
+      "privacyBody": "Dein genauer Standort wird nach 30 Tagen gelöscht. Der Check-in selbst bleibt. Wähle unten, wer ihn sehen kann.",
+      "visible": "Check-in für andere sichtbar machen",
+      "locationVisibility": "Sichtbarkeit des Standorts",
+      "optionPrivate": "Privat (nur du)",
+      "optionFriends": "Nur Freund*innen (ungefähr)",
+      "optionPublic": "Öffentlich (sehr ungefähr)",
+      "hintPrivate": "Nur du siehst deinen genauen Standort.",
+      "hintFriends": "Freund*innen sehen deinen Standort auf etwa 100 m genau.",
+      "hintPublic": "Andere sehen deinen Standort auf etwa 1 km genau.",
+      "submitting": "Wird eingecheckt …",
+      "tooFarTitle": "Zu weit vom Ort entfernt",
+      "tooFarBody": "Zum Einchecken musst du höchstens {{max}} m vom Ort entfernt sein. Du bist {{distance}} m entfernt.",
+      "successTitle": "Du bist eingecheckt",
+      "successPrivate": "Nur du siehst diesen Check-in.",
+      "successPublic": "Deine Freund*innen können diesen Check-in sehen.",
+      "deniedTitle": "Standortzugriff verweigert",
+      "deniedBody": "Erlaube den Zugriff auf deinen Standort, um an Orten einzuchecken.",
+      "timeoutTitle": "Standortabfrage abgelaufen",
+      "timeoutBody": "Dein Standort konnte nicht ermittelt werden. Bitte versuche es noch einmal.",
+      "failedTitle": "Einchecken fehlgeschlagen",
+      "failedBody": "Das Einchecken hat nicht geklappt. Bitte versuche es noch einmal."
     }
   },
   "marketplace": {

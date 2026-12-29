@@ -2390,6 +2390,31 @@
       "error": "无法保存你的回答，请重试。",
       "invalidLink": "请输入以 https:// 开头的完整网址。",
       "rateLimited": "你今天已就 10 个地点作答，请明天再试。"
+    },
+    "checkInDialog": {
+      "title": "私密签到",
+      "privacyTitle": "你的位置受到保护",
+      "privacyBody": "你的精确位置会在 30 天后删除，签到记录会保留。请在下方选择谁可以看到。",
+      "visible": "让其他人看到此签到",
+      "locationVisibility": "位置可见范围",
+      "optionPrivate": "私密（仅自己）",
+      "optionFriends": "仅好友（大致位置）",
+      "optionPublic": "公开（非常粗略）",
+      "hintPrivate": "只有你能看到自己的精确位置。",
+      "hintFriends": "好友看到的位置精度约为 100 米。",
+      "hintPublic": "其他人看到的位置精度约为 1 公里。",
+      "submitting": "正在签到…",
+      "tooFarTitle": "离场所太远",
+      "tooFarBody": "你必须在场所 {{max}} 米以内才能签到。你目前距离 {{distance}} 米。",
+      "successTitle": "签到成功",
+      "successPrivate": "只有你能看到此签到。",
+      "successPublic": "你的好友可以看到此签到。",
+      "deniedTitle": "位置访问被拒绝",
+      "deniedBody": "请允许访问位置，以便在场所签到。",
+      "timeoutTitle": "获取位置超时",
+      "timeoutBody": "无法确定你的位置，请重试。",
+      "failedTitle": "签到失败",
+      "failedBody": "签到未成功，请重试。"
     }
   },
   "marketplace": {
