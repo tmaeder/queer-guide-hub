@@ -353,12 +353,28 @@ export async function fetchEventsPage(
     }
 
     if (filters?.search) {
-      // Scanning all historical descriptions exceeds the anonymous query timeout.
       const pattern = `"%${filters.search.replace(/["\\]/g, '\\$&')}%"`;
-      const description = `description.ilike.${pattern}`;
-      query = query.or(
-        `title.ilike.${pattern},${filters.catalogue ? `and(start_date.gte.${nowIso},${description})` : description}`,
-      );
+      if (filters.catalogue) {
+        // Combining description ILIKE with the all-years title scan exceeds
+        // the anonymous timeout. Bound the supplemental IDs to fit the URL.
+        const upcoming = supabase
+          .from('events')
+          .select('id')
+          .eq('is_public', true)
+          .is('duplicate_of_id', null)
+          .gte('start_date', nowIso)
+          .ilike('description', `%${filters.search}%`)
+          .order('start_date')
+          .limit(100);
+        const matches = filters.includePast
+          ? []
+          : ((await (signal ? upcoming.abortSignal(signal) : upcoming)).data ?? []);
+        query = matches.length
+          ? query.or(`title.ilike.${pattern},id.in.(${matches.map((row) => row.id).join(',')})`)
+          : query.ilike('title', `%${filters.search}%`);
+      } else {
+        query = query.or(`title.ilike.${pattern},description.ilike.${pattern}`);
+      }
     }
 
     if (typeof page === 'number') {
