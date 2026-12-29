@@ -16,6 +16,8 @@ const KEEP = '49e8ed01-ab7a-4d6a-b01a-df6aff089b2c';
 const DROP = 'f3ab67a1-d8cb-45da-9c48-47f1e608b769';
 const MOVED_KEEP = '1eda4bee-653b-4d0e-939d-a62fe11aff31';
 const MOVED_DROP = 'f66ea15c-b3ca-4f1d-a4e5-5b0e2391623a';
+const AIDSHILFE = '51abd81a-f66b-44d0-91ce-6a7d6d695998';
+const AIDSHILFE_ORG = 'de8c1e18-5ca9-4191-862f-36dba3f7ed27';
 const LOCAL = '00000000-0000-4000-8000-000000000001';
 
 let db: PGlite;
@@ -53,7 +55,9 @@ beforeAll(async () => {
       ('${DROP}', '+494903023638818', 'Motzstraße 30, 10777 Berlin, Germany'),
       ('${MOVED_KEEP}', '+493011111111', 'Rüdersdorfer Str. 70'),
       ('${MOVED_DROP}', '+494903029360210', 'Am Wriezener Bahnhof'),
+      ('${AIDSHILFE}', null, 'Lange Reihe 30-32'),
       ('${LOCAL}', '+494902912345', 'Jemgum');
+    insert into public.organizations (id, phone) values ('${AIDSHILFE_ORG}', '+492351990');
     insert into public.organizations (phone) values ('+494903023620354');
   `);
   // The defect exists before the migration, so the assertions below prove the fix.
@@ -89,7 +93,9 @@ describe('data repair', () => {
   it('corrects venues and organisations, not real 0490x numbers', async () => {
     expect((await venue(DROP)).phone).toBe('+493023638818');
     expect((await venue(LOCAL)).phone).toBe('+494902912345');
-    const org = await db.query<{ phone: string }>('select phone from public.organizations');
+    const org = await db.query<{ phone: string }>(
+      `select phone from public.organizations where id <> '${AIDSHILFE_ORG}'`,
+    );
     expect(org.rows[0].phone).toBe('+493023620354');
   });
 
@@ -103,6 +109,14 @@ describe('data repair', () => {
 
   it('skips a pair whose numbers no longer agree', async () => {
     expect((await venue(MOVED_DROP)).duplicate_of_id).toBeNull();
+  });
+
+  it('gives Aidshilfe Hamburg its number with the Hamburg area code', async () => {
+    expect((await venue(AIDSHILFE)).phone).toBe('+49402351990');
+    const org = await db.query<{ phone: string }>(
+      `select phone from public.organizations where id = '${AIDSHILFE_ORG}'`,
+    );
+    expect(org.rows[0].phone).toBe('+49402351990');
   });
 
   it('can run twice', async () => {

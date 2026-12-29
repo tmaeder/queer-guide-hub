@@ -109,6 +109,14 @@ begin
     end if;
   end loop;
   raise notice 'venues merged: %', v_merged;
+
+  -- Aidshilfe Hamburg: the Hamburg area code was missing, so 2351990 was read as
+  -- a Luedenscheid number. +49 40 2351990 per its Google Maps listing, sent by
+  -- the owner on 2026-12-29. The venue had no number.
+  update public.organizations set phone = '+49402351990'
+   where id = 'de8c1e18-5ca9-4191-862f-36dba3f7ed27' and phone = '+492351990';
+  update public.venues set phone = '+49402351990'
+   where id = '51abd81a-f66b-44d0-91ce-6a7d6d695998' and phone is null;
 end
 $fix$;
 
