@@ -2,7 +2,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 const migration = readFileSync(
-  'supabase/migrations/99991798510010_review_legacy_theatre_occurrence_restore.sql',
+  'supabase/migrations/99991798536350_review_legacy_theatre_occurrence_restore.sql',
   'utf8',
 );
 const id = (n: number) => `ff000000-0000-0000-0000-${String(n).padStart(12, '0')}`;

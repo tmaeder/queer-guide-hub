@@ -161,13 +161,13 @@ it('actual preview projection exposes only allowlisted date precision markers, w
     await db.exec('reset role');
     await db.exec(
       readFileSync(
-        'supabase/migrations/99991798510008_event_merge_preview_date_precision.sql',
+        'supabase/migrations/99991798536348_event_merge_preview_date_precision.sql',
         'utf8',
       ),
     );
     await db.exec(
       readFileSync(
-        'supabase/migrations/99991798510008_event_merge_preview_date_precision.sql',
+        'supabase/migrations/99991798536348_event_merge_preview_date_precision.sql',
         'utf8',
       ),
     );

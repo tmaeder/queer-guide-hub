@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
 const sql = readFileSync(
-  'supabase/migrations/99991798510006_festival_staff_city_relink_geo.sql',
+  'supabase/migrations/99991798536346_festival_staff_city_relink_geo.sql',
   'utf8',
 );
 const id = (n: number) => `ff000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
