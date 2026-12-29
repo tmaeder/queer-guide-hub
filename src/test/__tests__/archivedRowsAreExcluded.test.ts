@@ -14,8 +14,6 @@ import { describe, expect, it } from 'vitest';
  *               archived rows. Searching "Padova" returned the archived ghost
  *               ABOVE the real city Padua. The detail page and the crawler
  *               renderer had no gate either.
- *   events      `status='cancelled'` was filtered on the list and in the
- *               sitemap, but not on the detail page or in the crawler HTML.
  *   marketplace `status='inactive'` (8,198 rows) was filtered on the list; the
  *               detail page relied on an RLS policy that could not work — its
  *               `venue_id IS NULL` disjunct made the status test a no-op.
@@ -148,31 +146,16 @@ describe('archived cities are excluded', () => {
   });
 });
 
-describe('archived events are excluded', () => {
-  it('the detail fetcher excludes cancelled', () => {
-    const body = fnBody(read('src/hooks/usePageFetchers.ts'), 'fetchEventBySlugOrId');
-    expect(body).not.toBe('');
-    expect(body).toMatch(/status\.not\.in\.\(cancelled,unconfirmed\)/);
-    // NULL-safe: the column is nullable, and a bare .neq() drops NULL rows
-    // because NULL <> 'x' is NULL. A NULL-status event would 404 forever.
-    expect(body).toMatch(/status\.is\.null/);
-  });
-
-  it('the crawler renderer excludes cancelled (and unconfirmed horizon dates)', () => {
-    const body = fnBody(read('functions/_lib/detail.ts'), 'eventDetail');
-    expect(body).toMatch(/status=not\.in\.\(cancelled,unconfirmed\)/);
-  });
-
-  it("'completed' is NOT excluded anywhere", () => {
-    // ~99% of this corpus is past events (the Wayback import). They are
-    // archived by neither convention and must keep their pages.
+describe('public event details', () => {
+  it('uses publication and editorial archive independently of organizer status', () => {
     const hook = fnBody(read('src/hooks/usePageFetchers.ts'), 'fetchEventBySlugOrId');
     const edge = fnBody(read('functions/_lib/detail.ts'), 'eventDetail');
-    expect(hook.includes('neq.completed')).toBe(false);
-    expect(edge.includes('status=neq.completed')).toBe(false);
-    // nor inside the exclusion list that replaced neq.cancelled
-    expect(/not\.in\.\([^)]*completed/.test(hook)).toBe(false);
-    expect(/not\.in\.\([^)]*completed/.test(edge)).toBe(false);
+    expect(hook).toContain(".eq('is_public', true)");
+    expect(edge).toContain('is_public=eq.true');
+    for (const body of [hook, edge]) {
+      expect(body).toContain('review_status.is.null,review_status.neq.archived');
+      expect(body).not.toMatch(/status[.=]not\.in/);
+    }
   });
 });
 
