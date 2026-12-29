@@ -35,6 +35,9 @@ export const hotelFields: FieldConfig[] = [
     type: 'location',
     group: 'location',
     resolverType: 'address',
+    requirePropertyAddress: true,
+    helpText:
+      'Changing the address or locality clears the old map pin. Select the matching property to establish a new pin.',
     relatedFields: {
       city: 'city',
       state: 'state',

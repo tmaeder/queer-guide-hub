@@ -20,6 +20,8 @@ import { useVenueCategoryLabel } from '@/lib/venueCategories';
 import { StationBadge } from '@/components/ui/StationBadge';
 import { localizedField, type I18nMap } from '@/lib/localizeContent';
 import { isOpenNow } from '@/utils/openingHours';
+import { cardPlaceLabel } from '@/lib/cardPlaceLabel';
+import { dropCategoryTags } from '@/lib/venueCardTags';
 import { descriptionSummary } from '@/lib/descriptionText';
 
 type Venue = Database['public']['Tables']['venues']['Row'];
@@ -59,8 +61,8 @@ function VenueCardImpl({
       : null;
   const isVerified = venue?.verified === true;
   const isClosed = !!venue?.closed_at && new Date(venue.closed_at) <= new Date();
-  const topTags = useKinkCardTags(venue?.tags);
-  const locationLabel = venue ? [venue.city, venue.state].filter(Boolean).join(', ') : '';
+  const topTags = dropCategoryTags(useKinkCardTags(venue?.tags), venue?.category);
+  const locationLabel = venue ? cardPlaceLabel(venue, i18n.language || 'en') : '';
 
   // Single overlay slot — priority order
   const overlay: { label: string; variant: 'closed' | 'open' } | null = isClosed

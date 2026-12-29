@@ -24,7 +24,7 @@ async function captureCount(page: Page): Promise<{ total: number; non_adult: num
       /* body already discarded — leave null and let the caller report it */
     }
   });
-  await page.goto('/tags');
+  await page.goto('/tags?view=list');
   for (let i = 0; i < 60; i++) {
     if (payload) break;
     await page.waitForTimeout(400);
@@ -82,7 +82,7 @@ test.describe('@safety /tags gated-terms notice', () => {
 
   test('a signed-in reader is not told anything is withheld', async ({ page }) => {
     // Default context: signed in wherever E2E_ADMIN_* / E2E_STORAGE_STATE exist.
-    await page.goto('/tags');
+    await page.goto('/tags?view=list');
     await page.waitForLoadState('networkidle').catch(() => {});
 
     const signedIn = await hasSession(page);

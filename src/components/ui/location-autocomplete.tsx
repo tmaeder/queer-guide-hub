@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { MapPin, Check, Navigation } from '@/components/icons';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { isPropertyGeocode } from '@/lib/cms/hotelLocation';
 
 interface LocationSuggestion {
   id: string;
@@ -37,6 +38,8 @@ interface LocationAutocompleteProps {
   disabled?: boolean;
   className?: string;
   label?: string;
+  /** Only explicit property/address choices; never use current device location or city centroids. */
+  requirePropertyAddress?: boolean;
 }
 
 export function LocationAutocomplete({
@@ -47,6 +50,7 @@ export function LocationAutocomplete({
   required = false,
   disabled = false,
   label = 'Address',
+  requirePropertyAddress = false,
 }: LocationAutocompleteProps) {
   const [suggestions, setSuggestions] = useState<LocationSuggestion[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -55,17 +59,46 @@ export function LocationAutocomplete({
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const [isValidated, setIsValidated] = useState(false);
   const [inputValue, setInputValue] = useState(value);
+  const controlledPropertyAddress = requirePropertyAddress ? value : null;
+  const [previousValue, setPreviousValue] = useState(controlledPropertyAddress);
   const { toast } = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
   const suggestionsRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout>();
+  const addressRef = useRef(value);
+  const requestVersion = useRef(0);
+
+  // A controlled hotel's address can be reset by its editor while a lookup
+  // is in flight. Adjust the associated UI state during the render that sees
+  // the changed prop, rather than setting additional state from an effect.
+  if (previousValue !== controlledPropertyAddress) {
+    setPreviousValue(controlledPropertyAddress);
+    if (requirePropertyAddress && inputValue !== value) {
+      setInputValue(value);
+      setIsValidated(false);
+      setSuggestions([]);
+      setShowSuggestions(false);
+      setSelectedIndex(-1);
+      setIsLoading(false);
+    }
+  }
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- effect synchronizes state with external props/data; React Compiler can't infer the sync direction. Documented exemption from the eslint.config.js staged-ratchet plan.
     setInputValue(value);
   }, [value]);
 
+  useLayoutEffect(() => {
+    if (requirePropertyAddress && addressRef.current !== value) {
+      addressRef.current = value;
+      requestVersion.current += 1;
+    }
+  }, [value, requirePropertyAddress]);
+
   const searchAddresses = async (query: string) => {
+    if (requirePropertyAddress && query !== addressRef.current) return;
+    const version = ++requestVersion.current;
+    const obsolete = () => requirePropertyAddress && version !== requestVersion.current;
     if (query.length < 3) {
       setSuggestions([]);
       return;
@@ -80,11 +113,14 @@ export function LocationAutocomplete({
         },
       });
 
+      if (obsolete()) return;
       if (error) throw error;
 
-      setSuggestions(data.features || []);
+      const features: LocationSuggestion[] = data.features || [];
+      setSuggestions(requirePropertyAddress ? features.filter(isPropertyGeocode) : features);
       setShowSuggestions(true);
     } catch (error: unknown) {
+      if (obsolete()) return;
       console.error('Geocoding error:', error);
 
       toast({
@@ -96,7 +132,7 @@ export function LocationAutocomplete({
       setSuggestions([]);
       setShowSuggestions(false);
     } finally {
-      setIsLoading(false);
+      if (!obsolete()) setIsLoading(false);
     }
   };
 
@@ -104,6 +140,13 @@ export function LocationAutocomplete({
     if (disabled) return;
 
     const newValue = e.target.value;
+    if (requirePropertyAddress) {
+      addressRef.current = newValue;
+      requestVersion.current += 1;
+      setSuggestions([]);
+      setShowSuggestions(false);
+      setIsLoading(false);
+    }
     setInputValue(newValue);
     setIsValidated(false);
     setSelectedIndex(-1);
@@ -146,6 +189,13 @@ export function LocationAutocomplete({
   };
 
   const handleSuggestionSelect = (suggestion: LocationSuggestion) => {
+    if (requirePropertyAddress) {
+      if (!isPropertyGeocode(suggestion)) return;
+      addressRef.current = suggestion.place_name;
+      requestVersion.current += 1;
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      setIsLoading(false);
+    }
     const coordinates = {
       lat: suggestion.center[1],
       lng: suggestion.center[0],
@@ -191,6 +241,9 @@ export function LocationAutocomplete({
 
   const validateCurrentAddress = async () => {
     if (!inputValue.trim()) return;
+    if (requirePropertyAddress && timeoutRef.current) clearTimeout(timeoutRef.current);
+    const version = ++requestVersion.current;
+    const obsolete = () => requirePropertyAddress && version !== requestVersion.current;
 
     setIsLoading(true);
     try {
@@ -201,7 +254,28 @@ export function LocationAutocomplete({
         },
       });
 
+      if (obsolete()) return;
       if (error) throw error;
+
+      if (requirePropertyAddress) {
+        // Photon does not honor the Mapbox 'types' filter. Even a precise
+        // returned property need not be the intended one, so require an
+        // explicit choice instead of silently accepting the first match.
+        const features: LocationSuggestion[] = data.features || [];
+        const properties = features.filter(isPropertyGeocode);
+        setSuggestions(properties);
+        setShowSuggestions(properties.length > 0);
+        setIsValidated(false);
+        onValidation?.(false);
+        if (properties.length === 0)
+          toast({
+            title: 'No property match',
+            description:
+              'No exact property or street address was found. The map pin remains unvalidated.',
+            variant: 'destructive',
+          });
+        return;
+      }
 
       if (data.features && data.features.length > 0) {
         const firstResult = data.features[0] as LocationSuggestion;
@@ -230,6 +304,7 @@ export function LocationAutocomplete({
         });
       }
     } catch (error) {
+      if (obsolete()) return;
       console.error('Validation error:', error);
       toast({
         title: 'Validation Error',
@@ -237,11 +312,12 @@ export function LocationAutocomplete({
         variant: 'destructive',
       });
     } finally {
-      setIsLoading(false);
+      if (!obsolete()) setIsLoading(false);
     }
   };
 
   const detectLocation = async () => {
+    if (requirePropertyAddress) return;
     if (!navigator.geolocation) {
       toast({
         title: 'Location Error',
@@ -367,16 +443,18 @@ export function LocationAutocomplete({
           </div>
         </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          onClick={detectLocation}
-          disabled={disabled || isDetectingLocation}
-          title="Detect my location"
-        >
-          {isDetectingLocation ? <TrackLoader size={16} /> : <Navigation size={16} />}
-        </Button>
+        {!requirePropertyAddress && (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={detectLocation}
+            disabled={disabled || isDetectingLocation}
+            title="Detect my location"
+          >
+            {isDetectingLocation ? <TrackLoader size={16} /> : <Navigation size={16} />}
+          </Button>
+        )}
       </div>
 
       {!disabled && showSuggestions && suggestions.length > 0 && (
