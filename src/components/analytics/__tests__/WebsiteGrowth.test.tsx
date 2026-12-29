@@ -14,7 +14,7 @@ vi.mock('@/hooks/useSearchIntelligence', () => ({
     data: { total: 0, distinct_q: 0, ctr_pct: 0, zero_pct: 0 },
   }),
 }));
-vi.mock('../UmamiMap', () => ({ UmamiMap: () => null }));
+vi.mock('maplibre-gl', () => ({ setWorkerUrl: vi.fn() }));
 vi.mock('../TravelMeetFunnel', () => ({ TravelMeetFunnel: () => null }));
 vi.mock('recharts', () => ({
   ResponsiveContainer: () => null,

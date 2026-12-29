@@ -114,52 +114,6 @@ export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
           `${country.country} · ${country.count.toLocaleString()} sessions (${country.percentage}%)`,
         );
 
-        // Create marker element
-        const markerElement = document.createElement('div');
-        markerElement.className = 'analytics-marker';
-        markerElement.style.cssText = `
-          width: ${size}px;
-          height: ${size}px;
-          background-color: hsl(var(--primary));
-          border: 2px solid hsl(var(--background));
-          border-radius: 50%;
-          opacity: ${opacity};
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: hsl(var(--primary-foreground));
-          font-size: ${Math.max(8, size / 4)}px;
-          font-weight: bold;
-          box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-          transition: all var(--motion-fast) ease;
-        `;
-        markerElement.textContent = country.count.toString();
-
-        // Add hover effect
-        markerElement.addEventListener('mouseenter', () => {
-          markerElement.style.scale = '1.2';
-          markerElement.style.zIndex = '1000';
-        });
-        markerElement.addEventListener('mouseleave', () => {
-          markerElement.style.scale = '1';
-          markerElement.style.zIndex = '1';
-        });
-
-        // Create popup
-        const popup = new maplibregl.Popup({
-          offset: 25,
-          closeButton: false,
-          closeOnClick: false,
-        }).setHTML(`
-          <div style="padding: 8px; min-width: 120px;">
-            <div style="font-weight: bold; margin-bottom: 4px;">${country.country}</div>
-            <div style="color: hsl(var(--muted-foreground)); font-size: 12px;">
-              ${country.count.toLocaleString()} sessions (${country.percentage}%)
-            </div>
-          </div>
-        `);
-
         // Create marker
         const marker = new maplibregl.Marker({ element: markerElement })
           .setLngLat([country.longitude, country.latitude])
