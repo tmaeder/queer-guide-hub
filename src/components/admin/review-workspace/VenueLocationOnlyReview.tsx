@@ -61,12 +61,15 @@ function LocationForm({
     onSuccess: () => {
       for (const key of [
         'review-context',
-        'review-case',
+        'review-case-details',
         'admin-review-item',
-        'admin-review-worklist',
+        'admin-review',
         'admin-review-summary',
       ])
-        void client.invalidateQueries({ queryKey: [key] });
+        void client.invalidateQueries({
+          queryKey: [key],
+          refetchType: key === 'admin-review' ? 'none' : 'active',
+        });
       onSaved();
     },
   });
