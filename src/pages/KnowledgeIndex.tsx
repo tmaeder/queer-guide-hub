@@ -1,7 +1,6 @@
 import { useLocation, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { PageContainer } from '@/components/layout/PageContainer';
-import { KnowledgePhoto } from '@/components/knowledge/KnowledgeSectionIntro';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { TransitIcon } from '@/components/transit/TransitIcon';
 import { Image } from '@/components/ui/Image';
@@ -53,6 +52,7 @@ function KnowledgeLanding() {
   const { t } = useTranslation();
   const navigate = useLocalizedNavigate();
   const { pathname, search } = useLocation();
+  const cover = KNOWLEDGE_EDITORIAL.identity.feature.photo;
   const lede = t(
     'knowledge.overview',
     'Queer identities, relationships, health, culture, people, history and rights. Choose a section or search for a topic.',
@@ -65,12 +65,41 @@ function KnowledgeLanding() {
   return (
     <>
       <PageContainer as="header" className="pb-0 md:pb-0">
-        <div className="grid items-center gap-6 rounded-panel bg-white bg-linear-to-r from-track-blue/15 to-track-blue/25 p-4 text-swatch-navy md:grid-cols-2 md:p-6 lg:gap-8 lg:p-8">
-          <div className="min-w-0">
-            <h1 className="m-0 break-words font-sans text-headline font-bold leading-tight tracking-tight text-swatch-navy sm:text-display md:text-headline lg:text-display xl:text-hero">
+        <div className="relative isolate overflow-hidden rounded-panel bg-track-ring">
+          <figure className="m-0">
+            <Image
+              src={`/images/knowledge/${cover.file}.webp`}
+              alt={t(
+                'knowledge.overviewPhotoAlt',
+                'People sitting together in a room lined with bookshelves',
+              )}
+              aspect="auto"
+              frameClassName="absolute inset-0 -z-20"
+              objectPosition="center 32%"
+              imageRole="hero"
+              priority
+              sizes="100vw"
+              fallbackEntityType="default"
+              fallbackKey={cover.file}
+            />
+            <div
+              aria-hidden
+              className="absolute inset-0 -z-10 bg-linear-to-t from-track-ring/95 via-track-ring/30 to-transparent md:bg-linear-to-r md:from-track-ring/90 md:via-track-ring/65 md:via-50% md:to-transparent rtl:md:bg-linear-to-l"
+            />
+            <figcaption className="absolute bottom-2 end-4">
+              <a
+                href={cover.source}
+                className="inline-flex min-h-6 items-center rounded-element bg-track-ring/75 px-2 text-white underline-offset-4 hover:underline"
+              >
+                <ImageCredit credit={cover.credit} className="text-white" />
+              </a>
+            </figcaption>
+          </figure>
+          <div className="min-w-0 px-4 pb-12 pt-56 text-white sm:px-8 md:w-3/5 lg:w-[54%] md:py-16 lg:px-12 lg:py-20">
+            <h1 className="m-0 break-words font-sans text-headline font-bold leading-tight tracking-tight text-white sm:text-display lg:text-hero xl:text-hero-xl">
               {t('knowledge.title', 'Knowledge')}
             </h1>
-            <p className="mt-4 max-w-reading text-pretty text-body sm:text-body-lg leading-relaxed">
+            <p className="mt-4 hidden max-w-reading text-pretty text-body-lg leading-relaxed md:block">
               {lede}
             </p>
             <form
@@ -104,30 +133,18 @@ function KnowledgeLanding() {
                 <TransitIcon name="arrow-right" size={20} className="sm:hidden rtl:rotate-180" />
               </Button>
             </form>
-            <div className="mt-4 flex flex-wrap gap-x-6">
+            <div className="mt-4 hidden flex-wrap gap-x-6 md:flex">
               {GROUPS.map((group) => (
                 <LocalizedLink
                   key={group.key}
                   to={{ pathname, search, hash: '#knowledge-' + group.key }}
-                  className="inline-flex min-h-11 items-center gap-2 text-15 font-bold text-swatch-navy underline-offset-4 hover:underline"
+                  className="inline-flex min-h-11 items-center gap-2 text-15 font-bold text-white underline-offset-4 hover:underline"
                 >
                   {t(`knowledge.directory.${group.key}`, group.label)}
                   <TransitIcon name="arrow-right" size={16} className="rotate-90" />
                 </LocalizedLink>
               ))}
             </div>
-          </div>
-          <div className="min-w-0 [&_figcaption_span]:text-swatch-navy">
-            <KnowledgePhoto
-              photo={{
-                ...KNOWLEDGE_EDITORIAL.identity.feature.photo,
-                alt: t(
-                  'knowledge.overviewPhotoAlt',
-                  'People sitting together in a room lined with bookshelves',
-                ),
-              }}
-              priority
-            />
           </div>
         </div>
       </PageContainer>
