@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { mirrorRsvp } from '@/hooks/blueskyActivity';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchMemberLocations } from '@/hooks/memberLocations';
 import { untypedFrom } from '@/integrations/supabase/untyped';
 import { useAbortableQuery } from '@/hooks/useAbortableQuery';
 import type { Tables } from '@/integrations/supabase/types';
@@ -1125,14 +1126,20 @@ export async function updateCountry(id: string, update: Record<string, unknown>)
   return { error };
 }
 
-/** Friends.tsx — fetch profiles by user_id list. */
+/**
+ * Friends.tsx — fetch profiles by user_id list. `location` is null unless the member
+ * shares it with the viewer (member_locations).
+ */
 export async function fetchProfilesByUserIds<T = unknown>(userIds: string[]): Promise<T[]> {
   if (userIds.length === 0) return [];
-  const { data } = await supabase
-    .from('profiles')
-    .select('user_id, display_name, avatar_url, location')
-    .in('user_id', userIds);
-  return (data ?? []) as T[];
+  const [{ data }, locationById] = await Promise.all([
+    supabase.from('profiles').select('user_id, display_name, avatar_url').in('user_id', userIds),
+    fetchMemberLocations(userIds),
+  ]);
+  return (data ?? []).map((p) => ({
+    ...p,
+    location: locationById.get(p.user_id) ?? null,
+  })) as T[];
 }
 
 /** News.tsx — bulk lookup helper for cities/countries by id list. */
