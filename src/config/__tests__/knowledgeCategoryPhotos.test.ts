@@ -20,6 +20,7 @@ const pendingRights = [
   'stigma',
   'violence-prevention',
   'intersex',
+  'intersex-awareness-day',
   'bipoc',
   'chemsex',
   'doxxing',
@@ -43,10 +44,11 @@ describe('Knowledge article photos', () => {
   it('keeps unverified assets out of the public cover registry and candidate tree', () => {
     for (const slug of pendingRights) {
       expect(ARTICLE_PHOTOS[slug], slug).toBeUndefined();
+      expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
       expect(existsSync(`public/images/knowledge/articles/${slug}.webp`), slug).toBe(false);
     }
-    expect(Object.keys(ARTICLE_PHOTOS).length + Object.keys(OBSERVANCE_PHOTOS).length).toBe(26);
+    expect(Object.keys(ARTICLE_PHOTOS).length + Object.keys(OBSERVANCE_PHOTOS).length).toBe(25);
   });
   it('keeps each cover distinct from other articles and section headers', () => {
     const sections = [
@@ -63,6 +65,7 @@ describe('Knowledge article photos', () => {
       if (!photo) continue;
       expect(photo.alt).toBeTruthy();
       expect(photo.credit.trim()).toBeTruthy();
+      expect(photo.credit.endsWith(' · WebP rendition')).toBe(true);
       // This is a source/credit shape check, not proof of per-item rights.
       const source = new URL(photo.source);
       expect(source.protocol).toBe('https:');
@@ -87,12 +90,11 @@ describe('Knowledge article photos', () => {
       files.add(photo.file);
     }
   });
-  it('covers every current awareness day and month', () => {
+  it('covers every currently approved awareness day and month', () => {
     for (const slug of [
       'bi-visibility-day',
       'coming-out-day',
       'idahobit',
-      'intersex-awareness-day',
       'lesbian-visibility-day',
       'lgbt-history-month',
       'pride-month',

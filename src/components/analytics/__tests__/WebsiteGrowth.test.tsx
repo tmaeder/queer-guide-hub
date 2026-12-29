@@ -139,3 +139,33 @@ it('lists countries beyond the top five and keeps unlocated sessions visible', a
   expect(screen.getByText('Unknown')).toBeTruthy();
   expect(screen.getByText('<1% of sessions')).toBeTruthy();
 });
+
+it('switches geography between anonymous loads and consented sessions without mixing them', async () => {
+  const row = { count: 1, percentage: 100, latitude: null, longitude: null };
+  invoke.mockResolvedValue({
+    data: {
+      ...report,
+      serverPageLoads: 2,
+      totalSessions: 1,
+      serverCountries: [
+        { ...row, country: 'Canada', percentage: 50 },
+        { ...row, country: 'Not collected', percentage: 50 },
+      ],
+      topCountries: [{ ...row, country: 'Japan' }],
+    },
+  });
+  show(<UmamiAnalyticsDashboard />);
+  fireEvent.mouseDown(await screen.findByRole('tab', { name: 'Geography' }), {
+    button: 0,
+    ctrlKey: false,
+  });
+  expect(await screen.findByText('Canada')).toBeTruthy();
+  expect(screen.getByText('Not collected')).toBeTruthy();
+  expect(screen.getAllByText('50% of page loads')).toHaveLength(2);
+  expect(screen.queryByText('Japan')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: /Browser sessions/ }));
+  expect(await screen.findByText('Japan')).toBeTruthy();
+  expect(screen.queryByText('Canada')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: /Server page loads/ }));
+  expect(await screen.findByText('Canada')).toBeTruthy();
+});
