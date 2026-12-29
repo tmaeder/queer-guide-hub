@@ -1,0 +1,101 @@
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+
+interface UmamiSession {
+  session_id: string;
+  hostname: string;
+  browser: string;
+  os: string;
+  device: string;
+  screen: string;
+  language: string;
+  country: string;
+  city: string;
+  created_at: string;
+}
+
+interface UmamiEvent {
+  event_id: string;
+  url_path: string;
+  page_title: string;
+  event_name: string;
+  event_type: number;
+  created_at: string;
+  session: UmamiSession;
+}
+
+interface UmamiStats {
+  windowStart: string;
+  windowEnd: string;
+  measuredSessions: number;
+  totalPageViews: number;
+  totalSessions: number;
+  uniqueVisitors: number;
+  avgSessionDuration: number;
+  bounceRate: number;
+  lastHourViews?: number;
+  lastHourSessions?: number;
+  topPages: Array<{
+    path: string;
+    views: number;
+    percentage: number;
+  }>;
+  topBrowsers: Array<{
+    browser: string;
+    count: number;
+    percentage: number;
+  }>;
+  topCountries: Array<{
+    latitude: number | null;
+    longitude: number | null;
+    country: string;
+    count: number;
+    percentage: number;
+  }>;
+  topDevices: Array<{
+    device: string;
+    count: number;
+    percentage: number;
+  }>;
+  topLanguages: Array<{
+    language: string;
+    count: number;
+    percentage: number;
+  }>;
+  topScreens: Array<{
+    screen: string;
+    count: number;
+    percentage: number;
+  }>;
+  hourlyData: Array<{
+    hour: string;
+    views: number;
+    sessions: number;
+  }>;
+  dailyData: Array<{
+    date: string;
+    views: number;
+    sessions: number;
+    visitors: number;
+  }>;
+  recentEvents: UmamiEvent[];
+  liveVisitors: number;
+}
+
+export function useWebsiteStats(dateRange: string, deviceFilter = 'all', autoRefresh = false) {
+  return useQuery({
+    queryKey: ['website-analytics', dateRange, deviceFilter],
+    refetchInterval: autoRefresh ? 300000 : false,
+    refetchOnMount: 'always',
+    queryFn: async (): Promise<UmamiStats> => {
+      const { data, error } = await supabase.functions.invoke('umami-dashboard', {
+        body: { action: 'get_enhanced_stats', dateRange, deviceFilter, countryFilter: 'all' },
+      });
+      if (error) throw error;
+      if (!data?.windowEnd || typeof data.totalPageViews !== 'number') {
+        throw new Error('Missing website analytics');
+      }
+      return data;
+    },
+  });
+}

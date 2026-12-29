@@ -503,20 +503,31 @@ export async function decideReview({
       p_item_ids: [item.id],
     }).catch(() => undefined);
 }
-/**
- * Checks the source row, saves, and names a parallel decision as such. A failed save is checked
- * again, because the case can close between the check and the save.
- */
 export async function decideOpenReview(decision: ReviewDecision): Promise<string | void> {
-  const { item, action } = decision;
+  const { item, action, payload } = decision;
   if (action === 'reopen') return decideReview(decision);
-  // A grouped decision performs the same check on the server as its first step.
-  if (item.queue_type !== 'review-group') assertStatusOpen(await fetchReviewStatus(item));
+  // The case RPC locks and validates the fingerprint before writing. Keep the
+  // preflight for separate writes that could run before that lock.
+  const reviewCase = item.meta?.review_case as
+    { family?: string; id?: string; fingerprint?: string } | undefined;
+  const directRecord =
+    reviewCase?.family === 'record' &&
+    reviewCase.id &&
+    reviewCase.fingerprint &&
+    !['ai-suggestions', 'tag-enrichment'].includes(item.queue_type) &&
+    !isCruiseSubmissionReview(item) &&
+    !payload?.archive_venues &&
+    !payload?.share_operator &&
+    !payload?.event_location &&
+    !payload?.outcome &&
+    !(payload && 'city_boundary_recheck' in payload);
+  if (item.queue_type !== 'review-group' && !directRecord)
+    assertStatusOpen(await fetchReviewStatus(item));
   try {
     return await decideReview(decision);
   } catch (error) {
     const status = await fetchReviewStatus(item);
-    if (status?.open === false) throw new ReviewClosedError(status.decided_by);
+    assertStatusOpen(status);
     throw error;
   }
 }
@@ -568,16 +579,17 @@ export function useReviewDecision() {
     onError: async (error, { item }) => {
       if (error instanceof ReviewClosedError) await removeClosed(item);
     },
-    onSettled: (_, error, { item }) => {
-      // Navigation follows onSettled. Mark both views of a resolved group stale
-      // without reloading the outgoing selection and detail panel.
-      const refetchType = !error && item.queue_type === 'review-group' ? 'none' : 'active';
+    onSettled: (_, error, { item, action }) => {
+      // Navigation follows settlement. Don't reload the outgoing panel.
+      const reviewCase = item.meta?.review_case as { family?: string } | undefined;
+      const resolved = item.queue_type === 'review-group' || reviewCase?.family === 'record';
+      const refetchType = !error && action !== 'reopen' && resolved ? 'none' : 'active';
       void qc.invalidateQueries({ queryKey: ['admin-review'] });
       void qc.invalidateQueries({ queryKey: ['cms-quality'] });
       void qc.invalidateQueries({ queryKey: ['admin-review-item'], refetchType });
-      void qc.invalidateQueries({ queryKey: ['review-context'] });
-      void qc.invalidateQueries({ queryKey: ['venue-match-review'] });
-      void qc.invalidateQueries({ queryKey: ['review-case-details'] });
+      void qc.invalidateQueries({ queryKey: ['review-context'], refetchType });
+      void qc.invalidateQueries({ queryKey: ['venue-match-review'], refetchType });
+      void qc.invalidateQueries({ queryKey: ['review-case-details'], refetchType });
       void qc.invalidateQueries({ queryKey: ['review-proposal-group'], refetchType });
       void qc.invalidateQueries({ queryKey: ['admin-review-summary'] });
       void qc.invalidateQueries({ queryKey: ['admin-review-machine'] });

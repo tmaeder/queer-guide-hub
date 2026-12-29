@@ -90,7 +90,7 @@ export default function KnowledgeSection({ section }: { section: EditorialKnowle
           <div className="mb-8 max-w-reading">
             <h2
               id="start-reading-heading"
-              className="text-balance font-display text-headline leading-tight md:text-display"
+              className="text-balance font-sans font-bold tracking-tight text-headline leading-tight md:text-display"
             >
               {text('startTitle', content.startTitle)}
             </h2>
@@ -111,7 +111,7 @@ export default function KnowledgeSection({ section }: { section: EditorialKnowle
                 className={`group mt-2 block text-foreground no-underline ${LINK_FOCUS}`}
               >
                 <div className="flex items-start justify-between gap-4">
-                  <h3 className="text-balance font-display text-headline leading-tight group-hover:underline underline-offset-4">
+                  <h3 className="text-balance font-sans font-bold tracking-tight text-headline leading-tight group-hover:underline underline-offset-4">
                     {text('feature.title', content.feature.title)}
                   </h3>
                   {arrow}
@@ -121,7 +121,7 @@ export default function KnowledgeSection({ section }: { section: EditorialKnowle
                 </p>
               </LocalizedLink>
             </article>
-            <div className="knowledge-overview-tile flex min-w-0 flex-col rounded-panel bg-track-blue p-4 text-track-ring md:p-8">
+            <div className="flex min-w-0 flex-col rounded-panel bg-card p-4 text-foreground md:p-8">
               <h3 className="mb-4 text-title font-bold">
                 {t('knowledge.editorial.readNext', 'Read next')}
               </h3>
@@ -130,7 +130,7 @@ export default function KnowledgeSection({ section }: { section: EditorialKnowle
                   <li key={link.to}>
                     <LocalizedLink
                       to={link.to}
-                      className="group flex h-full min-h-11 items-center justify-between gap-4 rounded-element py-4 text-track-ring no-underline hover:bg-track-ring/5"
+                      className="group flex h-full min-h-11 items-center justify-between gap-4 rounded-element py-4 text-foreground no-underline hover:bg-muted"
                     >
                       <div className="min-w-0">
                         <h4 className="text-title font-bold leading-snug group-hover:underline underline-offset-4">
@@ -152,16 +152,13 @@ export default function KnowledgeSection({ section }: { section: EditorialKnowle
         <section aria-labelledby="explore-section-heading" className="min-w-0">
           <h2
             id="explore-section-heading"
-            className="text-balance font-display text-headline leading-tight"
+            className="text-balance font-sans font-bold tracking-tight text-headline leading-tight"
           >
             {t('knowledge.editorial.explore', 'Explore by subject')}
           </h2>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
-            {content.groups.map((group, index) => (
-              <div
-                key={group.slug}
-                className={`knowledge-overview-tile min-w-0 rounded-panel p-4 text-track-ring md:p-8 ${['bg-track-yellow', 'bg-track-green', 'bg-track-blue'][index % 3]}`}
-              >
+            {content.groups.map((group) => (
+              <div key={group.slug} className="min-w-0 rounded-panel bg-card p-4 md:p-8">
                 <h3 className="text-title font-bold leading-snug">
                   {text(`groups.${group.slug}.title`, group.title)}
                 </h3>
@@ -173,7 +170,7 @@ export default function KnowledgeSection({ section }: { section: EditorialKnowle
                     <li key={link.to}>
                       <LocalizedLink
                         to={link.to}
-                        className="inline-flex min-h-11 items-center py-2 font-bold text-track-ring no-underline underline-offset-4 hover:underline"
+                        className="inline-flex min-h-11 items-center py-2 font-bold text-foreground no-underline underline-offset-4 hover:underline"
                       >
                         {text(`groups.${group.slug}.links.${index}`, link.title)}
                       </LocalizedLink>
@@ -191,9 +188,9 @@ export default function KnowledgeSection({ section }: { section: EditorialKnowle
 
         <nav
           aria-label={t('knowledge.relatedGuides', 'Guides & services')}
-          className="knowledge-overview-tile rounded-panel bg-track-green p-4 text-track-ring md:p-8"
+          className="rounded-panel bg-card p-4 text-foreground md:p-8"
         >
-          <h2 className="font-display text-headline leading-tight">
+          <h2 className="font-sans font-bold tracking-tight text-headline leading-tight">
             {t('knowledge.editorial.keepExploring', 'Keep exploring')}
           </h2>
           <ul className="mt-4 flex list-none flex-wrap gap-x-8 gap-y-2 p-0">
@@ -201,7 +198,7 @@ export default function KnowledgeSection({ section }: { section: EditorialKnowle
               <li key={link.key}>
                 <LocalizedLink
                   to={link.to}
-                  className="inline-flex min-h-11 items-center gap-4 font-bold text-track-ring no-underline underline-offset-4 hover:underline"
+                  className="inline-flex min-h-11 items-center gap-4 font-bold text-foreground no-underline underline-offset-4 hover:underline"
                 >
                   {t(`knowledge.links.${link.key}`, link.label)}
                   {arrow}
