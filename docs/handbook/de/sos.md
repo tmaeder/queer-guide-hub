@@ -1,0 +1,90 @@
+# SOS
+
+Mit SOS alarmiert ein Mitglied die eigenen Freund*innen auf Queer Guide und teilt dabei, wenn möglich, den Standort. Diese Seite erklärt, was du als Admin darüber wissen musst. Die Anleitung für Mitglieder steht in der App unter `/sos`.
+
+## Das Wichtigste
+
+- **SOS ist kein Notruf.** Es ruft weder Polizei noch Rettungsdienst oder ein Hilfetelefon.
+- **Niemand bei Queer Guide schaut mit.** Admins bekommen keine Meldung, wenn jemand ein SOS sendet, und es gibt im Admin-Bereich keine Liste davon.
+- **Versprich nie, dass ein SOS ankommt.** Es braucht Internet, und die Empfänger*innen müssen es bemerken.
+
+## So läuft ein SOS ab
+
+1. Das Mitglied öffnet das Hub-Menü, tippt oben auf **SOS senden** und bestätigt. Wer noch keine Freund*innen auf Queer Guide hat, sieht den Knopf nicht.
+2. Das Gerät versucht bis zu 5 Sekunden lang, den Standort zu bestimmen. Klappt das nicht, geht das SOS ohne Standort raus. Das Mitglied sieht danach, ob er dabei war.
+3. Der Server bestimmt, wer das SOS bekommt. Das sind immer nur angenommene Freund*innen, und nie jemand, bei dem eine Blockierung besteht.
+4. Alle Empfänger*innen bekommen einen Eintrag im Postfach und, wo eingeschaltet, eine Push-Nachricht.
+5. Der Eintrag öffnet eine Seite mit Name, Zeitpunkt und Standort. Von dort können sie direkt schreiben.
+
+Das nächste SOS ist nach 5 Minuten möglich. Diese Sperre setzt der Server durch.
+
+## Wer ein SOS bekommt
+
+Mitglieder legen das unter Hub → Freunde → SOS-Kontakte fest. Dieselbe Auswahl gibt es unter Einstellungen → Anmeldung & Sicherheit. Der Knopf im Hub-Menü zeigt, wie viele Personen er alarmiert.
+
+| Auswahl | Wer alarmiert wird |
+| --- | --- |
+| Noch nichts eingestellt | alle Freund*innen |
+| Alle Freund*innen | alle Freund*innen |
+| Nur ausgewählte Personen | nur diese Personen |
+| Nur ausgewählte Personen, aber niemand gewählt | **niemand**; die App warnt davor |
+
+- Wer zum ersten Mal eine befreundete Person auswählt, stellt damit auf „Nur ausgewählte Personen“ um.
+- Ausgewählte Personen erfahren davon. Wer entfernt wird, erfährt es nicht.
+- Endet die Freundschaft oder blockiert eine Person die andere, fällt der SOS-Kontakt weg.
+
+## Wer was sieht
+
+| Information | Wer sie sieht | Wie lange |
+| --- | --- | --- |
+| Standort | sendende Person und Empfänger*innen, solange sie befreundet sind | 7 Tage, dann automatisch gelöscht |
+| Dass, wann und von wem ein SOS gesendet wurde | sendende Person und Empfänger*innen | bleibt |
+| Push-Nachricht auf dem Sperrbildschirm | alle, die das Handy sehen | nur „Dringende Nachricht“, ohne Namen oder Standort |
+
+Der Standort ist eine Momentaufnahme und wandert nicht mit. Mit diskreten Benachrichtigungen steht auf dem Sperrbildschirm nur, dass es eine neue Benachrichtigung gibt.
+
+Wer direkten Zugriff auf die Datenbank hat, könnte die Einträge technisch lesen. Tu das nicht, um neugierige oder besorgte Fragen Dritter zu beantworten. Ein SOS kann verraten, wo eine queere Person gerade ist.
+
+## Wenn sich jemand bei dir meldet
+
+**„Ich bin in Gefahr“ oder „Eine Freundin hat ein SOS gesendet und ich erreiche sie nicht“**
+Verweise sofort auf den Notruf des Landes, in dem die Person ist, und auf `/help`. Wo die Polizei für queere Menschen ein Risiko sein kann, weise darauf hin. Versuche nicht, die Person selbst zu orten.
+
+**„Mein SOS ist nicht angekommen“**
+Geht zusammen diese Punkte durch:
+
+1. Kam nach dem Senden die Bestätigung mit der Zahl der Freund*innen? Wenn nicht, wurde nichts gesendet.
+2. Ist „Nur ausgewählte Personen“ eingestellt und die Person nicht dabei?
+3. Seid ihr noch befreundet?
+4. Steht das SOS bei der Empfängerin im Postfach? Dann kam es an, und nur die Push-Nachricht fehlte.
+5. Sind Push-Benachrichtigungen auf ihrem Gerät eingeschaltet? Auf dem iPhone muss die Web-App dafür zum Home-Bildschirm hinzugefügt sein.
+
+**„Ich sehe keinen Standort“**
+Entweder wurde er nicht geteilt, oder er ist nach 7 Tagen gelöscht worden. Die Seite zeigt, was zutrifft. Ein gelöschter Standort lässt sich in der App nicht zurückholen.
+
+**„Dieses SOS ist für dich nicht verfügbar“**
+Das SOS ging nicht an dieses Konto, oder die Freundschaft besteht nicht mehr. Sag nicht, welcher Fall es ist: Das ginge nur die sendende Person etwas an.
+
+**„Jemand missbraucht SOS“**
+Rate dazu, die Person zu blockieren. Danach kommt von ihr kein SOS mehr an. Reicht das nicht, prüfe das Konto unter **System → Trust & safety** (`/admin/trust`, nur Admins).
+
+**„Ich will kein SOS-Kontakt sein“**
+Die Person muss selbst darum bitten, entfernt zu werden. Alternativ kann sie die Freundschaft beenden.
+
+## Was du überwachen solltest
+
+**Löschung der Standorte.** Unter **Data & automation → Automation → Automations** (`/admin/automation/list`) findest du mit der Suche nach „sos“ die Automation **Deletes old sos location data**. Sie läuft stündlich. Moderator*innen können sie sehen, nur Admins können sie pausieren.
+
+- Pausiere sie nicht. `/sos` verspricht Mitgliedern die Löschung nach 7 Tagen.
+- Steht sie auf „Paused“ oder „Needs attention“, behebe das noch am selben Tag. Sonst bleiben Standorte länger gespeichert als versprochen.
+
+**Push-Nachrichten.** Der Server versucht den Versand bis zu dreimal. Ist ein SOS älter als eine Stunde, wird keine Push-Nachricht mehr gesendet. Der Eintrag im Postfach bleibt davon unberührt.
+
+## Bekannte Lücken
+
+- **Fehlgeschlagene SOS-Pushes erscheinen nicht im Admin-Bereich.** Die nächtliche Systemprüfung zählt nur fehlgeschlagene Hintergrundaufgaben insgesamt. Lehnt der Push-Dienst ein einzelnes Gerät ab, steht das nur im Protokoll der Funktion `push-dispatcher`.
+- **Der Datenexport enthält gesendete SOS und SOS-Kontakte nicht.** Betroffen ist der Download unter Einstellungen → Dein Konto. Fragt jemand nach allen gespeicherten Daten, müssen diese von Hand ergänzt werden.
+
+## Bevor du etwas änderst
+
+Der Text unter `/sos` ist ein Versprechen an Menschen, die in Gefahr sein können. Ändert sich eine Frist, der Empfängerkreis oder der Text der Push-Nachricht, müssen Funktion, `/sos` und diese Seite gemeinsam angepasst werden, jeweils auf Deutsch und Englisch.
