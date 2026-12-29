@@ -1,0 +1,109 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { afterEach, expect, it, vi } from 'vitest';
+import { UmamiAnalyticsDashboard } from '../UmamiAnalyticsDashboard';
+import { GrowthConversionDashboard } from '../GrowthConversionDashboard';
+
+const { invoke, rpc } = vi.hoisted(() => ({ invoke: vi.fn(), rpc: vi.fn() }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { functions: { invoke } } }));
+vi.mock('@/integrations/supabase/untyped', () => ({ untypedSupabase: { rpc } }));
+vi.mock('@/hooks/useSearchIntelligence', () => ({
+  callSearchIntelligence: async () => ({
+    success: true,
+    data: { total: 0, distinct_q: 0, ctr_pct: 0, zero_pct: 0 },
+  }),
+}));
+vi.mock('maplibre-gl', () => ({ setWorkerUrl: vi.fn() }));
+vi.mock('../TravelMeetFunnel', () => ({ TravelMeetFunnel: () => null }));
+vi.mock('recharts', () => ({
+  ResponsiveContainer: () => null,
+  XAxis: () => null,
+  YAxis: () => null,
+  AreaChart: () => null,
+  BarChart: () => null,
+  Area: () => null,
+  Bar: () => null,
+  CartesianGrid: () => null,
+  Tooltip: () => null,
+}));
+
+afterEach(() => {
+  cleanup();
+  vi.resetAllMocks();
+});
+function show(page: React.ReactNode) {
+  return render(
+    <MemoryRouter>
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
+        {page}
+      </QueryClientProvider>
+    </MemoryRouter>,
+  );
+}
+const report = {
+  windowStart: '2026-12-22T10:30:00Z',
+  windowEnd: '2026-12-29T10:30:00Z',
+  totalPageViews: 614,
+  totalSessions: 201,
+  uniqueVisitors: 180,
+  measuredSessions: 102,
+  avgSessionDuration: 90,
+  bounceRate: 49,
+  liveVisitors: 1,
+  topCountries: [],
+  topScreens: [],
+  topBrowsers: [],
+  topDevices: [],
+  topPages: [],
+  dailyData: [],
+  hourlyData: [],
+  recentEvents: [],
+};
+it('shows scope, exact rolling window and measured duration', async () => {
+  invoke.mockResolvedValue({ data: report });
+  show(<UmamiAnalyticsDashboard />);
+  expect(await screen.findByText('614')).toBeTruthy();
+  expect(screen.getByText(/excluding admin pages/)).toBeTruthy();
+  expect(screen.getByText(/2026-12-22 10:30 – 2026-12-29 10:30 UTC/)).toBeTruthy();
+  expect(screen.getByText('49%')).toBeTruthy();
+  expect(screen.getByText('1m 30s')).toBeTruthy();
+  expect(invoke).toHaveBeenCalledWith('umami-dashboard', {
+    body: expect.objectContaining({ dateRange: '7d', deviceFilter: 'all' }),
+  });
+});
+it('rejects unconfigured zero payloads', async () => {
+  invoke.mockResolvedValue({ data: { totalPageViews: 0 } });
+  show(<UmamiAnalyticsDashboard />);
+  expect(await screen.findByText('Analytics Unavailable')).toBeTruthy();
+});
+it('keeps raw counts separate from same-account conversion and missing search denominators', async () => {
+  invoke.mockResolvedValue({ data: report });
+  rpc.mockImplementation(async (name: string) => ({
+    data:
+      name === 'growth_funnel_summary'
+        ? {
+            savers: 1,
+            planners: 0,
+            clickers: 0,
+            saves: 18,
+            trip_adds: 1,
+            booking_clicks: 0,
+            impressions: 0,
+            save_to_trip_pct: 0,
+            trip_to_booking_pct: null,
+            affiliate_ctr_pct: null,
+          }
+        : [],
+  }));
+  show(<GrowthConversionDashboard />);
+  expect(await screen.findByText('18')).toBeTruthy();
+  expect(await screen.findByText('614')).toBeTruthy();
+  expect(screen.getByText('0 of 1 savers')).toBeTruthy();
+  expect(screen.getAllByText('0%')).toHaveLength(1);
+  expect(invoke).toHaveBeenCalledWith('umami-dashboard', {
+    body: expect.objectContaining({ dateRange: '30d', deviceFilter: 'all' }),
+  });
+});

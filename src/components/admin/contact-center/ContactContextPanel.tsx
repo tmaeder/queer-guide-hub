@@ -11,8 +11,11 @@ import { cmsEditPath } from '@/lib/cmsLinks';
 import type { ContactTicket } from '@/lib/contactCenter';
 import { fetchAdminUsers } from '@/lib/adminUsers';
 import { UserDetailSheet } from '@/components/admin/users/UserDetailSheet';
+import { DirectOwnership } from './DirectOwnership';
+
 const registryKeys: Record<string, string> = {
   venue: 'venues',
+  hotel: 'hotels',
   event: 'events',
   city: 'cities',
   country: 'countries',
@@ -114,9 +117,9 @@ export default function ContactContextPanel({
         </div>
       )}
       {ticket.status !== 'spam' && (
-        <section aria-label="Management invitations" className="space-y-2 text-13">
+        <section aria-label="Listing management" className="space-y-2 text-13">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-semibold">Management invitations</h3>
+            <h3 className="font-semibold">Listing management</h3>
             <Button
               size="sm"
               variant="ghost"
@@ -129,15 +132,20 @@ export default function ContactContextPanel({
           {invitations.isPending ? (
             <AdminTextSkeleton lines={2} />
           ) : invitations.isError ? (
-            <p role="alert">Could not load invitations. Try refreshing.</p>
+            <p role="alert">Could not load listing management. Try refreshing.</p>
           ) : !invitations.data?.length ? (
             <p className="text-xs text-muted-foreground">
-              Link a venue or organization below to invite its listed email. It must match the
-              requester.
+              Link a listing below to assign a verified account or invite a matching contact.
             </p>
           ) : (
             invitations.data.map((item) => {
-              const key = [ticket.id, item.doc_id, item.email, item.invitation_id].join(':');
+              const key = [
+                ticket.id,
+                item.doc_id,
+                item.entity_id,
+                item.email,
+                item.invitation_id,
+              ].join(':');
               const resend =
                 item.can_resend &&
                 !!item.invitation_id &&
@@ -154,6 +162,31 @@ export default function ContactContextPanel({
                     {item.title}
                     {item.city && ' · ' + item.city}
                   </p>
+                  {item.managed ? (
+                    <>
+                      <p>Verified owner · {item.owner_email}</p>
+                      {onInsert &&
+                        item.email &&
+                        item.owner_email?.toLowerCase() === item.email.toLowerCase() && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() =>
+                              onInsert(
+                                'You can now manage ' +
+                                  item.title +
+                                  ' from your verified account. Sign in at https://queer.guide/hub/listings, choose “Edit listing” and select “Save changes” when you’re done.',
+                              )
+                            }
+                          >
+                            Insert management instructions
+                          </Button>
+                        )}
+                    </>
+                  ) : (
+                    item.linked &&
+                    confirming !== key && <DirectOwnership ticket={ticket.id} item={item} />
+                  )}
                   {item.status && (
                     <>
                       <p>{item.email}</p>
@@ -184,7 +217,7 @@ export default function ContactContextPanel({
                         </p>
                       )}
                       {item.claim && <p>Management access · {item.claim}</p>}
-                      {onInsert && pending && item.delivery === 'delivered' && (
+                      {onInsert && !item.managed && pending && item.delivery === 'delivered' && (
                         <Button
                           size="sm"
                           variant="outline"
@@ -201,13 +234,17 @@ export default function ContactContextPanel({
                       )}
                     </>
                   )}
-                  {!item.status && !item.can_send && (
-                    <p className="text-xs text-muted-foreground">
-                      Unavailable. Check the listed email matches the requester and the listing is
-                      eligible for outreach.
-                    </p>
-                  )}
-                  {(resend || (!item.status && item.can_send)) &&
+                  {!item.managed &&
+                    !item.status &&
+                    !item.can_send &&
+                    ['venues', 'organizations', 'hotels'].includes(item.kind) && (
+                      <p className="text-xs text-muted-foreground">
+                        Email invitation unavailable. Check the listed email and outreach
+                        eligibility.
+                      </p>
+                    )}
+                  {!item.managed &&
+                    (resend || (!item.status && item.can_send)) &&
                     (confirming === key ? (
                       <>
                         <p>
