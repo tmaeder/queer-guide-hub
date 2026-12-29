@@ -51,6 +51,9 @@ begin
    and (q.details->>'reason'<>'region conflict' or c.region_code=q.details->>'expected_region')
    and c.shell_status='real' and c.field_provenance#>>'{city_place_audit,status}' is distinct from 'reference_only'
    and c.latitude is not null and c.longitude is not null and nullif(trim(c.region_name),'') is not null
+   and extensions.st_makepoint(c.longitude::float8,c.latitude::float8)
+       operator(extensions.&&) extensions.st_makeenvelope(
+         v.longitude-1,v.latitude-0.5,v.longitude+1,v.latitude+0.5)
    and abs(c.latitude-v.latitude)<.5 and abs(c.longitude-v.longitude)<1
    and public.haversine_m(v.latitude::numeric,v.longitude::numeric,c.latitude::numeric,c.longitude::numeric)<=25000
    and not exists(select 1 from public.cities twin where twin.id<>c.id and twin.country_id=c.country_id

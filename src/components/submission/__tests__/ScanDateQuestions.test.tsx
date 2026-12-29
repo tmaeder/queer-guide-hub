@@ -4,6 +4,7 @@
  * A flyer without a year was suggested as 2024. The submitter is asked now, and
  * nothing can be sent until they answer.
  */
+import '@/i18n';
 import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { FlyerScanItem, FlyerScanResult } from '@/hooks/useFlyerScan';
