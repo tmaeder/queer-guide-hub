@@ -1,3 +1,4 @@
+import { SEX_RELATIONSHIP_SECTIONS as sections } from '@/lib/sexRelationshipPhotos';
 import { FeedbackButton } from '@/components/feedback/FeedbackButton';
 import { KnowledgeSectionIntro } from '@/components/knowledge/KnowledgeSectionIntro';
 import { KNOWLEDGE_SECTION_PHOTOS } from '@/config/knowledgeEditorial';
@@ -26,51 +27,6 @@ export default function SexRelationshipsPage() {
     canonicalPath: '/tags/sex-relationships',
     selfCanonical: true,
   });
-
-  const sections = [
-    {
-      id: 'well-being',
-      links: ['libido', 'sexual-response-cycle', 'body-image'],
-      category: 'sexual-health',
-      photo: 'at-home' as const,
-    },
-    {
-      id: 'positions',
-      links: ['missionary', 'doggy-style', 'side'],
-      category: 'sex-positions',
-      photo: 'soft-light' as const,
-    },
-    {
-      id: 'advice',
-      links: ['communication', 'sexual-boundaries', 'masturbation'],
-      category: 'practices-play',
-      photo: 'shared-moment' as const,
-    },
-    {
-      id: 'relationships',
-      links: ['monogamy', 'polyamory', 'open-relationship'],
-      category: 'relationship-structures',
-      photo: 'sunlit-walk' as const,
-    },
-    {
-      id: 'toys',
-      links: ['sex-toy', 'vibrator', 'dildo', 'strap-on'],
-      category: 'gear-aesthetics',
-      photo: 'pleasure-objects' as const,
-    },
-    {
-      id: 'kink-bdsm',
-      links: ['kink', 'bdsm', 'bondage', 'aftercare'],
-      category: 'bdsm-power-exchange',
-      photo: 'metal-cuffs' as const,
-    },
-    {
-      id: 'consent-safer-sex',
-      links: ['consent', 'negotiation', 'sti-guide'],
-      category: 'safer-sex',
-      photo: 'coffee-hands' as const,
-    },
-  ];
 
   function searchGlossary(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

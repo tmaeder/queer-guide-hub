@@ -10,7 +10,7 @@ import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import en from '@/i18n/locales/en.json';
-import { sexRelationshipArticlePhoto } from '@/lib/sexRelationshipPhotos';
+import { knowledgeTopicMediaForSlug } from '@/config/knowledgeTopicMedia';
 import SexRelationshipsPage from '../SexRelationshipsPage';
 import { STATIC_ROUTE_BODY } from '../../../functions/_lib/routeBody';
 
@@ -60,16 +60,23 @@ describe('Sex & relationships knowledge section', () => {
           .map((item) => within(item).getByRole('link').getAttribute('href')!.split('/').at(-1)!),
       );
     expect(articles).toHaveLength(23);
-    // These had generic photos (linen sheets, two people with coffee) that said
-    // nothing about the term, so they deliberately carry none.
-    const withoutPhoto = new Set(['sti-guide', 'sexual-response-cycle', 'masturbation']);
+    // Published database photos are independent of the static topic collection.
+    const withoutPhoto = new Set([
+      'sti-guide',
+      'sexual-response-cycle',
+      'masturbation',
+      'strap-on',
+      'bdsm',
+      'kink',
+      'bondage',
+    ]);
     for (const slug of articles) {
-      if (withoutPhoto.has(slug)) expect(sexRelationshipArticlePhoto(slug)).toBeUndefined();
-      else expect(sexRelationshipArticlePhoto(slug)).toBeTruthy();
+      if (withoutPhoto.has(slug)) expect(knowledgeTopicMediaForSlug(slug)).toBeUndefined();
+      else expect(knowledgeTopicMediaForSlug(slug)).toBeTruthy();
     }
     expect(articles.filter((slug) => withoutPhoto.has(slug)).length).toBeGreaterThan(0);
     for (const slug of ['bear', 'constructor', 'toString']) {
-      expect(sexRelationshipArticlePhoto(slug)).toBeUndefined();
+      expect(knowledgeTopicMediaForSlug(slug)).toBeUndefined();
     }
   });
 
