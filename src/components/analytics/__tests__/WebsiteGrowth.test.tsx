@@ -47,6 +47,8 @@ function show(page: React.ReactNode) {
 const report = {
   windowStart: '2026-12-22T10:30:00Z',
   windowEnd: '2026-12-29T10:30:00Z',
+  serverPageLoads: 958,
+  serverStartedAt: '2026-12-27T07:30:00Z',
   totalPageViews: 614,
   totalSessions: 201,
   uniqueVisitors: 180,
@@ -69,6 +71,10 @@ it('shows scope, exact rolling window and measured duration', async () => {
   expect(await screen.findByText('614')).toBeTruthy();
   expect(screen.getByText(/excluding admin pages/)).toBeTruthy();
   expect(screen.getByText(/2026-12-22 10:30 – 2026-12-29 10:30 UTC/)).toBeTruthy();
+  expect(screen.getByText('Server page loads')).toBeTruthy();
+  expect(screen.getByText('958')).toBeTruthy();
+  expect(screen.getByText('Partial data since 2026-12-27 07:30 UTC')).toBeTruthy();
+  expect(screen.getByText('Browser page views')).toBeTruthy();
   expect(screen.getByText('49%')).toBeTruthy();
   expect(screen.getByText('1m 30s')).toBeTruthy();
   expect(invoke).toHaveBeenCalledWith('umami-dashboard', {
