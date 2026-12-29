@@ -6759,9 +6759,13 @@
       "today": "Today",
       "tomorrow": "Tomorrow",
       "inDays": "In {{count}} days",
+      "inDays_one": "In {{count}} day",
       "inWeeks": "In {{count}} weeks",
+      "inWeeks_one": "In {{count}} week",
       "inMonths": "In {{count}} months",
-      "inYears": "In {{count}}y"
+      "inMonths_one": "In {{count}} month",
+      "inYears": "In {{count}} years",
+      "inYears_one": "In {{count}} year"
     },
     "spotlight": {
       "eyebrow": "Spotlight",

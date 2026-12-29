@@ -6512,12 +6512,12 @@
       "today": "Heute",
       "tomorrow": "Morgen",
       "inDays": "In {{count}} Tagen",
-      "inWeeks": "In {{count}} Wochen",
-      "inMonths": "In {{count}} Monaten",
-      "inYears": "In {{count}} Jahren",
       "inDays_one": "In {{count}} Tag",
+      "inWeeks": "In {{count}} Wochen",
       "inWeeks_one": "In {{count}} Woche",
+      "inMonths": "In {{count}} Monaten",
       "inMonths_one": "In {{count}} Monat",
+      "inYears": "In {{count}} Jahren",
       "inYears_one": "In {{count}} Jahr"
     },
     "spotlight": {

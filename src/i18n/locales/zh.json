@@ -6512,9 +6512,13 @@
       "today": "今天",
       "tomorrow": "明天",
       "inDays": "{{count}} 天后",
+      "inDays_one": "{{count}} 天后",
       "inWeeks": "{{count}} 周后",
+      "inWeeks_one": "{{count}} 周后",
       "inMonths": "{{count}} 个月后",
-      "inYears": "{{count}} 年后"
+      "inMonths_one": "{{count}} 个月后",
+      "inYears": "{{count}} 年后",
+      "inYears_one": "{{count}} 年后"
     },
     "spotlight": {
       "eyebrow": "焦点",

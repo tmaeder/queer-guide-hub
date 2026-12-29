@@ -6512,9 +6512,13 @@
       "today": "今日",
       "tomorrow": "明日",
       "inDays": "{{count}}日後",
+      "inDays_one": "{{count}}日後",
       "inWeeks": "{{count}}週間後",
+      "inWeeks_one": "{{count}}週間後",
       "inMonths": "{{count}}か月後",
-      "inYears": "{{count}}年後"
+      "inMonths_one": "{{count}}か月後",
+      "inYears": "{{count}}年後",
+      "inYears_one": "{{count}}年後"
     },
     "spotlight": {
       "eyebrow": "ピックアップ",
