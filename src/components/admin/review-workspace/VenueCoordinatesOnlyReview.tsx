@@ -109,19 +109,21 @@ function CoordinateForm({
     draft.confirmed;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <p className="text-sm">
         {context.name} · {context.address} · {context.city}, {context.state}, {context.country}
       </p>
       <p className="text-sm">
         Current point: {context.latitude}, {context.longitude}. Do not use the city midpoint.
       </p>
-      {([
-        ['latitude', 'New latitude'],
-        ['longitude', 'New longitude'],
-        ['coordinateSource', 'Official coordinate source URL'],
-        ['identitySource', 'Official hotel identity/address source URL'],
-      ] as const).map(([key, label]) => (
+      {(
+        [
+          ['latitude', 'New latitude'],
+          ['longitude', 'New longitude'],
+          ['coordinateSource', 'Official coordinate source URL'],
+          ['identitySource', 'Official hotel identity/address source URL'],
+        ] as const
+      ).map(([key, label]) => (
         <label key={key} htmlFor={`${formId}-${key}`} className="block space-y-1 text-sm">
           {label}
           <Input

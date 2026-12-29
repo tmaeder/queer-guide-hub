@@ -2,7 +2,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 const migration = readFileSync(
-  'supabase/migrations/99991798498400_event_description_quality_rescan.sql',
+  'supabase/migrations/99991798510005_event_description_quality_rescan.sql',
   'utf8',
 );
 it('description cleanup queues the exact stale canonical snapshot and scanner preserves any later rescan token', async () => {

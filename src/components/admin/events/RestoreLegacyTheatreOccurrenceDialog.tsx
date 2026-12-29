@@ -187,10 +187,10 @@ export function RestoreLegacyTheatreOccurrenceDialog({
                 </dd>
               </div>
             </dl>
-            <label className="block">
+            <label className="block" htmlFor="legacy-occurrence-note">
               <span className="font-semibold">Evidence note</span>
               <Textarea
-                aria-label="Evidence note"
+                id="legacy-occurrence-note"
                 value={note}
                 maxLength={1000}
                 onChange={(event) => setNote(event.target.value)}
