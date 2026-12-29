@@ -191,6 +191,8 @@ export interface FieldConfig {
    * - 'birthplace': "City, Country" → city_id, country_id
    */
   resolverType?: 'address' | 'nationality' | 'birthplace';
+  /** Discard an old coordinate pair when an address is changed without a validated position. */
+  clearCoordinatesOnAddressChange?: boolean;
 }
 
 // ── Content Type Registry ──────────────────────────────────────────
