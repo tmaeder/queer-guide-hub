@@ -30,18 +30,10 @@ Deno.serve(async (req) => {
     const dryRun = body.dry_run === true
     const staleThreshold = new Date(Date.now() - staleDays * 86_400_000).toISOString()
 
-    const { data: listings, error: fetchErr } = await supabase
-      .from('marketplace_listings')
-      .select('id, external_url, affiliate_url, description, images')
-      // Inactive listings are off the site; two thirds of the old queue was them.
-      .eq('status', 'active')
-      .is('duplicate_of_id', null)
-      .not('external_url', 'is', null)
-      // images may be NULL *or* an empty array '{}' — both mean "no image".
-      .or(`description.is.null,description.eq.,images.is.null,images.eq.{}`)
-      .or(`link_checked_at.is.null,link_checked_at.lt.${staleThreshold}`)
-      .order('link_checked_at', { ascending: true, nullsFirst: true })
-      .limit(batchSize)
+    const { data: listings, error: fetchErr } = await supabase.rpc('marketplace_due_for_enrichment', {
+      p_stale_before: staleThreshold,
+      p_limit: batchSize,
+    })
 
     if (fetchErr) return errorResponse(`load: ${fetchErr.message}`, 500, req)
     if (!listings || listings.length === 0) {
