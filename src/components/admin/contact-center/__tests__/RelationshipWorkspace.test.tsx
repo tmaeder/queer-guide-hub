@@ -106,8 +106,8 @@ it('includes guide organisations before a CRM relationship exists', async () => 
     error: null,
   });
   mount(<CrmDirectory kind="businesses" />, '/admin/postfach?view=crm&section=businesses');
-  const start = await screen.findByRole('button', { name: 'Start relationship' });
-  expect(screen.getByRole('link', { name: org.name })).toHaveAttribute(
+  const start = await screen.findByRole('button', { name: /Pride association/ });
+  expect(screen.getByRole('link', { name: 'Edit business' })).toHaveAttribute(
     'href',
     '/admin/content/organizations?edit=guide-org',
   );
@@ -116,9 +116,9 @@ it('includes guide organisations before a CRM relationship exists', async () => 
     expect.stringContaining('type=organizations&id=guide-org'),
   );
   fireEvent.click(start);
-  expect(screen.getByLabelText('Relationship name')).toHaveValue(org.name);
-  expect(screen.getByText('Organisation · Pride association')).toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(screen.getByLabelText('Private note')).toBeVisible();
+  expect(rpc).not.toHaveBeenCalledWith('crm_save', expect.anything());
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
@@ -149,18 +149,31 @@ it('shows next steps, switches closed records to all and preserves filters on re
 it('opens member accounts in context and starts relationships with the selected account', async () => {
   const member = { id: 'member-1', name: 'Alex', email: 'alex@example.invalid', has_profile: true };
   rpc.mockImplementation(async (name: string) => ({
-    data: name === 'crm_members' ? { rows: [member], total: 42 } : null,
+    data:
+      name === 'crm_members'
+        ? { rows: [member], total: 42 }
+        : name === 'crm_save'
+          ? relationship.id
+          : name === 'crm_detail'
+            ? relationship
+            : null,
     error: null,
   }));
   mount(<CrmDirectory kind="members" />, '/admin/postfach?view=crm&section=members&q=alex&page=1');
-  const name = await screen.findByRole('link', { name: 'Alex' });
+  const name = await screen.findByRole('link', { name: 'Manage account' });
   expect(name).toHaveAttribute(
     'href',
     '/admin/postfach?view=crm&section=members&q=alex&page=1&member=member-1',
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Start relationship' }));
-  expect(screen.getByLabelText('Relationship name')).toHaveValue('Alex');
-  fireEvent.click(screen.getByRole('button', { name: 'Save relationship' }));
+  fireEvent.click(screen.getByRole('button', { name: /Alex/ }));
+  fireEvent.change(screen.getByLabelText('Private note'), { target: { value: 'Meet Friday' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Add note' }));
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith('crm_note', { p_id: relationship.id, p_body: 'Meet Friday' }),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  expect(screen.getByLabelText('Search members')).toHaveValue('alex');
+  expect(screen.getByLabelText('Page number')).toHaveValue(2);
   await waitFor(() =>
     expect(rpc).toHaveBeenCalledWith(
       'crm_save',
@@ -183,4 +196,72 @@ it('jumps across business pages and clears stale page numbers on search', async 
   await waitFor(() =>
     expect(rpc).toHaveBeenCalledWith('crm_businesses', { p_query: 'Pride', p_page: 0 }),
   );
+});
+
+it('manages existing business contacts, follow-ups and ticket links inside directory', async () => {
+  const ticket = {
+    id: 't1',
+    number: 178,
+    subject: 'Test subject',
+    sender: 'Alex',
+    status: 'resolved',
+    queue: 'general',
+  };
+  rpc.mockImplementation(async (method: string) => ({
+    error: null,
+    data:
+      method === 'crm_businesses'
+        ? { rows: [{ ...org, relationship_id: relationship.id }], total: 1 }
+        : method === 'crm_detail'
+          ? { ...relationship, version: 4 }
+          : method === 'contact_center_list'
+            ? { tickets: [ticket], total: 1 }
+            : null,
+  }));
+  mount(<CrmDirectory kind="businesses" />, '/admin/postfach?view=crm&section=businesses');
+  fireEvent.click(await screen.findByRole('button', { name: /Pride association/ }));
+  const switchTo = (name: string) =>
+    fireEvent.mouseDown(screen.getByRole('tab', { name }), { button: 0 });
+  await screen.findByRole('link', { name: 'Full relationship' });
+  switchTo('Contacts');
+  fireEvent.click(screen.getByRole('button', { name: 'Add contact' }));
+  fireEvent.change(screen.getByLabelText('Contact name'), { target: { value: 'Jo' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save contact' }));
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith(
+      'crm_contact_save',
+      expect.objectContaining({
+        p_relationship: relationship.id,
+        p_values: expect.objectContaining({ name: 'Jo' }),
+      }),
+    ),
+  );
+  switchTo('Follow-up');
+  fireEvent.change(screen.getByLabelText('Follow-up date'), { target: { value: '2027-01-01' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save follow-up' }));
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith(
+      'crm_save',
+      expect.objectContaining({
+        p_id: relationship.id,
+        p_version: 4,
+        p_values: expect.objectContaining({
+          organization_id: org.id,
+          owner_id: 'staff',
+          follow_up_on: '2027-01-01',
+        }),
+      }),
+    ),
+  );
+  switchTo('Tickets');
+  fireEvent.change(screen.getByLabelText('Find ticket'), { target: { value: '178' } });
+  fireEvent.click(await screen.findByRole('button', { name: 'Link ticket 178' }));
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith('crm_ticket_link', {
+      p_id: relationship.id,
+      p_ticket: 't1',
+      p_remove: false,
+    }),
+  );
+  expect(screen.getByRole('dialog')).toBeVisible();
 });
