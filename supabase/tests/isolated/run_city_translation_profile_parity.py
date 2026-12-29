@@ -7,7 +7,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get("PG_BINDIR", "/opt/homebrew/opt/postgresql@17/bin"))
-paths = list((ROOT / "supabase/migrations").glob("*_city_translation_profile_parity.sql"))
+paths = list((ROOT / "supabase/migrations").glob("99991798518575_city_translation_profile_parity.sql"))
 assert len(paths) == 1
 
 schema = """
