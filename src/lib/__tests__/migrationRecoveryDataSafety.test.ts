@@ -66,7 +66,7 @@ it('keeps exact venue identity guard, unrelated records, review gate and human h
       'utf8',
     );
     await db.exec(g);
-    let first = (await db.query('select * from pipeline_explanations')).rows;
+    const first = (await db.query('select * from pipeline_explanations')).rows;
     expect(first).toHaveLength(1);
     expect(first[0]).toMatchObject({ severity: 'blocking' });
     await db.exec("update pipeline_explanations set title='Human edit'");
