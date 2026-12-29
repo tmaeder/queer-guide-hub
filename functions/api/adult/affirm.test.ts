@@ -10,7 +10,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function post(source: string, confirmation: string, secret = key) {
+function post(source: string, confirmation: string, secret: string = key) {
   const request = new Request(url, {
     method: 'POST',
     headers: { origin: source, 'x-qg-age-affirmation': confirmation },
