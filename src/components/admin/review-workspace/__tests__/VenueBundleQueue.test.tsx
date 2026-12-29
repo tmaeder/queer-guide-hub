@@ -5,6 +5,7 @@ import type { VenueBundleCandidate } from '@/hooks/useVenueBundles';
 
 const state = vi.hoisted(() => ({
   candidates: [] as unknown[],
+  unconfirmed: false,
   link: vi.fn(),
   undo: vi.fn(),
   noVenue: vi.fn(),
@@ -28,6 +29,7 @@ const member = (event_id: string, title: string, series_key: string | null) => (
   title,
   series_key,
   start_date: '2027-01-02T03:00:00Z',
+  event_status: event_id === '2' && state.unconfirmed ? 'unconfirmed' : 'active',
   timezone: 'America/New_York',
   updated_at: 't',
   address: '554 W 28th St',
@@ -67,7 +69,7 @@ vi.mock('@/hooks/useVenueBundles', () => ({
 }));
 import { ReviewSyncNotice } from '../ReviewSyncNotice';
 import { VenueBundleQueue } from '../VenueBundleQueue';
-import { clearCandidate } from '../venueBundle';
+import { clearCandidate, memberCanLink, memberDate } from '../venueBundle';
 
 const candidate = (patch: Partial<VenueBundleCandidate> = {}): VenueBundleCandidate => ({
   id: 'v1',
@@ -85,6 +87,7 @@ const candidate = (patch: Partial<VenueBundleCandidate> = {}): VenueBundleCandid
 
 beforeEach(() => {
   state.candidates = [candidate()];
+  state.unconfirmed = false;
   state.link.mockReset();
   state.undo.mockReset();
   state.noVenue.mockReset();
@@ -105,6 +108,13 @@ describe('clearCandidate', () => {
 });
 
 describe('VenueBundleQueue', () => {
+  it('keeps unconfirmed members visible but excludes them from a mixed series batch', () => {
+    state.unconfirmed = true;
+    render(<VenueBundleQueue />);
+    expect(screen.getByText(/1 occurrence needs status review/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Link 2 events to Eagle NYC' }));
+    expect(state.link.mock.calls[0][0].members.map((row: { event_id: string }) => row.event_id)).toEqual(['1', '3']);
+  });
   it('shows the evidence and links only the selected events', () => {
     render(<VenueBundleQueue />);
     expect(screen.getByText(/Same street address · Exact name · 43 earlier/)).toBeInTheDocument();
@@ -174,5 +184,21 @@ describe('ReviewSyncNotice', () => {
     show({ state: 'current', last_complete_at: '2026-12-26T17:12:00Z' });
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.getByText(/List synced/)).toBeInTheDocument();
+  });
+});
+
+
+describe('venue member dates and eligibility', () => {
+  it('keeps calendar-only dates in UTC without inventing a venue-local time', () => {
+    expect(memberDate({ start_date: '2027-02-12T00:00:00Z', end_date: '2027-02-13T00:00:00Z', timezone: 'America/Vancouver' }))
+      .toBe(new Date('2027-02-12T00:00:00Z').toLocaleDateString([], { dateStyle: 'medium', timeZone: 'UTC' }));
+    expect(memberDate({ start_date: '2027-02-12T00:00:00Z', end_date: null, start_date_precision: 'minute', timezone: 'America/Vancouver' }))
+      .toBe(new Date('2027-02-12T00:00:00Z').toLocaleString([], { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Vancouver' }));
+  });
+  it('requires an active occurrence before including it in a venue batch', () => {
+    expect(memberCanLink({event_status:'active'})).toBe(true);
+    expect(memberCanLink({event_status:'unconfirmed'})).toBe(false);
+    expect(memberCanLink({event_status:'postponed'})).toBe(false);
+    expect(memberCanLink({})).toBe(false);
   });
 });

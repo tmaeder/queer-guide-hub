@@ -3,6 +3,7 @@ import { assertPublicHttpUrl } from './ssrf-guard.ts'
 import { extractGaychEventArtwork } from './gaych-parse.ts'
 import { decodeEntities } from './html-entities.ts'
 import { isPinkukPreview, PINKUK_SOURCE } from './pinkuk-event.ts'
+import { eventAccessibilityEvidence } from './event-accessibility-evidence.ts'
 
 export type GapLane = 'content' | 'image'
 export type GapEvent = Record<string, unknown> & { id: string; title: string }
@@ -212,13 +213,23 @@ export async function mapConcurrent<T, R>(items: T[], limit: number, fn: (item: 
 }
 
 /** Model confidence alone is not evidence. Require a verbatim supporting span. */
-export function supportedContentPatch(ev: GapEvent, ai: Record<string, unknown>, pageText: string): GapPatch {
+export function supportedContentPatch(ev: GapEvent, ai: Record<string, unknown>, pageText: string, sourceUrl?: string): GapPatch {
   const patch = contentPatch(ev, ai)
   const quotes = ai.field_evidence && typeof ai.field_evidence === 'object'
     ? ai.field_evidence as Record<string, unknown> : {}
   const normalize = (s: string) => s.normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase()
   const page = normalize(pageText)
   for (const field of Object.keys(patch)) {
+    if (field === 'accessibility_attributes') {
+      const { kept, reviewOnly } = eventAccessibilityEvidence(ev, ai, pageText, sourceUrl)
+      // The existing finish RPC has no occurrence-version precondition. Even
+      // exact occurrence evidence is review-only until it can be applied under
+      // a date/time/source-bound lock. Ordinary evidenced mobility still fills.
+      const writable = kept.filter(slug => !reviewOnly.some(claim => claim.slug === slug))
+      if (writable.length) patch[field] = writable
+      else delete patch[field]
+      continue
+    }
     const key = field === 'venue_name' ? 'extracted_venue_name' : field === 'address' ? 'extracted_address' : field
     const quote = normalize(text(quotes[key]))
     if (quote.length < (field === 'description' ? 40 : 8) || !page.includes(quote)) delete patch[field]

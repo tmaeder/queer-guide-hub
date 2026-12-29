@@ -225,10 +225,10 @@ function norm(s: string): string {
 
 interface Match { term: string; index: number }
 
-function findEvidence(quote: string, slug: string): Match | null {
+function findEvidence(quote: string, slug: string, additionalTerms: readonly string[] = []): Match | null {
   const terms = EVIDENCE[slug]
   if (!terms) return null
-  for (const term of terms) {
+  for (const term of [...terms, ...additionalTerms]) {
     const m = new RegExp(term, 'i').exec(quote)
     if (m) return { term, index: m.index }
   }
@@ -255,6 +255,8 @@ export function accessibilityEvidenceVerdict(
   slug: string,
   citations: readonly EvidenceCitation[] | null | undefined,
   sourceText?: string | null,
+  // Explicit caller-scoped locale terms; the venue/default vocabulary is unchanged.
+  additionalTerms: readonly string[] = [],
 ): EvidenceVerdict {
   const negTwin = NEGATIVE_TWIN[slug]
   const lookupSlug = negTwin ?? slug
@@ -280,7 +282,7 @@ export function accessibilityEvidenceVerdict(
       sawUngrounded = true
       continue
     }
-    const hit = findEvidence(quote, lookupSlug)
+    const hit = findEvidence(quote, lookupSlug, additionalTerms)
     if (!hit) continue
     sawEvidence = true
     const negated = isNegated(quote, hit.index)
@@ -309,7 +311,7 @@ export function accessibilityEvidenceVerdict(
   // invented. Checked on the source only AFTER the citation has already failed,
   // so this can never widen what is adopted — both branches refuse.
   if (checkGrounding) {
-    const onSource = findEvidence(haystack, lookupSlug)
+    const onSource = findEvidence(haystack, lookupSlug, additionalTerms)
     if (onSource && (negTwin ? isNegated(haystack, onSource.index) : !isNegated(haystack, onSource.index))) {
       return {
         ok: false,

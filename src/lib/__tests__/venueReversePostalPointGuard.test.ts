@@ -2,7 +2,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 const migration = readFileSync(
-  'supabase/migrations/99991798498100_venue_reverse_postal_point_guard.sql',
+  'supabase/migrations/99991798536542_venue_reverse_postal_point_guard.sql',
   'utf8',
 );
 const worker = readFileSync('supabase/functions/backfill-venue-cities/index.ts', 'utf8');
@@ -153,3 +153,4 @@ it('integrates the guarded worker before all legacy venue paths and retires the 
   expect(legacy).not.toMatch(/\bfetch\(|photonReverse|execFileSync|\bupdate public\./i);
   expect(legacy).toContain('No requests or writes were made');
 });
+

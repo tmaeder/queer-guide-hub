@@ -1,11 +1,17 @@
 import { useNavigate } from 'react-router';
-import { navigableContentTypes } from '@/config/contentTypeMap';
+import { contentTypeRegistry } from '@/config/contentTypes';
+import { menuContentTypes } from '@/config/contentTypeMap';
 import { getRouteMinRole } from '@/config/adminNavigation';
 import { roleAtLeast, type EffectiveRole } from '@/config/adminRoles';
 import { useAdminShell } from '@/components/admin/shell/AdminShell';
 
-function manageableContentTypes(role: EffectiveRole) {
-  return navigableContentTypes
+function manageableContentTypes(role: EffectiveRole, currentId?: string) {
+  const current = currentId && contentTypeRegistry[currentId];
+  const options =
+    current && !menuContentTypes.includes(current)
+      ? [...menuContentTypes, current]
+      : menuContentTypes;
+  return options
     .filter((config) => roleAtLeast(role, getRouteMinRole(`/admin/content/${config.id}`)))
     .sort((a, b) => a.label.plural.localeCompare(b.label.plural));
 }
@@ -24,7 +30,7 @@ export function ContentTypeSelect({ contentTypeId }: { contentTypeId?: string })
         }
       >
         <option value="">All content</option>
-        {manageableContentTypes(effectiveRole).map((config) => (
+        {manageableContentTypes(effectiveRole, contentTypeId).map((config) => (
           <option key={config.id} value={config.id}>
             {config.label.plural}
           </option>

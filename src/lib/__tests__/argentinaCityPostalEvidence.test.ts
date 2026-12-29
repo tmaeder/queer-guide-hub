@@ -2,7 +2,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 const migration = readFileSync(
-  'supabase/migrations/99991798498000_argentina_city_postal_evidence.sql',
+  'supabase/migrations/99991798536541_argentina_city_postal_evidence.sql',
   'utf8',
 );
 const backfill = readFileSync('supabase/functions/city-factual-backfill/index.ts', 'utf8');
@@ -90,3 +90,4 @@ it('backfill applies the country-aware filter before candidate or saved value, n
   expect(block).not.toContain('update.postal_codes = facts.postal_codes');
   expect(backfill).toContain('invalid_postal_values_rejected: invalidPostalValues');
 });
+

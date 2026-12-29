@@ -163,7 +163,7 @@ it('actual migration blocks direct commit before any mutation, machine review, s
   create function api_private.review_job_reason_needs_input(p_reason text,p_attempt int,p_source text) returns boolean language sql as $f$
   select p_reason in ('city_lifecycle_requires_human_review'::text)$f$;`);
     const migration = readFileSync(
-      'supabase/migrations/99991798498300_display_cameo_film_identity.sql',
+      'supabase/migrations/99991798536544_display_cameo_film_identity.sql',
       'utf8',
     );
     await db.exec(migration);
@@ -264,3 +264,4 @@ it('actual migration blocks direct commit before any mutation, machine review, s
     await db.close();
   }
 }, 30000);
+

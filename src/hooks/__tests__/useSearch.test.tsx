@@ -6,6 +6,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 // useSearch calls the Meilisearch proxy directly via `fetch`. Mock the global
 // so tests don't hit the live worker (was mocking @/utils/fetchWithRetry which
 // the hook no longer uses — every deploy failed on stale expectations).
+vi.mock('@/lib/publicEventSearch', () => ({
+  publicEventTitles: vi.fn(async () => ({ hits: [], total: 0 })),
+}));
 const mockFetch = vi.fn();
 vi.stubGlobal('fetch', mockFetch);
 
@@ -77,7 +80,9 @@ describe('useSearch', () => {
         : okJson({ hits, facetDistribution: {}, facetsPending: true });
     });
     const { result } = renderHook(() => useSearch('bar'));
-    await waitFor(() => expect(result.current.facets).toEqual({ type: { venue: 7 } }), { timeout: 2000 });
+    await waitFor(() => expect(result.current.facets).toEqual({ type: { venue: 7 } }), {
+      timeout: 2000,
+    });
     const bodies = mockFetch.mock.calls.map((c) => JSON.parse(c[1].body));
     expect(bodies).toHaveLength(2);
     expect(bodies[1]).toMatchObject({ query: 'bar', facetsOnly: true });
@@ -86,9 +91,16 @@ describe('useSearch', () => {
   });
 
   it('does not issue a facet follow-up when the counts came inline', async () => {
-    mockFetch.mockResolvedValue(okJson({ hits: [{ objectID: '1', title: 'Bar', type: 'venue' }], facetDistribution: { type: { venue: 1 } } }));
+    mockFetch.mockResolvedValue(
+      okJson({
+        hits: [{ objectID: '1', title: 'Bar', type: 'venue' }],
+        facetDistribution: { type: { venue: 1 } },
+      }),
+    );
     const { result } = renderHook(() => useSearch('bar'));
-    await waitFor(() => expect(result.current.facets).toEqual({ type: { venue: 1 } }), { timeout: 2000 });
+    await waitFor(() => expect(result.current.facets).toEqual({ type: { venue: 1 } }), {
+      timeout: 2000,
+    });
     expect(mockFetch).toHaveBeenCalledTimes(1);
   });
 

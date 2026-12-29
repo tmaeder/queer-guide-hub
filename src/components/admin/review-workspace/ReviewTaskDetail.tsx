@@ -20,6 +20,7 @@ import {
 } from '@/hooks/useAdminReview';
 import { VenueMatchPanel, type VenueMatchSelection } from './VenueMatchPanel';
 import { VenueLocationOnlyReview } from './VenueLocationOnlyReview';
+import { VenueCoordinatesOnlyReview } from './VenueCoordinatesOnlyReview';
 import { VenueClosureOnlyReview } from './VenueClosureOnlyReview';
 import { CityLinkReceiptRetry } from './CityLinkReceiptRetry';
 import {
@@ -557,6 +558,7 @@ export function ReviewTaskDetail({
           </fieldset>
         )}
         <VenueLocationOnlyReview item={item} onEditingChange={onEditingChange} />
+        <VenueCoordinatesOnlyReview item={item} onEditingChange={onEditingChange} />
         <VenueClosureOnlyReview
           item={item}
           record={publicationContext.isError ? null : publicationRecord}
@@ -602,6 +604,7 @@ export function ReviewTaskDetail({
             <ReviewEvidencePanel
               item={item}
               flags={reviewFlags}
+              hideSourceStatus={sourceCheck}
               candidateOrganizationId={
                 workflow === 'org-link-review'
                   ? adoptionChoice === 'existing'
@@ -612,7 +615,13 @@ export function ReviewTaskDetail({
             />
           ))
         )}
-        <CityBoundaryReviewContext item={item} />
+        <CityBoundaryReviewContext
+          item={item}
+          busy={busy || decisionPending}
+          onRecheck={(token) =>
+            onDecision({ item, action: 'approve', payload: { city_boundary_recheck: token } })
+          }
+        />
         <div className="mt-4 flex flex-col gap-4">
           <details className="order-last">
             <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">
