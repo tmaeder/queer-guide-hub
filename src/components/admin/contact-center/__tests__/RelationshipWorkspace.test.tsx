@@ -146,6 +146,15 @@ it('shows next steps, switches closed records to all and preserves filters on re
   expect(screen.getByLabelText('Stage filter')).toHaveValue('all');
 });
 
+it.each([
+  ['members', '1 member'],
+  ['businesses', '1 business'],
+] as const)('uses a singular count for one result in %s', async (kind, label) => {
+  rpc.mockResolvedValue({ data: { rows: [org], total: 1 }, error: null });
+  mount(<CrmDirectory kind={kind} />, '/admin/postfach?view=crm&section=' + kind);
+  expect(await screen.findByText(label)).toBeInTheDocument();
+});
+
 it('opens member accounts in context and starts relationships with the selected account', async () => {
   const member = { id: 'member-1', name: 'Alex', email: 'alex@example.invalid', has_profile: true };
   rpc.mockImplementation(async (name: string) => ({
