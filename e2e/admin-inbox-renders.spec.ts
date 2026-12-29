@@ -68,6 +68,15 @@ test.describe('unified admin review queue', () => {
         await page.evaluate(() => document.documentElement.scrollHeight - innerHeight),
         'The queue scrolls its panes instead of stretching the page below the decision controls',
       ).toBeLessThanOrEqual(1);
+      await page.getByRole('button', { name: /^Review \d+$/ }).click();
+      await expect(page.getByRole('progressbar', { name: 'Cases visited' })).toHaveAttribute(
+        'aria-valuenow',
+        '0',
+      );
+      await expect(page.getByRole('region', { name: 'Review worklist' })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Skip', exact: true })).toBeInViewport();
+      await page.getByRole('button', { name: 'Show list' }).click();
+      await expect(firstRow).toBeVisible();
     } else await expect(page.getByText('Nothing needs you')).toBeVisible();
   });
   test('the all-inclusive scope still reaches every row, so nothing is hidden', async ({
