@@ -190,13 +190,14 @@ describe('restrained framing', () => {
     const figure = container.querySelector('figure');
     expect(figure?.className).toContain('max-w-sm');
     expect(container.querySelector('img')?.className).toContain('max-h-64');
-    expect(container.querySelector('img')?.className).not.toContain('aspect-[16/10]');
+    expect(figure).not.toContainElement(container.querySelector('h1'));
   });
 
   it('gives a celebratory milestone the full-width frame', () => {
     const { container } = render(<MilestoneHero milestone={milestone(withImage)} />);
     expect(container.querySelector('figure')?.className).not.toContain('max-w-sm');
-    expect(container.querySelector('img')?.className).toContain('aspect-[16/10]');
+    expect(container.querySelector('figure')).toContainElement(container.querySelector('h1'));
+    expect(container.querySelector('figure img')).toHaveClass('object-cover');
   });
 });
 
