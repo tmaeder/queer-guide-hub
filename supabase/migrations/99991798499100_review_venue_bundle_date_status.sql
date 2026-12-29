@@ -8,6 +8,7 @@ declare
   p record;
   v_oid oid;
   v_src text;
+  v_code text;
   v_meta jsonb;
   v_before text;
   n integer;
@@ -36,13 +37,15 @@ begin
   loop
     v_oid:=to_regprocedure(p.signature);
     if v_oid is null then raise exception 'Review venue bundle function missing: %',p.signature; end if;
-    select pg_get_functiondef(v_oid),to_jsonb(proc)-'prosrc'-'prosqlbody'
-      into v_src,v_meta from pg_proc proc where oid=v_oid;
-    n:=(length(v_src)-length(replace(v_src,p.old_text,'')))/length(p.old_text);
-    if (length(v_src)-length(replace(v_src,p.new_text,'')))/length(p.new_text)=1 and n=0 then
+    select pg_get_functiondef(v_oid),regexp_replace(pg_get_functiondef(v_oid), '--[^' || chr(10) || ']*', '', 'g'),
+      to_jsonb(proc)-'prosrc'-'prosqlbody'
+      into v_src,v_code,v_meta from pg_proc proc where oid=v_oid;
+    n:=(length(v_code)-length(replace(v_code,p.old_text,'')))/length(p.old_text);
+    if (length(v_code)-length(replace(v_code,p.new_text,'')))/length(p.new_text)=1 and n=0 then
       continue;
     end if;
-    if n<>1 or position(p.new_text in v_src)>0 then
+    if n<>1 or (length(v_src)-length(replace(v_src,p.old_text,'')))/length(p.old_text)<>1
+       or position(p.new_text in v_code)>0 then
       raise exception 'Venue bundle anchor changed: %',p.signature;
     end if;
     v_before:=v_src;
