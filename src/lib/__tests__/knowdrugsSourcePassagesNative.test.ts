@@ -111,7 +111,10 @@ const firstSource = "'22222222-2222-2222-2222-000000000001'";
 const firstTag = "'11111111-1111-1111-1111-000000000001'";
 async function snapshot(db: PGlite) {
   return (
-    await db.query(`select (select jsonb_agg(to_jsonb(s) order by s.id) from public.tag_sources s) sources,
+    await db.query<{
+      sources: unknown;
+      targets: unknown;
+    }>(`select (select jsonb_agg(to_jsonb(s) order by s.id) from public.tag_sources s) sources,
  (select jsonb_agg(to_jsonb(t) order by t.id) from public.unified_tags t) targets`)
   ).rows;
 }
@@ -150,7 +153,7 @@ describe(MIGRATION + ' exact mechanical guard', () => {
       expect(total).toBe(490);
       expect(
         (
-          await db.query(
+          await db.query<{ n: number }>(
             `select count(*)::int n from public.tag_sources s where api_private.missing_tag_passage(s.tag_id,s.claim_passages) is not null`,
           )
         ).rows[0].n,
