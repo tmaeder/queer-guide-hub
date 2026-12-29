@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { expect, it } from 'vitest';
 
-const patch = readFileSync('supabase/migrations/99991798499100_review_venue_bundle_date_status.sql', 'utf8');
+const patch = readFileSync('supabase/migrations/99991798536551_review_venue_bundle_date_status.sql', 'utf8');
 
 it('adds only occurrence display fields and denies inactive bundle links while retaining rows', async () => {
   const db = new PGlite();
@@ -71,3 +71,4 @@ it('adds only occurrence display fields and denies inactive bundle links while r
     await db.close();
   }
 }, 30_000);
+

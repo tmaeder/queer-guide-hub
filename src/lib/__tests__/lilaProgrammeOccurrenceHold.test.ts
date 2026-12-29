@@ -2,7 +2,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 const migration = readFileSync(
-  'supabase/migrations/99991798497900_lila_programme_occurrence_insert_hold.sql',
+  'supabase/migrations/99991798536540_lila_programme_occurrence_insert_hold.sql',
   'utf8',
 );
 const id = (n: number) => `ff000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
@@ -267,3 +267,4 @@ it('prevents actual insert fallback for exact native programme child, preserves 
     await db.close();
   }
 }, 30000);
+
