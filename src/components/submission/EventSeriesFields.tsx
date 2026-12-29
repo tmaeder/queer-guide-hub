@@ -10,6 +10,7 @@
  */
 
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Repeat, CalendarRange, X } from '@/components/icons';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -22,10 +23,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useFestivalSearch, type FestivalHit } from '@/hooks/submission/useFestivalSearch';
+import { ordinalKey, recurrenceText, weekdayName } from '@/lib/recurrenceText';
 import {
   describeRecurrence,
   WEEKDAY_CODES,
-  WEEKDAY_LABELS,
   ORDINAL_OPTIONS,
   type CanonicalRecurrence,
 } from '@/lib/recurrence';
@@ -45,6 +46,7 @@ function ruleToMode(rule: CanonicalRecurrence | null): Mode {
 }
 
 export function EventSeriesFields({ data, setFields }: EventSeriesFieldsProps) {
+  const { t, i18n } = useTranslation();
   const rule = (data.recurrence_rule as CanonicalRecurrence | null | undefined) ?? null;
   const mode = ruleToMode(rule);
 
@@ -52,6 +54,7 @@ export function EventSeriesFields({ data, setFields }: EventSeriesFieldsProps) {
     setFields({
       recurrence_rule: next,
       is_recurring: !!next,
+      // Stored text stays English; the page shows recurrenceText().
       recurrence_pattern: describeRecurrence(next) ?? null,
     });
   };
@@ -101,19 +104,23 @@ export function EventSeriesFields({ data, setFields }: EventSeriesFieldsProps) {
       {/* ── Recurrence ─────────────────────────────────────────── */}
       <div className="flex flex-col gap-2">
         <Label className="flex items-center gap-1.5 text-sm font-semibold">
-          <Repeat size={16} /> Repeats
+          <Repeat size={16} /> {t('submission.recurrence.label')}
         </Label>
         <Select value={mode} onValueChange={(v) => onModeChange(v as Mode)}>
           <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="none">Does not repeat</SelectItem>
-            <SelectItem value="daily">Daily</SelectItem>
-            <SelectItem value="weekly">Weekly on…</SelectItem>
-            <SelectItem value="biweekly">Every 2 weeks on…</SelectItem>
-            <SelectItem value="monthly_weekday">Monthly on the Nth weekday</SelectItem>
-            <SelectItem value="monthly_date">Monthly (same date)</SelectItem>
+            <SelectItem value="none">{t('submission.recurrence.none')}</SelectItem>
+            <SelectItem value="daily">{t('submission.recurrence.daily')}</SelectItem>
+            <SelectItem value="weekly">{t('submission.recurrence.weeklyOption')}</SelectItem>
+            <SelectItem value="biweekly">{t('submission.recurrence.biweeklyOption')}</SelectItem>
+            <SelectItem value="monthly_weekday">
+              {t('submission.recurrence.monthlyWeekdayOption')}
+            </SelectItem>
+            <SelectItem value="monthly_date">
+              {t('submission.recurrence.monthlyDateOption')}
+            </SelectItem>
           </SelectContent>
         </Select>
 
@@ -130,7 +137,7 @@ export function EventSeriesFields({ data, setFields }: EventSeriesFieldsProps) {
                   size="sm"
                   onClick={() => toggleDay(code)}
                 >
-                  {WEEKDAY_LABELS[code]}
+                  {weekdayName(code, i18n.language, 'short')}
                 </Button>
               );
             })}
@@ -140,18 +147,20 @@ export function EventSeriesFields({ data, setFields }: EventSeriesFieldsProps) {
         {/* Monthly-on-Nth-weekday picker */}
         {mode === 'monthly_weekday' && rule && (
           <div className="flex items-center gap-2 mt-2 flex-wrap">
-            <span className="text-sm text-muted-foreground">On the</span>
+            <span className="text-sm text-muted-foreground">
+              {t('submission.recurrence.onThe')}
+            </span>
             <Select
               value={String(rule.bySetPos ?? 1)}
               onValueChange={(v) => applyRule({ ...rule, bySetPos: Number(v) })}
             >
-              <SelectTrigger className="w-28">
+              <SelectTrigger className="w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {ORDINAL_OPTIONS.map((o) => (
                   <SelectItem key={o.value} value={String(o.value)}>
-                    {o.label}
+                    {t(ordinalKey(o.value))}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -160,13 +169,13 @@ export function EventSeriesFields({ data, setFields }: EventSeriesFieldsProps) {
               value={rule.byDay?.[0] ?? 'SA'}
               onValueChange={(v) => applyRule({ ...rule, byDay: [v] })}
             >
-              <SelectTrigger className="w-32">
+              <SelectTrigger className="w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {WEEKDAY_CODES.map((code) => (
                   <SelectItem key={code} value={code}>
-                    {WEEKDAY_LABELS[code]}
+                    {weekdayName(code, i18n.language, 'long')}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -177,7 +186,7 @@ export function EventSeriesFields({ data, setFields }: EventSeriesFieldsProps) {
         {/* End date */}
         {rule && (
           <div className="flex flex-col gap-1 mt-2">
-            <Label className="text-xs">Ends on (optional)</Label>
+            <Label className="text-xs">{t('submission.recurrence.endsOn')}</Label>
             <Input
               type="date"
               value={rule.until?.slice(0, 10) ?? ''}
@@ -192,7 +201,11 @@ export function EventSeriesFields({ data, setFields }: EventSeriesFieldsProps) {
           </div>
         )}
 
-        {rule && <p className="text-xs text-muted-foreground mt-1">{describeRecurrence(rule)}</p>}
+        {rule && (
+          <p className="text-xs text-muted-foreground mt-1">
+            {recurrenceText(rule, t, i18n.language)}
+          </p>
+        )}
       </div>
 
       {/* ── Festival / series grouping ─────────────────────────── */}
@@ -204,19 +217,20 @@ export function EventSeriesFields({ data, setFields }: EventSeriesFieldsProps) {
 // ── Festival picker ──────────────────────────────────────────────
 
 const FESTIVAL_TYPES = [
-  { value: 'festival', label: 'Festival' },
-  { value: 'pride', label: 'Pride' },
-  { value: 'fetish', label: 'Leather & fetish' },
-  { value: 'bear', label: 'Bear' },
-  { value: 'circuit', label: 'Circuit' },
-  { value: 'film', label: 'Film' },
-  { value: 'sports', label: 'Sports' },
-  { value: 'conference', label: 'Conference' },
-  { value: 'series', label: 'Series' },
-  { value: 'other', label: 'Other' },
+  'festival',
+  'pride',
+  'fetish',
+  'bear',
+  'circuit',
+  'film',
+  'sports',
+  'conference',
+  'series',
+  'other',
 ];
 
 function FestivalPicker({ data, setFields }: EventSeriesFieldsProps) {
+  const { t } = useTranslation();
   const festivalId = (data.festival_id as string | null) ?? null;
   const festivalName = (data.festival_name as string | undefined) ?? '';
   const [query, setQuery] = useState('');
@@ -240,18 +254,16 @@ function FestivalPicker({ data, setFields }: EventSeriesFieldsProps) {
   return (
     <div className="flex flex-col gap-2">
       <Label className="flex items-center gap-1.5 text-sm font-semibold">
-        <CalendarRange size={16} /> Part of a festival or series?
+        <CalendarRange size={16} /> {t('submission.festival.label')}
       </Label>
-      <p className="text-xs text-muted-foreground">
-        Group this event with others — e.g. a Pride week or a recurring party series.
-      </p>
+      <p className="text-xs text-muted-foreground">{t('submission.festival.hint')}</p>
 
       {/* Linked state */}
       {linked && (
         <div className="flex items-center justify-between gap-2 rounded-element p-2 bg-surface-container">
           <span className="text-sm font-medium">{festivalName}</span>
           <Button type="button" variant="ghost" size="sm" onClick={clearFestival} className="gap-1">
-            <X size={14} /> Remove
+            <X size={14} /> {t('submission.festival.remove')}
           </Button>
         </div>
       )}
@@ -260,7 +272,7 @@ function FestivalPicker({ data, setFields }: EventSeriesFieldsProps) {
       {!linked && creating && (
         <div className="flex flex-col gap-2">
           <Input
-            placeholder="New festival / series name"
+            placeholder={t('submission.festival.namePlaceholder')}
             value={festivalName}
             onChange={(e) => setFields({ festival_id: null, festival_name: e.target.value })}
           />
@@ -269,12 +281,12 @@ function FestivalPicker({ data, setFields }: EventSeriesFieldsProps) {
             onValueChange={(v) => setFields({ festival_type: v })}
           >
             <SelectTrigger className="max-w-48">
-              <SelectValue placeholder="Type" />
+              <SelectValue placeholder={t('submission.festival.type')} />
             </SelectTrigger>
             <SelectContent>
-              {FESTIVAL_TYPES.map((t) => (
-                <SelectItem key={t.value} value={t.value}>
-                  {t.label}
+              {FESTIVAL_TYPES.map((type) => (
+                <SelectItem key={type} value={type}>
+                  {t(`submission.festival.types.${type}`)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -284,7 +296,7 @@ function FestivalPicker({ data, setFields }: EventSeriesFieldsProps) {
             onClick={clearFestival}
             className="text-xs text-muted-foreground underline self-start"
           >
-            Cancel
+            {t('submission.festival.cancel')}
           </button>
         </div>
       )}
@@ -293,7 +305,7 @@ function FestivalPicker({ data, setFields }: EventSeriesFieldsProps) {
       {!linked && !creating && (
         <div className="flex flex-col gap-2">
           <Input
-            placeholder="Search festivals…"
+            placeholder={t('submission.festival.search')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -308,7 +320,13 @@ function FestivalPicker({ data, setFields }: EventSeriesFieldsProps) {
                   >
                     {f.name}
                     {f.festival_type ? (
-                      <span className="text-xs text-muted-foreground"> · {f.festival_type}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {' '}
+                        ·{' '}
+                        {t(`submission.festival.types.${f.festival_type}`, {
+                          defaultValue: f.festival_type,
+                        })}
+                      </span>
                     ) : null}
                   </button>
                 </li>
@@ -323,7 +341,7 @@ function FestivalPicker({ data, setFields }: EventSeriesFieldsProps) {
             }}
             className="text-xs text-foreground underline self-start"
           >
-            + Create a new festival / series
+            + {t('submission.festival.create')}
           </button>
         </div>
       )}

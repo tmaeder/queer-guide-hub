@@ -20,17 +20,17 @@ The next SOS is possible after 5 minutes. The server enforces this.
 
 ## Who receives an SOS
 
-Members set this in Hub → Friends → SOS contacts. The same choice is in Settings → Sign-in & security. The button in the Hub menu shows how many people it alerts.
+Members set this in the profile menu under **SOS contacts**, where every friend has a switch. The same list is in Hub → Friends → SOS contacts and in Settings → Sign-in & security. The button in the Hub menu shows how many people it alerts.
 
-| Choice | Who is alerted |
+| Setting | Who is alerted |
 | --- | --- |
-| Nothing set yet | all friends |
-| All friends | all friends |
-| Only chosen people | only those people |
-| Only chosen people, but nobody chosen | **nobody**; the app warns about this |
+| Nothing changed yet | all friends |
+| Some people switched off | all other friends |
+| “Only chosen people” set in the past | only the people who are switched on |
+| Everyone switched off | **nobody**; the app warns about this |
 
-- Choosing a friend for the first time switches the setting to “Only chosen people”.
-- People who are chosen are told. People who are removed are not.
+- Before a friend request is sent or accepted, the app asks whether that person should get the SOS. After “No” they stay switched off.
+- People who are switched on are told, for an open request only once it is accepted. People who are switched off are not told.
 - If the friendship ends or one person blocks the other, the SOS contact is removed.
 
 ## Who sees what
@@ -54,7 +54,7 @@ Point them at once to the emergency number of the country the person is in, and 
 Go through these points together:
 
 1. Did a confirmation with the number of friends appear after sending? If not, nothing was sent.
-2. Is “Only chosen people” set, and the person is not among them?
+2. Is the person switched on under Profile → SOS contacts?
 3. Are you still friends?
 4. Is the SOS in the recipient's inbox? Then it arrived, and only the push notification was missing.
 5. Are push notifications turned on for their device? On an iPhone, the web app has to be added to the home screen first.
@@ -69,7 +69,7 @@ The SOS was not sent to this account, or the friendship has ended. Do not say wh
 Advise them to block the person. After that, no SOS from them arrives. If that is not enough, check the account under **System → Trust & safety** (`/admin/trust`, admins only).
 
 **“I do not want to be an SOS contact”**
-They have to ask the person to remove them. Alternatively, they can end the friendship.
+They have to ask the person to switch them off. Alternatively, they can end the friendship.
 
 ## What to keep an eye on
 
