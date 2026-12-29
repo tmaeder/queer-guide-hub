@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useDebounce } from '@/hooks/useDebounce';
 import { useAuth } from '@/hooks/useAuth';
 import type { ReviewItem } from '@/hooks/useAdminReview';
 import { untypedSupabase } from '@/integrations/supabase/untyped';
@@ -61,17 +62,50 @@ function LocationForm({
     onSuccess: () => {
       for (const key of [
         'review-context',
-        'review-case',
+        'review-case-details',
         'admin-review-item',
-        'admin-review-worklist',
+        'admin-review',
         'admin-review-summary',
       ])
-        void client.invalidateQueries({ queryKey: [key] });
+        void client.invalidateQueries({
+          queryKey: [key],
+          refetchType: key === 'admin-review' ? 'none' : 'active',
+        });
       onSaved();
     },
   });
   const selected = context.candidates.find((c) => c.id === draft.cityId);
+  const { user } = useAuth();
+  const address = draft.address.trim();
+  const postal = draft.postal.trim();
+  const ready = !!reviewId && !!selected && !!address && !!postal;
+  const locationKey = JSON.stringify([draft.cityId, address, postal]);
+  const settled = useDebounce(locationKey, 300);
+  const waiting = locationKey !== settled;
+  const check = useQuery({
+    queryKey: ['review-location-duplicate', user?.id, reviewId, context.updated_at, locationKey],
+    enabled: ready && !waiting,
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+    queryFn: async ({ signal }) => {
+      const { data, error } = await untypedSupabase
+        .rpc('check_review_location_duplicate', {
+          p_review_id: reviewId,
+          p_city_id: draft.cityId,
+          p_address: address,
+          p_postal_code: postal,
+        })
+        .abortSignal(AbortSignal.any([signal, AbortSignal.timeout(1500)]));
+      if (error || !data) throw new Error('Duplicate check unavailable');
+      return data as { duplicate: boolean; slug?: string | null };
+    },
+  });
+  const checking = ready && (waiting || check.isPending);
+  const conflict = ready && !checking && check.data?.duplicate;
   const valid =
+    !checking &&
+    !conflict &&
     (!reviewId || (!!selected && !!context.evidence)) &&
     !!draft.postal.trim() &&
     !!draft.address.trim() &&
@@ -131,6 +165,25 @@ function LocationForm({
           onChange={(e) => change('address', e.target.value)}
         />
       </label>
+      {checking && <p role="status">Checking for matching venues…</p>}
+      {conflict && (
+        <p role="alert" className="text-sm text-destructive">
+          This location matches an existing venue. Review duplicates before saving.{' '}
+          {check.data?.slug && (
+            <a
+              className="underline"
+              href={`/venues/${encodeURIComponent(check.data.slug)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open matching venue
+            </a>
+          )}
+        </p>
+      )}
+      {ready && !checking && check.isError && (
+        <p role="status">Duplicate preview unavailable. Saving still checks for duplicates.</p>
+      )}
       {!context.address_editable && (
         <p className="text-sm text-muted-foreground">
           Structured address parts exist; this action preserves them. Use the dedicated address

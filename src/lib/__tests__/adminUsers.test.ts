@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
-vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc } }));
-import { fetchAdminUsers, fetchAdminUsersForExport } from '../adminUsers';
+const { rpc, from } = vi.hoisted(() => ({ rpc: vi.fn(), from: vi.fn() }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc, from } }));
+import { fetchDirectoryMember, fetchAdminUsers, fetchAdminUsersForExport } from '../adminUsers';
 
 beforeEach(() => rpc.mockReset());
 
@@ -57,4 +57,15 @@ describe('admin user reads', () => {
     expect(await fetchAdminUsersForExport([])).toEqual([]);
     expect(rpc).not.toHaveBeenCalled();
   });
+});
+
+it('resolves CRM user IDs to profile IDs before requesting account details', async () => {
+  const single = vi.fn().mockResolvedValue({ data: { id: 'profile' }, error: null });
+  const eq = vi.fn().mockReturnValue({ single });
+  from.mockReturnValue({ select: () => ({ eq }) });
+  rpc.mockResolvedValue({ data: { items: [{ user_id: 'member' }], total: 1 }, error: null });
+  await expect(fetchDirectoryMember('member')).resolves.toEqual({ user_id: 'member' });
+  expect(eq).toHaveBeenCalledWith('user_id', 'member');
+  expect(rpc).toHaveBeenCalledWith('admin_users_list', { p_ids: ['profile'], p_per_page: 1 });
+  await expect(fetchDirectoryMember('other')).rejects.toThrow('Account unavailable');
 });
