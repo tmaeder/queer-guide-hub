@@ -33,11 +33,11 @@
       }
     ],
     "reviewed": {
-      "src/pages/admin/AdminReviewQueue.tsx": "fce59de16d0126032394fd0963b0e7b5055fd95e",
-      "src/components/admin/review-workspace/reviewContracts.ts": "507587e5ac0c4b35e3ff2ab55948f6b487fb9306",
+      "src/pages/admin/AdminReviewQueue.tsx": "720c03f4afb4065443023d8ffc2e3d84dddb992e",
+      "src/components/admin/review-workspace/reviewContracts.ts": "dc0f569672794d7a3aaa599d91de8ffb2e0a038c",
       "src/components/admin/review-workspace/reviewOutcomes.ts": "38c5d3437b94c29ad68365a5cbd0a9a9a07d42c5",
       "src/components/admin/review-workspace/ReviewDecisionHeader.tsx": "13028fda7046f38ac00b2058294901b595f4804f",
-      "src/components/admin/review-workspace/ReviewTaskDetail.tsx": "78fb574ae9cfb03af9f2be9db30d68600fa8c4ff",
+      "src/components/admin/review-workspace/ReviewTaskDetail.tsx": "71754a4414aa03ded3e19b4d65a32107d7091d9f",
       "src/components/admin/review-workspace/ReviewAutomationPanel.tsx": "6cf2619e44615e56f5559b1ae3c03de655174c10",
       "src/components/admin/review-workspace/ReviewSyncNotice.tsx": "c675e2e9e9849b51d1643b66229a1e3fc719f017",
       "src/components/admin/review-workspace/publicationEvidence.ts": "f99ffa3cdbe8fe04c0701781197283977e45a2e4",
@@ -140,7 +140,7 @@
       "supabase/migrations/99991797922854_gdpr_export_photo_folders.sql": "f5ffe9c5e78a6b27bbd9b814e0ae7cbc76a51d9d",
       "supabase/migrations/99991798260210_venue_status_checks.sql": "107607587446338fdaee1e6093716b5b5353ea0c",
       "supabase/migrations/99991798389944_sos_contacts.sql": "55645886c671a7e0eb109f58a44d7f842b5936ba",
-      "supabase/migrations/99991798547951_export_sos_data.sql": "007c70c75dc933525213c98fb02072c7cbe7718e"
+      "supabase/migrations/99991798554465_export_sos_data.sql": "007c70c75dc933525213c98fb02072c7cbe7718e"
     }
   }
 }
