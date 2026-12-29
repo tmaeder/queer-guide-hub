@@ -37,11 +37,11 @@ Members set this in the profile menu under **SOS contacts**, where every friend 
 
 | Information | Who sees it | For how long |
 | --- | --- | --- |
-| Location | sender and recipients, while they are friends | 7 days, then deleted automatically |
+| Location | sender and recipients, while they are friends | scheduled hourly deletion after 7 days; monitor delays |
 | That an SOS was sent, when and by whom | sender and recipients | stays |
 | Push notification on the lock screen | anyone who sees the phone | only “Urgent message”, without name or location |
 
-The download in Settings → Your account contains a member's own SOS alerts with their recipients, and their own SOS contacts. Having been chosen by someone else is not listed there.
+The download in Settings → Your account contains a member's own SOS settings, sent alerts with their historical recipients, and their own SOS contacts. Received inbox alerts remain in notifications, without the sender's exact location metadata. Having been chosen by someone else is not listed as a contact.
 
 The location is a snapshot and does not follow the person. With discreet notifications on, the lock screen says only that there is a new notification.
 
@@ -55,7 +55,7 @@ Point them at once to the emergency number of the country the person is in, and 
 **“My SOS did not arrive”**
 Go through these points together:
 
-1. Did a confirmation with the number of friends appear after sending? If not, nothing was sent.
+1. Did a confirmation with the number of friends appear after sending? If not, delivery is unconfirmed; the server may still have received the request. Do not rely on the SOS in an emergency.
 2. Is the person switched on under Profile → SOS contacts?
 3. Are you still friends?
 4. Is the SOS in the recipient's inbox? Then it arrived, and only the push notification was missing.
@@ -75,7 +75,7 @@ They have to ask the person to switch them off. Alternatively, they can end the 
 
 ## What to keep an eye on
 
-**Location deletion.** Under **Data & automation → Automation → Automations** (`/admin/automation/list`) search for “sos” to find the automation **Deletes old sos location data**. It runs every hour. Moderators can see it; only admins can pause it.
+**Location deletion.** Under **Data & automation → Automation → Automations** (`/admin/automation/list`) search for “sos” to find the automation **Deletes old sos location data**. It is scheduled every hour to remove stored locations older than 7 days. A delay or failed run can extend storage until the next successful purge. Moderators can see it; only admins can pause it.
 
 - Do not pause it. `/sos` promises members that locations are deleted after 7 days.
 - If it shows “Paused” or “Needs attention”, fix it the same day. Otherwise locations are kept longer than promised.
