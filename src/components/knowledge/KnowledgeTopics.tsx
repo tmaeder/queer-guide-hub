@@ -136,7 +136,7 @@ export function KnowledgeTopics({
       <div className="max-w-reading">
         <h2
           id={`knowledge-topics-${section}`}
-          className="text-balance font-display text-headline leading-tight md:text-display"
+          className="text-balance font-sans font-bold tracking-tight text-headline leading-tight md:text-display"
         >
           {t('knowledge.topics.title', 'Browse topics')}
         </h2>
@@ -147,7 +147,7 @@ export function KnowledgeTopics({
           )}
         </p>
       </div>
-      <div className="knowledge-section-search knowledge-overview-tile rounded-panel bg-track-blue p-4 text-track-ring md:p-8">
+      <div className="knowledge-section-search rounded-panel bg-card p-4 text-foreground md:p-8">
         <div className="grid gap-6 sm:grid-cols-2">
           <label className="space-y-2 text-body font-bold">
             <span className="block">{t('knowledge.topics.search', 'Search this section')}</span>
@@ -182,7 +182,7 @@ export function KnowledgeTopics({
           </p>
           {(query || category) && (
             <Button
-              className="min-h-11 text-track-ring hover:bg-track-ring/5 hover:text-track-ring"
+              className="min-h-11 text-foreground hover:bg-muted hover:text-foreground"
               variant="ghost"
               onClick={() =>
                 setParams(
@@ -220,14 +220,14 @@ export function KnowledgeTopics({
       {groups.length > 1 && (
         <nav
           aria-label={t('knowledge.topics.jumpToGroup', 'Jump to a subject')}
-          className="knowledge-overview-tile rounded-panel bg-track-yellow p-4 text-track-ring md:p-8"
+          className="rounded-panel bg-card p-4 text-foreground md:p-8"
         >
           <ul className="m-0 flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
             {groups.map((group) => (
               <li key={group.id}>
                 <a
                   href={`#topic-group-${group.slug}`}
-                  className="inline-flex min-h-11 items-center gap-2 font-bold text-track-ring no-underline underline-offset-4 hover:underline"
+                  className="inline-flex min-h-11 items-center gap-2 font-bold text-foreground no-underline underline-offset-4 hover:underline"
                 >
                   {t(`knowledge.categories.${group.slug}`, group.name)}
                   <span className="font-normal tabular-nums">({group.articles.length})</span>
@@ -262,7 +262,7 @@ export function KnowledgeTopics({
               <div className="min-w-0">
                 <h3
                   id={`topic-group-heading-${group.slug}`}
-                  className="break-words text-balance font-display text-headline leading-tight"
+                  className="break-words text-balance font-sans font-bold tracking-tight text-headline leading-tight"
                 >
                   {t(`knowledge.categories.${group.slug}`, group.name)}
                 </h3>

@@ -429,7 +429,7 @@ export default function TagsIndex() {
         />
         <PageContainer>
           <div className="bg-muted rounded-container p-6" role="alert">
-            <h2 className="font-display text-headline">
+            <h2 className="font-sans font-bold tracking-tight text-headline">
               {t('tags.error', 'The glossary is down')}
             </h2>
             <button
@@ -532,30 +532,16 @@ export default function TagsIndex() {
           )
         }
       />
-      {scope && (
-        <PageContainer className="pt-4 md:pt-4">
-          <nav
-            aria-label={t('knowledge.categoryNavigation', 'Category navigation')}
-            className="knowledge-overview-tile flex flex-wrap gap-x-6 gap-y-2 rounded-panel bg-track-yellow p-4 text-track-ring md:p-8"
-          >
-            {section && !parentCategory && (
-              <LocalizedLink
-                to={section.to}
-                className="inline-flex min-h-11 items-center gap-2 font-bold text-track-ring underline underline-offset-4"
-              >
-                <TransitIcon name="arrow-left" size={18} />
-                {t(`knowledge.sections.${section.id}.label`, section.label)}
-              </LocalizedLink>
-            )}
-            {parentCategory && (
-              <LocalizedLink
-                to={`/tags/c/${parentCategory.slug}${paramsSuffix}`}
-                className="inline-flex min-h-11 items-center gap-2 font-bold text-track-ring underline underline-offset-4"
-              >
-                <TransitIcon name="arrow-left" size={18} />
-                {t(`knowledge.categories.${parentCategory.slug}`, parentCategory.name)}
-              </LocalizedLink>
-            )}
+      {scope && parentCategory && (
+        <PageContainer className="py-0 md:py-0">
+          <nav aria-label={t('knowledge.categoryNavigation', 'Category navigation')}>
+            <LocalizedLink
+              to={`/tags/c/${parentCategory.slug}${paramsSuffix}`}
+              className="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-foreground underline underline-offset-4"
+            >
+              <TransitIcon name="arrow-left" size={18} />
+              {t(`knowledge.categories.${parentCategory.slug}`, parentCategory.name)}
+            </LocalizedLink>
           </nav>
         </PageContainer>
       )}
@@ -598,7 +584,7 @@ export default function TagsIndex() {
           )}
           <div id="all-topics" className="min-w-0 scroll-mt-32">
             {scope && (
-              <h2 className="mb-6 font-display text-headline leading-tight md:text-display">
+              <h2 className="mb-6 font-sans font-bold tracking-tight text-headline leading-tight md:text-display">
                 {t('knowledge.editorial.allTopics', 'Browse all topics')}
               </h2>
             )}
@@ -610,7 +596,7 @@ export default function TagsIndex() {
               <details
                 key={categorySlug}
                 open={filtered || searchParams.has('view') || undefined}
-                className="knowledge-overview-tile rounded-panel bg-track-blue p-4 text-track-ring md:p-8"
+                className="rounded-panel bg-card p-4 text-foreground md:p-8"
               >
                 <summary className="min-h-11 cursor-pointer py-2 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground">
                   {t('tags.spine.searchLabel', 'Search the glossary')}
@@ -618,7 +604,7 @@ export default function TagsIndex() {
                 <div className="mt-4">{filterControls}</div>
               </details>
             ) : (
-              <div className="knowledge-section-search knowledge-overview-tile rounded-panel bg-track-blue p-4 text-track-ring md:p-8">
+              <div className="knowledge-section-search rounded-panel bg-card p-4 text-foreground md:p-8">
                 {filterControls}
               </div>
             )}
@@ -690,7 +676,7 @@ export default function TagsIndex() {
 
             {aliasResults.length > 0 && state.view !== 'graph' && (
               <section className="mt-12">
-                <h2 className="font-display text-headline leading-tight">
+                <h2 className="font-sans font-bold tracking-tight text-headline leading-tight">
                   {t('tags.alias.heading', 'Also found under other names')}
                 </h2>
                 <p className="mt-1 text-13 text-muted-foreground">

@@ -7,8 +7,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get("PG_BINDIR", "/opt/homebrew/opt/postgresql@17/bin"))
-paths = list((ROOT / "supabase/migrations").glob("*_city_translation_profile_parity.sql"))
-assert len(paths) == 1
+migration = ROOT / "supabase/migrations/99991798518575_city_translation_profile_parity.sql"
 
 schema = """
 create role anon;
@@ -112,7 +111,7 @@ with tempfile.TemporaryDirectory(prefix="qg-city-translation-parity-") as tmp:
     try:
         result = subprocess.run([str(PG / "psql"), "-h", tmp, "-p", "55499", "-d", "postgres",
                                  "-v", "ON_ERROR_STOP=1"],
-                                input=schema + "\nBEGIN;\n" + paths[0].read_text() + checks + "\nROLLBACK;\n",
+                                input=schema + "\nBEGIN;\n" + migration.read_text() + checks + "\nROLLBACK;\n",
                                 text=True, capture_output=True)
         if result.returncode:
             raise RuntimeError(result.stderr)

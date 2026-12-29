@@ -179,7 +179,7 @@ export default function HistoryTimeline() {
         <section
           id="history-timeline"
           aria-label={t('milestones.filter.heading', 'Filter the timeline')}
-          className="knowledge-overview-tile min-w-0 rounded-panel bg-track-blue p-4 text-track-ring md:p-8"
+          className="min-w-0 rounded-panel bg-card p-4 text-foreground md:p-8"
         >
           <div className="flex flex-col gap-6">
             <div>
@@ -298,7 +298,7 @@ export default function HistoryTimeline() {
                   <Button
                     variant="link"
                     size="sm"
-                    className="text-track-ring"
+                    className="text-foreground"
                     onClick={clearFilters}
                   >
                     <X className="me-1 h-3 w-3" aria-hidden />
@@ -318,7 +318,7 @@ export default function HistoryTimeline() {
           <HistorySkeleton />
         ) : visibleEras.length === 0 ? (
           <div className="bg-muted rounded-container p-8 text-center">
-            <p className="font-display text-headline">
+            <p className="font-sans font-bold tracking-tight text-headline">
               {t('milestones.emptyTitle', 'No service on this stretch of the line')}
             </p>
             <p className="mx-auto mt-2 max-w-reading text-15 text-muted-foreground">
