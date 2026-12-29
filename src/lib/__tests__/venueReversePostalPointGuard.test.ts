@@ -2,7 +2,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 const migration = readFileSync(
-  'supabase/migrations/99991798495500_venue_reverse_postal_point_guard.sql',
+  'supabase/migrations/99991798498100_venue_reverse_postal_point_guard.sql',
   'utf8',
 );
 const worker = readFileSync('supabase/functions/backfill-venue-cities/index.ts', 'utf8');
