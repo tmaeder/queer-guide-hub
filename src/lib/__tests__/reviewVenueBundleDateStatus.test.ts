@@ -3,7 +3,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { expect, it } from 'vitest';
 
 const patch = readFileSync(
-  'supabase/migrations/99991798536351_review_venue_bundle_date_status.sql',
+  'supabase/migrations/99991798536551_review_venue_bundle_date_status.sql',
   'utf8',
 );
 

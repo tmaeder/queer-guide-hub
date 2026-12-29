@@ -4,7 +4,10 @@ import { expect, it } from 'vitest';
 import { resolve } from 'node:path';
 
 const migration = readFileSync(
-  resolve(process.cwd(), 'supabase/migrations/99991798536353_city_translation_profile_parity.sql'),
+  resolve(
+    process.cwd(),
+    'supabase/migrations/99991798536550_city_translation_profile_parity_receipt_recovery.sql',
+  ),
   'utf8',
 );
 
