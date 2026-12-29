@@ -25,12 +25,11 @@ function DayRow({
 }) {
   const { t } = useTranslation();
   const date = new Date(`${row.starts}T12:00:00Z`);
-  const detailColor = featured ? 'text-track-ring' : 'text-muted-foreground';
   return (
     <li className="min-w-0">
       <LocalizedLink
         to={`/days/${row.slug}`}
-        className={`group flex h-full gap-4 rounded-panel p-4 no-underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:gap-6 sm:p-6 ${featured ? 'knowledge-overview-tile bg-track-green text-track-ring hover:bg-track-green/80' : 'bg-card hover:bg-surface-container-high'}`}
+        className={`group flex h-full gap-4 rounded-panel p-4 no-underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:gap-6 sm:p-6 bg-card hover:bg-surface-container-high ${featured ? 'border-s-8 border-track-green' : ''}`}
         aria-label={row.name}
       >
         <time
@@ -41,12 +40,14 @@ function DayRow({
             {date.toLocaleDateString(lang, { month: 'short', timeZone: 'UTC' })}
           </span>
           {row.kind === 'day' && (
-            <span className="font-display text-headline leading-tight">{date.getUTCDate()}</span>
+            <span className="font-sans font-bold tracking-tight text-headline leading-tight">
+              {date.getUTCDate()}
+            </span>
           )}
-          <span className={`mt-1 text-13 ${detailColor}`}>{date.getUTCFullYear()}</span>
+          <span className="mt-1 text-13">{date.getUTCFullYear()}</span>
         </time>
         <span className="min-w-0 flex-1">
-          <span className={`block text-13 ${detailColor}`}>
+          <span className="block text-13">
             {row.tone === 'memorial'
               ? t('observances.kind.memorial', 'Day of remembrance')
               : row.kind === 'month'
@@ -58,12 +59,10 @@ function DayRow({
           <span className="mt-1 block text-title font-bold leading-snug group-hover:underline group-hover:underline-offset-4">
             {row.name}
           </span>
-          <span className={`mt-2 block max-w-reading text-15 leading-relaxed ${detailColor}`}>
-            {row.summary}
-          </span>
+          <span className="mt-2 block max-w-reading text-15 leading-relaxed">{row.summary}</span>
           <span className="mt-4 block text-13 font-semibold">{observanceDatesText(row, lang)}</span>
           {featured && row.linked_count > 0 && (
-            <span className={`mt-2 block text-13 ${detailColor}`}>
+            <span className="mt-2 block text-13">
               {t('observances.index.count', '{{count}} events listed for {{year}}', {
                 count: row.linked_count,
                 year: row.starts.slice(0, 4),
@@ -168,7 +167,7 @@ export default function Observances() {
         {!isError && data.length > 0 && (
           <>
             <section aria-labelledby="days-next" className="mt-10 md:mt-12">
-              <h2 id="days-next" className="font-display text-headline">
+              <h2 id="days-next" className="font-sans font-bold tracking-tight text-headline">
                 {t('observances.index.next', 'Next up')}
               </h2>
               <p className="mt-2 text-15 text-muted-foreground">
@@ -185,7 +184,7 @@ export default function Observances() {
             </section>
             <section aria-labelledby="days-calendar" className="mt-12 md:mt-16">
               <div className="flex flex-wrap items-baseline justify-between gap-4">
-                <h2 id="days-calendar" className="font-display text-headline">
+                <h2 id="days-calendar" className="font-sans font-bold tracking-tight text-headline">
                   {t('observances.calendar.title', 'Through the year')}
                 </h2>
                 <span className="text-13 text-muted-foreground">
@@ -225,7 +224,7 @@ export default function Observances() {
                   >
                     <h3
                       id={`days-month-heading-${month}`}
-                      className="rounded-panel bg-track-yellow p-4 text-title font-bold text-track-ring"
+                      className="rounded-panel bg-card p-4 text-title font-bold text-foreground"
                     >
                       {monthLabel(month)}
                     </h3>
@@ -241,7 +240,7 @@ export default function Observances() {
           </>
         )}
         <aside
-          className="knowledge-overview-tile mt-12 rounded-panel bg-track-blue p-4 text-track-ring md:mt-16 md:p-8"
+          className="mt-12 rounded-panel bg-card p-4 text-foreground md:mt-16 md:p-8"
           aria-labelledby="days-explore"
         >
           <h2 id="days-explore" className="text-title font-bold">

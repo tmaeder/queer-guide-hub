@@ -1,5 +1,10 @@
 {
   "knowledge": {
+    "directory": {
+      "personal": "个人生活",
+      "culture": "文化与历史",
+      "world": "地点与权利"
+    },
     "rights": "各国权利",
     "title": "知识",
     "terms": "术语",
