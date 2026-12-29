@@ -484,7 +484,7 @@ export const eventCollectionContentTypes: Record<string, ContentTypeConfig> = Ob
     {
       id: 'festival_events',
       singular: 'Festival edition',
-      plural: 'Festivals',
+      plural: 'Festival editions',
       type: 'festival',
       scope: 'event_type.in.(festival,pride),festival_id.not.is.null',
     },

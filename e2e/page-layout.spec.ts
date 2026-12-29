@@ -58,7 +58,7 @@ const ROUTES = [
   '/country/germany',
   '/villages/chueca',
   '/venues/scum-and-villainy-cantina',
-  '/events/capital-pride-ottawa-2026',
+  '/events/kaohsiung-pride-2027',
 ];
 
 const WIDTHS = [390, 768, 1440, 1920];
