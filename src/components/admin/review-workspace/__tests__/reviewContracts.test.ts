@@ -164,6 +164,20 @@ describe('unified review contracts', () => {
   it('keeps independent decisions for one entity independently selectable', () => {
     expect(reviewKey(item('venue-category'))).not.toBe(reviewKey(item('venue-kind')));
   });
+  it('protects individual venue tag approval without closing or grouping the suggestion', () => {
+    const protectedItem = {
+      ...item('tags'),
+      risk: 'safety',
+      risk_flags: { protected_venue_tag: true, requires_confirm: true, confirm_rejection: true },
+    } as ReviewItem;
+    expect(reviewContract(protectedItem)).toMatchObject({
+      approveDisabled: true,
+      reject: 'Dismiss unsupported suggestion',
+    });
+    expect(reviewContract(protectedItem).consequence).toContain('source evidence');
+    expect(isBulkSafe(protectedItem)).toBe(false);
+    expect(reviewContract(item('tags')).approveDisabled).not.toBe(true);
+  });
   it('distinguishes keeping a sensitive tag hidden from rejecting its existence', () => {
     expect(reviewContract(item('sensitive-tags')).reject).toBe('Reviewed, keep hidden');
   });
