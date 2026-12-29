@@ -1,4 +1,3 @@
-set local lock_timeout='1s';
 -- Both location context and locked saves reject same-region city twins.
 -- Match the exact trimmed expression. Region comparison remains null-safe.
 create index if not exists cities_review_twin_idx
