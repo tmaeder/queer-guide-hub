@@ -279,6 +279,21 @@
     "retreat": "Retraite"
   },
   "submission": {
+    "dateQuestion": {
+      "title": "La date est incomplète",
+      "year": "L'année n'est pas indiquée. Quelle est la bonne ?",
+      "time": "L'heure n'est pas indiquée. Quand est-ce que ça commence ?",
+      "date": "Aucune date claire n'a été trouvée. C'est quand ?",
+      "printed": "Texte imprimé : {{text}}",
+      "weekdayFits": "correspond au jour imprimé",
+      "otherYear": "Autre année",
+      "startTime": "Heure de début",
+      "timeUnknown": "Heure inconnue",
+      "forAll": "Ta réponse s'applique à tous les événements concernés. Tu peux modifier chacun ci-dessous.",
+      "openItem": "Réponds à la question sur la date ci-dessus",
+      "enterStart": "Indique une date de début",
+      "blocked": "Réponds aux questions sur la date ci-dessus avant d'envoyer."
+    },
     "errors": {
       "title": "Scan failed",
       "retry": "Retry",

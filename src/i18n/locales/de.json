@@ -279,6 +279,21 @@
     "retreat": "Retreat"
   },
   "submission": {
+    "dateQuestion": {
+      "title": "Das Datum ist unvollständig",
+      "year": "Es steht kein Jahr dabei. Welches Jahr ist richtig?",
+      "time": "Es steht keine Uhrzeit dabei. Wann beginnt es?",
+      "date": "Es wurde kein eindeutiges Datum gefunden. Wann ist es?",
+      "printed": "Gedruckt: {{text}}",
+      "weekdayFits": "passt zum gedruckten Wochentag",
+      "otherYear": "Anderes Jahr",
+      "startTime": "Beginn",
+      "timeUnknown": "Uhrzeit unbekannt",
+      "forAll": "Deine Antwort gilt für alle Events, bei denen die Angabe fehlt. Du kannst jedes unten einzeln ändern.",
+      "openItem": "Beantworte oben die Frage zum Datum",
+      "enterStart": "Gib ein Startdatum ein",
+      "blocked": "Beantworte vor dem Absenden oben die Fragen zum Datum."
+    },
     "errors": {
       "title": "Scan failed",
       "retry": "Retry",

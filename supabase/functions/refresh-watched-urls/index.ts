@@ -2,12 +2,14 @@ import { getServiceClient, corsResponse, requireInternalOrAdmin } from '../_shar
 import { extractContent, type ExtractResult } from '../_shared/extract-client.ts'
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.50.5'
 import { safeErrCode } from '../_shared/safe-error.ts'
+import { settleByWeekday, type DateQuestion } from '../_shared/scan-event-date.ts'
 
 type AnalyzeItem = {
   fields?: Record<string, { value: unknown } | unknown>
   tag_suggestions?: Array<{ slug: string; preselected: boolean }>
   detected_type?: string
   matches?: { duplicates?: Array<{ score?: number }> }
+  date_question?: DateQuestion | null
 }
 
 type WatchRow = {
@@ -83,6 +85,25 @@ function flattenItem(item: AnalyzeItem): { content_type: string; data: Record<st
 function isNewItem(item: AnalyzeItem): boolean {
   const dups = (item?.matches?.duplicates ?? []) as Array<{ score?: number }>
   return !dups.some((d) => (d.score ?? 0) >= 0.9)
+}
+
+/**
+ * Nobody can be asked during a cron re-scan. A missing time is left out; a
+ * missing year is taken from the printed weekday or the item is held back.
+ */
+function settleDate(item: AnalyzeItem): AnalyzeItem | null {
+  const q = item.date_question
+  if (!q || !(q.missing.includes('year') || q.missing.includes('date'))) return item
+  const settled = settleByWeekday(q)
+  if (!settled) return null
+  return {
+    ...item,
+    fields: {
+      ...item.fields,
+      start_date: { value: settled.start },
+      ...(settled.end ? { end_date: { value: settled.end } } : {}),
+    },
+  }
 }
 
 Deno.serve(async (req) => {
@@ -197,8 +218,12 @@ async function importNewItems(
   const out = await res.json().catch(() => null)
   const items = Array.isArray(out?.items) ? out.items : []
 
-  const submissions = items
-    .filter(isNewItem)
+  const newItems = (items as AnalyzeItem[]).filter(isNewItem)
+  const settledItems = newItems.map(settleDate).filter((i): i is AnalyzeItem => i !== null)
+  const undated = newItems.length - settledItems.length
+  if (undated > 0) console.warn(`watch ${row.id}: ${undated} event(s) held back, date incomplete`)
+
+  const submissions = settledItems
     .map(flattenItem)
     .filter((r: unknown): r is { content_type: string; data: Record<string, unknown> } => r != null)
     .map((r: { content_type: string; data: Record<string, unknown> }) => ({
@@ -211,7 +236,10 @@ async function importNewItems(
       source_url: row.url,
     }))
 
-  if (submissions.length === 0) return 0
+  if (submissions.length === 0) {
+    if (undated > 0) await notifyUndated(supabase, row, undated)
+    return 0
+  }
 
   const { error: insErr } = await supabase.from('community_submissions').insert(submissions)
   if (insErr) { console.error('watch import insert failed:', insErr.message); return 0 }
@@ -221,7 +249,9 @@ async function importNewItems(
     user_id: row.user_id,
     type: 'watch_import',
     title: `${submissions.length} new item${submissions.length === 1 ? '' : 's'} from a watched site`,
-    content: `We found new content at ${row.url} and queued it for review.`,
+    content: `We found new content at ${row.url} and queued it for review.${
+      undated > 0 ? ` ${undatedText(undated)}` : ''
+    }`,
     action_url: '/me',
     metadata: { watch_id: row.id, url: row.url, count: submissions.length },
   }).then(({ error }: { error: { message: string } | null }) => {
@@ -229,4 +259,30 @@ async function importNewItems(
   })
 
   return submissions.length
+}
+
+function undatedText(n: number): string {
+  return `${n} event${n === 1 ? ' has' : 's have'} no complete date on the page. Scan the link yourself to add ${n === 1 ? 'it' : 'them'}.`
+}
+
+/** Tell the owner about held-back events, unless an unread notice already does. */
+async function notifyUndated(supabase: SupabaseClient, row: WatchRow, n: number) {
+  const { data: open, error: readErr } = await supabase
+    .from('notifications')
+    .select('id')
+    .eq('user_id', row.user_id)
+    .eq('type', 'watch_import')
+    .eq('read', false)
+    .contains('metadata', { watch_id: row.id })
+    .limit(1)
+  if (readErr || open?.length) return
+  const { error } = await supabase.from('notifications').insert({
+    user_id: row.user_id,
+    type: 'watch_import',
+    title: 'A watched site has events without a complete date',
+    content: `${row.url}: ${undatedText(n)}`,
+    action_url: '/me',
+    metadata: { watch_id: row.id, url: row.url, undated: n },
+  })
+  if (error) console.warn('watch notify failed:', error.message)
 }
