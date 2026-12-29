@@ -32,8 +32,8 @@ export const SOS_GUIDE: Record<'en' | 'de', SosGuide> = {
         id: 'sender',
         title: 'Sending an SOS',
         items: [
-          'Choose your SOS contacts in Settings → Sign-in & security. Until you choose, an SOS goes to all your friends on Queer Guide.',
-          'Open Hub → Friends, tap SOS and confirm.',
+          'Choose your SOS contacts in Hub → Friends → SOS contacts. Until you choose, an SOS goes to all your friends on Queer Guide.',
+          'Open the Hub menu, tap “Send SOS” at the top and confirm.',
           'Your device may ask to share your location. If you decline, or it takes longer than 5 seconds, the SOS is sent without it. You see which one happened.',
           'You can send the next SOS after 5 minutes.',
         ],
@@ -82,8 +82,8 @@ export const SOS_GUIDE: Record<'en' | 'de', SosGuide> = {
         id: 'sender',
         title: 'Ein SOS senden',
         items: [
-          'Wähle deine SOS-Kontakte in den Einstellungen unter „Anmeldung & Sicherheit“. Solange du niemanden auswählst, geht ein SOS an alle deine Freund*innen auf Queer Guide.',
-          'Öffne Hub → Freunde, tippe auf SOS und bestätige.',
+          'Wähle deine SOS-Kontakte unter Hub → Freunde → SOS-Kontakte. Solange du niemanden auswählst, geht ein SOS an alle deine Freund*innen auf Queer Guide.',
+          'Öffne das Hub-Menü, tippe oben auf „SOS senden“ und bestätige.',
           'Dein Gerät fragt eventuell, ob es deinen Standort teilen darf. Lehnst du ab oder dauert es länger als 5 Sekunden, geht das SOS ohne Standort raus. Du siehst danach, ob er dabei war.',
           'Das nächste SOS kannst du nach 5 Minuten senden.',
         ],

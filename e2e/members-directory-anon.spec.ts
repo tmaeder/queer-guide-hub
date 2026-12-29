@@ -34,7 +34,6 @@ const ANON_DIRECTORY_COLS = [
   'created_at',
   'display_name',
   'is_business',
-  'location',
   'user_id',
   'user_mode',
   'verified_identity',
@@ -43,6 +42,8 @@ const ANON_DIRECTORY_COLS = [
 
 /** Never acceptable in an anonymous response, whatever the select list says. */
 const MUST_NEVER_APPEAR = [
+  // Follows privacy_settings.location_visibility; signed-in lists get it from member_locations.
+  'location',
   // Activity timestamps: when a member was last online is theirs to share
   // (presence_visibility), never something a stranger can read off the row.
   'last_seen_at',
@@ -156,7 +157,7 @@ test.describe('members directory — signed out', () => {
     await ctx.close();
   });
 
-  test('search still works signed out (the bio/location grant)', async ({ browser }) => {
+  test('search still works signed out (the bio grant)', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
     const capture = captureProfileReads(page);
@@ -166,8 +167,8 @@ test.describe('members directory — signed out', () => {
     // directory's own stable landmark, so anchor on that rather than on page copy.
     await expect(page.getByLabel(/search members/i)).toBeVisible();
 
-    // `bio` and `location` are granted to anon solely to back this `.or(... ilike ...)`.
-    // Drop them from the allowlist and this request 403s while the UI shows an empty list.
+    // `bio` is granted to anon solely to back this `.or(... ilike ...)`.
+    // Drop it from the allowlist and this request 403s while the UI shows an empty list.
     const before = capture.statuses.length;
     await page.getByLabel(/search members/i).fill('a');
     await expect.poll(() => capture.statuses.length).toBeGreaterThan(before);

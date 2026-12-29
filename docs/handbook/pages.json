@@ -1,0 +1,99 @@
+{
+  "sos": {
+    "sources": [
+      {
+        "file": "src/components/safety/sosGuideContent.ts"
+      },
+      {
+        "file": "src/components/community/FriendsPanel.tsx"
+      },
+      {
+        "file": "src/components/safety/SosSendBar.tsx"
+      },
+      {
+        "file": "src/components/profile/settings/SosContactsSettings.tsx"
+      },
+      {
+        "file": "src/hooks/useSOS.tsx"
+      },
+      {
+        "file": "src/hooks/useSosContacts.ts"
+      },
+      {
+        "file": "src/hooks/useSosAlert.ts"
+      },
+      {
+        "file": "src/pages/SosGuide.tsx"
+      },
+      {
+        "file": "src/pages/SosAlertPage.tsx"
+      },
+      {
+        "file": "supabase/functions/_shared/sos-push.ts"
+      },
+      {
+        "file": "supabase/functions/push-dispatcher/index.ts"
+      },
+      {
+        "file": "src/pages/admin/AdminAutomation.tsx"
+      },
+      {
+        "file": "src/components/admin/automation/AutomationList.tsx"
+      },
+      {
+        "file": "src/components/admin/process-map/describeAutomation.ts"
+      },
+      {
+        "json": "src/i18n/locales/de.json",
+        "key": "sos"
+      },
+      {
+        "json": "src/i18n/locales/en.json",
+        "key": "sos"
+      },
+      {
+        "json": "src/i18n/locales/de.json",
+        "key": "settings.sections"
+      },
+      {
+        "json": "src/i18n/locales/en.json",
+        "key": "settings.sections"
+      },
+      {
+        "dir": "supabase/migrations",
+        "match": "sos_alert|sos_contact|sos_settings|sos_trusted|sos_recipients|sos_location|send_sos|export_my_data"
+      }
+    ],
+    "reviewed": {
+      "src/components/safety/sosGuideContent.ts": "7725218bdda173ca312c0d51bee90c9a8bd02e86",
+      "src/components/community/FriendsPanel.tsx": "a4bbc5d9ef144a75dfab7db6ae3d30bad91c35b8",
+      "src/components/safety/SosSendBar.tsx": "0124aa83b1b108cf0c186840a3fb6542407651d5",
+      "src/components/profile/settings/SosContactsSettings.tsx": "e9d9e554f15e4fdb15d73b099bd335db4d1b3c88",
+      "src/hooks/useSOS.tsx": "b7015f5254e6197395d33232362e2f23600d888d",
+      "src/hooks/useSosContacts.ts": "082787fe4e4c264c24aceb003d6d9238095a21cb",
+      "src/hooks/useSosAlert.ts": "0673b91f5d8fdc83a3ad7f4734c5186477b8cb5c",
+      "src/pages/SosGuide.tsx": "d93b87ff6fb80d2aa4777d4cf84641747cba97d1",
+      "src/pages/SosAlertPage.tsx": "da9811049547fdac11337bf39ed49e4ff5f16819",
+      "supabase/functions/_shared/sos-push.ts": "fc07e93d341fb3ea200562dba32b735441ffbecb",
+      "supabase/functions/push-dispatcher/index.ts": "de7118cae3b160abf8e6046afe49a517ab6f0cc8",
+      "src/pages/admin/AdminAutomation.tsx": "dfb42da2173d323e94ca9cf68c39eaa23b97b4f4",
+      "src/components/admin/automation/AutomationList.tsx": "d25cd02a88a301163da5eb0794938f23fa0b8ae9",
+      "src/components/admin/process-map/describeAutomation.ts": "abfca5ade153ca7e723ad72198b3eacb85d8c5fb",
+      "src/i18n/locales/de.json#sos": "51c5f660775974bb03f5755c6baddda9cc8c5a02",
+      "src/i18n/locales/en.json#sos": "1690b2484fc82557640ccb3c859205976fab1d28",
+      "src/i18n/locales/de.json#settings.sections": "925d5f65bbdf9f015c590e33ef5589acc19af95f",
+      "src/i18n/locales/en.json#settings.sections": "6b3ea35da7c5d26c8f453026db5bf958bcb54523",
+      "supabase/migrations/20260623141131_sos_backend.sql": "3eaa82a75c25b08a3ffaf80814d4fa01960e6f4a",
+      "supabase/migrations/20260624090100_gdpr_export_my_data.sql": "426a38ef92ead77f59a1867b1ee448aa8b5eea5f",
+      "supabase/migrations/20260705100100_kink_gdpr_export.sql": "859a2bdecfd8b83116f73784c1aeada2d1367eb3",
+      "supabase/migrations/20261021050459_advisor_foreign_key_coverage.sql": "fa435e4b2af37684d5d6f31c3eca271fd59a038e",
+      "supabase/migrations/20261021174528_isolate_security_definer_rpc_implementations.sql": "3cb0fab50c7a18b726094c8d24c9a7d9624ad9bc",
+      "supabase/migrations/20440101100000_profiles_self_and_admin_rpcs.sql": "0344d64f980033053021ec2d38c07b809be4872c",
+      "supabase/migrations/99991791395932_tag_workbook_answers.sql": "bda603be70763c70a8116b71eb98132366db8641",
+      "supabase/migrations/99991791396229_workbook_gdpr_export.sql": "bf0164b7301ccc8f939d84a6e8c6a5d27f1214bb",
+      "supabase/migrations/99991797922854_gdpr_export_photo_folders.sql": "f5ffe9c5e78a6b27bbd9b814e0ae7cbc76a51d9d",
+      "supabase/migrations/99991798260210_venue_status_checks.sql": "107607587446338fdaee1e6093716b5b5353ea0c",
+      "supabase/migrations/99991798389944_sos_contacts.sql": "55645886c671a7e0eb109f58a44d7f842b5936ba"
+    }
+  }
+}
