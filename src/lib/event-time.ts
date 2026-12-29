@@ -11,6 +11,7 @@ export {
   eventBoundMachineDate,
   eventBoundSourcePrecision,
   isDateOnlyEvent,
+  formatExpectedMonth,
 } from './eventDatePrecision';
 export type { EventDateBound, EventDateBounds } from './eventDatePrecision';
 
@@ -20,14 +21,6 @@ export type { EventDateBound, EventDateBounds } from './eventDatePrecision';
  */
 export function isDateProjected(event: unknown): boolean {
   return (event as { date_status?: unknown } | null)?.date_status === 'projected';
-}
-
-export function formatExpectedMonth(startDate: string, locale = 'en'): string {
-  return new Intl.DateTimeFormat(locale, {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(startDate));
 }
 
 /** Explicit source precision distinguishes an unknown time from an all-day event. */
