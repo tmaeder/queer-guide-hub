@@ -587,12 +587,8 @@ export default function KnowledgePlaces() {
                   (item) => (
                     <Button
                       key={item.code}
-                      className={cn(
-                        'shrink-0',
-                        continent !== (item.code || null) &&
-                          'bg-swatch-navy text-white hover:bg-swatch-navy/90',
-                      )}
-                      variant={continent === (item.code || null) ? 'default' : 'ghost'}
+                      className="shrink-0"
+                      variant={continent === (item.code || null) ? 'default' : 'soft'}
                       aria-pressed={continent === (item.code || null)}
                       onClick={() => {
                         const next = new URLSearchParams(params);
