@@ -7,10 +7,11 @@ import type { ReviewItem } from '../useAdminReview';
 const state = vi.hoisted(() => ({
   calls: [] as Array<{ table: string; field: string; id: unknown }>,
   failRelated: false,
+  rpc: vi.fn(),
 }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'reviewer' } }) }));
 vi.mock('@/integrations/supabase/untyped', () => ({
-  untypedRpc: vi.fn(),
+  untypedRpc: state.rpc,
   untypedFrom: (table: string) => {
     let field = '';
     let id: unknown;
@@ -42,6 +43,7 @@ import { useEntityData } from '../useTriageDetail';
 beforeEach(() => {
   state.calls = [];
   state.failRelated = false;
+  state.rpc.mockReset();
 });
 function mount(item: ReviewItem) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -126,4 +128,53 @@ it.each([
   };
   const actualTable = aliases[entity_table] ?? entity_table;
   await waitFor(() => expect(result.current.data?.name).toBe(`${actualTable} current`));
+});
+
+it('loads only the exact public mapping scope and separates two snapshots of the same city', async () => {
+  state.rpc.mockImplementation(async (_name: string, args: { p_review_id: string }) => ({
+    data: {
+      assessment: 'changed',
+      original_count: 55,
+      still_linked_count: args.p_review_id === 'first' ? 34 : 33,
+      evidence_current: false,
+    },
+    error: null,
+  }));
+  const reviewItem = {
+    id: 'first',
+    queue_type: 'general-review',
+    entity_id: 'same-city',
+    entity_table: 'cities',
+    meta: {
+      review_type: 'city_link_conflict',
+      details: {
+        restricted: false,
+        member_type: 'event',
+        member_count: 55,
+        reason: 'non settlement',
+        evidence: 'first-evidence',
+      },
+    },
+  } as unknown as ReviewItem;
+  const { result, rerender } = mount(reviewItem);
+  await waitFor(() => expect(result.current.data?.cityMappingScope?.still_linked_count).toBe(34));
+  expect(state.rpc).toHaveBeenCalledWith('get_public_event_mapping_group_scope', {
+    p_review_id: 'first',
+    p_expected_evidence: 'first-evidence',
+  });
+  rerender({
+    reviewItem: {
+      ...reviewItem,
+      id: 'second',
+      meta: {
+        ...reviewItem.meta,
+        details: { ...(reviewItem.meta.details as object), evidence: 'second-evidence' },
+      },
+    },
+  });
+  await waitFor(() => expect(result.current.data?.cityMappingScope?.still_linked_count).toBe(33));
+  expect(state.rpc).toHaveBeenCalledWith('get_public_event_mapping_group_scope', {
+    p_review_id: 'second',
+    p_expected_evidence: 'second-evidence',
+  });
 });
