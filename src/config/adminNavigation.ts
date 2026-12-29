@@ -58,9 +58,10 @@ import {
   LifeBuoy,
 } from '@/components/icons';
 import type { LucideIcon } from '@/components/icons';
+import { TAXONOMY_CATALOG, hiddenTaxonomies } from './taxonomyCatalog';
 import { ROLE_RANK, type AdminRole } from '@/config/adminRoles';
 import {
-  navigableContentTypes,
+  menuContentTypes,
   getContentTypeGroup,
   getContentTypeOrder,
 } from '@/config/contentTypeMap';
@@ -110,6 +111,10 @@ export interface AdminNavSection {
 
 // ── Navigation Sections ────────────────────────────────────────────────────────
 
+const menuTaxonomies = TAXONOMY_CATALOG.filter(
+  (term) => term.id !== 'unified_tags' && !hiddenTaxonomies.has(term.id),
+);
+
 export const adminNavSections: AdminNavSection[] = [
   {
     id: 'cockpit',
@@ -144,7 +149,8 @@ export const adminNavSections: AdminNavSection[] = [
         id: 'feedback',
         label: 'Feedback',
         icon: MessageSquarePlus,
-        route: '/admin?queue=feedback',
+        route: '/admin/feedback?tab=triage',
+        showCount: false,
         alsoMatches: ['/admin/feedback'],
       },
       {
@@ -260,6 +266,8 @@ export const adminNavSections: AdminNavSection[] = [
         label: 'News Sources',
         icon: Rss,
         route: '/admin/news-sources',
+        alsoMatches: ['/admin/content/news_sources'],
+        keywords: ['publishers', 'podcast shows', 'feeds'],
         minRole: 'moderator',
         group: 'Editorial',
       },
@@ -309,7 +317,8 @@ export const adminNavSections: AdminNavSection[] = [
         icon: ListTree,
         route: '/admin/taxonomies',
         minRole: 'moderator',
-        keywords: ['categories', 'vocabularies', 'classifications', 'amenities', 'services'],
+        keywords: ['vocabularies', ...menuTaxonomies.map((term) => term.label)],
+        alsoMatches: menuTaxonomies.map((term) => `/admin/content/${term.id}`),
         group: 'Tags, vocabularies & media',
       },
       {
@@ -345,7 +354,7 @@ export const adminNavSections: AdminNavSection[] = [
     items: [
       {
         id: 'marketing-overview',
-        label: 'Overview',
+        label: 'Marketing',
         icon: Megaphone,
         route: '/admin/marketing',
         keywords: ['flyers', 'campaigns', 'promotion', 'qr', 'utm'],
@@ -595,7 +604,7 @@ export const ADMIN_ROUTE_ROLE_OVERRIDES: Record<string, AdminRole> = {
 const contentSection = adminNavSections.find((section) => section.id === 'content')!;
 const marketingSection = adminNavSections.find((section) => section.id === 'marketing')!;
 const contentRoleFloors = Object.fromEntries(
-  navigableContentTypes.map((config) => [
+  menuContentTypes.map((config) => [
     config.id,
     getRouteMinRole(`/admin/content/${config.editorContentType ?? config.id}`),
   ]),
@@ -603,7 +612,7 @@ const contentRoleFloors = Object.fromEntries(
 const redirects = marketingSection.items.find((item) => item.id === 'redirects')!;
 marketingSection.items = marketingSection.items.filter((item) => item !== redirects);
 const existingContentItems = [...contentSection.items, redirects];
-const contentTypes = [...navigableContentTypes]
+const contentTypes = [...menuContentTypes]
   .sort((a, b) => getContentTypeOrder(a.id) - getContentTypeOrder(b.id))
   .map((config) => {
     const route = `/admin/content/${config.id}`;
@@ -617,7 +626,11 @@ const contentTypes = [...navigableContentTypes]
         showCount: false,
       }),
       minRole: contentRoleFloors[config.id],
-      group: getContentTypeGroup(config.id),
+      ...(config.id === 'cultural_nodes' && {
+        keywords: ['cultural relationships', 'cultural assignments'],
+        alsoMatches: ['/admin/content/cultural_edges', '/admin/content/cultural_assignments'],
+      }),
+      group: config.id === 'unified_tags' ? 'Tools & assets' : getContentTypeGroup(config.id),
     };
   });
 contentSection.items = [
@@ -701,7 +714,7 @@ export function getBreadcrumbsForRoute(pathname: string): Array<{ label: string;
     }
   }
   if (best) {
-    if (best.section.id !== 'cockpit') {
+    if (best.section.id !== 'cockpit' && best.section.label !== best.item.label) {
       crumbs.push({ label: best.section.label, route: best.section.items[0]?.route });
     }
     crumbs.push({ label: best.item.label });

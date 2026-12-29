@@ -73,6 +73,26 @@ const at = (path: string) => {
 };
 
 describe('AdminSidebar', () => {
+  it('opens standalone Marketing directly without a second navigation toggle', () => {
+    adminNavSections.push({
+      id: 'marketing',
+      label: 'Marketing',
+      icon: Box,
+      items: [
+        { id: 'marketing-overview', label: 'Marketing', route: '/admin/marketing', icon: Box },
+      ],
+    });
+    try {
+      at('/admin/marketing');
+      expect(screen.getByRole('link', { name: 'Marketing' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      expect(screen.queryByRole('button', { name: 'Marketing' })).toBeNull();
+    } finally {
+      adminNavSections.pop();
+    }
+  });
   it('collapses unrelated Content groups and keeps current destination visible', () => {
     const section = adminNavSections[0];
     const previousId = section.id;

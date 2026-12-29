@@ -18,6 +18,25 @@ import {
   unwrapLoginWall,
 } from './registry';
 
+describe('Apple Music', () => {
+  const url = 'https://music.apple.com/de/artist/baran-kok/1706497299';
+
+  it('keeps artist links alongside an independent website', () => {
+    expect(detectPlatform(url)).toBe('apple_music');
+    expect(
+      normalizeSocialLinks({ apple_music: url + '?l=en', website: 'https://example.org' }),
+    ).toEqual({ apple_music: url, website: 'https://example.org' });
+    expect(extractSocialUrlsFromText(url)).toEqual({ apple_music: url });
+    expect(displayHandle('apple_music', normalizeHandle('apple_music', url)!)).toBeNull();
+  });
+
+  it('recognizes artist IDs and excludes album pages', () => {
+    expect(buildProfileUrl('apple_music', '123')).toBe('https://music.apple.com/artist/123');
+    expect(detectPlatform('https://music.apple.com/artist/123')).toBe('apple_music');
+    expect(detectPlatform('https://music.apple.com/de/album/example/123')).toBe('website');
+  });
+});
+
 describe('detectPlatform', () => {
   const cases: Array<[string, string | null]> = [
     ['https://instagram.com/queer.guide', 'instagram'],

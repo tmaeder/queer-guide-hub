@@ -39,130 +39,162 @@ export function TagSourceChecklist({
   }, [isLoading, currentPassages, sources, selected, onChange]);
   const readiness = sourceMappingReadiness(sources, currentPassages, selected);
   if (isLoading) return <p className="text-sm text-muted-foreground">Loading sources…</p>;
+  const eligible = readiness.verifiedCurrent + readiness.draftCurrent + readiness.eligibleFormal;
+  const needsRepair = !!currentPassages && !eligible && readiness.editorial > 0;
+  const checklist = (
+    <fieldset className="flex flex-col gap-4">
+      <legend className="mb-2 text-sm font-medium">
+        {needsRepair ? 'Source details' : 'Tick only sources you checked that support this entry'}
+      </legend>
+      {sources.map((s) => {
+        const usable = sourceCanSupport(s, currentPassages);
+        const id = `review-source-${s.id}`;
+        return (
+          <div key={s.id} className="flex items-start gap-2 text-sm">
+            <Checkbox
+              id={id}
+              disabled={!usable}
+              checked={selected.includes(s.id)}
+              onCheckedChange={(v) =>
+                onChange(v === true ? [...selected, s.id] : selected.filter((x) => x !== s.id))
+              }
+            />
+            <div className="flex min-w-0 flex-col gap-2">
+              <label htmlFor={id} className="break-words">
+                {s.claim_summary?.trim() || s.official_title || s.source_type}
+              </label>
+              {s.source_url && /^https?:\/\//.test(s.source_url) ? (
+                <a
+                  href={s.source_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 break-all underline underline-offset-4"
+                >
+                  {s.source_url}
+                  <ExternalLink size={14} />
+                </a>
+              ) : null}
+              {!usable && (
+                <span className="text-xs text-muted-foreground">
+                  {s.rejected_at
+                    ? `Rejected${s.review_note ? `: ${s.review_note}` : ''}`
+                    : 'Requires a URL, claim and current sentence links.'}
+                </span>
+              )}
+              {s.verified_at && (
+                <span className="text-xs text-muted-foreground">
+                  Last checked {new Date(s.verified_at).toLocaleDateString()}
+                </span>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </fieldset>
+  );
+  const editor = (
+    <details key="source-editor" open={needsRepair || undefined}>
+      <summary className="cursor-pointer text-sm underline underline-offset-4">
+        {needsRepair ? 'Edit sources and link sentences' : 'Add, correct or reject a source'}
+      </summary>
+      <div className="mt-4">
+        <TagEditorialSourcesSection
+          tagId={tagId}
+          canVerify={false}
+          onSourceChanged={() => onChange([])}
+        />
+      </div>
+    </details>
+  );
   return (
     <div className="flex flex-col gap-4">
       <section aria-label="Source review readiness" className="space-y-2 bg-muted p-4 text-sm">
-        <p className="font-medium">Current source review readiness</p>
-        {recordedStatus && (
+        <p className="font-semibold">
+          {eligible
+            ? `${eligible} ${eligible === 1 ? 'source' : 'sources'} available to check`
+            : needsRepair
+              ? 'No source can be confirmed yet'
+              : 'Source check'}
+        </p>
+        {needsRepair && (
           <p>
-            Recorded source status: <strong>{recordedStatus}</strong>. This is historical metadata,
-            not proof of a current source check.
+            {readiness.missingMappings > 0 &&
+              `Missing links on ${readiness.missingMappings} ${readiness.missingMappings === 1 ? 'source' : 'sources'}. `}
+            {readiness.staleMappings > 0 &&
+              `Outdated links on ${readiness.staleMappings} ${readiness.staleMappings === 1 ? 'source' : 'sources'}. `}
+            Edit a source or add one, then link it to the current text.
           </p>
         )}
-        {readiness.totalPassages === null ? (
-          <p>
-            The current saved-entry text is unavailable. Editorial mapping readiness cannot be
-            determined.
-          </p>
-        ) : (
-          <>
+        <details open={passagesError || undefined}>
+          <summary className="cursor-pointer">Source history and coverage</summary>
+          {recordedStatus && (
             <p>
-              Checked current editorial sources: {readiness.verifiedCurrent}. Current draft sources:{' '}
-              {readiness.draftCurrent}.
+              Recorded source status: <strong>{recordedStatus}</strong>. This is historical
+              metadata, not proof of a current source check.
             </p>
+          )}
+          {readiness.totalPassages === null ? (
             <p>
-              Missing mappings: {readiness.missingMappings}. Stale mappings:{' '}
-              {readiness.staleMappings}. Incomplete source details: {readiness.incompleteDetails}.
-              Rejected sources: {readiness.rejected}.
+              The current saved-entry text is unavailable. Editorial mapping readiness cannot be
+              determined.
             </p>
+          ) : (
+            <>
+              <p>
+                Checked current editorial sources: {readiness.verifiedCurrent}. Current draft
+                sources: {readiness.draftCurrent}.
+              </p>
+              <p>
+                Missing mappings: {readiness.missingMappings}. Stale mappings:{' '}
+                {readiness.staleMappings}. Incomplete source details: {readiness.incompleteDetails}.
+                Rejected sources: {readiness.rejected}.
+              </p>
+              <p>
+                Mapped saved-entry sentences: {readiness.mappedPassages} of{' '}
+                {readiness.totalPassages}. Selected current mappings:{' '}
+                {readiness.selectedMappedPassages} of {readiness.totalPassages}.
+              </p>
+              {readiness.unmappedPassages.length > 0 && (
+                <details>
+                  <summary className="cursor-pointer">
+                    Unmapped saved-entry sentences ({readiness.unmappedPassages.length})
+                  </summary>
+                  <ul className="mt-2 list-disc space-y-2 pl-4">
+                    {readiness.unmappedPassages.map((p) => (
+                      <li key={p} className="break-words">
+                        {p}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </>
+          )}
+          {readiness.eligibleFormal > 0 && (
             <p>
-              Mapped saved-entry sentences: {readiness.mappedPassages} of {readiness.totalPassages}.{' '}
-              Selected current mappings: {readiness.selectedMappedPassages} of{' '}
-              {readiness.totalPassages}.
+              Public formal citations eligible for the separate citation review path:{' '}
+              {readiness.eligibleFormal}.
             </p>
-            {readiness.unmappedPassages.length > 0 && (
-              <details>
-                <summary className="cursor-pointer">
-                  Unmapped saved-entry sentences ({readiness.unmappedPassages.length})
-                </summary>
-                <ul className="mt-2 list-disc space-y-2 pl-4">
-                  {readiness.unmappedPassages.map((p) => (
-                    <li key={p} className="break-words">
-                      {p}
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
-          </>
-        )}
-        {readiness.eligibleFormal > 0 && (
-          <p>
-            Public formal citations eligible for the separate citation review path:{' '}
-            {readiness.eligibleFormal}.
-          </p>
-        )}
+          )}
+        </details>
         <p className="text-muted-foreground">
-          Ready for review does not mean reviewed. A mapping is not evidence of accuracy. Qualified
-          review of substantive medical claims is still needed; open each source and check what it
-          actually supports.
+          Open each source to verify its claims. Medical claims require qualified review.
         </p>
       </section>
-      {sources.length ? (
-        <fieldset className="flex flex-col gap-4">
-          <legend className="mb-2 text-sm font-medium">
-            Open each source and tick the ones that support this entry
-          </legend>
-          {sources.map((s) => {
-            const usable = sourceCanSupport(s, currentPassages);
-            const id = `review-source-${s.id}`;
-            return (
-              <div key={s.id} className="flex items-start gap-2 text-sm">
-                <Checkbox
-                  id={id}
-                  disabled={!usable}
-                  checked={selected.includes(s.id)}
-                  onCheckedChange={(v) =>
-                    onChange(v === true ? [...selected, s.id] : selected.filter((x) => x !== s.id))
-                  }
-                />
-                <div className="flex min-w-0 flex-col gap-2">
-                  <label htmlFor={id} className="break-words">
-                    {s.claim_summary?.trim() || s.official_title || s.source_type}
-                  </label>
-                  {s.source_url && /^https?:\/\//.test(s.source_url) ? (
-                    <a
-                      href={s.source_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 break-all underline underline-offset-4"
-                    >
-                      {s.source_url}
-                      <ExternalLink size={14} />
-                    </a>
-                  ) : null}
-                  {!usable && (
-                    <span className="text-xs text-muted-foreground">
-                      {s.rejected_at
-                        ? `Rejected${s.review_note ? `: ${s.review_note}` : ''}`
-                        : 'Needs a web address, claim summary and current saved-entry sentence mappings. Edit the source below before checking it.'}
-                    </span>
-                  )}
-                  {s.verified_at && (
-                    <span className="text-xs text-muted-foreground">
-                      Last checked {new Date(s.verified_at).toLocaleDateString()}
-                    </span>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </fieldset>
+      {needsRepair && editor}
+      {needsRepair ? (
+        <details>
+          <summary className="cursor-pointer text-sm">
+            Unavailable sources ({sources.length})
+          </summary>
+          {checklist}
+        </details>
+      ) : sources.length ? (
+        checklist
       ) : (
         <p className="text-sm">This entry has no sources. Add one below.</p>
       )}
-      <details>
-        <summary className="cursor-pointer text-sm underline underline-offset-4">
-          Add, correct or reject a source
-        </summary>
-        <div className="mt-4">
-          <TagEditorialSourcesSection
-            tagId={tagId}
-            canVerify={false}
-            onSourceChanged={() => onChange([])}
-          />
-        </div>
-      </details>
+      {!needsRepair && editor}
     </div>
   );
 }

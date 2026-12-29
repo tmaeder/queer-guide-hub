@@ -16,6 +16,41 @@ import { AdminEditButton } from '@/components/admin/AdminEditButton';
 import { ShareMenu } from '@/components/share/ShareMenu';
 import { guideVoice } from '@/lib/guideVoice';
 
+function SectionPhoto({ photo }: { photo: unknown }) {
+  if (!photo || typeof photo !== 'object') return null;
+  const { src, href, alt, caption, credit } = photo as Record<string, unknown>;
+  if (
+    typeof src !== 'string' ||
+    !/^\/images\/guides\/[a-z0-9-]+\.webp$/.test(src) ||
+    typeof href !== 'string' ||
+    !/^\/(personalities|history|tags|city)\/[a-z0-9-]+$/.test(href) ||
+    typeof alt !== 'string' ||
+    typeof caption !== 'string' ||
+    typeof credit !== 'string'
+  )
+    return null;
+  return (
+    <figure className="mt-8">
+      <LocalizedLink to={href} className="group block">
+        <img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          className="mx-auto max-h-[65vh] w-auto max-w-full rounded-container"
+        />
+        <span className="mt-4 block font-semibold group-hover:underline underline-offset-4">
+          {caption} <span aria-hidden>→</span>
+        </span>
+      </LocalizedLink>
+      <figcaption className="mt-1 text-13 text-muted-foreground">
+        <a href="/images/guides/credits.txt" className="underline underline-offset-4">
+          {credit}
+        </a>
+      </figcaption>
+    </figure>
+  );
+}
+
 function SectionBlock({ section }: { section: GuideSection }) {
   if (!section.body_md) return null;
   return section.kind === 'callout' ? (
@@ -85,6 +120,7 @@ const GuideDetail = () => {
 
   const { guide, sections } = data;
   const picks = data.picks.filter((p) => p.entity);
+  const photos = guide.meta?.section_photos;
   const hero = resolveImageUrl({ imageUrl: guide.hero_image_path });
   const isQuest = guide.format === 'quest';
   const voice = guideVoice(guide);
@@ -270,7 +306,12 @@ const GuideDetail = () => {
       {sections.length > 0 && (
         <PageContainer as="section" flush size="reading" className="mb-16 space-y-10">
           {sections.map((s) => (
-            <SectionBlock key={s.id} section={s} />
+            <div key={s.id}>
+              <SectionBlock section={s} />
+              {photos && typeof photos === 'object' ? (
+                <SectionPhoto photo={(photos as Record<string, unknown>)[s.id]} />
+              ) : null}
+            </div>
           ))}
         </PageContainer>
       )}
