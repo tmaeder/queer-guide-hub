@@ -3,13 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { resolve } from 'node:path';
 
-const migration = readFileSync(
-  resolve(
-    process.cwd(),
-    'supabase/migrations/99991798536550_city_translation_profile_parity_receipt_recovery.sql',
-  ),
-  'utf8',
-);
+const migration = readFileSync(resolve(process.cwd(), 'supabase/migrations/99991798536550_city_translation_profile_parity_receipt_recovery.sql'), 'utf8');
 
 it('restores the public view stale-translation rule without changing ACLs', async () => {
   const db = new PGlite();
@@ -41,24 +35,12 @@ create function public._city_quality_full_profile() returns table(id int, warnin
  $fn$;
 revoke execute on function public._city_quality_full_profile() from public;
 `);
-    const rows = async (name: string) =>
-      (
-        await db.query<{ id: number; warning: string | null }>(
-          `select id,warning from ${name} order by id`,
-        )
-      ).rows;
-    expect((await rows('public._city_quality_full_profile()'))[0].warning).toBe(
-      'CITY_TRANSLATION_STALE',
-    );
-    const acl = async () =>
-      (
-        await db.query<{ acl: string }>(
-          "select proacl::text acl from pg_proc where oid='public._city_quality_full_profile()'::regprocedure",
-        )
-      ).rows[0].acl;
+    const rows = async (name: string) => (await db.query<{ id: number; warning: string | null }>(`select id,warning from ${name} order by id`)).rows;
+    expect((await rows('public._city_quality_full_profile()'))[0].warning).toBe('CITY_TRANSLATION_STALE');
+    const acl = async () => (await db.query<{ acl: string }>("select proacl::text acl from pg_proc where oid='public._city_quality_full_profile()'::regprocedure")).rows[0].acl;
     const oldAcl = await acl();
     const expected = await rows('public.city_quality_profile');
-    expect(expected.filter((r) => r.warning).map((r) => r.id)).toEqual([3, 4, 7]);
+    expect(expected.filter(r => r.warning).map(r => r.id)).toEqual([3, 4, 7]);
     await db.exec(migration);
     expect(await rows('public._city_quality_full_profile()')).toEqual(expected);
     await db.exec(migration);
@@ -68,3 +50,4 @@ revoke execute on function public._city_quality_full_profile() from public;
     await db.close();
   }
 }, 30_000);
+

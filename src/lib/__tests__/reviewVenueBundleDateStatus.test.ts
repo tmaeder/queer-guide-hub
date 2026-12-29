@@ -2,10 +2,7 @@ import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { expect, it } from 'vitest';
 
-const patch = readFileSync(
-  'supabase/migrations/99991798536551_review_venue_bundle_date_status.sql',
-  'utf8',
-);
+const patch = readFileSync('supabase/migrations/99991798536551_review_venue_bundle_date_status.sql', 'utf8');
 
 it('adds only occurrence display fields and denies inactive bundle links while retaining rows', async () => {
   const db = new PGlite();
@@ -59,24 +56,19 @@ it('adds only occurrence display fields and denies inactive bundle links while r
     await db.exec(patch);
     const members = await read();
     expect(members).toHaveLength(2);
-    expect(members[0]).toMatchObject({
-      event_status: 'active',
-      start_date_precision: 'day',
-      date_status: 'confirmed',
-    });
+    expect(members[0]).toMatchObject({ event_status: 'active', start_date_precision: 'day', date_status: 'confirmed' });
     expect(members[0]).not.toHaveProperty('field_provenance');
     expect(members[1]).toMatchObject({ event_status: 'unconfirmed' });
-    const decide = (id: string) =>
-      db.query('select public.decide_admin_review_venue_bundle(null,null,null,null,$1::jsonb)', [
-        JSON.stringify([id]),
-      ]);
-    await expect(decide('00000000-0000-0000-0000-000000000001')).resolves.toBeDefined();
-    await expect(decide('00000000-0000-0000-0000-000000000002')).rejects.toThrow(
-      'Review the occurrence status',
+    const decide = (id: string) => db.query(
+      'select public.decide_admin_review_venue_bundle(null,null,null,null,$1::jsonb)',
+      [JSON.stringify([id])],
     );
+    await expect(decide('00000000-0000-0000-0000-000000000001')).resolves.toBeDefined();
+    await expect(decide('00000000-0000-0000-0000-000000000002')).rejects.toThrow('Review the occurrence status');
     await db.exec(patch);
     expect(await read()).toEqual(members);
   } finally {
     await db.close();
   }
 }, 30_000);
+

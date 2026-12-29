@@ -90,3 +90,4 @@ it('backfill applies the country-aware filter before candidate or saved value, n
   expect(block).not.toContain('update.postal_codes = facts.postal_codes');
   expect(backfill).toContain('invalid_postal_values_rejected: invalidPostalValues');
 });
+

@@ -199,3 +199,4 @@ it('keeps source-backed stale legacy location corrections available in the norma
   }
   expect(config).toContain('Clear both coordinates for a city-only brand.');
 });
+
