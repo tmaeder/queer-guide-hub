@@ -81,7 +81,23 @@ select set_config('test.uid','${id(900)}',false);select set_config('test.role','
           [id(n + 200)],
         )
       ).rows[0].value;
+    const before = await context(1);
+    // PGlite lacks PostGIS. Use native point/box overlap for the bounding box.
+    await db.exec(`
+      create schema extensions;
+      create function extensions.st_makepoint(float8,float8) returns point language sql immutable as $$select point($1,$2)$$;
+      create function extensions.st_makeenvelope(float8,float8,float8,float8) returns box language sql immutable as $$select box(point($1,$2),point($3,$4))$$;
+      create function extensions.overlaps_box(point,box) returns boolean language sql immutable as $$select $1 <@ $2$$;
+      create operator extensions.&& (leftarg=point,rightarg=box,function=extensions.overlaps_box);
+    `);
+    const nearby = readFileSync(
+      resolve('supabase/migrations/99991798535836_nearby_review_cities.sql'),
+      'utf8',
+    );
+    await db.exec(nearby);
+    await db.exec(nearby);
     const c = await context(1);
+    expect(c).toEqual(before);
     expect(c?.venue_id).toBe(id(1));
     expect(c?.candidates.map((x) => x.id)).toEqual([id(103)]);
     expect(c).not.toHaveProperty('latitude');

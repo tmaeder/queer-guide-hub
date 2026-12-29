@@ -684,3 +684,24 @@ it('keeps the same case after a failed save and restores it after undo', () => {
   expect(screen.getByText('1 of 2')).toBeVisible();
   expect(screen.getByRole('heading', { name: 'Chang Moi' })).toBeVisible();
 });
+
+it('starts the next cases in one click without recycling skipped cases', () => {
+  state.rows = Array.from({ length: 12 }, (_, i) => ({
+    ...items[0],
+    id: 'next-' + i,
+    title: 'Case ' + (i + 1),
+  }));
+  state.total = 12;
+  openQueue();
+  fireEvent.click(screen.getByRole('button', { name: 'Review 10' }));
+  for (let i = 0; i < 10; i++) fireEvent.keyDown(document.body, { key: 's' });
+  expect(screen.getByText('0 saved · 10 skipped')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Review next 2' }));
+  expect(screen.getByRole('heading', { name: 'Case 11' })).toBeVisible();
+  expect(screen.getByText('1 of 2')).toBeVisible();
+  fireEvent.keyDown(document.body, { key: 's' });
+  fireEvent.keyDown(document.body, { key: 's' });
+  expect(screen.queryByRole('button', { name: /Review next/ })).toBeNull();
+  expect(screen.getByText('0 saved · 2 skipped')).toBeVisible();
+  expect(state.mutate).not.toHaveBeenCalled();
+});
