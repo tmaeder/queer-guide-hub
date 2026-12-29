@@ -126,14 +126,14 @@ export default function SexRelationshipsPage() {
       <PageContainer className="space-y-8 pt-6 md:space-y-12 md:pt-8">
         <nav
           aria-label={t('sexRelationships.topicsLabel')}
-          className={`knowledge-overview-tile sticky ${STICKY_RAIL_UNDER_HEADER} z-20 rounded-panel bg-track-yellow p-4 text-track-ring`}
+          className={`sticky ${STICKY_RAIL_UNDER_HEADER} z-20 rounded-panel bg-card p-4 text-foreground`}
         >
           <ul className="m-0 flex list-none gap-6 overflow-x-auto p-0">
             {sections.map((section) => (
               <li key={section.id} className="shrink-0">
                 <a
                   href={`#${section.id}`}
-                  className="inline-flex min-h-11 items-center text-body text-track-ring no-underline hover:underline underline-offset-4"
+                  className="inline-flex min-h-11 items-center text-body text-foreground no-underline hover:underline underline-offset-4"
                 >
                   {t(`sexRelationships.topics.${section.id}.title`)}
                 </a>
@@ -142,7 +142,7 @@ export default function SexRelationshipsPage() {
             <li className="shrink-0">
               <a
                 href="#kinks-features"
-                className="inline-flex min-h-11 items-center text-body text-track-ring no-underline hover:underline underline-offset-4"
+                className="inline-flex min-h-11 items-center text-body text-foreground no-underline hover:underline underline-offset-4"
               >
                 {t('kinkHub.title', 'Kinks & features')}
               </a>
@@ -160,7 +160,7 @@ export default function SexRelationshipsPage() {
             >
               <h2
                 id={`${section.id}-heading`}
-                className="col-span-2 row-start-1 break-words text-balance font-display text-headline leading-tight sm:col-span-1"
+                className="col-span-2 row-start-1 break-words text-balance font-sans font-bold tracking-tight text-headline leading-tight sm:col-span-1"
               >
                 {t(`sexRelationships.topics.${section.id}.title`)}
               </h2>
@@ -207,11 +207,11 @@ export default function SexRelationshipsPage() {
 
         <section
           aria-labelledby="related-health-heading"
-          className="knowledge-overview-tile rounded-panel bg-track-green p-4 text-track-ring md:p-8"
+          className="rounded-panel bg-card p-4 text-foreground md:p-8"
         >
           <h2
             id="related-health-heading"
-            className="text-balance font-display text-headline leading-tight"
+            className="text-balance font-sans font-bold tracking-tight text-headline leading-tight"
           >
             {t('sexRelationships.relatedTitle')}
           </h2>
@@ -220,7 +220,7 @@ export default function SexRelationshipsPage() {
           </p>
           <LocalizedLink
             to="/tags/health"
-            className="mt-2 inline-flex min-h-11 items-center text-body font-bold text-track-ring underline underline-offset-4"
+            className="mt-2 inline-flex min-h-11 items-center text-body font-bold text-foreground underline underline-offset-4"
           >
             {t('sexRelationships.relatedLink')}
           </LocalizedLink>
