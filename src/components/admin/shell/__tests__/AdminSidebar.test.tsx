@@ -219,6 +219,37 @@ describe('AdminSidebar', () => {
     expect(container.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
   });
 
+  it('marks grouped aliases and their nested routes as the current section', () => {
+    const items = adminNavSections[0].items;
+    items.push(
+      { id: 'content', label: 'All content', route: '/admin/content', icon: Box },
+      {
+        id: 'marketing',
+        label: 'Marketing',
+        route: '/admin/marketing',
+        icon: Box,
+        alsoMatches: ['/admin/content/redirects'],
+      },
+    );
+    try {
+      const view = at('/admin/content/redirects/manual');
+      expect(screen.getByRole('link', { name: 'Marketing' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      expect(view.container.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
+      view.unmount();
+      at('/admin/content/redirects-extra');
+      expect(screen.getByRole('link', { name: 'All content' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      expect(screen.getByRole('link', { name: 'Marketing' })).not.toHaveAttribute('aria-current');
+    } finally {
+      items.splice(-2);
+    }
+  });
+
   it('does not mark a partial path segment as current', () => {
     const { container } = at('/admin/x-extra');
     expect(container.querySelector('[aria-current="page"]')).toBeNull();

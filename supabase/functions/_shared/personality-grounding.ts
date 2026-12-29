@@ -55,11 +55,12 @@ export type FieldVerdict = { ok: true } | { ok: false; reason: string }
  * Grounding verdict for one field: every quote verbatim in the source, at least
  * one quote, and an explicit LGBTQ+ term for the community fields.
  */
-export function groundingVerdict(field: string, quotes: unknown, sourceText: string): FieldVerdict {
+export function groundingVerdict(field: string, quotes: unknown, sourceText: string | readonly string[]): FieldVerdict {
   if (!Array.isArray(quotes) || quotes.length === 0) return { ok: false, reason: 'no_quote' }
   if (quotes.length > 4) return { ok: false, reason: 'too_many_quotes' }
+  const spans = typeof sourceText === 'string' ? [sourceText] : sourceText
   for (const q of quotes) {
-    if (!quoteInSource(q, sourceText)) return { ok: false, reason: 'quote_not_in_source' }
+    if (!spans.some((span) => quoteInSource(q, span))) return { ok: false, reason: 'quote_not_in_source' }
   }
   if ((COMMUNITY_FIELDS as readonly string[]).includes(field) &&
       !quotes.some((q) => hasLgbtqTerm(String(q)))) {

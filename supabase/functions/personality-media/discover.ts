@@ -1,5 +1,15 @@
 // Only resolve provider IDs attached to the matched Wikidata person or band.
 // No provider search by a person's name, and no media downloads.
+import {
+  hasMarkedTrailer,
+  mediaIdentity,
+  mediaKey,
+  mediaKindKey,
+  mediaSlotOccupied,
+  mediaTitleKey,
+  personalityMedia,
+} from '../_shared/personality-media.ts'
+
 type Read = (url: string) => Promise<string>
 type Artist = { name: string; apple?: string; spotify?: string; youtube?: string; soundcloud?: string }
 type Film = { title: string; year: number; rank: number }
@@ -267,26 +277,27 @@ export async function discover(p: Profile, read: Read) {
 
 export function additions(current: Profile['social_links'], found: PickedMedia[]) {
   const patch: Record<string, string> = {}
-  const existing = Object.entries(current ?? {}).filter(([key]) => /^media_\d+$/.test(key)).map(([, url]) =>
-    url
-  )
+  const existing = new Set(Object.entries(current ?? {}).filter(([key]) => mediaKey.test(key)).map(
+    ([, url]) => mediaIdentity(url),
+  ))
+  let markedTrailer = hasMarkedTrailer(current ?? {})
   let index = 1
   for (const item of found) {
-    if (!item.title.trim() || existing.includes(item.url) || Object.values(patch).includes(item.url)) {
-      continue
+    const identity = mediaIdentity(item.url)
+    const resource = personalityMedia(item.url)
+    if (!identity || !item.title.trim() || existing.has(identity)) continue
+    if (item.kind === 'trailer' && (markedTrailer || !resource?.video)) continue
+    // Existing title/kind-only slots are reserved, not inherited by a new
+    // item. This patch adds entries only; the CMS can remove actual orphans.
+    while (mediaSlotOccupied(current ?? {}, index)) index++
+    const key = 'media_' + index
+    patch[key] = item.url
+    if (item.kind === 'trailer') {
+      patch[mediaKindKey(key)] = 'trailer'
+      markedTrailer = true
     }
-    if (
-      item.kind === 'trailer' &&
-      Object.entries(current ?? {}).some(([key, value]) =>
-        /^media_kind_\d+$/.test(key) && value === 'trailer'
-      )
-    ) continue
-    while (current?.['media_' + index] !== undefined || current?.['media_title_' + index] !== undefined) {
-      index++
-    }
-    patch['media_' + index] = item.url
-    if (item.kind === 'trailer') patch['media_kind_' + index] = 'trailer'
-    patch['media_title_' + index] = item.title.trim().slice(0, 120)
+    patch[mediaTitleKey(key)] = item.title.trim().slice(0, 120)
+    existing.add(identity)
     index++
   }
   return patch
