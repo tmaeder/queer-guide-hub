@@ -12,7 +12,7 @@ export function findStrandedMigrations(files, remoteMap) {
   const stranded = []
   for (const file of files) {
     const match = file.match(/^(\d{14})_.+\.sql$/)
-    if (!match) continue
+    if (!match || match[1] === '00000000000000') continue
     const version = match[1]
     if (version < maxApplied && !remoteMap.has(version)) stranded.push({ version, file })
   }

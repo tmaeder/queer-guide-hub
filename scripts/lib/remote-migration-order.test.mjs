@@ -41,3 +41,11 @@ test('malformed filenames do not introduce false ordering results; duplicates re
   const result = findStrandedMigrations(['readme.md','20261027_bad.sql','20261026100000_b.sql','20261026100000_a.sql'],history)
   assert.deepEqual(result.stranded.map(x=>x.file),['20261026100000_a.sql','20261026100000_b.sql'])
 })
+
+test('local baseline is ignored even when remote history contains real versions', () => {
+  const history = new Map([['20261027100000', 'last']])
+  const files = ['00000000000000_baseline.sql', '20261026100000_pending.sql']
+  assert.deepEqual(findStrandedMigrations(files, history).stranded, [
+    { version: '20261026100000', file: files[1] },
+  ])
+})
