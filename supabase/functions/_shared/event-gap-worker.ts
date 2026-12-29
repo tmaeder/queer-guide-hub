@@ -3,6 +3,7 @@ import { hasValidWebhookSecret } from './webhook-auth.ts'
 import { consumeLlmBudget } from './llm-budget.ts'
 import { withCircuitBreaker, CircuitOpenError } from './circuit-breaker.ts'
 import { researchEnrichEventFromPage } from './ai-enrichment.ts'
+import { eventAccessibilityEvidence, eventAccessibilityOccurrence, eventAccessibilityPromptExcerpt } from './event-accessibility-evidence.ts'
 import { htmlToText } from './enrich-harness.ts'
 import { assertPublicHttpUrl } from './ssrf-guard.ts'
 import { gateImages } from './image-gate.ts'
@@ -199,6 +200,8 @@ export function serveEventGaps(lane: GapLane) {
           const ai = await withCircuitBreaker(db, 'llm.openai.agentic-enrich', () => researchEnrichEventFromPage(db, {
             title: c.event.title, city: text(c.event.city), country: text(c.event.country),
             venue_name: text(c.event.venue_name), existingDescription: text(c.event.description), pageText,
+            occurrence: eventAccessibilityOccurrence(c.event) ?? undefined,
+            accessibilityOccurrenceExcerpt: eventAccessibilityPromptExcerpt(c.event, pageText, fetched.url),
           }))
           if (!ai) return await finish(c, {}, {}, 'failed', { reason: 'extraction_failed' })
           const date = text(ai.extracted_date).slice(0, 10)
@@ -227,8 +230,23 @@ export function serveEventGaps(lane: GapLane) {
             const quote = text(ai.field_evidence?.[field]).replace(/\s+/g, ' ').toLowerCase()
             if (quote.length < 8 || !pageText.replace(/\s+/g, ' ').toLowerCase().includes(quote)) delete ai[field as 'safety_notes' | 'dress_code' | 'lineup']
           }
-          const patch = supportedContentPatch(c.event, ai as Record<string, unknown>, pageText)
-          return await finish(c, patch, { source_url: fetched.url, confidence: ai.confidence }, (ai.confidence ?? 0) < 0.8 ? 'review' : 'updated', { method: 'grounded_extraction', ai_attempts: 1, extraction: ai, ...(dateCorrection ? { date_transposition: dateCorrection } : {}) })
+          // The stored agentic extraction must not repeat refused access
+          // claims. Keep their slug/reason in the existing private run details.
+          const access = eventAccessibilityEvidence(c.event, ai as Record<string, unknown>, pageText, fetched.url)
+          if (Array.isArray(ai.accessibility_attributes)) ai.accessibility_attributes = access.kept.filter(slug => !access.reviewOnly.some(claim => claim.slug === slug))
+          if (access.refused.length || access.reviewOnly.length) delete ai.accessibility_notes
+          const patch = supportedContentPatch(c.event, ai as Record<string, unknown>, pageText, fetched.url)
+          // Keep exact occurrence evidence in the existing review diagnostic,
+          // not the write patch: finish_event_gap locks the event but does not
+          // bind the claimed start/time/zone to that lock. A concurrent editor
+          // could otherwise make a once-correct access claim stale.
+          const accessReview = access.reviewOnly.length ? {
+            reason: 'occurrence_accessibility_requires_version_bound_review',
+            source_url: fetched.url, claimed_start_date: c.event.start_date,
+            occurrence: eventAccessibilityOccurrence(c.event),
+            claims: access.reviewOnly,
+          } : undefined
+          return await finish(c, patch, { source_url: fetched.url, confidence: ai.confidence }, (ai.confidence ?? 0) < 0.8 || accessReview ? 'review' : 'updated', { method: 'grounded_extraction', ai_attempts: 1, extraction: ai, ...(access.refused.length ? { accessibility_refused: access.refused } : {}), ...(accessReview ? { accessibility_occurrence_review: accessReview } : {}), ...(dateCorrection ? { date_transposition: dateCorrection } : {}) })
         }
         return await finish(c, {}, {}, 'no_change', { reason: urls.length ? 'no_usable_evidence' : 'no_event_page' })
       } catch (err) {
