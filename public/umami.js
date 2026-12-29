@@ -32,17 +32,18 @@
     var browser = 'Unknown',
       os = 'Unknown',
       device = 'desktop';
-    if (ua.includes('Chrome')) browser = 'Chrome';
-    else if (ua.includes('Firefox')) browser = 'Firefox';
-    else if (ua.includes('Safari')) browser = 'Safari';
-    else if (ua.includes('Edge')) browser = 'Edge';
-    if (ua.includes('Windows')) os = 'Windows';
-    else if (ua.includes('Mac')) os = 'macOS';
-    else if (ua.includes('Linux')) os = 'Linux';
-    else if (ua.includes('Android')) os = 'Android';
-    else if (ua.includes('iOS')) os = 'iOS';
-    if (/Mobi|Android/i.test(ua)) device = 'mobile';
-    else if (/Tablet|iPad/i.test(ua)) device = 'tablet';
+    var ipad = /iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+    if (/Edg(e|A|iOS)?\//i.test(ua)) browser = 'Edge';
+    else if (/Firefox|FxiOS/i.test(ua)) browser = 'Firefox';
+    else if (/Chrome|CriOS/i.test(ua)) browser = 'Chrome';
+    else if (/Safari/i.test(ua)) browser = 'Safari';
+    if (ipad || /iPhone|iPod/i.test(ua)) os = 'iOS';
+    else if (/Android/i.test(ua)) os = 'Android';
+    else if (/Windows/i.test(ua)) os = 'Windows';
+    else if (/Mac/i.test(ua)) os = 'macOS';
+    else if (/Linux/i.test(ua)) os = 'Linux';
+    if (ipad || /Tablet/i.test(ua) || (/Android/i.test(ua) && !/Mobi/i.test(ua))) device = 'tablet';
+    else if (/Mobi|iPhone|iPod/i.test(ua)) device = 'mobile';
     return { browser: browser, os: os, device: device };
   };
 

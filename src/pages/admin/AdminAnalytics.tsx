@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { z } from 'zod';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { UmamiAnalyticsDashboard } from '@/components/analytics/UmamiAnalyticsDashboard';
@@ -14,63 +14,43 @@ import {
   MessageSquare,
   Star,
   BarChart3,
-  TrendingUp,
   Activity,
+  TrendingUp,
   Filter,
 } from '@/components/icons';
 
+const count = z.number().int().nonnegative();
+const platformStats = z.object({
+  totalUsers: count,
+  totalVenues: count,
+  totalEvents: count,
+  totalGroups: count,
+  marketplaceItems: count,
+  newsArticles: count,
+});
+
 export default function AdminAnalytics() {
-  const [stats, setStats] = useState({
-    totalUsers: 0,
-    totalVenues: 0,
-    totalEvents: 0,
-    totalGroups: 0,
-    marketplaceItems: 0,
-    newsArticles: 0,
-    totalEngagement: 0,
-  });
+  const [stats, setStats] = useState<z.infer<typeof platformStats> | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/immutability -- fetchStats declared below; effect fires after render so binding is initialized.
-    fetchStats();
-  }, []);
-
-  const fetchStats = async () => {
-    try {
-      const { data, error } = await supabase.rpc('get_admin_platform_stats');
-      if (error) throw error;
-      const s = (data ?? {}) as Record<string, number>;
-      setStats({
-        totalUsers: s.totalUsers || 0,
-        totalVenues: s.totalVenues || 0,
-        totalEvents: s.totalEvents || 0,
-        totalGroups: s.totalGroups || 0,
-        marketplaceItems: s.marketplaceItems || 0,
-        newsArticles: s.newsArticles || 0,
-        totalEngagement: (s.totalUsers || 0) + (s.totalEvents || 0) + (s.totalGroups || 0),
-      });
-    } catch (error) {
-      console.error('Error fetching analytics stats:', error);
-    } finally {
-      setLoading(false);
+    async function fetchStats() {
+      try {
+        const { data, error } = await supabase.rpc('get_admin_platform_stats');
+        if (error) throw error;
+        setStats(platformStats.parse(data));
+      } catch (error) {
+        console.error('Error fetching analytics stats:', error);
+      } finally {
+        setLoading(false);
+      }
     }
-  };
+    void fetchStats();
+  }, []);
 
   return (
     <div>
-      {/* Was <h4 className="text-2xl font-bold">. The subtitle was orientation
-        the route line and title already carry, so it goes. */}
-      <AdminArchetypeHeader
-        className="mb-8"
-        title="Analytics"
-        actions={
-          <Badge variant="outline" className="flex gap-2 items-center">
-            <Activity size={12} />
-            Live Data
-          </Badge>
-        }
-      />
+      <AdminArchetypeHeader className="mb-8" title="Analytics" />
 
       <Tabs defaultValue="platform" className="flex flex-col gap-6">
         <TabsList className="grid w-full grid-cols-4">
@@ -97,8 +77,8 @@ export default function AdminAnalytics() {
 
         <TabsContent value="platform" className="flex flex-col gap-6">
           {loading ? (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-6">
-              {[...Array(4)].map((_, i) => (
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 md:gap-6">
+              {[...Array(6)].map((_, i) => (
                 <Card key={i}>
                   <CardHeader>
                     <div className="h-4 bg-muted rounded-element w-3/4" />
@@ -107,93 +87,81 @@ export default function AdminAnalytics() {
                 </Card>
               ))}
             </div>
+          ) : !stats ? (
+            <p role="alert">Platform statistics unavailable. Reload to try again.</p>
           ) : (
-            <>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-6">
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">Total Users</CardTitle>
-                    <Users size={16} className="text-muted-foreground" />
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-headline font-bold">{stats.totalUsers.toLocaleString()}</p>
-                    <p className="text-xs text-muted-foreground">Registered community members</p>
-                  </CardContent>
-                </Card>
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 md:gap-6">
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-medium">Total Users</CardTitle>
+                  <Users size={16} className="text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <p className="text-headline font-bold">{stats.totalUsers.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground">
+                    Registered accounts excluding test accounts
+                  </p>
+                </CardContent>
+              </Card>
 
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">Active Events</CardTitle>
-                    <Calendar size={16} className="text-muted-foreground" />
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-headline font-bold">{stats.totalEvents.toLocaleString()}</p>
-                    <p className="text-xs text-muted-foreground">Community events</p>
-                  </CardContent>
-                </Card>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-medium">Active Events</CardTitle>
+                  <Calendar size={16} className="text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <p className="text-headline font-bold">{stats.totalEvents.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground">
+                    Approved public events, ongoing or upcoming
+                  </p>
+                </CardContent>
+              </Card>
 
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">Total Venues</CardTitle>
-                    <Building size={16} className="text-muted-foreground" />
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-headline font-bold">{stats.totalVenues.toLocaleString()}</p>
-                    <p className="text-xs text-muted-foreground">Queer-friendly locations</p>
-                  </CardContent>
-                </Card>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-medium">Catalog Venues</CardTitle>
+                  <Building size={16} className="text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <p className="text-headline font-bold">{stats.totalVenues.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground">Venues in public catalog</p>
+                </CardContent>
+              </Card>
 
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">Community Groups</CardTitle>
-                    <Users size={16} className="text-muted-foreground" />
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-headline font-bold">{stats.totalGroups.toLocaleString()}</p>
-                    <p className="text-xs text-muted-foreground">Active community groups</p>
-                  </CardContent>
-                </Card>
-              </div>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-medium">Community Groups</CardTitle>
+                  <Users size={16} className="text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <p className="text-headline font-bold">{stats.totalGroups.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground">Non-archived groups</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-medium">Marketplace Items</CardTitle>
+                  <Star size={16} className="text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <p className="text-headline font-bold">
+                    {stats.marketplaceItems.toLocaleString()}
+                  </p>
+                  <p className="text-xs text-muted-foreground">Active listings</p>
+                </CardContent>
+              </Card>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">Marketplace Items</CardTitle>
-                    <Star size={16} className="text-muted-foreground" />
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-headline font-bold">
-                      {stats.marketplaceItems.toLocaleString()}
-                    </p>
-                    <p className="text-xs text-muted-foreground">Products & services listed</p>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">News Articles</CardTitle>
-                    <MessageSquare size={16} className="text-muted-foreground" />
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-headline font-bold">{stats.newsArticles.toLocaleString()}</p>
-                    <p className="text-xs text-muted-foreground">Community news & updates</p>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">Total Engagement</CardTitle>
-                    <TrendingUp size={16} className="text-muted-foreground" />
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-headline font-bold">
-                      {stats.totalEngagement.toLocaleString()}
-                    </p>
-                    <p className="text-xs text-muted-foreground">Combined platform activity</p>
-                  </CardContent>
-                </Card>
-              </div>
-            </>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-medium">News Articles</CardTitle>
+                  <MessageSquare size={16} className="text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <p className="text-headline font-bold">{stats.newsArticles.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground">Published, non-archived articles</p>
+                </CardContent>
+              </Card>
+            </div>
           )}
         </TabsContent>
 
