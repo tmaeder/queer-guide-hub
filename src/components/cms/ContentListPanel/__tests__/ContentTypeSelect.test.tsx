@@ -21,7 +21,7 @@ describe('content type navigation', () => {
   beforeEach(() => {
     state.role = 'admin';
   });
-  it('matches direct content destinations', () => {
+  it('keeps grouped destinations available in the type selector', () => {
     render(
       <MemoryRouter>
         <ContentTypeSelect />
@@ -32,6 +32,14 @@ describe('content type navigation', () => {
         .flatMap((s) => s.items)
         .filter((i) => i.route.startsWith('/admin/content/'))
         .map((i) => i.route.split('/').pop())
+        .concat([
+          'countries',
+          'cities',
+          'queer_villages',
+          'marketplace_brands',
+          'hotels',
+          'redirects',
+        ])
         .sort(),
     );
   });

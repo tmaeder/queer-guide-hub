@@ -99,9 +99,18 @@ describe('adminNavSections shape', () => {
       const route = `/admin/content/${config.id}`;
       const item = content.items.find((item) => item.route === route);
       if (
-        ['feedback', 'news_sources', 'cultural_edges', 'cultural_assignments'].includes(
-          config.id,
-        ) ||
+        [
+          'countries',
+          'cities',
+          'queer_villages',
+          'hotels',
+          'marketplace_brands',
+          'redirects',
+          'feedback',
+          'news_sources',
+          'cultural_edges',
+          'cultural_assignments',
+        ].includes(config.id) ||
         (config.id !== 'unified_tags' && TAXONOMY_CATALOG.some((t) => t.id === config.id))
       ) {
         expect(item).toBeUndefined();
@@ -112,6 +121,12 @@ describe('adminNavSections shape', () => {
     }
     expect(getNavItemByRoute('/admin/content-map')?.label).toBe('Content map');
     expect(getRouteMinRole('/admin/content/redirects')).toBe('admin');
+    expect(getRouteMinRole('/admin/graph')).toBe('admin');
+    expect(getNavItemByRoute('/admin/content-map')?.alsoMatches).toContain('/admin/graph');
+    expect(getNavItemByRoute('/admin/taxonomies')?.alsoMatches).toContain(
+      '/admin/content/unified_tags',
+    );
+    expect(getNavItemByRoute('/admin/content/unified_tags')?.editorOnly).toBe(true);
   });
 
   // getBreadcrumbsForRoute links a section crumb to section.items[0].route.

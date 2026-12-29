@@ -23,6 +23,7 @@ import {
 import { useRedirectInventory } from '@/hooks/useRedirectInventory';
 import {
   filterInventory,
+  SLUG_SOURCES,
   inventoryDomainFacets,
   canonicalInventoryDomain,
   type InventoryRedirect,
@@ -63,10 +64,11 @@ function exportRows(rows: InventoryRedirect[]) {
 }
 
 export default function AdminRedirects() {
-  const inventory = useRedirectInventory();
   const workspace = useRedirectWorkspace();
   const { openEditor } = useAdminShell();
   const [searchParams, setSearchParams] = useSearchParams();
+  const scope = searchParams.get('scope') || 'redirects';
+  const inventory = useRedirectInventory(scope);
   const [search, setSearch] = useState('');
   // Phones: secondary actions go into the tools popover and the seven
   // filters fold behind one button — ~17 controls stood above the list.
@@ -167,7 +169,10 @@ export default function AdminRedirects() {
         : baseFiltered,
     [baseFiltered, workspace.data, folderFilter, tagFilter, archiveFilter],
   );
-  const setOrganizationFilter = (key: 'folder' | 'tag' | 'archive' | 'domain', value: string) => {
+  const setOrganizationFilter = (
+    key: 'scope' | 'folder' | 'tag' | 'archive' | 'domain',
+    value: string,
+  ) => {
     clearSelection();
     setPage(0);
     setSearchParams(
@@ -257,13 +262,38 @@ export default function AdminRedirects() {
         }
       />
       <p className="mb-4 text-13 text-muted-foreground">
-        Manual links, automatic aliases, static rules, and client route redirects. Automatic and
-        static rules are managed at their source.{' '}
+        <Link to="/admin/marketing" className="underline">
+          Marketing
+        </Link>{' '}
+        / Short links &amp; QR. Choose a source to browse automatic aliases or static rules.{' '}
         <Link to="/admin/content/redirects/manual" className="underline underline-offset-2">
           Manage manual rules
         </Link>
         .
       </p>
+      <label className="mb-4 flex items-center gap-2 text-sm">
+        Source
+        <select
+          className={SELECT_CLASS}
+          value={scope}
+          disabled={bulkBusy}
+          onChange={(event) => {
+            setOrigin('');
+            setOrganizationFilter('scope', event.target.value);
+          }}
+        >
+          <option value="redirects">Manual short links</option>
+          <option value="static">Static and client routes</option>
+          {SLUG_SOURCES.map(({ table, entity }) => (
+            <option key={table} value={table}>
+              {entity.replaceAll('_', ' ')} aliases
+            </option>
+          ))}
+          <option value="venue_redirects">Venue redirects</option>
+          <option value="username_redirects">Username aliases</option>
+          <option value="all">All sources (slow)</option>
+        </select>
+      </label>
       <fieldset
         disabled={bulkBusy}
         className="mb-4 flex flex-wrap items-center gap-2"
@@ -472,7 +502,7 @@ export default function AdminRedirects() {
       )}
       {inventory.isPending ? (
         <p role="status" className="py-8 text-muted-foreground">
-          Loading all redirect sources…
+          Loading selected redirects…
         </p>
       ) : (
         <>

@@ -168,7 +168,9 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
   const [groupOpen, setGroupOpen] = useState<Record<string, boolean>>({});
 
   const canSee = (item: AdminNavItem, section: AdminNavSection) =>
-    isAdmin || roleAtLeast(effectiveRole, resolveItemMinRole(item, section));
+    item.editorOnly
+      ? effectiveRole === 'editor'
+      : isAdmin || roleAtLeast(effectiveRole, resolveItemMinRole(item, section));
 
   // Flat index of visible items (for search + pinned resolution).
   const visibleItems = useMemo(() => {
