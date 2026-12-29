@@ -15,6 +15,7 @@ create role anon;create role authenticated;create role service_role;
 create table countries(id uuid primary key,code text,name text,duplicate_of_id uuid);
 create table cities(id uuid primary key,country_id uuid,name text,timezone text,duplicate_of_id uuid,shell_status text default 'real',field_provenance jsonb);
 create table events(id uuid primary key default gen_random_uuid(),title text,city_id uuid,country_id uuid,timezone text,data_source text,external_id text,start_date timestamptz,end_date timestamptz,duplicate_of_id uuid,status text,created_at timestamptz,updated_at timestamptz,field_provenance jsonb not null default '{}');
+create table pipeline_explanations(key text primary key,title text,body text,what_now text,severity text);
 create table ingestion_staging(id uuid primary key,source_name text,source_entity_id text,raw_data jsonb,normalized_data jsonb);
 create table event_sources(event_id uuid,source_slug text,source_entity_id text,payload jsonb,unique(source_slug,source_entity_id));
 create function api_private.resolve_content_identity(text,jsonb) returns uuid language sql stable as $$
@@ -112,6 +113,7 @@ it('validates typed source clock before identity, persists per-bound precision, 
     await db.exec(fixture);
     await db.exec(migration);
     await db.exec(migration);
+    expect((await db.query('select severity from pipeline_explanations where key=$1',['pipeline-validate:W_GAYCITIES_TIME_CONTRACT_REVIEW'])).rows).toEqual([{severity:'warning'}]);
     const insert = async (n: number, r: ReturnType<typeof receipt>) => {
       await db.query('insert into ingestion_staging values($1,$2,$3,$4,$5)', [
         id(n),r.sourceName,r.sourceId,JSON.stringify(r.raw),JSON.stringify(r.normalized),
