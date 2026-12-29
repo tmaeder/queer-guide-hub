@@ -94,7 +94,16 @@ describe('actual browser staging contract', () => {
       .toEqual({ reject: 'gaycities_source_geography_conflict' });
     expect(normalizeGcEventWithDateEvidence(fixture(), null))
       .toEqual({ reject: 'gaycities_start_time_unresolved' });
-    expect(normalizeGcEventWithDateEvidence(fixture({ jsonLd: { ...ld, _legacyTemplate: true } }), METRO))
+    // Legacy templates carry a source country name, not modern JSON-LD ISO2.
+    // Keep this fixture geographically valid so it reaches the missing-clock guard.
+    const legacy = { ...ld, _legacyTemplate: true };
+    expect(normalizeGcEventWithDateEvidence(fixture({ jsonLd: legacy }), METRO))
+      .toEqual({ reject: 'gaycities_source_geography_conflict' });
+    const legacyWithCountryName = {
+      ...legacy,
+      location: { address: { ...ld.location.address, addressCountry: 'United States' } },
+    };
+    expect(normalizeGcEventWithDateEvidence(fixture({ jsonLd: legacyWithCountryName }), METRO))
       .toEqual({ reject: 'gaycities_start_time_unresolved' });
   });
 
