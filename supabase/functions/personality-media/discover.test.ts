@@ -63,7 +63,7 @@ Deno.test('refuses mismatched identities and malformed identifiers', async () =>
       return results({ name: 'Other Person', role: 'Q177220', spotify: 'abc' })
     }),
   )
-  assertEquals(calls, 1)
+  assertEquals(calls, 2)
   assertEquals(found, { artists: [], films: [] })
   await assertRejects(() =>
     credits({ ...profile, wikidata_qid: 'Q12 invalid' }, () => Promise.resolve(person))
@@ -167,12 +167,15 @@ Deno.test('canonical duplicates do not add a second video or playlist under prov
     media_3: 'https://music.apple.com/de/playlist/older-slug/pl.example',
     media_4: 'https://www.soundcloud.com/jamie/sets/ep?utm_source=share',
   }
-  assertEquals(additions(links, [
-    { kind: 'trailer', url: 'https://www.youtube.com/watch?v=Abcdef12345', title: 'Film' },
-    { kind: 'music', url: 'https://open.spotify.com/playlist/1234567890123456789012', title: 'Mix' },
-    { kind: 'music', url: 'https://music.apple.com/us/playlist/new-slug/pl.example', title: 'Mix' },
-    { kind: 'music', url: 'https://soundcloud.com/jamie/sets/ep', title: 'Mix' },
-  ]), {})
+  assertEquals(
+    additions(links, [
+      { kind: 'trailer', url: 'https://www.youtube.com/watch?v=Abcdef12345', title: 'Film' },
+      { kind: 'music', url: 'https://open.spotify.com/playlist/1234567890123456789012', title: 'Mix' },
+      { kind: 'music', url: 'https://music.apple.com/us/playlist/new-slug/pl.example', title: 'Mix' },
+      { kind: 'music', url: 'https://soundcloud.com/jamie/sets/ep', title: 'Mix' },
+    ]),
+    {},
+  )
   assertEquals(links.media_title_1, 'Legacy')
 })
 
@@ -186,16 +189,22 @@ Deno.test('orphan or wrong-kind metadata never suppresses a trailer or labels a 
     media_kind_4: 'trailer',
   }
   const first = 'https://youtu.be/Abcdef12345'
-  assertEquals(additions(links, [
-    { kind: 'trailer', url: 'https://youtube.com.evil.test/watch?v=12345678901', title: 'Bad' },
-    { kind: 'trailer', url: 'https://open.spotify.com/playlist/1111111111111111111111', title: 'Bad' },
-    { kind: 'trailer', url: first, title: 'Film' },
-    { kind: 'trailer', url: 'https://youtu.be/Zbcdef12345', title: 'Other film' },
-  ]), { media_5: first, media_kind_5: 'trailer', media_title_5: 'Film' })
+  assertEquals(
+    additions(links, [
+      { kind: 'trailer', url: 'https://youtube.com.evil.test/watch?v=12345678901', title: 'Bad' },
+      { kind: 'trailer', url: 'https://open.spotify.com/playlist/1111111111111111111111', title: 'Bad' },
+      { kind: 'trailer', url: first, title: 'Film' },
+      { kind: 'trailer', url: 'https://youtu.be/Zbcdef12345', title: 'Other film' },
+    ]),
+    { media_5: first, media_kind_5: 'trailer', media_title_5: 'Film' },
+  )
   assertEquals(links.media_title_2, 'Orphan')
-  assertEquals(additions({ media_1: first, media_kind_1: 'trailer' }, [
-    { kind: 'trailer', url: 'https://youtu.be/Zbcdef12345', title: 'Other film' },
-  ]), {})
+  assertEquals(
+    additions({ media_1: first, media_kind_1: 'trailer' }, [
+      { kind: 'trailer', url: 'https://youtu.be/Zbcdef12345', title: 'Other film' },
+    ]),
+    {},
+  )
 })
 
 Deno.test('shared CMS helpers preserve paired metadata only for equivalent media resources', () => {
@@ -237,4 +246,49 @@ Deno.test('shared CMS helpers preserve paired metadata only for equivalent media
     media_title_2: 'Music',
   })
   assertEquals(original.media_title_3, 'Orphan')
+})
+
+Deno.test('verified stage name unlocks bands on the same human, including later groups', async () => {
+  const replies = [
+    results({ name: 'Other Name', artist: 'Q123', role: 'Q177220' }),
+    results({ alias: profile.name }),
+    results(
+      ...Array.from(
+        { length: 5 },
+        (_, n) => ({ artist: 'Q' + (500 + n), name: 'Group ' + n, spotify: 'band' + n }),
+      ),
+    ),
+    results(),
+  ]
+  const data = await credits(profile, mockRead(() => replies.shift()!))
+  assertEquals(data.artists.map((x) => x.name), ['Group 0', 'Group 1', 'Group 2', 'Group 3', 'Group 4'])
+})
+Deno.test('opera singers qualify and unrelated aliases cannot bypass identity checks', async () => {
+  const opera = results({ artist: 'Q123', role: 'Q2865819', name: profile.name, apple: '12345' })
+  const replies = [opera, results(), results()]
+  assertEquals((await credits(profile, mockRead(() => replies.shift()!))).artists, [{
+    name: profile.name,
+    apple: '12345',
+  }])
+  const mismatch = [opera, results({ alias: 'Jamie Example Jr.' })]
+  assertEquals(await credits({ ...profile, name: 'Jamie' }, mockRead(() => mismatch.shift()!)), {
+    artists: [],
+    films: [],
+  })
+})
+Deno.test('accepts verified international trailers for lesser-known cast credits', async () => {
+  const clip = await trailer(
+    { title: 'The Example', year: 2020, rank: 1 },
+    mockRead((url) =>
+      url.includes('/results')
+        ? youtube([{
+          videoRenderer: { ...verified.videoRenderer, ownerText: { runs: [{ text: 'MUBI' }] } },
+        }])
+        : JSON.stringify({
+          title: 'The Example (2020) Official International Trailer',
+          author_name: 'MUBI',
+        })
+    ),
+  )
+  assertEquals(clip?.kind, 'trailer')
 })

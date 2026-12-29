@@ -45,7 +45,17 @@ export async function credits(p: Profile, read: Read) {
     read,
   )
   const artists = new Map<string, Artist>(), films = new Map<string, Film>()
-  if (!person.some((r) => same(r.name, p.name))) return { artists: [], films: [] }
+  const empty = { artists: [], films: [] }
+  if (!person.length) return empty
+  // Stage names must be recorded on this exact human's Wikidata item.
+  if (!person.some((r) => same(r.name, p.name))) {
+    const aliases = await query(
+      `SELECT DISTINCT ?alias WHERE { wd:${qid} (skos:altLabel|wdt:P742|rdfs:label) ?alias .
+        FILTER(lang(?alias) IN ("en","mul","fr","es","de","it","pt","")) }`,
+      read,
+    )
+    if (!aliases.some((r) => r.alias && same(r.alias, p.name))) return empty
+  }
   const musicRoles = new Set([
     'Q177220',
     'Q639669',
@@ -58,15 +68,21 @@ export async function credits(p: Profile, read: Read) {
     'Q486748',
     'Q855091',
     'Q158852',
+    'Q2865819', // opera singer
+    'Q3922505', // DJ producer
+    'Q55960555', // recording artist
+    'Q1259917', // violinist
+    'Q386854', // drummer
+    'Q1278335', // instrumentalist
   ])
   const bands = await query(
     `SELECT DISTINCT ?artist ?name ?apple ?spotify ?youtube ?soundcloud WHERE {
     VALUES ?a {wd:${qid}} { ?a wdt:P463 ?artist } UNION { ?artist wdt:P527 ?a }
-    ?artist wdt:P31 ?bandType . VALUES ?bandType {wd:Q215380 wd:Q9212979 wd:Q109288825 wd:Q2088357}
+    ?artist wdt:P31 ?bandType . VALUES ?bandType {wd:Q215380 wd:Q9212979 wd:Q109288825 wd:Q2088357 wd:Q5741069 wd:Q42998}
     ${providers} } LIMIT 24`,
     read,
   )
-  for (const row of [...person.filter((r) => musicRoles.has(r.role) && same(r.name, p.name)), ...bands]) {
+  for (const row of [...person.filter((r) => musicRoles.has(r.role)), ...bands]) {
     const artist: Artist = artists.get(row.artist) ?? { name: row.name.replace(/ʿ/g, "'") }
     for (const key of ['apple', 'spotify', 'youtube', 'soundcloud'] as const) {
       if (row[key] && /^[a-zA-Z0-9_-]{2,80}$/.test(row[key])) artist[key] ??= row[key]
@@ -76,7 +92,7 @@ export async function credits(p: Profile, read: Read) {
   const cast = await query(
     `SELECT DISTINCT ?film ?title ?year ?rank WHERE {
     VALUES ?a {wd:${qid}} ?film wdt:P161 ?a; wdt:P31 wd:Q11424; wdt:P577 ?date; wikibase:sitelinks ?rank; rdfs:label ?title .
-    FILTER(lang(?title)="en" && ?rank>=4 && YEAR(?date)>=1930 && YEAR(?date)<=YEAR(NOW()))
+    FILTER(lang(?title)="en" && ?rank>=1 && YEAR(?date)>=1930 && YEAR(?date)<=YEAR(NOW()))
     BIND(YEAR(?date) AS ?year) } LIMIT 500`,
     read,
   )
@@ -86,8 +102,8 @@ export async function credits(p: Profile, read: Read) {
     }
   }
   return {
-    artists: [...artists.values()].slice(0, 3),
-    films: [...films.values()].sort((a, b) => b.rank - a.rank).slice(0, 3),
+    artists: [...artists.values()].slice(0, 6),
+    films: [...films.values()].sort((a, b) => b.rank - a.rank).slice(0, 5),
   }
 }
 async function metadata(host: string, url: string, read: Read) {
@@ -210,6 +226,17 @@ const distributors = new Set([
   'Shudder',
   'STUDIOCANAL',
   'Greenwich Entertainment',
+  'Kino Lorber',
+  'Film Movement',
+  'MUBI',
+  'Magnolia Pictures & Magnet Releasing',
+  'Sony Pictures Classics',
+  'IFC Films',
+  'The Criterion Collection',
+  'Madman Films',
+  'Dogwoof',
+  'Paramount Movies',
+  'StudioCanal UK',
 ])
 
 export async function trailer(film: Film, read: Read): Promise<PickedMedia | null> {
@@ -218,6 +245,7 @@ export async function trailer(film: Film, read: Read): Promise<PickedMedia | nul
     'https://www.youtube.com/results?search_query=' +
       encodeURIComponent(film.title + ' ' + film.year + ' official trailer'),
   )
+  let checks = 0
   for (const item of youtubeItems(html, 'videoRenderer')) {
     if (
       !/^[\w-]{11}$/.test(String(item.videoId)) ||
@@ -225,11 +253,12 @@ export async function trailer(film: Film, read: Read): Promise<PickedMedia | nul
     ) continue
     const channel = (item.ownerText as { runs?: { text: string }[] })?.runs?.[0]?.text
     if (!channel || !distributors.has(channel)) continue
+    if (++checks > 4) break
     const url = 'https://www.youtube.com/watch?v=' + item.videoId
     const { title, author_name } = await metadata('www.youtube.com', url, read)
     if (author_name !== channel || !title || /series|season|concept|reaction|parody/i.test(title)) continue
     const match = title.match(
-      /^(.+?)\s*(?:[|:–—-]\s*)?(?:\(?(?:19|20)\d{2}\)?\s*)?(?:official\s+|teaser\s+|main\s+|final\s+)*trailer\b/i,
+      /^(.+?)\s*(?:[|:–—-]\s*)?(?:\(?(?:19|20)\d{2}\)?\s*)?(?:official\s+|teaser\s+|main\s+|final\s+|international\s+|theatrical\s+|us\s+|uk\s+)*trailer\b/i,
     )
     if (!match || !same(match[1], film.title)) continue
     const years = unique(title.match(/\b(?:19|20)\d{2}\b/g) ?? [])
@@ -277,9 +306,11 @@ export async function discover(p: Profile, read: Read) {
 
 export function additions(current: Profile['social_links'], found: PickedMedia[]) {
   const patch: Record<string, string> = {}
-  const existing = new Set(Object.entries(current ?? {}).filter(([key]) => mediaKey.test(key)).map(
-    ([, url]) => mediaIdentity(url),
-  ))
+  const existing = new Set(
+    Object.entries(current ?? {}).filter(([key]) => mediaKey.test(key)).map(
+      ([, url]) => mediaIdentity(url),
+    ),
+  )
   let markedTrailer = hasMarkedTrailer(current ?? {})
   let index = 1
   for (const item of found) {
