@@ -17,7 +17,10 @@ declare
   v_replacement text := $b$WHEN f.seo_indexable AND f.description_i18n <> '{}'::jsonb AND COALESCE((f.field_provenance -> 'description'::text) ->> 'source_hash'::text, ''::text) <> f.current_description_hash AND COALESCE((f.field_provenance -> 'description_i18n'::text) ->> 'source_hash'::text, ''::text) <> f.current_description_hash THEN 'CITY_TRANSLATION_STALE'::text$b$;
 begin
   if v_oid is null then raise exception 'city quality full profile missing'; end if;
-  if position($v$(f.field_provenance -> 'description_i18n'::text) ->> 'source_hash'::text$v$ in v_view)=0 then
+  -- PostgreSQL's view deparser may omit the relation alias or vary parentheses.
+  -- Match the actual JSON access path, not pretty-printed qualification.
+  if position($v$field_provenance->'description_i18n'::text->>'source_hash'::text$v$
+      in regexp_replace(v_view, '[[:space:]()]', '', 'g'))=0 then
     raise exception 'canonical city quality profile translation stamp missing';
   end if;
   select to_jsonb(p)-'prosrc'-'prosqlbody' into v_before_meta from pg_proc p where p.oid=v_oid;
