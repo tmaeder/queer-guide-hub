@@ -200,6 +200,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
   };
 
   const isItemActive = (item: AdminNavItem) => {
+    if (item.alsoMatches?.includes(location.pathname)) return true;
     const [pathname, search] = item.route.split('?');
     const pathMatches =
       location.pathname === pathname ||
@@ -587,6 +588,8 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
               {adminNavSections.map((section, sectionIdx) => {
                 const items = section.items.filter((i) => canSee(i, section));
                 if (items.length === 0) return null;
+                if (section.items.length === 1 && section.label === items[0].label)
+                  return <NavRow key={section.id} item={items[0]} />;
                 const isCurrentSection = items.some((item) => item.route === currentRoute);
                 const isOpen = sectionOpen[section.id] ?? isCurrentSection;
 

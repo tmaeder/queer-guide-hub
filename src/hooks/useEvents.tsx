@@ -160,8 +160,15 @@ export async function fetchEventsPage(
     data = rows.map((r) => r.event);
     count = rows.length > 0 ? Number(rows[0].total) : 0;
   } else {
-    let query = supabase
-      .from('events')
+    const directorySearch = filters?.catalogue && filters.search?.trim();
+    const source =
+      directorySearch && directorySearch.length >= 2
+        ? supabase.rpc('public_event_matches', {
+            p_query: directorySearch,
+            p_descriptions: !filters.includePast,
+          })
+        : supabase.from('events');
+    let query = source
       .select(
         `
         *,
@@ -352,29 +359,11 @@ export async function fetchEventsPage(
       query = query.limit(filters.limit);
     }
 
-    if (filters?.search) {
+    if (filters?.search && (!directorySearch || directorySearch.length < 2)) {
       const pattern = `"%${filters.search.replace(/["\\]/g, '\\$&')}%"`;
-      if (filters.catalogue) {
-        // Combining description ILIKE with the all-years title scan exceeds
-        // the anonymous timeout. Bound the supplemental IDs to fit the URL.
-        const upcoming = supabase
-          .from('events')
-          .select('id')
-          .eq('is_public', true)
-          .is('duplicate_of_id', null)
-          .gte('start_date', nowIso)
-          .ilike('description', `%${filters.search}%`)
-          .order('start_date')
-          .limit(100);
-        const matches = filters.includePast
-          ? []
-          : ((await (signal ? upcoming.abortSignal(signal) : upcoming)).data ?? []);
-        query = matches.length
-          ? query.or(`title.ilike.${pattern},id.in.(${matches.map((row) => row.id).join(',')})`)
-          : query.ilike('title', `%${filters.search}%`);
-      } else {
-        query = query.or(`title.ilike.${pattern},description.ilike.${pattern}`);
-      }
+      query = filters.catalogue
+        ? query.ilike('title', `%${filters.search}%`)
+        : query.or(`title.ilike.${pattern},description.ilike.${pattern}`);
     }
 
     if (typeof page === 'number') {
