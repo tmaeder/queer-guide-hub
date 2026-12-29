@@ -196,6 +196,37 @@ describe('Management invitations', () => {
     unmount();
     mocks.context().invitations.data = [item];
     mount({ ...ticket, status: 'spam' });
-    expect(screen.queryByText('Management invitations')).toBeNull();
+    expect(screen.queryByText('Listing management')).toBeNull();
+  });
+});
+
+describe('Direct listing management', () => {
+  it('shows existing ownership and offers guidance only to the owner', () => {
+    mocks.context().invitations.data = [
+      {
+        doc_id: 'venue:1',
+        title: 'POP',
+        linked: true,
+        managed: true,
+        email: 'Marcus@example.org',
+        owner_email: 'marcus@example.org',
+        status: 'sent',
+        delivery: 'delivered',
+      },
+      {
+        doc_id: 'venue:2',
+        title: 'Other',
+        linked: true,
+        managed: true,
+        email: 'Marcus@example.org',
+        owner_email: 'another@example.org',
+      },
+    ];
+    mount();
+    expect(screen.getByText('Verified owner · marcus@example.org')).toBeVisible();
+    expect(screen.queryByText('Assign to account')).toBeNull();
+    expect(screen.queryByText('Insert instructions in reply')).toBeNull();
+    fireEvent.click(screen.getByText('Insert management instructions'));
+    expect(mocks.insert).toHaveBeenCalledWith(expect.stringContaining('manage POP'));
   });
 });

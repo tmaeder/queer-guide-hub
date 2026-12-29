@@ -29,11 +29,14 @@ interface Props {
 const PRIORITY = [
   'name',
   'title',
+  'start_date',
+  'end_date',
   'venue_id',
+  'venue_name',
+  'website',
   'description',
   'bio',
   'address',
-  'website',
   'phone',
   'email',
 ];
