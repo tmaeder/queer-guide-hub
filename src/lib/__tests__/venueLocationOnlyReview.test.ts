@@ -33,6 +33,12 @@ create function public.fixture_bad_location_trigger() returns trigger language p
 create trigger fixture_bad_location before update on venues for each row execute function public.fixture_bad_location_trigger();`);
     await db.exec(migration);
     await db.exec(migration);
+    await db.exec(
+      readFileSync(
+        resolve('supabase/migrations/99991798545083_review_city_twin_lookup.sql'),
+        'utf8',
+      ),
+    );
     await db.query(`insert into countries values($1,'DE'),($2,'CH')`, [id(100), id(101)]);
     await db.query(
       `insert into cities(id,name,country_id,region_name,region_code,latitude,longitude) values($1,'Cologne',$5,'North Rhine-Westphalia','DE-NW',50.94,6.95),($2,'Düsseldorf',$5,'North Rhine-Westphalia','DE-NW',51.23,6.77),($3,'Berlin',$5,'Berlin','DE-BE',52.52,13.4),($4,'Foreign',$6,'Foreign','CH-X',51.23,6.77)`,
@@ -75,13 +81,68 @@ select set_config('test.uid','${id(900)}',false);select set_config('test.role','
           [id(n + 200)],
         )
       ).rows[0].value;
+    const before = await context(1);
+    // PGlite lacks PostGIS. Use native point/box overlap for the bounding box.
+    await db.exec(`
+      create schema extensions;
+      create function extensions.st_makepoint(float8,float8) returns point language sql immutable as $$select point($1,$2)$$;
+      create function extensions.st_makeenvelope(float8,float8,float8,float8) returns box language sql immutable as $$select box(point($1,$2),point($3,$4))$$;
+      create function extensions.overlaps_box(point,box) returns boolean language sql immutable as $$select $1 <@ $2$$;
+      create operator extensions.&& (leftarg=point,rightarg=box,function=extensions.overlaps_box);
+    `);
+    const nearby = readFileSync(
+      resolve('supabase/migrations/99991798535836_nearby_review_cities.sql'),
+      'utf8',
+    );
+    await db.exec(nearby);
+    await db.exec(nearby);
     const c = await context(1);
+    expect(c).toEqual(before);
     expect(c?.venue_id).toBe(id(1));
     expect(c?.candidates.map((x) => x.id)).toEqual([id(103)]);
     expect(c).not.toHaveProperty('latitude');
     expect(c).not.toHaveProperty('longitude');
     for (const n of [2, 3, 4, 5, 6, 8]) expect(await context(n)).toBeNull();
     expect((await context(7))?.address_editable).toBe(false);
+    await db.exec(`
+      grant usage on schema api_private to authenticated;
+      create function api_private.resolve_content_identity(kind text,d jsonb) returns uuid language plpgsql as $$
+      begin
+        if d->>'address'='Ambiguous' then
+          raise unique_violation using message='Multiple identity candidates require review';
+        end if;
+        if kind='venue' and d->>'id'='${id(1)}' and d->>'city_id'='${id(103)}'
+          and d->>'city'='Düsseldorf' and d->>'state'='North Rhine-Westphalia'
+          and d->>'postal_code'='40213' and d->>'address'='Example Street 18' then
+          return '${id(7)}'::uuid;
+        end if;
+        return null;
+      end$$;
+    `);
+    await db.exec(
+      readFileSync(
+        resolve('supabase/migrations/99991798537001_review_location_duplicate.sql'),
+        'utf8',
+      ),
+    );
+    const preview = async (address: string, city = id(103)) =>
+      (
+        await db.query<{ result: unknown }>(
+          'select public.check_review_location_duplicate($1,$2,$3,$4) result',
+          [id(201), city, address, ' 40213 '],
+        )
+      ).rows[0].result;
+    await db.exec('set role authenticated');
+    expect(await preview(' Example Street 18 ')).toEqual({
+      duplicate: true,
+      slug: 'existing-venue',
+    });
+    expect(await preview('Other address')).toEqual({ duplicate: false, slug: null });
+    expect(await preview('Ambiguous')).toEqual({ duplicate: true });
+    await expect(preview('Other address', id(104))).rejects.toThrow(/Reload/);
+    await db.exec('reset role; set role anon');
+    await expect(preview('Other address')).rejects.toThrow(/permission denied/);
+    await db.exec('reset role');
     const save = (
       n: number,
       c: Context,
@@ -97,7 +158,7 @@ select set_config('test.uid','${id(900)}',false);select set_config('test.role','
     await expect(save(1, c!, id(104))).rejects.toThrow(/verified existing settlement/);
     await expect(save(1, c!, id(105))).rejects.toThrow(/same country/);
     await db.query(
-      `insert into cities(id,name,country_id,region_name,region_code,latitude,longitude) values($1,'Düsseldorf',$2,'North Rhine-Westphalia','DE-NW',51.23,6.77)`,
+      `insert into cities(id,name,country_id,region_name,region_code,latitude,longitude) values($1,'  düSSELDORF  ',$2,'North Rhine-Westphalia','DE-NW',51.23,6.77)`,
       [id(106), id(100)],
     );
     expect((await context(1))?.candidates).toEqual([]);
@@ -238,6 +299,7 @@ select set_config('test.uid','${id(900)}',false);select set_config('test.role','
     await db.exec(`select set_config('test.role','user',false);`);
     await expect(addressContext()).rejects.toThrow(/Admin account required/);
     await expect(saveAddress()).rejects.toThrow(/Admin account required/);
+    await expect(preview('Other address')).rejects.toThrow(/Admin account required/);
     await expect(context(1)).rejects.toThrow(/Admin account required/);
     expect(
       (
