@@ -16,7 +16,7 @@
 -- trg_venues_geo_derive, which fills country_id from the city.
 
 set local statement_timeout = '10min';
-select set_config('app.actor', 'migration:99991798566335_venue_state_not_country', true);
+select set_config('app.actor', 'migration:99991798570759_venue_state_not_country', true);
 
 create or replace function public.venue_state_not_country()
 returns trigger

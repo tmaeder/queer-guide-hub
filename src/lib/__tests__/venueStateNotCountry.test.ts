@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const migration = readFileSync(
-  'supabase/migrations/99991798566335_venue_state_not_country.sql',
+  'supabase/migrations/99991798570759_venue_state_not_country.sql',
   'utf8',
 );
 let db: PGlite;

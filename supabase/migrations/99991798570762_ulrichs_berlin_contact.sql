@@ -10,7 +10,7 @@
 -- Read as search excerpts on 2026-12-29. Each field changes only while it still
 -- holds the value that was read, so a later correction is kept.
 
-select set_config('app.actor', 'migration:99991798566338_ulrichs_berlin_contact', true);
+select set_config('app.actor', 'migration:99991798570762_ulrichs_berlin_contact', true);
 
 update public.venues
    set email   = case when email like '%@berlin-aidshilfe.de' then 'email@berlin-aidshilfe.de' else email end,
