@@ -40,6 +40,7 @@
       "src/components/admin/review-workspace/ReviewTaskDetail.tsx": "73c389823381546ff28a33ba87d58127670110ac",
       "src/components/admin/review-workspace/ReviewAutomationPanel.tsx": "6cf2619e44615e56f5559b1ae3c03de655174c10",
       "src/components/admin/review-workspace/ReviewSyncNotice.tsx": "c675e2e9e9849b51d1643b66229a1e3fc719f017",
+      "src/components/admin/review-workspace/publicationEvidence.ts": "f99ffa3cdbe8fe04c0701781197283977e45a2e4",
       "src/hooks/useReviewStatus.ts": "33e3cfe7e1920e435f85992c0e1f46ab20886ad7",
       "docs/architecture/review-decision-outcomes.md": "57785c0466039dece132f3fc818dd40f723332c8"
     }
