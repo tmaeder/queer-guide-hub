@@ -120,7 +120,7 @@ describe('ObservanceDetail', () => {
     expect(cover).not.toBeNull();
     expect(cover?.querySelector('figcaption a')).toHaveAttribute(
       'href',
-      'https://www.pexels.com/photo/7312409/',
+      'https://commons.wikimedia.org/wiki/File:Transgender_Day_of_Remembrance.jpg',
     );
     expect(
       screen.queryByRole('link', { name: /Need support\? Crisis and support lines/i }),
@@ -133,6 +133,10 @@ describe('ObservanceDetail', () => {
     const heading = screen.getByRole('heading', { level: 1, name: base.name });
     expect(heading).toBeInTheDocument();
     expect(heading.closest('.knowledge-cover')).toBeNull();
+    expect(heading.closest('header')?.querySelector('figure img')).toHaveAttribute(
+      'src',
+      '/images/knowledge/articles/transgender-day-of-remembrance.webp',
+    );
     expect(heading.closest('header')?.querySelector('.knowledge-cover')).toBeNull();
     expect(
       screen.getByRole('link', { name: /Need support\? Crisis and support lines/i }),

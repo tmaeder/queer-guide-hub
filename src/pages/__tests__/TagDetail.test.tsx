@@ -341,7 +341,9 @@ describe('TagDetail — page', () => {
     const { container } = renderPage();
     const note = await screen.findByRole('note');
     const cover = container.querySelector('.knowledge-topic .knowledge-cover')!;
-    expect(cover).toContainElement(screen.getByRole('heading', { level: 1, name: 'Communication' }));
+    expect(cover).toContainElement(
+      screen.getByRole('heading', { level: 1, name: 'Communication' }),
+    );
     expect(cover.querySelector('img')).not.toBeNull();
     expect(cover.querySelector('figcaption a')).toHaveAttribute(
       'href',
@@ -629,7 +631,29 @@ describe('Editorial topic layout', () => {
   });
 });
 
-describe('Sex & relationships article photography', () => {
+describe('Article photography', () => {
+  it('never borrows a category or section photo for an unmatched article', async () => {
+    tagRow = {
+      ...BASE,
+      slug: 'unmatched-article',
+      name: 'Unmatched article',
+      image_url: null,
+      categories: [
+        {
+          id: 'drag',
+          name: 'Drag',
+          slug: 'drag-performance',
+          is_primary: true,
+          level: 1,
+          parent_name: null,
+        },
+      ],
+    };
+    const { container } = renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Unmatched article' });
+    expect(container.querySelector('.knowledge-cover')).toBeNull();
+  });
+
   it("a term's own published photo wins over the shared article photo", async () => {
     tagRow = {
       ...BASE,
