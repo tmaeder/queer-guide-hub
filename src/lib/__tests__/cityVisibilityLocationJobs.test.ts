@@ -5,7 +5,7 @@ import { expect, it } from 'vitest';
 const sql = (name: string) => readFileSync('supabase/migrations/' + name + '.sql', 'utf8');
 const visibility = sql('99991797867442_list_content_bearing_cities');
 const jobs = sql('99991797870529_geocode_events_and_prioritize_location_work');
-const patch = sql('99991798541240_city_visibility_location_jobs');
+const patch = sql('99991798550775_city_visibility_location_jobs');
 
 it('preserves city membership, search and job transitions on venue moves', async () => {
   const db = new PGlite();
