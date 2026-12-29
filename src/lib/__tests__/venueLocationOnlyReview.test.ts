@@ -91,7 +91,7 @@ select set_config('test.uid','${id(900)}',false);select set_config('test.role','
       create operator extensions.&& (leftarg=point,rightarg=box,function=extensions.overlaps_box);
     `);
     const nearby = readFileSync(
-      resolve('supabase/migrations/99991798550676_nearby_review_cities.sql'),
+      resolve('supabase/migrations/99991798550772_nearby_review_cities.sql'),
       'utf8',
     );
     await db.exec(nearby);
@@ -121,7 +121,7 @@ select set_config('test.uid','${id(900)}',false);select set_config('test.role','
     `);
     await db.exec(
       readFileSync(
-        resolve('supabase/migrations/99991798550677_review_location_duplicate.sql'),
+        resolve('supabase/migrations/99991798550773_review_location_duplicate.sql'),
         'utf8',
       ),
     );
