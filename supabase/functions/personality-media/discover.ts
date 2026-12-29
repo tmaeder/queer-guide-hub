@@ -17,7 +17,6 @@ export type PickedMedia = { title: string; url: string; kind: 'music' | 'trailer
 export type Profile = { name: string; wikidata_qid: string; social_links: Record<string, unknown> | null }
 const norm = (s: string) => s.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 const same = (a: string, b: string) => !!norm(a) && norm(a) === norm(b)
-const unique = (items: string[]) => [...new Set(items)]
 
 async function query(statement: string, read: Read) {
   const result = JSON.parse(
@@ -114,14 +113,37 @@ async function metadata(host: string, url: string, read: Read) {
   return JSON.parse(await read(`https://${host}/oembed?format=json&url=${encodeURIComponent(url)}`)) as {
     title: string
     author_name: string
+    author_url?: string
   }
 }
 
-function* youtubeItems(html: string, key: string): Generator<Record<string, unknown>> {
+// A display name (including a verified badge) is not a channel identifier.
+// Only accept a handle when YouTube supplies it alongside the immutable ID.
+const youtubeChannelId = /^UC[\w-]{22}$/
+function sameYoutubeChannel(authorUrl: unknown, expected: string, handlePath?: string): boolean {
+  if (!youtubeChannelId.test(expected) || typeof authorUrl !== 'string') return false
+  const absolute = authorUrl.startsWith('/@') ? 'https://www.youtube.com' + authorUrl : authorUrl
+  if (!URL.canParse(absolute)) return false
+  const url = new URL(absolute)
+  return url.protocol === 'https:' && !url.username && !url.password && !url.port &&
+    ['youtube.com', 'www.youtube.com'].includes(url.hostname) && !url.search && !url.hash &&
+    (url.pathname.replace(/\/$/, '') === '/channel/' + expected ||
+      (handlePath?.startsWith('/@') === true && url.pathname === handlePath))
+}
+
+function youtubeData(html: string) {
   const marker = 'var ytInitialData = '
   const start = html.indexOf(marker)
   if (start < 0) throw new Error('YouTube metadata unavailable')
-  const tree = JSON.parse(html.slice(start + marker.length, html.indexOf(';</script>', start)))
+  return JSON.parse(html.slice(start + marker.length, html.indexOf(';</script>', start))) as {
+    contents: unknown
+    metadata?: { channelMetadataRenderer?: { externalId?: string; vanityChannelUrl?: string } }
+  }
+}
+function* youtubeItems(
+  tree: ReturnType<typeof youtubeData>,
+  key: string,
+): Generator<Record<string, unknown>> {
   function* walk(node: unknown): Generator<Record<string, unknown>> {
     if (!node || typeof node !== 'object') return
     for (const [k, v] of Object.entries(node)) {
@@ -173,22 +195,29 @@ export async function playlist(
       break
     }
   } else {
+    if (!youtubeChannelId.test(id)) return null
     const html = await read('https://www.youtube.com/channel/' + id + '/playlists')
+    const tree = youtubeData(html)
+    const channel = tree.metadata?.channelMetadataRenderer
+    if (channel?.externalId && channel.externalId !== id) return null
+    const handle = channel?.externalId === id
+      ? channel.vanityChannelUrl?.match(/^https?:\/\/(?:www\.)?youtube\.com(\/@[^/?#]+)$/)?.[1]
+      : undefined
     const musicTitle = (title: string) =>
       /music videos|official videos|lyrics? vid[eé]os|official audio|discography|^my music$|^original songs$|^live sessions$|^videoclipes$|clips? officiels?|^videoclips oficiales$/i
         .test(title) ||
       [a.name + ' Music', a.name + ' The Best Of', 'Best Of ' + a.name].some((label) => same(title, label))
-    for (const item of youtubeItems(html, 'lockupViewModel')) {
+    for (const item of youtubeItems(tree, 'lockupViewModel')) {
       const key = String(item.contentId)
       const info = item.metadata as { lockupMetadataViewModel?: { title?: { content?: string } } }
       const label = typeof info === 'string' ? info : info?.lockupMetadataViewModel?.title?.content
       if (!/^PL[\w-]{32}$/.test(key) || !label || !musicTitle(label)) continue
       const url = 'https://www.youtube.com/playlist?list=' + key
-      const { author_name, title } = await metadata('www.youtube.com', url, read)
+      const { author_name, author_url, title } = await metadata('www.youtube.com', url, read)
       const owner = ['', ' Official', ' Music', ' VEVO'].some((suffix) =>
         same(author_name, a.name + suffix)
       )
-      if (owner && same(title, label) && musicTitle(title)) {
+      if (owner && sameYoutubeChannel(author_url, id, handle) && same(title, label) && musicTitle(title)) {
         return {
           kind: 'music',
           url,
@@ -253,27 +282,38 @@ export async function trailer(film: Film, read: Read): Promise<PickedMedia | nul
       encodeURIComponent(film.title + ' ' + film.year + ' official trailer'),
   )
   let checks = 0
-  for (const item of youtubeItems(html, 'videoRenderer')) {
+  for (const item of youtubeItems(youtubeData(html), 'videoRenderer')) {
     if (
       !/^[\w-]{11}$/.test(String(item.videoId)) ||
       !JSON.stringify(item.ownerBadges ?? []).includes('BADGE_STYLE_TYPE_VERIFIED')
     ) continue
-    const channel = (item.ownerText as { runs?: { text: string }[] })?.runs?.[0]?.text
-    if (!channel || !distributors.has(channel)) continue
+    const owner = (item.ownerText as {
+      runs?: {
+        text: string
+        navigationEndpoint?: { browseEndpoint?: { browseId?: string; canonicalBaseUrl?: string } }
+      }[]
+    })?.runs?.[0]
+    const channel = owner?.text
+    const channelId = owner?.navigationEndpoint?.browseEndpoint?.browseId
+    if (!channel || !distributors.has(channel) || !channelId || !youtubeChannelId.test(channelId)) continue
     if (++checks > 4) break
     const url = 'https://www.youtube.com/watch?v=' + item.videoId
-    const { title, author_name } = await metadata('www.youtube.com', url, read)
-    if (author_name !== channel || !title || /series|season|concept|reaction|parody/i.test(title)) continue
+    const { title, author_name, author_url } = await metadata('www.youtube.com', url, read)
+    if (
+      author_name !== channel ||
+      !sameYoutubeChannel(
+        author_url,
+        channelId,
+        owner?.navigationEndpoint?.browseEndpoint?.canonicalBaseUrl,
+      ) || !title ||
+      /series|season|concept|reaction|parody/i.test(title)
+    ) continue
+    // Require the release year directly after the exact film title, not an
+    // upload age or a matching number anywhere in a restoration/reissue label.
     const match = title.match(
-      /^(.+?)\s*(?:[|:–—-]\s*)?(?:\(?(?:19|20)\d{2}\)?\s*)?(?:official\s+|teaser\s+|main\s+|final\s+|international\s+|theatrical\s+|us\s+|uk\s+)*trailer\b/i,
+      /^(.+?)\s+(?:[|:–—-]\s*)?(?:\(((?:19|20)\d{2})\)|((?:19|20)\d{2}))\s*(?:[|:–—-]\s*)?(?:official\s+|teaser\s+|main\s+|final\s+|international\s+|theatrical\s+|us\s+|uk\s+)*trailer(?:\s+#\d+)?\s*$/i,
     )
-    if (!match || !same(match[1], film.title)) continue
-    const years = unique(title.match(/\b(?:19|20)\d{2}\b/g) ?? [])
-    const published = (item.publishedTimeText as { simpleText?: string })?.simpleText ?? ''
-    const age = published.match(/^(\d+) years? ago$/)
-    const approxYear = new Date().getUTCFullYear() -
-      (age ? Number(age[1]) : /months?|weeks?|days?|hours?/.test(published) ? 0 : 999)
-    if (years.length ? !years.includes(String(film.year)) : Math.abs(approxYear - film.year) > 1) continue
+    if (!match || !same(match[1], film.title) || Number(match[2] ?? match[3]) !== film.year) continue
     return { kind: 'trailer', url, title: film.title }
   }
   return null
