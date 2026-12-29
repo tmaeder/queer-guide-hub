@@ -3,6 +3,10 @@ import { renderHook as rtlRenderHook, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
+vi.mock('@/lib/publicEventSearch', () => ({
+  publicEventTitles: vi.fn(async () => ({ hits: [], total: 0 })),
+}));
+import { publicEventTitles } from '@/lib/publicEventSearch';
 const mockFetch = vi.fn();
 vi.stubGlobal('fetch', mockFetch);
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {} }));
@@ -24,6 +28,25 @@ const sentBodies = () =>
 describe('useSearchOverview', () => {
   beforeEach(() => vi.clearAllMocks());
 
+  const event = { objectID: 'e', title: 'Vernissage', type: 'event', eventStatus: 'completed' };
+  it('adds past title matches when the discovery index has no event group', async () => {
+    mockFetch.mockResolvedValue(okJson({ groups: [], totalHits: 0 }));
+    vi.mocked(publicEventTitles).mockResolvedValueOnce({ hits: [event], total: 1 });
+    const { result } = renderHook(() => useSearchOverview('Vernissage'));
+    await waitFor(() =>
+      expect(result.current.groups).toEqual([{ type: 'event', total: 1, hits: [event] }]),
+    );
+    expect(result.current.totalHits).toBe(1);
+  });
+  it('counts matching event IDs once and keeps the current status', async () => {
+    mockFetch.mockResolvedValue(
+      okJson({ hits: [{ ...event, eventStatus: 'active' }], totalHits: 1 }),
+    );
+    vi.mocked(publicEventTitles).mockResolvedValueOnce({ hits: [event], total: 1 });
+    const { result } = renderHook(() => useSearch('Vernissage', { types: ['event'] }));
+    await waitFor(() => expect(result.current.results).toEqual([event]));
+    expect(result.current.totalHits).toBe(1);
+  });
   it('asks the worker for groups and keeps them in order', async () => {
     mockFetch.mockResolvedValue(
       okJson({
