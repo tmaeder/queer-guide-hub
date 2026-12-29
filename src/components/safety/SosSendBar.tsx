@@ -44,17 +44,17 @@ export function SosSendBar({ onNavigate }: { onNavigate: () => void }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { getFriends, hasLoaded, error, refetch } = useUserRelationships();
-  const { audience, contactIds } = useSosContacts();
+  const { reaches, loaded } = useSosContacts();
 
   const friendIds = getFriends().map((f) =>
     f.user_id === user?.id ? f.target_user_id : f.user_id,
   );
-  // Until the choice is known the button stays usable: the server picks the
-  // recipients, so a failed load of the setting must not block an SOS.
-  const recipientIds =
-    audience === 'chosen' ? friendIds.filter((id) => contactIds.includes(id)) : friendIds;
+  // Until the choice is known everyone counts, so the button stays usable: the
+  // server picks the recipients, and a failed load must not block an SOS.
+  const recipientIds = friendIds.filter(reaches);
+  const everyone = recipientIds.length === friendIds.length;
   const { sendSOS, canSend, loading, cooldownSeconds } = useSOS(recipientIds);
-  const profiles = useFriendProfiles(recipientIds, audience === 'chosen');
+  const profiles = useFriendProfiles(recipientIds, !everyone);
 
   const title = t('sos.sendTitle', 'Send SOS');
 
@@ -69,7 +69,7 @@ export function SosSendBar({ onNavigate }: { onNavigate: () => void }) {
     );
   }
   if (hasLoaded && friendIds.length === 0) return null;
-  if (audience === 'chosen' && hasLoaded && recipientIds.length === 0) {
+  if (hasLoaded && recipientIds.length === 0) {
     return (
       <LocalizedLink
         to="/hub/friends?tab=sos"
@@ -105,6 +105,7 @@ export function SosSendBar({ onNavigate }: { onNavigate: () => void }) {
               cooldownSeconds > 0
                 ? wait
                 : hasLoaded &&
+                  loaded &&
                   t('sos.reaches', {
                     count: recipientIds.length,
                     defaultValue_one: 'Alerts {{count}} person',
@@ -118,7 +119,7 @@ export function SosSendBar({ onNavigate }: { onNavigate: () => void }) {
         <AlertDialogHeader>
           <AlertDialogTitle>{t('sos.confirmTitle')}</AlertDialogTitle>
           <AlertDialogDescription>
-            {audience === 'chosen'
+            {!everyone
               ? t('sos.contacts.confirmChosen', {
                   names,
                   defaultValue:

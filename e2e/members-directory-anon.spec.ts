@@ -22,13 +22,13 @@ import { test, expect, type Page } from '@playwright/test';
  */
 
 /**
- * Mirrors ANON_DIRECTORY_COLS in src/hooks/useUserDirectoryQuery.ts. Deliberately
+ * Mirrors DIRECTORY_COLS in src/hooks/useUserDirectoryQuery.ts. Deliberately
  * duplicated rather than imported — importing the hook would pull in the Supabase browser
  * client. The DB-side half of the same contract is asserted by
  * supabase/migrations/__tests__/profiles_column_grants.sql; this asserts what actually
  * reaches the wire.
  */
-const ANON_DIRECTORY_COLS = [
+const DIRECTORY_COLS = [
   'avatar_url',
   'bio',
   'created_at',
@@ -37,13 +37,16 @@ const ANON_DIRECTORY_COLS = [
   'user_id',
   'user_mode',
   'verified_identity',
-  'website',
 ].sort();
 
 /** Never acceptable in an anonymous response, whatever the select list says. */
 const MUST_NEVER_APPEAR = [
-  // Follows privacy_settings.location_visibility; signed-in lists get it from member_locations.
+  // Each follows its own privacy setting; signed-in lists get them from member_card_details.
   'location',
+  'website',
+  'pronouns',
+  'occupation',
+  'education',
   // Activity timestamps: when a member was last online is theirs to share
   // (presence_visibility), never something a stranger can read off the row.
   'last_seen_at',
@@ -152,7 +155,7 @@ test.describe('members directory — signed out', () => {
     }
 
     // Exact equality, not containment: catches a widened select list as well as a leak.
-    expect([...keys].sort()).toEqual(ANON_DIRECTORY_COLS);
+    expect([...keys].sort()).toEqual(DIRECTORY_COLS);
 
     await ctx.close();
   });

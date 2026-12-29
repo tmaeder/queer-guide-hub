@@ -304,11 +304,7 @@ function SubmitFormInner({ config, embedded, onBack }: SubmitFormInnerProps) {
             editions={previousEditions}
             onClone={(edition) => setFields(cloneFieldsFromEdition(edition))}
           />
-          <DuplicateWarning
-            submissionTypeId={config.id}
-            typeLabel={config.label}
-            matches={duplicateMatches}
-          />
+          <DuplicateWarning submissionTypeId={config.id} matches={duplicateMatches} />
         </>
       )}
 

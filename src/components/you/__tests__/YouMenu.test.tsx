@@ -9,6 +9,10 @@ import { MemoryRouter } from 'react-router';
 const savePending = vi.fn().mockResolvedValue(true);
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u-1' }, signOut: vi.fn() }) }));
 vi.mock('@/hooks/useProfile', () => ({ useProfile: () => ({ profile: null }) }));
+vi.mock('@/hooks/useSosCount', () => ({ useSosCount: () => ({ ready: true, on: 4, total: 5 }) }));
+vi.mock('@/components/safety/SosContactList', () => ({
+  SosContactList: () => <div data-testid="sos-contact-list" />,
+}));
 vi.mock('@/hooks/useAdminRoles', () => ({
   useAdminRoles: () => ({ isAdmin: false, isModerator: false }),
 }));
@@ -37,7 +41,8 @@ describe('You menu', () => {
     expect(sections.querySelectorAll('[data-section]')).toHaveLength(
       SETTINGS_GROUPS.flatMap((g) => g.sections).length,
     );
-    expect(sections.querySelectorAll('[aria-expanded]')).toHaveLength(SETTINGS_GROUPS.length);
+    // Plus the SOS contacts line.
+    expect(sections.querySelectorAll('[aria-expanded]')).toHaveLength(SETTINGS_GROUPS.length + 1);
     // Lines start collapsed; opening one reveals its stations.
     expect(screen.queryByRole('button', { name: 'Notifications' })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: /^Preferences/ }));
@@ -48,5 +53,19 @@ describe('You menu', () => {
     expect(screen.queryByTestId('editor')).toBeNull();
     // Back returns to the same open line.
     expect(screen.getByRole('button', { name: 'Notifications' })).toBeInTheDocument();
+  });
+
+  it('says how many friends get the SOS and opens the switches in place', async () => {
+    render(
+      <MemoryRouter>
+        <YouMenuBody onNavigate={() => {}} editorHeight="" />
+      </MemoryRouter>,
+    );
+    const line = screen.getByRole('button', { name: /^SOS contacts/ });
+    expect(line).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByTestId('sos-contact-list')).toBeNull();
+    await userEvent.click(line);
+    expect(line).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByTestId('sos-contact-list')).toBeInTheDocument();
   });
 });
