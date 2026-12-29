@@ -251,7 +251,7 @@ alter table public.events add column review_status text default 'approved';
 alter table api_private.event_description_backups add column captured_at timestamptz default now();
 create table public.event_quality_current(event_id uuid primary key,input_updated_at timestamptz,assessed_at timestamptz);
 create table api_private.event_quality_cluster_rescan(event_id uuid primary key,queued_at timestamptz default now());
-create function test_description_recheck(label text) returns uuid language plpgsql as $
+create function test_description_recheck(label text) returns uuid language plpgsql as $$
 declare id uuid:=md5(label)::uuid; original jsonb;
 begin
  insert into public.events(id,title,description,content_language,start_date,status)
@@ -264,7 +264,7 @@ begin
  insert into api_private.event_description_backups(event_id,source_hash,original,cleaned,version,captured_at)
  values(id,md5(original::text),original,jsonb_build_object('description','Clean event description.','content_language','en'),'test','2026-12-03T00:00:00Z');
  return id;
-end$;
+end$$;
 select test_description_recheck(x) from unnest(array[
  'quality-recheck-good','quality-recheck-hidden','quality-recheck-gated','quality-recheck-unconfirmed',
  'quality-recheck-hold','quality-recheck-reviewed','quality-recheck-missing-backup','quality-recheck-bad-hash',
@@ -285,7 +285,7 @@ update public.events set duplicate_of_id=md5('quality-recheck-good')::uuid where
 insert into api_private.event_quality_cluster_rescan values(md5('quality-recheck-queued')::uuid,'2026-12-05T00:00:00Z');
 """
 quality_version_assertions = r"""
-do $begin
+do $$begin
  if (select count(*) from api_private.event_quality_cluster_rescan)<>2
    or not exists(select 1 from api_private.event_quality_cluster_rescan where event_id=md5('quality-recheck-good')::uuid)
    or not exists(select 1 from api_private.event_quality_cluster_rescan where event_id=md5('quality-recheck-queued')::uuid
@@ -296,12 +296,12 @@ do $begin
  if exists(select 1 from security_before b join pg_proc p on p.oid=b.oid
    where row(b.proowner,b.proacl,b.proconfig,b.prosecdef) is distinct from row(p.proowner,p.proacl,p.proconfig,p.prosecdef))
  then raise exception 'Version fix changed existing writer security';end if;
-end$;
+end$$;
 insert into public.events(id,title,description,content_language,start_date,status,is_public)
  values(md5('quality-writer')::uuid,'Writer version test','<p>Plain description.</p>','en','2026-12-15T12:00:00Z','active',true);
 insert into api_private.event_description_jobs(event_id,state,stage,issues)
  values(md5('quality-writer')::uuid,'working','pending',array[]::text[]);
-do $declare e public.events%rowtype; before_version timestamptz; after_version timestamptz; n integer; expected jsonb;
+do $$declare e public.events%rowtype; before_version timestamptz; after_version timestamptz; n integer; expected jsonb;
 begin
  select * into e from public.events where id=md5('quality-writer')::uuid;
  before_version:=e.updated_at;
@@ -322,7 +322,7 @@ begin
  n:=public.apply_event_description_cleanup(jsonb_build_array(jsonb_build_object('id',e.id,'expected',expected,
   'description',e.description,'language','en','state','done','issues','[]'::jsonb)),'quality-version-test');
  if n<>1 or (select updated_at from public.events where id=e.id)<>after_version then raise exception 'No-op patch changed version';end if;
-end$;
+end$$;
 """
 quality_version_patch = next(M.glob('*_event_description_cleanup_quality_version.sql')).read_text()
 
