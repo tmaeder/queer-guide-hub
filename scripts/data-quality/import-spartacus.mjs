@@ -247,6 +247,25 @@ function parseMarkers(html) {
   return out;
 }
 
+const CATEGORY_HEADINGS = new Set([
+  'Bars',
+  'Danceclubs',
+  'Restaurants',
+  'Fashion Shops',
+  'Leather & Fetish Shops',
+  'Cafes',
+  "Men's Clubs",
+  'Sex Shops/Blue Movies',
+  'Lifestyle Shops',
+  'Book Shops',
+  'Travel And Transport',
+  'Tattoo/Piercing',
+  'Massage',
+  'Escorts & Studios',
+  'Culture',
+  'Hotels',
+]);
+
 /**
  * Detail URLs have a VARIABLE number of geo segments — countries with a
  * province/state tier insert an extra one:
@@ -383,6 +402,10 @@ function parseDetail(html, seed) {
       if (!rec.phone) rec.phone = t;
       continue;
     }
+
+    // Some listings print the category heading in the same class, before the
+    // street. Taking it stored "Bars" as the address of 276 venues.
+    if (CATEGORY_HEADINGS.has(t)) continue;
 
     if (!rec.address && t) {
       // "Skólavördustig 22a   | Reykjavík" -> street, city
