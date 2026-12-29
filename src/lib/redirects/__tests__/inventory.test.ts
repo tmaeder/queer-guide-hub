@@ -14,6 +14,15 @@ import {
   SLUG_SOURCES,
 } from '../inventory';
 
+it('loads manual links without resolving the automatic alias inventory', async () => {
+  const tables: string[] = [];
+  await loadDatabaseInventory(async (table) => {
+    tables.push(table);
+    return [];
+  }, 'redirects');
+  expect(tables).toEqual(['redirects']);
+});
+
 describe('complete redirect inventory', () => {
   it('lists a managed root by its branded homepage rather than its internal slug', () => {
     const row = manualRedirect({

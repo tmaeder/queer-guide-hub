@@ -257,7 +257,7 @@ export async function loadSlugSource(
   });
 }
 
-export async function loadDatabaseInventory(read: ReadInventoryRows) {
+export async function loadDatabaseInventory(read: ReadInventoryRows, scope = 'all') {
   const sources = [
     ...SLUG_SOURCES.map((source) => ({
       name: source.table,
@@ -312,7 +312,7 @@ export async function loadDatabaseInventory(read: ReadInventoryRows) {
               : ('Recorded' as const),
         })),
     },
-  ];
+  ].filter(({ name }) => scope === 'all' || name === scope);
   const results = await Promise.allSettled(sources.map((source) => source.load()));
   const rows: InventoryRedirect[] = [];
   const errors: string[] = [];
