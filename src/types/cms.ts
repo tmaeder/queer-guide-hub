@@ -69,6 +69,7 @@ export interface FieldConfig {
   label: string;
   /** Field type */
   type: FieldType;
+  personalityMedia?: boolean;
   /** Event-only datetime: show/edit venue wall time and explicit date precision. */
   eventDateTime?: boolean;
   /** Required for form submission */
@@ -190,6 +191,8 @@ export interface FieldConfig {
    * - 'birthplace': "City, Country" → city_id, country_id
    */
   resolverType?: 'address' | 'nationality' | 'birthplace';
+  /** Discard an old coordinate pair when an address is changed without a validated position. */
+  clearCoordinatesOnAddressChange?: boolean;
 }
 
 // ── Content Type Registry ──────────────────────────────────────────
