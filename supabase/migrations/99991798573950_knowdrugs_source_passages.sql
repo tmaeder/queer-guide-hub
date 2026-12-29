@@ -1027,6 +1027,13 @@ begin
   end if;
 end $$;
 
+-- A database that holds none of these entries or sources (a fresh local or CI
+-- database) has nothing to map: the migration is then a no-op. Any database
+-- that holds even one of them must match the exact snapshot below.
+create temporary table _absent on commit drop as
+select not exists (select 1 from public.unified_tags t where t.id in (select tag_id from _map))
+   and not exists (select 1 from public.tag_sources s where s.id in (select source_id from _map)) as absent;
+
 create temporary table _go on commit drop as
 select m.*, to_jsonb(s) - 'claim_summary' - 'claim_passages' as before_receipt,
        s.claim_passages as before_passages,
@@ -1058,7 +1065,9 @@ where s.verified_at is null and s.rejected_at is null
 
 do $$
 begin
-  if (select count(*) from _go) <> 404 then
+  if (select absent from _absent) then
+    raise notice 'KnowDrugs entries and sources absent; nothing to map';
+  elsif (select count(*) from _go) <> 404 then
     raise exception 'Stale, missing or changed source/target snapshot; no mappings applied';
   end if;
 end $$;
@@ -1095,7 +1104,8 @@ begin
   if v_n > 0 then raise exception 'P4 failed: % source quotes were dropped', v_n; end if;
   -- P5: no target or publication/indexing/review marker was altered.
   select count(*) into v_n from _expected_target et left join public.unified_tags t on t.id=et.id
-   where t.id is null or md5(jsonb_build_array(t.short_description,t.description,t.long_description,t.status,t.source_required,t.source_review_status,t.seo_indexable,t.human_reviewed,t.knowledge_published_at)::text) is distinct from et.h;
+   cross join _absent a
+   where not a.absent and (t.id is null or md5(jsonb_build_array(t.short_description,t.description,t.long_description,t.status,t.source_required,t.source_review_status,t.seo_indexable,t.human_reviewed,t.knowledge_published_at)::text) is distinct from et.h);
   if v_n > 0 then raise exception 'P5 failed: % target snapshots changed', v_n; end if;
 end $$;
 

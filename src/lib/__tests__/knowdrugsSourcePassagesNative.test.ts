@@ -4,7 +4,10 @@ import { PGlite } from '@electric-sql/pglite';
 import { describe, expect, it } from 'vitest';
 
 const MIGRATION = '99991798573950_knowdrugs_source_passages';
-const raw = readFileSync(resolve(__dirname, `../../../supabase/migrations/${MIGRATION}.sql`), 'utf8');
+const raw = readFileSync(
+  resolve(__dirname, `../../../supabase/migrations/${MIGRATION}.sql`),
+  'utf8',
+);
 
 // Only substitute the deployment manifest with unrelated synthetic receipts and targets.
 // The exact lock, preflight, UPDATE, trigger interaction and postcondition SQL stays intact.
@@ -61,55 +64,81 @@ select ('22222222-2222-2222-2222-'||lpad(i::text,12,'0'))::uuid,
  null,null,null,false,'Synthetic source '||i,2025
 from generate_series(1,404) i;
 `);
-  const receipts=await db.query<{ hashes: Record<string,string> }>(
+  const receipts = await db.query<{ hashes: Record<string, string> }>(
     'select jsonb_object_agg(id::text,md5(to_jsonb(s)::text)) hashes from public.tag_sources s',
   );
-  const targets=await db.query<{ hashes: Record<string,string> }>(
+  const targets = await db.query<{ hashes: Record<string, string> }>(
     `select jsonb_object_agg(t.id::text,md5(jsonb_build_array(t.short_description,t.description,t.long_description,t.status,t.source_required,t.source_review_status,t.seo_indexable,t.human_reviewed,t.knowledge_published_at)::text)) hashes from public.unified_tags t`,
   );
-  const mapping=`insert into _map (source_id,tag_id,h,passages,old_quote)
+  const mapping = `insert into _map (source_id,tag_id,h,passages,old_quote)
 select s.id,t.id,md5(coalesce(t.short_description,'') || '|' || coalesce(t.description,'') || '|' || coalesce(t.long_description,'')),
  array[t.description],s.claim_passages[1]
 from public.tag_sources s join public.unified_tags t on s.tag_id=t.id;`;
-  const mapStart=raw.indexOf('insert into _map (source_id, tag_id, h, passages, old_quote) values');
-  const mapEnd=raw.indexOf('-- Mechanical snapshot only:',mapStart);
+  const mapStart = raw.indexOf(
+    'insert into _map (source_id, tag_id, h, passages, old_quote) values',
+  );
+  const mapEnd = raw.indexOf('-- Mechanical snapshot only:', mapStart);
   expect(mapStart).toBeGreaterThan(0);
   expect(mapEnd).toBeGreaterThan(mapStart);
-  const candidate=(raw.slice(0,mapStart)+mapping+'\n\n'+raw.slice(mapEnd))
-    .replace(/\$receipts\$[\s\S]*?\$receipts\$/, `$receipts$${JSON.stringify(receipts.rows[0].hashes)}$receipts$`)
-    .replace(/\$targets\$[\s\S]*?\$targets\$/, `$targets$${JSON.stringify(targets.rows[0].hashes)}$targets$`);
+  const candidate = (raw.slice(0, mapStart) + mapping + '\n\n' + raw.slice(mapEnd))
+    .replace(
+      /\$receipts\$[\s\S]*?\$receipts\$/,
+      `$receipts$${JSON.stringify(receipts.rows[0].hashes)}$receipts$`,
+    )
+    .replace(
+      /\$targets\$[\s\S]*?\$targets\$/,
+      `$targets$${JSON.stringify(targets.rows[0].hashes)}$targets$`,
+    );
   // Freeze the proposed mappings before drift, just like the literal deployed map.
-  const mapRows=await db.query<{s:string; t:string; h:string; p:string; q:string|null}>(`
+  const mapRows = await db.query<{ s: string; t: string; h: string; p: string; q: string | null }>(`
 select s.id::text s,t.id::text t,md5(coalesce(t.short_description,'') || '|' || coalesce(t.description,'') || '|' || coalesce(t.long_description,'')) h,
  t.description p,s.claim_passages[1] q from public.tag_sources s join public.unified_tags t on s.tag_id=t.id order by s.id
 `);
-  const quote=(x:string)=>"'"+x.replaceAll("'","''")+"'";
-  const literals=mapRows.rows.map(x=>`(${quote(x.s)},${quote(x.t)},${quote(x.h)},array[${quote(x.p)}]::text[],${x.q===null?'null':quote(x.q)})`).join(',\n');
-  const sql=candidate.replace(mapping,`insert into _map (source_id,tag_id,h,passages,old_quote) values ${literals};`);
-  return {db,sql};
+  const quote = (x: string) => "'" + x.replaceAll("'", "''") + "'";
+  const literals = mapRows.rows
+    .map(
+      (x) =>
+        `(${quote(x.s)},${quote(x.t)},${quote(x.h)},array[${quote(x.p)}]::text[],${x.q === null ? 'null' : quote(x.q)})`,
+    )
+    .join(',\n');
+  const sql = candidate.replace(
+    mapping,
+    `insert into _map (source_id,tag_id,h,passages,old_quote) values ${literals};`,
+  );
+  return { db, sql };
 }
-const firstSource="'22222222-2222-2222-2222-000000000001'";
-const firstTag="'11111111-1111-1111-1111-000000000001'";
-async function snapshot(db:PGlite) {
-  return (await db.query(`select (select jsonb_agg(to_jsonb(s) order by s.id) from public.tag_sources s) sources,
- (select jsonb_agg(to_jsonb(t) order by t.id) from public.unified_tags t) targets`)).rows;
+const firstSource = "'22222222-2222-2222-2222-000000000001'";
+const firstTag = "'11111111-1111-1111-1111-000000000001'";
+async function snapshot(db: PGlite) {
+  return (
+    await db.query(`select (select jsonb_agg(to_jsonb(s) order by s.id) from public.tag_sources s) sources,
+ (select jsonb_agg(to_jsonb(t) order by t.id) from public.unified_tags t) targets`)
+  ).rows;
 }
 
-describe(MIGRATION+' exact mechanical guard',()=>{
-  it('preserves every old quote and receipt metadata; confirms nothing and changes no target state',async()=>{
-    const {db,sql}=await fixture();
+describe(MIGRATION + ' exact mechanical guard', () => {
+  it('preserves every old quote and receipt metadata; confirms nothing and changes no target state', async () => {
+    const { db, sql } = await fixture();
     try {
-      const before=await snapshot(db);
+      const before = await snapshot(db);
       await db.exec(sql);
-      const after=await snapshot(db);
+      const after = await snapshot(db);
       expect(after[0].targets).toEqual(before[0].targets);
-      const oldRows=before[0].sources as Array<Record<string,unknown>>;
-      const newRows=after[0].sources as Array<Record<string,unknown>>;
+      const oldRows = before[0].sources as Array<Record<string, unknown>>;
+      const newRows = after[0].sources as Array<Record<string, unknown>>;
       expect(newRows).toHaveLength(404);
-      let total=0;
-      for (let i=0;i<oldRows.length;i++) {
-        const {claim_summary:oldSummary,claim_passages:oldPassages,...oldMetadata}=oldRows[i];
-        const {claim_summary:newSummary,claim_passages:newPassages,...newMetadata}=newRows[i];
+      let total = 0;
+      for (let i = 0; i < oldRows.length; i++) {
+        const {
+          claim_summary: oldSummary,
+          claim_passages: oldPassages,
+          ...oldMetadata
+        } = oldRows[i];
+        const {
+          claim_summary: newSummary,
+          claim_passages: newPassages,
+          ...newMetadata
+        } = newRows[i];
         expect(newMetadata).toEqual(oldMetadata);
         expect(newSummary).toContain(oldSummary);
         expect(newPassages).toHaveLength(1);
@@ -119,11 +148,41 @@ describe(MIGRATION+' exact mechanical guard',()=>{
         }
       }
       expect(total).toBe(490);
-      expect((await db.query(`select count(*)::int n from public.tag_sources s where api_private.missing_tag_passage(s.tag_id,s.claim_passages) is not null`)).rows[0].n).toBe(0);
-    } finally { await db.close(); }
-  },30000);
-  it('rolls back if a database trigger unexpectedly changes receipt metadata',async()=>{
-    const {db,sql}=await fixture();
+      expect(
+        (
+          await db.query(
+            `select count(*)::int n from public.tag_sources s where api_private.missing_tag_passage(s.tag_id,s.claim_passages) is not null`,
+          )
+        ).rows[0].n,
+      ).toBe(0);
+    } finally {
+      await db.close();
+    }
+  }, 30000);
+  it('is a no-op on a database that holds none of the entries or sources (fresh CI/local)', async () => {
+    const { db, sql } = await fixture();
+    try {
+      await db.exec('delete from public.tag_sources; delete from public.unified_tags;');
+      await db.exec(sql);
+      expect(await snapshot(db)).toEqual([{ sources: null, targets: null }]);
+    } finally {
+      await db.close();
+    }
+  }, 30000);
+  it('still fails closed when only the sources are gone and the entries remain', async () => {
+    const { db, sql } = await fixture();
+    try {
+      await db.exec('delete from public.tag_sources;');
+      await expect(db.exec(sql)).rejects.toThrow(
+        /Stale, missing or changed source\/target snapshot/,
+      );
+      await db.exec('rollback');
+    } finally {
+      await db.close();
+    }
+  }, 30000);
+  it('rolls back if a database trigger unexpectedly changes receipt metadata', async () => {
+    const { db, sql } = await fixture();
     try {
       await db.exec(`
 create function api_private.unexpected_metadata_change() returns trigger language plpgsql as $f$
@@ -131,35 +190,69 @@ begin new.official_title := 'Unexpected metadata change'; return new; end; $f$;
 create trigger zzz_unexpected_metadata_change before update on public.tag_sources
 for each row execute function api_private.unexpected_metadata_change();
 `);
-      const before=await snapshot(db);
+      const before = await snapshot(db);
       await expect(db.exec(sql)).rejects.toThrow(/P3 failed/);
       await db.exec('rollback');
       expect(await snapshot(db)).toEqual(before);
-    } finally {await db.close();}
-  },30000);
-  for(const [label,change] of [
-    ['changed URL',`update public.tag_sources set source_url='https://example.invalid/changed' where id=${firstSource}`],
-    ['changed source type',`update public.tag_sources set source_type='editorial:other' where id=${firstSource}`],
-    ['changed review note',`update public.tag_sources set review_note='New review note' where id=${firstSource}`],
-    ['verified receipt',`update public.tag_sources set verified_at=now() where id=${firstSource}`],
-    ['rejected receipt',`update public.tag_sources set rejected_at=now() where id=${firstSource}`],
-    ['newly public receipt',`update public.tag_sources set is_public=true where id=${firstSource}`],
-    ['changed historical receipt',`update public.tag_sources set claim_passages=array['Different prior quote'] where id=${firstSource}`],
-    ['deleted receipt',`delete from public.tag_sources where id=${firstSource}`],
-    ['changed target text',`update public.unified_tags set description='Edited text' where id=${firstTag}`],
-    ['changed target indexing',`update public.unified_tags set seo_indexable=false where id=${firstTag}`],
-    ['changed target review marker',`update public.unified_tags set source_review_status='pending' where id=${firstTag}`],
-    ['deleted target',`delete from public.unified_tags where id=${firstTag}`],
+    } finally {
+      await db.close();
+    }
+  }, 30000);
+  for (const [label, change] of [
+    [
+      'changed URL',
+      `update public.tag_sources set source_url='https://example.invalid/changed' where id=${firstSource}`,
+    ],
+    [
+      'changed source type',
+      `update public.tag_sources set source_type='editorial:other' where id=${firstSource}`,
+    ],
+    [
+      'changed review note',
+      `update public.tag_sources set review_note='New review note' where id=${firstSource}`,
+    ],
+    ['verified receipt', `update public.tag_sources set verified_at=now() where id=${firstSource}`],
+    ['rejected receipt', `update public.tag_sources set rejected_at=now() where id=${firstSource}`],
+    [
+      'newly public receipt',
+      `update public.tag_sources set is_public=true where id=${firstSource}`,
+    ],
+    [
+      'changed historical receipt',
+      `update public.tag_sources set claim_passages=array['Different prior quote'] where id=${firstSource}`,
+    ],
+    ['deleted receipt', `delete from public.tag_sources where id=${firstSource}`],
+    [
+      'changed target text',
+      `update public.unified_tags set description='Edited text' where id=${firstTag}`,
+    ],
+    [
+      'changed target indexing',
+      `update public.unified_tags set seo_indexable=false where id=${firstTag}`,
+    ],
+    [
+      'changed target review marker',
+      `update public.unified_tags set source_review_status='pending' where id=${firstTag}`,
+    ],
+    ['deleted target', `delete from public.unified_tags where id=${firstTag}`],
   ]) {
-    it('fails closed on '+label,async()=>{
-      const {db,sql}=await fixture();
-      try {
-        await db.exec(change);
-        const before=await snapshot(db);
-        await expect(db.exec(sql)).rejects.toThrow(/Stale, missing or changed source\/target snapshot/);
-        await db.exec('rollback');
-        expect(await snapshot(db)).toEqual(before);
-      } finally {await db.close();}
-    },30000);
+    it(
+      'fails closed on ' + label,
+      async () => {
+        const { db, sql } = await fixture();
+        try {
+          await db.exec(change);
+          const before = await snapshot(db);
+          await expect(db.exec(sql)).rejects.toThrow(
+            /Stale, missing or changed source\/target snapshot/,
+          );
+          await db.exec('rollback');
+          expect(await snapshot(db)).toEqual(before);
+        } finally {
+          await db.close();
+        }
+      },
+      30000,
+    );
   }
 });
