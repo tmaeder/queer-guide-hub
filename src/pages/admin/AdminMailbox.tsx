@@ -5,17 +5,7 @@ import ContactCenter from '@/components/admin/contact-center/ContactCenter';
 import RelationshipWorkspace from '@/components/admin/contact-center/RelationshipWorkspace';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import {
-  Handshake,
-  Inbox,
-  KeyRound,
-  Mail,
-  Megaphone,
-  Plus,
-  Send,
-  Trash2,
-} from '@/components/icons';
-import { cn } from '@/lib/utils';
+import { Inbox, Mail, Plus, Send, Trash2 } from '@/components/icons';
 import { toast } from 'sonner';
 import { untypedFrom, untypedRpc } from '@/integrations/supabase/untyped';
 import {
@@ -67,94 +57,71 @@ const CrmClaims = lazyRetry(() =>
   import('@/components/hub/modules/ListingsModule').then((m) => ({ default: m.ListingsModule })),
 );
 
-const crmNavigation = [
-  {
-    label: 'Records',
-    items: [
-      {
-        id: 'relationships',
-        label: 'Contacts & follow-ups',
-        icon: Handshake,
-        to: '/admin/postfach?view=crm',
-      },
-    ],
-  },
-  {
-    label: 'Support',
-    items: [
-      { id: 'tickets', label: 'Inbox', icon: Inbox, to: '/admin/postfach' },
-      {
-        id: 'claims',
-        label: 'Ownership claims',
-        icon: KeyRound,
-        to: '/admin/postfach?view=crm&section=claims',
-      },
-    ],
-  },
-  {
-    label: 'Growth',
-    items: [
-      {
-        id: 'marketing',
-        label: 'Email campaigns',
-        icon: Megaphone,
-        to: '/admin/postfach?view=crm&section=marketing',
-      },
-      {
-        id: 'affiliate',
-        label: 'Affiliate',
-        icon: Handshake,
-        to: '/admin/postfach?view=crm&section=affiliate',
-      },
-    ],
-  },
-] as const;
-
 function CrmNavigation({ section }: { section: string }) {
-  const active =
-    section === 'staff'
-      ? 'tickets'
-      : ['members', 'businesses'].includes(section)
-        ? 'relationships'
-        : section;
   const navigate = useNavigate();
-  const [records, support, growth] = crmNavigation;
-  const primary = [support.items[0], ...records.items];
-  const secondary = [support.items[1], ...growth.items];
-  const other = secondary.find((item) => item.id === active);
+  const [params] = useSearchParams();
+  const scope = params.get('scope') ?? section;
+  const queues = [
+    ['tickets', 'Conversations', '/admin/postfach'],
+    ['due', 'Follow-ups due', '/admin/postfach?view=crm&scope=due'],
+    ['mine', 'My records', '/admin/postfach?view=crm&scope=mine'],
+    ['all', 'All contacts', '/admin/postfach?view=crm'],
+    ['members', 'Members', '/admin/postfach?view=crm&scope=members'],
+    ['businesses', 'Businesses', '/admin/postfach?view=crm&scope=businesses'],
+  ];
+  const tools = [
+    ['staff', 'Staff messages', '/admin/postfach?view=staff'],
+    ['claims', 'Ownership claims', '/admin/postfach?view=crm&section=claims'],
+    ['marketing', 'Email campaigns', '/admin/postfach?view=crm&section=marketing'],
+    ['affiliate', 'Affiliate', '/admin/postfach?view=crm&section=affiliate'],
+  ];
+  const tool = tools.find(([id]) => id === section);
   return (
     <nav
-      aria-label="CRM workspace"
-      className="mb-2 flex min-w-0 items-center gap-1 border-b border-border-hairline"
+      aria-label="Inbox workspace"
+      className="mb-2 flex min-w-0 items-center gap-2 border-b border-border-hairline pb-2"
     >
-      {primary.map(({ id, label, to, icon: Icon }) => (
-        <Link
-          key={id}
-          to={to}
-          aria-current={active === id ? 'page' : undefined}
-          className={cn(
-            'inline-flex min-h-11 items-center gap-2 border-b-2 px-2 text-13 font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring',
-            active === id
-              ? 'border-foreground'
-              : 'border-transparent text-muted-foreground hover:text-foreground',
-          )}
-        >
-          <Icon className="hidden size-4 sm:block" aria-hidden />
-          {label}
-        </Link>
-      ))}
+      <Link to="/admin/postfach" className="flex items-center gap-2 text-lg font-semibold">
+        <Inbox aria-hidden className="hidden size-4 sm:block" />
+        Inbox
+      </Link>
       <select
-        aria-label="More CRM sections"
-        value={other?.to ?? ''}
+        aria-label="Inbox queue"
+        className="h-10 min-w-0 max-w-48 rounded-element bg-muted px-2 text-13 font-medium"
+        value={tool ? '' : (queues.find(([id]) => id === scope)?.[2] ?? queues[3][2])}
+        onChange={(event) => navigate(event.target.value)}
+      >
+        {tool && (
+          <option disabled value="">
+            Choose queue
+          </option>
+        )}
+        {queues.map(([id, label, url]) => (
+          <option key={id} value={url}>
+            {label}
+          </option>
+        ))}
+      </select>
+      {section === 'tickets' && (
+        <Link
+          className="hidden text-13 underline sm:inline"
+          to="/admin/postfach?view=crm&scope=due"
+        >
+          Follow-ups due
+        </Link>
+      )}
+      <select
+        aria-label="More Inbox tools"
+        value={tool?.[2] ?? ''}
         className="ml-auto h-10 min-w-0 max-w-44 bg-background text-13 font-medium"
         onChange={(event) => navigate(event.target.value)}
       >
         <option value="" disabled>
           More
         </option>
-        {secondary.map((item) => (
-          <option key={item.id} value={item.to}>
-            {item.label}
+        {tools.map(([id, label, url]) => (
+          <option key={id} value={url}>
+            {label}
           </option>
         ))}
       </select>
