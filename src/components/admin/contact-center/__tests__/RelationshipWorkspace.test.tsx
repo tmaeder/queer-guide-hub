@@ -103,12 +103,77 @@ it('creates a relationship from canonical directory ID and explicit ticket conte
   expect(subscription.getAttribute('href')).not.toContain('example@');
 });
 
-it('opens CRM directly from an already linked ticket', async () => {
-  rpc.mockResolvedValue({ data: { id: relationship.id, name: relationship.name }, error: null });
+it('manages linked contacts and activity inside the conversation', async () => {
+  rpc.mockImplementation(async (method: string) => ({
+    data: method === 'crm_history' ? { rows: [], total: 0 } : relationship,
+    error: null,
+  }));
   mount(<TicketRelationship ticket="ticket-1" />, '/admin/postfach?ticket=ticket-1');
-  const link = await screen.findByRole('link', { name: org.name });
+  const link = await screen.findByRole('link', { name: 'Full record' });
   expect(rpc).toHaveBeenCalledWith('crm_ticket_relationship', { p_ticket: 'ticket-1' });
   expect(link).toHaveAttribute('href', '/admin/postfach?view=crm&relationship=relationship-1');
+  fireEvent.click(screen.getByRole('button', { name: /Pride association/ }));
+  expect(await screen.findByLabelText('Private note')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Add follow-up' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Messages & email' })).toBeVisible();
+  expect(screen.getByText('example@example.invalid')).toBeVisible();
+});
+
+it('suggests sender matches but links only on explicit selection', async () => {
+  rpc.mockImplementation(async (method: string) => ({
+    data: method === 'crm_queue' ? { rows: [org], total: 1 } : null,
+    error: null,
+  }));
+  const { client } = mount(
+    <TicketRelationship ticket="ticket-2" address="qa@example.invalid" />,
+    '/admin/postfach?ticket=ticket-2',
+  );
+  fireEvent.click(await screen.findByRole('button', { name: /Find or add contact/ }));
+  await screen.findByRole('button', { name: 'Link contact' });
+  expect(screen.getByLabelText('Find conversation contact')).toHaveValue('qa@example.invalid');
+  expect(rpc).toHaveBeenCalledWith(
+    'crm_queue',
+    expect.objectContaining({ p_query: 'qa@example.invalid' }),
+  );
+  expect(screen.getByTestId('crm-location').textContent).not.toContain('qa@example.invalid');
+  expect(
+    JSON.stringify(
+      client
+        .getQueryCache()
+        .getAll()
+        .map((q) => q.queryKey),
+    ),
+  ).not.toContain('qa@example.invalid');
+  fireEvent.change(screen.getByLabelText('Find conversation contact'), {
+    target: { value: 'private note phrase' },
+  });
+  expect(screen.queryByRole('button', { name: 'Link contact' })).toBeNull();
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith(
+      'crm_queue',
+      expect.objectContaining({ p_query: 'private note phrase' }),
+    ),
+  );
+  expect(screen.getByTestId('crm-location').textContent).not.toContain('private');
+  expect(
+    JSON.stringify(
+      client
+        .getQueryCache()
+        .getAll()
+        .map((q) => q.queryKey),
+    ),
+  ).not.toContain('private note phrase');
+  expect(rpc.mock.calls.some(([name]) => name === 'crm_save')).toBe(false);
+  fireEvent.click(await screen.findByRole('button', { name: 'Link contact' }));
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith(
+      'crm_save',
+      expect.objectContaining({
+        p_ticket: 'ticket-2',
+        p_values: expect.objectContaining({ organization_id: org.id }),
+      }),
+    ),
+  );
 });
 
 it('includes guide organisations before a CRM relationship exists', async () => {
@@ -195,10 +260,7 @@ it('opens member accounts in context and starts relationships with the selected 
   const { client } = mount(<RelationshipWorkspace />, '/admin/postfach?view=crm&section=members');
   fireEvent.change(screen.getByLabelText('Search all records'), { target: { value: 'alex' } });
   await waitFor(() =>
-    expect(rpc).toHaveBeenCalledWith(
-      'crm_queue',
-      expect.objectContaining({ p_query: 'alex' }),
-    ),
+    expect(rpc).toHaveBeenCalledWith('crm_queue', expect.objectContaining({ p_query: 'alex' })),
   );
   fireEvent.change(await screen.findByLabelText('Page number'), { target: { value: '2' } });
   fireEvent.click(screen.getByRole('button', { name: 'Go' }));
@@ -210,7 +272,12 @@ it('opens member accounts in context and starts relationships with the selected 
   );
   expect(screen.getByTestId('crm-location').textContent).not.toContain('alex');
   expect(
-    JSON.stringify(client.getQueryCache().getAll().map((q) => q.queryKey)),
+    JSON.stringify(
+      client
+        .getQueryCache()
+        .getAll()
+        .map((q) => q.queryKey),
+    ),
   ).not.toContain('alex');
   fireEvent.click(await screen.findByRole('button', { name: /Alex/ }));
   const name = await screen.findByRole('link', { name: 'Manage account' });
@@ -254,7 +321,12 @@ it('discards a legacy confidential q parameter without restoring or querying it'
   expect(params.get('section')).toBe('businesses');
   expect(JSON.stringify(rpc.mock.calls)).not.toContain('private note phrase');
   expect(
-    JSON.stringify(client.getQueryCache().getAll().map((q) => q.queryKey)),
+    JSON.stringify(
+      client
+        .getQueryCache()
+        .getAll()
+        .map((q) => q.queryKey),
+    ),
   ).not.toContain('private note phrase');
 });
 
@@ -478,4 +550,43 @@ it('keeps private note drafts separate across record switches', async () => {
   expect(await screen.findByLabelText('Private note')).toHaveValue('');
   fireEvent.click(screen.getByRole('button', { name: /Pride association/ }));
   expect(await screen.findByLabelText('Private note')).toHaveValue('unsaved');
+});
+
+it('filters recorded messages before CRM activation and renders safe previews', async () => {
+  rpc.mockImplementation(async (method: string) => ({
+    data:
+      method === 'crm_queue'
+        ? { rows: [org], total: 1 }
+        : method === 'crm_history'
+          ? {
+              total: 1,
+              rows: [
+                {
+                  id: 'mail',
+                  category: 'messages',
+                  kind: 'automatic',
+                  status: 'delivered',
+                  created_at: '2026-12-28',
+                  recipient: 'qa@example.invalid',
+                  subject: 'Welcome',
+                  body: '<b>Plain text</b>',
+                },
+              ],
+            }
+          : null,
+    error: null,
+  }));
+  mount(<RelationshipWorkspace />, '/admin/postfach?view=crm&org=guide-org');
+  fireEvent.click(await screen.findByRole('button', { name: 'Messages & email' }));
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith(
+      'crm_history',
+      expect.objectContaining({ p_org: org.id, p_filter: 'messages', p_id: null }),
+    ),
+  );
+  expect(await screen.findByText('Automated email')).toBeVisible();
+  expect(screen.getByText('delivered')).toBeVisible();
+  fireEvent.click(screen.getByText('View message'));
+  expect(screen.getByText('<b>Plain text</b>')).toBeVisible();
+  expect(rpc.mock.calls.some(([name]) => name === 'crm_save')).toBe(false);
 });

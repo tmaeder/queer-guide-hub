@@ -1,6 +1,10 @@
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
-import { KnowledgeCover, COVER_CONTENT } from '@/components/knowledge/KnowledgeSectionIntro';
-import { KNOWLEDGE_PHOTOS_BY_SECTION } from '@/config/knowledgeEditorial';
+import {
+  KnowledgeCover,
+  KnowledgePhoto,
+  COVER_CONTENT,
+} from '@/components/knowledge/KnowledgeSectionIntro';
+import { OBSERVANCE_PHOTOS } from '@/config/knowledgeArticlePhotos';
 import { KnowledgeBento } from '@/components/knowledge/KnowledgeBento';
 import { useMemo } from 'react';
 import { useParams } from 'react-router';
@@ -188,6 +192,31 @@ export default function ObservanceDetail() {
     (source) => !source.unverifiable && /^https:\/\//.test(source.url) && URL.canParse(source.url),
   );
 
+  const photo = Object.hasOwn(OBSERVANCE_PHOTOS, obs.slug)
+    ? OBSERVANCE_PHOTOS[obs.slug]
+    : undefined;
+  const heading = (
+    <>
+      <h1 className="font-display text-headline leading-tight md:text-display text-balance">
+        {obs.name}
+      </h1>
+      <p className="mt-6 max-w-reading text-body-lg leading-relaxed">{obs.summary}</p>
+      <nav
+        aria-label={t('observances.guide.sections', 'On this page')}
+        className="mt-6 flex flex-wrap gap-x-6 gap-y-2"
+      >
+        {(obs.body || obs.founded_milestone) && (
+          <a href="#obs-about" className="inline-flex min-h-11 items-center text-15 font-semibold">
+            {t('observances.guide.meaning', 'Meaning and history')}
+          </a>
+        )}
+        <a href="#obs-events" className="inline-flex min-h-11 items-center text-15 font-semibold">
+          {t('observances.guide.events', 'Events and gatherings')}
+        </a>
+      </nav>
+    </>
+  );
+
   return (
     <div className="knowledge-observance">
       <KnowledgeHeader section="days" compact intro={<></>} />
@@ -199,33 +228,20 @@ export default function ObservanceDetail() {
           <ArrowLeft className="size-4" aria-hidden="true" />
           {t('observances.guide.back', 'All awareness days')}
         </LocalizedLink>
-        <KnowledgeCover cover={KNOWLEDGE_PHOTOS_BY_SECTION.days}>
-          <div className={COVER_CONTENT}>
-            <h1 className="font-display text-headline leading-tight md:text-display text-balance">
-              {obs.name}
-            </h1>
-            <p className="mt-6 max-w-reading text-body-lg leading-relaxed">{obs.summary}</p>
-            <nav
-              aria-label={t('observances.guide.sections', 'On this page')}
-              className="mt-6 flex flex-wrap gap-x-6 gap-y-2"
-            >
-              {(obs.body || obs.founded_milestone) && (
-                <a
-                  href="#obs-about"
-                  className="inline-flex min-h-11 items-center text-15 font-semibold"
-                >
-                  {t('observances.guide.meaning', 'Meaning and history')}
-                </a>
-              )}
-              <a
-                href="#obs-events"
-                className="inline-flex min-h-11 items-center text-15 font-semibold"
-              >
-                {t('observances.guide.events', 'Events and gatherings')}
-              </a>
-            </nav>
+        {!photo || obs.tone === 'memorial' ? (
+          <div className="knowledge-article-introduction grid min-w-0 items-center gap-6 p-4 md:p-8 md:has-[figure]:grid-cols-[1fr_18rem]">
+            <div>{heading}</div>
+            {photo && (
+              <div className="max-w-sm">
+                <KnowledgePhoto photo={photo} priority onColor />
+              </div>
+            )}
           </div>
-        </KnowledgeCover>
+        ) : (
+          <KnowledgeCover cover={photo}>
+            <div className={COVER_CONTENT}>{heading}</div>
+          </KnowledgeCover>
+        )}
         <aside
           className="knowledge-bento-panel knowledge-observance-date"
           aria-label={t('observances.guide.dates', 'Dates and observance')}
