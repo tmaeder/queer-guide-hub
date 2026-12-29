@@ -277,12 +277,15 @@ export function additions(current: Profile['social_links'], found: PickedMedia[]
     }
     if (
       item.kind === 'trailer' &&
-      existing.some((url) => typeof url === 'string' && /youtu\.be\/|youtube\.com\/watch/.test(url))
+      Object.entries(current ?? {}).some(([key, value]) =>
+        /^media_kind_\d+$/.test(key) && value === 'trailer'
+      )
     ) continue
     while (current?.['media_' + index] !== undefined || current?.['media_title_' + index] !== undefined) {
       index++
     }
     patch['media_' + index] = item.url
+    if (item.kind === 'trailer') patch['media_kind_' + index] = 'trailer'
     patch['media_title_' + index] = item.title.trim().slice(0, 120)
     index++
   }

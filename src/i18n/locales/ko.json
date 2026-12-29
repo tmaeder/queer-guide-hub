@@ -284,6 +284,21 @@
     "retreat": "리트릿"
   },
   "submission": {
+    "dateQuestion": {
+      "title": "날짜가 완전하지 않습니다",
+      "year": "연도가 적혀 있지 않습니다. 어느 해가 맞나요?",
+      "time": "시간이 적혀 있지 않습니다. 언제 시작하나요?",
+      "date": "명확한 날짜를 찾지 못했습니다. 언제인가요?",
+      "printed": "인쇄된 내용: {{text}}",
+      "weekdayFits": "인쇄된 요일과 일치",
+      "otherYear": "다른 연도",
+      "startTime": "시작 시간",
+      "timeUnknown": "시간 모름",
+      "forAll": "답변은 이 정보가 없는 모든 이벤트에 적용됩니다. 아래에서 각각 바꿀 수 있습니다.",
+      "openItem": "위의 날짜 질문에 답해 주세요",
+      "enterStart": "시작 날짜를 입력하세요",
+      "blocked": "제출하기 전에 위의 날짜 질문에 답해 주세요."
+    },
     "errors": {
       "title": "스캔 실패",
       "retry": "다시 시도",
@@ -3475,26 +3490,14 @@
       "description": "SOS를 보낼 때 알림을 받는 사람이에요. Queer Guide에서 알림을 받고, 기기가 위치를 공유하면 위치도 함께 전달돼요.",
       "toggle": "SOS 연락처",
       "toggleLabel": "SOS 연락처: {{name}}",
-      "choose": "연락처 선택",
-      "audienceAll": "모든 친구 ({{total}})",
-      "audienceChosen": "선택한 사람만 ({{total}})",
       "nobody": "선택한 사람이 없어 SOS가 아무에게도 전달되지 않아요. 한 명 이상 선택하세요.",
       "search": "친구 검색",
-      "notice": "선택한 사람은 미리 준비할 수 있도록 메시지를 받아요. 목록에서 빼도 알림은 가지 않아요.",
+      "notice": "켜면 상대방이 준비할 수 있도록 메시지를 받아요. 끌 때는 알리지 않아요.",
       "loading": "SOS 연락처를 불러오는 중",
       "loadFailed": "SOS 연락처를 불러오지 못했어요.",
       "saveFailed": "SOS 연락처를 저장하지 못했어요.",
-      "promptTitle": "SOS를 보낼 때 이 사람에게 알릴까요?",
-      "promptBody": "선택했다는 사실이 상대에게 전달돼요.",
-      "promptPendingBody": "상대가 요청을 수락하면 적용돼요.",
-      "promptYes": "네, 알릴게요",
-      "promptAllTitle": "SOS는 모든 친구에게 전달돼요",
-      "promptAllBody": "이제 이 사람도 포함돼요.",
-      "narrowTitle": "선택한 사람에게만 알릴까요?",
-      "narrowBody": "지금은 SOS가 모든 친구에게 전달돼요. {{name}}님을 선택하면 선택한 사람에게만 전달돼요. {{name}}님은 메시지를 받아요.",
-      "narrowConfirm": "선택한 사람만",
-      "keepAll": "계속 모든 친구에게 알리기",
-      "confirmChosen": "{{names}}님에게 즉시 알림이 전송돼요. 가능하면 현재 위치가 공유돼요."
+      "confirmChosen": "{{names}}님에게 즉시 알림이 전송돼요. 가능하면 현재 위치가 공유돼요.",
+      "summary": "친구 {{total}}명 중 {{on}}명이 내 SOS를 받아요"
     },
     "howItWorks": "SOS 작동 방식",
     "notEmergency": "SOS는 경찰이나 구급차를 부르지 않아요. 당장 위험하다면 먼저 긴급 전화번호로 전화하세요.",
@@ -3527,6 +3530,17 @@
       "accuracy": "정확도 약 {{meters}} m",
       "directions": "Google 지도에서 길찾기",
       "locationDeleted": "위치는 7일 후 삭제됐어요."
+    },
+    "ask": {
+      "someone": "이 사람",
+      "title": "{{name}} 님이 내 SOS를 받게 할까요?",
+      "body": "SOS를 보내면 {{name}} 님에게 바로 알림이 가고, 가능하면 내 위치도 보여요.",
+      "pending": "친구 요청이 수락되면 적용돼요.",
+      "yesSend": "네, 요청 보내기",
+      "noSend": "아니요, 요청만 보내기",
+      "yesAccept": "네, 수락하기",
+      "noAccept": "아니요, 수락만 하기",
+      "hint": "프로필 → SOS 연락처에서 언제든지 바꿀 수 있어요."
     }
   },
   "home": {
@@ -5043,6 +5057,7 @@
       "signedOutEmptyTitle": "로그인하고 회원 보기",
       "signedOutEmptyBody": "회원 프로필은 로그인하면 볼 수 있습니다.",
       "ageFilterHint": "프로필에 나이를 표시한 회원만 표시됩니다.",
+      "genderFilterHint": "회원님에게 성별을 공개한 회원만 표시됩니다.",
       "interestFilterHint": "이 중 하나를 고르고 관심사를 공개한 회원."
     },
     "friends": {

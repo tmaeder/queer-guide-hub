@@ -16,6 +16,27 @@ export function isVenueLocationOnlyReview(item: ReviewItem): boolean {
   );
 }
 
+export function isVenueCityLinkCorrectionReview(item: ReviewItem): boolean {
+  if (isVenueLocationOnlyReview(item)) return true;
+  const details = item.meta.details;
+  if (!details || typeof details !== 'object' || Array.isArray(details)) return false;
+  const d = details as Record<string, unknown>;
+  // This is only a UI eligibility prefilter. The server binds actual current
+  // distance, region, city candidate, privacy flags and source fingerprint.
+  return (
+    item.queue_type === 'general-review' &&
+    item.content_type === 'venue' &&
+    item.entity_table === 'venues' &&
+    item.meta.review_type === 'city_link_conflict' &&
+    d.reason === 'region conflict' &&
+    typeof d.expected_region === 'string' &&
+    /^[A-Z]{2}-[A-Z0-9]{1,4}$/.test(d.expected_region) &&
+    d.restricted === false &&
+    d.hard_blocker === true &&
+    !('member_ids' in d || 'member_count' in d || 'mapping_source' in d)
+  );
+}
+
 interface Candidate {
   id: string;
   name: string;

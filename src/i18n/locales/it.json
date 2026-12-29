@@ -284,6 +284,21 @@
     "retreat": "Ritiro"
   },
   "submission": {
+    "dateQuestion": {
+      "title": "La data è incompleta",
+      "year": "L'anno non è indicato. Qual è quello giusto?",
+      "time": "L'orario non è indicato. Quando inizia?",
+      "date": "Non è stata trovata una data chiara. Quando è?",
+      "printed": "Testo stampato: {{text}}",
+      "weekdayFits": "corrisponde al giorno stampato",
+      "otherYear": "Altro anno",
+      "startTime": "Ora di inizio",
+      "timeUnknown": "Orario sconosciuto",
+      "forAll": "La risposta vale per tutti gli eventi a cui manca il dato. Puoi modificarli uno per uno qui sotto.",
+      "openItem": "Rispondi alla domanda sulla data qui sopra",
+      "enterStart": "Inserisci una data di inizio",
+      "blocked": "Rispondi alle domande sulla data qui sopra prima di inviare."
+    },
     "errors": {
       "title": "Scansione non riuscita",
       "retry": "Riprova",
@@ -3475,26 +3490,14 @@
       "description": "Chi viene avvisato quando invii un SOS. Queste persone ricevono un avviso su Queer Guide, con la tua posizione se il dispositivo la condivide.",
       "toggle": "Contatto SOS",
       "toggleLabel": "Contatto SOS: {{name}}",
-      "choose": "Scegli i contatti",
-      "audienceAll": "Tutti gli amici ({{total}})",
-      "audienceChosen": "Solo persone scelte ({{total}})",
       "nobody": "Non hai scelto nessuno, quindi un SOS non raggiungerebbe nessuno. Scegli almeno una persona.",
       "search": "Cerca tra gli amici",
-      "notice": "Le persone che scegli ricevono un messaggio, così sono preparate. Non vengono avvisate se le rimuovi.",
+      "notice": "Quando attivi una persona, riceve un messaggio per essere preparata. Non viene avvisata quando la disattivi.",
       "loading": "Caricamento dei contatti SOS",
       "loadFailed": "Impossibile caricare i tuoi contatti SOS.",
       "saveFailed": "Impossibile salvare i tuoi contatti SOS.",
-      "promptTitle": "Avvisare questa persona se invii un SOS?",
-      "promptBody": "Saprà che l’hai scelta.",
-      "promptPendingBody": "Vale da quando accetta la tua richiesta.",
-      "promptYes": "Sì, avvisa",
-      "promptAllTitle": "Il tuo SOS arriva a tutti i tuoi amici",
-      "promptAllBody": "Ora include anche questa persona.",
-      "narrowTitle": "Avvisare solo le persone scelte?",
-      "narrowBody": "Il tuo SOS ora arriva a tutti i tuoi amici. Se scegli {{name}}, arriverà solo alle persone che scegli. {{name}} riceverà un messaggio.",
-      "narrowConfirm": "Solo persone scelte",
-      "keepAll": "Continua ad avvisare tutti",
-      "confirmChosen": "Questo avvisa subito {{names}}. La tua posizione verrà condivisa se disponibile."
+      "confirmChosen": "Questo avvisa subito {{names}}. La tua posizione verrà condivisa se disponibile.",
+      "summary": "{{on}} amici su {{total}} ricevono il tuo SOS"
     },
     "howItWorks": "Come funziona l’SOS",
     "notEmergency": "L’SOS non chiama la polizia né un’ambulanza. In caso di pericolo immediato, chiama prima il numero di emergenza.",
@@ -3527,6 +3530,17 @@
       "accuracy": "Precisione di circa {{meters}} m",
       "directions": "Indicazioni in Google Maps",
       "locationDeleted": "La posizione è stata eliminata dopo 7 giorni."
+    },
+    "ask": {
+      "someone": "questa persona",
+      "title": "{{name}} deve ricevere il tuo SOS?",
+      "body": "Se invii un SOS, {{name}} viene avvisatə subito e vede la tua posizione se disponibile.",
+      "pending": "Vale quando la tua richiesta di amicizia viene accettata.",
+      "yesSend": "Sì, e invia richiesta",
+      "noSend": "No, invia solo la richiesta",
+      "yesAccept": "Sì, e accetta",
+      "noAccept": "No, accetta soltanto",
+      "hint": "Puoi cambiarlo in qualsiasi momento in Profilo → Contatti SOS."
     }
   },
   "home": {
@@ -5043,6 +5057,7 @@
       "signedOutEmptyTitle": "Accedi per vedere i membri",
       "signedOutEmptyBody": "I profili dei membri sono visibili dopo l'accesso.",
       "ageFilterHint": "Compaiono solo i membri che mostrano la loro età sul profilo.",
+      "genderFilterHint": "Compaiono solo i membri che ti mostrano il loro genere.",
       "interestFilterHint": "Membri che hanno scelto uno di questi e mostrano i propri interessi."
     },
     "friends": {
