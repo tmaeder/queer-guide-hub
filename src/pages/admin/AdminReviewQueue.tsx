@@ -4,7 +4,7 @@ import {
 } from '@/components/admin/review-workspace/QualityQueue';
 import { WebsiteEnrichmentQueue } from '@/components/admin/review-workspace/WebsiteEnrichmentQueue';
 import { KnowledgeReviewQueue } from '@/components/admin/review-workspace/KnowledgeReviewQueue';
-import { Activity, useCallback, useEffect, useRef, useState } from 'react';
+import { Activity, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
   Check,
@@ -160,6 +160,7 @@ function StandardReviewQueue() {
   const headerRef = useRef<HTMLElement>(null);
   const detailRef = useRef<HTMLDivElement>(null);
   const decisionInFlight = useRef(false);
+  const activeDecisionKey = useRef<string | null>(null);
   const mutation = useReviewDecision();
   const removeClosed = useRemoveClosedReview();
   // Cases that left the page here, so the watcher does not report them a second time.
@@ -231,18 +232,40 @@ function StandardReviewQueue() {
     !!selectedRow &&
     isGroupedProposalSource(selectedRow) &&
     (selectedRow.meta.review_case as { family?: string } | undefined)?.family === 'record';
+  const requestedBookmarkKey = needsGroup ? reviewKey(selectedRow) : selectedKey;
   const bookmarked = useSelectedReviewItem(
-    needsGroup ? reviewKey(selectedRow) : selectedKey,
+    requestedBookmarkKey,
     queue,
     view === 'review' && !query.isLoading && (needsGroup || (!!selectedKey && !onPage)),
     needsGroup ? selectedRow : undefined,
   );
+  // A hydrated proposal group can replace its selected member, but only if it
+  // actually contains that member. Never show the previous case's evidence
+  // beneath a newly selected row (including rows with the same display title).
+  const matchesBookmark = (item: ReviewItem) =>
+    reviewKey(item) === requestedBookmarkKey || item.id === requestedBookmarkKey;
+  const bookmarkMatches =
+    !!requestedBookmarkKey &&
+    !!bookmarked.data &&
+    (matchesBookmark(bookmarked.data) ||
+      (bookmarked.data.queue_type === 'review-group' &&
+        (bookmarked.members ?? []).some(matchesBookmark)));
+  const bookmarkMismatch = !!requestedBookmarkKey && !!bookmarked.data && !bookmarkMatches;
   const selected =
     finished || view !== 'review'
       ? undefined
       : needsGroup
-        ? bookmarked.data
-        : (selectedRow ?? bookmarked.data);
+        ? bookmarkMatches
+          ? bookmarked.data
+          : undefined
+        : (selectedRow ?? (bookmarkMatches ? bookmarked.data : undefined));
+  const decisionKey = selected ? reviewKey(selected) : null;
+  useLayoutEffect(() => {
+    activeDecisionKey.current = decisionKey;
+    return () => {
+      activeDecisionKey.current = null;
+    };
+  }, [decisionKey]);
   const activeRow = selectedRow ?? selected;
   const activeAnswers = selected ? (answersByKey[reviewKey(selected)] ?? {}) : {};
   const busy = mutation.isPending || cohortBulk.isPending || inlineEditing || undoingOutcome;
@@ -405,6 +428,13 @@ function StandardReviewQueue() {
         (inlineEditing && !decision.payload?.event_location && !decision.payload?.proposal_group)
       )
         return;
+      // A callback retained by the previous detail must not decide it after
+      // navigation or auto-advance. The ref tracks the committed detail identity,
+      // not a possibly stale closure or the human-readable title.
+      if (activeDecisionKey.current !== reviewKey(decision.item)) {
+        toast.warning('The selected case changed. Review the current case before deciding.');
+        return;
+      }
       decisionInFlight.current = true;
       const next = nextAfter(decision.item);
       mutation.mutate(decision, {
@@ -412,8 +442,12 @@ function StandardReviewQueue() {
           if (
             (decision.item.meta?.review_case as { family?: string } | undefined)?.family !==
             'artwork'
-          )
+          ) {
+            // Do not re-enable an already saved detail during the next render.
+            // Artwork cases may intentionally retain unselected pending members.
+            activeDecisionKey.current = null;
             leftCases.current.add(reviewKey(decision.item));
+          }
           toast.success(`Decision saved: ${decision.item.title}`);
           setLastActed(!batchId && decision.item.can_reopen ? decision.item : null);
           setLastOutcome(batchId ?? null);
@@ -1475,7 +1509,7 @@ function StandardReviewQueue() {
                       <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
                         <Inbox className="size-7 text-muted-foreground" />
                         <h2 className="font-sans text-title font-bold">
-                          {bookmarked.isError
+                          {bookmarked.isError || bookmarkMismatch
                             ? 'Could not load selected case'
                             : bookmarked.isLoading
                               ? 'Loading review'
@@ -1484,19 +1518,19 @@ function StandardReviewQueue() {
                                 : 'Choose a case to review'}
                         </h2>
                         <p className="max-w-sm text-sm text-muted-foreground">
-                          {bookmarked.isError
+                          {bookmarked.isError || bookmarkMismatch
                             ? 'Retry loading the selected case to continue.'
                             : selectedKey
                               ? 'It may have been decided already, or it may require different permissions.'
                               : 'Why it needs you, the evidence and the decision appear here.'}
                         </p>
-                        {bookmarked.isError && (
+                        {(bookmarked.isError || bookmarkMismatch) && (
                           <Button onClick={() => void bookmarked.refetch()}>
                             Retry loading case
                           </Button>
                         )}
                         {round
-                          ? !bookmarked.isLoading && (
+                          ? !bookmarked.isLoading && !bookmarkMismatch && (
                               <Button
                                 onClick={() =>
                                   advanceRound(bookmarked.isError ? 'skipped' : 'closed')
