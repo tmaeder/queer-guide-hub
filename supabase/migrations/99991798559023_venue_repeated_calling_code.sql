@@ -17,7 +17,9 @@
 -- 3. 18 pairs, each read by hand (same street address or coordinates, same
 --    number, same name), are merged. Reversible with unmerge_venues.
 --    Hein & Fiete had two addresses; the owner confirmed Pulverteich 21, which
---    is the one the survivor has.
+--    is the one the survivor has. Lange Reihe 30-32 is Aidshilfe Hamburg.
+--    That was listed twice as well (same name and address, neither row has a
+--    phone number) and is merged too: 19 merges in total.
 --    Not merged, because the rows disagree: Sonntags-Club / Sonntags-Club Cafe,
 --    Peitschenhandel / gay-peitscht,
 --    RoB / Frontplay.
@@ -89,7 +91,8 @@ begin
     ('4bcb1435-0930-45f0-9dab-4549bdcf67f1', 'b957a875-6f50-4f7c-96a9-839c06966278'), -- BKA Theater
     ('f2697a1e-7b93-46e8-94c9-e029b7fc904a', '9f64ea65-b417-4665-8b0a-4561a5fbb7b1'), -- Rub Addiction
     ('53c9fc29-8024-4a55-ad1a-0f5665d869d6', 'b6814e07-5d56-4344-bdd3-dbdda745b37b'), -- Marienhof
-    ('4a333788-cc32-490d-a1f5-6ca954456eab', '6126729e-3c45-4ad5-8f70-3da44ebb577d')  -- Hein & Fiete
+    ('4a333788-cc32-490d-a1f5-6ca954456eab', '6126729e-3c45-4ad5-8f70-3da44ebb577d'), -- Hein & Fiete
+    ('51abd81a-f66b-44d0-91ce-6a7d6d695998', '7b5f69fc-99db-44f0-a17d-a8f7dd242b3c')  -- Aidshilfe Hamburg
   ) x(keep_id, drop_id) loop
     select * into k from public.venues where id = p.keep_id;
     select * into d from public.venues where id = p.drop_id;
