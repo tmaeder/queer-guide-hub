@@ -68,6 +68,7 @@ export function KnowledgeCover({
         alt={cover.alt}
         aspect="auto"
         frameClassName="absolute inset-0 -z-20"
+        rounded="container"
         objectPosition={cover.position ?? '50% 32%'}
         imageRole="hero"
         priority

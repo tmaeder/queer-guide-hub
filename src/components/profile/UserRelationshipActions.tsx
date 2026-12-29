@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { UserPlus, UserMinus, Shield, ShieldCheck, Check, X } from '@/components/icons';
 import { useUserRelationships } from '@/hooks/useUserRelationships';
-import { useSosFriendPrompt } from '@/hooks/useSosContacts';
+import { useSosAsk } from '@/components/safety/useSosAsk';
 import { SosContactToggle } from '@/components/safety/SosContactToggle';
 import { useAuth } from '@/hooks/useAuth';
 import {
@@ -34,7 +34,7 @@ export function UserRelationshipActions({
     getRelationshipStatus,
     loading,
   } = useUserRelationships();
-  const promptSosContact = useSosFriendPrompt();
+  const { askSos, sosDialog } = useSosAsk();
 
   // Don't show actions for the current user
   if (!user || user.id === targetUserId) {
@@ -43,18 +43,25 @@ export function UserRelationshipActions({
 
   const relationshipStatus = getRelationshipStatus(targetUserId);
 
-  const handleAddFriend = async () => {
-    // Someone who already asked is accepted instead of asked back.
-    const theyAsked = relationshipStatus?.direction === 'received';
-    const { error } = await addFriend(targetUserId);
-    if (!error) promptSosContact(targetUserId, theyAsked ? 'accepted' : 'requested');
-  };
+  const handleAddFriend = () =>
+    askSos({
+      userId: targetUserId,
+      name: targetName,
+      // Someone who already asked is accepted instead of asked back.
+      when: relationshipStatus?.direction === 'received' ? 'accept' : 'request',
+      run: () => addFriend(targetUserId),
+    });
   const handleBlock = () => blockUser(targetUserId);
   const handleRemove = () => removeRelationship(targetUserId);
-  const handleAccept = async () => {
-    if (!relationshipStatus?.relationship) return;
-    const { error } = await acceptFriendRequest(relationshipStatus.relationship.id);
-    if (!error) promptSosContact(targetUserId, 'accepted');
+  const handleAccept = () => {
+    const request = relationshipStatus?.relationship;
+    if (!request) return;
+    askSos({
+      userId: targetUserId,
+      name: targetName,
+      when: 'accept',
+      run: () => acceptFriendRequest(request.id),
+    });
   };
   const handleReject = () =>
     relationshipStatus?.relationship && rejectFriendRequest(relationshipStatus.relationship.id);
@@ -102,6 +109,7 @@ export function UserRelationshipActions({
     if (compact) {
       return (
         <div className="flex gap-1">
+          {sosDialog}
           <Button
             variant="default"
             size="sm"
@@ -126,6 +134,7 @@ export function UserRelationshipActions({
 
     return (
       <div className="flex gap-2">
+        {sosDialog}
         <Button variant="default" onClick={handleAccept} disabled={loading}>
           <Check size={16} />
           {t('profile.relationship.accept', { defaultValue: 'Accept' })}
@@ -142,7 +151,7 @@ export function UserRelationshipActions({
   if (relationshipStatus?.type === 'friend' && relationshipStatus.status === 'accepted') {
     return (
       <div className="flex flex-wrap gap-2">
-        {!compact && <SosContactToggle userId={targetUserId} name={targetName} size="default" />}
+        {!compact && <SosContactToggle userId={targetUserId} name={targetName} />}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size={compact ? 'sm' : 'default'} disabled={loading}>
@@ -167,23 +176,26 @@ export function UserRelationshipActions({
 
   // Default state - no relationship exists
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="default" size={compact ? 'sm' : 'default'} disabled={loading}>
-          <UserPlus size={16} />
-          {t('profile.relationship.addFriend', { defaultValue: 'Add friend' })}
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent>
-        <DropdownMenuItem onClick={handleAddFriend}>
-          <UserPlus size={16} className="mr-2" />
-          {t('profile.relationship.sendRequest', { defaultValue: 'Send friend request' })}
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={handleBlock}>
-          <Shield size={16} className="mr-2" />
-          {t('profile.relationship.blockUser', { defaultValue: 'Block user' })}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      {sosDialog}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="default" size={compact ? 'sm' : 'default'} disabled={loading}>
+            <UserPlus size={16} />
+            {t('profile.relationship.addFriend', { defaultValue: 'Add friend' })}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem onClick={handleAddFriend}>
+            <UserPlus size={16} className="mr-2" />
+            {t('profile.relationship.sendRequest', { defaultValue: 'Send friend request' })}
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={handleBlock}>
+            <Shield size={16} className="mr-2" />
+            {t('profile.relationship.blockUser', { defaultValue: 'Block user' })}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
   );
 }
