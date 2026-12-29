@@ -65,7 +65,7 @@ create function api_private.run_review_default_deny(p_batch integer default 100,
 revoke all on function api_private.run_review_default_deny(integer,boolean) from public,anon,authenticated;
 grant execute on function api_private.run_review_default_deny(integer,boolean) to service_role;
 create temp table before_meta as
- select oid,to_jsonb(p)-'prosrc'-'prosqlbody' metadata from pg_proc p
+ select oid,(to_jsonb(p)-'prosrc'-'prosqlbody'-'proargdefaults') || jsonb_build_object('argument_defaults',pg_get_expr(p.proargdefaults,0),'function_arguments',pg_get_function_arguments(p.oid)) metadata from pg_proc p
  where oid in ('public._city_quality_full_profile()'::regprocedure,
    'api_private.run_review_default_deny(integer,boolean)'::regprocedure);
 create temp table before_rows as select * from fixture_city;
@@ -89,7 +89,7 @@ do $$begin
  if api_private.run_review_default_deny(100,true) <> '[4]'::jsonb then
   raise exception 'Internal translation exclusion changed unrelated deny routing'; end if;
  if exists(select 1 from before_meta b join pg_proc p on p.oid=b.oid
-   where b.metadata is distinct from (to_jsonb(p)-'prosrc'-'prosqlbody')) then
+   where b.metadata is distinct from ((to_jsonb(p)-'prosrc'-'prosqlbody'-'proargdefaults') || jsonb_build_object('argument_defaults',pg_get_expr(p.proargdefaults,0),'function_arguments',pg_get_function_arguments(p.oid)))) then
   raise exception 'Function ownership, ACL or runtime contract changed'; end if;
  if (select def from before_view) is distinct from pg_get_viewdef('public.city_quality_profile'::regclass)
    then raise exception 'Canonical view was changed'; end if;
