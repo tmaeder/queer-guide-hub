@@ -202,7 +202,12 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
   };
 
   const isItemActive = (item: AdminNavItem) => {
-    if (item.alsoMatches?.includes(location.pathname)) return true;
+    if (
+      item.alsoMatches?.some(
+        (route) => location.pathname === route || location.pathname.startsWith(route + '/'),
+      )
+    )
+      return true;
     const [pathname, search] = item.route.split('?');
     const pathMatches =
       location.pathname === pathname ||
