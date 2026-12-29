@@ -28,6 +28,7 @@ import { safeErrCode } from '../_shared/safe-error.ts'
 import { withCircuitBreaker, CircuitOpenError } from '../_shared/circuit-breaker.ts'
 import { cityNameCandidates } from '../_shared/city-name-normalize.ts'
 import { plausibleCityScalar } from '../_shared/city-scalar-bounds.ts'
+import { cityPostalEvidence } from '../_shared/city-postal-evidence.ts'
 import { cityClassVerdict, cityCoordVerdict, isCityRefreshScope } from '../_shared/city-class-guard.ts'
 import { resolveCityWikiSource } from '../_shared/city-wiki-source.ts'
 import { countryLanguageCodes } from '../_shared/language-codes.ts'
@@ -45,7 +46,7 @@ import {
 // runtime keeps serving an older bundle (seen 2026-10-07: v214 held the
 // name_local code and answered in the old shape), so the only proof a change
 // is live is the response itself. Bump this when the link/sparql output changes.
-const FN_REVISION = '2026-12-26.wikipedia-identity'
+const FN_REVISION = '2026-12-28.argentina-city-postal-evidence'
 
 const DEFAULT_BATCH_LIMIT = 40
 // 300 is the repo-wide ceiling for city writes: one cities UPDATE fans out
@@ -452,6 +453,7 @@ async function runLinkPhase(
   // number, not as silence. Same reasoning as the `logodev_unauthorized` tally —
   // a refusal we cannot see is indistinguishable from nothing to refuse.
   const implausibleScalars: string[] = []
+  let invalidPostalValues = 0
   // Articles refused because they describe another place, with the reason.
   const wikiRefused: Array<Record<string, unknown>> = []
   // The guard needs the region to tell namesakes in one country apart; the
@@ -863,11 +865,19 @@ async function runLinkPhase(
         }
 
         // Columns that were at literal 0% before this change.
-        if (facts.postal_codes?.length) {
-          addCandidate(prov, 'postal_codes', 'wikidata', facts.postal_codes)
-          if (isEmptyArr(c.postal_codes) || stale('postal_codes', c.postal_codes)) update.postal_codes = facts.postal_codes
+        const postalEvidence = cityPostalEvidence(c.countries?.code, facts.postal_codes)
+        invalidPostalValues += postalEvidence.rejected.length
+        if (postalEvidence.accepted.length) {
+          addCandidate(prov, 'postal_codes', 'wikidata', postalEvidence.accepted)
+          if (isEmptyArr(c.postal_codes) || stale('postal_codes', c.postal_codes)) update.postal_codes = postalEvidence.accepted
           markResolved(state, 'postal_codes', 'wikidata')
-        } else { clearIfStale('postal_codes', c.postal_codes, undefined); bumpMiss(state, 'postal_codes', 'wikidata') }
+        } else {
+          // A malformed or range-only source statement is not authoritative
+          // evidence that a previously saved/human value is absent. Leave it
+          // untouched; a source-backed correction is separate work.
+          if (!postalEvidence.rejected.length) clearIfStale('postal_codes', c.postal_codes, undefined)
+          bumpMiss(state, 'postal_codes', 'wikidata')
+        }
 
         if (facts.area_codes?.length) {
           addCandidate(prov, 'area_codes', 'wikidata', facts.area_codes)
@@ -1036,6 +1046,7 @@ async function runLinkPhase(
     wikipedia_refusals: wikiRefused.slice(0, 20),
     unrecognised_classes: [...unrecognisedClasses].slice(0, 20),
     implausible_scalars_rejected: implausibleScalars.length,
+    invalid_postal_values_rejected: invalidPostalValues,
     implausible_scalars: implausibleScalars.slice(0, 20),
     dry_run: dryRun, results,
   }, failed > 0 ? 500 : 200, req)
