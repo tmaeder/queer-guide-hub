@@ -309,7 +309,7 @@ begin
   v_actor := api_private.personality_manual_receipt_staff();
   v_snapshot := api_private.personality_manual_receipt_snapshot(p_personality_id, p_field_name, true);
   if p_expected_fingerprint is distinct from v_snapshot->>'fingerprint' then
-    raise exception 'Evidence snapshot is stale' using errcode = '40001';
+    raise exception 'Evidence snapshot is stale' using errcode = 'PT409';
   end if;
   v_url := api_private.personality_manual_receipt_url(p_source_url);
   if v_title is null or length(v_title) not between 3 and 250 or v_title ~ '[[:cntrl:]<>]'

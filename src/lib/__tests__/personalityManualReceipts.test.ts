@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const read = (name: string) =>
   readFileSync(join(process.cwd(), 'supabase', 'migrations', name), 'utf8');
-const migration = read('99991798574001_personality_manual_receipts.sql');
+const migration = read('99991798583815_personality_manual_receipts.sql');
 const existingGuard = read('99991795717424_personality_editorial_publication_guard.sql');
 const exactFunction = (name: string) => {
   const start = existingGuard.indexOf('CREATE OR REPLACE FUNCTION api_private.' + name + '(');
@@ -25,6 +25,7 @@ const UNKNOWN = '00000000-0000-4000-8000-000000000099';
 const URL = 'https://music-foundation.org/synthetic/artist';
 const TITLE = 'Synthetic public artist interview';
 const QUOTE = 'The artist discusses public representation.';
+const STALE_CONFLICT = { code: 'PT409', message: expect.stringMatching(/stale/i) };
 const DESCRIPTION =
   'A synthetic artist whose career includes several documented performances. This description is deliberately long enough to reach the editorial source gate.';
 const CONNECTION =
@@ -418,10 +419,10 @@ describe('private manual personality receipt intake', () => {
     await act('authenticated', ADMIN, async () => {
       const f = (await get()).snapshot.fingerprint;
       for (const fingerprint of [null, 'a'.repeat(64)]) {
-        await expect(submit(fingerprint)).rejects.toThrow(/stale/i);
+        await expect(submit(fingerprint)).rejects.toMatchObject(STALE_CONFLICT);
       }
-      await expect(submit(f, { id: OTHER })).rejects.toThrow(/stale/i);
-      await expect(submit(f, { field: 'bio' })).rejects.toThrow(/stale/i);
+      await expect(submit(f, { id: OTHER })).rejects.toMatchObject(STALE_CONFLICT);
+      await expect(submit(f, { field: 'bio' })).rejects.toMatchObject(STALE_CONFLICT);
       await expect(get(PERSON, 'image_url')).rejects.toThrow(/unsupported/i);
       await expect(submit(f, { field: 'image_url' })).rejects.toThrow(/unsupported/i);
       await expect(get(UNKNOWN)).rejects.toThrow(/unavailable/i);
@@ -458,7 +459,7 @@ describe('private manual personality receipt intake', () => {
     ]) {
       await owner('update public.personalities set ' + column + '=$1 where id=$2', [value, PERSON]);
       await act('authenticated', ADMIN, async () => {
-        await expect(submit(baseline)).rejects.toThrow(/stale/i);
+        await expect(submit(baseline)).rejects.toMatchObject(STALE_CONFLICT);
         const state = await get();
         expect(state.snapshot.fingerprint).not.toBe(baseline);
         expect(state.receipts).toContainEqual({ ...old, stale: true });
@@ -467,7 +468,7 @@ describe('private manual personality receipt intake', () => {
       await act(
         'authenticated',
         ADMIN,
-        async () => await expect(submit(baseline)).rejects.toThrow(/stale/i),
+        async () => await expect(submit(baseline)).rejects.toMatchObject(STALE_CONFLICT),
       );
     }
     expect(await counts()).toEqual({ receipts: 3, audits: 3, claims: 0, sources: 0 });
@@ -516,7 +517,7 @@ describe('private manual personality receipt intake', () => {
     await act(
       'authenticated',
       ADMIN,
-      async () => await expect(submit(prior.fingerprint)).rejects.toThrow(/stale/i),
+      async () => await expect(submit(prior.fingerprint)).rejects.toMatchObject(STALE_CONFLICT),
     );
     expect(await counts()).toEqual(priorCounts);
   });
@@ -559,7 +560,7 @@ describe('private manual personality receipt intake', () => {
       await act(
         'authenticated',
         ADMIN,
-        async () => await expect(submit(prior.fingerprint)).rejects.toThrow(/stale/i),
+        async () => await expect(submit(prior.fingerprint)).rejects.toMatchObject(STALE_CONFLICT),
       );
     }
     expect(await counts()).toEqual(before);
@@ -592,7 +593,7 @@ describe('private manual personality receipt intake', () => {
     await act(
       'authenticated',
       ADMIN,
-      async () => await expect(submit(first.fingerprint, { id })).rejects.toThrow(/stale/i),
+      async () => await expect(submit(first.fingerprint, { id })).rejects.toMatchObject(STALE_CONFLICT),
     );
     await owner('delete from public.personalities where id=$1', [id]);
     expect(await counts()).toEqual(before);

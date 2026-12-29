@@ -149,7 +149,7 @@ function PublicationRequestControl({
     },
   });
   return (
-    <section aria-label="Publication review request" className="space-y-3">
+    <section aria-label="Publication review request" className="space-y-4">
       <h2 className="text-headline font-bold">Request publication review</h2>
       <p className="text-sm text-muted-foreground">
         This queues only this private profile for a human decision. It does not verify sources,
