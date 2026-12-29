@@ -59,6 +59,18 @@ const verified = async (r = raw()) =>
 
 it('exact official row verifies a distinct screening, not the wrong four ticket identities or uncertain data', async () => {
   expect(parseCameoProgramme(page()).size).toBe(5);
+  const weeklyRows = [
+    makeRow('A Happy Family', 'happy-family', 'Mo 08.02.27', '17:45', 746222),
+    makeRow('Gardi Hutter – Da zero', 'gardi-hutter-da-zero', 'Mo 22.02.27', '18:00', 950220),
+  ].map((r) => r.replace('class=" views-field-row"', 'class="week-top views-field-row"'));
+  const weekly = parseCameoProgramme(page(weeklyRows));
+  expect(weekly.get(ticket(746222))).toMatchObject({ title: 'A Happy Family', time: '17:45' });
+  expect(weekly.get(ticket(950220))).toMatchObject({
+    title: 'Gardi Hutter – Da zero',
+    time: '18:00',
+  });
+  expect(parseCameoProgramme(page([weeklyRows[0].replace('week-top', 'unknown')])).size).toBe(0);
+
   const good = await verified();
   expect(cameoIdentityHeld('display-magazin', good, normal(good))).toBe(false);
   for (const [id, day, clock] of [
@@ -125,6 +137,7 @@ it('actual migration blocks direct commit before any mutation, machine review, s
     await db.exec(`create schema api_private;create role anon;create role authenticated;create role service_role;
   create table ingestion_staging(id uuid primary key,source_name text,raw_data jsonb,normalized_data jsonb,review_status text,disposition text,reviewed_by uuid,updated_at timestamptz);
   create table ingestion_events(staging_id uuid,stage text,new_status text,actor text,payload jsonb);
+  create table pipeline_explanations(key text primary key,title text not null,body text not null,what_now text,severity text not null);
   create table events(id uuid);create table admin_review_cases(id uuid,item jsonb,fingerprint text);
   create function api_private.bearadise_programme_membership_held(text,jsonb,jsonb) returns boolean language sql as $$select false$$;
   create function public.commit_event_staging_item(p_staging_id uuid,p_actor text default 'pipeline-commit') returns table(event_id uuid,action text) language plpgsql as $f$
@@ -154,6 +167,14 @@ it('actual migration blocks direct commit before any mutation, machine review, s
     );
     await db.exec(migration);
     await db.exec(migration);
+    expect(
+      (
+        await db.query(
+          "select severity from pipeline_explanations where key='pipeline-validate:W_DISPLAY_CAMEO_FILM_IDENTITY_REVIEW'",
+        )
+      ).rows,
+    ).toEqual([{ severity: 'warning' }]);
+
     const good = await verified(),
       bad = await verified(raw(232629, '2027-01-03', '13:15'));
     const id = (i: number) => `ff000000-0000-0000-0000-${String(i).padStart(12, '0')}`;

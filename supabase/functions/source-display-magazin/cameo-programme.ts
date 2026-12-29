@@ -17,7 +17,7 @@ export function parseCameoProgramme(html: string): Map<string, Screening | null>
   const anchor = /<a\s+href="(https:\/\/www\.advance-ticket\.ch\/omniticket\/kinocameo\/[0-9]+)"[^>]*>/g
   const counts = new Map<string, number>()
   for (const m of table.matchAll(anchor)) counts.set(m[1], (counts.get(m[1]) ?? 0) + 1)
-  const tr = /<tr\s+class="\s*views-field-row\s*"\s*>([\s\S]*?)<\/tr>/g
+  const tr = /<tr\s+class="\s*(?:week-top\s+)?views-field-row\s*"\s*>([\s\S]*?)<\/tr>/g
   for (const m of table.matchAll(tr)) {
     const cells = [...m[1].matchAll(/<td\s+class="([^"]+)"\s*>\s*([\s\S]*?)\s*<\/td>/g)]
     if (cells.length !== 4 || !cells[0][1].split(' ').includes('views-field-title') ||

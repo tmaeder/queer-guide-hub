@@ -113,3 +113,11 @@ begin
   execute replace(d,a,b);
  end if;
 end $patch$;
+
+-- Explain the review warning using the existing editor registry. Preserve a
+-- previously edited explanation rather than overwrite staff-authored prose.
+insert into public.pipeline_explanations(key,title,body,what_now,severity) values
+('pipeline-validate:W_DISPLAY_CAMEO_FILM_IDENTITY_REVIEW','Cinema screening identity needs review',
+ 'The Display listing cannot be tied to one matching official Kino Cameo screening, or its captured synopsis contradicts the verified film identity. No canonical event or ticket has been changed by this hold.',
+ 'Compare the original receipt with the film title, local date and time, and exact ticket on the official cinema programme. Do not approve a contradictory or unverified capture. Correct the canonical record separately using confirmed sources if needed.','warning')
+on conflict(key) do nothing;
