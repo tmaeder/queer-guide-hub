@@ -99,6 +99,24 @@ describe('The Jaxx compared with Google Maps', () => {
     expect(s.rows).toEqual([{ suggested_tag_name: 'sauna', status: 'rejected' }]);
   });
 
+  it('applies the rest when a second row for the venue blocks name and address', async () => {
+    await db.exec(`
+      create function public.refuse() returns trigger language plpgsql as $q$
+      begin raise unique_violation using message = 'Matching content already exists'; end $q$;
+      create trigger z before update of name, address on public.venues
+        for each row execute function public.refuse();
+    `);
+    await db.exec(sql);
+    expect(await venue(JAXX)).toMatchObject({
+      name: 'The Jaxx Club',
+      address: 'Sex Shops/Blue Movies',
+      state: 'Berlin',
+      category: 'bar',
+      hours: { source: 'google_maps' },
+      tags: ['queer-friendly', 'cruising'],
+    });
+  });
+
   it('stores hours the site can evaluate past midnight', async () => {
     await db.exec(sql);
     const { hours } = await venue(JAXX);
