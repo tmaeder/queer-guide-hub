@@ -60,6 +60,7 @@ it('prevents actual insert fallback for exact native programme child, preserves 
  insert into events(id,parent_event_id,country,city,city_id,country_id,title,website,start_date,end_date,venue_name,venue_id,description) values('${id(6)}','${id(1)}','CH','Zürich','${id(4)}','${id(5)}','Example Artist','${raw.event.url}','${raw.event.start}','${raw.event.end}','Rote Fabrik – Stage: Aktionshalle','${id(3)}','Original editorial description');
  create function public.commit_event_staging_item(p_staging_id uuid,p_actor text default 'pipeline-commit') returns table(event_id uuid,action text) language plpgsql as $f$
  declare v_stage record;v_existing_id uuid;v_result_id_dummy uuid;
+  --  v_result_id   UUID;
   v_result_id   UUID;
  begin
   select * into v_stage from public.ingestion_staging where id=p_staging_id for update;
@@ -93,6 +94,14 @@ it('prevents actual insert fallback for exact native programme child, preserves 
     and (s.source_name is distinct from 'festival-programme' or coalesce(s.raw_data->>'method','') <> 'text');return n;end $f$;`);
     await db.exec(migration);
     await db.exec(migration);
+    const installed = (
+      await db.query<{ definition: string }>(
+        "select pg_get_functiondef('public.commit_event_staging_item(uuid,text)'::regprocedure) definition",
+      )
+    ).rows[0].definition;
+    expect(installed).toContain('--  v_result_id   UUID;');
+    expect(installed).toContain('v_lila_hold jsonb;');
+
     const add = (
       n: number,
       r: object = raw,

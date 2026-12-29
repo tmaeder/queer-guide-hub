@@ -82,14 +82,19 @@ revoke all on function api_private.lila_programme_occurrence_held_and_logged(uui
 grant execute on function api_private.lila_programme_occurrence_held_and_logged(uuid) to service_role;
 
 do $patch$
-declare d text;a text;b text;
+declare d text;d_code text;a text;b text;masked text;anchor_pos integer;
 begin
- d:=pg_get_functiondef('public.commit_event_staging_item(uuid,text)'::regprocedure);
+ select pg_get_functiondef('public.commit_event_staging_item(uuid,text)'::regprocedure),regexp_replace(pg_get_functiondef('public.commit_event_staging_item(uuid,text)'::regprocedure),'--[^'||chr(10)||']*','','g') into d,d_code;
  a:=$a$  v_result_id   UUID;$a$;b:=a||$b$
   v_lila_hold jsonb;$b$;
- if position(b in d)=0 then
-   if (length(d)-length(replace(d,a,'')))/length(a)<>1 then raise exception 'Event commit occurrence declaration anchor changed';end if;
-   d:=replace(d,a,b);
+ d_code:=regexp_replace(d,'--[^'||chr(10)||']*','','g');
+ if position(regexp_replace(b,'--[^'||chr(10)||']*','','g') in d_code)=0 then
+   if (length(d_code)-length(replace(d_code,a,'')))/length(a)<>1 then raise exception 'Event commit occurrence declaration anchor changed';end if;
+   select string_agg(case when strpos(line,'--')=0 then line else left(line,strpos(line,'--')-1)||repeat(' ',length(line)-strpos(line,'--')+1) end,chr(10) order by n)
+     into masked from unnest(string_to_array(d,chr(10))) with ordinality x(line,n);
+   anchor_pos:=strpos(masked,a);
+   if anchor_pos=0 or substr(d,anchor_pos,length(a)) is distinct from a then raise exception 'Executable Lila anchor cannot be mapped to original definition';end if;
+   d:=overlay(d placing b from anchor_pos for length(a));
  end if;
  a:=$a$  IF v_existing_id IS NULL THEN
     INSERT INTO public.events ($a$;
@@ -111,21 +116,33 @@ begin
   END IF;
   IF v_existing_id IS NULL THEN
     INSERT INTO public.events ($b$;
- if position(b in d)=0 then
-   if (length(d)-length(replace(d,a,'')))/length(a)<>1 then raise exception 'Event commit occurrence insert anchor changed';end if;
-   execute replace(d,a,b);
+ d_code:=regexp_replace(d,'--[^'||chr(10)||']*','','g');
+ if position(regexp_replace(b,'--[^'||chr(10)||']*','','g') in d_code)=0 then
+   if (length(d_code)-length(replace(d_code,a,'')))/length(a)<>1 then raise exception 'Event commit occurrence insert anchor changed';end if;
+   select string_agg(case when strpos(line,'--')=0 then line else left(line,strpos(line,'--')-1)||repeat(' ',length(line)-strpos(line,'--')+1) end,chr(10) order by n)
+     into masked from unnest(string_to_array(d,chr(10))) with ordinality x(line,n);
+   anchor_pos:=strpos(masked,a);
+   if anchor_pos=0 or substr(d,anchor_pos,length(a)) is distinct from a then raise exception 'Executable Lila anchor cannot be mapped to original definition';end if;
+   d:=overlay(d placing b from anchor_pos for length(a));
+   execute d;
  end if;
  -- Machine holds surface in the native pending-review inbox. Human decisions are
  -- not reset; repeated automated commit does not claim the same audited hold.
- d:=pg_get_functiondef('public.commit_event_staging_batch(integer)'::regprocedure);
+ select pg_get_functiondef('public.commit_event_staging_batch(integer)'::regprocedure),regexp_replace(pg_get_functiondef('public.commit_event_staging_batch(integer)'::regprocedure),'--[^'||chr(10)||']*','','g') into d,d_code;
  a:=$a$      AND disposition IN ('pending','approved')$a$;
  b:=a||$b$
       AND NOT (source_name='festival-programme' AND reviewed_by IS NOT NULL AND api_private.lila_programme_occurrence_held_and_logged(id))$b$;
- if position(b in d)=0 then
-   if (length(d)-length(replace(d,a,'')))/length(a)<>1 then raise exception 'Event batch occurrence hold anchor changed';end if;
-   execute replace(d,a,b);
+ d_code:=regexp_replace(d,'--[^'||chr(10)||']*','','g');
+ if position(regexp_replace(b,'--[^'||chr(10)||']*','','g') in d_code)=0 then
+   if (length(d_code)-length(replace(d_code,a,'')))/length(a)<>1 then raise exception 'Event batch occurrence hold anchor changed';end if;
+   select string_agg(case when strpos(line,'--')=0 then line else left(line,strpos(line,'--')-1)||repeat(' ',length(line)-strpos(line,'--')+1) end,chr(10) order by n)
+     into masked from unnest(string_to_array(d,chr(10))) with ordinality x(line,n);
+   anchor_pos:=strpos(masked,a);
+   if anchor_pos=0 or substr(d,anchor_pos,length(a)) is distinct from a then raise exception 'Executable Lila anchor cannot be mapped to original definition';end if;
+   d:=overlay(d placing b from anchor_pos for length(a));
+   execute d;
  end if;
- d:=pg_get_functiondef('api_private.jev_context(uuid,boolean)'::regprocedure);
+ select pg_get_functiondef('api_private.jev_context(uuid,boolean)'::regprocedure),regexp_replace(pg_get_functiondef('api_private.jev_context(uuid,boolean)'::regprocedure),'--[^'||chr(10)||']*','','g') into d,d_code;
  a:=$a$ if q='staging' then$a$;
  b:=a||$b$
  if (s->>'source_name')='festival-programme' and api_private.lila_programme_occurrence_hold((s->>'id')::uuid) is not null then
@@ -133,23 +150,41 @@ begin
     'research',null,'candidates','[]'::jsonb,'urls','[]'::jsonb,'input_hash',md5(c.fingerprint),
     'blocker','lila_programme_occurrence_requires_identity_review');
  end if;$b$;
- if position(b in d)=0 then
-   if (length(d)-length(replace(d,a,'')))/length(a)<>1 then raise exception 'JEV occurrence hold anchor changed';end if;
-   execute replace(d,a,b);
+ d_code:=regexp_replace(d,'--[^'||chr(10)||']*','','g');
+ if position(regexp_replace(b,'--[^'||chr(10)||']*','','g') in d_code)=0 then
+   if (length(d_code)-length(replace(d_code,a,'')))/length(a)<>1 then raise exception 'JEV occurrence hold anchor changed';end if;
+   select string_agg(case when strpos(line,'--')=0 then line else left(line,strpos(line,'--')-1)||repeat(' ',length(line)-strpos(line,'--')+1) end,chr(10) order by n)
+     into masked from unnest(string_to_array(d,chr(10))) with ordinality x(line,n);
+   anchor_pos:=strpos(masked,a);
+   if anchor_pos=0 or substr(d,anchor_pos,length(a)) is distinct from a then raise exception 'Executable Lila anchor cannot be mapped to original definition';end if;
+   d:=overlay(d placing b from anchor_pos for length(a));
+   execute d;
  end if;
- d:=pg_get_functiondef('api_private.run_review_autonomy(integer,boolean)'::regprocedure);
+ select pg_get_functiondef('api_private.run_review_autonomy(integer,boolean)'::regprocedure),regexp_replace(pg_get_functiondef('api_private.run_review_autonomy(integer,boolean)'::regprocedure),'--[^'||chr(10)||']*','','g') into d,d_code;
  a:=$a$and (s.source_name is distinct from 'festival-programme'$a$;
  b:=$b$and (s.source_name is distinct from 'festival-programme' or api_private.lila_programme_occurrence_hold(s.id) is null)
     and (s.source_name is distinct from 'festival-programme'$b$;
- if position(b in d)=0 then
-   if (length(d)-length(replace(d,a,'')))/length(a)<>1 then raise exception 'Autonomy occurrence hold anchor changed';end if;
-   execute replace(d,a,b);
+ d_code:=regexp_replace(d,'--[^'||chr(10)||']*','','g');
+ if position(regexp_replace(b,'--[^'||chr(10)||']*','','g') in d_code)=0 then
+   if (length(d_code)-length(replace(d_code,a,'')))/length(a)<>1 then raise exception 'Autonomy occurrence hold anchor changed';end if;
+   select string_agg(case when strpos(line,'--')=0 then line else left(line,strpos(line,'--')-1)||repeat(' ',length(line)-strpos(line,'--')+1) end,chr(10) order by n)
+     into masked from unnest(string_to_array(d,chr(10))) with ordinality x(line,n);
+   anchor_pos:=strpos(masked,a);
+   if anchor_pos=0 or substr(d,anchor_pos,length(a)) is distinct from a then raise exception 'Executable Lila anchor cannot be mapped to original definition';end if;
+   d:=overlay(d placing b from anchor_pos for length(a));
+   execute d;
  end if;
- d:=pg_get_functiondef('api_private.review_job_reason_needs_input(text,integer,text)'::regprocedure);
+ select pg_get_functiondef('api_private.review_job_reason_needs_input(text,integer,text)'::regprocedure),regexp_replace(pg_get_functiondef('api_private.review_job_reason_needs_input(text,integer,text)'::regprocedure),'--[^'||chr(10)||']*','','g') into d,d_code;
  a:=$a$'city_lifecycle_requires_human_review'::text$a$;
  b:=a||$b$, 'lila_programme_occurrence_requires_identity_review'::text$b$;
- if position(b in d)=0 then
-   if (length(d)-length(replace(d,a,'')))/length(a)<>1 then raise exception 'JEV blocked-reason occurrence hold anchor changed';end if;
-   execute replace(d,a,b);
+ d_code:=regexp_replace(d,'--[^'||chr(10)||']*','','g');
+ if position(regexp_replace(b,'--[^'||chr(10)||']*','','g') in d_code)=0 then
+   if (length(d_code)-length(replace(d_code,a,'')))/length(a)<>1 then raise exception 'JEV blocked-reason occurrence hold anchor changed';end if;
+   select string_agg(case when strpos(line,'--')=0 then line else left(line,strpos(line,'--')-1)||repeat(' ',length(line)-strpos(line,'--')+1) end,chr(10) order by n)
+     into masked from unnest(string_to_array(d,chr(10))) with ordinality x(line,n);
+   anchor_pos:=strpos(masked,a);
+   if anchor_pos=0 or substr(d,anchor_pos,length(a)) is distinct from a then raise exception 'Executable Lila anchor cannot be mapped to original definition';end if;
+   d:=overlay(d placing b from anchor_pos for length(a));
+   execute d;
  end if;
 end $patch$;
