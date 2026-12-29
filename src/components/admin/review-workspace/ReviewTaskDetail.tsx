@@ -573,7 +573,12 @@ export function ReviewTaskDetail({
         )}
         <VenueLocationOnlyReview item={item} onEditingChange={onEditingChange} />
         <VenueCoordinatesOnlyReview item={item} onEditingChange={onEditingChange} />
-        <VenueClosureOnlyReview item={item} onEditingChange={onEditingChange} />
+        <VenueClosureOnlyReview
+          item={item}
+          record={publicationContext.isError ? null : publicationRecord}
+          recordLoading={recordLoading}
+          onEditingChange={onEditingChange}
+        />
         <CityLinkReceiptRetry item={item} />
         {personalityPublication ? (
           publicationRecord ? (
