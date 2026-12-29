@@ -114,6 +114,14 @@ describe('ObservanceDetail', () => {
     hooks.useObservance.mockReturnValue({ data: { ...base, tone: 'awareness' }, isLoading: false });
     renderWithProviders(<ObservanceDetail />);
     expect(screen.getByText(/in 19 days/i)).toBeInTheDocument();
+    const cover = screen
+      .getByRole('heading', { level: 1, name: base.name })
+      .closest('.knowledge-cover');
+    expect(cover).not.toBeNull();
+    expect(cover?.querySelector('figcaption a')).toHaveAttribute(
+      'href',
+      'https://www.pexels.com/photo/7312409/',
+    );
     expect(
       screen.queryByRole('link', { name: /Need support\? Crisis and support lines/i }),
     ).toBeNull();
@@ -122,7 +130,10 @@ describe('ObservanceDetail', () => {
   it('memorial tone: help link, no countdown', () => {
     hooks.useObservance.mockReturnValue({ data: { ...base, tone: 'memorial' }, isLoading: false });
     renderWithProviders(<ObservanceDetail />);
-    expect(screen.getByRole('heading', { level: 1, name: base.name })).toBeInTheDocument();
+    const heading = screen.getByRole('heading', { level: 1, name: base.name });
+    expect(heading).toBeInTheDocument();
+    expect(heading.closest('.knowledge-cover')).toBeNull();
+    expect(heading.closest('header')?.querySelector('.knowledge-cover')).toBeNull();
     expect(
       screen.getByRole('link', { name: /Need support\? Crisis and support lines/i }),
     ).toHaveAttribute('href', expect.stringContaining('/help'));

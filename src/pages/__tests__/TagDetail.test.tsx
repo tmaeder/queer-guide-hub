@@ -328,6 +328,32 @@ describe('TagDetail — page', () => {
     expect(screen.getByText('self harm')).toBeInTheDocument();
   });
 
+  it('puts the synchronous content note before a credited cover and its actions', async () => {
+    tagRow = {
+      ...BASE,
+      slug: 'communication',
+      name: 'Communication',
+      long_description: 'Talk openly about your boundaries.',
+      image_url: null,
+      is_sensitive: true,
+      sensitive_topics: ['self-harm'],
+    };
+    const { container } = renderPage();
+    const note = await screen.findByRole('note');
+    const cover = container.querySelector('.knowledge-topic .knowledge-cover')!;
+    expect(cover).toContainElement(screen.getByRole('heading', { level: 1, name: 'Communication' }));
+    expect(cover.querySelector('img')).not.toBeNull();
+    expect(cover.querySelector('figcaption a')).toHaveAttribute(
+      'href',
+      expect.stringContaining('pexels.com/photo/'),
+    );
+    expect(note.compareDocumentPosition(cover) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      note.compareDocumentPosition(screen.getByRole('button', { name: 'Follow' })) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it('spends no --destructive on the content note', async () => {
     // Red is reserved for danger to the reader. A note about a topic they chose
     // to open does not qualify, and spending red here devalues it elsewhere.

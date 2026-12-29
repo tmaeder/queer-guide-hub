@@ -188,6 +188,36 @@ export default function ObservanceDetail() {
     (source) => !source.unverifiable && /^https:\/\//.test(source.url) && URL.canParse(source.url),
   );
 
+  // The shared glitter/gathering photo is celebratory, not documentary.
+  // Memorial pages remain text-first and do not use it as a hero.
+  const heading = (
+    <>
+      <h1 className="font-display text-headline leading-tight md:text-display text-balance">
+        {obs.name}
+      </h1>
+      <p className="mt-6 max-w-reading text-body-lg leading-relaxed">{obs.summary}</p>
+      <nav
+        aria-label={t('observances.guide.sections', 'On this page')}
+        className="mt-6 flex flex-wrap gap-x-6 gap-y-2"
+      >
+        {(obs.body || obs.founded_milestone) && (
+          <a
+            href="#obs-about"
+            className="inline-flex min-h-11 items-center text-15 font-semibold"
+          >
+            {t('observances.guide.meaning', 'Meaning and history')}
+          </a>
+        )}
+        <a
+          href="#obs-events"
+          className="inline-flex min-h-11 items-center text-15 font-semibold"
+        >
+          {t('observances.guide.events', 'Events and gatherings')}
+        </a>
+      </nav>
+    </>
+  );
+
   return (
     <div className="knowledge-observance">
       <KnowledgeHeader section="days" compact intro={<></>} />
@@ -199,33 +229,13 @@ export default function ObservanceDetail() {
           <ArrowLeft className="size-4" aria-hidden="true" />
           {t('observances.guide.back', 'All awareness days')}
         </LocalizedLink>
-        <KnowledgeCover cover={KNOWLEDGE_PHOTOS_BY_SECTION.days}>
-          <div className={COVER_CONTENT}>
-            <h1 className="font-display text-headline leading-tight md:text-display text-balance">
-              {obs.name}
-            </h1>
-            <p className="mt-6 max-w-reading text-body-lg leading-relaxed">{obs.summary}</p>
-            <nav
-              aria-label={t('observances.guide.sections', 'On this page')}
-              className="mt-6 flex flex-wrap gap-x-6 gap-y-2"
-            >
-              {(obs.body || obs.founded_milestone) && (
-                <a
-                  href="#obs-about"
-                  className="inline-flex min-h-11 items-center text-15 font-semibold"
-                >
-                  {t('observances.guide.meaning', 'Meaning and history')}
-                </a>
-              )}
-              <a
-                href="#obs-events"
-                className="inline-flex min-h-11 items-center text-15 font-semibold"
-              >
-                {t('observances.guide.events', 'Events and gatherings')}
-              </a>
-            </nav>
-          </div>
-        </KnowledgeCover>
+        {obs.tone === 'memorial' ? (
+          <div className="knowledge-article-introduction min-w-0 p-4 md:p-8">{heading}</div>
+        ) : (
+          <KnowledgeCover cover={KNOWLEDGE_PHOTOS_BY_SECTION.days}>
+            <div className={COVER_CONTENT}>{heading}</div>
+          </KnowledgeCover>
+        )}
         <aside
           className="knowledge-bento-panel knowledge-observance-date"
           aria-label={t('observances.guide.dates', 'Dates and observance')}
