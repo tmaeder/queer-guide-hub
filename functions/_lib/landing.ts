@@ -13,6 +13,7 @@
  */
 import { fetchRows, type Env } from './sitemap';
 import { SITE_ORIGIN, DEFAULT_OG_IMAGE } from './routeMeta';
+import { formatExpectedMonth } from '../../src/lib/eventDatePrecision';
 
 const escape = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -347,6 +348,18 @@ ${venuesHtml}
 
 // Pride hubs
 
+/** Projected dates are estimates, not organiser-confirmed calendar days.
+ * Keep the same UTC month/year label used by the public event view. */
+function prideDateLabel(row: Record<string, unknown>): string {
+  const start = typeof row.start_date === 'string' ? row.start_date : '';
+  if (row.date_status === 'projected') {
+    return start && !Number.isNaN(new Date(start).getTime())
+      ? `Expected ${formatExpectedMonth(start, 'en')}`
+      : 'Date not yet confirmed';
+  }
+  return start.slice(0, 10);
+}
+
 function isValidPrideYear(s: string): number | null {
   const n = Number(s);
   if (!Number.isInteger(n) || n < PRIDE_YEAR_MIN || n > prideYearMax()) return null;
@@ -360,7 +373,7 @@ async function prideYearLanding(env: Env, year: number): Promise<Response> {
   const events = await fetchRows(
     env,
     'events',
-    'title,slug,city,country,start_date,cities(slug,name)',
+    'title,slug,city,country,start_date,date_status,cities(slug,name)',
     `${PUBLIC_PRIDE_FILTER}&start_date=gte.${start}&start_date=lt.${end}&order=start_date.asc,id.asc`,
     MAX_PRIDE_ROWS,
   ).catch(() => []);
@@ -402,7 +415,7 @@ async function prideYearLanding(env: Env, year: number): Promise<Response> {
     .map((e) => {
       const name = escape(String(e.title ?? ''));
       const slug = escape(String(e.slug));
-      const date = typeof e.start_date === 'string' ? escape(e.start_date.slice(0, 10)) : '';
+      const date = escape(prideDateLabel(e));
       const city = e.city ? ` · ${escape(String(e.city))}` : '';
       return `<div class="card"><h3><a href="/events/${slug}">${name}</a></h3><div class="meta">${date}${city}</div></div>`;
     })
@@ -468,7 +481,7 @@ async function worldPrideLanding(env: Env, year: number): Promise<Response> {
   const events = await fetchRows(
     env,
     'events',
-    'title,slug,city,country,start_date',
+    'title,slug,city,country,start_date,date_status',
     `${PUBLIC_PRIDE_FILTER}&start_date=gte.${start}&start_date=lt.${end}&order=start_date.asc`,
     50,
   ).catch(() => []);
@@ -485,7 +498,7 @@ async function worldPrideLanding(env: Env, year: number): Promise<Response> {
         .map((e) => {
           const name = escape(String(e.title ?? ''));
           const slug = escape(String(e.slug));
-          const date = typeof e.start_date === 'string' ? escape(e.start_date.slice(0, 10)) : '';
+          const date = escape(prideDateLabel(e));
           const city = e.city ? ` · ${escape(String(e.city))}` : '';
           return `<div class="card"><h3><a href="/events/${slug}">${name}</a></h3><div class="meta">${date}${city}</div></div>`;
         })
@@ -565,7 +578,7 @@ async function prideCityLanding(
   const events = await fetchRows(
     env,
     'events',
-    'title,slug,city,country,start_date,end_date,address',
+    'title,slug,city,country,start_date,date_status,end_date,address',
     `${PUBLIC_PRIDE_FILTER}&city_id=eq.${cityId}&start_date=gte.${start}&start_date=lt.${end}&order=start_date.asc`,
     200,
   ).catch(() => []);
@@ -581,7 +594,7 @@ async function prideCityLanding(
         .map((e) => {
           const name = escape(String(e.title ?? ''));
           const slug = escape(String(e.slug));
-          const date = typeof e.start_date === 'string' ? escape(e.start_date.slice(0, 10)) : '';
+          const date = escape(prideDateLabel(e));
           const addr = e.address ? ` · ${escape(String(e.address))}` : '';
           return `<div class="card"><h3><a href="/events/${slug}">${name}</a></h3><div class="meta">${date}${addr}</div></div>`;
         })
@@ -655,7 +668,7 @@ async function prideRegionLanding(
   const events = await fetchRows(
     env,
     'events',
-    'title,slug,city,country,start_date,end_date,is_featured',
+    'title,slug,city,country,start_date,date_status,end_date,is_featured',
     `${PUBLIC_PRIDE_FILTER}&country=in.(${countryFilter})&start_date=gte.${start}&start_date=lt.${end}&order=start_date.asc,id.asc`,
     MAX_PRIDE_ROWS,
   ).catch(() => []);
@@ -688,7 +701,7 @@ async function prideRegionLanding(
     .map((e) => {
       const name = escape(String(e.title ?? ''));
       const slug = escape(String(e.slug));
-      const date = typeof e.start_date === 'string' ? escape(e.start_date.slice(0, 10)) : '';
+      const date = escape(prideDateLabel(e));
       const city = e.city ? ` · ${escape(String(e.city))}` : '';
       return `<div class="card"><h3><a href="/events/${slug}">${name}</a></h3><div class="meta">${date}${city}</div></div>`;
     })
