@@ -104,8 +104,16 @@ describe('AdminSidebar', () => {
       icon: Box,
       group: 'Other domain',
     });
+    section.items.push({
+      id: 'geography',
+      label: 'Geography',
+      route: '/admin/geography',
+      icon: Box,
+      group: 'Content',
+    });
     try {
       at('/admin/x/deep');
+      expect(screen.getByRole('link', { name: 'Geography' })).toBeVisible();
       expect(screen.getByRole('link', { name: 'Deep' })).toBeVisible();
       expect(screen.queryByRole('link', { name: 'Other type' })).not.toBeInTheDocument();
       const otherGroup = screen.getByRole('button', { name: 'Other domain' });
@@ -121,7 +129,7 @@ describe('AdminSidebar', () => {
       expect(screen.getByRole('link', { name: 'Other type' })).toBeVisible();
     } finally {
       section.id = previousId;
-      section.items.pop();
+      section.items.splice(-2);
     }
   });
   it('does not label human reviews with unscoped automation overdue totals', () => {
