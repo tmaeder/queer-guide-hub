@@ -4780,6 +4780,7 @@
       "signedOutEmptyTitle": "Melde dich an, um Mitglieder zu sehen",
       "signedOutEmptyBody": "Mitgliederprofile sind sichtbar, sobald du angemeldet bist.",
       "ageFilterHint": "Es erscheinen nur Mitglieder, die ihr Alter im Profil zeigen.",
+      "genderFilterHint": "Es erscheinen nur Mitglieder, die dir ihr Geschlecht zeigen.",
       "interestFilterHint": "Mitglieder, die eines davon gewählt haben und ihre Interessen zeigen."
     },
     "friends": {

@@ -4780,6 +4780,7 @@
       "signedOutEmptyTitle": "Inicie sessão para ver os membros",
       "signedOutEmptyBody": "Os perfis dos membros ficam visíveis depois de iniciar sessão.",
       "ageFilterHint": "Só aparecem membros que mostram a idade no perfil.",
+      "genderFilterHint": "Só aparecem membros que mostram o gênero para você.",
       "interestFilterHint": "Membros que escolheram algum destes e mostram seus interesses."
     },
     "friends": {
