@@ -1287,7 +1287,7 @@
       "title": "Crear una ruta",
       "button": "Crear una ruta",
       "eyebrow": "Viajes reales",
-      "subtitle": "Real itineraries from QG travelers — copy ideas, find queer-friendly stops, plan your own.",
+      "subtitle": "Itinerarios reales de personas que viajan con QG. Copia ideas, encuentra paradas queer-friendly y planifica el tuyo.",
       "searchPlaceholder": "Filtrar por ciudad…",
       "aria": "Crear una ruta por ciudades reales",
       "sortAria": "Ordenar viajes",
@@ -1356,14 +1356,14 @@
       "moreInspirationDescription": "Hay pocos viajes públicos que coincidan. Empieza con una plantilla.",
       "emptyTitle": "Aún no hay viajes públicos",
       "emptyFiltered": "Ningún viaje público coincide con esa ciudad. Prueba con otra.",
-      "emptyDescription": "Be the first — make any of your trips public from the Share dialog.",
+      "emptyDescription": "Sé la primera persona. Haz público cualquiera de tus viajes desde el diálogo Compartir.",
       "anonymous": "Alguien de QG",
       "placeCount": "Lugares: {{count}}",
       "fork": "Copiar a mis viajes",
       "forkAria": "Copiar este viaje",
       "forking": "Copiando…",
       "forked": "Viaje copiado",
-      "forkedDescription": "Your copy is ready — edit days and places freely.",
+      "forkedDescription": "Tu copia está lista. Edita días y lugares libremente.",
       "forkError": "No se pudo crear el viaje",
       "inspiredTitle": "Inspirado en: {{title}}",
       "signalsAria": "Actividad del viaje",
@@ -1857,7 +1857,7 @@
       "resent": "Correo de verificación enviado. Revisa tu bandeja de entrada.",
       "backToLogin": "Volver a iniciar sesión",
       "continue": "Continuar a Queer Guide",
-      "banner": "Verify your email to unlock contributions and messaging.",
+      "banner": "Verifica tu correo para activar las contribuciones y los mensajes.",
       "bannerSent": "Correo de verificación enviado. Revisa tu bandeja de entrada.",
       "resendShort": "Reenviar",
       "gateTitle": "Primero verifica tu correo",
@@ -3220,7 +3220,7 @@
     "expect_1": "Oirás un saludo breve. No tienes que dar tu nombre.",
     "expect_2": "Puedes colgar cuando quieras. Puedes volver a llamar tantas veces como lo necesites.",
     "expect_3": "En Alemania, Austria y Suiza, las líneas gratuitas no aparecen en la factura detallada.",
-    "expect_4": "If you can't speak, ask for text or chat — most hotlines offer it.",
+    "expect_4": "Si no puedes hablar, pide atención por mensaje o chat. La mayoría de las líneas lo ofrecen.",
     "self_help_trigger": "¿No te sientes listo para hablar?",
     "self_help_title": "Recupera la calma",
     "self_help_desc": "Técnicas breves para usar mientras esperas, o en lugar de una llamada si todavía no quieres llamar.",
@@ -3237,7 +3237,7 @@
     "grounding_2": "2 cosas que puedes oler",
     "grounding_1": "1 cosa que puedes saborear",
     "safety_plan_title": "Plan de seguridad",
-    "safety_plan_desc": "A short written plan you can pull up when things get bad — your warning signs, coping steps, people to call, and reasons to live.",
+    "safety_plan_desc": "Un plan breve por escrito al que puedes recurrir cuando las cosas se ponen mal: tus señales de alerta, pasos para sobrellevarlo, personas a las que llamar y razones para vivir.",
     "safety_plan_link": "Abrir plantilla (Stanley-Brown)",
     "report": "Informar",
     "report_aria": "Informar de un problema con esta línea",
@@ -3326,7 +3326,127 @@
     "unkeep": "Dejar de guardar",
     "visit_site": "Abrir su web",
     "website": "Sitio web",
-    "see_all_lines": "Ver todas las líneas"
+    "see_all_lines": "Ver todas las líneas",
+    "need": {
+      "crisis": {
+        "label": "Salud mental y crisis",
+        "hint": "Habla con alguien ahora"
+      },
+      "sti": {
+        "label": "ITS y exposición al VIH",
+        "hint": "PEP, pruebas, tratamiento",
+        "urgent": "Si es posible que hayas tenido una exposición al VIH, la PEP tiene que empezar en un plazo de 72 horas, y cuanto antes, mejor. Ve ahora a urgencias o a un centro de salud sexual.",
+        "step_1": "Di «Necesito la PEP» en urgencias o en el centro de salud sexual. Es un tratamiento de 28 días con pastillas.",
+        "step_2": "Hazte pruebas de VIH y de otras ITS. Algunas infecciones solo se detectan en una prueba semanas después, así que es posible que te pidan volver.",
+        "step_3": "La mayoría de las ITS tienen tratamiento, y muchos centros hacen pruebas gratuitas y anónimas.",
+        "step_4": "Hasta que tengas los resultados, usa condones o evita las relaciones sexuales. Si una prueba da positivo, avisa a tus parejas sexuales recientes."
+      },
+      "pregnancy": {
+        "label": "Embarazo no deseado",
+        "hint": "Anticoncepción de emergencia, opciones",
+        "urgent": "La anticoncepción de emergencia funciona mejor cuanto antes la uses: pastillas de levonorgestrel en un plazo de 3 días (72 horas), pastillas de ulipristal en un plazo de 5 días, DIU de cobre en un plazo de 5 días.",
+        "step_1": "Las farmacias venden anticoncepción de emergencia, a menudo sin receta. Un médico, una médica o un centro de salud sexual puede colocarte un DIU de cobre.",
+        "step_2": "Cualquier persona con útero puede quedarse embarazada, incluidos los hombres trans y las personas no binarias, también durante el tratamiento con testosterona.",
+        "step_3": "Si ya hay un embarazo, una clínica o un servicio de orientación puede hablar contigo de todas las opciones, sin presiones.",
+        "step_4": "Las leyes sobre el aborto varían mucho de un país a otro. Infórmate antes de viajar y usa servicios que te digan qué es legal donde estás."
+      },
+      "sexual-assault": {
+        "label": "Violación y agresión sexual",
+        "hint": "Atención médica, tus decisiones",
+        "urgent": "Si estás en peligro, llama al número de emergencia de arriba. La atención médica en un plazo de 72 horas puede prevenir el VIH (PEP) y el embarazo (anticoncepción de emergencia).",
+        "step_1": "No fue culpa tuya, pasara lo que pasara antes o durante.",
+        "step_2": "Puedes recibir atención médica sin denunciar a la policía. Denunciar es decisión tuya, ahora o más adelante.",
+        "step_3": "Si es posible que denuncies, las pruebas son más fáciles de recoger en un plazo de 72 horas. Si puedes, evita lavarte o cambiarte de ropa, y guarda lo que llevabas puesto en una bolsa de papel. Si ya te has lavado o cambiado, aún puedes recibir ayuda.",
+        "step_4": "Si crees que te drogaron, pide un análisis de orina lo antes posible.",
+        "step_5": "Un servicio especializado en violencia sexual puede acompañarte al centro médico o a la policía."
+      },
+      "violence": {
+        "label": "Violencia y delitos de odio",
+        "hint": "Ataques, amenazas, maltrato en casa",
+        "urgent": "Si estás en peligro ahora mismo, llama al número de emergencia de arriba.",
+        "step_1": "Primero ve a un lugar seguro y haz que te atiendan si tienes heridas o lesiones.",
+        "step_2": "Escribe lo que pasó mientras lo recuerdas: fecha, hora, lugar, qué se dijo, quién lo vio.",
+        "step_3": "Guarda pruebas: fotos de lesiones y daños, capturas de pantalla de mensajes, nombres de testigos.",
+        "step_4": "Puedes denunciar a la policía o, en muchos lugares, a través de un grupo LGBTQ+ que denuncia por ti de forma anónima.",
+        "step_5": "Si la violencia ocurre en casa, un servicio de violencia doméstica puede ayudarte a planear cómo irte de forma segura."
+      },
+      "legal": {
+        "label": "Ayuda legal",
+        "hint": "Discriminación, policía, tus derechos",
+        "step_1": "Comprueba qué dice la ley donde estás y en el lugar al que vas.",
+        "step_2": "Guarda constancia de todo lo que haya pasado: cartas, correos, fechas y nombres.",
+        "step_3": "En muchos países hay asesoría legal gratuita a través de organizaciones LGBTQ+, clínicas jurídicas o defensorías del pueblo.",
+        "step_4": "Si te detienen, normalmente puedes pedir un abogado o una abogada y no tienes que dar explicaciones sin su presencia."
+      },
+      "asylum": {
+        "label": "Asilo y salir de un país",
+        "hint": "Persecución, reubicación, refugio",
+        "step_1": "Sufrir persecución por tu orientación sexual o identidad de género es un motivo reconocido para pedir asilo según las directrices de ACNUR.",
+        "step_2": "Pide asilo lo antes que puedas después de llegar. Los retrasos pueden usarse en contra de una solicitud.",
+        "step_3": "Busca asesoría legal antes de tu entrevista de asilo y di la verdad, incluso cuando sea difícil.",
+        "step_4": "Si no es seguro tener mensajes o fotos en tu teléfono, guarda una copia en otro lugar."
+      },
+      "trans-health": {
+        "label": "Salud trans",
+        "hint": "Hormonas, atención, encontrar profesionales",
+        "step_1": "Si no puedes conseguir tus hormonas, pide una receta puente a un médico, a una médica o en una farmacia en lugar de dejarlas de golpe.",
+        "step_2": "Las hormonas de fuentes no reguladas conllevan riesgos reales. Si las usas, hazte análisis de sangre para comprobar tus niveles.",
+        "step_3": "Los grupos dirigidos por personas trans suelen tener listas de profesionales que tratan bien a las personas trans.",
+        "step_4": "Puedes ir a las citas con alguien de confianza."
+      },
+      "drugs": {
+        "label": "Drogas y chemsex",
+        "hint": "Sobredosis, reducción de daños, apoyo",
+        "urgent": "Si una persona no se despierta, respira de forma extraña o se está poniendo azul: llama al número de emergencia, ponla de lado y quédate con ella.",
+        "step_1": "Di al personal de emergencias qué se ha tomado. Están ahí para atender, y esa información salva vidas.",
+        "step_2": "Nunca mezcles G (GHB/GBL) con alcohol, y deja pasar al menos 2 horas entre dosis.",
+        "step_3": "Si es posible que haya opioides, la naloxona revierte una sobredosis. Úsala si la tienes.",
+        "step_4": "Los servicios de análisis de drogas analizan lo que tienes antes de que lo tomes.",
+        "step_5": "Si sientes que ya no controlas el chemsex, hay servicios de apoyo sobre chemsex que trabajan sin juzgar."
+      }
+    },
+    "need_link": {
+      "pep": "PEP",
+      "prep": "PrEP",
+      "doxy-pep": "Doxi-PEP",
+      "sti-testing": "Pruebas de ITS",
+      "u-equals-u": "I=I",
+      "emergency-contraception": "Anticoncepción de emergencia",
+      "morning-after-pill": "Píldora del día después",
+      "pregnancy": "Embarazo",
+      "sexual-assault": "Agresión sexual",
+      "spiking": "Sumisión química",
+      "consent": "Consentimiento",
+      "hate-crimes": "Delitos de odio",
+      "intimate-partner-violence": "Violencia en la pareja",
+      "domestic-violence": "Violencia doméstica",
+      "rights-by-country": "Derechos por país",
+      "asylum": "Asilo",
+      "gender-affirming-care": "Atención de afirmación de género",
+      "chemsex": "Chemsex",
+      "ghb": "GHB",
+      "overdose": "Sobredosis",
+      "naloxone": "Naloxona",
+      "drug-checking": "Análisis de drogas",
+      "harm-reduction": "Reducción de daños"
+    },
+    "need_service": {
+      "women-on-web": "Información sobre el aborto y telemedicina, en muchos idiomas",
+      "rainbow-railroad": "Ayuda a personas LGBTQI+ a escapar de la violencia promovida por el Estado",
+      "oram": "Apoyo a personas LGBTIQ refugiadas y solicitantes de asilo",
+      "unhcr": "Información sobre asilo, país por país"
+    },
+    "safety_plan_download": "Descargar plan (PDF)",
+    "safety_plan_link_original": "Original de Stanley-Brown",
+    "need_title": "¿Qué está pasando?",
+    "need_steps": "Qué hacer",
+    "need_services": "Servicios que pueden ayudar",
+    "need_read": "Más información",
+    "need_lines": "Líneas que pueden ayudar",
+    "need_no_lines": "Todavía no hay ninguna línea para esto en nuestro directorio para este país. Las líneas LGBTQ+ de abajo pueden indicarte servicios locales.",
+    "countryTitleInt": "en todo el mundo",
+    "countryTitleIn": "en {{country}}",
+    "countryTitle": "Líneas de crisis LGBTQ+ {{place}}"
   },
   "sos": {
     "button": "SOS",
@@ -6128,8 +6248,8 @@
     },
     "geolocate": {
       "unsupported": "Geolocalización no disponible",
-      "denied": "Location access is off — showing the default area",
-      "unavailable": "Couldn't get your location — showing the default area",
+      "denied": "El acceso a la ubicación está desactivado. Se muestra la zona predeterminada",
+      "unavailable": "No se pudo obtener tu ubicación. Se muestra la zona predeterminada",
       "timeout": "Location lookup timed out — showing the default area"
     },
     "share": {
@@ -7613,7 +7733,44 @@
       "privacy": "Una cuenta es gratuita y privada: tu perfil nunca se muestra a otras personas salvo que tú lo elijas, y nunca compartimos lo que consultas.",
       "perkFree": "Gratis",
       "perkPrivate": "Perfil privado",
-      "perkNeverShared": "Lo que ves nunca se comparte"
+      "perkNeverShared": "Lo que ves nunca se comparte",
+      "body": "Este destino tiene un riesgo legal elevado para las personas LGBTQ+, por eso los lugares, eventos y organizaciones no se muestran públicamente. Inicia sesión para verlos.",
+      "bodySensitive": "Algunos lugares de aquí son sensibles y solo los mostramos a miembros con sesión iniciada. Inicia sesión para verlos.",
+      "title_one": "{{count}} lugar de aquí solo se muestra a miembros con sesión iniciada",
+      "title_other": "{{count}} lugares de aquí solo se muestran a miembros con sesión iniciada",
+      "invite_one": "{{count}} lugar más aquí, para miembros",
+      "invite_other": "{{count}} lugares más aquí, para miembros",
+      "join": "Crear cuenta gratuita",
+      "signIn": "Iniciar sesión",
+      "cta": "Inicia sesión para ver"
+    },
+    "discreetPrompt": {
+      "pushReason": "Ahora las notificaciones muestran quién escribió y qué dijo, en una pantalla que otras personas pueden ver.",
+      "done": "Las notificaciones discretas están activadas.",
+      "title": "¿Ocultar nombres y mensajes en tu pantalla de bloqueo?",
+      "turnOn": "Activar notificaciones discretas",
+      "open": "Abrir ajustes de seguridad"
+    },
+    "beforeYouGo": {
+      "done": "Hecho",
+      "discreet": "Las notificaciones de la pantalla de bloqueo y los correos no dicen ningún nombre ni citan nada",
+      "turnOn": "Activar",
+      "quickExit": "Un botón de salida rápida en cada página",
+      "signInsSome_one": "{{count}} sesión o navegador más puede acceder a tu cuenta. Deja solo los dispositivos que te llevas.",
+      "signInsSome_other": "{{count}} sesiones o navegadores más pueden acceder a tu cuenta. Deja solo los dispositivos que te llevas.",
+      "signInsNone": "Sesión iniciada solo en este dispositivo",
+      "review": "Revisar",
+      "title": "Antes de irte",
+      "body": "Este viaje incluye un país donde ser queer puede llevar a un proceso penal. Estos ajustes evitan que lo que hay en tu teléfono y en tu correo te delate."
+    },
+    "gatedDetail": {
+      "tag": {
+        "title": "Inicia sesión para ver este término",
+        "body": "Esta entrada del glosario trata material explícito y nadie del equipo editorial ha revisado aún su definición, por eso solo se muestra a miembros con sesión iniciada."
+      },
+      "title": "Inicia sesión para ver este lugar",
+      "body": "Este destino tiene un riesgo legal elevado para las personas LGBTQ+, por eso este contenido solo se muestra a miembros con sesión iniciada.",
+      "cta": "Iniciar sesión"
     }
   },
   "connections": {
