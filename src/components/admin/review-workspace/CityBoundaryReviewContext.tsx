@@ -3,6 +3,7 @@ import { useAuth } from '@/hooks/useAuth';
 import type { ReviewItem } from '@/hooks/useAdminReview';
 import { untypedSupabase } from '@/integrations/supabase/untyped';
 import { isCityBoundaryReview } from './cityBoundaryReview';
+import { Button } from '@/components/ui/button';
 
 interface BoundaryContext {
   assessment:
@@ -99,7 +100,13 @@ export function BoundaryReviewEvidence({
   );
 }
 
-function CurrentBoundaryContext({ item }: { item: ReviewItem }) {
+type RecheckProps = {
+  item: ReviewItem;
+  busy?: boolean;
+  onRecheck?: (token: string) => void;
+};
+
+function CurrentBoundaryContext({ item, busy = false, onRecheck }: RecheckProps) {
   const { user } = useAuth();
   const evidence = (item.meta.details as Record<string, unknown>).evidence;
   const query = useQuery({
@@ -115,15 +122,61 @@ function CurrentBoundaryContext({ item }: { item: ReviewItem }) {
     staleTime: 0,
     refetchOnMount: 'always',
   });
+  const stale = !query.isError && !query.isFetching && query.data?.assessment === 'stale';
+  const preview = useQuery({
+    queryKey: ['city-boundary-recheck-preview', user?.id, item.id, evidence],
+    enabled:
+      stale &&
+      !!onRecheck &&
+      !!user?.id &&
+      typeof evidence === 'string' &&
+      /^[0-9a-f]{32}$/.test(evidence),
+    queryFn: async ({ signal }) => {
+      const { data, error } = await untypedSupabase
+        .rpc('preview_city_boundary_recheck', { p_review_id: item.id })
+        .abortSignal(signal);
+      if (error) throw new Error(error.message);
+      return data as { token?: string } | null;
+    },
+    staleTime: 0,
+    refetchOnMount: 'always',
+    retry: false,
+  });
+  const token = preview.data?.token;
+  const canRecheck =
+    stale &&
+    !preview.isFetching &&
+    !preview.isError &&
+    typeof token === 'string' &&
+    /^[0-9a-f]{32}$/.test(token);
   return (
-    <BoundaryReviewEvidence
-      data={query.isError || query.isFetching ? null : query.data}
-      loading={query.isFetching}
-    />
+    <>
+      <BoundaryReviewEvidence
+        data={query.isError || query.isFetching ? null : query.data}
+        loading={query.isFetching}
+      />
+      {canRecheck && onRecheck && (
+        <div className="space-y-2 bg-muted p-4 text-sm">
+          <p>
+            The saved point now matches the linked region in the boundary check. Recheck to retire
+            only this old finding. This does not verify the actual location or approve publication.
+          </p>
+          <Button
+            type="button"
+            variant="soft"
+            size="sm"
+            disabled={busy}
+            onClick={() => onRecheck(token)}
+          >
+            Recheck corrected boundary
+          </Button>
+        </div>
+      )}
+    </>
   );
 }
 
-export function CityBoundaryReviewContext({ item }: { item: ReviewItem }) {
-  if (!isCityBoundaryReview(item)) return null;
-  return <CurrentBoundaryContext item={item} />;
+export function CityBoundaryReviewContext(props: RecheckProps) {
+  if (!isCityBoundaryReview(props.item)) return null;
+  return <CurrentBoundaryContext {...props} />;
 }

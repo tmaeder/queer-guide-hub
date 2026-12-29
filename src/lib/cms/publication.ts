@@ -122,12 +122,10 @@ export function recordPublication(
     }
     case 'events': {
       indexNote(row, notes);
-      // Organizer status is not an editorial archive. The public detail
-      // routes hide cancelled/unconfirmed occurrences even with Public on.
       if (status && status !== 'active') notes.push(`Event ${status}`);
       if (str(row.review_status) === 'archived')
         return { state: 'archived', model: 'record', notes };
-      if (row.is_public === false || status === 'cancelled' || status === 'unconfirmed')
+      if (row.is_public === false)
         return { state: 'draft', model: 'record', label: 'Not public', notes };
       return { state: 'published', model: 'record', notes };
     }

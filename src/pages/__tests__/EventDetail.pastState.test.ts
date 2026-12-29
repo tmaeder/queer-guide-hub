@@ -27,6 +27,18 @@ describe('isEventPast', () => {
 });
 
 describe('eventStatusLabel — the Ended chip', () => {
+  it.each(['Active', 'Cancelled', 'Postponed', 'Unconfirmed', 'Completed'])(
+    'shows %s even after the event date when liveness is unknown',
+    (label) => {
+      const event = ev({
+        start_date: PAST,
+        status: label.toLowerCase(),
+        liveness_status: 'unknown',
+      });
+      expect(eventStatusLabel(event)).toBe(label);
+    },
+  );
+
   it('labels a past event Ended', () => {
     expect(eventStatusLabel(ev({ start_date: PAST }))).toBe('Ended');
   });

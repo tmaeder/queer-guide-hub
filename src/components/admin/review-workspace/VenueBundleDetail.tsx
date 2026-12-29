@@ -13,7 +13,13 @@ import {
 import type { NoVenueReason } from '@/hooks/useReviewOutcome';
 import { NoFixedVenueOption } from './ReviewOutcomeOption';
 import { reviewHttpUrl } from './reviewEvidence';
-import { candidateEvidence, clearCandidate, groupBySeries, memberDate } from './venueBundle';
+import {
+  candidateEvidence,
+  clearCandidate,
+  groupBySeries,
+  memberCanLink,
+  memberDate,
+} from './venueBundle';
 
 function SourceLink({ url, label }: { url: string | null; label: string }) {
   const href = reviewHttpUrl(url);
@@ -54,7 +60,9 @@ export function VenueBundleDetail({
   const members = useMemo(() => query.data?.members ?? [], [query.data]);
   const candidates = query.data?.candidates ?? [];
   const series = useMemo(() => groupBySeries(members), [members]);
-  const selected = members.filter((member) => !excluded.has(member.event_id));
+  const selected = members.filter(
+    (member) => memberCanLink(member) && !excluded.has(member.event_id),
+  );
   const venueId = picked ?? (debounced ? null : clearCandidate(candidates));
   const venue = candidates.find((candidate) => candidate.id === venueId);
   const toggle = (rows: VenueBundleMember[], include: boolean) =>
@@ -162,7 +170,9 @@ export function VenueBundleDetail({
               </legend>
               <ul className="divide-y divide-border">
                 {series.map((group) => {
-                  const included = group.members.filter((m) => !excluded.has(m.event_id)).length;
+                  const eligible = group.members.filter(memberCanLink);
+                  const included = eligible.filter((m) => !excluded.has(m.event_id)).length;
+                  const needsReview = group.members.length - eligible.length;
                   return (
                     <li key={group.key} className="py-2">
                       <label className="flex cursor-pointer items-start gap-2 text-sm">
@@ -170,12 +180,13 @@ export function VenueBundleDetail({
                           type="checkbox"
                           aria-label={`${group.title}, ${group.members.length} ${group.members.length === 1 ? 'date' : 'dates'}`}
                           className="mt-1 size-4 accent-current"
-                          checked={included === group.members.length}
+                          disabled={eligible.length === 0}
+                          checked={eligible.length > 0 && included === eligible.length}
                           ref={(node) => {
                             if (node)
-                              node.indeterminate = included > 0 && included < group.members.length;
+                              node.indeterminate = included > 0 && included < eligible.length;
                           }}
-                          onChange={(event) => toggle(group.members, event.target.checked)}
+                          onChange={(event) => toggle(eligible, event.target.checked)}
                         />
                         <span className="min-w-0">
                           <span className="block font-medium">{group.title}</span>
@@ -185,6 +196,16 @@ export function VenueBundleDetail({
                               : `${group.members.length} dates, first ${memberDate(group.members[0])}`}{' '}
                             · {[...new Set(group.members.map((m) => m.source))].join(', ')}
                           </span>
+                          {needsReview > 0 && (
+                            <span className="block text-xs font-medium">
+                              {needsReview === 1
+                                ? '1 occurrence needs status review before linking.'
+                                : `${needsReview} occurrences need status review before linking.`}
+                            </span>
+                          )}
+                          {group.members.some((member) => member.date_status === 'projected') && (
+                            <span className="block text-xs">Contains projected dates.</span>
+                          )}
                         </span>
                       </label>
                       <div className="ml-6">
@@ -199,10 +220,12 @@ export function VenueBundleDetail({
                                     <input
                                       type="checkbox"
                                       className="size-4 accent-current"
-                                      checked={!excluded.has(member.event_id)}
+                                      disabled={!memberCanLink(member)}
+                                      checked={memberCanLink(member) && !excluded.has(member.event_id)}
                                       onChange={(event) => toggle([member], event.target.checked)}
                                     />
                                     {memberDate(member)}
+                                    {!memberCanLink(member) ? ' · Review occurrence status' : ''}
                                     {member.address && member.address !== bundle.address
                                       ? ` · ${member.address}`
                                       : ''}

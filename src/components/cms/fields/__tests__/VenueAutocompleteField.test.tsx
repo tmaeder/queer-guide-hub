@@ -52,6 +52,41 @@ async function pick(venue: object, values: object) {
 describe('VenueAutocompleteField', () => {
   beforeEach(() => vi.clearAllMocks());
 
+  it('excludes merged venue aliases before the result limit and never links them', async () => {
+    const alias = {
+      ...ennis,
+      id: 'merged-alias',
+      address: 'Old alias address',
+      duplicate_of_id: ennis.id,
+    };
+    const canonical = { ...ennis, duplicate_of_id: null };
+    listFromWhere.mockResolvedValue([alias, canonical]);
+    const setFields = vi.fn();
+    render(
+      <VenueAutocompleteField
+        field={field}
+        value=""
+        onChange={vi.fn()}
+        setFields={setFields}
+        allValues={{ city_id: 'ennis' }}
+      />,
+    );
+    fireEvent.click(screen.getByRole('combobox'));
+    const option = await screen.findByText(ennis.name);
+    expect(listFromWhere).toHaveBeenCalledWith(
+      'venues',
+      expect.stringContaining('duplicate_of_id'),
+      expect.arrayContaining([
+        { col: 'duplicate_of_id', val: null, op: 'is' },
+        { col: 'city_id', val: 'ennis' },
+      ]),
+      expect.objectContaining({ limit: 20 }),
+    );
+    expect(screen.queryByText('Old alias address')).not.toBeInTheDocument();
+    fireEvent.click(option);
+    expect(setFields).toHaveBeenCalledWith(expect.objectContaining({ venue_id: ennis.id }));
+  });
+
   it('drops the Dublin position and takes the postcode when the event moves to Ennis', async () => {
     expect(await pick(ennis, dublin)).toMatchObject({
       venue_id: 'hotel',

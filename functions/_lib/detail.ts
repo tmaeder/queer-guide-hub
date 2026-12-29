@@ -28,6 +28,13 @@ import {
 } from '../../src/lib/glossaryLinks';
 import { getGlossaryVocabulary } from './glossaryVocabulary';
 import { SITE_ORIGIN, DEFAULT_OG_IMAGE, type RouteMeta } from './routeMeta';
+import {
+  eventState,
+  eventStateLabel,
+  eventStatusLd,
+  eventDateAvailable,
+} from '../../src/lib/eventStatus';
+export { eventStatusLd };
 import { safeOgImage } from './safeOgImage';
 import { openingHoursSpecification, openingHoursText } from './venueHours';
 import { categoryLabel, categoryLabelTitle } from './categoryLabels';
@@ -37,6 +44,7 @@ import { organizationMeta, type OrganizationMetaSource } from '../../src/lib/org
 import { TITLE_SUFFIX } from '../../src/lib/siteTitle';
 import { descriptionSummary } from '../../src/lib/descriptionText';
 import { isCityCentroid } from '../../src/lib/eventCoordinates';
+import { isAgendaqIndexedSchedule } from '../../src/lib/agendaqSchedule';
 import {
   eventBoundCalendarDay,
   eventBoundIsDateOnly,
@@ -46,6 +54,7 @@ import {
 import { hookWithCurrentLegalYear } from '../../supabase/functions/_shared/rights/hook-year';
 import { trimTrailingSlashes } from '../../src/lib/trimTrailingSlashes';
 import { isAdminOnlyClosedVenue } from '../../src/lib/venueClosureLabel';
+import { publicVenueDiscoveryFilter } from './venueDiscovery';
 import { cleanAuthor } from '../../src/utils/htmlDecode';
 import {
   formatAddressInline,
@@ -482,12 +491,7 @@ async function tagLinkedContentHtml(env: Env, tagId: string, tagName: string): P
   };
 
   const [venues, events, news] = await Promise.all([
-    gated(
-      'venues',
-      'venues',
-      'name,slug',
-      'slug=not.is.null&seo_indexable=eq.true&safety_gated=eq.false&duplicate_of_id=is.null',
-    ),
+    gated('venues', 'venues', 'name,slug', publicVenueDiscoveryFilter()),
     gated(
       'event',
       'events',
@@ -935,15 +939,8 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
   const rows = await fetchRows(
     env,
     'events',
-    'id,parent_event_id,title,slug,description,address,city,state,country,postal_code,start_date,end_date,latitude,longitude,images,ticket_url,social_links,organizer_name,venue_name,price_min,price_max,is_free,currency,liveness_status,event_type,timezone,updated_at,safety_gated,status,seo_indexable,date_status,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status,end_date_precision:field_provenance->end_date->>precision,coordinate_provenance:field_provenance->latitude,cities(slug,seo_indexable,duplicate_of_id,shell_status)',
-    // status=not.in.(cancelled,unconfirmed) is the archive gate — the existence engine writes
-    // 'cancelled' to archive an event, and sitemap-events.xml.ts already
-    // excludes it, but this renderer did not, so an archived event kept a fully
-    // indexable crawler page. 'unconfirmed' is a recurring-series date beyond the
-    // publication horizon (99991797618787): not published until a source lists
-    // it again. 'completed' is deliberately NOT excluded: this
-    // corpus is ~99% past events and they legitimately keep their pages.
-    `slug=eq.${encodeURIComponent(slug)}&duplicate_of_id=is.null&status=not.in.(cancelled,unconfirmed)`,
+    'id,parent_event_id,title,slug,description,address,city,state,country,postal_code,start_date,end_date,latitude,longitude,images,ticket_url,social_links,organizer_name,venue_name,price_min,price_max,is_free,currency,liveness_status,event_type,timezone,updated_at,safety_gated,status,seo_indexable,date_status,schedule_source:schedule->>source,schedule_kind:schedule->>kind,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status,end_date_precision:field_provenance->end_date->>precision,coordinate_provenance:field_provenance->latitude,cities(slug,seo_indexable,duplicate_of_id,shell_status)',
+    `slug=eq.${encodeURIComponent(slug)}&duplicate_of_id=is.null&is_public=eq.true&or=(review_status.is.null,review_status.neq.archived)`,
     1,
   );
   const row = rows[0] ?? null;
@@ -954,9 +951,16 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
   const description = stringField(row, 'description') ?? '';
   const city = stringField(row, 'city');
   const country = stringField(row, 'country');
-  const timePending = row.start_date_precision === 'day' && row.start_time_status === 'pending';
-  const startDate = eventDateField(row, 'start_date');
-  const endDate = eventDateField(row, 'end_date');
+  const state = {
+    status: stringField(row, 'status'),
+    liveness_status: stringField(row, 'liveness_status'),
+  };
+  const statusLabel = eventStateLabel(state);
+  const indexedSchedule = isAgendaqIndexedSchedule(row);
+  const timePending =
+    !indexedSchedule && row.start_date_precision === 'day' && row.start_time_status === 'pending';
+  const startDate = indexedSchedule ? undefined : eventDateField(row, 'start_date');
+  const endDate = indexedSchedule ? undefined : eventDateField(row, 'end_date');
   const bounds = eventDateBounds(row);
   const startCalendarDate = eventBoundCalendarDay(bounds, 'start_date') || undefined;
   const endCalendarDate = eventBoundCalendarDay(bounds, 'end_date') || undefined;
@@ -988,7 +992,8 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
   const body = `<main data-prerendered="bot-ua">
     <article>
       <h1>${escape(title)}</h1>
-      ${expectedMonth ? `<p><strong>When:</strong> Expected ${escape(expectedMonth)} (date not yet confirmed)</p>` : startDate ? `<p><strong>When:</strong> <time datetime="${escape(startDate)}">${escape(startCalendarDate ?? startDate)}</time>${endDate ? ` – <time datetime="${escape(endDate)}">${escape(endCalendarDate ?? endDate)}</time>` : ''}</p>` : ''}
+      ${statusLabel ? `<p>${escape(statusLabel)}</p>` : ''}
+      ${indexedSchedule ? '<p><strong>When:</strong> Multiple scheduled dates. See the event schedule for individual sessions.</p>' : expectedMonth ? `<p><strong>When:</strong> Expected ${escape(expectedMonth)} (date not yet confirmed)</p>` : startDate ? `<p><strong>When:</strong> <time datetime="${escape(startDate)}">${escape(startCalendarDate ?? startDate)}</time>${endDate ? ` – <time datetime="${escape(endDate)}">${escape(endCalendarDate ?? endDate)}</time>` : ''}</p>` : ''}
       ${timePending ? `<p>${row.status === 'completed' ? 'Start time unknown' : 'Time to be announced'}.</p>` : ''}
       ${city ? `<p><strong>Where:</strong> ${escape([stringField(row, 'venue_name'), stringField(row, 'address'), city, country].filter(Boolean).join(', '))}</p>` : ''}
       ${description ? paragraphsHtmlLinked(description, glossary) : ''}
@@ -1009,7 +1014,7 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
     description: descriptionSummary(description) || undefined,
     startDate,
     endDate,
-    eventStatus: eventStatusLd(stringField(row, 'liveness_status')),
+    eventStatus: eventStatusLd(eventState(state)),
     eventAttendanceMode:
       stringField(row, 'liveness_status') === 'moved_online'
         ? 'https://schema.org/OnlineEventAttendanceMode'
@@ -1049,9 +1054,10 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
     // is canonical (useMeta skips the SPA copy), so it must carry them too.
     sameAs: socialSameAs(row.social_links as Record<string, unknown> | null),
     offers:
-      stringField(row, 'ticket_url') ||
-      numField(row, 'price_min') !== undefined ||
-      row.is_free === true
+      eventDateAvailable(state) &&
+      (stringField(row, 'ticket_url') ||
+        numField(row, 'price_min') !== undefined ||
+        row.is_free === true)
         ? eventOfferLd(row)
         : undefined,
   };
@@ -1066,37 +1072,19 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
   // its own row, an umbrella has to look its children up. `p_limit` is capped
   // because subEvent is a hint for a crawler, not a sitemap — the day-part pages
   // are in sitemap-events.xml on their own account.
-  await attachProgrammeLd(env, row, eventLd);
+  if (!indexedSchedule) await attachProgrammeLd(env, row, eventLd);
 
   // seo_indexable was in neither the select nor this return, so an event page
   // was indexable whatever the column said. The stale comment further down this
   // file claiming eventDetail "already" honoured it was simply wrong.
-  // No Event block for a projected date: schema.org needs an exact startDate and we don't have one.
+  // Neither a projected date nor a schedule container is an exact, separately
+  // addressable event; its source span must not be indexed as one continuous Event.
   return {
     meta,
     body,
-    jsonLd: expectedMonth ? '' : renderLd(prune(eventLd)),
+    jsonLd: expectedMonth || indexedSchedule ? '' : renderLd(prune(eventLd)),
     indexable: row.seo_indexable !== false,
   };
-}
-
-/**
- * schema.org eventStatus from the Event Truth Loop's liveness_status. This was
- * a literal EventScheduled, so a postponed or moved-online event told Google it
- * was on as planned. Unknown / live / sold_out / dead_link are all "scheduled":
- * none of them says the date changed.
- */
-export function eventStatusLd(liveness: string | undefined): string {
-  switch (liveness) {
-    case 'cancelled':
-      return 'https://schema.org/EventCancelled';
-    case 'postponed':
-      return 'https://schema.org/EventPostponed';
-    case 'moved_online':
-      return 'https://schema.org/EventMovedOnline';
-    default:
-      return 'https://schema.org/EventScheduled';
-  }
 }
 
 /**

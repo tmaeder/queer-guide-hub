@@ -1,6 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  publicVenueDiscoveryFilter,
+  publicVenueListDiscoveryFilter,
+} from '../../../functions/_lib/venueDiscovery';
 
 /**
  * The hub pages served Googlebot ZERO links to any detail page.
@@ -31,6 +35,27 @@ function filterLiterals(src: string): string[] {
   return [...src.matchAll(/'([^']*(?:slug=not\.is\.null|seo_indexable=)[^']*)'/g)].map((m) => m[1]);
 }
 
+const FIXED_TIME = new Date('2026-12-28T12:00:00Z');
+
+/** Parse each table's own spec, never borrowing the next spec's filter. A
+ * shared filter is allowed only for the explicitly known venue discovery
+ * helper, whose actual deterministic output is still tested below. */
+function hubFilters(): { table: string; filter: string }[] {
+  return [...hubLinksSrc.matchAll(/table: '([^']+)',([\s\S]*?)(?=\btable: '|$)/g)].map(
+    ([, table, block]) => {
+      const match = /filter:\s*(?:'([^']+)'|`([^`]+)`|(publicVenueListDiscoveryFilter)\b)/.exec(
+        block,
+      );
+      expect(match, `no filter found for ${table}`).not.toBeNull();
+      if (match![3]) {
+        expect(table).toBe('venues');
+        return { table, filter: publicVenueListDiscoveryFilter(FIXED_TIME) };
+      }
+      return { table, filter: match![1] ?? match![2] };
+    },
+  );
+}
+
 describe('hub crawl links — safety gate', () => {
   // Tables whose rows can be safety-gated. Stated explicitly rather than
   // derived, so ADDING a gated table to hubLinks without adding it here is a
@@ -39,13 +64,9 @@ describe('hub crawl links — safety gate', () => {
 
   for (const table of GATED) {
     it(`${table} filter excludes safety_gated rows`, () => {
-      // The spec block for this table, up to the next table's block.
-      const at = hubLinksSrc.indexOf(`table: '${table}'`);
-      expect(at, `no hub spec for ${table}`).toBeGreaterThan(-1);
-      const block = hubLinksSrc.slice(at, at + 700);
-      const filter = /filter:\s*(?:'([^']+)'|`([^`]+)`)/.exec(block);
-      expect(filter, `no filter found for ${table}`).not.toBeNull();
-      expect(filter![1] ?? filter![2]).toContain('safety_gated=eq.false');
+      const specs = hubFilters().filter((spec) => spec.table === table);
+      expect(specs.length, `no hub spec for ${table}`).toBeGreaterThan(0);
+      for (const { filter } of specs) expect(filter).toContain('safety_gated=eq.false');
     });
   }
 
@@ -82,12 +103,9 @@ describe('hub crawl links — safety gate', () => {
   };
 
   it("every hub filter carries its table's indexability gate", () => {
-    const specs = [
-      ...hubLinksSrc.matchAll(/table: '([^']+)',[\s\S]{0,700}?filter:\s*(?:'([^']+)'|`([^`]+)`)/g),
-    ];
+    const specs = hubFilters();
     expect(specs.length).toBeGreaterThanOrEqual(7);
-    for (const [, table, literal, template] of specs) {
-      const filter = literal ?? template;
+    for (const { table, filter } of specs) {
       const gate = INDEXABLE_GATE[table];
       expect(gate, `no indexability gate declared for hub table '${table}'`).toBeTruthy();
       expect(filter, `${table} hub filter is missing its indexability gate`).toContain(gate);
@@ -111,7 +129,6 @@ describe('hub crawl links — safety gate', () => {
     // already-reviewed sitemap gates. Without this the two silently diverge and
     // the crawler body starts advertising rows the sitemap refuses to list.
     const pairs: [string, string][] = [
-      ['venues', 'functions/sitemap-venues.xml.ts'],
       ['personality_public_profiles', 'functions/sitemap-personalities.xml.ts'],
       ['hotels', 'functions/sitemap-hotels.xml.ts'],
       ['news_sources', 'functions/sitemap-podcasts.xml.ts'],
@@ -119,10 +136,9 @@ describe('hub crawl links — safety gate', () => {
       ['marketplace_listings', 'functions/sitemap-marketplace.xml.ts'],
     ];
     for (const [table, file] of pairs) {
-      const at = hubLinksSrc.indexOf(`table: '${table}'`);
-      const block = hubLinksSrc.slice(at, at + 700);
-      const match = /filter:\s*(?:'([^']+)'|`([^`]+)`)/.exec(block)!;
-      const hubFilter = match[1] ?? match[2];
+      const spec = hubFilters().find((spec) => spec.table === table);
+      expect(spec, `no hub spec for ${table}`).toBeDefined();
+      const hubFilter = spec!.filter;
       const sitemapFilters = filterLiterals(read(file));
       expect(
         sitemapFilters.some(
@@ -133,6 +149,29 @@ describe('hub crawl links — safety gate', () => {
         `${table}: hub filter "${hubFilter}" matches no publication gate in ${file}`,
       ).toBe(true);
     }
+  });
+  it('venue discovery shares the sitemap gate, with the SPA list closure rule added to the hub', () => {
+    const hub = hubFilters().find((spec) => spec.table === 'venues');
+    expect(hub).toBeDefined();
+    expect(hubLinksSrc).toMatch(
+      /table: 'venues',[\s\S]{0,160}?filter: publicVenueListDiscoveryFilter/,
+    );
+    for (const file of ['functions/sitemap-venues.xml.ts', 'functions/sitemap-spots.xml.ts']) {
+      expect(read(file)).toMatch(
+        /'venues',\s*'slug,updated_at',[\s\S]{0,400}?publicVenueDiscoveryFilter\(\) \+ part/,
+      );
+    }
+    const sitemap = publicVenueDiscoveryFilter(FIXED_TIME);
+    for (const clause of [
+      'slug=not.is.null',
+      'seo_indexable=eq.true',
+      'safety_gated=eq.false',
+      'duplicate_of_id=is.null',
+      'review_status=neq.archived',
+    ]) {
+      expect(sitemap).toContain(clause);
+    }
+    expect(hub!.filter).toBe(sitemap + '&closed_at=is.null');
   });
 });
 
@@ -229,12 +268,16 @@ describe('hub crawl links — rendering', () => {
     const html = await mod.buildHubLinksHtml({} as never, '/travel');
     expect(html).toContain('Researched destination introductions');
     expect(html).toContain('href="/city/minneapolis"');
-    const researched = calls.find((call) => call.filter.includes('field_provenance->description->>source'));
+    const researched = calls.find((call) =>
+      call.filter.includes('field_provenance->description->>source'),
+    );
     expect(researched).toMatchObject({ table: 'cities', limit: 100, order: 'name.asc,slug.asc' });
     expect(researched?.filter).toContain('seo_indexable=eq.true');
     expect(researched?.filter).toContain('duplicate_of_id=is.null');
     expect(researched?.filter).toContain('shell_status=not.in.(ghost,merged)');
-    expect(researched?.filter).toContain('field_provenance->description->>source=eq.editorial-primary-sources');
+    expect(researched?.filter).toContain(
+      'field_provenance->description->>source=eq.editorial-primary-sources',
+    );
   });
 
   it('/cities links cities', async () => {
