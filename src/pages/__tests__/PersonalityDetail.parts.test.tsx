@@ -196,6 +196,9 @@ it('loads only selected media, ignores untrusted hosts and leaves social profile
     media_5: 'https://music.youtube.com/playlist?list=PLexample1234',
     media_6: 'https://youtube.com.example.org/watch?v=abcdefghijk',
     media_7: 'javascript:alert(1)',
+    media_8: 'https://www.youtube.com/watch?v=12345678901',
+    media_title_8: 'Example film',
+    media_kind_8: 'trailer',
   };
   const { container } = render(
     <MemoryRouter>
@@ -205,6 +208,9 @@ it('loads only selected media, ignores untrusted hosts and leaves social profile
   expect(container.querySelector('iframe')).toBeNull();
   const buttons = screen.getAllByRole('button', { name: /Video · YouTube|Playlist/ });
   expect(buttons).toHaveLength(5);
+  expect(screen.getByRole('button', { name: /Movie trailer · YouTube/ })).toHaveTextContent(
+    'Example film',
+  );
   expect(buttons[4]).toHaveTextContent('Example interview');
   const sources = [
     'https://open.spotify.com/embed/playlist/1234567890123456789012',

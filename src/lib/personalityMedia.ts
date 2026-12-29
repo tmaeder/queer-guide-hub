@@ -1,6 +1,7 @@
 export const mediaKey = /^media_\d+$/;
 
-export const mediaTitlePattern = /^media_title_\d+$/;
+export const mediaMetadataPattern = /^media_(?:title|kind)_\d+$/;
+export const mediaKindKey = (key: string) => key.replace('media_', 'media_kind_');
 export const mediaTitleKey = (key: string) => key.replace('media_', 'media_title_');
 
 export function personalityMedia(value: unknown) {
@@ -23,13 +24,13 @@ export function personalityMedia(value: unknown) {
       return {
         provider: 'YouTube' as const,
         src: base + 'videoseries?list=' + list,
-        trailer: false,
+        video: false,
       };
     }
     const id =
       host === 'youtu.be' ? path.slice(1) : path === '/watch' ? url.searchParams.get('v') : null;
     if (id && /^[\w-]{11}$/.test(id)) {
-      return { provider: 'YouTube' as const, src: base + id, trailer: true };
+      return { provider: 'YouTube' as const, src: base + id, video: true };
     }
   }
   const spotify = path.match(/^\/(?:intl-[a-z]+\/)?playlist\/([a-zA-Z0-9]{22})$/);
@@ -37,14 +38,14 @@ export function personalityMedia(value: unknown) {
     return {
       provider: 'Spotify' as const,
       src: 'https://open.spotify.com/embed/playlist/' + spotify[1],
-      trailer: false,
+      video: false,
     };
   }
   if (host === 'music.apple.com' && /^\/[a-z]{2}\/playlist\/(?:[^/]+\/)?pl\.[\w-]+$/.test(path)) {
     return {
       provider: 'Apple Music' as const,
       src: 'https://embed.music.apple.com' + path,
-      trailer: false,
+      video: false,
     };
   }
   if (
@@ -56,7 +57,7 @@ export function personalityMedia(value: unknown) {
       src:
         'https://w.soundcloud.com/player/?url=' +
         encodeURIComponent('https://soundcloud.com' + path),
-      trailer: false,
+      video: false,
     };
   }
   return null;
