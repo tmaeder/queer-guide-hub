@@ -588,7 +588,7 @@ function PersonalityMedia({ personality }: { personality: Personality }) {
           .sort((a, b) => Number(a.trailer) - Number(b.trailer))
           .map(({ provider, src, trailer, url, key, title }) => {
             const kind = trailer
-              ? t('pages.personalities.ui.trailer', 'Movie trailer')
+              ? t('common.video', 'Video')
               : t('pages.personalities.ui.playlist', 'Playlist');
             const label = title || personality.name;
             const caption = `${kind} · ${provider}`;
