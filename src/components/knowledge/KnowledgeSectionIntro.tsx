@@ -72,23 +72,23 @@ export function KnowledgeSectionIntro({
   const { pathname, search } = useLocation();
   const destination = (to: string) => (to.startsWith('#') ? `${pathname}${search}${to}` : to);
   return (
-    <div className="knowledge-section-intro grid gap-4 lg:grid-cols-12">
-      <div className="grid min-w-0 gap-4 lg:col-span-7">
-        <div className="knowledge-overview-tile flex min-w-0 flex-col justify-center rounded-panel bg-track-pink p-4 text-track-ring md:p-8">
-          <h1 className="m-0 max-w-reading break-words text-balance font-display text-headline leading-tight sm:text-display md:text-hero">
+    <div className="knowledge-section-intro grid gap-4 lg:grid-cols-12 lg:items-center">
+      <div className="grid min-w-0 gap-4 lg:col-span-8">
+        <div className="flex min-w-0 flex-col justify-center rounded-panel bg-card p-4 md:p-8">
+          <h1 className="m-0 max-w-reading break-words text-balance font-display text-headline leading-tight sm:text-display">
             {title}
           </h1>
-          <p className="mt-6 max-w-reading text-balance text-title leading-relaxed">
+          <p className="mt-4 max-w-reading text-pretty text-body-lg leading-relaxed">
             {introduction}
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-4">
+          <div className="mt-4 flex flex-wrap items-center gap-4">
             <LocalizedLink
               to={
                 primary.to.startsWith('#')
                   ? { pathname, search, hash: primary.to }
                   : destination(primary.to)
               }
-              className="inline-flex min-h-11 max-w-full items-center gap-4 rounded-element bg-track-ring px-4 py-4 font-bold text-white no-underline hover:underline underline-offset-4 sm:px-6"
+              className="inline-flex min-h-11 max-w-full items-center gap-4 rounded-element bg-track-pink px-4 py-4 font-bold text-track-ring no-underline hover:underline underline-offset-4 sm:px-6"
             >
               {primary.label}
               <TransitIcon name="arrow-right" size={20} className="shrink-0" />
@@ -100,7 +100,7 @@ export function KnowledgeSectionIntro({
                     ? { pathname, search, hash: secondary.to }
                     : destination(secondary.to)
                 }
-                className="inline-flex min-h-11 max-w-full items-center font-bold text-track-ring underline underline-offset-4"
+                className="inline-flex min-h-11 max-w-full items-center font-bold text-foreground underline underline-offset-4"
               >
                 {secondary.label}
               </LocalizedLink>
@@ -113,7 +113,7 @@ export function KnowledgeSectionIntro({
           </div>
         )}
       </div>
-      <div className="min-w-0 self-start rounded-panel bg-card p-4 md:p-8 lg:col-span-5">
+      <div className="min-w-0 lg:col-span-4">
         {media ?? (photo && <KnowledgePhoto photo={photo} priority />)}
       </div>
     </div>
@@ -126,7 +126,7 @@ export function KnowledgeSectionLinks({ links }: { links: { to: string; label: s
   return (
     <nav
       aria-label={t('knowledge.editorial.exploreSection', 'Explore this section')}
-      className="knowledge-overview-tile rounded-panel bg-track-yellow p-4 text-track-ring md:p-8"
+      className="rounded-panel bg-card p-4 md:px-8"
     >
       <h2 className="font-display text-headline leading-tight">
         {t('knowledge.editorial.exploreSection', 'Explore this section')}
@@ -136,7 +136,7 @@ export function KnowledgeSectionLinks({ links }: { links: { to: string; label: s
           <li key={link.to}>
             <LocalizedLink
               to={link.to.startsWith('#') ? { pathname, search, hash: link.to } : link.to}
-              className="inline-flex min-h-11 items-center gap-4 font-bold text-track-ring no-underline underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center gap-4 font-bold text-foreground no-underline underline-offset-4 hover:underline"
             >
               {link.label}
               <TransitIcon name="arrow-right" size={16} />

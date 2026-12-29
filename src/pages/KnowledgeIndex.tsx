@@ -14,18 +14,19 @@ import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useMeta } from '@/hooks/useMeta';
 import TagsIndex from './TagsIndex';
 
-const SECTION_TILES = [
-  'bg-track-blue lg:col-span-3',
-  'bg-track-pink lg:col-span-3',
-  'bg-track-yellow lg:col-span-2',
-  'bg-track-green lg:col-span-2',
-  'bg-track-pink lg:col-span-2',
-  'bg-track-blue lg:col-span-3',
-  'bg-track-yellow lg:col-span-3',
-  'bg-track-green lg:col-span-2',
-  'bg-track-pink lg:col-span-2',
-  'bg-track-blue lg:col-span-2',
-];
+const GROUPS = [
+  {
+    key: 'personal',
+    label: 'Personal life',
+    sections: ['identity', 'sex-relationships', 'health'],
+  },
+  {
+    key: 'culture',
+    label: 'Culture & history',
+    sections: ['culture', 'personalities', 'history', 'days'],
+  },
+  { key: 'world', label: 'Places & rights', sections: ['places', 'rights', 'safety'] },
+] as const;
 
 const BROWSE_PARAMS = [
   'q',
@@ -56,24 +57,17 @@ function KnowledgeLanding() {
   });
   return (
     <>
-      <PageContainer as="header" className="space-y-4 pb-0 md:pb-0">
-        <div className="grid gap-4 lg:grid-cols-12">
-          <div className="grid min-w-0 content-start gap-4 lg:col-span-7">
-            <div className="knowledge-overview-tile flex min-w-0 flex-col items-start rounded-panel bg-track-pink p-4 text-track-ring md:p-8">
-              <h1 className="m-0 break-words text-balance font-display text-display leading-tight md:text-hero">
-                {t('knowledge.title', 'Knowledge')}
-              </h1>
-              <p className="mt-6 max-w-reading text-balance text-title leading-relaxed">{lede}</p>
-              <LocalizedLink
-                to={{ pathname, search, hash: '#knowledge-sections' }}
-                className="mt-8 inline-flex min-h-11 max-w-full items-center gap-4 rounded-element bg-track-ring px-6 py-4 font-bold text-white no-underline hover:underline underline-offset-4"
-              >
-                {t('knowledge.exploreSections', 'Explore sections')}
-                <TransitIcon name="arrow-right" size={20} className="shrink-0" />
-              </LocalizedLink>
-            </div>
+      <PageContainer as="header" className="pb-0 md:pb-0">
+        <div className="grid items-center gap-6 rounded-panel bg-card p-4 md:grid-cols-[2fr_1fr] md:p-8 lg:gap-12">
+          <div className="min-w-0">
+            <h1 className="m-0 break-words font-display text-headline leading-tight sm:text-display lg:text-hero">
+              {t('knowledge.title', 'Knowledge')}
+            </h1>
+            <p className="mt-4 max-w-reading text-pretty text-body sm:text-body-lg leading-relaxed">
+              {lede}
+            </p>
             <form
-              className="knowledge-overview-tile rounded-panel bg-track-blue p-4 text-track-ring md:p-8"
+              className="mt-6 flex max-w-reading items-center gap-2 rounded-element bg-surface-container-high p-2"
               role="search"
               aria-label={t('knowledge.searchAll', 'Search Knowledge')}
               onSubmit={(event) => {
@@ -82,29 +76,41 @@ function KnowledgeLanding() {
                 if (query) navigate(`/tags?${new URLSearchParams({ q: query })}`);
               }}
             >
-              <label htmlFor="knowledge-search" className="mb-4 block text-title font-bold">
+              <label htmlFor="knowledge-search" className="sr-only">
                 {t('knowledge.searchAll', 'Search Knowledge')}
               </label>
-              <div className="flex flex-col gap-4 sm:flex-row">
-                <Input
-                  id="knowledge-search"
-                  name="q"
-                  type="search"
-                  className="min-h-11 scroll-mt-24 border-track-ring/40 bg-track-ring/5 text-track-ring placeholder:text-track-ring/70 focus-visible:ring-track-ring"
-                  placeholder={t('knowledge.searchPlaceholder', 'Search by topic or keyword')}
-                  maxLength={200}
-                  required
-                />
-                <Button
-                  type="submit"
-                  className="min-h-11 bg-track-ring text-white hover:bg-track-ring/85"
-                >
-                  {t('common.search', 'Search')}
-                </Button>
-              </div>
+
+              <Input
+                id="knowledge-search"
+                name="q"
+                type="search"
+                className="min-h-11 min-w-0 flex-1 scroll-mt-24 border-0 bg-transparent px-2 shadow-none"
+                placeholder={t('common.search', 'Search')}
+                maxLength={200}
+                required
+              />
+              <Button
+                type="submit"
+                className="min-h-11 bg-track-pink px-2 text-track-ring hover:bg-track-pink/90 sm:px-6"
+              >
+                <span className="sr-only sm:not-sr-only">{t('common.search', 'Search')}</span>
+                <TransitIcon name="arrow-right" size={20} className="sm:hidden rtl:rotate-180" />
+              </Button>
             </form>
+            <div className="mt-4 flex flex-wrap gap-x-6">
+              {GROUPS.map((group) => (
+                <LocalizedLink
+                  key={group.key}
+                  to={{ pathname, search, hash: '#knowledge-' + group.key }}
+                  className="inline-flex min-h-11 items-center gap-2 text-15 font-bold text-foreground underline-offset-4 hover:underline"
+                >
+                  {t(`knowledge.directory.${group.key}`, group.label)}
+                  <TransitIcon name="arrow-right" size={16} className="rotate-90" />
+                </LocalizedLink>
+              ))}
+            </div>
           </div>
-          <div className="min-w-0 self-start rounded-panel bg-card p-4 md:p-8 lg:col-span-5">
+          <div className="hidden min-w-0 md:block">
             <KnowledgePhoto
               photo={{
                 ...KNOWLEDGE_EDITORIAL.identity.feature.photo,
@@ -124,60 +130,73 @@ function KnowledgeLanding() {
           aria-label={t('knowledge.navigation', 'Knowledge sections')}
           className="scroll-mt-24"
         >
-          <h2 className="mb-4 text-balance font-display text-headline leading-tight md:text-display">
+          <h2 className="mb-6 font-display text-headline leading-tight">
             {t('knowledge.exploreSections', 'Explore sections')}
           </h2>
-          <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-6">
-            {KNOWLEDGE_SECTIONS.map((section, index) => {
-              const photo = KNOWLEDGE_PHOTOS_BY_SECTION[section.id];
-              return (
-                <li
-                  key={section.id}
-                  className={`knowledge-overview-tile min-w-0 ${SECTION_TILES[index] ?? 'bg-track-yellow lg:col-span-2'} rounded-panel text-track-ring`}
-                >
-                  <figure className="m-0 flex h-full min-w-0 flex-col">
-                    <LocalizedLink
-                      to={section.to}
-                      className="group block flex-1 rounded-panel p-4 pb-0 text-track-ring no-underline md:p-8 md:pb-0"
-                    >
-                      <Image
-                        src={`/images/knowledge/${photo.file}.webp`}
-                        alt={t(`knowledge.editorial.${section.id}.photos.${photo.file}`, photo.alt)}
-                        aspect="auto"
-                        frameClassName="aspect-[4/3]"
-                        rounded="container"
-                        objectPosition={photo.position}
-                        sizes={
-                          index === 0 || index === 1 || index === 5 || index === 6
-                            ? '(min-width: 640px) 50vw, 100vw'
-                            : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'
-                        }
-                        fallbackEntityType="default"
-                        fallbackKey={photo.file}
-                      />
-                      <div className="mt-6 flex min-h-11 items-start justify-between gap-4">
-                        <h3 className="text-balance font-display text-headline leading-tight group-hover:underline underline-offset-4">
-                          {t(`knowledge.sections.${section.id}.label`, section.label)}
-                        </h3>
-                        <TransitIcon name="arrow-right" size={24} className="mt-2 shrink-0" />
-                      </div>
-                      <p className="mt-4 max-w-reading text-body-lg leading-relaxed">
-                        {t(`knowledge.sections.${section.id}.description`, section.description)}
-                      </p>
-                    </LocalizedLink>
-                    <figcaption className="px-4 pb-4 pt-2 md:px-8 md:pb-8">
-                      <a
-                        href={photo.source}
-                        className="inline-flex min-h-11 items-center no-underline underline-offset-4 hover:underline"
-                      >
-                        <ImageCredit credit={photo.credit} className="text-track-ring" />
-                      </a>
-                    </figcaption>
-                  </figure>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="grid items-start gap-6 lg:grid-cols-3">
+            {GROUPS.map((group) => (
+              <section
+                key={group.key}
+                id={'knowledge-' + group.key}
+                className="scroll-mt-24 min-w-0 rounded-panel bg-card px-4 pt-6 xl:px-6"
+              >
+                <h3 className="mb-4 break-words font-display text-title leading-tight">
+                  {t(`knowledge.directory.${group.key}`, group.label)}
+                </h3>
+                <ul className="m-0 list-none p-0">
+                  {group.sections.map((id) => {
+                    const section = KNOWLEDGE_SECTIONS.find((item) => item.id === id)!;
+                    const photo = KNOWLEDGE_PHOTOS_BY_SECTION[id];
+                    return (
+                      <li key={id} className="border-t border-border-hairline">
+                        <figure className="m-0 py-4">
+                          <LocalizedLink
+                            to={section.to}
+                            className="group grid grid-cols-[4rem_minmax(0,1fr)] items-start gap-4 rounded-element text-foreground no-underline"
+                          >
+                            <Image
+                              src={`/images/knowledge/${photo.file}.webp`}
+                              alt={t(`knowledge.editorial.${id}.photos.${photo.file}`, photo.alt)}
+                              aspect="auto"
+                              frameClassName="aspect-square"
+                              rounded="container"
+                              objectPosition={photo.position}
+                              sizes="64px"
+                              fallbackEntityType="default"
+                              fallbackKey={photo.file}
+                            />
+                            <div className="break-words">
+                              <div className="flex items-start justify-between gap-2">
+                                <h4 className="text-body-lg font-bold leading-snug underline-offset-4 group-hover:underline">
+                                  {t(`knowledge.sections.${id}.label`, section.label)}
+                                </h4>
+                                <TransitIcon
+                                  name="arrow-right"
+                                  size={16}
+                                  className="mt-1 shrink-0 rtl:rotate-180"
+                                />
+                              </div>
+                              <p className="mt-1 text-15 leading-normal text-muted-foreground">
+                                {t(`knowledge.sections.${id}.description`, section.description)}
+                              </p>
+                            </div>
+                          </LocalizedLink>
+                          <figcaption className="ms-20">
+                            <a
+                              href={photo.source}
+                              className="inline-flex min-h-6 items-center no-underline underline-offset-4 hover:underline"
+                            >
+                              <ImageCredit credit={photo.credit} />
+                            </a>
+                          </figcaption>
+                        </figure>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
         </nav>
       </PageContainer>
     </>

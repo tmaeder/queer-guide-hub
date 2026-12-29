@@ -66,7 +66,7 @@ export function KnowledgeCategoryReading({
             <div className="min-w-0 rounded-panel bg-card p-4 md:p-8">
               <ReadingLink tag={feature} featured />
             </div>
-            <div className="knowledge-overview-tile min-w-0 rounded-panel bg-track-blue p-4 text-track-ring md:p-8">
+            <div className="min-w-0 rounded-panel bg-card p-4 text-foreground md:p-8">
               <h3 className="mb-2 font-display text-headline">
                 {t('knowledge.editorial.readNext', 'Read next')}
               </h3>
@@ -90,16 +90,13 @@ export function KnowledgeCategoryReading({
             {t('knowledge.editorial.explore', 'Explore by subject')}
           </h2>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {groups.map(({ category, articles }, index) => (
-              <div
-                key={category.id}
-                className={`knowledge-overview-tile min-w-0 rounded-panel p-4 text-track-ring md:p-8 ${['bg-track-yellow', 'bg-track-green', 'bg-track-blue'][index % 3]}`}
-              >
-                <KnowledgePhoto photo={KNOWLEDGE_CATEGORY_PHOTOS[category.slug] ?? photo} onColor />
+            {groups.map(({ category, articles }) => (
+              <div key={category.id} className="min-w-0 rounded-panel bg-card p-4 md:p-8">
+                <KnowledgePhoto photo={KNOWLEDGE_CATEGORY_PHOTOS[category.slug] ?? photo} />
                 <h3 className="break-words font-display text-headline">
                   <LocalizedLink
                     to={`/tags/c/${category.slug}`}
-                    className="inline-flex min-h-11 items-center gap-4 text-track-ring no-underline underline-offset-4 hover:underline"
+                    className="inline-flex min-h-11 items-center gap-4 text-foreground no-underline underline-offset-4 hover:underline"
                   >
                     {t(`knowledge.categories.${category.slug}`, category.name)}
                     <TransitIcon name="arrow-right" size={20} className="shrink-0" />
