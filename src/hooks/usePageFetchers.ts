@@ -199,36 +199,18 @@ export async function fetchEventBySlugOrId<T extends { id: string }>(
     })
   | null
 > {
-  // `status='cancelled'` is what the existence engine writes to archive an
-  // event, and useEvents.tsx already filters the list on `status='active'` —
-  // but this detail fetcher did not, so an archived event kept its public page.
-  //
-  // `neq` rather than `eq('active')`: the date lifecycle also writes 'completed'
-  // for past events, and this corpus is ~99% past events that legitimately keep
-  // their page.
-  //
-  // The `status.is.null` arm is not defensive noise: the column is NULLABLE
-  // (default 'active'), and a bare `.neq()` drops NULL rows because NULL<>'x'
-  // is NULL, not true. A NULL-status event would 404 forever with no way to
-  // see why. It also keeps this agreeing with the marketplace RLS predicate,
-  // which coalesces NULL to 'active'.
-  // 'unconfirmed' is a recurring-series date beyond the publication horizon
-  // (migration 99991797618787): hidden until a source lists it again, and the
-  // crawler renderer already 404s it, so the SPA must agree.
-  const NOT_CANCELLED = 'status.is.null,status.not.in.(cancelled,unconfirmed)';
-  let { data, error } = await supabase
-    .from('events')
-    .select(selectFields)
-    .eq('slug', slug)
-    .or(NOT_CANCELLED)
-    .single();
-  if (error && /uuid|invalid|no rows/i.test(error.message || '')) {
-    const fb = await supabase
+  const findEvent = (column: 'slug' | 'id') =>
+    supabase
       .from('events')
       .select(selectFields)
-      .eq('id', slug)
-      .or(NOT_CANCELLED)
+      .eq(column, slug)
+      .eq('is_public', true)
+      .is('duplicate_of_id', null)
+      .or('review_status.is.null,review_status.neq.archived')
       .single();
+  let { data, error } = await findEvent('slug');
+  if (error && /uuid|invalid|no rows/i.test(error.message || '')) {
+    const fb = await findEvent('id');
     data = fb.data;
     error = fb.error;
   }
