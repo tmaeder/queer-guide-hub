@@ -82,6 +82,45 @@ select set_config('test.uid','${id(900)}',false);select set_config('test.role','
     expect(c).not.toHaveProperty('longitude');
     for (const n of [2, 3, 4, 5, 6, 8]) expect(await context(n)).toBeNull();
     expect((await context(7))?.address_editable).toBe(false);
+    await db.exec(`
+      grant usage on schema api_private to authenticated;
+      create function api_private.resolve_content_identity(kind text,d jsonb) returns uuid language plpgsql as $$
+      begin
+        if d->>'address'='Ambiguous' then
+          raise unique_violation using message='Multiple identity candidates require review';
+        end if;
+        if kind='venue' and d->>'id'='${id(1)}' and d->>'city_id'='${id(103)}'
+          and d->>'city'='Düsseldorf' and d->>'state'='North Rhine-Westphalia'
+          and d->>'postal_code'='40213' and d->>'address'='Example Street 18' then
+          return '${id(7)}'::uuid;
+        end if;
+        return null;
+      end$$;
+    `);
+    await db.exec(
+      readFileSync(
+        resolve('supabase/migrations/99991798537001_review_location_duplicate.sql'),
+        'utf8',
+      ),
+    );
+    const preview = async (address: string, city = id(103)) =>
+      (
+        await db.query<{ result: unknown }>(
+          'select public.check_review_location_duplicate($1,$2,$3,$4) result',
+          [id(201), city, address, ' 40213 '],
+        )
+      ).rows[0].result;
+    await db.exec('set role authenticated');
+    expect(await preview(' Example Street 18 ')).toEqual({
+      duplicate: true,
+      slug: 'existing-venue',
+    });
+    expect(await preview('Other address')).toEqual({ duplicate: false, slug: null });
+    expect(await preview('Ambiguous')).toEqual({ duplicate: true });
+    await expect(preview('Other address', id(104))).rejects.toThrow(/Reload/);
+    await db.exec('reset role; set role anon');
+    await expect(preview('Other address')).rejects.toThrow(/permission denied/);
+    await db.exec('reset role');
     const save = (
       n: number,
       c: Context,
@@ -238,6 +277,7 @@ select set_config('test.uid','${id(900)}',false);select set_config('test.role','
     await db.exec(`select set_config('test.role','user',false);`);
     await expect(addressContext()).rejects.toThrow(/Admin account required/);
     await expect(saveAddress()).rejects.toThrow(/Admin account required/);
+    await expect(preview('Other address')).rejects.toThrow(/Admin account required/);
     await expect(context(1)).rejects.toThrow(/Admin account required/);
     expect(
       (
