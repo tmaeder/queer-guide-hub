@@ -25,6 +25,7 @@ import {
   type PhotonFeature,
   type GeoVenue,
 } from './geocode-guard.ts'
+import { runVenuePostalJob, type VenuePostalContext, type VenuePostalResult } from './venue-postal-guard.ts'
 import { trimTrailingSlashes } from '../_shared/trim-trailing-slashes.ts'
 import {
   flushPhotonMetrics,
@@ -1231,6 +1232,42 @@ async function processPostalQueue(
     processed++
     const table = QUEUE_TABLES[job.entity_type]
     if (!table) continue
+
+    if (job.entity_type === 'venue') {
+      try {
+        const result = await runVenuePostalJob({
+          read: async () => {
+            const { data, error } = await supabase.rpc('get_venue_reverse_postal_context', { p_venue_id: job.entity_id })
+            if (error) throw error
+            return data as unknown as VenuePostalContext
+          },
+          reverse: photonReverse,
+          commit: async (snapshot, geo, providerResult) => {
+            const { data, error } = await supabase.rpc('commit_venue_reverse_postal_context', {
+              p_venue_id: job.entity_id, p_expected_snapshot: snapshot, p_provider_result: providerResult,
+              p_postcode: geo?.postcode ?? null, p_state: geo?.state ?? null, p_country_code: geo?.countrycode ?? null,
+            })
+            if (error) throw error
+            return data as unknown as VenuePostalResult
+          },
+        })
+        filled += result.filled
+        extras += result.extras
+        if (result.action === 'parked') parked++
+        else if (result.action !== 'done') skipped++
+      } catch (e) {
+        failed++
+        const attempts = (job.attempts ?? 0) + 1
+        // The error belongs only to the originally claimed queue point.
+        await supabase.from('geo_address_queue').update({ attempts,
+          last_error: String((e as Error).message).slice(0, 500),
+          next_attempt_at: new Date(Date.now() + Math.pow(2, attempts) * 3600_000).toISOString(),
+        }).eq('entity_type','venue').eq('entity_id',job.entity_id)
+          .eq('latitude',job.latitude).eq('longitude',job.longitude).eq('attempts',job.attempts)
+      }
+      await photonPause()
+      continue
+    }
 
     try {
       const readCurrent = async () => {
