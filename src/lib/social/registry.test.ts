@@ -23,8 +23,9 @@ describe('Apple Music', () => {
 
   it('keeps artist links alongside an independent website', () => {
     expect(detectPlatform(url)).toBe('apple_music');
-    expect(normalizeSocialLinks({ apple_music: url + '?l=en', website: 'https://example.org' }))
-      .toEqual({ apple_music: url, website: 'https://example.org' });
+    expect(
+      normalizeSocialLinks({ apple_music: url + '?l=en', website: 'https://example.org' }),
+    ).toEqual({ apple_music: url, website: 'https://example.org' });
     expect(extractSocialUrlsFromText(url)).toEqual({ apple_music: url });
     expect(displayHandle('apple_music', normalizeHandle('apple_music', url)!)).toBeNull();
   });
