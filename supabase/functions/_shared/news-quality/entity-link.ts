@@ -4,6 +4,7 @@
 
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.50.5'
 import { proseStateContradiction, US_STATE_BY_ABBR } from '../city-collision-guard.ts'
+import { adjacentRegionContradiction, candidateRegionMatches, cityMention, newsCityLookupName, newsCityProse, qualifiedUSHint, type NewsCity } from './city-evidence.ts'
 
 export type EntityType = 'country' | 'city' | 'region' | 'venue' | 'event' | 'personality' | 'organisation'
 
@@ -81,6 +82,114 @@ function unsupportedStateExpansion(hint: string, candidate: string, text: string
     (qualifier.length <= 2 || !prose.includes(` ${qualifier} `))
 }
 
+
+const CITY_EXACT_CAP = 100
+const CITY_FIELDS = 'id, name, name_en, name_local, region_name, region_code, shell_status'
+
+async function exactCityCandidates(supabase: SupabaseClient, name: string) {
+  const keyResult = /^[\x20-\x7e]+$/.test(name)
+    ? { data: norm(name), error: null }
+    : await supabase.rpc('city_canonical_key', { p_name: name })
+  if (keyResult.error) {
+    console.warn(`entity-link city key lookup failed: ${keyResult.error.message}`)
+    return null
+  }
+  const { data, error, count } = await supabase
+    .from('cities').select(CITY_FIELDS, { count: 'exact' })
+    .eq('canonical_key', keyResult.data).is('duplicate_of_id', null).limit(CITY_EXACT_CAP)
+  if (error) {
+    console.warn(`entity-link exact city lookup failed: ${error.message}`)
+    return null
+  }
+  const rows = (data ?? []) as NewsCity[]
+  return { rows, complete: count === rows.length, count }
+}
+
+async function resolveCity(
+  supabase: SupabaseClient, name: string, headline: string, body: string,
+): Promise<ResolveResult> {
+  const linked: EntityCandidate[] = []
+  const needsReview: ResolveResult['needsReview'] = []
+  const parts = newsCityProse(headline, body)
+  const prose = parts.join('\n')
+  const result = { linked, needsReview }
+  let lookupName = newsCityLookupName(name, parts)
+  let exact = await exactCityCandidates(supabase, lookupName)
+  if (!exact) return result
+  const qualifier = qualifiedUSHint(name)
+  // A qualified model hint may refer to an unqualified canonical settlement.
+  // The qualifier is NOT proof: only an adjacent literal qualifier may be
+  // used to decide which currently existing canonical row is meant.
+  if (exact.complete && exact.rows.length === 0 && qualifier) {
+    lookupName = qualifier.base
+    exact = await exactCityCandidates(supabase, lookupName)
+    if (!exact) return result
+  }
+  if (exact.rows.length || !exact.complete) {
+    const eligible = exact.rows.filter(city => city.shell_status !== 'ghost' && cityMention(parts, city) !== null)
+    // Exact ghosts are deliberately not replaced by a fuzzy settlement.
+    // A partial result cannot prove uniqueness, even if its first row fits.
+    if (!eligible.length) return result
+    const review = (reason: string, candidate = name) => needsReview.push({ name: candidate, score: 1, reason })
+    if (!exact.complete) {
+      review('ambiguous:exact canonical city candidates could not be exhaustively checked')
+      return result
+    }
+    let chosen: NewsCity | undefined
+    if (exact.rows.length > 1) {
+      // Include ghosts in the region comparison, so a missing or archived
+      // matching settlement never makes a different real row look unique.
+      const qualified = exact.rows.filter(city => candidateRegionMatches(parts, city))
+      if (qualified.length === 1 && eligible.some(city => city.id === qualified[0].id)) chosen = qualified[0]
+      else {
+        review('ambiguous:multiple canonical cities share this name')
+        return result
+      }
+    } else chosen = eligible[0]
+    if (!chosen) return result
+    const collision = proseStateContradiction(chosen, prose)
+    if (adjacentRegionContradiction(parts, chosen) || collision ||
+        (qualifier && (chosen.region_code !== qualifier.stateCode || !candidateRegionMatches(parts, chosen)))) {
+      review(`city_collision:${collision ?? 'explicit city-region evidence does not corroborate candidate'}`, chosen.name)
+      return result
+    }
+    const mention = cityMention(parts, chosen)
+    if (mention === 'event-label') {
+      review('ambiguous:established event label mentions city but needs location evidence', chosen.name)
+      return result
+    }
+    if (mention === 'base' && !candidateRegionMatches(parts, chosen)) {
+      review('ambiguous:qualified city label needs adjacent region evidence', chosen.name)
+      return result
+    }
+    linked.push({ id: chosen.id, name: chosen.name, score: 1 })
+    return result
+  }
+
+  // A bounded substring lookup is useful for review, not a uniqueness proof.
+  // Do not even queue a candidate whose city is absent from article prose.
+  const { data, error } = await supabase.from('cities').select(CITY_FIELDS)
+    .ilike('name', `%${lookupName.slice(0, 60)}%`).neq('shell_status', 'ghost')
+    .is('duplicate_of_id', null).limit(8)
+  if (error) {
+    console.warn(`entity-link city query_error: ${error.message}`)
+    return result
+  }
+  const ranked = ((data ?? []) as NewsCity[])
+    .filter(city => cityMention(parts, city) !== null && !unsupportedStateExpansion(name, city.name, prose))
+    .map(city => ({ city, score: trigramSimilarity(name, city.name) }))
+    .filter(candidate => candidate.score >= REVIEW_MIN)
+    .sort((a, b) => b.score - a.score)
+  if (!ranked.length) return result
+  const { city, score } = ranked[0]
+  const collision = proseStateContradiction(city, prose)
+  const reason = collision || adjacentRegionContradiction(parts, city)
+    ? `city_collision:${collision ?? 'explicit city-region evidence contradicts candidate'}`
+    : score >= AUTO_LINK_MIN ? 'ambiguous:fuzzy city candidate requires exact identity review' : 'low_confidence'
+  needsReview.push({ name: city.name, score, reason })
+  return result
+}
+
 export async function resolveEntities(
   supabase: SupabaseClient,
   table: 'countries' | 'cities' | 'personalities' | 'organizations',
@@ -99,43 +208,10 @@ export async function resolveEntities(
     if (!name || name.length < 2) continue
 
     if (table === 'cities' && entityType === 'city' && nameColumn === 'name') {
-      // Use the catalogue's unaccented key for names such as Montréal. ASCII
-      // input already has the same key after case and whitespace normalization.
-      const keyResult = /^[\x20-\x7e]+$/.test(name)
-        ? { data: norm(name), error: null }
-        : await supabase.rpc('city_canonical_key', { p_name: name })
-      if (keyResult.error) {
-        console.warn(`entity-link city key lookup failed: ${keyResult.error.message}`)
-        continue
-      }
-      const { data: exact, error: exactError } = await supabase
-        .from('cities')
-        .select('id, name, region_name, shell_status')
-        .eq('canonical_key', keyResult.data)
-        .is('duplicate_of_id', null)
-        .limit(2)
-
-      if (exactError) {
-        console.warn(`entity-link exact city lookup failed: ${exactError.message}`)
-        continue
-      }
-      if (exact?.length) {
-        // An exact archived name can be a region filed as a city. Stop here
-        // so the fuzzy lookup cannot substitute a different settlement.
-        if (exact.every((city) => city.shell_status === 'ghost')) continue
-        if (exact.length > 1) {
-          needsReview.push({ name, score: 1, reason: 'ambiguous:multiple canonical cities share this name' })
-        } else {
-          const city = exact[0]
-          const collision = proseStateContradiction(city, body)
-          if (collision) {
-            needsReview.push({ name: city.name, score: 1, reason: `city_collision:${collision}` })
-          } else {
-            linked.push({ id: city.id, name: city.name, score: 1 })
-          }
-        }
-        continue
-      }
+      const resolved = await resolveCity(supabase, name, headline, body)
+      linked.push(...resolved.linked)
+      needsReview.push(...resolved.needsReview)
+      continue
     }
 
     // Cheap exact-ish prefilter via ilike; trigram score for ranking.
