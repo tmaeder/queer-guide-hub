@@ -49,6 +49,7 @@ import { repairGuidance, reviewDescriptionProblem } from './repairGuidance';
 import { PublicationReview } from './PublicationReview';
 import { publicationEvidence, type ClaimRow } from './publicationEvidence';
 import { reviewInlineFields, useReviewContext } from '@/hooks/useReviewContext';
+import { cityMappingBlockReason } from './cityMappingScope';
 
 function Lookup({
   table,
@@ -287,15 +288,22 @@ export function ReviewTaskDetail({
       publicationContext.isError ||
       publicationContext.isFetching ||
       publicationMissing.length > 0);
-  const approvalBlockReason = recordLoading
-    ? 'Loading the current record…'
-    : previewUnavailable
-      ? 'Load the current record before approving.'
-      : ['group-requests', 'tag-merges', 'milestone-duplicates'].includes(workflow) &&
-          (!publicationRecord || !publicationContext.data?.related?.record)
-        ? 'Load both sides of this review before approving.'
-        : protectedVenueTag
-          ? 'Protected venue tag approval requires a separate source-evidenced administrator review. Do not approve from this workflow.'
+  const mappingBlockReason = cityMappingBlockReason(
+    item,
+    publicationContext.isError ? null : publicationContext.data?.cityMappingScope,
+    publicationContext.isFetching,
+  );
+  const approvalBlockReason =
+    mappingBlockReason ??
+    (recordLoading
+      ? 'Loading the current record…'
+      : previewUnavailable
+        ? 'Load the current record before approving.'
+        : ['group-requests', 'tag-merges', 'milestone-duplicates'].includes(workflow) &&
+            (!publicationRecord || !publicationContext.data?.related?.record)
+          ? 'Load both sides of this review before approving.'
+          : protectedVenueTag
+            ? 'Protected venue tag approval requires a separate source-evidenced administrator review. Do not approve from this workflow.'
           : utilityTag
             ? 'Utility vocabulary stays unindexed. Finish article checks and change publication role before indexing.'
             : publicationBlocked
@@ -314,7 +322,7 @@ export function ReviewTaskDetail({
                           ? 'Add a source URL and explain how it supports each selected ownership claim.'
                           : contract.approveDisabled
                             ? 'Correct the required fields using Edit before approving.'
-                            : null;
+                            : null);
   const issue = String(meta.issue_code ?? '');
   const needsDescription =
     workflow === 'editorial' ||
@@ -362,7 +370,13 @@ export function ReviewTaskDetail({
     );
 
   function decide(action: 'approve' | 'reject', venueChoice = venueSelection) {
-    if (decisionPending || recordLoading || (busy && !venueChoice?.event_location)) return;
+    if (
+      decisionPending ||
+      recordLoading ||
+      mappingBlockReason ||
+      (busy && !venueChoice?.event_location)
+    )
+      return;
     if (action === 'approve' && (publicationBlocked || utilityTag || protectedVenueTag)) return;
     if (action === 'approve' && descriptionRepair && !descriptionReady) return;
     let problem = '';
@@ -825,7 +839,7 @@ export function ReviewTaskDetail({
                 variant="outline"
                 data-review-action="reject"
                 onClick={() => decide('reject')}
-                disabled={busy || recordLoading}
+                disabled={busy || recordLoading || Boolean(mappingBlockReason)}
                 className="min-h-10 min-w-0 whitespace-normal px-2"
               >
                 <span>{contract.reject}</span>
