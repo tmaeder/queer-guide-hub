@@ -139,6 +139,7 @@ export function useEventFilters() {
    */
   const request = useMemo<FeedRequest>(() => {
     const base = {
+      catalogue: true,
       search: effectiveSearch || undefined,
       cities: cities.length > 0 ? cities : undefined,
       eventTypes: eventTypes.length > 0 ? eventTypes : undefined,
