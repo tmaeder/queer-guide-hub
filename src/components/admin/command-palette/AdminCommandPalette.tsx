@@ -80,6 +80,7 @@ export function AdminCommandPalette({ open, onOpenChange }: Props) {
     for (const section of adminNavSections) {
       for (const item of section.items) {
         // Don't list routes the user can't reach (they'd 403 / hit access-denied).
+        if (item.editorOnly && effectiveRole !== 'editor') continue;
         if (!roleAtLeast(effectiveRole, resolveItemMinRole(item, section))) continue;
         items.push({
           id: item.id,

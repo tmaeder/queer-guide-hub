@@ -5,7 +5,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 const migration = readFileSync(
-  join(process.cwd(), 'supabase/migrations/99991798573144_marketplace_untagged_worklist_index.sql'),
+  join(process.cwd(), 'supabase/migrations/99991798574009_marketplace_untagged_worklist_index.sql'),
   'utf8',
 );
 const name = 'marketplace_listings_untagged_worklist_idx';
