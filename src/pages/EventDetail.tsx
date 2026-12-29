@@ -22,6 +22,7 @@ import { useSlugRedirect } from '@/hooks/useSlugRedirect';
 import { useDetailMeta } from '@/hooks/useDetailMeta';
 import { descriptionSummary } from '@/lib/descriptionText';
 import { isAgendaqIndexedSchedule } from '@/lib/agendaqSchedule';
+import { hasProgrammeTimeSummary } from '@/lib/programmeTimeSummary';
 import {
   eventBoundMachineDate,
   eventBoundSourcePrecision,
@@ -604,6 +605,12 @@ export default function EventDetail() {
             showEventTz={showEventTz}
             setShowEventTz={setShowEventTz}
             action={decisionCard}
+            programmeTime={
+              !programmeLoading &&
+              !programmeError &&
+              !isAgendaqIndexedSchedule(event) &&
+              hasProgrammeTimeSummary(event, programme?.umbrella?.id, programmeChildren)
+            }
             timeOverride={
               tourDeparture && (event.event_type === 'tour' || event.event_type === 'retreat')
                 ? (tourSchedule(tourDeparture, i18n.language || 'en') ?? undefined)

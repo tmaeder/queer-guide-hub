@@ -644,12 +644,14 @@ export function EventFactStrip({
   setShowEventTz,
   priceOverride,
   timeOverride,
+  programmeTime,
 }: {
   event: EventWithRelations;
   showEventTz: boolean;
   setShowEventTz: (fn: (prev: boolean) => boolean) => void;
   priceOverride?: ReactNode;
   timeOverride?: string;
+  programmeTime?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const eventZone = event.timezone && isValidTimezone(event.timezone) ? event.timezone : null;
@@ -660,6 +662,7 @@ export function EventFactStrip({
   const timePending = hasPendingEventTime(event) || isDateProjected(event);
   const dateOnly =
     Boolean(timeOverride) ||
+    Boolean(programmeTime) ||
     timePending ||
     event.indexed_occurrence === null ||
     eventBoundIsDateOnly(event, 'start_date');
@@ -695,21 +698,27 @@ export function EventFactStrip({
       label: timeOverride ? t('events.tour.packageDates') : t('events.detail.time', 'Time'),
       value: (
         <>
-          <span>
-            {timeOverride ??
-              (timePending
-                ? event.status === 'completed'
-                  ? t('events.detail.timeUnknown', 'Start time unknown')
-                  : t('events.detail.timePending', 'Time to be announced')
-                : event.indexed_occurrence === null
-                  ? t('events.detail.notListed', 'Not listed')
-                  : formatEventTime(
-                      event.start_date,
-                      event.end_date,
-                      zone,
-                      event.field_provenance,
-                    ))}
-          </span>
+          {programmeTime && !timeOverride && !timePending ? (
+            <a href="#programme" className="font-medium text-primary no-underline hover:opacity-80">
+              {t('events.detail.section.programme', 'Programme')}
+            </a>
+          ) : (
+            <span>
+              {timeOverride ??
+                (timePending
+                  ? event.status === 'completed'
+                    ? t('events.detail.timeUnknown', 'Start time unknown')
+                    : t('events.detail.timePending', 'Time to be announced')
+                  : event.indexed_occurrence === null
+                    ? t('events.detail.notListed', 'Not listed')
+                    : formatEventTime(
+                        event.start_date,
+                        event.end_date,
+                        zone,
+                        event.field_provenance,
+                      ))}
+            </span>
+          )}
           {!dateOnly &&
             (eventZone ? (
               <button
@@ -833,6 +842,7 @@ export function EventDecisionSummary({
   action,
   priceOverride,
   timeOverride,
+  programmeTime,
 }: {
   event: EventWithRelations;
   isPast: boolean;
@@ -841,6 +851,7 @@ export function EventDecisionSummary({
   action: ReactNode;
   priceOverride?: ReactNode;
   timeOverride?: string;
+  programmeTime?: boolean;
 }) {
   const { t } = useTranslation();
   return (
@@ -858,6 +869,7 @@ export function EventDecisionSummary({
               setShowEventTz={setShowEventTz}
               priceOverride={priceOverride}
               timeOverride={timeOverride}
+              programmeTime={programmeTime}
             />
           </ErrorBoundary>
         </div>
