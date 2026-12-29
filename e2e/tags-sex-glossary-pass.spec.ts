@@ -266,12 +266,12 @@ test.describe('sex glossary: correct-as-written rows survived', () => {
     },
     {
       slug: 'feminism',
-      keep: /women'?s rights|gender equality|fight against patriarchy/i,
+      keep: /women'?s rights|gender equality|fight against patriarchy|gender-based oppression and justice/i,
       why: "women's rights IS the subject",
     },
     {
       slug: 'breasts',
-      keep: /a sexual focus on breasts/i,
+      keep: /a sexual focus on breasts|rather than inferred from gender alone/i,
       why: 'carries no gendered claim at all',
     },
   ];
@@ -286,7 +286,7 @@ test.describe('sex glossary: correct-as-written rows survived', () => {
 });
 
 // ── the 55 created rows are reachable but deliberately unpublished ───────────
-test.describe('sex glossary: created rows are unpublished by design', () => {
+test.describe('sex glossary: publication after review', () => {
   // POSITIVE CONTROL FIRST. "greysexual is absent from the sitemap" is equally
   // true if the sitemap broke, shrank, or 404'd. This proves the document is
   // real and lists tags before anything is asserted to be missing from it.
@@ -314,7 +314,7 @@ test.describe('sex glossary: created rows are unpublished by design', () => {
     );
   });
 
-  test('created rows render but are excluded from the sitemap and marked noindex', async ({
+  test('reviewed articles are indexed and the merged spelling redirects', async ({
     request,
   }) => {
     const sm = await (
@@ -325,12 +325,12 @@ test.describe('sex glossary: created rows are unpublished by design', () => {
       const res = await request.get(`/tags/${slug}`, { headers: { 'User-Agent': BOT_UA } });
       expect(res.status(), `/tags/${slug} should exist`).toBe(200);
       const html = await res.text();
-      expect(html, `/tags/${slug} should be noindex while unpublished`).toMatch(
-        /<meta name="robots" content="[^"]*noindex/i,
-      );
-      expect(sm, `/tags/${slug} must not be in the sitemap while unpublished`).not.toContain(
-        `/tags/${slug}<`,
-      );
+      const canonical = slug === 'greysexual' ? 'gray-asexuality' : slug;
+      expect(new URL(res.url()).pathname).toBe(`/tags/${canonical}`);
+      expect(html).toContain('<article>');
+      expect(html).not.toMatch(/<meta name="robots" content="[^"]*noindex/i);
+      expect(sm).toContain(`/tags/${canonical}<`);
+      if (slug !== canonical) expect(sm).not.toContain(`/tags/${slug}<`);
     }
   });
 

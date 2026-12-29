@@ -168,7 +168,9 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
   const [groupOpen, setGroupOpen] = useState<Record<string, boolean>>({});
 
   const canSee = (item: AdminNavItem, section: AdminNavSection) =>
-    isAdmin || roleAtLeast(effectiveRole, resolveItemMinRole(item, section));
+    item.editorOnly
+      ? effectiveRole === 'editor'
+      : isAdmin || roleAtLeast(effectiveRole, resolveItemMinRole(item, section));
 
   // Flat index of visible items (for search + pinned resolution).
   const visibleItems = useMemo(() => {
@@ -200,7 +202,12 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
   };
 
   const isItemActive = (item: AdminNavItem) => {
-    if (item.alsoMatches?.includes(location.pathname)) return true;
+    if (
+      item.alsoMatches?.some(
+        (route) => location.pathname === route || location.pathname.startsWith(route + '/'),
+      )
+    )
+      return true;
     const [pathname, search] = item.route.split('?');
     const pathMatches =
       location.pathname === pathname ||
