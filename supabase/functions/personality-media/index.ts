@@ -77,7 +77,7 @@ Deno.serve(async (req) => {
           const saved = await update.select('id').maybeSingle()
           if (saved.error) throw saved.error
           if (!saved.data) issues.push('changed')
-          else count = Object.keys(patch).length / 2
+          else count = Object.keys(patch).filter((key) => /^media_\d+$/.test(key)).length
         }
       }
     } catch (e) {
