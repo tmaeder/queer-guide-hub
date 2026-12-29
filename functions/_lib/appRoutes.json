@@ -931,6 +931,7 @@
   "functionPaths": [
     "/.well-known/did.json",
     "/.well-known/webfinger",
+    "/api/adult/affirm",
     "/api/csp-report",
     "/api/geo",
     "/api/oembed",

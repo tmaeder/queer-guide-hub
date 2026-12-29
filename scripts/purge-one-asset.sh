@@ -25,11 +25,11 @@ build_id() {
 
 probe_js() {
   local probe=$1 variant=$2 meta
-  local headers=()
+  local probe_opts=("${curl_opts[@]}")
   if [[ "$variant" == 'origin' ]]; then
-    headers=(-H "Origin: $SITE" -H 'Sec-Fetch-Mode: cors' -H 'Sec-Fetch-Dest: script')
+    probe_opts+=(-H "Origin: $SITE" -H 'Sec-Fetch-Mode: cors' -H 'Sec-Fetch-Dest: script')
   fi
-  meta=$(curl "${curl_opts[@]}" "${headers[@]}" -o /dev/null -w '%{http_code}|%{content_type}' "$probe")
+  meta=$(curl "${probe_opts[@]}" -o /dev/null -w '%{http_code}|%{content_type}' "$probe")
   [[ "$meta" =~ ^200\|(application/javascript|text/javascript|application/ecmascript)(\;.*)?$ ]]
 }
 
