@@ -26,7 +26,11 @@ const verified = {
 
 Deno.test('direct artist, band membership and film credits can all contribute', async () => {
   const responses = [
-    person,
+    results({ artist: 'Q123', name: profile.name, role: 'Q177220', apple: '1234' }, {
+      artist: 'Q123',
+      name: profile.name,
+      role: 'Q33999',
+    }),
     results({ artist: 'Q456', name: 'Example Band', spotify: 'Band123' }),
     results({ film: 'Q765', title: 'The Example', rank: '8', year: '2022' }),
   ]
@@ -314,5 +318,20 @@ Deno.test('official artist channels can use local titles, but unrelated uploads 
       mockRead((url) => url.includes('oembed') ? JSON.stringify({ author_name, title }) : channel),
     )
     assertEquals(!!result, expected)
+  }
+})
+
+Deno.test('non-actors need a second Wikidata relationship to the credited film', async () => {
+  for (const role of ['Q488205', 'Q33999']) {
+    const queries: string[] = []
+    await credits(
+      profile,
+      mockRead((url) => {
+        queries.push(new URL(url).searchParams.get('query')!)
+        return queries.length === 1 ? results({ artist: 'Q123', role, name: profile.name }) : results()
+      }),
+    )
+    assertEquals(queries[2].includes('wdt:P161'), true)
+    assertEquals(queries[2].includes('wdt:P57|wdt:P921|wdt:P58'), role === 'Q488205')
   }
 })

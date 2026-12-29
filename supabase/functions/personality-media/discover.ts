@@ -89,9 +89,13 @@ export async function credits(p: Profile, read: Read) {
     }
     if (Object.keys(artist).length > 1) artists.set(row.artist, artist)
   }
+  // Cast records can conflate namesakes. For non-actors require a second
+  // relationship to this film, such as its director or documentary subject.
+  const actor = person.some(({ role }) => ['Q33999', 'Q10800557', 'Q10798782', 'Q2405480'].includes(role))
   const cast = await query(
     `SELECT DISTINCT ?film ?title ?year ?rank WHERE {
     VALUES ?a {wd:${qid}} ?film wdt:P161 ?a; wdt:P31 wd:Q11424; wdt:P577 ?date; wikibase:sitelinks ?rank; rdfs:label ?title .
+    ${actor ? '' : '?film (wdt:P57|wdt:P921|wdt:P58) ?a .'}
     FILTER(lang(?title)="en" && ?rank>=1 && YEAR(?date)>=1930 && YEAR(?date)<=YEAR(NOW()))
     BIND(YEAR(?date) AS ?year) } LIMIT 500`,
     read,
@@ -234,10 +238,12 @@ const distributors = new Set([
   'Sony Pictures Classics',
   'IFC Films',
   'The Criterion Collection',
+  'CRITERION',
   'Madman Films',
   'Dogwoof',
   'Paramount Movies',
   'StudioCanal UK',
+  'StudiocanalUK',
 ])
 
 export async function trailer(film: Film, read: Read): Promise<PickedMedia | null> {
