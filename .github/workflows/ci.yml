@@ -319,6 +319,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: GayCities historical archive evidence contracts (offline)
+        run: python3 -B -m unittest discover -s scripts -p 'test_gaycities_archive_audit.py'
+        working-directory: scraper
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '22.22.2'
