@@ -17,9 +17,12 @@
 do $patch$
 declare
   v_def text := pg_get_functiondef('api_private.export_my_data(uuid)'::regprocedure);
+  -- Comments stripped: a name that appears only in a comment must not count.
+  v_code text := regexp_replace(pg_get_functiondef('api_private.export_my_data(uuid)'::regprocedure),
+    '--[^\n]*', '', 'g');
   v_anchor text := $a$'venue_checkins',$a$;
 begin
-  if position('sos_trusted_contacts' in v_def) > 0 then
+  if position('sos_trusted_contacts' in v_code) > 0 then
     raise notice 'export_my_data already exports SOS data; nothing to do';
     return;
   end if;
@@ -38,11 +41,12 @@ $patch$;
 
 do $verify$
 declare
-  v_def text := pg_get_functiondef('api_private.export_my_data(uuid)'::regprocedure);
+  v_code text := regexp_replace(pg_get_functiondef('api_private.export_my_data(uuid)'::regprocedure),
+    '--[^\n]*', '', 'g');
 begin
-  if position('public.sos_settings x where x.user_id = p_user_id' in v_def) = 0
-     or position('public.sos_trusted_contacts x where x.user_id = p_user_id' in v_def) = 0
-     or position('public.sos_alerts x where x.sender_id = p_user_id' in v_def) = 0 then
+  if position('public.sos_settings x where x.user_id = p_user_id' in v_code) = 0
+     or position('public.sos_trusted_contacts x where x.user_id = p_user_id' in v_code) = 0
+     or position('public.sos_alerts x where x.sender_id = p_user_id' in v_code) = 0 then
     raise exception 'export_my_data does not export the member''s own SOS data';
   end if;
   if has_function_privilege('anon', 'api_private.export_my_data(uuid)', 'EXECUTE') then
