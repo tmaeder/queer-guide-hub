@@ -193,6 +193,14 @@ export interface FieldConfig {
   resolverType?: 'address' | 'nationality' | 'birthplace';
   /** Discard an old coordinate pair when an address is changed without a validated position. */
   clearCoordinatesOnAddressChange?: boolean;
+  /** Hotel location autocomplete must select a property, never a city or the user's device. */
+  requirePropertyAddress?: boolean;
+}
+
+/** Optional guard for a validated hotel address resolver's asynchronous reply. */
+export interface FieldUpdateOptions {
+  expectedValues?: Record<string, unknown>;
+  validatedHotelPosition?: boolean;
 }
 
 // ── Content Type Registry ──────────────────────────────────────────

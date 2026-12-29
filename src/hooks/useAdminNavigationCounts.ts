@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { untypedRpc } from '@/integrations/supabase/untyped';
+import { untypedFrom, untypedRpc } from '@/integrations/supabase/untyped';
 import { useAuth } from '@/hooks/useAuth';
 import { getTaxonomyDestinations } from '@/config/taxonomyCatalog';
 import { COLOR_TOKENS, FONT_SLOTS, GLOBAL_TOKENS } from '@/components/admin/design/tokenCatalog';
@@ -38,6 +38,13 @@ export function useAdminNavigationCounts() {
       if (error) throw error;
       if (!data || typeof data !== 'object' || Array.isArray(data))
         throw new Error('Navigation counts returned no usable data');
+      if (data.postfach?.unit === 'contact center tickets') {
+        const { count, error: ticketError } = await untypedFrom('contact_center_tickets')
+          .select('id', { head: true, count: 'exact' })
+          .in('status', ['open', 'pending']);
+        if (ticketError || count == null) delete data.postfach;
+        else data.postfach = { count, unit: 'active tickets' };
+      }
       return data;
     },
     staleTime: 60_000,
