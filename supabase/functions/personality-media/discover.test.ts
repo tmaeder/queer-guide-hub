@@ -469,3 +469,86 @@ Deno.test('accept a handle only when YouTube binds it to the expected channel ID
     assertEquals(!!result, expected)
   }
 })
+
+const film = { title: 'Example', year: 2022, rank: 1, imdb: 'tt1234567' }
+const trailerMetadata = JSON.stringify({
+  title: 'Example (2022) Official Trailer',
+  author_name: 'Netflix',
+  author_url: channelUrl(distributorChannel),
+})
+
+Deno.test('catalog fallback requires exact film ID and verified YouTube video identity', async () => {
+  const lookup = (id: string, item: unknown) =>
+    trailer(
+      film,
+      mockRead((url) => {
+        if (url.includes('cinemeta')) {
+          return JSON.stringify({
+            meta: {
+              id,
+              type: 'movie',
+              trailers: [{ type: 'Trailer', source: verified.videoRenderer.videoId }],
+            },
+          })
+        }
+        if (url.includes('oembed')) return trailerMetadata
+        if (url.endsWith(verified.videoRenderer.videoId)) return youtube([item])
+        throw new Error('redirect loop')
+      }),
+    )
+  assertEquals((await lookup(film.imdb, verified))?.kind, 'trailer')
+  await assertRejects(lookup('tt1111111', verified))
+  assertEquals(
+    await lookup(film.imdb, { videoRenderer: { ...verified.videoRenderer, ownerBadges: [] } }),
+    null,
+  )
+  assertEquals(
+    await lookup(film.imdb, { videoRenderer: { ...verified.videoRenderer, videoId: 'xxxxxxxxxxx' } }),
+    null,
+  )
+})
+
+Deno.test('skips unrelated results and continues after unavailable video metadata', async () => {
+  let checks = 0
+  const clip = await trailer(
+    film,
+    mockRead((url) => {
+      if (url.includes('/results')) {
+        return youtube([
+          { videoRenderer: { ...verified.videoRenderer, title: { simpleText: 'Wrong (2022) Trailer' } } },
+          { videoRenderer: { ...verified.videoRenderer, videoId: 'xxxxxxxxxxx' } },
+          verified,
+        ])
+      }
+      checks++
+      if (url.endsWith('xxxxxxxxxxx')) throw new Error('timeout')
+      return trailerMetadata
+    }),
+  )
+  assertEquals(checks, 2)
+  assertEquals(clip?.kind, 'trailer')
+})
+
+Deno.test('unresolved failures retry unless another credited film has a verified trailer', async () => {
+  for (const available of [true, false]) {
+    const rows = [
+      results({ artist: 'Q123', name: profile.name, role: 'Q33999' }),
+      results(),
+      results(
+        { film: 'Q456', title: 'Missing', year: '2020', rank: '10', imdb: 'tt1234567' },
+        { film: 'Q789', title: 'Example', year: '2022', rank: '5' },
+      ),
+    ]
+    const result = await discover(
+      profile,
+      mockRead((url) => {
+        if (url.includes('wikidata.org')) return rows.shift()!
+        if (available && url.includes('Example')) return youtube([verified])
+        if (url.includes('oembed')) return trailerMetadata
+        throw new Error('unavailable')
+      }),
+    )
+    assertEquals(result.failures, available ? [] : ['trailer'])
+    assertEquals(result.found.length, available ? 1 : 0)
+  }
+})
