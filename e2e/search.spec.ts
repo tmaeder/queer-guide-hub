@@ -58,8 +58,9 @@ const venuesPage2: Hit[] = Array.from({ length: 5 }, (_, i) => ({
 }));
 
 test.describe('search results', () => {
-  // The page also looks up matching event titles in Postgres. Real rows would
-  // land above the mocked hits and push them out of the virtualized list.
+  // Search also merges live public event titles (publicEventTitles). These
+  // tests mock the worker, so stub the live lookup too or real events shift
+  // and outnumber the fixture hits.
   test.beforeEach(async ({ page }) => {
     await page.route('**/rest/v1/rpc/public_event_matches*', (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),

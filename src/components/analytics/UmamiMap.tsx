@@ -8,6 +8,8 @@ import { isWebglSupported } from '@/lib/webglSupport';
 
 interface CountryData {
   country: string;
+  latitude: number | null;
+  longitude: number | null;
   count: number;
   percentage: number;
 }
@@ -16,64 +18,6 @@ interface UmamiMapProps {
   countryData: CountryData[];
   loading?: boolean;
 }
-
-// Country coordinates mapping for popular countries
-const countryCoordinates: Record<string, [number, number]> = {
-  'United States': [-95.7129, 37.0902],
-  Germany: [10.4515, 51.1657],
-  'United Kingdom': [-3.436, 55.3781],
-  France: [2.2137, 46.2276],
-  Canada: [-106.3468, 56.1304],
-  Australia: [133.7751, -25.2744],
-  Japan: [138.2529, 36.2048],
-  Brazil: [-51.9253, -14.235],
-  India: [78.9629, 20.5937],
-  China: [104.1954, 35.8617],
-  Russia: [105.3188, 61.524],
-  Spain: [-3.7492, 40.4637],
-  Italy: [12.5674, 41.8719],
-  Netherlands: [5.2913, 52.1326],
-  Switzerland: [8.2275, 46.8182],
-  Austria: [14.5501, 47.5162],
-  Belgium: [4.4699, 50.5039],
-  Sweden: [18.6435, 60.1282],
-  Norway: [8.4689, 60.472],
-  Denmark: [9.5018, 56.2639],
-  Finland: [25.7482, 61.9241],
-  Poland: [19.1343, 51.9194],
-  'Czech Republic': [15.473, 49.8175],
-  Portugal: [-8.2245, 39.3999],
-  Greece: [21.8243, 39.0742],
-  Turkey: [35.2433, 38.9637],
-  'South Korea': [127.7669, 35.9078],
-  Mexico: [-102.5528, 23.6345],
-  Argentina: [-63.6167, -38.4161],
-  Chile: [-71.543, -35.6751],
-  'South Africa': [22.9375, -30.5595],
-  Egypt: [30.8025, 26.8206],
-  Israel: [34.8516, 32.4279],
-  UAE: [53.8478, 23.4241],
-  'Saudi Arabia': [45.0792, 23.8859],
-  Singapore: [103.8198, 1.3521],
-  Thailand: [100.9925, 15.87],
-  Indonesia: [113.9213, -0.7893],
-  Philippines: [121.774, 12.8797],
-  Vietnam: [108.2772, 14.0583],
-  Malaysia: [101.9758, 4.2105],
-  Taiwan: [120.9605, 23.6978],
-  'Hong Kong': [114.1694, 22.3193],
-  'New Zealand': [174.886, -40.9006],
-  Ireland: [-8.2439, 53.4129],
-  Iceland: [-19.0208, 64.9631],
-  Luxembourg: [6.1296, 49.8153],
-  Monaco: [7.4167, 43.7333],
-  Liechtenstein: [9.5554, 47.141],
-  'San Marino': [12.4464, 43.9424],
-  'Vatican City': [12.4534, 41.9029],
-  Malta: [14.3754, 35.9375],
-  Cyprus: [33.4299, 35.1264],
-  Andorra: [1.5218, 42.5063],
-};
 
 export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
   const mapContainer = useRef<HTMLDivElement>(null);
@@ -124,8 +68,7 @@ export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
 
     // Add markers for countries with data
     countryData.forEach((country) => {
-      const coordinates = countryCoordinates[country.country];
-      if (coordinates && map.current) {
+      if (country.latitude != null && country.longitude != null && map.current) {
         // Calculate marker size based on percentage
         const size = Math.max(20, Math.min(60, country.percentage * 2));
         const opacity = Math.max(0.6, country.percentage / 100);
@@ -154,11 +97,11 @@ export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
 
         // Add hover effect
         markerElement.addEventListener('mouseenter', () => {
-          markerElement.style.transform = 'scale(1.2)';
+          markerElement.style.scale = '1.2';
           markerElement.style.zIndex = '1000';
         });
         markerElement.addEventListener('mouseleave', () => {
-          markerElement.style.transform = 'scale(1)';
+          markerElement.style.scale = '1';
           markerElement.style.zIndex = '1';
         });
 
@@ -167,18 +110,13 @@ export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
           offset: 25,
           closeButton: false,
           closeOnClick: false,
-        }).setHTML(`
-          <div style="padding: 8px; min-width: 120px;">
-            <div style="font-weight: bold; margin-bottom: 4px;">${country.country}</div>
-            <div style="color: hsl(var(--muted-foreground)); font-size: 12px;">
-              ${country.count.toLocaleString()} visitors (${country.percentage}%)
-            </div>
-          </div>
-        `);
+        }).setText(
+          `${country.country} · ${country.count.toLocaleString()} sessions (${country.percentage}%)`,
+        );
 
         // Create marker
         const marker = new maplibregl.Marker({ element: markerElement })
-          .setLngLat(coordinates)
+          .setLngLat([country.longitude, country.latitude])
           .setPopup(popup)
           .addTo(map.current);
 
@@ -211,7 +149,7 @@ export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
               Geographic Distribution
             </span>
           </CardTitle>
-          <CardDescription>Visitor locations worldwide</CardDescription>
+          <CardDescription>Top five countries by sessions</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="h-96 bg-muted rounded-element flex items-center justify-center animate-pulse">
@@ -232,7 +170,7 @@ export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
           </span>
         </CardTitle>
         <CardDescription>
-          Visitor locations worldwide - Hover over markers for details
+          Top five countries by sessions - Hover over markers for details
         </CardDescription>
       </CardHeader>
       <CardContent>

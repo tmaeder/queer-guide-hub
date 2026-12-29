@@ -14,10 +14,9 @@ import { test, expect } from '@playwright/test';
 //   e2e/tags-not-found.spec.ts    (P1-4)
 //   e2e/tags-url-state.spec.ts    (P1-1)
 
-// Read in order from the live hub on 2026-12-24. A section added or removed is
+// Directory order across all three groups. A section added or removed is
 // a product change this spec should be told about.
 const SECTIONS = [
-  'Places',
   'Identity',
   'Sex & relationships',
   'Health',
@@ -25,6 +24,7 @@ const SECTIONS = [
   'Personalities',
   'History',
   'Awareness days',
+  'Places',
   'Rights & society',
   'Safety & support',
 ];
@@ -42,7 +42,12 @@ test.describe('@smoke /tags happy path', () => {
     ).toBeVisible();
     const nav = page.getByRole('navigation', { name: 'Knowledge sections', exact: true });
     await expect(nav.getByRole('heading', { level: 2, name: 'Explore sections' })).toBeVisible();
-    await expect(nav.getByRole('heading', { level: 3 })).toHaveText(SECTIONS);
+    await expect(nav.getByRole('heading', { level: 3 })).toHaveText([
+      'Personal life',
+      'Culture & history',
+      'Places & rights',
+    ]);
+    await expect(nav.getByRole('heading', { level: 4 })).toHaveText(SECTIONS);
   });
 
   test('search round-trip lands in the glossary', async ({ page }) => {

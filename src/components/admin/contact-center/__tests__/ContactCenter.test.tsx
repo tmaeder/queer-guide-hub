@@ -175,7 +175,7 @@ describe('Contact center', () => {
     mount();
     fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'spam' } });
     expect(mocks.update).toHaveBeenCalledWith({ ticket, patch: { status: 'spam' } });
-    fireEvent.click(screen.getByRole('button', { name: /^Spam/ }));
+    fireEvent.change(screen.getByLabelText('More ticket views'), { target: { value: 'spam' } });
     expect(mocks.center).toHaveBeenLastCalledWith(expect.objectContaining({ view: 'spam' }), null);
   });
   it('offers status changes while keeping replies closed on spam tickets', () => {
@@ -246,4 +246,40 @@ describe('Contact center', () => {
       48,
     );
   });
+});
+
+it('advances only after successful resolution and resets queue filters', () => {
+  const center = mocks.center();
+  center.list.data.tickets.push({ ...ticket, id: 'second', number: 15, subject: 'Second request' });
+  center.list.data.total = 2;
+  mount('/admin/postfach?ticket=ticket-1&source=contact&queue=general');
+  fireEvent.click(screen.getByRole('button', { name: 'Resolve & next' }));
+  expect(mocks.update).toHaveBeenCalledWith(
+    { ticket, patch: { status: 'resolved' } },
+    expect.any(Object),
+  );
+  expect(screen.getByRole('article', { name: 'Ticket #14' })).toBeVisible();
+  act(() => mocks.update.mock.calls[0][1].onSuccess());
+  expect(screen.getByRole('article', { name: 'Ticket #15' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Previous ticket' }));
+  expect(screen.getByRole('article', { name: 'Ticket #14' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Reset filters' }));
+  expect(mocks.center).toHaveBeenLastCalledWith(
+    expect.objectContaining({ queue: 'all', source: 'all' }),
+    null,
+  );
+});
+
+it('keeps private drafts separate while moving between tickets', () => {
+  const center = mocks.center();
+  center.list.data.tickets.push({ ...ticket, id: 'second', number: 15 });
+  mount();
+  fireEvent.change(screen.getByLabelText(/Private note/), {
+    target: { value: 'Still investigating' },
+  });
+  expect(screen.getByRole('button', { name: 'Resolve & next' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Next ticket' }));
+  expect(screen.getByLabelText(/Private note/)).toHaveValue('');
+  fireEvent.click(screen.getByRole('button', { name: 'Previous ticket' }));
+  expect(screen.getByLabelText(/Private note/)).toHaveValue('Still investigating');
 });
