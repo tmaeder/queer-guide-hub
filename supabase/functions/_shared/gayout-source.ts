@@ -20,7 +20,7 @@ export interface GayOutRecord {
   name: string
   category?: string
   description?: string
-  location: { country: string; city?: string; address?: string; lat?: number; lng?: number }
+  location: { country: string; city?: string; address?: string; lat?: number; lng?: number; state?: string; postal_code?: string }
   contacts?: { website?: string; email?: string; phone?: string }
   dates?: { start: string; end?: string }
   venue_name?: string
@@ -153,6 +153,73 @@ function locationFor(o: ObjectValue, seed: GayOutSeed, country: string): GayOutR
   }
   return location
 }
+// Exact postal facts on ordinary public US business detail pages. A directory
+// collection city is not always the actual postal locality. Never infer a new
+// city from a ZIP code, overwrite a contradictory source, or enrich sensitive
+// places/events. Keep the original full address on the source receipt.
+const US_STATES: Record<string, string> = {
+  AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California',
+  CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia',
+  FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois',
+  IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana',
+  ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan',
+  MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana',
+  NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey',
+  NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota',
+  OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania',
+  RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee',
+  TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington',
+  WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming',
+}
+const US_PUBLIC_BUSINESS_SECTIONS = new Set(['bars', 'restaurants', 'hotels', 'shops'])
+const POSTAL_CONFLICT = 'E_GAYOUT_POSTAL_LOCATION_CONFLICT'
+function applyUsBusinessPostalFacts(
+  o: ObjectValue,
+  seed: GayOutSeed,
+  location: GayOutRecord['location'],
+): Record<string, string> | null {
+  if (location.country !== 'US' || seed.inventory !== 'places' ||
+      seed.targetTable !== 'venues' || !US_PUBLIC_BUSINESS_SECTIONS.has(seed.section)) return null
+  // A numbered street and an explicit, complete US postal suffix are required.
+  // A ZIP or city/region by itself cannot establish a business premises.
+  const parts = (location.address || '').split(',').map(part => part.trim())
+  if (parts.length < 4 || parts.length > 8 || parts.some(part => !part) ||
+      parts.at(-1)?.toUpperCase() !== 'USA' || !/^\d+[A-Za-z]?\s+\p{L}/u.test(parts[0])) return null
+  const postalCity = parts.at(-3)!
+  const match = /^([A-Z]{2})\s+(\d{5}(?:-\d{4})?)$/i.exec(parts.at(-2)!)
+  if (!match || !/\p{L}/u.test(postalCity)) return null
+  const [, code, postalCode] = match
+  const stateCode = code.toUpperCase()
+  const state = US_STATES[stateCode]
+  if (!state || postalCode.startsWith('00000')) return null
+  const addr = object(o.address)
+  const region = text(addr?.addressRegion) || text(object(addr?.addressRegion)?.name)
+  const postal = text(addr?.postalCode)
+  const addressCountry = text(addr?.addressCountry) || text(object(addr?.addressCountry)?.name)
+  const unreadable = (value: unknown, parsed: string) => value != null && value !== '' && !parsed
+  const unreadableFields = [
+    ...(unreadable(addr?.addressRegion, region) ? ['addressRegion'] : []),
+    ...(unreadable(addr?.postalCode, postal) ? ['postalCode'] : []),
+    ...(unreadable(addr?.addressCountry, addressCountry) ? ['addressCountry'] : []),
+    ...(unreadable(addr?.addressLocality, text(addr?.addressLocality)) ? ['addressLocality'] : []),
+  ]
+  if (unreadableFields.length > 0 || nameKey(location.city || '') !== nameKey(postalCity) ||
+      (region && ![nameKey(state), nameKey(stateCode), nameKey('US-' + stateCode)].includes(nameKey(region))) ||
+      (postal && postal !== postalCode) ||
+      (addressCountry && !['us', 'usa', 'unitedstates', 'unitedstatesofamerica'].includes(nameKey(addressCountry)))) {
+    return {
+      postal_city: postalCity, postal_region: stateCode, postal_code: postalCode,
+      source_city: location.city || '',
+      ...(unreadableFields.length ? { unreadable_fields: unreadableFields.join(', ') } : {}),
+      ...(region ? { address_region: region } : {}),
+      ...(postal ? { address_postal_code: postal } : {}),
+      ...(addressCountry ? { address_country: addressCountry } : {}),
+    }
+  }
+  location.state = state
+  location.postal_code = postalCode
+  return null
+}
 function validTimestamp(v: unknown): string | null {
   const s = string(v)
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/i.test(s)) return null
@@ -208,7 +275,8 @@ export function parseGayOutPage(input: { seed: GayOutSeed; country: string; html
   const name = text(o.name), location = locationFor(o, seed, country), contacts = contactsFor(o)
   if (!location.address && location.lat == null && !contacts) return { records: [], reviewReason: 'E_SOURCE_LOCATION_AND_CONTACT_MISSING', name }
   const organization = seed.targetTable === 'organizations'
-  return { records: [{ entityType: organization ? 'organization' : 'venue', sourceName: 'gayout', sourceId: seed.sourceId,
+  const postalConflict = !meta.source_unverified && applyUsBusinessPostalFacts(o, seed, location)
+  return { ...(postalConflict ? { reviewReason: POSTAL_CONFLICT } : {}), records: [{ entityType: organization ? 'organization' : 'venue', sourceName: 'gayout', sourceId: seed.sourceId,
     name, ...(organization ? {} : { category: seed.category }), location, ...(contacts ? { contacts } : {}),
-    tags: ['queer-friendly'], urls: [seed.url], metadata: { ...meta, ...(organization ? { roles: ['community'] } : {}) } }] }
+    tags: ['queer-friendly'], urls: [seed.url], metadata: { ...meta, ...(postalConflict ? { source_unverified: true, review_reason: POSTAL_CONFLICT, postal_conflict: postalConflict } : {}), ...(organization ? { roles: ['community'] } : {}) } }] }
 }
