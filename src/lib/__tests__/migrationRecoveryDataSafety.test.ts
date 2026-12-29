@@ -54,7 +54,7 @@ it('keeps exact venue identity guard, unrelated records, review gate and human h
     expect(review).toEqual([{ field: 'accessibility_attributes', status: 'open' }]);
     const snapshot = async () =>
       (
-        await db.query(
+        await db.query<{ v: unknown }>(
           "select jsonb_build_object('venues',(select jsonb_agg(to_jsonb(v) order by id) from venues v),'tags',(select jsonb_agg(to_jsonb(a) order by entity_id,tag_id) from unified_tag_assignments a),'suggestions',(select jsonb_agg(to_jsonb(s) order by entity_id,tag_id) from tag_suggestions s),'reviews',(select jsonb_agg(to_jsonb(q)) from entity_review_queue q)) v",
         )
       ).rows[0].v;
