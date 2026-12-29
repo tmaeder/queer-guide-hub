@@ -212,6 +212,25 @@ describe('Fact strip', () => {
       <EventFactStrip event={{ ...event, ...o } as never} showEventTz setShowEventTz={() => {}} />,
     );
 
+  it('links a confirmed multi-night umbrella to its programme instead of saying All Day', () => {
+    renderWithProviders(
+      <EventFactStrip
+        event={{
+          ...event,
+          start_date: '2026-12-30T16:00:00Z',
+          end_date: '2027-01-02T04:00:00Z',
+          timezone: 'Europe/Brussels',
+        }}
+        showEventTz
+        setShowEventTz={() => {}}
+        programmeTime
+      />,
+    );
+    expect(screen.getByRole('link', { name: 'Programme' })).toHaveAttribute('href', '#programme');
+    expect(screen.queryByText('All Day')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Show my time/ })).not.toBeInTheDocument();
+  });
+
   it('leaves out Entry when the price is unknown', () => {
     strip({ is_free: false, price_min: null, price_max: null });
     expect(screen.queryByText('Entry')).toBeNull();

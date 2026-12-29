@@ -57,6 +57,7 @@
     "/admin/governance",
     "/admin/graph",
     "/admin/groups",
+    "/admin/handbook",
     "/admin/hotels",
     "/admin/import-hub",
     "/admin/imports",
