@@ -108,7 +108,7 @@ function KnowledgeLanding() {
               />
               <Button
                 type="submit"
-                className="min-h-11 bg-swatch-navy px-2 text-white hover:bg-swatch-navy/90 sm:px-6"
+                className="min-h-11 px-2 sm:px-6"
               >
                 <span className="sr-only sm:not-sr-only">{t('common.search', 'Search')}</span>
                 <TransitIcon name="arrow-right" size={20} className="sm:hidden rtl:rotate-180" />
