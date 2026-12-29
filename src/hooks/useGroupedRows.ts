@@ -117,7 +117,7 @@ export function useGroupedRows({
           .range(0, ROWS_PER_GROUP - 1);
 
         if (search) q = applyContentSearch(q as never, ct, search) as typeof q;
-        q = applyFilters(q as never, embedded.filters) as typeof q;
+        q = applyFilters(q as never, embedded.filters, ct.fields) as typeof q;
         q = applyEmbeddedFilterScopes(q as never, embedded.scopes) as typeof q;
         q = applyArchivedView(q as never, ct.lifecycle?.archive, archivedView) as typeof q;
         q = applyMergedView(q as never, ct.merge, mergedView) as typeof q;
