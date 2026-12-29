@@ -108,11 +108,11 @@ it('preserves only the exact legacy maps for equivalent CSS removal without publ
     );
     const fixture = migration
       .replace(
-        /(select 1 from \(values\n)[\s\S]*?(\n         \) s\(id,)/,
+        /(select 1 from \(values\n)[\s\S]*?(\n {9}\) s\(id,)/,
         '$1' + values.join(',\n') + '$2',
       )
       .replace(
-        /(FOR candidate IN SELECT \* FROM \(VALUES\n)[\s\S]*?(\n  \) AS snapshot)/,
+        /(FOR candidate IN SELECT \* FROM \(VALUES\n)[\s\S]*?(\n {2}\) AS snapshot)/,
         '$1' + values.map((v) => v.slice(0, -1) + ', 3)').join(',\n') + '$2',
       );
     const before = (await db.query('select * from events order by id')).rows;
