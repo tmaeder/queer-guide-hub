@@ -456,24 +456,14 @@ describe('private manual personality receipt intake', () => {
       ['wikidata_qid', 'Q100003', 'Q100001'],
       ['description', 'Changed fictional summary', DESCRIPTION],
     ]) {
-      await owner(
-        'update public.personalities set ' +
-          column +
-          '=$1 where id=$2',
-        [value, PERSON],
-      );
+      await owner('update public.personalities set ' + column + '=$1 where id=$2', [value, PERSON]);
       await act('authenticated', ADMIN, async () => {
         await expect(submit(baseline)).rejects.toThrow(/stale/i);
         const state = await get();
         expect(state.snapshot.fingerprint).not.toBe(baseline);
         expect(state.receipts).toContainEqual({ ...old, stale: true });
       });
-      await owner(
-        'update public.personalities set ' +
-          column +
-          '=$1 where id=$2',
-        [back, PERSON],
-      );
+      await owner('update public.personalities set ' + column + '=$1 where id=$2', [back, PERSON]);
       await act(
         'authenticated',
         ADMIN,
@@ -483,22 +473,36 @@ describe('private manual personality receipt intake', () => {
     expect(await counts()).toEqual({ receipts: 3, audits: 3, claims: 0, sources: 0 });
   });
 
-
   it('keeps unrelated and no-op edits bounded, but persists a new token for real changes and same-transaction ABA', async () => {
     const getSnapshot = async () => (await act('authenticated', ADMIN, () => get())).snapshot;
     const prior = await getSnapshot();
     const priorCounts = await counts();
     // No write to the private sidecar or sequence for a no-op or unrelated edit.
-    const beforeSeq = await readOne<string>('select last_value::text result from api_private.personality_manual_receipt_version_seq');
-    await owner("update public.personalities set updated_at=updated_at+interval '1 second',seo_indexable=not seo_indexable,description=description where id=$1", [PERSON]);
+    const beforeSeq = await readOne<string>(
+      'select last_value::text result from api_private.personality_manual_receipt_version_seq',
+    );
+    await owner(
+      "update public.personalities set updated_at=updated_at+interval '1 second',seo_indexable=not seo_indexable,description=description where id=$1",
+      [PERSON],
+    );
     expect(await getSnapshot()).toEqual(prior);
-    expect(await readOne<string>('select last_value::text result from api_private.personality_manual_receipt_version_seq')).toBe(beforeSeq);
+    expect(
+      await readOne<string>(
+        'select last_value::text result from api_private.personality_manual_receipt_version_seq',
+      ),
+    ).toBe(beforeSeq);
 
     // The trigger detects actual changes, even if both happen in one transaction.
     await db.exec('begin');
     try {
-      await owner("update public.personalities set description='Transient fictional summary' where id=$1", [PERSON]);
-      await owner('update public.personalities set description=$1 where id=$2', [DESCRIPTION, PERSON]);
+      await owner(
+        "update public.personalities set description='Transient fictional summary' where id=$1",
+        [PERSON],
+      );
+      await owner('update public.personalities set description=$1 where id=$2', [
+        DESCRIPTION,
+        PERSON,
+      ]);
       await db.exec('commit');
     } catch (error) {
       await db.exec('rollback');
@@ -509,7 +513,11 @@ describe('private manual personality receipt intake', () => {
     expect(after.identity).toEqual(prior.identity);
     expect(BigInt(after.record_version)).toBeGreaterThan(BigInt(prior.record_version));
     expect(after.fingerprint).not.toBe(prior.fingerprint);
-    await act('authenticated', ADMIN, async () => await expect(submit(prior.fingerprint)).rejects.toThrow(/stale/i));
+    await act(
+      'authenticated',
+      ADMIN,
+      async () => await expect(submit(prior.fingerprint)).rejects.toThrow(/stale/i),
+    );
     expect(await counts()).toEqual(priorCounts);
   });
 
@@ -517,7 +525,7 @@ describe('private manual personality receipt intake', () => {
     const getSnapshot = async () => (await act('authenticated', ADMIN, () => get())).snapshot;
     const before = await counts();
     for (const [column, invalid, restore] of [
-      ['visibility', 'restricted', 'private'],
+      ['visibility', 'draft', 'private'],
       ['review_status', 'archived', 'approved'],
       ['verification_status', 'verified', 'pending'],
       ['is_adult', true, false],
@@ -526,39 +534,66 @@ describe('private manual personality receipt intake', () => {
       ['sanctions_status', 'restricted', null],
     ] as const) {
       const prior = await getSnapshot();
-      // Use draft/private/public live visibility vocabulary. A public transition
-      // is intentionally not used because the separate publication guard blocks it.
-      const unavailableValue = column === 'visibility' ? null : invalid;
-      await owner('update public.personalities set ' + column + '=$1 where id=$2', [unavailableValue, PERSON]);
-      await act('authenticated', ADMIN, async () => await expect(get()).rejects.toThrow(/unavailable/i));
-      await owner('update public.personalities set ' + column + '=$1 where id=$2', [restore, PERSON]);
+      // Both draft/private are eligible; other transitions are deliberately
+      // ineligible. Public transitions still use the separate publication guard.
+      await owner('update public.personalities set ' + column + '=$1 where id=$2', [
+        invalid,
+        PERSON,
+      ]);
+      if (column === 'visibility') {
+        expect((await getSnapshot()).fingerprint).not.toBe(prior.fingerprint);
+      } else {
+        await act(
+          'authenticated',
+          ADMIN,
+          async () => await expect(get()).rejects.toThrow(/unavailable/i),
+        );
+      }
+      await owner('update public.personalities set ' + column + '=$1 where id=$2', [
+        restore,
+        PERSON,
+      ]);
       const latest = await getSnapshot();
       expect(BigInt(latest.record_version)).toBeGreaterThan(BigInt(prior.record_version));
       expect(latest.fingerprint).not.toBe(prior.fingerprint);
-      await act('authenticated', ADMIN, async () => await expect(submit(prior.fingerprint)).rejects.toThrow(/stale/i));
+      await act(
+        'authenticated',
+        ADMIN,
+        async () => await expect(submit(prior.fingerprint)).rejects.toThrow(/stale/i),
+      );
     }
     expect(await counts()).toEqual(before);
   });
 
   it('assigns unique insert tokens and does not revalidate a historical snapshot after delete/recreate', async () => {
     const id = '00000000-0000-4000-8000-000000000013';
-    const insert = () => owner(
-      'insert into public.personalities(id,name,wikidata_qid,description) values ($1,$2,$3,$4)',
-      [id, 'Synthetic replacement artist', 'Q100004', DESCRIPTION],
-    );
+    const insert = () =>
+      owner(
+        'insert into public.personalities(id,name,wikidata_qid,description) values ($1,$2,$3,$4)',
+        [id, 'Synthetic replacement artist', 'Q100004', DESCRIPTION],
+      );
     const getSnapshot = async () => (await act('authenticated', ADMIN, () => get(id))).snapshot;
     const before = await counts();
     await insert();
     const first = await getSnapshot();
     expect(BigInt(first.record_version)).toBeGreaterThan(0n);
     await owner('delete from public.personalities where id=$1', [id]);
-    expect(await readOne<number>('select count(*)::int result from api_private.personality_manual_receipt_versions where personality_id=$1', [id])).toBe(0);
+    expect(
+      await readOne<number>(
+        'select count(*)::int result from api_private.personality_manual_receipt_versions where personality_id=$1',
+        [id],
+      ),
+    ).toBe(0);
     await insert();
     const recreated = await getSnapshot();
     expect(recreated.identity).toEqual(first.identity);
     expect(recreated.field_value).toBe(first.field_value);
     expect(BigInt(recreated.record_version)).toBeGreaterThan(BigInt(first.record_version));
-    await act('authenticated', ADMIN, async () => await expect(submit(first.fingerprint, { id })).rejects.toThrow(/stale/i));
+    await act(
+      'authenticated',
+      ADMIN,
+      async () => await expect(submit(first.fingerprint, { id })).rejects.toThrow(/stale/i),
+    );
     await owner('delete from public.personalities where id=$1', [id]);
     expect(await counts()).toEqual(before);
   });
