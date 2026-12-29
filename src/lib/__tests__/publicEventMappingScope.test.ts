@@ -8,7 +8,7 @@ import {
 import type { ReviewItem } from '../../hooks/useAdminReview';
 
 const migration = readFileSync(
-  'supabase/migrations/99991798536349_public_event_mapping_scope.sql',
+  'supabase/migrations/99991798539582_public_event_mapping_scope.sql',
   'utf8',
 );
 const id = (n: number) => `ff000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
