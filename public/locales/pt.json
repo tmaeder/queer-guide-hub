@@ -284,6 +284,21 @@
     "retreat": "Retiro"
   },
   "submission": {
+    "dateQuestion": {
+      "title": "A data está incompleta",
+      "year": "O ano não aparece. Qual é o correto?",
+      "time": "A hora não aparece. Quando começa?",
+      "date": "Nenhuma data clara foi encontrada. Quando é?",
+      "printed": "Texto impresso: {{text}}",
+      "weekdayFits": "corresponde ao dia da semana impresso",
+      "otherYear": "Outro ano",
+      "startTime": "Hora de início",
+      "timeUnknown": "Hora desconhecida",
+      "forAll": "A resposta vale para todos os eventos sem esse dado. Você pode alterar cada um abaixo.",
+      "openItem": "Responda à pergunta sobre a data acima",
+      "enterStart": "Informe uma data de início",
+      "blocked": "Responda às perguntas sobre a data acima antes de enviar."
+    },
     "errors": {
       "title": "Scan failed",
       "retry": "Retry",

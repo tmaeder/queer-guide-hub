@@ -284,6 +284,21 @@
     "retreat": "静修"
   },
   "submission": {
+    "dateQuestion": {
+      "title": "日期不完整",
+      "year": "没有写明年份。正确的年份是哪一年？",
+      "time": "没有写明时间。几点开始？",
+      "date": "没有找到明确的日期。是哪一天？",
+      "printed": "原文：{{text}}",
+      "weekdayFits": "与原文星期相符",
+      "otherYear": "其他年份",
+      "startTime": "开始时间",
+      "timeUnknown": "时间未知",
+      "forAll": "你的回答适用于所有缺少该信息的活动。可在下方逐个修改。",
+      "openItem": "请回答上方的日期问题",
+      "enterStart": "请输入开始日期",
+      "blocked": "提交前请回答上方的日期问题。"
+    },
     "errors": {
       "title": "Scan failed",
       "retry": "Retry",

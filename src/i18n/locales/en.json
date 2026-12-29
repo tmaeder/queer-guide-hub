@@ -557,6 +557,21 @@
     "retreat": "Retreat"
   },
   "submission": {
+    "dateQuestion": {
+      "title": "The date is incomplete",
+      "year": "No year is printed. Which year is right?",
+      "time": "No time is printed. When does it start?",
+      "date": "No clear date was found. When is it?",
+      "printed": "Printed: {{text}}",
+      "weekdayFits": "fits the printed weekday",
+      "otherYear": "Other year",
+      "startTime": "Start time",
+      "timeUnknown": "Time unknown",
+      "forAll": "Your answer applies to every event it is missing from. You can change each one below.",
+      "openItem": "Answer the date question above",
+      "enterStart": "Enter a start date",
+      "blocked": "Answer the date questions above before you submit."
+    },
     "errors": {
       "title": "Scan failed",
       "retry": "Retry",

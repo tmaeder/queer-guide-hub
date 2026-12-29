@@ -23,12 +23,20 @@ import {
   Link2,
   X,
 } from '@/components/icons';
+import { ScanDateQuestions } from '@/components/submission/ScanDateQuestions';
 import { WatchSiteControl } from '@/components/submission/WatchSiteControl';
 import {
   corroboratedVenueId,
   eventLacksLocation,
   eventStartsInPast,
 } from '@/lib/scanSubmissionChecks';
+import {
+  dateEdits,
+  openDateParts,
+  questionFor,
+  sameNight,
+  type DateAnswer,
+} from '@/lib/scanDateQuestion';
 import {
   buildSubmissionRow,
   scanField,
@@ -105,6 +113,8 @@ interface ItemDraft {
   selectedVenueId?: string;
   enrich: { id: string; table: string } | null;
   edits: Record<string, string>;
+  /** Answers to the questions about date parts the flyer does not print. */
+  dateAnswer: DateAnswer;
 }
 
 const DATE_KEYS = new Set(['start_date', 'end_date']);
@@ -119,7 +129,24 @@ function primaryTitle(item: FlyerScanItem, type: DetectedType): string {
   return fieldString(item, key, type) || 'Untitled';
 }
 
-function itemDuplicates(item: FlyerScanItem): DuplicateMatch[] {
+/** The draft's edits plus the date its answers amount to. */
+function effectiveEdits(item: FlyerScanItem, d: ItemDraft): Record<string, string> {
+  return d.type === 'event' ? dateEdits(item, d.edits, d.dateAnswer) : d.edits;
+}
+
+function openParts(item: FlyerScanItem, d: ItemDraft) {
+  return d.type === 'event' ? openDateParts(item, d.edits, d.dateAnswer) : [];
+}
+
+function itemDuplicates(item: FlyerScanItem, start?: string): DuplicateMatch[] {
+  const all = allDuplicates(item);
+  // The scan matched every date this could be; keep the one that was answered.
+  if (!item.date_question?.missing.some((m) => m === 'year' || m === 'date')) return all;
+  const startById = new Map(item.matches.duplicate_events.map((d) => [d.id, d.start_date]));
+  return all.filter((d) => d.type !== 'event' || sameNight(startById.get(d.id), start));
+}
+
+function allDuplicates(item: FlyerScanItem): DuplicateMatch[] {
   if (item.matches.duplicates?.length) return item.matches.duplicates;
   return [
     ...item.matches.duplicate_events.map((d) => ({
@@ -150,6 +177,7 @@ function makeDraft(item: FlyerScanItem): ItemDraft {
     selectedVenueId: corroboratedVenueId(item),
     enrich: null,
     edits: {},
+    dateAnswer: {},
   };
 }
 
@@ -160,7 +188,7 @@ function buildRowFor(item: FlyerScanItem, result: FlyerScanResult, d: ItemDraft)
     selectedVenueId: d.selectedVenueId,
     selectedTagSlugs: d.tags,
     enrich: d.enrich,
-    edits: d.edits,
+    edits: effectiveEdits(item, d),
   });
 }
 
@@ -191,7 +219,10 @@ function ItemRow({
   onToggleExpand: () => void;
   update: (patch: Partial<ItemDraft>) => void;
 }) {
-  const dups = useMemo(() => itemDuplicates(item), [item]);
+  const { t } = useTranslation();
+  const edits = useMemo(() => effectiveEdits(item, draft), [item, draft]);
+  const dups = useMemo(() => itemDuplicates(item, edits.start_date), [item, edits]);
+  const dateOpen = draft.included && openParts(item, draft).length > 0;
   const problems = useMemo(
     () => itemProblems(buildRowFor(item, result, draft)),
     [item, result, draft],
@@ -251,8 +282,16 @@ function ItemRow({
         </button>
       </div>
 
-      {problems.length > 0 && (
+      {(problems.length > 0 || dateOpen) && (
         <ul className="px-4 pb-2 -mt-2 flex flex-col gap-0.5" data-testid="scan-item-problems">
+          {dateOpen && (
+            <li className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <AlertTriangle size={12} className="shrink-0" aria-hidden="true" />
+              {draft.edits.start_date === ''
+                ? t('submission.dateQuestion.enterStart', 'Enter a start date')
+                : t('submission.dateQuestion.openItem', 'Answer the date question above')}
+            </li>
+          )}
           {problems.map((p) => (
             <li key={p} className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <AlertTriangle size={12} className="shrink-0" aria-hidden="true" />
@@ -269,7 +308,9 @@ function ItemRow({
             {TYPES.map((tp) => (
               <Badge
                 key={tp}
-                onClick={() => update({ type: tp, edits: {}, selectedVenueId: undefined })}
+                onClick={() =>
+                  update({ type: tp, edits: {}, dateAnswer: {}, selectedVenueId: undefined })
+                }
                 variant={draft.type === tp ? 'default' : 'secondary'}
                 className="cursor-pointer"
               >
@@ -337,10 +378,10 @@ function ItemRow({
                 </span>
                 <Input
                   {...(DATE_KEYS.has(key)
-                    ? dateInputProps(draft.edits[key] ?? fieldString(item, key, draft.type))
-                    : { value: draft.edits[key] ?? fieldString(item, key, draft.type) })}
+                    ? dateInputProps(edits[key] ?? fieldString(item, key, draft.type))
+                    : { value: edits[key] ?? fieldString(item, key, draft.type) })}
                   onChange={(e) => update({ edits: { ...draft.edits, [key]: e.target.value } })}
-                  className="h-8 text-sm"
+                  className="h-8 min-w-0 text-sm"
                 />
               </label>
             ))}
@@ -461,6 +502,39 @@ export function FlyerScanResults({ results, onSubmitBatch, onDismiss }: FlyerSca
   const updateDraft = (key: string, patch: Partial<ItemDraft>) =>
     setDrafts((prev) => ({ ...prev, [key]: { ...prev[key], ...patch } }));
 
+  const questionItems = allItems
+    .filter((a) => drafts[a.key]?.included && drafts[a.key].type === 'event')
+    .map((a) => ({
+      key: a.key,
+      title: primaryTitle(a.item, 'event'),
+      printed: fieldString(a.item, 'date_text'),
+      question: questionFor(a.item),
+      open: openParts(a.item, drafts[a.key]),
+      answer: drafts[a.key].dateAnswer,
+      editedStart: drafts[a.key].edits.start_date,
+    }));
+  const dateOpenCount = questionItems.filter((q) => q.open.length > 0).length;
+
+  const answerDates = (answers: Record<string, DateAnswer>) =>
+    setDrafts((prev) => {
+      const next = { ...prev };
+      for (const { key, item } of allItems) {
+        if (!answers[key]) continue;
+        const d = { ...prev[key], dateAnswer: { ...prev[key].dateAnswer, ...answers[key] } };
+        if (d.edits.start_date === '') {
+          const { start_date: _cleared, ...edits } = d.edits;
+          d.edits = edits;
+        }
+        // Now that the night is known, treat an existing listing as at load.
+        const start = effectiveEdits(item, d).start_date;
+        if (answers[key].date && itemDuplicates(item, start).some((x) => x.score >= 0.9)) {
+          d.included = false;
+        }
+        next[key] = d;
+      }
+      return next;
+    });
+
   if (allItems.length === 0) {
     return (
       <Card>
@@ -501,6 +575,8 @@ export function FlyerScanResults({ results, onSubmitBatch, onDismiss }: FlyerSca
           </Button>
         </div>
 
+        <ScanDateQuestions items={questionItems} onAnswer={answerDates} />
+
         <div className="flex flex-col gap-2">
           {allItems.map(({ key, item, result }) => (
             <ItemRow
@@ -534,9 +610,18 @@ export function FlyerScanResults({ results, onSubmitBatch, onDismiss }: FlyerSca
                 : `${noLocationCount} events have no location and will be rejected. Add a city or choose a venue.`}
             </p>
           )}
+          {dateOpenCount > 0 && (
+            <p className="text-xs mb-2 flex items-center gap-1.5" data-testid="scan-date-open">
+              <AlertTriangle size={12} className="shrink-0" aria-hidden="true" />
+              {t(
+                'submission.dateQuestion.blocked',
+                'Answer the date questions above before you submit.',
+              )}
+            </p>
+          )}
           <Button
             onClick={handleSubmit}
-            disabled={includedCount === 0 || submitting}
+            disabled={includedCount === 0 || submitting || dateOpenCount > 0}
             className="w-full"
           >
             {submitting
