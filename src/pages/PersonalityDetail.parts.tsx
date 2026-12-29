@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { mediaKey, personalityMedia } from '@/lib/personalityMedia';
 import { KnowledgeReferences } from '@/components/knowledge/KnowledgeReferences';
 import { buildCfSrcSet } from '@/utils/cloudflareOptimizations';
 import { PersonalityText } from '@/components/personalities/PersonalityText';
@@ -14,6 +16,7 @@ import { personalityProfessionLabel } from '@/lib/professionDisplay';
 import { calculateAge } from '@/lib/personAge';
 import { localizedCountryName } from '@/lib/localizedCountryName';
 import {
+  Play,
   ExternalLink,
   Calendar,
   MapPin,
@@ -540,6 +543,65 @@ function RelatedContent({ personality }: { personality: Personality }) {
   );
 }
 
+function PersonalityMedia({ links }: { links: Personality['social_links'] }) {
+  const { t } = useTranslation();
+  const [active, setActive] = useState<string>();
+  const items = Object.entries(links ?? {}).flatMap(([key, url]) => {
+    const media = mediaKey.test(key) && personalityMedia(url);
+    return media && typeof url === 'string' ? [{ ...media, url, key }] : [];
+  });
+  if (!items.length) return null;
+  return (
+    <Card>
+      <CardHeader className="knowledge-card-header">
+        <CardTitle as="h2">{t('pages.personalities.ui.media', 'Media')}</CardTitle>
+      </CardHeader>
+      <CardContent className="knowledge-card-content space-y-4">
+        {items.map(({ provider, src, trailer, url, key }, index) => {
+          const kind = trailer
+            ? t('pages.personalities.ui.trailer', 'Movie trailer')
+            : t('pages.personalities.ui.playlist', 'Playlist');
+          const title = `${kind} · ${provider}${items.length > 1 ? ' · ' + (index + 1) : ''}`;
+          return (
+            <div key={key} className="space-y-2">
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="flex-1 whitespace-normal h-auto"
+                  aria-expanded={active === key}
+                  onClick={() => setActive(active === key ? undefined : key)}
+                >
+                  <Play size={16} aria-hidden="true" /> {title}
+                </Button>
+                <Button asChild variant="ghost" size="icon">
+                  <a href={url} target="_blank" rel="noopener noreferrer" aria-label={title + ' ↗'}>
+                    <ExternalLink size={16} />
+                  </a>
+                </Button>
+              </div>
+              {active === key && (
+                <iframe
+                  title={title}
+                  src={src}
+                  className={
+                    provider === 'YouTube'
+                      ? 'w-full aspect-video min-h-[200px] rounded-container'
+                      : 'w-full h-[380px] rounded-container'
+                  }
+                  allow="encrypted-media; fullscreen; picture-in-picture"
+                  allowFullScreen
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
+              )}
+            </div>
+          );
+        })}
+      </CardContent>
+    </Card>
+  );
+}
+
 export function PersonalityOverview({
   personality,
   editorial,
@@ -578,6 +640,8 @@ export function PersonalityOverview({
             </CardContent>
           </Card>
         )}
+
+        <PersonalityMedia key={personality.id} links={personality.social_links} />
 
         {connection && (
           <Card>
@@ -816,6 +880,7 @@ export function PersonalitySidebar({ personality }: { personality: Personality }
 
         {(['social', 'performer'] as const).map((category) => {
           const links = splitLinksByCategory(personality.social_links)[category];
+          for (const key of Object.keys(links)) if (mediaKey.test(key)) delete links[key];
           if (Object.keys(links).length === 0) return null;
           return (
             <Card key={category}>
