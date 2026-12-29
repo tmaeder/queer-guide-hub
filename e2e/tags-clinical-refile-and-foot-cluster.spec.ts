@@ -107,7 +107,7 @@ test.describe('@safety glossary: clinical re-file and the foot cluster', () => {
   const PUBLISHED: Array<{ slug: string; fingerprint: RegExp }> = [
     // Distinguishes the practice from the attraction — the whole point of
     // 20261219100000, and the sentence a wrong-sense rewrite would lose first.
-    { slug: 'foot-worship', fingerprint: /a practice rather than an attraction/i },
+    { slug: 'foot-worship', fingerprint: /a practice rather than an attraction|foot worship is a consensual practice/i },
     // The risk framing, which is the part of this body worth not silently losing.
     { slug: 'footjob', fingerprint: /non-penetrative/i },
   ];

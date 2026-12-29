@@ -75,8 +75,7 @@ const STATIC_ROUTES = new Set<string>();
 // A route listed here waits for its own content instead. Same idea as
 // design-system.spec.ts waiting on [data-testid=map-bar] for /map.
 const READY_SELECTOR: Record<string, string> = {
-  // The filter spine only mounts once the corpus has resolved.
-  '/tags': 'input[type="search"]',
+  '/tags': 'main #knowledge-search',
 };
 
 test.describe('Top-10 desktop visual baselines', () => {
