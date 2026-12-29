@@ -23,6 +23,8 @@ describe('Shared Knowledge introductions', () => {
       const image = screen.getByRole('img', { name: photo.alt });
       expect(image).toHaveAttribute('src', `/images/knowledge/${photo.file}.webp`);
       expect(image).toHaveAttribute('loading', 'eager');
+      expect(image.parentElement).toHaveClass('rounded-container');
+      expect(image.parentElement).not.toHaveClass('rounded-t-container');
       const cover = image.closest('figure')!;
       expect(within(cover).getByRole('heading', { name: 'Section' })).toBeInTheDocument();
       expect(within(cover).getByRole('link', { name: 'Start reading' })).toBeInTheDocument();

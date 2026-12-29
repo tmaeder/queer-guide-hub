@@ -67,7 +67,8 @@ export function KnowledgeCover({
         src={`/images/knowledge/${cover.file}.webp`}
         alt={cover.alt}
         aspect="auto"
-        frameClassName="absolute inset-0 -z-20 rounded-panel"
+        frameClassName="absolute inset-0 -z-20"
+        rounded="container"
         objectPosition={cover.position ?? '50% 32%'}
         imageRole="hero"
         priority
