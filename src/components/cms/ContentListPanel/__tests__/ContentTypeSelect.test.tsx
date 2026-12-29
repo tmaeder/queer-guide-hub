@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router';
 import { ContentTypeSelect } from '../ContentTypeSelect';
-import { contentTypeRegistry } from '@/config/contentTypes';
+import { adminNavSections } from '@/config/adminNavigation';
 import type { EffectiveRole } from '@/config/adminRoles';
 const state = vi.hoisted(() => ({ role: 'admin' as EffectiveRole }));
 vi.mock('@/components/admin/shell/AdminShell', () => ({
@@ -21,17 +21,28 @@ describe('content type navigation', () => {
   beforeEach(() => {
     state.role = 'admin';
   });
-  it('omits unused event categories from available content types', () => {
+  it('matches direct content destinations', () => {
     render(
       <MemoryRouter>
         <ContentTypeSelect />
       </MemoryRouter>,
     );
     expect(optionValues().sort()).toEqual(
-      Object.keys(contentTypeRegistry)
-        .filter((id) => id !== 'event_categories')
+      adminNavSections
+        .flatMap((s) => s.items)
+        .filter((i) => i.route.startsWith('/admin/content/'))
+        .map((i) => i.route.split('/').pop())
         .sort(),
     );
+  });
+  it('keeps the current taxonomy selected on direct links', () => {
+    render(
+      <MemoryRouter>
+        <ContentTypeSelect contentTypeId="event_types" />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('combobox')).toHaveValue('event_types');
+    expect(optionValues()).not.toContain('event_services');
   });
   it('excludes restricted tables for lower roles', () => {
     state.role = 'moderator';

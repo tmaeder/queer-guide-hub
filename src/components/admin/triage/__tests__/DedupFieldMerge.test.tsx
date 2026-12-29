@@ -230,3 +230,20 @@ it('requires the current preview even without manual field overrides', async () 
     }),
   );
 });
+
+it('puts conflicting event dates before long descriptions', async () => {
+  rpc.mockResolvedValueOnce({
+    data: {
+      ...preview,
+      keep: { ...preview.keep, start_date: '2027-06-07' },
+      drop: { ...preview.drop, start_date: '2027-06-11' },
+    },
+    error: null,
+  });
+  mount();
+  const date = await screen.findByRole('group', { name: 'start date' });
+  expect(
+    date.compareDocumentPosition(screen.getByRole('group', { name: 'description' })) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+});
