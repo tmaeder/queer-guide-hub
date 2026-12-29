@@ -19,7 +19,7 @@ import { ReviewImage } from './ReviewMedia';
 import { HistoricalAidsChEvidence } from './HistoricalAidsChEvidence';
 import { VenueLocationOnlyReview } from './VenueLocationOnlyReview';
 import { VenueCoordinatesOnlyReview } from './VenueCoordinatesOnlyReview';
-import { isVenueLocationOnlyReview } from './venueLocationOnly';
+import { isVenueCityLinkCorrectionReview } from './venueLocationOnly';
 
 type Props = {
   item: ReviewItem;
@@ -419,7 +419,7 @@ export function ReviewCaseDetail({
                 </div>
               </section>
             )}
-            {members.filter(isVenueLocationOnlyReview).map((member) => (
+            {members.filter(isVenueCityLinkCorrectionReview).map((member) => (
               <div key={member.id} className="space-y-2">
                 <VenueLocationOnlyReview item={member} onEditingChange={onEditingChange} />
                 <VenueCoordinatesOnlyReview item={member} onEditingChange={onEditingChange} />

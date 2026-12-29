@@ -133,16 +133,42 @@ describe('useUserDirectoryQuery', () => {
     await waitFor(() => expect(result.current.data).toEqual([]));
   });
 
-  it('never reads profiles.location, and shows only locations member_locations returns', async () => {
-    state.rpc.member_locations = [{ user_id: 'u1', location: 'Zurich, Switzerland' }];
+  it('reads no field that has its own visibility setting, and shows what member_card_details returns', async () => {
+    state.rpc.member_card_details = [
+      {
+        user_id: 'u1',
+        location: 'Zurich, Switzerland',
+        gender_identity: null,
+        pronouns: 'she/her',
+      },
+    ];
     withResults({ data: [{ user_id: 'u1' }, { user_id: 'u2' }], error: null });
-    const { result } = run({ searchQuery: 'a', location: '' });
+    const { result } = run({ searchQuery: 'a' });
     await waitFor(() => expect(result.current.data).toBeDefined());
 
-    expect(JSON.stringify(state.calls[0].chain)).not.toContain('location');
+    expect(JSON.stringify(state.calls[0].chain)).not.toMatch(
+      /location|pronouns|gender|orientation|occupation|education|website|age_range/,
+    );
     const byId = Object.fromEntries(result.current.data!.map((p) => [p.user_id, p]));
-    expect(byId.u1.location).toBe('Zurich, Switzerland');
-    expect(byId.u2).not.toHaveProperty('location');
+    expect(byId.u1).toMatchObject({ location: 'Zurich, Switzerland', pronouns: 'she/her' });
+    expect(byId.u2).toEqual({ user_id: 'u2' });
+  });
+
+  it('filters gender, occupation and education through member_ids_by_details', async () => {
+    state.rpc.member_ids_by_details = ['u7'];
+    withResults({ data: [{ user_id: 'u7' }], error: null });
+    run({ genderIdentity: 'Non-binary', occupation: 'Nurse' });
+    await waitFor(() => expect(state.calls).toHaveLength(1));
+    expect(state.rpcCalls.find((c) => c.fn === 'member_ids_by_details')?.args).toEqual({
+      p_gender_identity: 'Non-binary',
+      p_occupation: 'Nurse',
+      p_education: null,
+    });
+    expect(state.calls[0].chain.find((s) => s.method === 'in')?.args).toEqual(['user_id', ['u7']]);
+
+    state.rpc.member_ids_by_details = [];
+    const { result } = run({ education: 'PhD' });
+    await waitFor(() => expect(result.current.data).toEqual([]));
   });
 
   it("ignores 'all' sentinels for ageRange/education/gender/relationship", async () => {
@@ -155,6 +181,7 @@ describe('useUserDirectoryQuery', () => {
     expect(cols).not.toContain('age_range');
     expect(cols).not.toContain('education');
     expect(cols).not.toContain('gender_identity');
+    expect(state.rpcCalls.some((c) => c.fn === 'member_ids_by_details')).toBe(false);
   });
 
   it('applies boolean filters only when truthy', async () => {
