@@ -29,6 +29,7 @@ interface UmamiStats {
   windowEnd: string;
   measuredSessions: number;
   serverPageLoads?: number;
+  serverCountries?: UmamiStats['topCountries'];
   serverStartedAt?: string | null;
   totalPageViews: number;
   totalSessions: number;
