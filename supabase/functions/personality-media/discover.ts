@@ -170,20 +170,21 @@ export async function playlist(
     }
   } else {
     const html = await read('https://www.youtube.com/channel/' + id + '/playlists')
+    const musicTitle = (title: string) =>
+      /music videos|official videos|lyrics? vid[eé]os|official audio|discography|^my music$|^original songs$|^live sessions$|^videoclipes$|clips? officiels?|^videoclips oficiales$/i
+        .test(title) ||
+      [a.name + ' Music', a.name + ' The Best Of', 'Best Of ' + a.name].some((label) => same(title, label))
     for (const item of youtubeItems(html, 'lockupViewModel')) {
       const key = String(item.contentId)
-      if (
-        !/^PL[\w-]{32}$/.test(key) ||
-        !/music videos|official videos|lyric videos|official audio|discography/i.test(
-          JSON.stringify(item.metadata),
-        )
-      ) continue
+      const info = item.metadata as { lockupMetadataViewModel?: { title?: { content?: string } } }
+      const label = typeof info === 'string' ? info : info?.lockupMetadataViewModel?.title?.content
+      if (!/^PL[\w-]{32}$/.test(key) || !label || !musicTitle(label)) continue
       const url = 'https://www.youtube.com/playlist?list=' + key
       const { author_name, title } = await metadata('www.youtube.com', url, read)
-      if (
-        same(author_name, a.name) &&
-        /music videos|official videos|lyric videos|official audio|discography/i.test(title)
-      ) {
+      const owner = ['', ' Official', ' Music', ' VEVO'].some((suffix) =>
+        same(author_name, a.name + suffix)
+      )
+      if (owner && same(title, label) && musicTitle(title)) {
         return {
           kind: 'music',
           url,

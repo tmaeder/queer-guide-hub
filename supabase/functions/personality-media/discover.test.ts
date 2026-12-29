@@ -292,3 +292,27 @@ Deno.test('accepts verified international trailers for lesser-known cast credits
   )
   assertEquals(clip?.kind, 'trailer')
 })
+
+Deno.test('official artist channels can use local titles, but unrelated uploads stay excluded', async () => {
+  const artist = { name: 'Jamie Example', youtube: 'UC123' }
+  const channel = youtube([{
+    lockupViewModel: {
+      contentId: 'PL' + 'b'.repeat(32),
+      metadata: { lockupMetadataViewModel: { title: { content: 'Videoclipes' } } },
+    },
+  }])
+  for (
+    const [author_name, title, expected] of [['Jamie Example Official', 'Videoclipes', true], [
+      'Fan Official',
+      'Videoclipes',
+      false,
+    ], ['Jamie Example', 'Original Songs', false]] as const
+  ) {
+    const result = await playlist(
+      artist,
+      'youtube',
+      mockRead((url) => url.includes('oembed') ? JSON.stringify({ author_name, title }) : channel),
+    )
+    assertEquals(!!result, expected)
+  }
+})
