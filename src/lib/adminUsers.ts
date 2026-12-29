@@ -14,6 +14,20 @@ export async function fetchAdminUsers<T>(args: ListArgs = {}) {
   return { data: result.items, totalCount: result.total };
 }
 
+export async function fetchDirectoryMember<T extends { user_id: string }>(userId: string) {
+  // CRM keys members by auth user ID, while admin_users_list filters by profile ID.
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id')
+    .eq('user_id', userId)
+    .single();
+  if (error) throw error;
+  const result = await fetchAdminUsers<T>({ p_ids: [data.id], p_per_page: 1 });
+  const member = result.data[0];
+  if (member?.user_id !== userId) throw new Error('Account unavailable');
+  return member;
+}
+
 /** Page exports too, so neither the API row limit nor the RPC limit truncates a file. */
 export async function fetchAdminUsersForExport(ids?: string[]) {
   if (ids?.length === 0) return [];
