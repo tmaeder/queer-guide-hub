@@ -97,3 +97,12 @@ export function eventBoundMachineDate(
     eventBoundIsDateOnly(event, bound);
   return explicit === 'day' || legacyDayEnd ? value.slice(0, 10) : value;
 }
+
+/** Projected events expose a calendar month, never their guessed day. */
+export function formatExpectedMonth(startDate: string, locale = 'en'): string {
+  return new Intl.DateTimeFormat(locale, {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(startDate));
+}
