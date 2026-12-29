@@ -5,13 +5,18 @@ import type { ReviewItem } from '@/hooks/useAdminReview';
 import { VenueClosureOnlyReview } from '../VenueClosureOnlyReview';
 import { isVenueClosureOnlyReview, closureDateValue } from '../venueClosureOnly';
 const rpc = vi.hoisted(() => vi.fn());
-vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'admin' } }) }));
-vi.mock('@/integrations/supabase/untyped', () => ({ untypedSupabase: { rpc } }));
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({ user: { id: 'admin' } }),
+}));
+vi.mock('@/integrations/supabase/untyped', () => ({
+  untypedSupabase: { rpc },
+}));
 const item = {
   id: 'review',
   queue_type: 'general-review',
   content_type: 'venue',
   entity_table: 'venues',
+  entity_id: 'venue',
   meta: {
     review_type: 'city_link_conflict',
     details: { restricted: false, hard_blocker: true, evidence: 'current' },
@@ -29,6 +34,17 @@ const context = {
   evidence: 'current',
   snapshot: 'hash',
 };
+const record = {
+  id: 'venue',
+  closure_status: 'open',
+  safety_gated: false,
+  gated_location_private: false,
+  category: 'bar',
+  duplicate_of_id: null,
+  organization_id: null,
+  review_status: 'approved',
+  seo_indexable: true,
+};
 const client = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
 describe('individual permanent venue closure', () => {
   it('never fetches until explicitly opened and submits exact context with separately confirmed year precision', async () => {
@@ -42,7 +58,7 @@ describe('individual permanent venue closure', () => {
     );
     render(
       <QueryClientProvider client={client()}>
-        <VenueClosureOnlyReview item={item} />
+        <VenueClosureOnlyReview item={item} record={record} recordLoading={false} />
       </QueryClientProvider>,
     );
     expect(rpc).not.toHaveBeenCalled();
@@ -56,19 +72,31 @@ describe('individual permanent venue closure', () => {
     });
     fireEvent.change(
       screen.getByLabelText('Evidence of permanent closure at these exact premises'),
-      { target: { value: 'Authority confirms the exact premises permanently closed.' } },
+      {
+        target: {
+          value: 'Authority confirms the exact premises permanently closed.',
+        },
+      },
     );
     fireEvent.change(screen.getByLabelText('Known closing date precision'), {
       target: { value: 'year' },
     });
-    fireEvent.change(screen.getByLabelText('Closing year'), { target: { value: '2015' } });
-    const button = screen.getByRole('button', { name: 'Mark permanently closed only' });
+    fireEvent.change(screen.getByLabelText('Closing year'), {
+      target: { value: '2015' },
+    });
+    const button = screen.getByRole('button', {
+      name: 'Mark permanently closed only',
+    });
     expect(button).toBeDisabled();
     fireEvent.click(screen.getByRole('checkbox'));
     expect(button).toBeEnabled();
-    fireEvent.change(screen.getByLabelText('Closing year'), { target: { value: '2016' } });
+    fireEvent.change(screen.getByLabelText('Closing year'), {
+      target: { value: '2016' },
+    });
     expect(button).toBeDisabled();
-    fireEvent.change(screen.getByLabelText('Closing year'), { target: { value: '2015' } });
+    fireEvent.change(screen.getByLabelText('Closing year'), {
+      target: { value: '2015' },
+    });
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(button);
     await waitFor(() =>
@@ -91,21 +119,27 @@ describe('individual permanent venue closure', () => {
     expect(
       isVenueClosureOnlyReview({
         ...item,
-        meta: { ...item.meta, details: { restricted: true, hard_blocker: true } },
+        meta: {
+          ...item.meta,
+          details: { restricted: true, hard_blocker: true },
+        },
       }),
     ).toBe(false);
     expect(
       isVenueClosureOnlyReview({
         ...item,
-        meta: { ...item.meta, details: { restricted: false, hard_blocker: true, member_ids: [] } },
+        meta: {
+          ...item.meta,
+          details: { restricted: false, hard_blocker: true, member_ids: [] },
+        },
       }),
     ).toBe(false);
-    rpc
-      .mockReset()
-      .mockReturnValue({ abortSignal: () => Promise.resolve({ data: null, error: null }) });
+    rpc.mockReset().mockReturnValue({
+      abortSignal: () => Promise.resolve({ data: null, error: null }),
+    });
     render(
       <QueryClientProvider client={client()}>
-        <VenueClosureOnlyReview item={item} />
+        <VenueClosureOnlyReview item={item} record={record} recordLoading={false} />
       </QueryClientProvider>,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Record verified permanent closure' }));
@@ -113,6 +147,59 @@ describe('individual permanent venue closure', () => {
     expect(
       screen.queryByRole('button', { name: 'Mark permanently closed only' }),
     ).not.toBeInTheDocument();
+  });
+  it('shows persisted closure after reload without reoffering the action or fetching a write context', () => {
+    rpc.mockReset();
+    const closedRecord = {
+      ...record,
+      closure_status: 'permanently_closed',
+      closed_on: '2015-01-01',
+      closed_on_precision: 'year',
+      seo_indexable: false,
+    };
+    render(
+      <QueryClientProvider client={client()}>
+        <VenueClosureOnlyReview item={item} record={closedRecord} recordLoading={false} />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Permanently closed · 2015. SEO indexing disabled. Geography remains a separate review.',
+    );
+    expect(
+      screen.queryByRole('button', {
+        name: 'Record verified permanent closure',
+      }),
+    ).toBeNull();
+    expect(rpc).not.toHaveBeenCalled();
+  });
+  it('withholds status and action for stale, missing or protected current records', () => {
+    rpc.mockReset();
+    const qc = client();
+    const view = (nextRecord: Record<string, unknown> | null, loading = false) => (
+      <QueryClientProvider client={qc}>
+        <VenueClosureOnlyReview item={item} record={nextRecord} recordLoading={loading} />
+      </QueryClientProvider>
+    );
+    const { rerender } = render(view(record, true));
+    expect(screen.getByRole('status')).toHaveTextContent('Loading current venue status');
+    for (const nextRecord of [
+      null,
+      { ...record, id: 'previous', closure_status: 'permanently_closed' },
+      { ...record, safety_gated: true, closure_status: 'permanently_closed' },
+      { ...record, gated_location_private: true },
+      { ...record, category: 'cruising' },
+    ]) {
+      rerender(view(nextRecord));
+      expect(screen.queryByText(/Permanently closed ·/)).toBeNull();
+      expect(
+        screen.queryByRole('button', {
+          name: 'Record verified permanent closure',
+        }),
+      ).toBeNull();
+    }
+    rerender(view(record));
+    expect(screen.getByRole('button', { name: 'Record verified permanent closure' })).toBeEnabled();
+    expect(rpc).not.toHaveBeenCalled();
   });
   it('represents only explicitly selected date precision', () => {
     expect(closureDateValue('', '2015')).toBeNull();
