@@ -113,3 +113,27 @@ it('includes guide organisations before a CRM relationship exists', async () => 
     expect.stringContaining('type=organizations&id=guide-org'),
   );
 });
+
+it('shows next steps, switches closed records to all and preserves filters on return', async () => {
+  rpc.mockImplementation(async (method: string) => ({
+    data:
+      method === 'crm_list'
+        ? { rows: [{ ...relationship, next_step: 'Confirm dates' }], total: 1, counts: { all: 1 } }
+        : relationship,
+    error: null,
+  }));
+  mount(<RelationshipWorkspace />, '/admin/postfach?view=crm&scope=mine');
+  fireEvent.change(screen.getByLabelText('Stage filter'), { target: { value: 'closed' } });
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith(
+      'crm_list',
+      expect.objectContaining({ p_view: 'all', p_stage: 'closed' }),
+    ),
+  );
+  fireEvent.click(await screen.findByText('Confirm dates'));
+  expect(await screen.findByRole('button', { name: 'Edit relationship' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Back to pipeline' }));
+  expect(screen.getByLabelText('Stage filter')).toHaveValue('closed');
+  fireEvent.click(screen.getByRole('button', { name: /^Open/ }));
+  expect(screen.getByLabelText('Stage filter')).toHaveValue('all');
+});
