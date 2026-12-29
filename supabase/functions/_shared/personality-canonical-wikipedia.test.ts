@@ -1,5 +1,5 @@
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts'
-import { canonicalWikipediaEligible, discoverCanonicalWikipedia } from './personality-canonical-wikipedia.ts'
+import { canonicalArticleNamesPerson, canonicalWikipediaEligible, discoverCanonicalWikipedia } from './personality-canonical-wikipedia.ts'
 import { groundingVerdict } from './personality-grounding.ts'
 
 const QID = 'Q123'
@@ -127,4 +127,55 @@ Deno.test('canonical source: QID or categories are never evidence', async () => 
 Deno.test('canonical source: bounded extract', async () => {
   const f = mockFetch(json(entity()), json(article({ extract: 'Exact Artist born 1970. ' + 'x'.repeat(15_000) })))
   assertEquals((await discoverCanonicalWikipedia(candidate, f.fetcher))?.text.length, 14_000)
+})
+
+Deno.test('canonical source: terminal stage/legal alias accepted with both whole names and known year in lead', async () => {
+  const name = 'Woodkid (Yoann Lemoine)'
+  const lead = 'Yoann Lemoine (born 1983), known professionally as Woodkid, is a musician.'
+  assert(canonicalArticleNamesPerson(lead, name, '1983-03-16'))
+  assert(canonicalArticleNamesPerson('Cari Fletcher (born 1994), known as FLETCHER, is a musician.', 'FLETCHER (Cari Fletcher)', '1994-03-19'))
+  const f = mockFetch(json(entity()), json(article({ extract: lead })))
+  const result = await discoverCanonicalWikipedia({ ...candidate, name, birth_date: '1983-03-16' }, f.fetcher)
+  assertEquals(result?.text, lead)
+})
+Deno.test('canonical source: missing or wrong year, absent alias, namesake substring and incidental mentions fail closed', () => {
+  const name = 'Woodkid (Yoann Lemoine)'
+  const lead = 'Yoann Lemoine (born 1983), known professionally as Woodkid, is a musician.'
+  assert(!canonicalArticleNamesPerson(lead, name, null))
+  assert(!canonicalArticleNamesPerson(lead, name, '1984-03-16'))
+  assert(!canonicalArticleNamesPerson('Yoann Lemoine (born 1983) is a musician.', name, '1983-03-16'))
+  assert(!canonicalArticleNamesPerson('Yoann Lemoine Jr (born 1983) and Superwoodkid are musicians.', name, '1983-03-16'))
+  assert(!canonicalArticleNamesPerson('Yoann Lemoinette (born 1983), known as Woodkid.', name, '1983-03-16'))
+  assert(!canonicalArticleNamesPerson('Yoann Lemoine (born 1983). ' + 'z'.repeat(1100) + ' Woodkid', name, '1983-03-16'))
+  assert(!canonicalArticleNamesPerson('The Woodkids were formed in 1983.', 'Woodkid', '1983-03-16'))
+  assert(!canonicalArticleNamesPerson('Mária Nováková is a musician.', 'Mária Novák', null))
+  assert(canonicalArticleNamesPerson('Mária Novák (born 1983) was a musician.', 'Mária Novák', '1983-01-01'))
+})
+Deno.test('canonical source: occupational and other vague parentheticals do not act as aliases', () => {
+  for (const name of ['Exact Name (musician)', 'Exact Name (British singer)', 'Exact Name (DJ)', 'Exact Name (actor)']) {
+    assert(!canonicalArticleNamesPerson('Exact Name (born 1970) is a British singer, musician, DJ and actor.', name, '1970-01-01'))
+  }
+  assert(canonicalArticleNamesPerson('Exact Name (musician) was born in 1970.', 'Exact Name (musician)', '1970-01-01'))
+  assert(!canonicalArticleNamesPerson('Exact Name was born in 1970 and a colleague called Bee performed.', 'Exact Name (Bee)', null))
+})
+
+Deno.test('canonical source: UTF-8 titles and names retain exact encoding, malformed bytes fail closed', async () => {
+  const unicode = 'Mária Novák'
+  const f = mockFetch(
+    json(entity({ sitelinks: { enwiki: { site: 'enwiki', title: unicode } } })),
+    json(article({ title: unicode, extract: 'Mária Novák (born 1970) is a musician.' })),
+  )
+  const result = await discoverCanonicalWikipedia({ ...candidate, name: unicode }, f.fetcher)
+  assertEquals(result?.url, 'https://en.wikipedia.org/wiki/M%C3%A1ria_Nov%C3%A1k')
+  assertEquals(f.calls[1].url.searchParams.get('titles'), unicode)
+  const invalid = mockFetch(new Response(new Uint8Array([0xff, 0xfe]), {
+    headers: { 'Content-Type': 'application/json' },
+  }))
+  assertEquals(await discoverCanonicalWikipedia(candidate, invalid.fetcher), null)
+  assertEquals(invalid.calls.length, 1)
+})
+Deno.test('canonical source: rejects redirected Wikidata entity even if payload has expected identity', async () => {
+  const f = mockFetch(json({ ...entity(), redirects: [{ from: 'Q123', to: 'Q999' }] }))
+  assertEquals(await discoverCanonicalWikipedia(candidate, f.fetcher), null)
+  assertEquals(f.calls.length, 1)
 })
