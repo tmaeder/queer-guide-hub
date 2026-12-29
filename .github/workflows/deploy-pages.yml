@@ -138,6 +138,19 @@ jobs:
             -o "$PREV_ASSET_LIST" || : > "$PREV_ASSET_LIST"
           echo "previous build listed $(grep -c '^/assets/' "$PREV_ASSET_LIST" || true) asset(s)"
 
+      - name: Ensure production age affirmation signing key exists
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          project="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/queer-guide"
+          state=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$project" |
+            jq -er '.result.deployment_configs.production.env_vars | objects |
+              if has("AGE_AFFIRMATION_SECRET") then "present" else "missing" end')
+          if [[ "$state" == missing ]]; then
+            openssl rand -hex 32 | npx --no-install wrangler pages secret put AGE_AFFIRMATION_SECRET --project-name queer-guide
+          fi
+
       - name: Deploy to Cloudflare Pages
         id: pages_deploy
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4

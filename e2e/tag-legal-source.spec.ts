@@ -71,7 +71,7 @@ test.describe('tag → source of law', () => {
     // The component returns null rather than drawing an empty card — the same
     // rule ProvenanceLine follows.
     await page.goto('/tags/bear-bar', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByText(/Provenance/i).first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('heading', { name: 'Sources and references' })).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText(/Source of law/i)).toHaveCount(0);
     await expect(page.getByText(/not a single law/i)).toHaveCount(0);
   });
