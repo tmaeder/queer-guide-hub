@@ -16,10 +16,16 @@ const results = (...rows: Record<string, string>[]) =>
 const person = results({ artist: 'Q123', name: profile.name, role: 'Q177220', apple: '1234' })
 const youtube = (items: unknown[]) =>
   'var ytInitialData = ' + JSON.stringify({ contents: items }) + ';</script>'
+const artistChannel = 'UC' + 'a'.repeat(22)
+const distributorChannel = 'UC' + 'b'.repeat(22)
+const channelUrl = (id: string) => 'https://www.youtube.com/channel/' + id
+const ownerText = (text: string) => ({
+  runs: [{ text, navigationEndpoint: { browseEndpoint: { browseId: distributorChannel } } }],
+})
 const verified = {
   videoRenderer: {
     videoId: 'Abcdef12345',
-    ownerText: { runs: [{ text: 'Netflix' }] },
+    ownerText: ownerText('Netflix'),
     ownerBadges: [{ style: 'BADGE_STYLE_TYPE_VERIFIED' }],
   },
 }
@@ -42,7 +48,7 @@ Deno.test('direct artist, band membership and film credits can all contribute', 
       }
       if (url.includes('spotify.com/oembed')) return JSON.stringify({ title: 'This Is Example Band' })
       if (url.includes('youtube.com/results')) return youtube([verified])
-      return JSON.stringify({ title: 'The Example (2022) Official Trailer', author_name: 'Netflix' })
+      return JSON.stringify({ title: 'The Example (2022) Official Trailer', author_name: 'Netflix', author_url: channelUrl(distributorChannel) })
     }),
   )
   assertEquals(failures, [])
@@ -81,7 +87,7 @@ Deno.test('rejects wrong film, wrong year, fan uploads and unverified channels',
       await trailer(
         { title: 'The Example', year: 2022, rank: 2 },
         mockRead((url) =>
-          url.includes('/results') ? youtube([verified]) : JSON.stringify({ title, author_name })
+          url.includes('/results') ? youtube([verified]) : JSON.stringify({ title, author_name, author_url: channelUrl(distributorChannel) })
         ),
       ),
       null,
@@ -97,7 +103,7 @@ Deno.test('rejects wrong film, wrong year, fan uploads and unverified channels',
 })
 
 Deno.test('provider metadata must confirm ownership of playlists', async () => {
-  const artist = { name: 'Jamie Example', soundcloud: 'jamie', youtube: 'UC123' }
+  const artist = { name: 'Jamie Example', soundcloud: 'jamie', youtube: artistChannel }
   const channel = youtube([{
     lockupViewModel: { contentId: 'PL' + 'a'.repeat(32), metadata: 'Official Music Videos' },
   }])
@@ -282,11 +288,12 @@ Deno.test('accepts verified international trailers for lesser-known cast credits
     mockRead((url) =>
       url.includes('/results')
         ? youtube([{
-          videoRenderer: { ...verified.videoRenderer, ownerText: { runs: [{ text: 'MUBI' }] } },
+          videoRenderer: { ...verified.videoRenderer, ownerText: ownerText('MUBI') },
         }])
         : JSON.stringify({
           title: 'The Example (2020) Official International Trailer',
           author_name: 'MUBI',
+          author_url: channelUrl(distributorChannel),
         })
     ),
   )
@@ -294,7 +301,7 @@ Deno.test('accepts verified international trailers for lesser-known cast credits
 })
 
 Deno.test('official artist channels can use local titles, but unrelated uploads stay excluded', async () => {
-  const artist = { name: 'Jamie Example', youtube: 'UC123' }
+  const artist = { name: 'Jamie Example', youtube: artistChannel }
   const channel = youtube([{
     lockupViewModel: {
       contentId: 'PL' + 'b'.repeat(32),
@@ -311,8 +318,65 @@ Deno.test('official artist channels can use local titles, but unrelated uploads 
     const result = await playlist(
       artist,
       'youtube',
-      mockRead((url) => url.includes('oembed') ? JSON.stringify({ author_name, title }) : channel),
+      mockRead((url) => url.includes('oembed') ? JSON.stringify({ author_name, title, author_url: channelUrl(artistChannel) }) : channel),
     )
     assertEquals(!!result, expected)
   }
+})
+
+Deno.test('trailer release must be attached to the exact title with immutable channel identity', async () => {
+  const film = { title: 'Example Film', year: 2020, rank: 1 }
+  const renderer = { ...verified.videoRenderer, ownerText: ownerText('MUBI') }
+  const good = 'Example Film (2020) Official International Trailer'
+  const correctUrl = channelUrl(distributorChannel)
+  const fixtures = [
+    [good, correctUrl, true],
+    ['Example Film | 2020 UK Trailer', correctUrl, true],
+    ['Example Film (2024) Official International Trailer — 2020 restoration', correctUrl, false],
+    ['Example Film Official International Trailer (2020)', correctUrl, false],
+    ['Example Film Official Trailer', correctUrl, false],
+    ['Example Film (2020) Trailer (2024 remaster)', correctUrl, false],
+    ['Example Film Returns (2020) Trailer', correctUrl, false],
+    ['Example Film (2024) Trailer', correctUrl, false],
+    [good, channelUrl(artistChannel), false],
+    [good, 'https://www.youtube.com/@MUBI', false],
+    [good, 'https://www.youtube.com.evil.test/channel/' + distributorChannel, false],
+    [good, undefined, false],
+  ] as const
+  for (const [title, author_url, expected] of fixtures) {
+    assertEquals(!!await trailer(film, mockRead((url) =>
+      url.includes('/results') ? youtube([{ videoRenderer: renderer }]) :
+      JSON.stringify({ title, author_name: 'MUBI', author_url })
+    )), expected)
+  }
+  assertEquals(await trailer(film, mockRead((url) =>
+    url.includes('/results') ? youtube([{ videoRenderer: { ...renderer, ownerText: { runs: [{ text: 'MUBI' }] } } }]) :
+    JSON.stringify({ title: good, author_name: 'MUBI', author_url: correctUrl })
+  )), null)
+})
+
+Deno.test('artist display name and playlist title cannot replace canonical owner ID', async () => {
+  const artist = { name: 'Jamie Example', youtube: artistChannel }
+  const channel = youtube([{
+    lockupViewModel: {
+      contentId: 'PL' + 'c'.repeat(32),
+      metadata: { lockupMetadataViewModel: { title: { content: 'Original Songs' } } },
+    },
+  }])
+  for (const [author_url, expected] of [
+    [channelUrl(artistChannel), true],
+    [channelUrl(distributorChannel), false],
+    [undefined, false],
+    ['https://www.youtube.com/@jamieexample', false],
+    ['https://www.youtube.com.evil.test/channel/' + artistChannel, false],
+    ['https://www.youtube.com/channel/' + artistChannel + '?foo=1', false],
+  ] as const) {
+    assertEquals(!!await playlist(artist, 'youtube', mockRead((url) =>
+      url.includes('oembed') ? JSON.stringify({ author_name: 'Jamie Example Official', title: 'Original Songs', author_url }) :
+      channel
+    )), expected)
+  }
+  assertEquals(await playlist({ ...artist, youtube: 'UC123' }, 'youtube', () => {
+    throw Error('Invalid channel ID must not make a request')
+  }), null)
 })

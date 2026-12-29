@@ -17,7 +17,6 @@ export type PickedMedia = { title: string; url: string; kind: 'music' | 'trailer
 export type Profile = { name: string; wikidata_qid: string; social_links: Record<string, unknown> | null }
 const norm = (s: string) => s.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 const same = (a: string, b: string) => !!norm(a) && norm(a) === norm(b)
-const unique = (items: string[]) => [...new Set(items)]
 
 async function query(statement: string, read: Read) {
   const result = JSON.parse(
@@ -110,7 +109,21 @@ async function metadata(host: string, url: string, read: Read) {
   return JSON.parse(await read(`https://${host}/oembed?format=json&url=${encodeURIComponent(url)}`)) as {
     title: string
     author_name: string
+    author_url?: string
   }
+}
+
+// A display name (including a verified badge) is not a channel identifier.
+// Accept canonical immutable channel URLs only; handles cannot be resolved here
+// without additional network requests.
+const youtubeChannelId = /^UC[\w-]{22}$/
+function sameYoutubeChannel(authorUrl: unknown, expected: string): boolean {
+  if (!youtubeChannelId.test(expected) || typeof authorUrl !== 'string' ||
+    !URL.canParse(authorUrl)) return false
+  const url = new URL(authorUrl)
+  return url.protocol === 'https:' && !url.username && !url.password && !url.port &&
+    ['youtube.com', 'www.youtube.com'].includes(url.hostname) && !url.search && !url.hash &&
+    url.pathname.replace(/\/$/, '') === '/channel/' + expected
 }
 
 function* youtubeItems(html: string, key: string): Generator<Record<string, unknown>> {
@@ -169,6 +182,7 @@ export async function playlist(
       break
     }
   } else {
+    if (!youtubeChannelId.test(id)) return null
     const html = await read('https://www.youtube.com/channel/' + id + '/playlists')
     const musicTitle = (title: string) =>
       /music videos|official videos|lyrics? vid[eé]os|official audio|discography|^my music$|^original songs$|^live sessions$|^videoclipes$|clips? officiels?|^videoclips oficiales$/i
@@ -180,11 +194,11 @@ export async function playlist(
       const label = typeof info === 'string' ? info : info?.lockupMetadataViewModel?.title?.content
       if (!/^PL[\w-]{32}$/.test(key) || !label || !musicTitle(label)) continue
       const url = 'https://www.youtube.com/playlist?list=' + key
-      const { author_name, title } = await metadata('www.youtube.com', url, read)
+      const { author_name, author_url, title } = await metadata('www.youtube.com', url, read)
       const owner = ['', ' Official', ' Music', ' VEVO'].some((suffix) =>
         same(author_name, a.name + suffix)
       )
-      if (owner && same(title, label) && musicTitle(title)) {
+      if (owner && sameYoutubeChannel(author_url, id) && same(title, label) && musicTitle(title)) {
         return {
           kind: 'music',
           url,
@@ -252,22 +266,25 @@ export async function trailer(film: Film, read: Read): Promise<PickedMedia | nul
       !/^[\w-]{11}$/.test(String(item.videoId)) ||
       !JSON.stringify(item.ownerBadges ?? []).includes('BADGE_STYLE_TYPE_VERIFIED')
     ) continue
-    const channel = (item.ownerText as { runs?: { text: string }[] })?.runs?.[0]?.text
-    if (!channel || !distributors.has(channel)) continue
+    const owner = (item.ownerText as {
+      runs?: { text: string; navigationEndpoint?: { browseEndpoint?: { browseId?: string } } }[]
+    })?.runs?.[0]
+    const channel = owner?.text
+    const channelId = owner?.navigationEndpoint?.browseEndpoint?.browseId
+    if (!channel || !distributors.has(channel) || !channelId || !youtubeChannelId.test(channelId)) continue
     if (++checks > 4) break
     const url = 'https://www.youtube.com/watch?v=' + item.videoId
-    const { title, author_name } = await metadata('www.youtube.com', url, read)
-    if (author_name !== channel || !title || /series|season|concept|reaction|parody/i.test(title)) continue
+    const { title, author_name, author_url } = await metadata('www.youtube.com', url, read)
+    if (
+      author_name !== channel || !sameYoutubeChannel(author_url, channelId) || !title ||
+      /series|season|concept|reaction|parody/i.test(title)
+    ) continue
+    // Require the release year directly after the exact film title, not an
+    // upload age or a matching number anywhere in a restoration/reissue label.
     const match = title.match(
-      /^(.+?)\s*(?:[|:–—-]\s*)?(?:\(?(?:19|20)\d{2}\)?\s*)?(?:official\s+|teaser\s+|main\s+|final\s+|international\s+|theatrical\s+|us\s+|uk\s+)*trailer\b/i,
+      /^(.+?)\s+(?:[|:–—-]\s*)?(?:\(((?:19|20)\d{2})\)|((?:19|20)\d{2}))\s*(?:[|:–—-]\s*)?(?:official\s+|teaser\s+|main\s+|final\s+|international\s+|theatrical\s+|us\s+|uk\s+)*trailer\s*$/i,
     )
-    if (!match || !same(match[1], film.title)) continue
-    const years = unique(title.match(/\b(?:19|20)\d{2}\b/g) ?? [])
-    const published = (item.publishedTimeText as { simpleText?: string })?.simpleText ?? ''
-    const age = published.match(/^(\d+) years? ago$/)
-    const approxYear = new Date().getUTCFullYear() -
-      (age ? Number(age[1]) : /months?|weeks?|days?|hours?/.test(published) ? 0 : 999)
-    if (years.length ? !years.includes(String(film.year)) : Math.abs(approxYear - film.year) > 1) continue
+    if (!match || !same(match[1], film.title) || Number(match[2] ?? match[3]) !== film.year) continue
     return { kind: 'trailer', url, title: film.title }
   }
   return null
