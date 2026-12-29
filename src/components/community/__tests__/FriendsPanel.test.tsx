@@ -38,14 +38,6 @@ const removeRelationship = vi.fn();
 
 vi.mock('@/hooks/useLocalizedNavigate', () => ({ useLocalizedNavigate: () => vi.fn() }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'me' } }) }));
-vi.mock('@/hooks/useSOS', () => ({
-  useSOS: () => ({
-    sendSOS: vi.fn(),
-    canSend: false,
-    loading: false,
-    cooldownSeconds: 0,
-  }),
-}));
 vi.mock('@/hooks/useSosContacts', () => ({
   SOS_SETTINGS_PATH: '/settings/security?field=sos',
   useSosContacts: () => ({ audience: sosAudience, contactIds: sosContactIds, saving: false }),
@@ -80,10 +72,10 @@ vi.mock('@/hooks/useUserRelationships', () => ({
 
 import { FriendsPanel } from '../FriendsPanel';
 
-function renderPanel() {
+function renderPanel(url = '/hub/friends') {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[url]}>
       <QueryClientProvider client={qc}>{children}</QueryClientProvider>
     </MemoryRouter>
   );
@@ -156,11 +148,14 @@ describe('FriendsPanel', () => {
     expect(await screen.findAllByRole('radio')).toHaveLength(2);
   });
 
-  it('warns beside the SOS button when nobody is chosen', () => {
+  it('opens the SOS contacts from ?tab=sos and warns there when nobody is chosen', () => {
     state.friends = [{ ...sentRequest, status: 'accepted' }];
     sosAudience = 'chosen';
-    renderPanel();
-    expect(screen.getByRole('tab', { name: /SOS contacts \(0\)/ })).toBeTruthy();
+    renderPanel('/hub/friends?tab=sos');
+    expect(screen.getByRole('tab', { name: /SOS contacts \(0\)/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     expect(screen.getByText(/an SOS would reach no one/)).toBeTruthy();
   });
 

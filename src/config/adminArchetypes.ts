@@ -136,6 +136,15 @@ export const ADMIN_ARCHETYPES: AdminArchetypeEntry[] = [
       'Adopts AdminArchetypeHeader only.',
   },
   {
+    path: 'handbook',
+    archetype: null,
+    title: 'Handbook',
+    adopted: true,
+    exempt:
+      'A document to read: pages of docs/handbook with a contents list and search. It holds no ' +
+      'records, runs, rules or decisions. Adopts AdminArchetypeHeader only.',
+  },
+  {
     path: 'review',
     archetype: null,
     exempt:
