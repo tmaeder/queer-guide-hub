@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { anonHeaders, SUPABASE_REST_URL } from './support/anonKey';
 
 // A gated glossary term must answer a signed-out reader "sign in", not "no such
 // thing" — and must still answer a crawler with nothing.
@@ -108,12 +109,21 @@ test.describe('@safety gated glossary terms', () => {
       expect(res.status(), `${slug} must not 404 for a signed-out visitor`).toBe(200);
 
       const html = await res.text();
-      // Withheld from the index either way — a sign-in wall is not a page to
-      // rank, and a published sensitive row is still seo_indexable=false.
-      // Measured 2026-10-16 on all twelve rows across both states.
-      expect(robotsOf(html), `${slug} must stay noindex`).toContain('noindex');
+      // Only an explicitly published article can leave the noindex cohort.
+      if (!robotsOf(html).includes('noindex')) {
+        const row = await request.get(
+          `${SUPABASE_REST_URL}/rest/v1/unified_tags?slug=eq.${slug}&select=status,publication_role,seo_indexable,verification_status`,
+          { headers: await anonHeaders(request) },
+        );
+        expect(row.ok()).toBe(true);
+        expect(await row.json()).toEqual([{
+          status: 'active', publication_role: 'article', seo_indexable: true,
+          verification_status: expect.stringMatching(/^(reviewed|locked)$/),
+        }]);
+      }
 
       if (isGatedDocument(html)) {
+        expect(robotsOf(html), `${slug} must stay noindex`).toContain('noindex');
         // Still gated. The term must not travel as content: the row is
         // unreviewed machine-written material, and `seo_indexable=false`
         // suppresses indexing, not the bytes we hand over.
