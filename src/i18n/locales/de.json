@@ -618,7 +618,7 @@
   "navigation": {
     "home": "Startseite",
     "venues": "Veranstaltungsorte",
-    "events": "Veranstaltungen",
+    "events": "Events",
     "marketplace": "Marktplatz",
     "directory": "Verzeichnis",
     "about": "Über uns",
@@ -2215,7 +2215,7 @@
     }
   },
   "events": {
-    "title": "Veranstaltungen",
+    "title": "Events",
     "upcoming": "Kommende Veranstaltungen",
     "past": "Vergangene Veranstaltungen",
     "create": "Veranstaltung erstellen",
@@ -3857,7 +3857,7 @@
       "share": "Teilen"
     },
     "events": {
-      "title": "Veranstaltungen",
+      "title": "Events",
       "subtitle": "Entdecke Community-Veranstaltungen in deiner Nähe und nimm teil",
       "submitEvent": "Veranstaltung einreichen",
       "gridView": "Rasteransicht",

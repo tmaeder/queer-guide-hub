@@ -3,52 +3,52 @@
     "ar": {
       "placeholders": 2,
       "extra": 29,
-      "english": 205
+      "english": 2
     },
     "de": {
       "placeholders": 2,
       "extra": 29,
-      "english": 154
+      "english": 4
     },
     "es": {
       "placeholders": 2,
       "extra": 29,
-      "english": 153
+      "english": 3
     },
     "fr": {
       "placeholders": 2,
       "extra": 29,
-      "english": 153
+      "english": 1
     },
     "it": {
       "placeholders": 2,
       "extra": 29,
-      "english": 195
+      "english": 1
     },
     "ja": {
       "placeholders": 2,
       "extra": 29,
-      "english": 205
+      "english": 2
     },
     "ko": {
       "placeholders": 0,
       "extra": 29,
-      "english": 69
+      "english": 5
     },
     "pt": {
       "placeholders": 2,
       "extra": 29,
-      "english": 195
+      "english": 3
     },
     "ru": {
       "placeholders": 2,
       "extra": 29,
-      "english": 198
+      "english": 2
     },
     "zh": {
       "placeholders": 2,
       "extra": 29,
-      "english": 205
+      "english": 2
     }
   }
 }
