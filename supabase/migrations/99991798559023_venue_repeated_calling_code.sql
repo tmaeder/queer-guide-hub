@@ -19,10 +19,12 @@
 --    Hein & Fiete had two addresses; the owner confirmed Pulverteich 21, which
 --    is the one the survivor has. Lange Reihe 30-32 is Aidshilfe Hamburg.
 --    That was listed twice as well (same name and address, neither row has a
---    phone number) and is merged too: 19 merges in total.
---    Not merged, because the rows disagree: Sonntags-Club / Sonntags-Club Cafe,
---    Peitschenhandel / gay-peitscht,
---    RoB / Frontplay.
+--    phone number) and is merged too.
+--    Sonntags-Club / Sonntags-Club Cafe and Peitschenhandel / gay-peitscht are
+--    one place each, decided by the owner: 21 merges in total. The cafe row of
+--    the Sonntags-Club holds the events, hours and organisation, so it survives
+--    and takes the name and category of the community centre.
+--    RoB / Frontplay stay separate: two brands that only share the number.
 
 set local lock_timeout = '15s';
 
@@ -92,7 +94,9 @@ begin
     ('f2697a1e-7b93-46e8-94c9-e029b7fc904a', '9f64ea65-b417-4665-8b0a-4561a5fbb7b1'), -- Rub Addiction
     ('53c9fc29-8024-4a55-ad1a-0f5665d869d6', 'b6814e07-5d56-4344-bdd3-dbdda745b37b'), -- Marienhof
     ('4a333788-cc32-490d-a1f5-6ca954456eab', '6126729e-3c45-4ad5-8f70-3da44ebb577d'), -- Hein & Fiete
-    ('51abd81a-f66b-44d0-91ce-6a7d6d695998', '7b5f69fc-99db-44f0-a17d-a8f7dd242b3c')  -- Aidshilfe Hamburg
+    ('51abd81a-f66b-44d0-91ce-6a7d6d695998', '7b5f69fc-99db-44f0-a17d-a8f7dd242b3c'), -- Aidshilfe Hamburg
+    ('d35fd3b2-eeed-44f0-b464-011f5ee8e6f3', 'f9b01762-d8c2-49e7-8b81-59a584ab5327'), -- Sonntags-Club
+    ('016d6815-baf7-4449-ae3a-f48574c69255', '3aaf0934-d619-4037-94b9-1c1ba4fa717d')  -- Peitschenhandel
   ) x(keep_id, drop_id) loop
     select * into k from public.venues where id = p.keep_id;
     select * into d from public.venues where id = p.drop_id;
@@ -109,6 +113,20 @@ begin
     end if;
   end loop;
   raise notice 'venues merged: %', v_merged;
+
+  -- decided_by makes guard_venue_category_detail accept the category; without it
+  -- the guard returns to the one derived from the import records.
+  update public.venues v
+     set name = 'Sonntags-Club', category = 'community_center',
+         description = 'Queer community centre with a café and regular groups and meetups.',
+         enrichment_status = coalesce(v.enrichment_status, '{}'::jsonb) || jsonb_build_object('category_backfill',
+           coalesce(v.enrichment_status->'category_backfill', '{}'::jsonb) || jsonb_build_object(
+             'from', v.category, 'applied', 'community_center', 'status', 'applied',
+             'source', 'merged_duplicate', 'decided_at', now(),
+             'decided_by', 'migration:venue_repeated_calling_code'))
+   where v.id = 'd35fd3b2-eeed-44f0-b464-011f5ee8e6f3' and v.name = 'Sonntags-Club Café'
+     and exists (select 1 from public.venues m
+                  where m.id = 'f9b01762-d8c2-49e7-8b81-59a584ab5327' and m.duplicate_of_id = v.id);
 
   -- Aidshilfe Hamburg: the Hamburg area code was missing, so 2351990 was read as
   -- a Luedenscheid number. +49 40 2351990 per its Google Maps listing, sent by

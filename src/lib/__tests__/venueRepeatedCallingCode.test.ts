@@ -18,6 +18,8 @@ const MOVED_KEEP = '1eda4bee-653b-4d0e-939d-a62fe11aff31';
 const MOVED_DROP = 'f66ea15c-b3ca-4f1d-a4e5-5b0e2391623a';
 const AIDSHILFE = '51abd81a-f66b-44d0-91ce-6a7d6d695998';
 const AIDSHILFE_ORG = 'de8c1e18-5ca9-4191-862f-36dba3f7ed27';
+const CLUB = 'd35fd3b2-eeed-44f0-b464-011f5ee8e6f3';
+const CLUB_DROP = 'f9b01762-d8c2-49e7-8b81-59a584ab5327';
 const LOCAL = '00000000-0000-4000-8000-000000000001';
 
 let db: PGlite;
@@ -45,6 +47,7 @@ beforeAll(async () => {
   );
   await db.exec(`
     create table public.venues (id uuid primary key, phone text, address text,
+      name text, category text, description text, enrichment_status jsonb,
       review_status text default 'approved', duplicate_of_id uuid);
     create table public.organizations (id uuid primary key default gen_random_uuid(), phone text);
     create table public.hotels (id uuid primary key default gen_random_uuid(), phone text);
@@ -57,6 +60,9 @@ beforeAll(async () => {
       ('${MOVED_DROP}', '+494903029360210', 'Am Wriezener Bahnhof'),
       ('${AIDSHILFE}', null, 'Lange Reihe 30-32'),
       ('${LOCAL}', '+494902912345', 'Jemgum');
+    insert into public.venues (id, phone, address, name, category) values
+      ('${CLUB}', '+49304497590', 'Greifenhagener Straße 28', 'Sonntags-Club Café', 'cafe'),
+      ('${CLUB_DROP}', '+49490304497590', 'Greifenhagener Str. 28', 'Sonntags-Club e.V.', 'community_center');
     insert into public.organizations (id, phone) values ('${AIDSHILFE_ORG}', '+492351990');
     insert into public.organizations (phone) values ('+494903023620354');
   `);
@@ -117,6 +123,12 @@ describe('data repair', () => {
       `select phone from public.organizations where id = '${AIDSHILFE_ORG}'`,
     );
     expect(org.rows[0].phone).toBe('+49402351990');
+  });
+
+  it('keeps one Sonntags-Club, named and filed as the community centre', async () => {
+    expect((await venue(CLUB_DROP)).duplicate_of_id).toBe(CLUB);
+    const row = await db.query(`select name, category from public.venues where id = '${CLUB}'`);
+    expect(row.rows[0]).toEqual({ name: 'Sonntags-Club', category: 'community_center' });
   });
 
   it('can run twice', async () => {
