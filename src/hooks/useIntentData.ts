@@ -64,6 +64,8 @@ export interface IntentVenue {
    * photo, an open-now state and a verified badge from the same row.
    */
   state: string | null;
+  /** Country text/code used to disambiguate city and state labels. */
+  country?: string | null;
   tags: string[] | null;
   price_range: number | null;
   verified: boolean | null;
@@ -135,7 +137,7 @@ export function useNightlifeVenues(
       const base = supabase
         .from('venues')
         .select(
-          'id, name, slug, category, city, state, description, images, hours, tags, price_range, verified, closed_at, closure_status, safety_gated, logo_url, logo_on_ink',
+          'id, name, slug, category, city, state, country, description, images, hours, tags, price_range, verified, closed_at, closure_status, safety_gated, logo_url, logo_on_ink',
         )
         .eq('city_id', cityId!)
         .is('duplicate_of_id', null)
