@@ -1,5 +1,10 @@
 {
   "knowledge": {
+    "directory": {
+      "personal": "개인의 삶",
+      "culture": "문화와 역사",
+      "world": "장소와 권리"
+    },
     "rights": "국가별 권리",
     "title": "지식",
     "terms": "용어",
@@ -4502,7 +4507,9 @@
         "birthPlace": "출생지",
         "deathPlace": "사망지",
         "socialLinks": "소셜 링크",
-        "media": "미디어",
+        "listen": "듣기",
+        "watch": "보기",
+        "listenWatch": "듣기 및 보기",
         "trailer": "영화 예고편",
         "playlist": "재생목록",
         "performerProfiles": "출연자 프로필",

@@ -1,5 +1,10 @@
 {
   "knowledge": {
+    "directory": {
+      "personal": "自分のこと",
+      "culture": "文化と歴史",
+      "world": "地域と権利"
+    },
     "rights": "国別の権利",
     "title": "知識",
     "terms": "用語",
@@ -4502,7 +4507,9 @@
         "birthPlace": "出生地",
         "deathPlace": "死去地",
         "socialLinks": "ソーシャルリンク",
-        "media": "メディア",
+        "listen": "聴く",
+        "watch": "観る",
+        "listenWatch": "聴く・観る",
         "trailer": "映画予告編",
         "playlist": "プレイリスト",
         "performerProfiles": "出演者プロフィール",

@@ -1,5 +1,10 @@
 {
   "knowledge": {
+    "directory": {
+      "personal": "个人生活",
+      "culture": "文化与历史",
+      "world": "地点与权利"
+    },
     "rights": "各国权利",
     "title": "知识",
     "terms": "术语",
@@ -4502,7 +4507,9 @@
         "birthPlace": "出生地",
         "deathPlace": "逝世地",
         "socialLinks": "社交链接",
-        "media": "媒体",
+        "listen": "收听",
+        "watch": "观看",
+        "listenWatch": "收听与观看",
         "trailer": "电影预告片",
         "playlist": "播放列表",
         "performerProfiles": "表演者资料",

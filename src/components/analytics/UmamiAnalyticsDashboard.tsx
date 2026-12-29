@@ -30,9 +30,6 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
   AreaChart,
   Area,
 } from 'recharts';
@@ -69,8 +66,8 @@ interface UmamiStats {
   uniqueVisitors: number;
   avgSessionDuration: number;
   bounceRate: number;
-  newVisitors: number;
-  returningVisitors: number;
+  lastHourViews?: number;
+  lastHourSessions?: number;
   topPages: Array<{
     path: string;
     views: number;
@@ -116,15 +113,6 @@ interface UmamiStats {
   liveVisitors: number;
 }
 
-const COLORS = [
-  'hsl(var(--primary))',
-  'hsl(var(--secondary))',
-  'hsl(var(--accent))',
-  'hsl(var(--muted))',
-  'hsl(var(--destructive))',
-  'hsl(var(--warning))',
-];
-
 const formatDuration = (seconds: number) => {
   const s = Math.round(seconds);
   if (s < 60) return `${s}s`;
@@ -138,8 +126,6 @@ export const UmamiAnalyticsDashboard = () => {
     uniqueVisitors: 0,
     avgSessionDuration: 0,
     bounceRate: 0,
-    newVisitors: 0,
-    returningVisitors: 0,
     topPages: [],
     topBrowsers: [],
     topCountries: [],
@@ -214,9 +200,8 @@ export const UmamiAnalyticsDashboard = () => {
         return;
       }
 
-      if (analyticsData) {
-        setStats(analyticsData);
-      }
+      if (!analyticsData) throw new Error('Missing website analytics');
+      setStats(analyticsData);
     } catch (error) {
       console.error('Error fetching Umami stats:', error);
       setError('Analytics service unavailable. Please check your configuration.');
@@ -449,12 +434,14 @@ export const UmamiAnalyticsDashboard = () => {
 
         <Card>
           <CardHeader>
-            <CardTitle>Unique Visitors</CardTitle>
+            <CardTitle>Visitor Days</CardTitle>
             <Monitor size={16} className="text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.uniqueVisitors.toLocaleString()}</p>
-            <p className="text-xs text-muted-foreground">Unique visitors</p>
+            <p className="text-xs text-muted-foreground">
+              Estimated visitors counted once per UTC day
+            </p>
           </CardContent>
         </Card>
 
@@ -465,7 +452,7 @@ export const UmamiAnalyticsDashboard = () => {
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{formatDuration(stats.avgSessionDuration)}</p>
-            <p className="text-xs text-muted-foreground">Session duration</p>
+            <p className="text-xs text-muted-foreground">Sessions with measurable duration</p>
           </CardContent>
         </Card>
 
@@ -497,7 +484,7 @@ export const UmamiAnalyticsDashboard = () => {
           <Card>
             <CardHeader>
               <CardTitle>Traffic Overview</CardTitle>
-              <CardDescription>Page views and sessions over time</CardDescription>
+              <CardDescription>Page views and sessions by UTC day</CardDescription>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={400}>
@@ -509,7 +496,6 @@ export const UmamiAnalyticsDashboard = () => {
                   <Area
                     type="monotone"
                     dataKey="views"
-                    stackId="1"
                     stroke="hsl(var(--primary))"
                     fill="hsl(var(--primary))"
                     fillOpacity={0.6}
@@ -517,7 +503,6 @@ export const UmamiAnalyticsDashboard = () => {
                   <Area
                     type="monotone"
                     dataKey="sessions"
-                    stackId="1"
                     stroke="hsl(var(--secondary))"
                     fill="hsl(var(--secondary))"
                     fillOpacity={0.6}
@@ -531,7 +516,7 @@ export const UmamiAnalyticsDashboard = () => {
           <Card>
             <CardHeader>
               <CardTitle>Hourly Traffic Pattern</CardTitle>
-              <CardDescription>Traffic distribution by hour of day</CardDescription>
+              <CardDescription>Totals by UTC hour across selected days</CardDescription>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={300}>
@@ -586,64 +571,35 @@ export const UmamiAnalyticsDashboard = () => {
             <Card>
               <CardHeader>
                 <CardTitle>Top Countries</CardTitle>
-                <CardDescription>Visitor distribution by country</CardDescription>
+                <CardDescription>Sessions by country</CardDescription>
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
-                  <PieChart>
-                    <Pie
-                      data={stats.topCountries.slice(0, 5)}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={({ country, percentage }) => `${country} ${percentage}%`}
-                      outerRadius={80}
-                      fill="#8884d8"
-                      dataKey="count"
-                    >
-                      {stats.topCountries.slice(0, 5).map((_entry, index) => (
-                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                      ))}
-                    </Pie>
+                  <BarChart data={stats.topCountries}>
+                    <XAxis dataKey="country" />
+                    <YAxis allowDecimals={false} />
                     <Tooltip />
-                  </PieChart>
+                    <Bar dataKey="count" name="Sessions" fill="hsl(var(--primary))" />
+                  </BarChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
 
-            {/* New vs Returning */}
             <Card>
               <CardHeader>
-                <CardTitle>Visitor Type</CardTitle>
-                <CardDescription>New vs returning visitors</CardDescription>
+                <CardTitle>Daily Visitors</CardTitle>
+                <CardDescription>
+                  Estimated visitors per UTC day within selected range
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
-                  <PieChart>
-                    <Pie
-                      data={[
-                        {
-                          name: 'New Visitors',
-                          value: stats.newVisitors,
-                        },
-                        {
-                          name: 'Returning Visitors',
-                          value: stats.returningVisitors,
-                        },
-                      ]}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={({ name, value }) => `${name}: ${value}`}
-                      outerRadius={80}
-                      fill="#8884d8"
-                      dataKey="value"
-                    >
-                      <Cell fill="hsl(var(--primary))" />
-                      <Cell fill="hsl(var(--secondary))" />
-                    </Pie>
+                  <BarChart data={stats.dailyData}>
+                    <XAxis dataKey="date" />
+                    <YAxis allowDecimals={false} />
                     <Tooltip />
-                  </PieChart>
+                    <Bar dataKey="visitors" fill="hsl(var(--primary))" />
+                  </BarChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
@@ -657,7 +613,7 @@ export const UmamiAnalyticsDashboard = () => {
           <Card>
             <CardHeader>
               <CardTitle>Country Details</CardTitle>
-              <CardDescription>Detailed breakdown of visitors by country</CardDescription>
+              <CardDescription>Top five countries by session count</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="flex flex-col gap-4">
@@ -677,7 +633,7 @@ export const UmamiAnalyticsDashboard = () => {
                     </div>
                     <div className="text-right">
                       <p className="font-medium">{country.count.toLocaleString()}</p>
-                      <p className="text-xs text-muted-foreground">visitors</p>
+                      <p className="text-xs text-muted-foreground">sessions</p>
                     </div>
                   </div>
                 ))}
@@ -778,7 +734,7 @@ export const UmamiAnalyticsDashboard = () => {
                   />
                   Live Activity
                 </CardTitle>
-                <CardDescription>Real-time visitor activity</CardDescription>
+                <CardDescription>Activity at last refresh</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="flex flex-col gap-4">
@@ -786,20 +742,18 @@ export const UmamiAnalyticsDashboard = () => {
                     <p className="text-4xl font-bold" style={{ color: 'green' }}>
                       {stats.liveVisitors}
                     </p>
-                    <p className="text-sm text-muted-foreground">Active visitors right now</p>
+                    <p className="text-sm text-muted-foreground">
+                      Visitors with activity in last 5 minutes
+                    </p>
                   </div>
                   <div className="flex flex-col gap-2">
                     <div className="flex justify-between text-sm">
                       <span>Page views (last hour)</span>
-                      <span className="font-medium">
-                        {stats.hourlyData[stats.hourlyData.length - 1]?.views || 0}
-                      </span>
+                      <span className="font-medium">{stats.lastHourViews ?? '—'}</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span>Sessions (last hour)</span>
-                      <span className="font-medium">
-                        {stats.hourlyData[stats.hourlyData.length - 1]?.sessions || 0}
-                      </span>
+                      <span className="font-medium">{stats.lastHourSessions ?? '—'}</span>
                     </div>
                   </div>
                 </div>

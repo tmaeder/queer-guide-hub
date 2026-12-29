@@ -1,5 +1,10 @@
 {
   "knowledge": {
+    "directory": {
+      "personal": "الحياة الشخصية",
+      "culture": "الثقافة والتاريخ",
+      "world": "الأماكن والحقوق"
+    },
     "rights": "الحقوق حسب البلد",
     "title": "المعرفة",
     "terms": "المصطلحات",
@@ -4556,7 +4561,9 @@
         "birthPlace": "مكان الميلاد",
         "deathPlace": "مكان الوفاة",
         "socialLinks": "روابط التواصل",
-        "media": "وسائط",
+        "listen": "استمع",
+        "watch": "شاهد",
+        "listenWatch": "استمع وشاهد",
         "trailer": "إعلان الفيلم",
         "playlist": "قائمة تشغيل",
         "performerProfiles": "ملفات المؤدي",

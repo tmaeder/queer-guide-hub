@@ -1,5 +1,10 @@
 {
   "knowledge": {
+    "directory": {
+      "personal": "Vida personal",
+      "culture": "Cultura e historia",
+      "world": "Lugares y derechos"
+    },
     "rights": "Derechos por país",
     "title": "Saber",
     "terms": "Términos",
@@ -4502,7 +4507,9 @@
         "birthPlace": "Lugar de nacimiento",
         "deathPlace": "Lugar de fallecimiento",
         "socialLinks": "Enlaces sociales",
-        "media": "Multimedia",
+        "listen": "Escuchar",
+        "watch": "Ver",
+        "listenWatch": "Escuchar y ver",
         "trailer": "Tráiler",
         "playlist": "Lista de reproducción",
         "performerProfiles": "Perfiles de intérprete",
