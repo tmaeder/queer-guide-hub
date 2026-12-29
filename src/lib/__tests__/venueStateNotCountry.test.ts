@@ -30,7 +30,7 @@ beforeAll(async () => {
 afterAll(() => db.close());
 
 describe('venue state is a region, not the country', () => {
-  it.each([
+  it.each<[number, string | null, string]>([
     [1, 'Berlin', 'country replaced by the city region'],
     [5, 'Community of Madrid', 'case and spaces ignored'],
     [2, 'Georgia', 'US state that shares a country name'],
