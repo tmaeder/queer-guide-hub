@@ -95,3 +95,16 @@ jobs:
           if [ "$rc" -ne 0 ]; then
             echo "::warning::Could not verify against remote history (exit $rc)."
           fi
+
+
+      # Unlike the pre-merge base-max rule, actual applied history determines
+      # whether db push would refuse a file. This catches stranded files on main
+      # without failing ordinary out-of-order merges above the remote maximum.
+      - name: Test actual remote migration-order detector
+        run: node --test scripts/lib/remote-migration-order.test.mjs
+
+      - name: Check migrations against applied remote order
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: xqeacpakadqfxjxjcewc
+        run: node scripts/check-remote-migration-order.mjs
