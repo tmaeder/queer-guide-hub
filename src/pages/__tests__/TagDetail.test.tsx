@@ -604,7 +604,7 @@ describe('Editorial topic layout', () => {
 });
 
 describe('Sex & relationships article photography', () => {
-  it('a term\'s own published photo wins over the shared article photo', async () => {
+  it("a term's own published photo wins over the shared article photo", async () => {
     tagRow = {
       ...BASE,
       slug: 'communication',
@@ -637,7 +637,8 @@ describe('Sex & relationships article photography', () => {
     const image = container.querySelector('#photo img')!;
     expect(image).toHaveAttribute('src', '/images/knowledge/topics/communication.webp');
     expect(image).toHaveAttribute('loading', 'eager');
-    expect(container.querySelector('#photo a')).toHaveAttribute(
+    expect(image.closest('figure')).toContainElement(container.querySelector('h1'));
+    expect(container.querySelector('#photo figcaption a')).toHaveAttribute(
       'href',
       expect.stringContaining('pexels.com/photo/'),
     );

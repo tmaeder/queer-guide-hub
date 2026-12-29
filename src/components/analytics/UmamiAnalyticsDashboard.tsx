@@ -126,7 +126,8 @@ export const UmamiAnalyticsDashboard = () => {
         <div>
           <h2 className="font-semibold">Website traffic excluding admin pages</h2>
           <p className="text-sm text-muted-foreground">
-            Only consented page views. Performance reports do not count as visits.
+            Server counts include visits without analytics consent. Browser views include in-app
+            navigation. All other metrics use consented browser data.
           </p>
           <p className="text-xs text-muted-foreground">
             {new Date(stats.windowStart).toISOString().slice(0, 16).replace('T', ' ')} –{' '}
@@ -225,15 +226,36 @@ export const UmamiAnalyticsDashboard = () => {
       </Card>
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         <Card>
           <CardHeader>
-            <CardTitle>Page Views</CardTitle>
+            <CardTitle>Server page loads</CardTitle>
+            <Monitor size={16} className="text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <p className="text-2xl font-bold">
+              {stats.serverStartedAt ? (stats.serverPageLoads?.toLocaleString() ?? '—') : '—'}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Full page requests. Known bots and tests excluded.
+            </p>
+            {stats.serverStartedAt &&
+              Date.parse(stats.serverStartedAt) > Date.parse(stats.windowStart) && (
+                <p className="text-xs text-muted-foreground">
+                  Partial data since{' '}
+                  {new Date(stats.serverStartedAt).toISOString().slice(0, 16).replace('T', ' ')} UTC
+                </p>
+              )}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Browser page views</CardTitle>
             <Eye size={16} className="text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.totalPageViews.toLocaleString()}</p>
-            <p className="text-xs text-muted-foreground">Total page views</p>
+            <p className="text-xs text-muted-foreground">Only visitors who opted in</p>
           </CardContent>
         </Card>
 

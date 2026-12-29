@@ -1,5 +1,5 @@
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
-import { KnowledgePhoto } from '@/components/knowledge/KnowledgeSectionIntro';
+import { KnowledgeCover, COVER_CONTENT } from '@/components/knowledge/KnowledgeSectionIntro';
 import { KNOWLEDGE_PHOTOS_BY_SECTION } from '@/config/knowledgeEditorial';
 import { KnowledgeBento } from '@/components/knowledge/KnowledgeBento';
 import { useMemo } from 'react';
@@ -199,14 +199,12 @@ export default function ObservanceDetail() {
           <ArrowLeft className="size-4" aria-hidden="true" />
           {t('observances.guide.back', 'All awareness days')}
         </LocalizedLink>
-        <div className="knowledge-bento-lead">
-          <div>
+        <KnowledgeCover cover={KNOWLEDGE_PHOTOS_BY_SECTION.days}>
+          <div className={COVER_CONTENT}>
             <h1 className="font-display text-headline leading-tight md:text-display text-balance">
               {obs.name}
             </h1>
-            <p className="mt-6 max-w-reading text-body-lg leading-relaxed text-muted-foreground">
-              {obs.summary}
-            </p>
+            <p className="mt-6 max-w-reading text-body-lg leading-relaxed">{obs.summary}</p>
             <nav
               aria-label={t('observances.guide.sections', 'On this page')}
               className="mt-6 flex flex-wrap gap-x-6 gap-y-2"
@@ -227,64 +225,61 @@ export default function ObservanceDetail() {
               </a>
             </nav>
           </div>
-          <aside
-            className="knowledge-bento-panel knowledge-observance-date"
-            aria-label={t('observances.guide.dates', 'Dates and observance')}
-          >
-            <p className="m-0 text-13 font-semibold">
-              {obs.tone === 'memorial'
-                ? t('observances.kind.memorial', 'Day of remembrance')
-                : t(
-                    `observances.kind.${obs.kind}`,
-                    obs.kind === 'day' ? 'Awareness day' : 'Awareness month',
-                  )}
-            </p>
-            {datesLoading ? (
-              <Skeleton className="mt-4 h-12 w-full" />
-            ) : datesError ? (
-              <p className="mt-4 text-15">
-                {t(
-                  'observances.guide.datesFailed',
-                  'Dates could not be loaded. Try refreshing this page.',
+        </KnowledgeCover>
+        <aside
+          className="knowledge-bento-panel knowledge-observance-date"
+          aria-label={t('observances.guide.dates', 'Dates and observance')}
+        >
+          <p className="m-0 text-13 font-semibold">
+            {obs.tone === 'memorial'
+              ? t('observances.kind.memorial', 'Day of remembrance')
+              : t(
+                  `observances.kind.${obs.kind}`,
+                  obs.kind === 'day' ? 'Awareness day' : 'Awareness month',
                 )}
-              </p>
-            ) : dates.length > 0 ? (
-              <ul className="m-0 mt-4 list-none space-y-4 p-0">
-                {dates.map((d) => (
-                  <li key={d.country_id ?? 'global'}>
-                    {d.country_name && (
-                      <span className="mb-1 block text-13 text-muted-foreground">
-                        {d.country_name}
-                      </span>
-                    )}
-                    <time dateTime={d.starts} className="block text-15 font-bold">
-                      {dateLine(d, obs.kind, lang)}
-                    </time>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-4 text-15">
-                {t('observances.guide.noDates', 'The next date has not been listed yet.')}
-              </p>
-            )}
-            {obs.tone !== 'memorial' && until !== null && until > 0 && (
-              <p className="mt-4 text-13 text-muted-foreground">
-                {t('observances.inDays', 'in {{count}} days', { count: until })}
-              </p>
-            )}
-            {obs.tone === 'memorial' && (
-              <p className="mt-6 text-15">
-                <LocalizedLink to="/help">
-                  {t('observances.support', 'Need support? Crisis and support lines')}
-                </LocalizedLink>
-              </p>
-            )}
-          </aside>
-          <div className="knowledge-article-photo">
-            <KnowledgePhoto photo={KNOWLEDGE_PHOTOS_BY_SECTION.days} priority />
-          </div>
-        </div>
+          </p>
+          {datesLoading ? (
+            <Skeleton className="mt-4 h-12 w-full" />
+          ) : datesError ? (
+            <p className="mt-4 text-15">
+              {t(
+                'observances.guide.datesFailed',
+                'Dates could not be loaded. Try refreshing this page.',
+              )}
+            </p>
+          ) : dates.length > 0 ? (
+            <ul className="m-0 mt-4 list-none space-y-4 p-0">
+              {dates.map((d) => (
+                <li key={d.country_id ?? 'global'}>
+                  {d.country_name && (
+                    <span className="mb-1 block text-13 text-muted-foreground">
+                      {d.country_name}
+                    </span>
+                  )}
+                  <time dateTime={d.starts} className="block text-15 font-bold">
+                    {dateLine(d, obs.kind, lang)}
+                  </time>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-4 text-15">
+              {t('observances.guide.noDates', 'The next date has not been listed yet.')}
+            </p>
+          )}
+          {obs.tone !== 'memorial' && until !== null && until > 0 && (
+            <p className="mt-4 text-13 text-muted-foreground">
+              {t('observances.inDays', 'in {{count}} days', { count: until })}
+            </p>
+          )}
+          {obs.tone === 'memorial' && (
+            <p className="mt-6 text-15">
+              <LocalizedLink to="/help">
+                {t('observances.support', 'Need support? Crisis and support lines')}
+              </LocalizedLink>
+            </p>
+          )}
+        </aside>
       </PageContainer>
 
       <PageContainer flush className="knowledge-observance-body-frame">

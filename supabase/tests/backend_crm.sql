@@ -24,6 +24,8 @@ declare
   contact uuid;
   detail jsonb;
 begin
+  assert public.crm_queue(p_org=>org)#>>'{rows,0,organization_id}'=org::text;
+  assert public.crm_queue(p_org=>org)#>>'{rows,0,relationship_id}' is null;
   relationship := public.crm_save(payload,p_ticket => ticket);
   assert public.crm_detail(p_ticket => ticket)->>'id' = relationship::text;
   assert public.crm_detail(relationship)->>'claim_status' = 'verified';
@@ -45,6 +47,10 @@ begin
   perform public.crm_note(relationship,'Review with events team');
   perform public.crm_contact_save(relationship,'{"name":"Test organiser","email":"Organizer@Example.Invalid","role":"Director"}');
   assert (public.crm_list('organizer@example.invalid')->>'total')::integer = 1;
+  assert public.crm_queue('Review with events team','due')#>>'{rows,0,relationship_id}'=relationship::text;
+  assert public.crm_queue('organizer@example.invalid','businesses')->>'total'='1';
+  assert public.crm_queue('test pride')->>'total'='1';
+  assert public.crm_queue(p_org=>org)->>'due'='1';
   detail := public.crm_detail(relationship);
   assert detail#>>'{contacts,0,subscription_status}' = 'suppressed';
   assert detail#>>'{contacts,0,subscriber_id}' is not null;
@@ -88,6 +94,9 @@ begin
   perform public.crm_ticket_link(relationship,ticket);
 
   perform public.crm_save(payload || jsonb_build_object('stage','closed','member_id',actor),relationship,1);
+  assert public.crm_queue(p_org=>org,p_member=>actor)->>'total'='1';
+  assert public.crm_queue('Test Pride','members')->>'total'='1';
+  assert public.crm_queue('Test Pride','due')->>'total'='0';
   assert public.crm_member(actor)->>'relationship_id' = relationship::text;
   assert public.crm_members()->'rows' @> jsonb_build_array(jsonb_build_object(
     'id',actor,'has_profile',false,'relationship_id',relationship));
@@ -111,6 +120,11 @@ $$;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
 do $$
 begin
+  begin
+    perform public.crm_queue();
+    raise exception 'Nonadmin queue allowed';
+  exception when insufficient_privilege then null;
+  end;
   begin
     perform public.crm_list();
     raise exception 'Nonadmin list allowed';
