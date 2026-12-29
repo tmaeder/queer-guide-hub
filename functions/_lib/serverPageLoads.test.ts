@@ -1,0 +1,70 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { pageLoadDevice, recordPageLoad } from './serverPageLoads';
+
+const page = new Response('', { headers: { 'content-type': 'text/html; charset=utf-8' } });
+const request = (headers = {}, method = 'GET', host = 'queer.guide') =>
+  new Request('https://' + host + '/news', {
+    method,
+    headers: {
+      'user-agent': 'Mozilla/5.0 Chrome/161.0 Safari/537.36',
+      'sec-fetch-dest': 'document',
+      'sec-fetch-mode': 'navigate',
+      ...headers,
+    },
+  });
+
+it('counts document loads across devices including regular Chrome 119', () => {
+  expect(pageLoadDevice(request(), '/news', page)).toBe('desktop');
+  expect(pageLoadDevice(request({ 'user-agent': 'Android Chrome/119 Mobile' }), '/', page)).toBe(
+    'mobile',
+  );
+  expect(pageLoadDevice(request({ 'user-agent': 'iPad' }), '/', page)).toBe('tablet');
+});
+it.each([
+  'QueerGuideE2E/1',
+  'HeadlessChrome/155',
+  'ExaSearchBot/1',
+  'Googlebot',
+  'Playwright',
+  'Chrome-Lighthouse',
+  'curl/8',
+  'facebookexternalhit',
+])('drops %s', (ua) => {
+  expect(pageLoadDevice(request({ 'user-agent': ua }), '/', page)).toBeNull();
+});
+it('drops automated requests, previews, admin, errors and non-documents', () => {
+  for (const req of [
+    request({ 'x-qg-synthetic': 'smoke' }),
+    request({ 'sec-purpose': 'prefetch;prerender' }),
+    request({ 'sec-fetch-dest': 'iframe' }),
+    request({ 'sec-fetch-mode': 'cors' }),
+    request({}, 'HEAD'),
+    request({}, 'GET', 'preview.pages.dev'),
+    Object.assign(request(), { cf: { botManagement: { score: 8 } } }),
+    Object.assign(request(), { cf: { botManagement: { verifiedBot: true } } }),
+  ])
+    expect(pageLoadDevice(req, '/', page)).toBeNull();
+  for (const path of ['/admin', '/admin/analytics'])
+    expect(pageLoadDevice(request(), path, page)).toBeNull();
+  for (const res of [
+    Response.json({}),
+    new Response('', { status: 404, headers: page.headers }),
+    Response.redirect('https://queer.guide/'),
+  ])
+    expect(pageLoadDevice(request(), '/', res)).toBeNull();
+});
+afterEach(() => vi.unstubAllGlobals());
+it('sends only device class and tolerates ingest failures', async () => {
+  const send = vi.fn().mockRejectedValue(new Error('offline'));
+  vi.stubGlobal('fetch', send);
+  await recordPageLoad(
+    {
+      SUPABASE_URL: 'https://example.org',
+      SUPABASE_SERVICE_ROLE_KEY: 'fixture',
+      ASSETS: { fetch },
+    },
+    'mobile',
+  );
+  expect(send).toHaveBeenCalledOnce();
+  expect(send.mock.calls[0][1].body).toBe('{"p_device":"mobile"}');
+});
