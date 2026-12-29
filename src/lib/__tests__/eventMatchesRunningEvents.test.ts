@@ -34,7 +34,7 @@ beforeAll(async () => {
   `);
   await db.exec(sql('99991798541523_indexed_public_event_matches.sql'));
   await db.exec(sql('99991798541524_pin_event_matches_search_path.sql'));
-  await db.exec(sql('99991798546950_event_matches_keep_running_events.sql'));
+  await db.exec(sql('99991798550329_event_matches_keep_running_events.sql'));
 }, 30000);
 afterAll(() => db.close());
 
