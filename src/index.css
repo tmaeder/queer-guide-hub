@@ -3360,7 +3360,6 @@ label a:hover {
 .knowledge-bento-exploration > section,
 .knowledge-personality [data-slot='card'],
 .knowledge-bento-panel,
-.knowledge-observance > header > .knowledge-bento-lead > div,
 .knowledge-observance > section > div:first-child,
 .knowledge-observance .knowledge-bento-rail > div {
   min-width: 0;
@@ -3970,44 +3969,12 @@ label a:hover {
   font-weight: 500;
 }
 
-.knowledge-observance > header > .knowledge-bento-lead {
-  gap: 0;
-  overflow: hidden;
-  border: 1px solid hsl(var(--border-hairline) / var(--hairline-alpha));
-  border-radius: var(--radius-container);
-  background: hsl(var(--card));
-}
-
-.knowledge-observance > header > .knowledge-bento-lead > div,
-.knowledge-observance .knowledge-observance-date {
-  border: 0;
-  border-radius: 0;
-}
-
-.knowledge-observance > header > .knowledge-bento-lead > div > p,
-.knowledge-observance > header nav {
-  margin-top: 0.75rem;
-}
-
-.knowledge-observance > header nav {
-  column-gap: 0.75rem;
-}
-
-.knowledge-observance > header nav a {
-  font-size: var(--text-13);
-}
-
-.knowledge-observance > header > .knowledge-bento-lead > div > p {
-  font-size: var(--text-body);
-  line-height: 1.65;
-}
-
 .knowledge-observance .knowledge-observance-date {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.5rem 1.25rem;
-  padding-top: 0;
+  margin-top: var(--knowledge-gap);
 }
 
 .knowledge-observance-date > :is(ul, p) {
@@ -4386,11 +4353,6 @@ label a:hover {
   overflow: hidden;
 }
 
-.knowledge-topic-photo figure > img {
-  aspect-ratio: 4 / 3;
-  border-radius: 0;
-}
-
 .knowledge-topic-motion {
   position: relative;
   display: flex;
@@ -4411,22 +4373,6 @@ label a:hover {
     min-height: 16rem;
     aspect-ratio: auto;
   }
-}
-
-.knowledge-topic-photo figcaption {
-  margin: 0;
-  padding-inline: 1.5rem;
-}
-
-.knowledge-topic-photo .knowledge-topic-motion-credit {
-  position: absolute;
-  inset-inline-end: 0.5rem;
-  bottom: 0.5rem;
-  display: flex;
-  justify-content: flex-end;
-  margin: 0;
-  padding: 0;
-  pointer-events: none;
 }
 
 .knowledge-topic-photo .knowledge-flag-context {
@@ -4563,8 +4509,7 @@ label a:hover {
 
 /* Profiles, milestones and awareness days. */
 .knowledge-personality .knowledge-bento-story > .knowledge-bento-opening,
-.knowledge-article-introduction,
-.knowledge-observance > header > .knowledge-bento-lead > div:first-child {
+.knowledge-article-introduction {
   padding: var(--knowledge-pad);
   border: 0;
   border-radius: var(--radius-panel);
@@ -4574,7 +4519,6 @@ label a:hover {
 
 :is(.knowledge-personality .knowledge-bento-opening, .knowledge-article-introduction)
   :is(.text-muted-foreground, .text-foreground, .knowledge-milestone-date),
-.knowledge-observance > header > .knowledge-bento-lead > div:first-child > p,
 :is(.knowledge-personality .knowledge-bento-opening, .knowledge-article-introduction)
   .knowledge-reading-links
   a {
@@ -4614,14 +4558,6 @@ label a:hover {
   color: hsl(var(--foreground));
 }
 
-.knowledge-observance > header > .knowledge-bento-lead {
-  gap: var(--knowledge-gap);
-  overflow: visible;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
 .knowledge-observance .knowledge-observance-date,
 .knowledge-personality .knowledge-personality-facts > [data-slot='card']:first-child {
   border: 0;
@@ -4641,19 +4577,41 @@ label a:hover {
   outline-color: hsl(var(--foreground)) !important;
 }
 
-.knowledge-topic-photo > figure {
-  padding: 0;
-}
-
 @media (min-width: 1024px) {
-  .knowledge-milestone-hero:has(> figure) {
+  .knowledge-milestone-hero:has(> .knowledge-article-photo) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
   }
+}
 
-  .knowledge-observance > header > .knowledge-bento-lead {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 4fr);
-  }
+:is(.knowledge-topic, .knowledge-milestone, .knowledge-observance) .knowledge-cover {
+  color: white;
+  overflow-wrap: anywhere;
+}
+
+:is(.knowledge-topic, .knowledge-milestone, .knowledge-observance) .knowledge-cover h1 {
+  color: inherit;
+  font-family: var(--font-sans);
+  font-size: clamp(2rem, 5.5vw, 4.75rem);
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.knowledge-cover :is(.knowledge-milestone-date, .knowledge-bento-lede a, nav a) {
+  color: inherit;
+}
+
+.knowledge-cover nav a {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.knowledge-milestone .knowledge-cover figcaption > div {
+  background: rgb(0 0 0 / 75%);
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-element);
 }
 
 .knowledge-milestone #what-changed {
