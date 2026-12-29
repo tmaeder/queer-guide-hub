@@ -1235,6 +1235,7 @@ export function CrmDirectory({ kind }: { kind: 'businesses' | 'members' }) {
   });
   const [selected, setSelected] = useState<DirectoryRow | null>(null);
   const total = directory.data?.total ?? 0;
+  const countLabel = total === 1 ? (business ? 'business' : 'member') : kind;
   const pages = Math.ceil(total / 25);
   const updateSearch = (value: string) => {
     const next = new URLSearchParams(params);
@@ -1289,7 +1290,7 @@ export function CrmDirectory({ kind }: { kind: 'businesses' | 'members' }) {
         <span role="status" className="text-13 tabular-nums text-muted-foreground sm:ml-auto">
           {directory.isFetching || search.trim() !== debounced
             ? 'Searching…'
-            : directory.isSuccess && `${total.toLocaleString()} ${kind}`}
+            : directory.isSuccess && `${total.toLocaleString()} ${countLabel}`}
         </span>
       </div>
       {directory.isPending && <AdminCardSkeleton />}
