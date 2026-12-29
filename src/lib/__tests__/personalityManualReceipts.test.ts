@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const read = (name: string) =>
   readFileSync(join(process.cwd(), 'supabase', 'migrations', name), 'utf8');
-const migration = read('99991798565000_personality_manual_receipts.sql');
+const migration = read('99991798571000_personality_manual_receipts.sql');
 const existingGuard = read('99991795717424_personality_editorial_publication_guard.sql');
 const exactFunction = (name: string) => {
   const start = existingGuard.indexOf('CREATE OR REPLACE FUNCTION api_private.' + name + '(');
