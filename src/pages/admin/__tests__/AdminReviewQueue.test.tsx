@@ -635,6 +635,9 @@ it('counts only saved decisions and offers skipped cases again', () => {
     callbacks.onSuccess(null);
     callbacks.onSettled();
   });
+  expect(state.toast.success).toHaveBeenCalledWith('Decision saved: Chang Moi', {
+    position: 'top-left',
+  });
   expect(screen.getByText('2 of 2')).toBeVisible();
   fireEvent.keyDown(document.body, { key: 's' });
   expect(screen.getByText('Round complete')).toBeVisible();

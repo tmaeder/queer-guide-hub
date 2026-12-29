@@ -1,0 +1,290 @@
+// Only resolve provider IDs attached to the matched Wikidata person or band.
+// No provider search by a person's name, and no media downloads.
+type Read = (url: string) => Promise<string>
+type Artist = { name: string; apple?: string; spotify?: string; youtube?: string; soundcloud?: string }
+type Film = { title: string; year: number; rank: number }
+export type PickedMedia = { title: string; url: string; kind: 'music' | 'trailer' }
+export type Profile = { name: string; wikidata_qid: string; social_links: Record<string, unknown> | null }
+const norm = (s: string) => s.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+const same = (a: string, b: string) => !!norm(a) && norm(a) === norm(b)
+const unique = (items: string[]) => [...new Set(items)]
+
+async function query(statement: string, read: Read) {
+  const result = JSON.parse(
+    await read('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(statement)),
+  )
+  return (result.results.bindings as Record<string, { value: string }>[]).map((row) =>
+    Object.fromEntries(
+      Object.entries(row).map((
+        [key, field],
+      ) => [key, field.value.replace('http://www.wikidata.org/entity/', '')]),
+    )
+  )
+}
+
+export async function credits(p: Profile, read: Read) {
+  const qid = p.wikidata_qid
+  if (!/^Q[1-9]\d*$/.test(qid)) throw new Error('Invalid Wikidata identifier')
+  const providers = `?artist rdfs:label ?name . FILTER(lang(?name) IN ("en","mul"))
+      OPTIONAL { ?artist wdt:P2850 ?apple }
+      OPTIONAL { ?artist wdt:P1902 ?spotify }
+      OPTIONAL { ?artist wdt:P2397 ?youtube }
+      OPTIONAL { ?artist wdt:P3040 ?soundcloud }`
+  const person = await query(
+    `SELECT * WHERE { VALUES ?artist {wd:${qid}} ?artist wdt:P31 wd:Q5; wdt:P106 ?role . ${providers} }`,
+    read,
+  )
+  const artists = new Map<string, Artist>(), films = new Map<string, Film>()
+  if (!person.some((r) => same(r.name, p.name))) return { artists: [], films: [] }
+  const musicRoles = new Set([
+    'Q177220',
+    'Q639669',
+    'Q753110',
+    'Q183945',
+    'Q36834',
+    'Q488205',
+    'Q130857',
+    'Q2252262',
+    'Q486748',
+    'Q855091',
+    'Q158852',
+  ])
+  const bands = await query(
+    `SELECT DISTINCT ?artist ?name ?apple ?spotify ?youtube ?soundcloud WHERE {
+    VALUES ?a {wd:${qid}} { ?a wdt:P463 ?artist } UNION { ?artist wdt:P527 ?a }
+    ?artist wdt:P31 ?bandType . VALUES ?bandType {wd:Q215380 wd:Q9212979 wd:Q109288825 wd:Q2088357}
+    ${providers} } LIMIT 24`,
+    read,
+  )
+  for (const row of [...person.filter((r) => musicRoles.has(r.role) && same(r.name, p.name)), ...bands]) {
+    const artist: Artist = artists.get(row.artist) ?? { name: row.name.replace(/ʿ/g, "'") }
+    for (const key of ['apple', 'spotify', 'youtube', 'soundcloud'] as const) {
+      if (row[key] && /^[a-zA-Z0-9_-]{2,80}$/.test(row[key])) artist[key] ??= row[key]
+    }
+    if (Object.keys(artist).length > 1) artists.set(row.artist, artist)
+  }
+  const cast = await query(
+    `SELECT DISTINCT ?film ?title ?year ?rank WHERE {
+    VALUES ?a {wd:${qid}} ?film wdt:P161 ?a; wdt:P31 wd:Q11424; wdt:P577 ?date; wikibase:sitelinks ?rank; rdfs:label ?title .
+    FILTER(lang(?title)="en" && ?rank>=4 && YEAR(?date)>=1930 && YEAR(?date)<=YEAR(NOW()))
+    BIND(YEAR(?date) AS ?year) } LIMIT 500`,
+    read,
+  )
+  for (const { film, title, year, rank } of cast) {
+    if (film && year && title && Number(year) < (films.get(film)?.year ?? Infinity)) {
+      films.set(film, { title, year: Number(year), rank: Number(rank) })
+    }
+  }
+  return {
+    artists: [...artists.values()].slice(0, 3),
+    films: [...films.values()].sort((a, b) => b.rank - a.rank).slice(0, 3),
+  }
+}
+async function metadata(host: string, url: string, read: Read) {
+  return JSON.parse(await read(`https://${host}/oembed?format=json&url=${encodeURIComponent(url)}`)) as {
+    title: string
+    author_name: string
+  }
+}
+
+function* youtubeItems(html: string, key: string): Generator<Record<string, unknown>> {
+  const marker = 'var ytInitialData = '
+  const start = html.indexOf(marker)
+  if (start < 0) throw new Error('YouTube metadata unavailable')
+  const tree = JSON.parse(html.slice(start + marker.length, html.indexOf(';</script>', start)))
+  function* walk(node: unknown): Generator<Record<string, unknown>> {
+    if (!node || typeof node !== 'object') return
+    for (const [k, v] of Object.entries(node)) {
+      if (k === key) yield v
+      else yield* walk(v)
+    }
+  }
+  yield* walk(tree.contents)
+}
+
+export async function playlist(
+  a: Artist,
+  provider: Exclude<keyof Artist, 'name'>,
+  read: Read,
+): Promise<PickedMedia | null> {
+  const id = a[provider]
+  if (!id) return null
+  if (provider === 'apple') {
+    const html = await read('https://music.apple.com/us/artist/' + id)
+    for (const link of html.matchAll(/https:\/\/music\.apple\.com\/us\/playlist\/([\w%-]+)\/pl\.[\w-]+/g)) {
+      if (same(decodeURIComponent(link[1]), a.name + ' Essentials')) {
+        return { kind: 'music', url: link[0], title: a.name + ' Essentials' }
+      }
+    }
+  } else if (provider === 'spotify') {
+    const html = await read('https://open.spotify.com/artist/' + id)
+    for (
+      const match of html.matchAll(
+        /href="(?:https:\/\/open\.spotify\.com)?\/playlist\/(37i9dQZF[\da-zA-Z]{14})"[^>]*>([\s\S]*?)<\/a>/g,
+      )
+    ) {
+      if (!match[2].includes('This Is ')) continue
+      const url = 'https://open.spotify.com/playlist/' + match[1]
+      const { title } = await metadata('open.spotify.com', url, read)
+      if (same(title, 'This Is ' + a.name)) return { kind: 'music', url, title }
+      break
+    }
+  } else if (provider === 'soundcloud') {
+    const html = await read('https://soundcloud.com/' + id + '/sets')
+    if (!html.includes('"verified":true')) return null
+    for (const link of html.matchAll(/href="\/([\w-]+)\/sets\/([\w-]+)"/g)) {
+      if (link[1] !== id) continue
+      const url = 'https://soundcloud.com/' + id + '/sets/' + link[2]
+      const { author_name, title } = await metadata('soundcloud.com', url, read)
+      if (
+        same(author_name, a.name) &&
+        !/(?:favo[u]?rites|picks|podcast|interview|selected by|inspiration)/i.test(title)
+      ) return { kind: 'music', url, title }
+      break
+    }
+  } else {
+    const html = await read('https://www.youtube.com/channel/' + id + '/playlists')
+    for (const item of youtubeItems(html, 'lockupViewModel')) {
+      const key = String(item.contentId)
+      if (
+        !/^PL[\w-]{32}$/.test(key) ||
+        !/music videos|official videos|lyric videos|official audio|discography/i.test(
+          JSON.stringify(item.metadata),
+        )
+      ) continue
+      const url = 'https://www.youtube.com/playlist?list=' + key
+      const { author_name, title } = await metadata('www.youtube.com', url, read)
+      if (
+        same(author_name, a.name) &&
+        /music videos|official videos|lyric videos|official audio|discography/i.test(title)
+      ) {
+        return {
+          kind: 'music',
+          url,
+          title: norm(title).includes(norm(a.name)) ? title : a.name + ' · ' + title,
+        }
+      }
+      break
+    }
+  }
+  return null
+}
+
+const distributors = new Set([
+  'Warner Bros.',
+  'Warner Bros. Pictures',
+  'Sony Pictures Entertainment',
+  'Universal Pictures',
+  'Netflix',
+  'Prime Video',
+  'A24',
+  'NEON',
+  'SearchlightPictures',
+  'Focus Features',
+  'Paramount Pictures',
+  'Amazon MGM Studios',
+  'Lionsgate Movies',
+  'Disney',
+  'Walt Disney Studios',
+  'Pixar',
+  'Marvel Entertainment',
+  '20th Century Studios',
+  'Hulu',
+  'Rotten Tomatoes Trailers',
+  'Rotten Tomatoes Classic Trailers',
+  'Rotten Tomatoes Indie',
+  'Peacock',
+  'HBO Max',
+  'BFI',
+  'TIFF',
+  'Shudder',
+  'STUDIOCANAL',
+  'Greenwich Entertainment',
+])
+
+export async function trailer(film: Film, read: Read): Promise<PickedMedia | null> {
+  if (norm(film.title).length < 3) return null
+  const html = await read(
+    'https://www.youtube.com/results?search_query=' +
+      encodeURIComponent(film.title + ' ' + film.year + ' official trailer'),
+  )
+  for (const item of youtubeItems(html, 'videoRenderer')) {
+    if (
+      !/^[\w-]{11}$/.test(String(item.videoId)) ||
+      !JSON.stringify(item.ownerBadges ?? []).includes('BADGE_STYLE_TYPE_VERIFIED')
+    ) continue
+    const channel = (item.ownerText as { runs?: { text: string }[] })?.runs?.[0]?.text
+    if (!channel || !distributors.has(channel)) continue
+    const url = 'https://www.youtube.com/watch?v=' + item.videoId
+    const { title, author_name } = await metadata('www.youtube.com', url, read)
+    if (author_name !== channel || !title || /series|season|concept|reaction|parody/i.test(title)) continue
+    const match = title.match(
+      /^(.+?)\s*(?:[|:–—-]\s*)?(?:\(?(?:19|20)\d{2}\)?\s*)?(?:official\s+|teaser\s+|main\s+|final\s+)*trailer\b/i,
+    )
+    if (!match || !same(match[1], film.title)) continue
+    const years = unique(title.match(/\b(?:19|20)\d{2}\b/g) ?? [])
+    const published = (item.publishedTimeText as { simpleText?: string })?.simpleText ?? ''
+    const age = published.match(/^(\d+) years? ago$/)
+    const approxYear = new Date().getUTCFullYear() -
+      (age ? Number(age[1]) : /months?|weeks?|days?|hours?/.test(published) ? 0 : 999)
+    if (years.length ? !years.includes(String(film.year)) : Math.abs(approxYear - film.year) > 1) continue
+    return { kind: 'trailer', url, title: film.title }
+  }
+  return null
+}
+
+export async function discover(p: Profile, read: Read) {
+  const { artists, films } = await credits(p, read)
+  const found: PickedMedia[] = []
+  const failures = new Set<string>()
+  for (const artist of artists) {
+    const results = await Promise.all(
+      (['spotify', 'apple', 'soundcloud', 'youtube'] as const).map(async (provider) => {
+        try {
+          return await playlist(artist, provider, read)
+        } catch {
+          failures.add(provider)
+          return null
+        }
+      }),
+    )
+    for (const item of results) if (item) found.push(item)
+  }
+  for (const film of films) {
+    try {
+      const video = await trailer(film, read)
+      if (video) {
+        found.push(video)
+        break
+      }
+    } catch {
+      failures.add('trailer')
+      break
+    }
+  }
+  return { found, failures: [...failures] }
+}
+
+export function additions(current: Profile['social_links'], found: PickedMedia[]) {
+  const patch: Record<string, string> = {}
+  const existing = Object.entries(current ?? {}).filter(([key]) => /^media_\d+$/.test(key)).map(([, url]) =>
+    url
+  )
+  let index = 1
+  for (const item of found) {
+    if (!item.title.trim() || existing.includes(item.url) || Object.values(patch).includes(item.url)) {
+      continue
+    }
+    if (
+      item.kind === 'trailer' &&
+      existing.some((url) => typeof url === 'string' && /youtu\.be\/|youtube\.com\/watch/.test(url))
+    ) continue
+    while (current?.['media_' + index] !== undefined || current?.['media_title_' + index] !== undefined) {
+      index++
+    }
+    patch['media_' + index] = item.url
+    patch['media_title_' + index] = item.title.trim().slice(0, 120)
+    index++
+  }
+  return patch
+}
