@@ -204,6 +204,11 @@ export const UserDirectoryFilters = ({
                 single
                 format={asIs}
               />
+              <p className="mt-2 text-13 text-muted-foreground">
+                {t('pages.members.genderFilterHint', {
+                  defaultValue: 'Only members who show you their gender match.',
+                })}
+              </p>
             </FilterPopover>
             {interestTerms.length > 0 && (
               <FilterPopover

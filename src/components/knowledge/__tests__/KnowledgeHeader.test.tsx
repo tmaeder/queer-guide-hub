@@ -57,6 +57,11 @@ describe('Knowledge section navigation', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Health' }));
     expect(screen.getByLabelText('Current URL')).toHaveTextContent('/de/tags/health');
     expect(screen.getByRole('link', { name: 'Health' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Health' })).toHaveClass(
+      'bg-foreground',
+      'text-background',
+    );
+    expect(screen.getByRole('link', { name: 'Health' })).not.toHaveClass('bg-swatch-navy');
     expect(screen.getByRole('link', { name: 'Identity' })).not.toHaveAttribute('aria-current');
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByLabelText('Current URL')).toHaveTextContent('/de/tags?q=care&view=list');

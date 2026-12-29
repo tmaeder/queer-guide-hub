@@ -12,7 +12,7 @@ import { AgendaRow } from '@/components/hub/AgendaRow';
 import { useAuth } from '@/hooks/useAuth';
 import { useMyAgenda } from '@/hooks/useMyAgenda';
 import { useUserRelationships } from '@/hooks/useUserRelationships';
-import { useSosFriendPrompt } from '@/hooks/useSosContacts';
+import { useSosAsk } from '@/components/safety/useSosAsk';
 import { fetchProfilesByUserIds } from '@/hooks/usePageFetchers';
 import { useMyIntimateProfile } from '@/hooks/useIntimateProfile';
 import { useIntimateMatches } from '@/hooks/useIntimateMatches';
@@ -119,7 +119,7 @@ export function OverviewModule() {
     rejectFriendRequest,
     loading: relLoading,
   } = useUserRelationships();
-  const promptSosContact = useSosFriendPrompt();
+  const { askSos, sosDialog } = useSosAsk();
   const requests = getPendingRequests();
   const requesterIds = requests.map((r) => r.user_id);
   const { data: requesterProfiles } = useQuery({
@@ -154,6 +154,7 @@ export function OverviewModule() {
 
   return (
     <div className="flex flex-col gap-10">
+      {sosDialog}
       <h1 className="text-headline font-display">
         {t('hub.calendar.today', { defaultValue: 'Today' })}
       </h1>
@@ -261,10 +262,14 @@ export function OverviewModule() {
                         className="h-8 w-8"
                         aria-label={t('common.accept', 'Accept')}
                         disabled={relLoading}
-                        onClick={async () => {
-                          const { error } = await acceptFriendRequest(req.id);
-                          if (!error) promptSosContact(req.user_id, 'accepted');
-                        }}
+                        onClick={() =>
+                          askSos({
+                            userId: req.user_id,
+                            name: profile?.display_name,
+                            when: 'accept',
+                            run: () => acceptFriendRequest(req.id),
+                          })
+                        }
                       >
                         <Check className="h-4 w-4" aria-hidden />
                       </Button>

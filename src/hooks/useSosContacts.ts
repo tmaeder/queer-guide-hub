@@ -1,38 +1,31 @@
-import { useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
-import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 
-/** 'all' = every accepted friend; also what a member who never chose gets. */
-export type SosAudience = 'all' | 'chosen';
+/** Settings → Security scrolls to the SOS contacts for this field. */
+export const SOS_SETTINGS_PATH = '/settings/security?field=sos';
 
 interface SosContactState {
-  audience: SosAudience;
-  /** Marked people. May include someone whose friend request is still open. */
-  contactIds: string[];
+  /** What applies to a friend without a mark: 'all' alerts them, 'chosen' does not. */
+  audience: 'all' | 'chosen';
+  /** Friend id → switched on or off. */
+  marks: Map<string, boolean>;
 }
-
-export const SOS_SETTINGS_PATH = '/settings/security?field=sos';
 
 const key = (userId: string | undefined) => ['sos-contacts', userId] as const;
 
 async function fetchSosContacts(userId: string): Promise<SosContactState> {
   const [settings, contacts] = await Promise.all([
     supabase.from('sos_settings').select('audience').eq('user_id', userId).maybeSingle(),
-    supabase
-      .from('sos_trusted_contacts')
-      .select('contact_id')
-      .eq('user_id', userId)
-      .eq('active', true),
+    supabase.from('sos_trusted_contacts').select('contact_id, active').eq('user_id', userId),
   ]);
   if (settings.error) throw settings.error;
   if (contacts.error) throw contacts.error;
   return {
     audience: settings.data?.audience === 'chosen' ? 'chosen' : 'all',
-    contactIds: (contacts.data ?? []).map((c) => c.contact_id),
+    marks: new Map((contacts.data ?? []).map((c) => [c.contact_id, c.active])),
   };
 }
 
@@ -49,16 +42,11 @@ export function useSosContacts() {
   });
 
   const write = useMutation({
-    mutationFn: async (
-      change: { contactId: string; on: boolean } | { audience: SosAudience },
-    ): Promise<void> => {
-      const { error } =
-        'audience' in change
-          ? await supabase.rpc('sos_audience_set', { p_audience: change.audience })
-          : await supabase.rpc('sos_contact_set', {
-              p_contact: change.contactId,
-              p_on: change.on,
-            });
+    mutationFn: async ({ contactId, on }: { contactId: string; on: boolean }) => {
+      const { error } = await supabase.rpc('sos_recipient_set', {
+        p_contact: contactId,
+        p_on: on,
+      });
       if (error) throw error;
     },
     onError: () =>
@@ -70,56 +58,18 @@ export function useSosContacts() {
   });
 
   return {
-    /** Undefined until loaded, and after a failed load: never guess "all". */
-    audience: query.data?.audience,
-    contactIds: query.data?.contactIds ?? [],
+    loaded: query.isSuccess,
     isError: query.isError,
     refetch: query.refetch,
     saving: write.isPending,
-    setContact: (contactId: string, on: boolean) => write.mutate({ contactId, on }),
-    setAudience: (audience: SosAudience) => write.mutate({ audience }),
+    /** Until loaded this says yes, like the server does for a member without a choice. */
+    reaches: (friendId: string) =>
+      query.data?.marks.get(friendId) ?? query.data?.audience !== 'chosen',
+    /** False if it could not be saved; the member has been told. */
+    setContact: (contactId: string, on: boolean): Promise<boolean> =>
+      write.mutateAsync({ contactId, on }).then(
+        () => true,
+        () => false,
+      ),
   };
-}
-
-/**
- * Asked once a friendship is accepted, or a request is sent. The friendship is
- * already saved by then, so ignoring the question costs nothing.
- */
-export function useSosFriendPrompt() {
-  const { audience, contactIds, setContact } = useSosContacts();
-  const { toast } = useToast();
-  const { t } = useTranslation();
-  const navigate = useLocalizedNavigate();
-
-  return useCallback(
-    (friendId: string, when: 'accepted' | 'requested') => {
-      if (!audience || contactIds.includes(friendId)) return;
-      if (audience === 'all') {
-        if (when === 'requested') return;
-        toast({
-          title: t('sos.contacts.promptAllTitle', 'Your SOS goes to all your friends'),
-          description: t('sos.contacts.promptAllBody', 'This now includes your new friend.'),
-          action: {
-            label: t('sos.contacts.choose', 'Choose contacts'),
-            onClick: () => navigate(SOS_SETTINGS_PATH),
-          },
-          duration: 12_000,
-        });
-        return;
-      }
-      toast({
-        title: t('sos.contacts.promptTitle', 'Alert this person if you send an SOS?'),
-        description:
-          when === 'requested'
-            ? t('sos.contacts.promptPendingBody', 'Applies once they accept your request.')
-            : t('sos.contacts.promptBody', 'They will be told that you chose them.'),
-        action: {
-          label: t('sos.contacts.promptYes', 'Yes, alert them'),
-          onClick: () => setContact(friendId, true),
-        },
-        duration: 12_000,
-      });
-    },
-    [audience, contactIds, navigate, setContact, t, toast],
-  );
 }
