@@ -61,6 +61,9 @@ import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
 import { AdminTextSkeleton } from '@/components/admin/primitives/AdminLoading';
 
 const CrmMembers = lazyRetry(() => import('./AdminUsers'));
+const DirectoryMember = lazyRetry(() =>
+  import('./AdminUsers').then((module) => ({ default: module.DirectoryMember })),
+);
 const CrmAssociation = lazyRetry(() => import('./AdminVerein'));
 const CrmMarketing = lazyRetry(() => import('./EmailPlatform'));
 const CrmAffiliate = lazyRetry(() => import('./AdminAffiliate'));
@@ -300,10 +303,22 @@ export default function AdminMailbox() {
           </nav>
           {params.get('association') === '1' ? (
             <CrmAssociation />
-          ) : params.has('member') || params.has('accounts') ? (
+          ) : params.has('accounts') ? (
             <CrmMembers embedded />
           ) : (
-            <CrmDirectory kind="members" />
+            <>
+              {params.get('member') && (
+                <DirectoryMember
+                  id={params.get('member')!}
+                  onClose={() => {
+                    const next = new URLSearchParams(params);
+                    next.delete('member');
+                    setParams(next, { replace: true });
+                  }}
+                />
+              )}
+              <CrmDirectory key="members" kind="members" />
+            </>
           )}
         </>
       ) : section === 'businesses' ? (
