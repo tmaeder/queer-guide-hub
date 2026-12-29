@@ -69,6 +69,7 @@ export { formatEventDate } from '@/lib/eventDateDisplay';
 import { StationRing } from '@/components/transit/StationRing';
 import { NestedEntityCard } from '@/components/transit/NestedEntityCard';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
+import { eventDateAvailable, eventStateLabel } from '@/lib/eventStatus';
 import { getEventLiveState } from '@/lib/event-countdown';
 import { descriptionMentionsPrice, sameLink } from '@/lib/eventPractical';
 import { eventTiming } from '@/lib/eventTiming';
@@ -223,27 +224,6 @@ export function getPriceDisplay(event: EventWithRelations) {
   }
   if (event.price_min) return `From ${formatCurrency(event.price_min, event.currency)}`;
   return 'Price TBA';
-}
-
-/** Map liveness/status to a header pill. Returns null for routine "scheduled". */
-function statusPill(
-  event: EventWithRelations,
-): { label: string; variant: 'destructive' | 'outline' | 'soft' } | null {
-  const s = (event.liveness_status || event.status || '').toLowerCase();
-  if (s.includes('cancel')) return { label: 'Cancelled', variant: 'destructive' };
-  if (s.includes('postpon')) return { label: 'Postponed', variant: 'destructive' };
-  if (s.includes('sold')) return { label: 'Sold out', variant: 'outline' };
-  if (s.includes('moved_online') || s === 'online')
-    return { label: 'Moved online', variant: 'soft' };
-  // Last, so a cancelled or postponed event keeps the stronger label — those
-  // say something the date does not.
-  //
-  // "Ended" is the corpus's DOMINANT state and had no chip at all: 39,795 of
-  // 40,119 live events are in the past (324 upcoming), so the overwhelmingly
-  // common case was the one the reader had to infer by parsing a date. It is
-  // `outline`, not `destructive` — an event finishing is not a fault.
-  if (isEventPast(event)) return { label: 'Ended', variant: 'outline' };
-  return null;
 }
 
 /** Single definition of "already happened", shared by the chip and the page. */
@@ -466,7 +446,7 @@ export function EventActions({
 }
 
 export function eventStatusLabel(event: EventWithRelations): string | undefined {
-  return statusPill(event)?.label;
+  return eventStateLabel(event) ?? (isEventPast(event) ? 'Ended' : undefined);
 }
 
 /**
@@ -580,7 +560,7 @@ export function EventMasthead({
             )}
           </span>
         </span>
-        <LiveStateLine event={event} />
+        {eventDateAvailable(event) && <LiveStateLine event={event} />}
       </div>
 
       {(event.parent?.id || event.festivals?.id) && (
@@ -884,6 +864,7 @@ export function EventDecisionSummary({
 
 export function EventPlanHint({ event, isPast }: { event: EventWithRelations; isPast: boolean }) {
   const { t } = useTranslation();
+  if (!eventDateAvailable(event) && event.status !== 'completed') return null;
   const delivery = (event.liveness_status || event.status || '').toLowerCase();
   const online = delivery === 'online' || delivery.includes('moved_online');
   // A cruise's place is its departure port (the event's city); the ship is
@@ -1003,11 +984,12 @@ export function EventDecisionCard({
   onExportToCalendar,
 }: DecisionCardProps) {
   const { t } = useTranslation();
-  const ticketHref = !isPast ? event.ticket_url : null;
+  const canPlan = !isPast && eventDateAvailable(event);
+  const ticketHref = canPlan ? event.ticket_url : null;
   // Label from the destination: a promoter page or an organiser's opening
   // hours page is not a ticket shop.
   const linkKind = eventLinkKind(ticketHref, { isFree: event.is_free });
-  const trip = !isPast && (
+  const trip = canPlan && (
     <TripAction
       key="trip"
       intent={{ kind: 'add_entity', entity: eventTripEntity(event) }}
@@ -1016,7 +998,7 @@ export function EventDecisionCard({
     />
   );
   const attendance =
-    !isPast && user
+    canPlan && user
       ? (['going', 'interested'] as const).map((status) => (
           <Button
             key={status}
@@ -1037,7 +1019,7 @@ export function EventDecisionCard({
     <div data-testid="event-actions">
       <EventActions
         event={event}
-        onExportToCalendar={onExportToCalendar}
+        onExportToCalendar={eventDateAvailable(event) ? onExportToCalendar : undefined}
         primaryHref={ticketHref}
         primary={
           ticketHref ? (
