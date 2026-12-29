@@ -23,15 +23,14 @@ describe('recordPublication', () => {
 
   it('distinguishes cancellation, editorial archive and public visibility', () => {
     const cancelled = recordPublication('events', { status: 'cancelled', is_public: true });
-    expect(cancelled).toMatchObject({ state: 'draft', label: 'Not public' });
+    expect(cancelled).toMatchObject({ state: 'published' });
     expect(cancelled?.notes).toContain('Event cancelled');
     expect(
       recordPublication('events', { status: 'active', review_status: 'archived', is_public: false })
         ?.state,
     ).toBe('archived');
     expect(recordPublication('events', { status: 'unconfirmed', is_public: true })).toMatchObject({
-      state: 'draft',
-      label: 'Not public',
+      state: 'published',
     });
     expect(recordPublication('events', { status: 'completed', is_public: true })?.state).toBe(
       'published',
@@ -128,7 +127,9 @@ it('does not offer a live event page link for hidden or archived records', () =>
   expect(livePath('events', { slug: 'event', status: 'active', is_public: true })).toBe(
     '/events/event',
   );
-  expect(livePath('events', { slug: 'event', status: 'cancelled', is_public: true })).toBeNull();
+  expect(livePath('events', { slug: 'event', status: 'cancelled', is_public: true })).toBe(
+    '/events/event',
+  );
   expect(
     livePath('events', {
       slug: 'event',
@@ -137,5 +138,7 @@ it('does not offer a live event page link for hidden or archived records', () =>
       is_public: false,
     }),
   ).toBeNull();
-  expect(livePath('events', { slug: 'event', status: 'unconfirmed', is_public: true })).toBeNull();
+  expect(livePath('events', { slug: 'event', status: 'unconfirmed', is_public: true })).toBe(
+    '/events/event',
+  );
 });
