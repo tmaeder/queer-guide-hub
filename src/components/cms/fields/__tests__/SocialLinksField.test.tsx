@@ -60,3 +60,29 @@ it('adds trailers without replacing YouTube channels or previous media', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Add trailer' }));
   expect(onChange).toHaveBeenCalledWith({ ...links, media_2: url });
 });
+
+it('keeps media titles paired with their links and removes both together', () => {
+  const onChange = vi.fn();
+  const value = {
+    media_1: 'https://youtu.be/abcdefghijk',
+    media_title_1: 'Example film',
+    youtube: 'https://youtube.com/@channel',
+  };
+  render(
+    <SocialLinksField
+      field={{
+        name: 'social_links',
+        type: 'social_links',
+        group: 'details',
+        label: 'Social',
+        personalityMedia: true,
+      }}
+      value={value}
+      onChange={onChange}
+    />,
+  );
+  fireEvent.change(screen.getByDisplayValue('Example film'), { target: { value: 'Updated film' } });
+  expect(onChange).toHaveBeenCalledWith({ ...value, media_title_1: 'Updated film' });
+  fireEvent.click(screen.getAllByRole('button', { name: 'Remove YouTube' })[0]);
+  expect(onChange).toHaveBeenLastCalledWith({ youtube: value.youtube });
+});
