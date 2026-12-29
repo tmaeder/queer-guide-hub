@@ -7,6 +7,10 @@
 -- state or prior review decision is changed by this migration.
 set local lock_timeout = '5s';
 
+-- pg_get_functiondef re-parses default expressions. Compare their deparsed
+-- values rather than parser-internal node representation, while retaining
+-- every other contract field (owner, privileges, language, security, config).
+
 do $profile$
 declare
   v_oid oid := to_regprocedure('public._city_quality_full_profile()');
@@ -23,13 +27,13 @@ begin
       in regexp_replace(v_view, '[[:space:]()]', '', 'g'))=0 then
     raise exception 'canonical city quality profile translation stamp missing';
   end if;
-  select to_jsonb(p)-'prosrc'-'prosqlbody' into v_before_meta from pg_proc p where p.oid=v_oid;
+  select (to_jsonb(p)-'prosrc'-'prosqlbody'-'proargdefaults') || jsonb_build_object('argument_defaults',pg_get_expr(p.proargdefaults,0),'function_arguments',pg_get_function_arguments(p.oid)) into v_before_meta from pg_proc p where p.oid=v_oid;
   v_src := pg_get_functiondef(v_oid);
   if (length(v_src)-length(replace(v_src,v_anchor,'')))/length(v_anchor) <> 1 then
     raise exception 'city quality full-profile translation detector changed';
   end if;
   execute replace(v_src,v_anchor,v_replacement);
-  if v_before_meta is distinct from (select to_jsonb(p)-'prosrc'-'prosqlbody' from pg_proc p where p.oid=v_oid) then
+  if v_before_meta is distinct from (select (to_jsonb(p)-'prosrc'-'prosqlbody'-'proargdefaults') || jsonb_build_object('argument_defaults',pg_get_expr(p.proargdefaults,0),'function_arguments',pg_get_function_arguments(p.oid)) from pg_proc p where p.oid=v_oid) then
     raise exception 'city quality full-profile function contract changed';
   end if;
 end $profile$;
@@ -45,13 +49,13 @@ declare
   v_anchor text := $a$coalesce(wl.item #>> '{meta,review_type}', '') not in ('city_map_coordinates_unresolved','city_link_conflict')$a$;
 begin
   if v_oid is null then raise exception 'default deny runner missing'; end if;
-  select to_jsonb(p)-'prosrc'-'prosqlbody' into v_before_meta from pg_proc p where p.oid=v_oid;
+  select (to_jsonb(p)-'prosrc'-'prosqlbody'-'proargdefaults') || jsonb_build_object('argument_defaults',pg_get_expr(p.proargdefaults,0),'function_arguments',pg_get_function_arguments(p.oid)) into v_before_meta from pg_proc p where p.oid=v_oid;
   v_src := pg_get_functiondef(v_oid);
   if (length(v_src)-length(replace(v_src,v_anchor,'')))/length(v_anchor) <> 1 then
     raise exception 'default deny city geography exclusion changed';
   end if;
   execute replace(v_src,v_anchor,$b$coalesce(wl.item #>> '{meta,review_type}', '') not in ('city_map_coordinates_unresolved','city_link_conflict','CITY_TRANSLATION_STALE')$b$);
-  if v_before_meta is distinct from (select to_jsonb(p)-'prosrc'-'prosqlbody' from pg_proc p where p.oid=v_oid) then
+  if v_before_meta is distinct from (select (to_jsonb(p)-'prosrc'-'prosqlbody'-'proargdefaults') || jsonb_build_object('argument_defaults',pg_get_expr(p.proargdefaults,0),'function_arguments',pg_get_function_arguments(p.oid)) from pg_proc p where p.oid=v_oid) then
     raise exception 'default deny function contract changed';
   end if;
 end $deny$;
