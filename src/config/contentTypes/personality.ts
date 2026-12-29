@@ -116,6 +116,7 @@ export const personalityFields: FieldConfig[] = [
     name: 'social_links',
     label: 'Social links',
     type: 'social_links',
+    personalityMedia: true,
     group: 'details',
     colSpan: 2,
   },
