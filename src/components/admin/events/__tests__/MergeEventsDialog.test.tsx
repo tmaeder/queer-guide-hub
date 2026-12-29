@@ -140,6 +140,91 @@ describe('merge selected events', () => {
     expect(mergeCalls()[0][1].p_confirmed).toEqual(['start']);
   });
 
+  it('shows calendar-day starts and per-bound end clocks in each source zone without changing merge choices', async () => {
+    const aStart = '2027-02-25T00:00:00Z';
+    const bStart = '2027-06-13T00:00:00Z';
+    const aEnd = '2027-02-26T00:00:00Z';
+    const bEnd = '2027-06-14T00:00:00Z';
+    preview = {
+      ...base,
+      records: [
+        record('a', 'Night A', {
+          start_date: aStart,
+          end_date: aEnd,
+          timezone: 'America/Los_Angeles',
+          field_provenance: { start_date: { precision: 'day' }, end_date: { precision: 'day' } },
+          values: { start_date: aStart, end_date: aEnd },
+        }),
+        record('b', 'Night B', {
+          start_date: bStart,
+          end_date: bEnd,
+          timezone: 'America/New_York',
+          field_provenance: { start_date: { precision: 'day' }, end_date: { precision: 'minute' } },
+          values: { start_date: bStart, end_date: bEnd },
+        }),
+      ],
+      automatic: { start_date: aStart, end_date: aEnd },
+      warnings: [{ code: 'start', event_id: 'b' }],
+    };
+    mount();
+    expect(
+      await screen.findByRole('radio', { name: /^Night A.*Feb 25, 2027.*All Day/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('radio', { name: /^Night B.*Jun 13, 2027.*All Day/ }),
+    ).toBeInTheDocument();
+    const start = screen.getByRole('group', { name: 'start date' });
+    const end = screen.getByRole('group', { name: 'end date' });
+    expect(within(start).getByText('Feb 25, 2027 • All Day')).toBeInTheDocument();
+    expect(within(start).getByText('Jun 13, 2027 • All Day')).toBeInTheDocument();
+    expect(within(end).getByText('Feb 26, 2027 • All Day')).toBeInTheDocument();
+    expect(within(end).getByText('Jun 13, 2027 • 8:00 PM EDT')).toBeInTheDocument();
+    fireEvent.click(within(start).getByRole('radio', { name: /Merged: Night B/ }));
+    const button = screen.getByRole('button', { name: 'Merge 2 events' });
+    expect(button).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(button);
+    await waitFor(() => expect(mergeCalls()).toHaveLength(1));
+    expect(mergeCalls()[0][1]).toMatchObject({
+      p_choices: { start_date: 'b' },
+      p_confirmed: ['start'],
+    });
+  });
+  it('does not present identical timestamps with distinct source precision as the same human date', async () => {
+    const start = '2027-02-25T00:00:00Z';
+    preview = {
+      ...base,
+      records: [
+        record('a', 'Night A', {
+          start_date: start,
+          timezone: 'America/Los_Angeles',
+          field_provenance: { start_date: { precision: 'day' } },
+          values: { start_date: start },
+        }),
+        record('b', 'Night B', {
+          start_date: start,
+          timezone: 'America/Los_Angeles',
+          field_provenance: { start_date: { precision: 'minute' } },
+          values: { start_date: start },
+        }),
+      ],
+      automatic: { start_date: start },
+    };
+    mount();
+    expect(
+      await screen.findByRole('radio', { name: /^Night A.*Feb 25, 2027.*All Day/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('radio', { name: /^Night B.*Feb 24, 2027.*4:00 PM PST/ }),
+    ).toBeInTheDocument();
+    const same = screen.getByText(/1 unchanged field/);
+    fireEvent.click(same);
+    expect(screen.getByText('Stays: Feb 25, 2027 • All Day')).toBeInTheDocument();
+    expect(screen.getByText('Merged: Night B: Feb 24, 2027 • 4:00 PM PST')).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'start date' })).toBeNull();
+    expect(mergeCalls()).toHaveLength(0);
+  });
+
   it('cannot merge a public with a non-public event', async () => {
     preview = { ...base, blockers: [{ code: 'visibility', event_id: 'b' }] };
     mount();
