@@ -13,7 +13,7 @@ import re
 import sys
 import time
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import unquote, urlencode, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 from urllib.robotparser import RobotFileParser
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -61,7 +61,7 @@ def normalize(value):
 
 
 def parse_original(original, numeric_id, hosts):
-    if (not isinstance(original, str) or any(ord(x) <= 32 or ord(x) >= 127 for x in original)
+    if (not isinstance(original, str) or len(original) > 2048 or any(ord(x) <= 32 or ord(x) >= 127 for x in original)
             or not isinstance(numeric_id, str) or not NUMERIC.fullmatch(numeric_id)):
         raise Hold("invalid-source-identity")
     try:
@@ -73,7 +73,15 @@ def parse_original(original, numeric_id, hosts):
             or "%" in url.netloc):
         raise Hold("source-host-or-url-not-allowlisted")
     m = EVENT_PATH.fullmatch(url.path)
-    if not m or m.group(1) != numeric_id:
+    # Validate encoded slugs without rewriting the publisher original. Do not
+    # admit encoded separators, delimiters, traversal or nested encoding.
+    try:
+        decoded = unquote(url.path, errors="strict")
+    except UnicodeError:
+        raise Hold("invalid-source-path") from None
+    if (decoded.count("/") != url.path.count("/") or any(ch in decoded for ch in ("\\", "?", "#", "%", ".."))
+            or any(ord(ch) < 32 or ord(ch) == 127 for ch in decoded)
+            or not m or m.group(1) != numeric_id):
         raise Hold("invalid-source-identity")
     return url.netloc
 
@@ -82,7 +90,10 @@ def instant(value):
     if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", value):
         raise Hold("invalid-current-instant")
     try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if not 1900 <= parsed.year <= 2100:
+            raise ValueError("outside historical clock bounds")
+        return parsed
     except ValueError:
         raise Hold("invalid-current-instant") from None
 
@@ -95,7 +106,10 @@ def date_only(value):
     if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
         raise Hold("invalid-window")
     try:
-        return date.fromisoformat(value)
+        parsed = date.fromisoformat(value)
+        if not 1900 <= parsed.year <= 2100:
+            raise ValueError("outside historical capture bounds")
+        return parsed
     except ValueError:
         raise Hold("invalid-window") from None
 
@@ -266,6 +280,8 @@ def parse_day(parts):
     if month.lower() not in MONTHS:
         raise Hold("unrecognized-month")
     try:
+        if not 1900 <= int(year) <= 2100:
+            raise ValueError("outside historical capture bounds")
         return date(int(year), MONTHS[month.lower()], int(day))
     except ValueError:
         raise Hold("invalid-calendar-day") from None
@@ -304,6 +320,8 @@ def structured_bound(value, zone):
         raise Hold("structured-bound-precision-uncertain")
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if not 1900 <= parsed.year <= 2100:
+            raise ValueError("outside historical clock bounds")
     except ValueError:
         raise Hold("structured-bound-invalid") from None
     if parsed.tzinfo is None:
@@ -425,7 +443,9 @@ def transport(url):
             data = res.read(MAX_BYTES + 1)
             return res.status, res.geturl(), res.headers, data
     except HTTPError as exc:
-        return exc.code, exc.geturl(), exc.headers, b""
+        status, final, headers = exc.code, exc.geturl(), exc.headers
+        exc.close()
+        return status, final, headers, b""
     except (URLError, TimeoutError, OSError):
         raise Hold("archive-network-error", "retryable") from None
 
