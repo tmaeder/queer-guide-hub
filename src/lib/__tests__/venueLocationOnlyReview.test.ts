@@ -33,6 +33,12 @@ create function public.fixture_bad_location_trigger() returns trigger language p
 create trigger fixture_bad_location before update on venues for each row execute function public.fixture_bad_location_trigger();`);
     await db.exec(migration);
     await db.exec(migration);
+    await db.exec(
+      readFileSync(
+        resolve('supabase/migrations/99991798545083_review_city_twin_lookup.sql'),
+        'utf8',
+      ),
+    );
     await db.query(`insert into countries values($1,'DE'),($2,'CH')`, [id(100), id(101)]);
     await db.query(
       `insert into cities(id,name,country_id,region_name,region_code,latitude,longitude) values($1,'Cologne',$5,'North Rhine-Westphalia','DE-NW',50.94,6.95),($2,'Düsseldorf',$5,'North Rhine-Westphalia','DE-NW',51.23,6.77),($3,'Berlin',$5,'Berlin','DE-BE',52.52,13.4),($4,'Foreign',$6,'Foreign','CH-X',51.23,6.77)`,
@@ -97,7 +103,7 @@ select set_config('test.uid','${id(900)}',false);select set_config('test.role','
     await expect(save(1, c!, id(104))).rejects.toThrow(/verified existing settlement/);
     await expect(save(1, c!, id(105))).rejects.toThrow(/same country/);
     await db.query(
-      `insert into cities(id,name,country_id,region_name,region_code,latitude,longitude) values($1,'Düsseldorf',$2,'North Rhine-Westphalia','DE-NW',51.23,6.77)`,
+      `insert into cities(id,name,country_id,region_name,region_code,latitude,longitude) values($1,'  düSSELDORF  ',$2,'North Rhine-Westphalia','DE-NW',51.23,6.77)`,
       [id(106), id(100)],
     );
     expect((await context(1))?.candidates).toEqual([]);
