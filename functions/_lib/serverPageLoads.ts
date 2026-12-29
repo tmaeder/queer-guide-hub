@@ -33,7 +33,7 @@ export function pageLoadDevice(request: Request, path: string, response: Respons
   return /Mobi|iPhone|iPod/i.test(ua) ? 'mobile' : 'desktop';
 }
 
-export async function recordPageLoad(env: Env, device: string) {
+export async function recordPageLoad(env: Env, device: string, country: unknown) {
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key || !env.SUPABASE_URL) return;
   try {
@@ -47,7 +47,10 @@ export async function recordPageLoad(env: Env, device: string) {
           apikey: key,
           ...(key.startsWith('eyJ') ? { Authorization: 'Bearer ' + key } : {}),
         },
-        body: JSON.stringify({ p_device: device }),
+        body: JSON.stringify({
+          p_device: device,
+          p_country: typeof country === 'string' && /^[A-Z]{2}$/.test(country) ? country : 'XX',
+        }),
       },
     );
     if (!response.ok) console.warn('Page load counter rejected', response.status);

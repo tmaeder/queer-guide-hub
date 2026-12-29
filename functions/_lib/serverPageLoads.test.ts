@@ -54,7 +54,12 @@ it('drops automated requests, previews, admin, errors and non-documents', () => 
     expect(pageLoadDevice(request(), '/', res)).toBeNull();
 });
 afterEach(() => vi.unstubAllGlobals());
-it('sends only device class and tolerates ingest failures', async () => {
+it.each([
+  ['CH', 'CH'],
+  ['T1', 'XX'],
+  [undefined, 'XX'],
+  ['192.0.2.1', 'XX'],
+])('sends only device and normalized country for %s', async (country, expected) => {
   const send = vi.fn().mockRejectedValue(new Error('offline'));
   vi.stubGlobal('fetch', send);
   await recordPageLoad(
@@ -64,11 +69,15 @@ it('sends only device class and tolerates ingest failures', async () => {
       ASSETS: { fetch },
     },
     'mobile',
+    country,
   );
   expect(send).toHaveBeenCalledWith(
     'https://example.org/rest/v1/rpc/record_server_page_load',
     expect.objectContaining({ method: 'POST', redirect: 'manual' }),
   );
   expect(send).toHaveBeenCalledOnce();
-  expect(send.mock.calls[0][1].body).toBe('{"p_device":"mobile"}');
+  expect(JSON.parse(send.mock.calls[0][1].body)).toEqual({
+    p_device: 'mobile',
+    p_country: expected,
+  });
 });
