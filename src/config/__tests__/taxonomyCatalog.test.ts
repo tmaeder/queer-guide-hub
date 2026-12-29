@@ -80,12 +80,18 @@ it('shows event types but hides unused event categories in navigation', () => {
   expect(routes).not.toContain('/admin/content/event_categories');
 });
 
-it('keeps only event categories hidden while preserving its direct managed route and access floor', () => {
+it('preserves permissions and direct management for hidden vocabularies', () => {
   const managed = getTaxonomyDestinations({ includeHidden: true });
   const visible = new Set(getTaxonomyDestinations().map((item) => item.route));
-  expect(
-    managed.filter((item) => !visible.has(item.route)).map(({ id, route }) => ({ id, route })),
-  ).toEqual([{ id: 'event_categories', route: '/admin/content/event_categories' }]);
-  expect(getContentType('event_categories')).toBeDefined();
-  expect(getRouteMinRole('/admin/content/event_categories')).toBe('moderator');
+  const hidden = managed.filter((item) => !visible.has(item.route));
+  expect(hidden.map((item) => item.id)).toEqual([
+    'event_categories',
+    'event_amenities',
+    'event_services',
+    'accessibility_attributes',
+  ]);
+  for (const { id, route } of hidden) {
+    expect(getContentType(id)).toBeDefined();
+    expect(getRouteMinRole(route)).toBe('moderator');
+  }
 });
