@@ -4,7 +4,7 @@
  * so the count probe runs once and is cached + refreshed in one place.
  */
 
-import { useQuery } from '@tanstack/react-query';
+import { skipToken, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -47,8 +47,8 @@ export function useAdminCounts() {
   // Observe the inventory cache without fetching thousands of aliases on every
   // admin page. The manual-table count is not the redirect inventory's count.
   const inventory = useQuery<{ rows: unknown[]; errors: string[] }>({
-    queryKey: ['cms-content-list', 'redirect-inventory'],
-    enabled: false,
+    queryKey: ['cms-content-list', 'redirect-inventory', 'all'],
+    queryFn: skipToken,
   });
   const data = useMemo(() => {
     if (!query.data) return query.data;

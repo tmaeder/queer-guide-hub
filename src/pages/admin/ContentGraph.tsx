@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router';
 import { Waypoints } from '@/components/icons';
 import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -78,7 +79,13 @@ export default function ContentGraph() {
 
   return (
     <div className="flex flex-col gap-4">
-      <AdminArchetypeHeader title="Content Graph" />
+      <AdminArchetypeHeader title="Content map" />
+      <nav aria-label="Map view" className="mb-4 flex gap-4 text-sm">
+        <Link className="underline" to="/admin/content-map">
+          Editor relationships
+        </Link>
+        <strong aria-current="page">Record links</strong>
+      </nav>
 
       {/* A LEGEND, not orientation. "Node size = record count; edge
         thickness = real link count" is how the diagram is read at all —

@@ -56,7 +56,7 @@ for (const width of [390, 1280]) {
     });
   }
   for (const slug of ['science', 'massage-oil', 'punk']) {
-    test(`illustrative ${slug} video autoplays and fills its bento at ${width}px`, async ({
+    test(`illustrative ${slug} video autoplays and fills article cover at ${width}px`, async ({
       page,
     }, testInfo) => {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -86,19 +86,13 @@ for (const width of [390, 1280]) {
       expect(playback.muted).toBe(true);
       expect(playback.playing).toBe(true);
       expect(playback.fit).toBe('cover');
-      const stage = await page.locator('.knowledge-topic-illustration').boundingBox();
+      const cover = page.locator('.knowledge-topic .knowledge-cover');
+      await expect(cover.locator('h1')).toBeVisible();
+      const stage = await cover.boundingBox();
+      const frame = await video.boundingBox();
       expect(stage!.height).toBeGreaterThan(200);
-      const mediaTile = await page.locator('.knowledge-topic-photo').boundingBox();
-      expect(Math.abs(stage!.height - mediaTile!.height)).toBeLessThan(2);
-      expect(Math.abs(stage!.y - mediaTile!.y)).toBeLessThan(2);
-      if (width < 1024) expect(stage!.width / stage!.height).toBeCloseTo(4 / 3, 1);
-      else {
-        const opening = await page
-          .locator('.knowledge-topic .knowledge-bento-opening')
-          .boundingBox();
-        const tile = await page.locator('.knowledge-topic-photo').boundingBox();
-        expect(Math.abs(opening!.height - tile!.height)).toBeLessThan(2);
-      }
+      expect(Math.abs(stage!.height - frame!.height)).toBeLessThan(2);
+      expect(Math.abs(stage!.width - frame!.width)).toBeLessThan(2);
       expect(
         await page.locator('html').evaluate((element) => element.scrollWidth),
       ).toBeLessThanOrEqual(width);

@@ -122,6 +122,16 @@ describe('CloudflareDashboard', () => {
     expect(toast.success).not.toHaveBeenCalled();
   });
 
+  it('keeps token and zone identifiers out of permission errors', async () => {
+    vi.mocked(cloudflareAPI.getZoneInfo).mockRejectedValue(
+      new Error('403 com.cloudflare.api.token.secret-id'),
+    );
+    render(<CloudflareDashboard />);
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Access denied');
+    expect(alert).not.toHaveTextContent('secret-id');
+  });
+
   it('clears prior errors after a successful retry', async () => {
     vi.mocked(cloudflareAPI.getAnalytics).mockRejectedValueOnce(
       new Error('Temporarily unavailable'),
