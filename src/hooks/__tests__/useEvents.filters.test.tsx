@@ -37,6 +37,7 @@ describe('fetchEventsPage filters → search_events RPC', () => {
   it('includes public dates across all statuses and years for a directory search', async () => {
     await fetchEventsPage({ catalogue: true, search: 'Vernissage' });
     expect(chain).toHaveBeenCalledWith('eq', 'is_public', true);
+    expect(chain).toHaveBeenCalledWith('ilike', 'title', '%Vernissage%');
     expect(chain).not.toHaveBeenCalledWith('eq', 'status', 'active');
     expect(chain).not.toHaveBeenCalledWith('eq', 'series_next', true);
     expect(chain).not.toHaveBeenCalledWith('or', expect.stringContaining('end_date.gte'));
