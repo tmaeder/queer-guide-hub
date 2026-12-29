@@ -41,3 +41,11 @@ test('malformed filenames do not introduce false ordering results; duplicates re
   const result = findStrandedMigrations(['readme.md','20261027_bad.sql','20261026100000_b.sql','20261026100000_a.sql'],history)
   assert.deepEqual(result.stranded.map(x=>x.file),['20261026100000_a.sql','20261026100000_b.sql'])
 })
+
+test('the exact synthetic schema baseline omitted by fetchRemoteMigrations does not strand production', () => {
+  const history = new Map([['99991798509691','last']])
+  const result = findStrandedMigrations(['00000000000000_baseline.sql','99991798497900_real_pending.sql','99991798512625_future_pending.sql'], history)
+  assert.deepEqual(result.stranded.map(x=>x.file), ['99991798497900_real_pending.sql'])
+  assert.equal(result.maxApplied,'99991798509691')
+  assert.deepEqual(findStrandedMigrations(['00000000000000_unexpected.sql'], history).stranded.map(x=>x.file), ['00000000000000_unexpected.sql'])
+})

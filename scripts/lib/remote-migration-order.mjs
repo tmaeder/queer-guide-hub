@@ -11,6 +11,9 @@ export function findStrandedMigrations(files, remoteMap) {
   if (maxApplied === null) return { status: 'verified', maxApplied, stranded: [] }
   const stranded = []
   for (const file of files) {
+    // The shared remote-history reader deliberately drops the CLI baseline.
+    // This exact schema snapshot is not a pending incremental migration.
+    if (file === '00000000000000_baseline.sql') continue
     const match = file.match(/^(\d{14})_.+\.sql$/)
     if (!match) continue
     const version = match[1]
