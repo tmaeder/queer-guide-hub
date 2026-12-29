@@ -30,7 +30,8 @@ describe(MIGRATION, () => {
   });
 
   it('keeps the old source quote in claim_summary', () => {
-    expect(sql).toContain(`' Source quote: "' || g.old_quote || '"'`);
+    expect(sql).toContain(`' Historical source quote (not independently verified): "' || p || '"'`);
+    expect(sql).toContain('unnest(g.before_passages)');
     expect(sql).toMatch(/P4 failed/);
   });
 
@@ -39,6 +40,24 @@ describe(MIGRATION, () => {
     expect(sql).toMatch(/P1 failed/);
     expect(sql).toMatch(/P2 failed/);
     expect(sql).toMatch(/P3 failed/);
+    expect(sql).toMatch(/P5 failed/);
+  });
+
+  it('locks exact parent/content snapshots and full pending source receipts', () => {
+    expect(sql).toMatch(/order by t\.id for update[\s\S]*order by s\.id for update/);
+    expect(sql).toContain('er.h=md5(to_jsonb(s)::text)');
+    expect(sql).toContain('et.h=md5(jsonb_build_array');
+    expect(sql).toContain('s.review_note is null and s.is_public is false');
+    expect(sql).toContain('(select count(*) from _go) <> 404');
+    expect(sql).toContain('Stale, missing or changed source/target snapshot; no mappings applied');
+  });
+
+  it('fails closed on removed receipts and preserves all metadata and old passages', () => {
+    expect(sql).toContain("to_jsonb(s)-'claim_summary'-'claim_passages'");
+    expect(sql).toContain('is distinct from g.before_receipt');
+    expect(sql).toContain('s.id is null or s.claim_passages is distinct from g.passages');
+    expect(sql).toContain('unnest(g.before_passages)');
+    expect(sql).toContain('t.id is null or md5(jsonb_build_array');
   });
 
   it('maps 404 sources, each with at least one passage', () => {
