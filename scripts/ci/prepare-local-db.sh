@@ -132,6 +132,20 @@ for f in $(ls /tmp/migrations/*.sql | sort); do
   # Replay recovered definitions and their dependents in production dependency order.
   case "$v" in 20261215164634|20261215164643|20261215164719|20261215170859|20261215170920|20261215172246|20261215173051|20261215181044|20261215181408|20261215182146|20261215191459|20261216091429|20261216091430|20261216092026|20261216114526|20261216114906|20261216115424|20261216115816|20261216120355|20261216123906|20261216124012|20261216124039|20261216124101|20261216124123|20261216155940|20261216160436|99991797413990) continue ;; esac
   echo "applying $(basename "$f")"
+  # Anonymous snapshots omit private scheduler rows. Restore only the paused
+  # predecessor expected at this point, leaving unexpected commands to fail.
+  case "$v" in
+    99991798620543|99991798623001)
+      psql "$DB_URL" -X -v ON_ERROR_STOP=1 -v version="$v" <<'SQL'
+insert into public.content_rule_guards(slug, command, mode)
+values ('venue_premises_dedup', case :'version'
+  when '99991798620543' then 'select public.run_venue_premises_dedup(false, 30)'
+  when '99991798623001' then 'select api_private.place_identity_sweep(false,30-(r->>''merged'')::int) from public.run_venue_premises_dedup(false,30) r where not (r ? ''skipped'')'
+end, 'halted')
+on conflict (slug) do nothing;
+SQL
+      ;;
+  esac
   # New glossary captures can reference identities absent from an older anon
   # snapshot. Fill only missing local rows, then execute the original guard.
   case "$(basename "$f")" in
