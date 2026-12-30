@@ -8,8 +8,10 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { VenueCabaRegionOnlyReview } from './VenueCabaRegionOnlyReview';
 import {
   isVenueCityLinkCorrectionReview,
+  isCabaRegionReview,
   venueLocationOnlyPayload,
   venueAddressOnlyPayload,
   type LocationContext,
@@ -324,6 +326,8 @@ export function VenueLocationOnlyReview({
   onEditingChange?: (editing: boolean) => void;
 }) {
   if (!isVenueCityLinkCorrectionReview(item)) return null;
+  if (isCabaRegionReview(item))
+    return <VenueCabaRegionOnlyReview item={item} onEditingChange={onEditingChange} />;
   return <LocationReview item={item} onEditingChange={onEditingChange} />;
 }
 
