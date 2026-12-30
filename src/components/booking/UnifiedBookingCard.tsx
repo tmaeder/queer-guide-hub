@@ -62,7 +62,7 @@ export function UnifiedBookingCard({ result, originCity, onAddToTrip }: UnifiedB
         <img
           src={result.imageUrl}
           alt={result.title}
-          style={{ width: '100%', height: 140, objectFit: 'cover' }}
+          style={{ width: '100%', height: 140, objectFit: 'contain' }}
         />
       ) : isBrowse ? (
         <div className="flex h-36 flex-col items-center justify-center gap-2 bg-muted">

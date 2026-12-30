@@ -197,7 +197,7 @@ describe('restrained framing', () => {
     const { container } = render(<MilestoneHero milestone={milestone(withImage)} />);
     expect(container.querySelector('figure')?.className).not.toContain('max-w-sm');
     expect(container.querySelector('figure')).toContainElement(container.querySelector('h1'));
-    expect(container.querySelector('figure img')).toHaveClass('object-cover');
+    expect(container.querySelector('figure img')).toHaveClass('object-contain');
   });
 });
 
