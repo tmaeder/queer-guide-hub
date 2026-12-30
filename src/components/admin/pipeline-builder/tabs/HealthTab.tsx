@@ -105,7 +105,7 @@ const definitionColumns: AdminSimpleColumn<DefinitionRow>[] = [
 ];
 
 export default function HealthTab() {
-  const { data: circuitBreakers = [] } = useCircuitBreakers();
+  const { data: circuitBreakers = [], dataUpdatedAt: checkedAt } = useCircuitBreakers();
   const { data: stagingStats = [] } = useStagingStats();
   const { data: pipelineDefs = [] } = usePipelineDefinitionsList();
   const navigate = useNavigate();
@@ -375,6 +375,13 @@ export default function HealthTab() {
                       {cb.state === 'half_open' ? 'half' : cb.state}
                     </span>
                   </div>
+                  {cb.state === 'open' && cb.open_until && (
+                    <p className="mb-2 text-xs text-muted-foreground">
+                      {Date.parse(cb.open_until) <= checkedAt
+                        ? 'Cooldown ended. The next request can test recovery.'
+                        : 'Blocked until ' + new Date(cb.open_until).toLocaleString()}
+                    </p>
+                  )}
                   <div className="grid grid-cols-2 gap-1 text-xs2 text-muted-foreground">
                     <div>
                       Fails:{' '}

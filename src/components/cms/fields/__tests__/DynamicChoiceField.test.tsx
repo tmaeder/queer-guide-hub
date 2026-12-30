@@ -1,4 +1,5 @@
 /** @vitest-environment jsdom */
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ManagedOption } from '@/hooks/useManagedOptions';
@@ -120,4 +121,48 @@ describe('managed marketplace hierarchy', () => {
     expect(screen.getByRole('option', { name: 'Tee' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'Other fine' })).toBeInTheDocument();
   });
+});
+
+const lookup = vi.hoisted(() => ({ limit: vi.fn(), ilike: vi.fn(), eq: vi.fn() }));
+vi.mock('@/integrations/supabase/untyped', () => ({
+  untypedFrom: () => {
+    let current = false;
+    const query = {
+      select: () => query,
+      order: () => query,
+      limit: lookup.limit.mockReturnThis(),
+      ilike: lookup.ilike.mockReturnThis(),
+      eq: (key: string, value: string) => {
+        lookup.eq(key, value);
+        current = true;
+        return query;
+      },
+      abortSignal: async () => ({
+        data: current ? [{ id: 'saved', name: 'Zurich' }] : [{ id: 'match', name: 'Berlin' }],
+      }),
+    };
+    return query;
+  },
+}));
+
+it('bounds city searches and retains the saved choice outside the results', async () => {
+  const onChange = vi.fn();
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <DynamicChoiceField
+        field={{ ...field, dynamicOptions: {
+          table: 'cities', valueColumn: 'id', labelColumn: 'name', searchByLabel: true,
+        } }}
+        value="saved"
+        onChange={onChange}
+      />
+    </QueryClientProvider>,
+  );
+  await screen.findByRole('option', { name: 'Zurich' });
+  expect(lookup.eq).toHaveBeenCalledWith('id', 'saved');
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Ber' } });
+  await vi.waitFor(() => expect(lookup.ilike).toHaveBeenCalledWith('name', '%Ber%'));
+  expect(lookup.limit).toHaveBeenCalledWith(50);
+  expect((await screen.findByRole('option', { name: 'Zurich' }) as HTMLOptionElement).selected).toBe(true);
+  expect(onChange).not.toHaveBeenCalled();
 });

@@ -365,6 +365,12 @@ export default function OverviewTab() {
           />
         </div>
 
+        {openCircuits > 0 && (
+          <p className="text-xs text-muted-foreground">
+            Open circuits stay listed after cooldown until another request tests recovery.
+          </p>
+        )}
+
         {/* Dedup pointer — the old dedup / geo-review tabs moved to the inbox. */}
         <div className="flex flex-wrap items-center gap-2 rounded-element bg-muted p-2 text-xs text-muted-foreground">
           <GitBranch className="h-3.5 w-3.5" />
