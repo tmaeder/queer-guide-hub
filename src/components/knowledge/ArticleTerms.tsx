@@ -1,3 +1,4 @@
+import { contentLocaleKey, type I18nMap } from '@/lib/localizeContent';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -35,11 +36,13 @@ function Reading({ id, slug, body }: { id: string; slug: string; body: string })
 
 export function ArticleTerms({ slug, affirmed }: { slug: string; affirmed: boolean }) {
   const [params, setParams] = useSearchParams();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = contentLocaleKey(i18n?.language);
 
   const selected = params.get('term') ?? '';
   const { data, error, refetch } = useArticleTerms(slug, affirmed);
   const chosen = data?.find((item) => item.slug === selected);
+  const summary = (chosen?.description_i18n as I18nMap)?.[locale];
   useEffect(() => {
     if (chosen && (!chosen.is_adult || affirmed))
       document.getElementById('term-' + chosen.slug)?.scrollIntoView({ block: 'start' });
@@ -92,11 +95,18 @@ export function ArticleTerms({ slug, affirmed }: { slug: string; affirmed: boole
             <span aria-hidden>{row === chosen ? '−' : '+'}</span>
           </button>
           {row === chosen && (
-            <Reading
-              id={row.id}
-              slug={row.slug}
-              body={row.long_description || row.description || ''}
-            />
+            <>
+              {locale !== 'en' && typeof summary === 'string' && summary.trim() && (
+                <p lang={locale} className="mb-4 text-body-lg">
+                  {summary}
+                </p>
+              )}
+              <Reading
+                id={row.id}
+                slug={row.slug}
+                body={row.long_description || row.description || ''}
+              />
+            </>
           )}
         </div>
       ))}

@@ -11,7 +11,7 @@ export function useArticleTerms(slug: string, affirmed: boolean) {
       const query = supabase
         .from('unified_tags')
         .select(
-          'id,slug,name,description,long_description,is_adult,publication_role,knowledge_published_at,verification_status,entity_kind',
+          'id,slug,name,description,description_i18n,long_description,is_adult,publication_role,knowledge_published_at,verification_status,entity_kind',
         )
         .in('slug', slugs)
         .eq('status', 'active')
