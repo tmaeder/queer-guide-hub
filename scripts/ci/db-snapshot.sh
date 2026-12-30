@@ -61,6 +61,18 @@ dump)
   ;;
 
 load)
+  # The restore path mutates a disposable database, never the source project.
+  # Reject remote URLs (including libpq host/service overrides) before any write.
+  node --input-type=module -e '
+    let url;
+    try { url = new URL(process.argv[1]); }
+    catch { throw new Error("CI snapshot restore requires a valid loopback database URL"); }
+    if (!(["postgres:", "postgresql:"].includes(url.protocol) &&
+          ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) &&
+          [...url.searchParams.keys()].every(key => key === "sslmode"))) {
+      throw new Error("CI snapshot restore requires a loopback database URL");
+    }
+  ' -- "$db"
   # The steps below tolerate SQL errors, so a crashed server used to surface only
   # as "in recovery mode" one step later. Name the step and show the server log.
   step='roles and schema'
@@ -85,6 +97,12 @@ load)
   # Clear creation-time defaults first; schema.sql restores the actual grants
   # and production's default privileges. This does not alter existing tables.
   psqlq -q -c 'ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated, service_role;'
+  # New local public functions otherwise inherit anon/authenticated EXECUTE even
+  # when the source function revoked PUBLIC and granted only authenticated and
+  # service_role. The schema dump has no object-level REVOKE for an absent anon.
+  # Remove only the local browser-role defaults before restoring the schema;
+  # explicit dump grants (including intentionally anonymous RPCs) still apply.
+  psqlq -q -c 'ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon, authenticated;'
   # Not ON_ERROR_STOP: report every schema error, then let the specs decide.
   psql "$db" -X -q -f "$dir/schema.sql" > /tmp/schema-load.log 2>&1 || true
   echo "schema errors: $(grep -c ERROR /tmp/schema-load.log)"; grep ERROR /tmp/schema-load.log | head -20 || true

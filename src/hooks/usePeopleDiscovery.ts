@@ -66,7 +66,7 @@ export function usePeopleDiscovery(params: PeopleDiscoveryParams) {
   });
 }
 
-/** Single-pair compatibility (0–100) between the viewer and one candidate. */
+/** Percentage overlap (0–100) of mutually visible active people-interest picks. */
 export function useCompatibility(candidateId: string | null | undefined) {
   const { user } = useAuth();
   return useQuery({

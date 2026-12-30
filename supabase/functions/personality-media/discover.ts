@@ -1,5 +1,15 @@
 // Only resolve provider IDs attached to the matched Wikidata person or band.
 // No provider search by a person's name, and no media downloads.
+import {
+  hasMarkedTrailer,
+  mediaIdentity,
+  mediaKey,
+  mediaKindKey,
+  mediaSlotOccupied,
+  mediaTitleKey,
+  personalityMedia,
+} from '../_shared/personality-media.ts'
+
 type Read = (url: string) => Promise<string>
 type Artist = { name: string; apple?: string; spotify?: string; youtube?: string; soundcloud?: string }
 type Film = { title: string; year: number; rank: number }
@@ -7,7 +17,6 @@ export type PickedMedia = { title: string; url: string; kind: 'music' | 'trailer
 export type Profile = { name: string; wikidata_qid: string; social_links: Record<string, unknown> | null }
 const norm = (s: string) => s.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 const same = (a: string, b: string) => !!norm(a) && norm(a) === norm(b)
-const unique = (items: string[]) => [...new Set(items)]
 
 async function query(statement: string, read: Read) {
   const result = JSON.parse(
@@ -35,7 +44,17 @@ export async function credits(p: Profile, read: Read) {
     read,
   )
   const artists = new Map<string, Artist>(), films = new Map<string, Film>()
-  if (!person.some((r) => same(r.name, p.name))) return { artists: [], films: [] }
+  const empty = { artists: [], films: [] }
+  if (!person.length) return empty
+  // Stage names must be recorded on this exact human's Wikidata item.
+  if (!person.some((r) => same(r.name, p.name))) {
+    const aliases = await query(
+      `SELECT DISTINCT ?alias WHERE { wd:${qid} (skos:altLabel|wdt:P742|rdfs:label) ?alias .
+        FILTER(lang(?alias) IN ("en","mul","fr","es","de","it","pt","")) }`,
+      read,
+    )
+    if (!aliases.some((r) => r.alias && same(r.alias, p.name))) return empty
+  }
   const musicRoles = new Set([
     'Q177220',
     'Q639669',
@@ -48,25 +67,35 @@ export async function credits(p: Profile, read: Read) {
     'Q486748',
     'Q855091',
     'Q158852',
+    'Q2865819', // opera singer
+    'Q3922505', // DJ producer
+    'Q55960555', // recording artist
+    'Q1259917', // violinist
+    'Q386854', // drummer
+    'Q1278335', // instrumentalist
   ])
   const bands = await query(
     `SELECT DISTINCT ?artist ?name ?apple ?spotify ?youtube ?soundcloud WHERE {
     VALUES ?a {wd:${qid}} { ?a wdt:P463 ?artist } UNION { ?artist wdt:P527 ?a }
-    ?artist wdt:P31 ?bandType . VALUES ?bandType {wd:Q215380 wd:Q9212979 wd:Q109288825 wd:Q2088357}
+    ?artist wdt:P31 ?bandType . VALUES ?bandType {wd:Q215380 wd:Q9212979 wd:Q109288825 wd:Q2088357 wd:Q5741069 wd:Q42998}
     ${providers} } LIMIT 24`,
     read,
   )
-  for (const row of [...person.filter((r) => musicRoles.has(r.role) && same(r.name, p.name)), ...bands]) {
+  for (const row of [...person.filter((r) => musicRoles.has(r.role)), ...bands]) {
     const artist: Artist = artists.get(row.artist) ?? { name: row.name.replace(/ʿ/g, "'") }
     for (const key of ['apple', 'spotify', 'youtube', 'soundcloud'] as const) {
       if (row[key] && /^[a-zA-Z0-9_-]{2,80}$/.test(row[key])) artist[key] ??= row[key]
     }
     if (Object.keys(artist).length > 1) artists.set(row.artist, artist)
   }
+  // Cast records can conflate namesakes. For non-actors require a second
+  // relationship to this film, such as its director or documentary subject.
+  const actor = person.some(({ role }) => ['Q33999', 'Q10800557', 'Q10798782', 'Q2405480'].includes(role))
   const cast = await query(
     `SELECT DISTINCT ?film ?title ?year ?rank WHERE {
     VALUES ?a {wd:${qid}} ?film wdt:P161 ?a; wdt:P31 wd:Q11424; wdt:P577 ?date; wikibase:sitelinks ?rank; rdfs:label ?title .
-    FILTER(lang(?title)="en" && ?rank>=4 && YEAR(?date)>=1930 && YEAR(?date)<=YEAR(NOW()))
+    ${actor ? '' : '?film (wdt:P57|wdt:P921|wdt:P58) ?a .'}
+    FILTER(lang(?title)="en" && ?rank>=1 && YEAR(?date)>=1930 && YEAR(?date)<=YEAR(NOW()))
     BIND(YEAR(?date) AS ?year) } LIMIT 500`,
     read,
   )
@@ -76,22 +105,45 @@ export async function credits(p: Profile, read: Read) {
     }
   }
   return {
-    artists: [...artists.values()].slice(0, 3),
-    films: [...films.values()].sort((a, b) => b.rank - a.rank).slice(0, 3),
+    artists: [...artists.values()].slice(0, 6),
+    films: [...films.values()].sort((a, b) => b.rank - a.rank).slice(0, 5),
   }
 }
 async function metadata(host: string, url: string, read: Read) {
   return JSON.parse(await read(`https://${host}/oembed?format=json&url=${encodeURIComponent(url)}`)) as {
     title: string
     author_name: string
+    author_url?: string
   }
 }
 
-function* youtubeItems(html: string, key: string): Generator<Record<string, unknown>> {
+// A display name (including a verified badge) is not a channel identifier.
+// Only accept a handle when YouTube supplies it alongside the immutable ID.
+const youtubeChannelId = /^UC[\w-]{22}$/
+function sameYoutubeChannel(authorUrl: unknown, expected: string, handlePath?: string): boolean {
+  if (!youtubeChannelId.test(expected) || typeof authorUrl !== 'string') return false
+  const absolute = authorUrl.startsWith('/@') ? 'https://www.youtube.com' + authorUrl : authorUrl
+  if (!URL.canParse(absolute)) return false
+  const url = new URL(absolute)
+  return url.protocol === 'https:' && !url.username && !url.password && !url.port &&
+    ['youtube.com', 'www.youtube.com'].includes(url.hostname) && !url.search && !url.hash &&
+    (url.pathname.replace(/\/$/, '') === '/channel/' + expected ||
+      (handlePath?.startsWith('/@') === true && url.pathname === handlePath))
+}
+
+function youtubeData(html: string) {
   const marker = 'var ytInitialData = '
   const start = html.indexOf(marker)
   if (start < 0) throw new Error('YouTube metadata unavailable')
-  const tree = JSON.parse(html.slice(start + marker.length, html.indexOf(';</script>', start)))
+  return JSON.parse(html.slice(start + marker.length, html.indexOf(';</script>', start))) as {
+    contents: unknown
+    metadata?: { channelMetadataRenderer?: { externalId?: string; vanityChannelUrl?: string } }
+  }
+}
+function* youtubeItems(
+  tree: ReturnType<typeof youtubeData>,
+  key: string,
+): Generator<Record<string, unknown>> {
   function* walk(node: unknown): Generator<Record<string, unknown>> {
     if (!node || typeof node !== 'object') return
     for (const [k, v] of Object.entries(node)) {
@@ -143,21 +195,29 @@ export async function playlist(
       break
     }
   } else {
+    if (!youtubeChannelId.test(id)) return null
     const html = await read('https://www.youtube.com/channel/' + id + '/playlists')
-    for (const item of youtubeItems(html, 'lockupViewModel')) {
+    const tree = youtubeData(html)
+    const channel = tree.metadata?.channelMetadataRenderer
+    if (channel?.externalId && channel.externalId !== id) return null
+    const handle = channel?.externalId === id
+      ? channel.vanityChannelUrl?.match(/^https?:\/\/(?:www\.)?youtube\.com(\/@[^/?#]+)$/)?.[1]
+      : undefined
+    const musicTitle = (title: string) =>
+      /music videos|official videos|lyrics? vid[eé]os|official audio|discography|^my music$|^original songs$|^live sessions$|^videoclipes$|clips? officiels?|^videoclips oficiales$/i
+        .test(title) ||
+      [a.name + ' Music', a.name + ' The Best Of', 'Best Of ' + a.name].some((label) => same(title, label))
+    for (const item of youtubeItems(tree, 'lockupViewModel')) {
       const key = String(item.contentId)
-      if (
-        !/^PL[\w-]{32}$/.test(key) ||
-        !/music videos|official videos|lyric videos|official audio|discography/i.test(
-          JSON.stringify(item.metadata),
-        )
-      ) continue
+      const info = item.metadata as { lockupMetadataViewModel?: { title?: { content?: string } } }
+      const label = typeof info === 'string' ? info : info?.lockupMetadataViewModel?.title?.content
+      if (!/^PL[\w-]{32}$/.test(key) || !label || !musicTitle(label)) continue
       const url = 'https://www.youtube.com/playlist?list=' + key
-      const { author_name, title } = await metadata('www.youtube.com', url, read)
-      if (
-        same(author_name, a.name) &&
-        /music videos|official videos|lyric videos|official audio|discography/i.test(title)
-      ) {
+      const { author_name, author_url, title } = await metadata('www.youtube.com', url, read)
+      const owner = ['', ' Official', ' Music', ' VEVO'].some((suffix) =>
+        same(author_name, a.name + suffix)
+      )
+      if (owner && sameYoutubeChannel(author_url, id, handle) && same(title, label) && musicTitle(title)) {
         return {
           kind: 'music',
           url,
@@ -200,6 +260,19 @@ const distributors = new Set([
   'Shudder',
   'STUDIOCANAL',
   'Greenwich Entertainment',
+  'Kino Lorber',
+  'Film Movement',
+  'MUBI',
+  'Magnolia Pictures & Magnet Releasing',
+  'Sony Pictures Classics',
+  'IFC Films',
+  'The Criterion Collection',
+  'CRITERION',
+  'Madman Films',
+  'Dogwoof',
+  'Paramount Movies',
+  'StudioCanal UK',
+  'StudiocanalUK',
 ])
 
 export async function trailer(film: Film, read: Read): Promise<PickedMedia | null> {
@@ -208,26 +281,39 @@ export async function trailer(film: Film, read: Read): Promise<PickedMedia | nul
     'https://www.youtube.com/results?search_query=' +
       encodeURIComponent(film.title + ' ' + film.year + ' official trailer'),
   )
-  for (const item of youtubeItems(html, 'videoRenderer')) {
+  let checks = 0
+  for (const item of youtubeItems(youtubeData(html), 'videoRenderer')) {
     if (
       !/^[\w-]{11}$/.test(String(item.videoId)) ||
       !JSON.stringify(item.ownerBadges ?? []).includes('BADGE_STYLE_TYPE_VERIFIED')
     ) continue
-    const channel = (item.ownerText as { runs?: { text: string }[] })?.runs?.[0]?.text
-    if (!channel || !distributors.has(channel)) continue
+    const owner = (item.ownerText as {
+      runs?: {
+        text: string
+        navigationEndpoint?: { browseEndpoint?: { browseId?: string; canonicalBaseUrl?: string } }
+      }[]
+    })?.runs?.[0]
+    const channel = owner?.text
+    const channelId = owner?.navigationEndpoint?.browseEndpoint?.browseId
+    if (!channel || !distributors.has(channel) || !channelId || !youtubeChannelId.test(channelId)) continue
+    if (++checks > 4) break
     const url = 'https://www.youtube.com/watch?v=' + item.videoId
-    const { title, author_name } = await metadata('www.youtube.com', url, read)
-    if (author_name !== channel || !title || /series|season|concept|reaction|parody/i.test(title)) continue
+    const { title, author_name, author_url } = await metadata('www.youtube.com', url, read)
+    if (
+      author_name !== channel ||
+      !sameYoutubeChannel(
+        author_url,
+        channelId,
+        owner?.navigationEndpoint?.browseEndpoint?.canonicalBaseUrl,
+      ) || !title ||
+      /series|season|concept|reaction|parody/i.test(title)
+    ) continue
+    // Require the release year directly after the exact film title, not an
+    // upload age or a matching number anywhere in a restoration/reissue label.
     const match = title.match(
-      /^(.+?)\s*(?:[|:–—-]\s*)?(?:\(?(?:19|20)\d{2}\)?\s*)?(?:official\s+|teaser\s+|main\s+|final\s+)*trailer\b/i,
+      /^(.+?)\s+(?:[|:–—-]\s*)?(?:\(((?:19|20)\d{2})\)|((?:19|20)\d{2}))\s*(?:[|:–—-]\s*)?(?:official\s+|teaser\s+|main\s+|final\s+|international\s+|theatrical\s+|us\s+|uk\s+)*trailer(?:\s+#\d+)?\s*$/i,
     )
-    if (!match || !same(match[1], film.title)) continue
-    const years = unique(title.match(/\b(?:19|20)\d{2}\b/g) ?? [])
-    const published = (item.publishedTimeText as { simpleText?: string })?.simpleText ?? ''
-    const age = published.match(/^(\d+) years? ago$/)
-    const approxYear = new Date().getUTCFullYear() -
-      (age ? Number(age[1]) : /months?|weeks?|days?|hours?/.test(published) ? 0 : 999)
-    if (years.length ? !years.includes(String(film.year)) : Math.abs(approxYear - film.year) > 1) continue
+    if (!match || !same(match[1], film.title) || Number(match[2] ?? match[3]) !== film.year) continue
     return { kind: 'trailer', url, title: film.title }
   }
   return null
@@ -267,26 +353,29 @@ export async function discover(p: Profile, read: Read) {
 
 export function additions(current: Profile['social_links'], found: PickedMedia[]) {
   const patch: Record<string, string> = {}
-  const existing = Object.entries(current ?? {}).filter(([key]) => /^media_\d+$/.test(key)).map(([, url]) =>
-    url
+  const existing = new Set(
+    Object.entries(current ?? {}).filter(([key]) => mediaKey.test(key)).map(
+      ([, url]) => mediaIdentity(url),
+    ),
   )
+  let markedTrailer = hasMarkedTrailer(current ?? {})
   let index = 1
   for (const item of found) {
-    if (!item.title.trim() || existing.includes(item.url) || Object.values(patch).includes(item.url)) {
-      continue
+    const identity = mediaIdentity(item.url)
+    const resource = personalityMedia(item.url)
+    if (!identity || !item.title.trim() || existing.has(identity)) continue
+    if (item.kind === 'trailer' && (markedTrailer || !resource?.video)) continue
+    // Existing title/kind-only slots are reserved, not inherited by a new
+    // item. This patch adds entries only; the CMS can remove actual orphans.
+    while (mediaSlotOccupied(current ?? {}, index)) index++
+    const key = 'media_' + index
+    patch[key] = item.url
+    if (item.kind === 'trailer') {
+      patch[mediaKindKey(key)] = 'trailer'
+      markedTrailer = true
     }
-    if (
-      item.kind === 'trailer' &&
-      Object.entries(current ?? {}).some(([key, value]) =>
-        /^media_kind_\d+$/.test(key) && value === 'trailer'
-      )
-    ) continue
-    while (current?.['media_' + index] !== undefined || current?.['media_title_' + index] !== undefined) {
-      index++
-    }
-    patch['media_' + index] = item.url
-    if (item.kind === 'trailer') patch['media_kind_' + index] = 'trailer'
-    patch['media_title_' + index] = item.title.trim().slice(0, 120)
+    patch[mediaTitleKey(key)] = item.title.trim().slice(0, 120)
+    existing.add(identity)
     index++
   }
   return patch

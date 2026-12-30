@@ -2547,6 +2547,25 @@
       "error": "Non è stato possibile salvare la risposta. Riprova.",
       "invalidLink": "Inserisci un indirizzo web completo che inizi con https://.",
       "rateLimited": "Oggi hai già risposto per 10 posti. Riprova domani."
+    },
+    "checkInDialog": {
+      "title": "Check-in in un luogo",
+      "privacyTitle": "Posizione e riservatezza",
+      "privacyBody": "Conserviamo la tua posizione esatta per verificare la vicinanza al luogo. Gli amministratori autorizzati possono accedervi. La pulizia programmata elimina le coordinate dei check-in risalenti a oltre 30 giorni fa; il check-in rimane registrato.",
+      "visible": "Condividi questo check-in con altre persone iscritte",
+      "submitting": "Check-in in corso…",
+      "tooFarTitle": "Troppo lontano dal luogo",
+      "tooFarBody": "Devi trovarti entro {{max}} m dal luogo per fare il check-in. Sei a {{distance}} m.",
+      "successTitle": "Check-in effettuato",
+      "successPrivate": "Il tuo check-in è stato salvato senza condividerlo con altre persone iscritte.",
+      "successPublic": "Il tuo check-in è stato salvato con la condivisione attivata.",
+      "deniedTitle": "Accesso alla posizione negato",
+      "deniedBody": "Consenti l’accesso alla posizione per fare il check-in nei luoghi.",
+      "timeoutTitle": "Tempo scaduto per la posizione",
+      "timeoutBody": "Non è stato possibile determinare la tua posizione. Riprova.",
+      "failedTitle": "Check-in non riuscito",
+      "failedBody": "Il check-in non ha funzionato. Riprova.",
+      "sharingNotice": "I check-in condivisi sono visibili ai contatti accettati, senza le coordinate esatte del tuo dispositivo. Se hai attivato la condivisione delle attività su Bluesky, il check-in potrebbe essere pubblicato anche lì. Lascia la condivisione disattivata se non vuoi che altre persone iscritte vedano il check-in."
     }
   },
   "marketplace": {

@@ -99,13 +99,13 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
   const filtered =
     !!search || queue !== 'all' || source !== 'all' || page > 0 || params.has('view');
   useEffect(() => {
-    document.title = 'Contact center · Admin · Queer Guide';
+    document.title = 'Inbox · Admin · Queer Guide';
   }, []);
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <AdminArchetypeHeader
-        title="Contact center"
+        title="Conversations"
         routeLine={null}
         className="gap-2 py-0"
         actions={
@@ -531,6 +531,13 @@ function TicketDetail({
   const [replyInitialText, setReplyInitialText] = useState('');
   return (
     <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_13rem]">
+      <div className="min-w-0 xl:col-span-2">
+        <TicketRelationship
+          ticket={ticket.id}
+          address={ticket.reply_address}
+          sender={ticket.sender}
+        />
+      </div>
       <article
         aria-label={`Ticket #${ticket.number}`}
         className="min-w-0 rounded-panel bg-card p-4 shadow-soft md:p-6"
@@ -781,7 +788,6 @@ function TicketDetail({
             </p>
           </div>
         </div>
-        <TicketRelationship ticket={ticket.id} />
         <ContactContextPanel
           ticket={ticket}
           onInsert={

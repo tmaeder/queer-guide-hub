@@ -24,7 +24,7 @@ import {
   parseListingCards,
   fetchDetail,
   parseDetailHtml,
-  normalizeGcEvent,
+  normalizeGcEventWithDateEvidence,
   jitterDelay,
   quarterWindows,
   fmtUs,
@@ -33,6 +33,7 @@ import {
   type EventStub,
   type EventDetail,
 } from '../src/sources/gaycities/lib.js';
+import { waybackArchiveCapture } from '../src/sources/gaycities/timeEvidence.js';
 import { publishToStaging, shutdownPublisher, type PublishableEntity } from '../src/db/staging-publisher.js';
 
 const STATE_DIR = path.resolve(import.meta.dirname, '../.gaycities-state');
@@ -357,8 +358,15 @@ async function phaseWayback(sampleOnly: boolean): Promise<void> {
             miss++;
             break;
           }
-          const html = await res.text();
-          const detail = parseDetailHtml(html, t.url, { fromWayback: true });
+          const bytes = new Uint8Array(await res.arrayBuffer());
+          const capture = waybackArchiveCapture(res.url, t.url, bytes, t.numericId);
+          if (!capture) {
+            appendJsonl(f('wayback-miss.jsonl'), { numericId: t.numericId, url: t.url, reason: 'capture_identity_mismatch' });
+            miss++;
+            break;
+          }
+          const html = new TextDecoder().decode(bytes);
+          const detail = parseDetailHtml(html, t.url, { fromWayback: true, archiveCapture: capture });
           if (detail.jsonLd) {
             appendJsonl(f('details.jsonl'), { ...detail, numericId: t.numericId, metroId: null });
             ok++;
@@ -437,7 +445,7 @@ async function phaseStage(): Promise<void> {
       (d.subdomain && bySubdomain.get(d.subdomain)) ||
       (localityOf(d) && byCity.get(localityOf(d)!)) ||
       null;
-    const norm = normalizeGcEvent(d, metro || null);
+    const norm = normalizeGcEventWithDateEvidence(d, metro || null);
     if ('reject' in norm) {
       appendJsonl(f('rejects.jsonl'), { numericId: d.numericId, url: d.url, reason: norm.reject });
       total.rejected++;
@@ -448,7 +456,7 @@ async function phaseStage(): Promise<void> {
       source_id: d.numericId,
       entity_type: 'event',
       url: d.url,
-      raw_data: { jsonLd: d.jsonLd, tagSlugs: d.tagSlugs, subdomain: d.subdomain, fromWayback: d.fromWayback ?? false, url: d.url },
+      raw_data: { jsonLd: d.jsonLd, tagSlugs: d.tagSlugs, subdomain: d.subdomain, fromWayback: d.fromWayback ?? false, archiveCapture: d.archiveCapture ?? null, url: d.url },
       fetched_at: new Date(d.fetchedAt ?? Date.now()),
       normalized_data: norm,
     });

@@ -57,7 +57,12 @@ export function MediaLibrary() {
   const [brandCategoryFilter, setBrandCategoryFilter] = useState<BrandCategoryFilter>('all');
   const [searchParams, setSearchParams] = useSearchParams();
   const tagFilter = [
-    ...new Set(searchParams.getAll('tag').map((tag) => tag.trim().toLowerCase()).filter(Boolean)),
+    ...new Set(
+      searchParams
+        .getAll('tag')
+        .map((tag) => tag.trim().toLowerCase())
+        .filter(Boolean),
+    ),
   ];
   const [sortBy, setSortBy] = useState<SortBy>('created_at');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
@@ -75,7 +80,7 @@ export function MediaLibrary() {
     return () => clearTimeout(t);
   }, [search]);
 
-  const { data, isLoading, refetch } = useUnifiedMedia({
+  const { data, isLoading, isError, refetch } = useUnifiedMedia({
     page,
     search: debouncedSearch,
     statusFilter,
@@ -170,13 +175,19 @@ export function MediaLibrary() {
           <span className="flex items-center gap-4">
             Media &amp; Assets
             <span className="text-13 font-normal text-muted-foreground">
-              {totalCount.toLocaleString()} items
+              {isError
+                ? 'Count unavailable'
+                : isLoading
+                  ? 'Loading…'
+                  : totalCount.toLocaleString() + ' items'}
             </span>
           </span>
         }
         actions={
           <>
-            {tagFilter.length === 1 && <QuickShareMediaFolder key={tagFilter[0]} tag={tagFilter[0]} />}
+            {tagFilter.length === 1 && (
+              <QuickShareMediaFolder key={tagFilter[0]} tag={tagFilter[0]} />
+            )}
             <Button variant="ghost" size="sm" asChild>
               <a href="/brand" target="_blank" rel="noopener noreferrer">
                 Brand guidelines
@@ -246,12 +257,15 @@ export function MediaLibrary() {
             }}
             tagFilter={tagFilter}
             onTagFilterChange={(v) => {
-              setSearchParams((previous) => {
-                const next = new URLSearchParams(previous);
-                next.delete('tag');
-                v.forEach((tag) => next.append('tag', tag));
-                return next;
-              }, { replace: true });
+              setSearchParams(
+                (previous) => {
+                  const next = new URLSearchParams(previous);
+                  next.delete('tag');
+                  v.forEach((tag) => next.append('tag', tag));
+                  return next;
+                },
+                { replace: true },
+              );
               setPage(0);
             }}
             sortBy={sortBy}
@@ -293,15 +307,24 @@ export function MediaLibrary() {
             </div>
           )}
 
-          <MediaGrid
-            loading={isLoading}
-            items={items}
-            viewMode={viewMode}
-            bulkMode={bulkMode}
-            selectedItems={selectedItems}
-            onToggleSelect={toggleItemSelection}
-            onStar={handleStar}
-          />
+          {isError ? (
+            <div role="alert" className="flex items-center gap-4">
+              Could not load media.
+              <Button variant="outline" onClick={() => void refetch()}>
+                Retry
+              </Button>
+            </div>
+          ) : (
+            <MediaGrid
+              loading={isLoading}
+              items={items}
+              viewMode={viewMode}
+              bulkMode={bulkMode}
+              selectedItems={selectedItems}
+              onToggleSelect={toggleItemSelection}
+              onStar={handleStar}
+            />
+          )}
 
           {/* Pagination */}
           {totalPages > 1 && (
