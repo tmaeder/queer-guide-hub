@@ -14,7 +14,9 @@ begin
  get diagnostics saved=row_count;
  return saved;
 end $$;
+
 revoke all on function public.directory_save_social_batch(jsonb) from public,anon,authenticated;
+
 grant execute on function public.directory_save_social_batch(jsonb) to service_role;
 
 -- Resolve the association's own public pin only. Do not search unrelated namesakes.
@@ -36,5 +38,7 @@ language sql stable security invoker set search_path='' as $$
    and v.source_url like 'https://%' and length(v.source_url)<500
  order by 1,2 limit 5
 $$;
+
 revoke all on function public.directory_review_sources(uuid) from public,anon,authenticated;
+
 grant execute on function public.directory_review_sources(uuid) to service_role;
