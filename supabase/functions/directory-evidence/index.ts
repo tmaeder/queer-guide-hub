@@ -1,4 +1,5 @@
 import { getServiceClient, requireInternalOrAdmin, errorResponse, jsonResponse } from '../_shared/supabase-client.ts'
+import { extractContent } from '../_shared/extract-client.ts'
 import { llmChatCompletion } from '../_shared/llm-client.ts'
 import { firecrawlScrape, firecrawlPage, firecrawlCreditUsage } from '../_shared/firecrawl.ts'
 import { type Candidate, officialSource, verdict } from './assess.ts'
@@ -26,14 +27,22 @@ async function findSource(item: Candidate, key: string) {
   return { verdict: 'review', basis: 'missing_public_source' }
 }
 
-async function assess(item: Candidate, key: string) {
-  const url = officialSource(item.website)
-  if (!url) return findSource(item, key)
+async function readSite(db: ReturnType<typeof getServiceClient>, url: string, key?: string) {
+  const local = await extractContent(db, { url })
+  if (local?.markdown?.trim()) return { success: true, markdown: local.markdown, url: local.finalUrl, statusCode: 200 }
+  if (!key) return null
   const response = await firecrawlScrape(key, {
     url, formats: ['markdown'], onlyMainContent: true, timeout: 14000, maxAge: 86400000,
   }, { signal: AbortSignal.timeout(18000), redirect: 'error' })
   if (!response.ok) throw new Error('Source unavailable')
-  const result = firecrawlPage(await response.json())
+  return firecrawlPage(await response.json())
+}
+
+async function assess(item: Candidate, db: ReturnType<typeof getServiceClient>, key?: string) {
+  const url = officialSource(item.website)
+  if (!url) return key ? findSource(item, key) : { verdict: 'review', basis: 'missing_public_source' }
+  const result = await readSite(db, url, key)
+  if (!result) return { verdict: 'review', basis: 'source_unavailable', source: url }
   if (!result.success || (result.statusCode ?? 200) >= 400 || !result.markdown?.trim()) throw new Error('Empty source')
   if (result.url && new URL(result.url).hostname !== new URL(url).hostname) {
     return { verdict: 'review', basis: 'redirect', source: url }
@@ -56,14 +65,14 @@ Deno.serve(async req => {
   const auth = await requireInternalOrAdmin(req, db)
   if (auth instanceof Response) return auth
   const key = Deno.env.get('FIRECRAWL_API_KEY')
-  if (!key || Deno.env.get('AI_DISABLED') === '1') return errorResponse('Research disabled', 503, req)
+  if (Deno.env.get('AI_DISABLED') === '1') return errorResponse('Research disabled', 503, req)
   const { data, error } = await db.rpc('directory_research_batch')
   if (error) return errorResponse(error.message, 500, req)
   if (!data?.length) return jsonResponse({ decisions: [] }, 200, req)
-  const credits = await firecrawlCreditUsage(key).catch(() => null)
-  if (!credits || credits.remainingCredits < 32) return errorResponse('Insufficient research credits', 503, req)
+  const credits = key ? await firecrawlCreditUsage(key).catch(() => null) : null
+  const fallback = credits && credits.remainingCredits >= 32 ? key : undefined
   const decisions = await Promise.all((data as Candidate[]).map(async item => {
-    const result = await assess(item, key).catch(() => ({ verdict: 'unchecked', basis: 'retry' }))
+    const result = await assess(item, db, fallback).catch(() => ({ verdict: 'unchecked', basis: 'retry' }))
     const saved = await db.rpc('directory_research_save', { snapshot: item, result })
     if (saved.error || !saved.data) return 'stale_or_failed'
     return result.verdict
