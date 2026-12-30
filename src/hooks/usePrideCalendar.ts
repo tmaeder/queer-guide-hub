@@ -7,6 +7,10 @@ export interface PrideCalendarEvent {
   title: string;
   start_date: string;
   end_date: string | null;
+  timezone?: string | null;
+  date_status?: string | null;
+  start_precision?: string | null;
+  end_precision?: string | null;
   city: string | null;
   city_id: string | null;
   country: string | null;
@@ -36,7 +40,9 @@ export function usePrideCalendar({ year, enabled = true }: UsePrideCalendarOptio
       const { data, error } = await supabase
         .from('events')
         .select(
-          `id, slug, title, start_date, end_date,
+          `id, slug, title, start_date, end_date, timezone, date_status,
+           start_precision:field_provenance->start_date->>precision,
+           end_precision:field_provenance->end_date->>precision,
            city, city_id, country, country_id,
            latitude, longitude, images,
            is_featured, verification_status, description, pride_subtypes`,

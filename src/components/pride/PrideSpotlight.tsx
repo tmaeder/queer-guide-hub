@@ -1,6 +1,14 @@
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { X, MapPin, Calendar, Star, Luggage, Map as MapIcon, ExternalLink } from '@/components/icons';
+import {
+  X,
+  MapPin,
+  Calendar,
+  Star,
+  Luggage,
+  Map as MapIcon,
+  ExternalLink,
+} from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { TripAction } from '@/components/trips/TripAction';
 import { rangesOverlap } from '@/components/trips/tripOverlap';
@@ -8,6 +16,11 @@ import { useActiveTrip } from '@/hooks/useActiveTrip';
 import { useEventProgramme } from '@/hooks/useEventProgramme';
 import { ProgrammeSummary } from '@/components/pride/ProgrammeSummary';
 import { EventProgramme } from '@/components/events/EventProgramme';
+import {
+  isPrideDateEstimated,
+  isPrideDateProjected,
+  prideRangeLabel,
+} from '@/lib/prideCalendarDates';
 import type { PrideCalendarEvent } from '@/hooks/usePrideCalendar';
 
 interface PrideSpotlightProps {
@@ -16,27 +29,16 @@ interface PrideSpotlightProps {
   onOpenMap?: () => void;
 }
 
-function formatDateRange(start: string, end: string | null) {
-  const s = new Date(start);
-  const e = end ? new Date(end) : null;
-  const sameDay = e && s.toDateString() === e.toDateString();
-  const opts: Intl.DateTimeFormatOptions = {
-    weekday: 'short',
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  };
-  if (!e || sameDay) return s.toLocaleDateString(undefined, opts);
-  return `${s.toLocaleDateString(undefined, opts)} — ${e.toLocaleDateString(undefined, opts)}`;
-}
-
 function daysFromNow(iso: string): number {
   const ms = new Date(iso).getTime() - Date.now();
   return Math.round(ms / 86_400_000);
 }
 
 export function PrideSpotlight({ event, onDismiss, onOpenMap }: PrideSpotlightProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language || 'en';
+  const expectedMonth = (month: string) =>
+    t('events.dateExpected', 'Expected {{month}}', { month });
   const { activeTrip } = useActiveTrip();
   const { data: programme } = useEventProgramme(event.id);
   const programmeChildren = programme?.children ?? [];
@@ -49,8 +51,9 @@ export function PrideSpotlight({ event, onDismiss, onOpenMap }: PrideSpotlightPr
     );
 
   const days = daysFromNow(event.start_date);
-  const countdown =
-    days > 0
+  const countdown = isPrideDateProjected(event)
+    ? null
+    : days > 0
       ? t('pride.spotlight.startsIn', { count: days })
       : days === 0
         ? t('pride.spotlight.today')
@@ -88,7 +91,7 @@ export function PrideSpotlight({ event, onDismiss, onOpenMap }: PrideSpotlightPr
               </span>
             </>
           )}
-          {event.verification_status !== 'verified' && (
+          {isPrideDateEstimated(event) && (
             <>
               <span aria-hidden>·</span>
               <span>{t('pride.estimated')}</span>
@@ -121,7 +124,8 @@ export function PrideSpotlight({ event, onDismiss, onOpenMap }: PrideSpotlightPr
 
         <div className="flex flex-wrap gap-x-6 gap-y-1.5 text-sm text-foreground/70">
           <span className="inline-flex items-center gap-1.5">
-            <Calendar className="size-3.5" /> {formatDateRange(event.start_date, event.end_date)}
+            <Calendar className="size-3.5" />{' '}
+            {prideRangeLabel(event, locale, expectedMonth, 'spotlight')}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <MapPin className="size-3.5" /> {[hostCity, country].filter(Boolean).join(', ')}

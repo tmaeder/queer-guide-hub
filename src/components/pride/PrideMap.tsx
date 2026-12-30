@@ -5,6 +5,7 @@ import type { GeoJSONSource } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { getMapStyle } from '@/config/mapStyle';
 import { isWebglSupported } from '@/lib/webglSupport';
+import { prideStartLabel } from '@/lib/prideCalendarDates';
 import type { PrideCalendarEvent } from '@/hooks/usePrideCalendar';
 import { durationMs, imperativeDurationMs } from '@/lib/animation';
 
@@ -22,7 +23,8 @@ const POINT_LAYER = 'prides-point';
 const POINT_SELECTED_LAYER = 'prides-point-selected';
 
 export function PrideMap({ events, selectedId, onSelect, height = 480 }: PrideMapProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language || 'en';
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const popupRef = useRef<maplibregl.Popup | null>(null);
@@ -65,7 +67,10 @@ export function PrideMap({ events, selectedId, onSelect, height = 480 }: PrideMa
       .filter((e) => typeof e.latitude === 'number' && typeof e.longitude === 'number')
       .map((e) => ({
         type: 'Feature',
-        geometry: { type: 'Point', coordinates: [e.longitude as number, e.latitude as number] },
+        geometry: {
+          type: 'Point',
+          coordinates: [e.longitude as number, e.latitude as number],
+        },
         properties: {
           id: e.id,
           title: e.title,
@@ -73,11 +78,16 @@ export function PrideMap({ events, selectedId, onSelect, height = 480 }: PrideMa
           city: e.city ?? '',
           country: e.country ?? '',
           is_featured: e.is_featured ? 1 : 0,
-          start: e.start_date,
+          dateLabel: prideStartLabel(e, locale, (month) =>
+            t('events.dateExpected', 'Expected {{month}}', { month }),
+          ),
         },
       }));
 
-    const geojson: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features };
+    const geojson: GeoJSON.FeatureCollection = {
+      type: 'FeatureCollection',
+      features,
+    };
     const existing = map.getSource(SOURCE_ID) as GeoJSONSource | undefined;
     if (existing) {
       existing.setData(geojson);
@@ -106,7 +116,10 @@ export function PrideMap({ events, selectedId, onSelect, height = 480 }: PrideMa
         type: 'symbol',
         source: SOURCE_ID,
         filter: ['has', 'point_count'],
-        layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-size': 12 },
+        layout: {
+          'text-field': ['get', 'point_count_abbreviated'],
+          'text-size': 12,
+        },
         paint: { 'text-color': '#ffffff' },
       });
       map.addLayer({
@@ -149,20 +162,24 @@ export function PrideMap({ events, selectedId, onSelect, height = 480 }: PrideMa
       map.on('click', POINT_LAYER, (e) => {
         const feature = e.features?.[0];
         if (!feature) return;
-        const { id, title, slug, city, country, start } = feature.properties as {
+        const {
+          id,
+          title,
+          slug,
+          city,
+          country,
+          dateLabel: date,
+        } = feature.properties as {
           id?: string;
           title?: string;
           slug?: string;
           city?: string;
           country?: string;
-          start?: string;
+          dateLabel?: string;
         };
         if (id && onSelect) onSelect(id);
         const [lng, lat] = (feature.geometry as GeoJSON.Point).coordinates;
         popupRef.current?.remove();
-        const date = start
-          ? new Date(start).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
-          : '';
         const html = `<div style="font-family:inherit;min-width:180px"><strong>${title ?? ''}</strong><br/><span style="color:#666">${[city, country].filter(Boolean).join(', ')}${date ? ' · ' + date : ''}</span><br/><a href="/events/${slug ?? ''}" style="display:inline-block;margin-top:6px;text-decoration:underline">View pride</a></div>`;
         const popup = new maplibregl.Popup({ offset: 12, closeButton: true })
           .setLngLat([lng, lat])
@@ -179,7 +196,7 @@ export function PrideMap({ events, selectedId, onSelect, height = 480 }: PrideMa
       map.on('mouseenter', POINT_LAYER, setCursor('pointer'));
       map.on('mouseleave', POINT_LAYER, setCursor(''));
     }
-  }, [events, ready, onSelect, selectedId]);
+  }, [events, ready, onSelect, selectedId, locale, t]);
 
   useEffect(() => {
     const map = mapRef.current;
