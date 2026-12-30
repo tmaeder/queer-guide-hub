@@ -1,3 +1,4 @@
+import { directoryScopeRequiresLiveRead } from "./directorySearch";
 import type { Env } from "./index";
 import { GROUP_TYPES } from "./grouping";
 import type { ValidatedFilters } from "./validation";
@@ -347,7 +348,7 @@ export async function typesenseSimilar(
 export async function typesenseConversation(
 	env: Env, query: string, embedding: number[], types: string[], conversationId?: string,
 ) {
-	if (!env.TYPESENSE_NAS || !env.TYPESENSE_SEMANTIC_KEY || !env.TYPESENSE_CONVERSATION_MODEL
+	if (directoryScopeRequiresLiveRead(types) || !env.TYPESENSE_NAS || !env.TYPESENSE_SEMANTIC_KEY || !env.TYPESENSE_CONVERSATION_MODEL
 		|| embedding.length !== 1024 || !embedding.every(Number.isFinite)) return null;
 	const key = env.TYPESENSE_SEMANTIC_KEY;
 	const conditions = [exact("type", types), `event_active_until:>=${Math.floor(Date.now() / 1000) - 86400}`].filter(Boolean).join(" && ");
@@ -360,7 +361,7 @@ export async function typesenseConversation(
 		per_page: 6,
 	};
 	const [results] = await search(env, { key, collection: SEMANTIC_COLLECTION }, [{ ...candidate, q: "*" }]);
-	if (!results.hits.length) return null;
+	if (!results.hits.length || results.hits.some((hit) => typeof hit.type !== "string" || directoryScopeRequiresLiveRead([hit.type]))) return null;
 	// The candidate lookup validates IDs with Postgres. The model can retrieve
 	// only those public records and receives neither vectors nor user identifiers.
 	const ids = exact("document_id", results.hits.map(({ objectID }) => objectID));

@@ -71,8 +71,8 @@ describe("Algolia pilot", () => {
 });
 
 it.each([true, false])("keeps city search semantics with the pilot, cityDetect=%s", async (cityDetect) => {
-  const venueId = "00000000-0000-0000-0000-000000000001";
-  const venueObjectID = `venue:${venueId}`;
+  const eventId = "00000000-0000-0000-0000-000000000001";
+  const eventObjectID = `event:${eventId}`;
   const searchFilters: string[] = [];
   const pending: Promise<unknown>[] = [];
   const kv = { get: async () => null, put: async () => undefined };
@@ -91,18 +91,18 @@ it.each([true, false])("keeps city search semantics with the pilot, cityDetect=%
       const { requests } = JSON.parse(String(init?.body));
       searchFilters.push(...requests.map((request: { filters: string }) => request.filters));
       return Response.json({ results: requests.map(() => ({
-        hits: [{ objectID: venueObjectID, entityId: venueId, type: "venue", title: "Belfast example" }],
+        hits: [{ objectID: eventObjectID, entityId: eventId, type: "event", title: "Belfast example" }],
         nbHits: 1,
       })) });
     }
-    if (url.pathname === "/rest/v1/search_documents") return Response.json([{ doc_id: venueObjectID }]);
+    if (url.pathname === "/rest/v1/search_documents") return Response.json([{ doc_id: eventObjectID }]);
     return Response.json([]);
   }));
   const response = await worker.fetch(
     new Request("https://search.queer.guide/?search_engine=algolia", {
       method: "POST",
       headers: { "Content-Type": "application/json", Origin: "https://queer.guide" },
-      body: JSON.stringify({ query: "gay sauna Belfast", cityDetect }),
+      body: JSON.stringify({ query: "drag show Belfast", filters: { types: ["event"] }, cityDetect }),
     }),
     env,
     { waitUntil: (promise: Promise<unknown>) => pending.push(promise) } as unknown as ExecutionContext,

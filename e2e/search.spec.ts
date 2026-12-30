@@ -12,6 +12,8 @@
  *   - sort dropdown hides Price for venue-only sets
  */
 import { test, expect, Route, Request } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { TaxonomyDatabase } from './support/taxonomyDatabase';
 
 const SEARCH_HOST_RE = /^https:\/\/search\.queer\.guide\//;
 
@@ -143,4 +145,27 @@ test.describe('search results', () => {
     // Options render into a Radix portal; assert the Price option is absent.
     await expect(page.getByRole('option', { name: /price: low to high/i })).toHaveCount(0);
   });
+});
+
+// The critical-path workflow already restores and migrates a native loopback
+// database before these specs. Reuse its existing locality guard. Never run
+// SQL against the production fallback or a malformed/mixed environment.
+test('native directory decisions gate search before pagination and facets', () => {
+  const dbUrl = process.env.E2E_TAXONOMY_DB_URL;
+  const localApi = /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/.test(
+    process.env.VITE_SUPABASE_URL || '',
+  );
+  if (!dbUrl && (process.env.MODE === 'local' || localApi)) {
+    throw new Error('Local snapshot search regression requires its loopback database URL');
+  }
+  test.skip(!dbUrl, 'Requires the isolated native snapshot database');
+  // The helper checks frontend, API and DB protocols/hosts and rejects URL
+  // options before psql is spawned. ON_ERROR_STOP closes/rolls back failed
+  // transactions; the fixture explicitly rolls back successful ones.
+  const db = new TaxonomyDatabase();
+  const sql = readFileSync(
+    new URL('../supabase/tests/directory_search_visibility.sql', import.meta.url),
+    'utf8',
+  );
+  expect(db.sql(sql)).toContain('directory search native snapshot regression passed');
 });
