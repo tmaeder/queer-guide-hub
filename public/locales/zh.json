@@ -8849,7 +8849,7 @@
     "ageDistribution": "拍摄时年龄",
     "forPerson": "Drag Race 与头衔赛",
     "charts": {
-      "ageUnder": "20 岁以下",
+      "ageUnder": "未满 20 岁",
       "ageOver": "45 岁及以上",
       "perYear": "每年季数",
       "perYearNote": "按第一集的播出日期统计。尚无播出日期的季不计入图表，数量列在下方。",
