@@ -240,7 +240,7 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFileSync, existsSync } from 'node:fs';
           import { createHash } from 'node:crypto';
-          const source = readFileSync('scripts/vite/knowledge-cover-release-hold.ts', 'utf8');
+          const source = readFileSync('src/config/heldKnowledgeCovers.ts', 'utf8');
           const slugs = [...source.split(']')[0].matchAll(/^  '([a-z0-9-]+)',/gm)].map(m => m[1]);
           const digest = createHash('sha256').update(slugs.join('\n') + '\n').digest('hex');
           if (slugs.length !== 72 || digest !== '83b6a14a39133d88e3dc03b18b3b58e63dbd2b758544f67ebbda4fde95da7d04') {
