@@ -1,4 +1,4 @@
--- Run after the three 999917985879xx social-discovery migrations.
+-- Run after the three 999917986194xx social-discovery migrations.
 begin;
 
 do $$
