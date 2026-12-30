@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { RouteBullet } from '@/components/transit/RouteBullet';
@@ -34,12 +35,14 @@ export function GoingOutFestivals({
   };
 
   return (
-    <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+    <ul
+      ref={packPhotoGrid}
+      className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3"
+    >
       {events.map((e) => (
         <li key={e.id} className="group relative rounded-container bg-card shadow-soft">
           <div>
             <Image
-              backdrop
               src={resolveEntityImage('event', e).url}
               alt=""
               aspect="card"

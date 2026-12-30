@@ -57,16 +57,16 @@ export function TripWorkspaceHero({ trip, dateRange, statusLabel }: Props) {
     : `/trips/${trip.id}?view=plan&section=plan#trip-itinerary`;
 
   return (
-    <header
-      className={`relative grid items-center gap-6 overflow-hidden rounded-container bg-track-ring p-4 text-white sm:p-8 ${image ? 'lg:grid-cols-2' : ''}`}
-    >
+    <header className="relative overflow-hidden rounded-container bg-track-ring text-white">
       {image && (
-        <img
-          src={image}
-          alt=""
-          className="mx-auto h-auto max-h-80 max-w-full rounded-container object-contain lg:order-last lg:max-h-96"
-          aria-hidden="true"
-        />
+        <div className="w-full overflow-hidden bg-background" aria-hidden="true">
+          <img
+            src={image}
+            alt=""
+            className="block h-auto max-h-[70svh] w-full object-contain"
+            aria-hidden="true"
+          />
+        </div>
       )}
       {!image && trip.primary_city_name && (
         <div
@@ -82,7 +82,7 @@ export function TripWorkspaceHero({ trip, dateRange, statusLabel }: Props) {
         </div>
       )}
       <div
-        className={`relative grid min-w-0 gap-6 ${image ? '' : 'md:pt-20 md:grid-cols-[minmax(0,1fr)_auto] md:items-end'}`}
+        className={`relative grid min-w-0 gap-6 p-4 sm:p-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-end ${image ? '' : 'md:pt-20'}`}
       >
         <div className="min-w-0">
           <LocalizedLink
@@ -127,9 +127,7 @@ export function TripWorkspaceHero({ trip, dateRange, statusLabel }: Props) {
           </div>
         </div>
 
-        <div
-          className={`flex flex-wrap items-center gap-4 ${image ? '' : 'md:max-w-xs md:justify-end'}`}
-        >
+        <div className="flex flex-wrap items-center gap-4 md:max-w-xs md:justify-end">
           {visibleMembers.length > 0 ? (
             <div
               className="flex gap-1"

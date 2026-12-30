@@ -87,14 +87,14 @@ export function FollowedTagsFeed({ className }: { className?: string }) {
                 to={href}
                 className="group flex flex-col overflow-hidden rounded-element bg-surface-container no-underline text-inherit transition-colors"
               >
-                <div className="relative aspect-[4/3] w-full bg-muted">
+                <div className="relative w-full">
                   <img
                     src={img}
                     alt=""
                     role="presentation"
                     loading="lazy"
                     referrerPolicy="no-referrer"
-                    className="absolute inset-0 h-full w-full object-contain"
+                    className="block aspect-[auto_4/3] h-auto max-h-96 w-full object-contain"
                     onError={(e) => {
                       if (e.currentTarget.src !== fallback) e.currentTarget.src = fallback;
                     }}

@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import * as React from 'react';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 
@@ -21,6 +22,7 @@ import { useWindowVirtualizer } from '@tanstack/react-virtual';
 
 interface VirtualizedGridProps<T> {
   items: T[];
+  packPhotos?: boolean;
   columns: number;
   /** The surface's existing grid classes, applied per virtual row. */
   rowClassName: string;
@@ -35,6 +37,7 @@ interface VirtualizedGridProps<T> {
 
 function GridContent<T>({
   items,
+  packPhotos = false,
   columns,
   rowClassName,
   estimateRowHeight,
@@ -48,13 +51,15 @@ function GridContent<T>({
   const listRef = React.useCallback((el: HTMLDivElement | null) => {
     if (el) setScrollMargin(el.offsetTop);
   }, []);
+  const lanes = packPhotos && columns > 1 ? columns : 1;
   const rowCount = Math.ceil(items.length / Math.max(1, columns));
 
   const virtualizer = useWindowVirtualizer({
     // Plain grids need neither window observations nor the initial scroll read.
     // Keep the hook mounted so crossing the threshold is safe in either direction.
     enabled: virtualize,
-    count: rowCount,
+    count: lanes > 1 ? items.length : rowCount,
+    lanes,
     estimateSize: () => estimateRowHeight,
     overscan,
     scrollMargin,
@@ -62,7 +67,7 @@ function GridContent<T>({
 
   if (!virtualize) {
     return (
-      <div className={rowClassName}>
+      <div ref={lanes > 1 ? packPhotoGrid : undefined} className={rowClassName}>
         {items.map((item, i) => (
           <React.Fragment key={itemKey(item, i)}>{renderItem(item, i)}</React.Fragment>
         ))}
@@ -80,6 +85,24 @@ function GridContent<T>({
         }}
       >
         {virtualizer.getVirtualItems().map((vRow) => {
+          if (lanes > 1) {
+            const item = items[vRow.index];
+            return (
+              <div
+                key={itemKey(item, vRow.index)}
+                ref={virtualizer.measureElement}
+                data-index={vRow.index}
+                className="absolute top-0 px-2 pb-4 md:pb-4"
+                style={{
+                  width: `${100 / lanes}%`,
+                  insetInlineStart: `${(vRow.lane * 100) / lanes}%`,
+                  transform: `translateY(${vRow.start - virtualizer.options.scrollMargin}px)`,
+                }}
+              >
+                {renderItem(item, vRow.index)}
+              </div>
+            );
+          }
           const start = vRow.index * columns;
           const rowItems = items.slice(start, start + columns);
           return (

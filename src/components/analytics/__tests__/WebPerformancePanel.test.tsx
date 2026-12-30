@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { WebPerformancePanel } from '../WebPerformancePanel';
 
 const { invoke, identity } = vi.hoisted(() => ({ invoke: vi.fn(), identity: { id: 'admin-one' } }));
@@ -103,4 +103,50 @@ it('filters by p75 rating, route and build without scoring missing timings', asy
   expect(screen.getByText('No matching groups.')).toBeTruthy();
   fireEvent.click(screen.getByText('Clear filters'));
   expect(screen.getByText('/images')).toBeTruthy();
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+it('requests the deployed build before ranking groups and rechecks on refresh', async () => {
+  const build = 'a'.repeat(40);
+  const next = 'a'.repeat(39) + 'b';
+  vi.stubGlobal(
+    'fetch',
+    vi
+      .fn()
+      .mockResolvedValueOnce(new Response(build + '\n'))
+      .mockResolvedValueOnce(new Response(next)),
+  );
+  const row = { metric: 'INP', device: 'desktop', route: '/auth', samples: 1, build, p75: 90 };
+  invoke
+    .mockResolvedValueOnce({
+      data: { days: 7, sampledEvents: 100, rows: [{ ...row, build: next, p75: 800 }] },
+    })
+    .mockResolvedValueOnce({ data: { days: 7, sampledEvents: 1, rows: [row] } })
+    .mockResolvedValueOnce({ data: { days: 7, sampledEvents: 0, rows: [] } });
+  show();
+  await screen.findByText('Poor · 1');
+  fireEvent.click(screen.getByText('Current build'));
+  expect(await screen.findByText('Good · 1')).toBeTruthy();
+  expect(screen.getByText('Poor · 0')).toBeTruthy();
+  expect(invoke).toHaveBeenLastCalledWith('umami-dashboard', {
+    body: { action: 'get_performance_stats', build },
+  });
+  fireEvent.click(screen.getByText('Refresh'));
+  expect(await screen.findByText(/No consented visitor samples for this build/)).toBeTruthy();
+  expect(invoke).toHaveBeenLastCalledWith('umami-dashboard', {
+    body: { action: 'get_performance_stats', build: next },
+  });
+  fireEvent.click(screen.getByText('All builds'));
+  expect(await screen.findByText('Poor · 1')).toBeTruthy();
+});
+
+it('never presents unfiltered rows as current if the build endpoint serves HTML', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<html>')));
+  invoke.mockResolvedValue({ data: { days: 7, sampledEvents: 0, rows: [] } });
+  show();
+  await screen.findByText('Waiting for consented visitor samples.');
+  fireEvent.click(screen.getByText('Current build'));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load');
+  expect(invoke).toHaveBeenCalledTimes(1);
 });

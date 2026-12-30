@@ -52,7 +52,7 @@ export const StoryCard = ({ story, hero, imageAsset, tone = 'paper' }: StoryCard
         </div>
       </div>
       {source && !imgFailed && (
-        <div className="relative order-first aspect-[16/9] shrink-0 overflow-hidden">
+        <div className="relative order-first shrink-0 overflow-hidden">
           <ExternalImg
             loading="lazy"
             decoding="async"
@@ -64,7 +64,7 @@ export const StoryCard = ({ story, hero, imageAsset, tone = 'paper' }: StoryCard
             role="presentation"
             width={800}
             height={450}
-            className="absolute inset-0 h-full w-full object-contain"
+            className="block h-auto max-h-[32rem] w-full object-contain"
             onError={() => setImgFailed(true)}
           />
         </div>

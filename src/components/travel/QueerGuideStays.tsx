@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight } from '@/components/icons';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -59,7 +60,10 @@ export function QueerGuideStays({
           See all <ArrowRight size={14} aria-hidden className="rtl:rotate-180" />
         </LocalizedLink>
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 [&>*:nth-child(3)]:hidden lg:[&>*:nth-child(3)]:block">
+      <div
+        ref={packPhotoGrid}
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 [&>*:nth-child(3)]:hidden lg:[&>*:nth-child(3)]:block"
+      >
         {isLoading
           ? [1, 2, 3].map((i) => <HotelCard key={i} loading />)
           : data!.map((h) => <HotelCard key={h.id} hotel={h} />)}
