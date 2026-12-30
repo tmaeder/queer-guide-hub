@@ -76,7 +76,7 @@ export function useEventTypeOptions(selected?: unknown): EventTypeOption[] {
     value,
     label: t(`eventTypes.${value}`, { defaultValue: FALLBACK_LABELS[value] }),
   }));
-  return useVocabularyOptions(
+  const options = useVocabularyOptions(
     {
       table: 'event_types',
       valueColumn: 'slug',
@@ -87,6 +87,16 @@ export function useEventTypeOptions(selected?: unknown): EventTypeOption[] {
     fallback,
     selected,
   );
+  // Managed names replace the options after loading. Keep locale labels for
+  // unchanged seed names, without translating intentional CMS renames or
+  // altering the selectable membership/order (including inactive/legacy values).
+  return options.map((option) => {
+    const seed = FALLBACK_LABELS[option.value];
+    const localized = fallback.find((item) => item.value === option.value)?.label;
+    return seed !== undefined && option.label === seed && localized !== undefined
+      ? { ...option, label: localized }
+      : option;
+  });
 }
 
 export function useEventTypeLabel(value: string | null | undefined): string {
