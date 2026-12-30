@@ -47,14 +47,14 @@ export function ImageField({ field, value, onChange, error, disabled }: FieldPro
   return (
     <FieldWrapper field={field} error={error}>
       {/* Image preview */}
-      <div className="rounded-element border border-input bg-muted/30 overflow-hidden">
+      <div className="rounded-element border border-input overflow-hidden">
         {imageUrl && !imgError ? (
           <div className="relative group">
             <img
               src={imageUrl}
               alt={field.label}
               role="presentation"
-              className="w-full h-48 object-contain"
+              className="mx-auto h-auto max-h-80 max-w-full object-contain"
               onError={() => setImgError(true)}
             />
             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">

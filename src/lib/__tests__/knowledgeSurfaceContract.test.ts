@@ -16,8 +16,8 @@ describe('Knowledge surface design contract', () => {
       intro.indexOf('export function KnowledgeCover'),
       intro.indexOf('export function KnowledgeSectionIntro'),
     );
-    expect(cover).toContain("'aspect-[2/3]'");
-    expect(cover).toContain("'aspect-[3/2]'");
+    expect(cover).toContain('aspect="auto"');
+    expect(cover).toContain('className="h-auto"');
     expect(cover).toContain('rounded="container"');
     const image = source('src/components/ui/Image.tsx');
     expect(image).toContain("rounded = 'top'");

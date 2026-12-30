@@ -147,12 +147,12 @@ export function PersonPhoto({
   mark?: ReactNode;
 }) {
   return (
-    <div className="relative aspect-square bg-surface-container">
+    <div className="relative aspect-square bg-surface-container has-[img]:aspect-auto has-[img]:bg-transparent">
       {src ? (
         <MemberPhotoImg
           src={src}
           loading="lazy"
-          className="h-full w-full object-cover"
+          className="h-auto max-h-96 w-full object-contain"
           fallback={<Initial name={name} />}
         />
       ) : (
