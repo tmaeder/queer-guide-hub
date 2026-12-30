@@ -223,12 +223,28 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'africaimages · Envato Elements',
     source: 'https://app.envato.com/photos/61bdcfcf-fd88-4f3a-942c-060b629d3b5a',
   },
+  ablutophilia: {
+    file: 'articles/ablutophilia',
+    alt: 'Freestanding white bathtub filled with bubbles',
+    position: '50% 52%',
+    credit: 'AtlasComposer · Envato Elements',
+    source: 'https://app.envato.com/photos/a84b1752-874d-41e2-99c3-02457b392208',
+  },
   accountability: {
     file: 'articles/accountability',
     alt: 'A hand finishes spelling accountability in white letters on a wooden board.',
     position: '50% 50%',
     credit: 'melpaul199 · Envato Elements',
     source: 'https://app.envato.com/photos/f73e2c0d-6f77-47cb-b4b6-cb6348e0b452',
+  },
+  agender: {
+    file: 'articles/agender',
+    alt: 'Seattle Trans Pride attendee wearing an agender flag pin in 2018',
+    position: '50% 49%',
+    credit: 'Minako2099',
+    source: 'https://commons.wikimedia.org/wiki/File:Agender_Trans_Pride_Attendee.jpg',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
   },
   'aids-crisis': {
     file: 'articles/aids-crisis',
@@ -281,6 +297,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'AtlasComposer · Envato Elements',
     source: 'https://app.envato.com/photos/a85e8aa1-2393-4f0c-a7fe-cdfc1af26ac0',
   },
+  aquaphilia: {
+    file: 'articles/aquaphilia',
+    alt: 'Sunlight creating ripples of light in clear turquoise water',
+    position: '50% 50%',
+    credit: 'BreakingTheWalls · Envato Elements',
+    source: 'https://app.envato.com/photos/b4061c92-be0d-4750-bcac-065c171289f5',
+  },
   armodafinil: {
     file: 'articles/armodafinil',
     alt: 'Armodafinil tablets and their blister pack.',
@@ -289,6 +312,16 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://commons.wikimedia.org/wiki/File:Armodafinil_150mg.jpg',
     license: 'CC0',
     licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+  },
+  aroace: {
+    file: 'articles/aroace',
+    alt: 'Marchers wearing pride flags including the sunset aroace stripes in Berlin',
+    position: '50% 48%',
+    credit: 'Lucas Werkmeister',
+    source:
+      'https://commons.wikimedia.org/wiki/File:CSD_Berlin_2025_-_Lucas_Werkmeister_-_27_-_Aro,_Ace,_Aroace,_Enby,_Bi_Pride.jpg',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0',
   },
   aromantic: {
     file: 'articles/aromantic',
@@ -343,6 +376,23 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     license: 'CC BY-SA 3.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
   },
+  'balkan-sworn-virgins': {
+    file: 'articles/balkan-sworn-virgins',
+    alt: 'A sworn virgin with a friend in Mirdita, Albania, photographed in 1929',
+    position: '50% 33%',
+    credit: 'Carleton S. Coon',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Sworn_Virgins_in_Mirdita_(Carleton_Coon,_1929).jpg',
+    license: 'Public domain',
+    licenseUrl: 'https://creativecommons.org/publicdomain/mark/1.0/',
+  },
+  'balloon-fetish': {
+    file: 'articles/balloon-fetish',
+    alt: 'Glossy red balloons tied together against a white wooden wall',
+    position: '50% 50%',
+    credit: 'FabrikaPhoto · Envato Elements',
+    source: 'https://app.envato.com/photos/927c6609-f717-409d-9daf-f6491237b778',
+  },
   'bar-abanicos-police-raid': {
     file: 'articles/bar-abanicos-police-raid',
     alt: 'The former site of Bar Abanicos in Cuenca, Ecuador.',
@@ -359,6 +409,15 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     position: '50% 52%',
     credit: 'Louise Cornelissen · Pexels',
     source: 'https://www.pexels.com/photo/1176581/',
+  },
+  'bear-brotherhood-flag': {
+    file: 'articles/bear-brotherhood-flag',
+    alt: 'Marcher wearing the striped Bear Brotherhood flag at Belgrade Pride in 2023',
+    position: '50% 57%',
+    credit: 'Bojan Cvetanović',
+    source: 'https://commons.wikimedia.org/wiki/File:Beograd_Prajd_2023_-_Bear_Pride_Flag.jpg',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
   },
   'benign-prostatic-hyperplasia': {
     file: 'articles/benign-prostatic-hyperplasia',
@@ -427,12 +486,26 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'PedaltotheStock · Envato Elements',
     source: 'https://app.envato.com/photos/93c360a5-e47a-4c8e-b78c-fa2b3ef053f1',
   },
+  'bodily-integrity': {
+    file: 'articles/bodily-integrity',
+    alt: 'Protesters holding a My Body My Choice sign',
+    position: '50% 35%',
+    credit: 'Derek French · Pexels',
+    source: 'https://www.pexels.com/photo/12616196/',
+  },
   bodyguard: {
     file: 'articles/bodyguard',
     alt: 'A security professional adjusts an earpiece beside a car.',
     position: '50% 50%',
     credit: 'seventyfourimages · Envato Elements',
     source: 'https://app.envato.com/photos/4fe4e6ed-2f61-4296-a56c-015f140d9fed',
+  },
+  'boot-fetish': {
+    file: 'articles/boot-fetish',
+    alt: 'Pair of glossy black knee-high boots with heels',
+    position: '50% 54%',
+    credit: 'serhiipanin · Envato Elements',
+    source: 'https://app.envato.com/photos/47e8b1c1-33b7-47c1-91fe-0bef6b6555c3',
   },
   boss: {
     file: 'articles/boss',
@@ -582,6 +655,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     license: 'CC BY 3.0',
     licenseUrl: 'https://creativecommons.org/licenses/by/3.0',
   },
+  coulrophilia: {
+    file: 'articles/coulrophilia',
+    alt: 'Rainbow clown wig with red glasses and a round red nose',
+    position: '50% 48%',
+    credit: 'wirestock · Envato Elements',
+    source: 'https://app.envato.com/photos/f3b79b13-e04e-4f3f-af11-15dd89315239',
+  },
   coven: {
     file: 'articles/coven',
     alt: 'Purple candles burning in a brass candelabrum.',
@@ -641,6 +721,16 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     license: 'CC BY-SA 3.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
   },
+  'demisexual-pride-flag': {
+    file: 'articles/demisexual-pride-flag',
+    alt: 'Demisexual and bisexual flags at a Berlin demonstration in February 2025',
+    position: '50% 46%',
+    credit: 'Lucas Werkmeister',
+    source:
+      'https://commons.wikimedia.org/wiki/File:W%C3%A4hl_Liebe_Berlin_2025-02-15_-_Lucas_Werkmeister_-_05_-_Demisexual_%2B_Bisexual_Pride.jpg',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0',
+  },
   devil: {
     file: 'articles/devil',
     alt: 'A costume headband with two red horns on wooden boards.',
@@ -657,6 +747,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
       'https://commons.wikimedia.org/wiki/File:Dihydrcodeine_Tablets_Package_Almus_30_mg_2017.jpg',
     license: 'CC0',
     licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+  },
+  dissociation: {
+    file: 'articles/dissociation',
+    alt: 'Fragments of a mirror reflecting ferns among stones',
+    position: '50% 49%',
+    credit: 'Yuko Photography · Pexels',
+    source: 'https://www.pexels.com/photo/39468048/',
   },
   doctor: {
     file: 'articles/doctor',
@@ -734,6 +831,16 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     position: '50% 50%',
     credit: 'jchizhe · Envato Elements',
     source: 'https://app.envato.com/photos/8c19c764-e05f-4606-894d-7a0c85fcbdf6',
+  },
+  femminiello: {
+    file: 'articles/femminiello',
+    alt: 'Montevergine sanctuary during the 2017 Juta dei Femminielli pilgrimage',
+    position: '50% 60%',
+    credit: 'Gianfranco Vitolo · Flickr',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Juta_dei_femminielli_a_Montevergine_2017_(32558502911).jpg',
+    license: 'CC BY 2.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/2.0',
   },
   'fertility-counseling': {
     file: 'articles/fertility-counseling',
@@ -844,6 +951,15 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
   },
+  'gay-liberation-front-glf': {
+    file: 'articles/gay-liberation-front-glf',
+    alt: 'Purple Gay Liberation Front badges with a white raised fist',
+    position: '50% 50%',
+    credit: 'A real acrobatic-act',
+    source: 'https://commons.wikimedia.org/wiki/File:Badge_of_the_Gay_Liberation_Front.jpg',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+  },
   gender: {
     file: 'articles/gender',
     alt: 'Bright paper letters spelling “Gender is a spectrum”.',
@@ -947,6 +1063,15 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     position: '50% 38%',
     credit: 'Yair Haklai',
     source: 'https://commons.wikimedia.org/wiki/File:Epicurus-Altes_Museum.jpg',
+    license: 'Public domain',
+    licenseUrl: 'https://creativecommons.org/publicdomain/mark/1.0/',
+  },
+  hijra: {
+    file: 'articles/hijra',
+    alt: 'Members of the hijra community in Bangladesh',
+    position: '50% 39%',
+    credit: 'USAID',
+    source: 'https://commons.wikimedia.org/wiki/File:A_group_of_Hijra_in_Bangladesh.jpg',
     license: 'Public domain',
     licenseUrl: 'https://creativecommons.org/publicdomain/mark/1.0/',
   },
@@ -1155,6 +1280,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Magda Ehlers · Pexels',
     source: 'https://www.pexels.com/photo/27376660/',
   },
+  'key-jewellery': {
+    file: 'articles/key-jewellery',
+    alt: 'Key-shaped pendant set with clear stones on a fine chain',
+    position: '50% 50%',
+    credit: 'foodphotoalex · Envato Elements',
+    source: 'https://app.envato.com/photos/c62a15ee-59b1-4336-922b-4c0db0fcc068',
+  },
   'lavender-scare': {
     file: 'articles/lavender-scare',
     alt: 'Frank Kameny, who challenged the dismissal of gay federal employees, at Pride in 2010.',
@@ -1226,6 +1358,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Gpress info · Pexels',
     source: 'https://www.pexels.com/photo/12987814/',
   },
+  'lgbt-linguistics': {
+    file: 'articles/lgbt-linguistics',
+    alt: 'Letter tiles spelling the pronouns they and them on a pink background',
+    position: '50% 50%',
+    credit: 'Airam Dato-on · Pexels',
+    source: 'https://www.pexels.com/photo/29539914/',
+  },
   lidocaine: {
     file: 'articles/lidocaine',
     alt: 'A glass cartridge of local anaesthetic containing lidocaine.',
@@ -1234,6 +1373,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://commons.wikimedia.org/wiki/File:Lidocaine_HCl_local_anesthetic_cartridge.JPG',
     license: 'CC BY-SA 3.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
+  },
+  limerence: {
+    file: 'articles/limerence',
+    alt: 'Two torn pieces of paper forming an I love you message',
+    position: '50% 52%',
+    credit: 'Kuba Macioszek · Pexels',
+    source: 'https://www.pexels.com/photo/9665804/',
   },
   lisdexamfetamine: {
     file: 'articles/lisdexamfetamine',
@@ -1340,6 +1486,20 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'AtlasComposer · Envato Elements',
     source: 'https://app.envato.com/photos/f658fd49-ab72-4fd9-b3d7-a06e0a29841f',
   },
+  'mental-health-assessment': {
+    file: 'articles/mental-health-assessment',
+    alt: 'A pencil filling out a psychological assessment form',
+    position: '50% 52%',
+    credit: 'Mikhail Nilov · Pexels',
+    source: 'https://www.pexels.com/photo/8654753/',
+  },
+  'mental-health-stigma': {
+    file: 'articles/mental-health-stigma',
+    alt: 'Letter tiles spelling Mental Health Matters',
+    position: '50% 50%',
+    credit: 'Marcel Strauß · Unsplash',
+    source: 'https://unsplash.com/photos/fzqxoFJytiE',
+  },
   'mental-illness': {
     file: 'articles/mental-illness',
     alt: 'A green ribbon beside a mental health awareness message.',
@@ -1430,12 +1590,29 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Alfo Medeiros · Pexels',
     source: 'https://www.pexels.com/photo/12151286/',
   },
+  'non-discrimination': {
+    file: 'articles/non-discrimination',
+    alt: 'Demonstrators holding signs calling for equality',
+    position: '50% 50%',
+    credit: 'RDNE Stock project · Pexels',
+    source: 'https://www.pexels.com/photo/6257040/',
+  },
   noopept: {
     file: 'articles/noopept',
     alt: 'White Noopept tablets on a pale background.',
     position: '50% 50%',
     credit: 'DMTrott',
     source: 'https://commons.wikimedia.org/wiki/File:Noopept_(Drug)_(cropped).jpg',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+  },
+  'operation-soap': {
+    file: 'articles/operation-soap',
+    alt: 'George Hislop speaking at a 1981 Toronto meeting in response to the bathhouse raids',
+    position: '50% 42%',
+    credit: 'Urban Shockers',
+    source:
+      'https://commons.wikimedia.org/wiki/File:George_Hislop,_Gay_Rights_Activist,_Toronto,Ontario,_1981.jpg',
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
   },
@@ -1481,6 +1658,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     position: '50% 55%',
     credit: 'JoPanwatD · Envato Elements',
     source: 'https://app.envato.com/photos/48d48ba1-2fa2-449a-83cb-88ffdda6d5be',
+  },
+  'peripartum-depression': {
+    file: 'articles/peripartum-depression',
+    alt: 'An empty bassinet and play mat in a quiet nursery',
+    position: '50% 54%',
+    credit: 'RDNE Stock project · Pexels',
+    source: 'https://www.pexels.com/photo/6849260/',
   },
   phenobarbital: {
     file: 'articles/phenobarbital',
@@ -1807,6 +1991,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Davidson Free Media · Pexels',
     source: 'https://www.pexels.com/photo/3880017/',
   },
+  'separation-anxiety-disorder': {
+    file: 'articles/separation-anxiety-disorder',
+    alt: 'Teddy bear resting beside a vintage suitcase and books',
+    position: '50% 55%',
+    credit: 'Max Mishin · Pexels',
+    source: 'https://www.pexels.com/photo/32690824/',
+  },
   servant: {
     file: 'articles/servant',
     alt: 'White-gloved hand balancing a silver serving tray',
@@ -1830,6 +2021,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
       'https://commons.wikimedia.org/wiki/File:Sailors_form_themselves_into_a_teal_ribbon_in_support_of_Sexual_Assault_Prevention_and_Response_Awareness_Month._(26592285581).jpg',
     license: 'Public domain',
     licenseUrl: 'https://creativecommons.org/publicdomain/mark/1.0/',
+  },
+  'sexual-fluidity': {
+    file: 'articles/sexual-fluidity',
+    alt: 'Rainbow reflections rippling across the surface of water',
+    position: '50% 50%',
+    credit: 'Marie Gaebel · Pexels',
+    source: 'https://www.pexels.com/photo/40500273/',
   },
   'sexual-identity': {
     file: 'articles/sexual-identity',
@@ -2020,6 +2218,15 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://commons.wikimedia.org/wiki/File:Handkerchief_code.jpg',
     license: 'CC BY-SA 2.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0',
+  },
+  'third-gender': {
+    file: 'articles/third-gender',
+    alt: 'Marchers carrying a Nepal Pride Parade banner near parliament',
+    position: '50% 50%',
+    credit: 'AllyProud',
+    source: 'https://commons.wikimedia.org/wiki/File:NPP2019_18.jpg',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
   },
   tianeptine: {
     file: 'articles/tianeptine',
