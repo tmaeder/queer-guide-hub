@@ -467,7 +467,7 @@ export default function TagsIndex() {
     );
   }
 
-  const filtered = hasActiveFilters(state);
+  const filtered = format !== 'all' || hasActiveFilters(state);
   const section = knowledgeSectionForCategory(categorySlug);
   const categoryTitle = scope ? t(`knowledge.categories.${categorySlug}`, scope.name) : title;
   const categoryDescription = scope?.node.description || section?.description || '';
@@ -492,8 +492,7 @@ export default function TagsIndex() {
             onClick={() =>
               setSearchParams((prev) => {
                 const next = new URLSearchParams(prev);
-                if (key === 'all') next.delete('format');
-                else next.set('format', key);
+                next.set('format', key);
                 next.delete('letter');
                 return next;
               })
