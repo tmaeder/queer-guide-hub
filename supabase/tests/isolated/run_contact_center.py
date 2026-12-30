@@ -24,6 +24,7 @@ with tempfile.TemporaryDirectory(prefix='contact-center-pg-') as temporary:
         sql += queue_migration.read_text()
         history_migration, = (ROOT / 'supabase/migrations').glob('*_crm_recipient_history.sql')
         sql += history_migration.read_text()
+        sql += next((ROOT / 'supabase/migrations').glob('*_inbox_contact_timeline.sql')).read_text()
         sql += (ROOT / 'supabase/migrations/20261217085252_contact_center_spam.sql').read_text()
         sql += (ROOT / 'supabase/migrations/20261217101611_contact_center_auto_spam.sql').read_text()
         sql += (ROOT / 'supabase/tests/contact_center.sql').read_text()
