@@ -2547,6 +2547,25 @@
       "error": "답변을 저장하지 못했습니다. 다시 시도해 주세요.",
       "invalidLink": "https://로 시작하는 전체 웹 주소를 입력하세요.",
       "rateLimited": "오늘 이미 10곳에 답변했습니다. 내일 다시 시도해 주세요."
+    },
+    "checkInDialog": {
+      "title": "장소 체크인",
+      "privacyTitle": "위치 정보 및 개인정보 보호",
+      "privacyBody": "장소와의 거리를 확인하기 위해 정확한 위치 정보를 저장합니다. 권한이 있는 관리자는 이 정보에 접근할 수 있습니다. 예약된 정리 작업은 30일이 지난 체크인의 좌표를 삭제하지만 체크인 기록 자체는 남습니다.",
+      "visible": "이 체크인을 다른 회원과 공유",
+      "submitting": "체크인 중…",
+      "tooFarTitle": "장소에서 너무 멉니다",
+      "tooFarBody": "체크인하려면 장소에서 {{max}}m 이내에 있어야 합니다. 현재 {{distance}}m 떨어져 있습니다.",
+      "successTitle": "체크인했습니다",
+      "successPrivate": "다른 회원과 공유하지 않고 체크인을 저장했습니다.",
+      "successPublic": "공유를 활성화한 상태로 체크인을 저장했습니다.",
+      "deniedTitle": "위치 접근이 거부됨",
+      "deniedBody": "장소에서 체크인하려면 위치 접근을 허용하세요.",
+      "timeoutTitle": "위치 확인 시간 초과",
+      "timeoutBody": "위치를 확인할 수 없습니다. 다시 시도하세요.",
+      "failedTitle": "체크인 실패",
+      "failedBody": "체크인하지 못했습니다. 다시 시도하세요.",
+      "sharingNotice": "공유한 체크인은 수락된 연락처에 표시되지만 기기의 정확한 좌표는 표시되지 않습니다. Bluesky 활동 공유를 활성화했다면 체크인이 그곳에도 게시될 수 있습니다. 다른 회원이 체크인을 보지 않게 하려면 공유를 비활성화한 상태로 두세요."
     }
   },
   "marketplace": {
@@ -6536,10 +6555,14 @@
       "past": "지난 프라이드",
       "today": "오늘",
       "tomorrow": "내일",
-      "inDays": "{{count}} 일 후",
-      "inWeeks": "{{count}} 주 후",
-      "inMonths": "{{count}} 개월 후",
-      "inYears": "{{count}} 년 후"
+      "inDays_one": "{{count}} 일 후",
+      "inDays_other": "{{count}} 일 후",
+      "inWeeks_one": "{{count}} 주 후",
+      "inWeeks_other": "{{count}} 주 후",
+      "inMonths_one": "{{count}} 개월 후",
+      "inMonths_other": "{{count}} 개월 후",
+      "inYears_one": "{{count}} 년 후",
+      "inYears_other": "{{count}} 년 후"
     },
     "spotlight": {
       "eyebrow": "스포트라이트",

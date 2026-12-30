@@ -64,6 +64,8 @@ export interface IntentVenue {
    * photo, an open-now state and a verified badge from the same row.
    */
   state: string | null;
+  /** Country text/code used to disambiguate city and state labels. */
+  country?: string | null;
   tags: string[] | null;
   price_range: number | null;
   verified: boolean | null;

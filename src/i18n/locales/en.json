@@ -1768,6 +1768,25 @@
       "error": "Your answer could not be saved. Try again.",
       "invalidLink": "Enter a full web address, starting with https://.",
       "rateLimited": "You have answered for 10 places today. Try again tomorrow."
+    },
+    "checkInDialog": {
+      "title": "Venue check-in",
+      "privacyTitle": "Location and privacy",
+      "privacyBody": "We store your exact location to confirm proximity. Authorized administrators may access it. Scheduled cleanup clears coordinates from check-ins older than 30 days; the check-in record remains.",
+      "visible": "Share this check-in with other members",
+      "submitting": "Checking in…",
+      "tooFarTitle": "Too far from the venue",
+      "tooFarBody": "You must be within {{max}} m of the venue to check in. You are {{distance}} m away.",
+      "successTitle": "You are checked in",
+      "successPrivate": "Your check-in was saved without sharing with other members.",
+      "successPublic": "Your check-in was saved with sharing enabled.",
+      "deniedTitle": "Location access denied",
+      "deniedBody": "Allow location access to check in at venues.",
+      "timeoutTitle": "Location timed out",
+      "timeoutBody": "Your location could not be determined. Please try again.",
+      "failedTitle": "Check-in failed",
+      "failedBody": "The check-in did not work. Please try again.",
+      "sharingNotice": "Shared check-ins are visible to accepted connections, without the precise coordinates from your device. If you enabled activity sharing on Bluesky, the check-in may also be published there. Keep sharing off if you do not want other members to see the check-in."
     }
   },
   "marketplace": {
@@ -6783,10 +6802,14 @@
       "past": "Past",
       "today": "Today",
       "tomorrow": "Tomorrow",
-      "inDays": "In {{count}} days",
-      "inWeeks": "In {{count}} weeks",
-      "inMonths": "In {{count}} months",
-      "inYears": "In {{count}}y"
+      "inDays_one": "In {{count}} day",
+      "inDays_other": "In {{count}} days",
+      "inWeeks_one": "In {{count}} week",
+      "inWeeks_other": "In {{count}} weeks",
+      "inMonths_one": "In {{count}} month",
+      "inMonths_other": "In {{count}} months",
+      "inYears_one": "In {{count}} year",
+      "inYears_other": "In {{count}} years"
     },
     "spotlight": {
       "eyebrow": "Spotlight",

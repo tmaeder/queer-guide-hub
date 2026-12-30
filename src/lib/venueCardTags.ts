@@ -13,7 +13,7 @@ const key = (value: string) =>
  * category (gay-bar, cocktail-bar, gay-sauna) is information and stays.
  */
 const IMPLIED_BY_CATEGORY: Record<string, string[]> = {
-  cafe: ['coffee', 'coffee-shop', 'food-service'],
+  cafe: ['café', 'coffee', 'coffee-shop', 'food-service'],
   restaurant: ['food', 'food-service'],
   club: ['nightclub', 'nightlife'],
   bar: ['nightlife'],
@@ -29,6 +29,6 @@ export function dropCategoryTags(
   const own = category ? key(category) : '';
   const drop = new Set(own ? [own, ...(IMPLIED_BY_CATEGORY[own] ?? [])] : []);
   // A bar that is also tagged "cafe" does not need "coffee" beside it.
-  if (tags.some((t) => key(t.tag) === 'cafe')) drop.add('coffee');
+  if (own && tags.some((t) => ['cafe', 'café'].includes(key(t.tag)))) drop.add('coffee');
   return tags.filter((t) => !drop.has(key(t.tag)));
 }

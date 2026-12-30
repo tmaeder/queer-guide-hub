@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { continentOf } from '@/components/pride/PrideFilterRail';
 import { ProgrammeSummary } from '@/components/pride/ProgrammeSummary';
 import { usePrideProgrammeIndex } from '@/hooks/usePrideProgrammeIndex';
+import { isPrideDateEstimated, prideRangeLabel } from '@/lib/prideCalendarDates';
 import type { PrideCalendarEvent } from '@/hooks/usePrideCalendar';
 
 interface PrideTableProps {
@@ -16,16 +17,11 @@ interface PrideTableProps {
 
 type SortKey = 'date' | 'name' | 'location';
 
-function fmtDate(iso: string, end: string | null): string {
-  const s = new Date(iso);
-  const e = end ? new Date(end) : null;
-  const opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
-  if (!e || s.toDateString() === e.toDateString()) return s.toLocaleDateString(undefined, opts);
-  return `${s.toLocaleDateString(undefined, opts)} – ${e.toLocaleDateString(undefined, opts)}`;
-}
-
 export function PrideTable({ events, selectedId, onSelect }: PrideTableProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language || 'en';
+  const expectedMonth = (month: string) =>
+    t('events.dateExpected', 'Expected {{month}}', { month });
   // One batched request for every umbrella on screen, not one per row.
   const parentIds = useMemo(() => events.map((e) => e.id), [events]);
   const { data: programmeByParent } = usePrideProgrammeIndex(parentIds);
@@ -143,8 +139,8 @@ export function PrideTable({ events, selectedId, onSelect }: PrideTableProps) {
                   aria-selected={isSelected}
                 >
                   <td className="py-2 px-4 align-top whitespace-nowrap tabular-nums">
-                    <span className="text-sm">{fmtDate(e.start_date, e.end_date)}</span>
-                    {e.verification_status !== 'verified' && (
+                    <span className="text-sm">{prideRangeLabel(e, locale, expectedMonth)}</span>
+                    {isPrideDateEstimated(e) && (
                       <span className="block text-2xs text-muted-foreground">
                         {t('pride.table.estimated')}
                       </span>

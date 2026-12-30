@@ -74,13 +74,33 @@ export function needsStreamingExcel<T>(rows: T[], columns: ExportColumnDef<T>[])
   );
 }
 
+/** fflate 0.8.4 writes a data descriptor for every streamed ZipDeflate entry
+ * but omits bit 3 in the final central-directory records. Match the local
+ * headers so strict ZIP readers (including LibreOffice) accept the workbook.
+ * The final chunk consists of the central directory and its end records. */
+function markStreamedZipEntries(directory: Uint8Array): void {
+  const view = new DataView(directory.buffer, directory.byteOffset, directory.byteLength);
+  let at = 0;
+  while (at + 46 <= view.byteLength && view.getUint32(at, true) === 0x02014b50) {
+    view.setUint16(at + 8, view.getUint16(at + 8, true) | 8, true);
+    at +=
+      46 +
+      view.getUint16(at + 28, true) +
+      view.getUint16(at + 30, true) +
+      view.getUint16(at + 32, true);
+  }
+}
+
 /** Bounded worksheet XML chunks; no workbook-sized cell graph or shared strings. */
 export async function streamingExcelBlob<T>(sheets: StreamingSheet<T>[]): Promise<Blob> {
   const chunks: BlobPart[] = [];
   let zipError: Error | null = null;
-  const zip = new Zip((error, bytes) => {
+  const zip = new Zip((error, bytes, final) => {
     if (error) zipError = error;
-    else chunks.push(bytes as BlobPart);
+    else {
+      if (final) markStreamedZipEntries(bytes);
+      chunks.push(bytes as BlobPart);
+    }
   });
   const metadata: Array<{ sheet: string; column: number; header: string; parts: number }> = [];
   const used = new Set(sheets.map((sheet) => sheet.name.toLowerCase()));

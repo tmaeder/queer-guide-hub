@@ -122,6 +122,14 @@ export default function ContentTypeMap() {
   return (
     <div className="flex flex-col gap-4">
       <AdminArchetypeHeader title="Content map" />
+      {effectiveRole === 'admin' && (
+        <nav aria-label="Map view" className="mb-4 flex gap-4 text-sm">
+          <strong aria-current="page">Editor relationships</strong>
+          <Link className="underline" to="/admin/graph">
+            Record links
+          </Link>
+        </nav>
+      )}
       <p className="m-0 text-13 text-muted-foreground">
         {types.length} content types · {relationships.length} editor relationships. Select type to
         trace its connections. Arrows point from an editor to its selectable reference types.

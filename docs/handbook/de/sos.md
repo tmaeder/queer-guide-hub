@@ -37,9 +37,11 @@ Mitglieder legen das im Profil-Menü unter **SOS-Kontakte** fest. Dort hat jede 
 
 | Information | Wer sie sieht | Wie lange |
 | --- | --- | --- |
-| Standort | sendende Person und Empfänger*innen, solange sie befreundet sind | 7 Tage, dann automatisch gelöscht |
+| Standort | sendende Person und Empfänger*innen, solange sie befreundet sind | stündlich geplante Löschung nach 7 Tagen; Verzögerungen überwachen |
 | Dass, wann und von wem ein SOS gesendet wurde | sendende Person und Empfänger*innen | bleibt |
 | Push-Nachricht auf dem Sperrbildschirm | alle, die das Handy sehen | nur „Dringende Nachricht“, ohne Namen oder Standort |
+
+Der Download unter Einstellungen → Dein Konto enthält die eigenen SOS-Einstellungen, gesendeten SOS samt damaligen Empfänger*innen und eigenen SOS-Kontakte. Empfangene SOS bleiben im Postfach, ohne die genauen Standortdaten der sendenden Person. Von anderen ausgewählt worden zu sein, wird nicht als Kontakt aufgeführt.
 
 Der Standort ist eine Momentaufnahme und wandert nicht mit. Mit diskreten Benachrichtigungen steht auf dem Sperrbildschirm nur, dass es eine neue Benachrichtigung gibt.
 
@@ -53,7 +55,7 @@ Verweise sofort auf den Notruf des Landes, in dem die Person ist, und auf `/help
 **„Mein SOS ist nicht angekommen“**
 Geht zusammen diese Punkte durch:
 
-1. Kam nach dem Senden die Bestätigung mit der Zahl der Freund*innen? Wenn nicht, wurde nichts gesendet.
+1. Kam nach dem Senden die Bestätigung mit der Zahl der Freund*innen? Wenn nicht, ist die Zustellung unbestätigt. Der Server könnte die Anfrage trotzdem erhalten haben. Verlass dich im Notfall nicht auf das SOS.
 2. Ist die Person unter Profil → SOS-Kontakte eingeschaltet?
 3. Seid ihr noch befreundet?
 4. Steht das SOS bei der Empfängerin im Postfach? Dann kam es an, und nur die Push-Nachricht fehlte.
@@ -73,7 +75,7 @@ Die Person muss selbst darum bitten, ausgeschaltet zu werden. Alternativ kann si
 
 ## Was du überwachen solltest
 
-**Löschung der Standorte.** Unter **Data & automation → Automation → Automations** (`/admin/automation/list`) findest du mit der Suche nach „sos“ die Automation **Deletes old sos location data**. Sie läuft stündlich. Moderator*innen können sie sehen, nur Admins können sie pausieren.
+**Löschung der Standorte.** Unter **Data & automation → Automation → Automations** (`/admin/automation/list`) findest du mit der Suche nach „sos“ die Automation **Deletes old sos location data**. Sie ist stündlich eingeplant, um gespeicherte Standorte zu löschen, die älter als 7 Tage sind. Bei einer Verzögerung oder einem Fehler können sie bis zur nächsten erfolgreichen Löschung gespeichert bleiben. Moderator*innen können sie sehen, nur Admins können sie pausieren.
 
 - Pausiere sie nicht. `/sos` verspricht Mitgliedern die Löschung nach 7 Tagen.
 - Steht sie auf „Paused“ oder „Needs attention“, behebe das noch am selben Tag. Sonst bleiben Standorte länger gespeichert als versprochen.
@@ -83,7 +85,6 @@ Die Person muss selbst darum bitten, ausgeschaltet zu werden. Alternativ kann si
 ## Bekannte Lücken
 
 - **Fehlgeschlagene SOS-Pushes erscheinen nicht im Admin-Bereich.** Die nächtliche Systemprüfung zählt nur fehlgeschlagene Hintergrundaufgaben insgesamt. Lehnt der Push-Dienst ein einzelnes Gerät ab, steht das nur im Protokoll der Funktion `push-dispatcher`.
-- **Der Datenexport enthält gesendete SOS und SOS-Kontakte nicht.** Betroffen ist der Download unter Einstellungen → Dein Konto. Fragt jemand nach allen gespeicherten Daten, müssen diese von Hand ergänzt werden.
 
 ## Bevor du etwas änderst
 

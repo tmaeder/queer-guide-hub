@@ -44,7 +44,9 @@ export function cardPlaceLabel({ city, state, country }: CardPlace, locale: stri
 
   if (!c) return countryLabel;
   const names = [countryLabel, (code && countryNameFromCode(code, 'en')) || ''];
-  // startsWith: Intl names Hong Kong "Hong Kong SAR China".
-  const cityIsCountry = names.some((n) => key(n) === key(c) || key(n).startsWith(`${key(c)} `));
+  // CLDR calls Hong Kong "Hong Kong SAR China". Do not use a general prefix
+  // match: a city called Victoria must not hide "Victoria Island", for example.
+  const cityIsCountry =
+    names.some((n) => key(n) === key(c)) || (code === 'HK' && key(c) === 'hong kong');
   return cityIsCountry ? c : [c, countryLabel].filter(Boolean).join(', ');
 }

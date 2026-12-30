@@ -30,6 +30,23 @@ describe('dropCategoryTags', () => {
   });
 
   it('leaves tags alone without a category', () => {
-    expect(run(['bar'], null)).toEqual(['bar']);
+    expect(run(['bar', 'cafe', 'coffee'], null)).toEqual(['bar', 'cafe', 'coffee']);
+    expect(run(['bar', 'cafe', 'coffee'], '')).toEqual(['bar', 'cafe', 'coffee']);
+  });
+
+  it('preserves specific subcategories, stable order and input objects', () => {
+    const tags = [
+      { tag: ' CAFE ', name: 'Café' },
+      { tag: 'café', name: 'Café' },
+      { tag: 'Coffee Shop', count: 3 },
+      { tag: 'queer-owned', count: 5 },
+      { tag: 'book-cafe', name: 'Book café' },
+      { tag: 'cocktail-bar' },
+    ];
+    expect(dropCategoryTags(tags, 'cafe')).toEqual(tags.slice(3));
+    expect(tags).toHaveLength(6);
+    expect(run(['theatre', 'theater', 'community-theater'], 'theater')).toEqual([
+      'community-theater',
+    ]);
   });
 });

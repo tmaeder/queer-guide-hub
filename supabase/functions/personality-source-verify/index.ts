@@ -32,6 +32,7 @@ import {
   requireInternalOrAdmin,
 } from '../_shared/supabase-client.ts'
 import { decodeBytes } from '../_shared/decode-charset.ts'
+import { discoverCanonicalWikipedia } from '../_shared/personality-canonical-wikipedia.ts'
 import { chatCompletion } from '../_shared/openai-client.ts'
 import {
   CONNECTION_BASIS,
@@ -65,6 +66,7 @@ interface Candidate {
 interface Fetched {
   source_id: string | null; url: string; title: string; text: string
   confidence: number; connection_basis: string | null
+  evidenceSegments?: string[]
 }
 
 type JsonObj = { [key: string]: unknown }
@@ -93,14 +95,6 @@ async function wikipedia(url: string): Promise<{ title: string; text: string; qi
   }
 }
 
-async function enwikiFor(qid: string): Promise<string | null> {
-  const j = await fetchJson(
-    `https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=sitelinks&sitefilter=enwiki&ids=${qid}`,
-  )
-  const t = obj(obj(obj(obj(j.entities)[qid]).sitelinks).enwiki).title
-  return typeof t === 'string' ? `https://en.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g, '_'))}` : null
-}
-
 async function webPage(url: string): Promise<{ title: string; text: string } | null> {
   const res = await fetch(url, { headers: { 'User-Agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(10000) })
   if (!res.ok || !/html|text/i.test(res.headers.get('content-type') ?? '')) return null
@@ -114,17 +108,8 @@ async function gatherSources(c: Candidate): Promise<Fetched[]> {
   const rows = c.sources.filter((s) =>
     usableSourceUrl(s.url) && s.decision !== 'hold' && (s.identity_match ?? 'exact') === 'exact'
   )
-  const urls = new Set(rows.map((s) => s.url))
-  // A Wikidata row for the person's own QID points at their English article.
-  const virtual: SourceRow[] = []
-  if (c.wikidata_qid && rows.some((s) => s.slug === 'wikidata' && s.entity_id === c.wikidata_qid)) {
-    const wp = await enwikiFor(c.wikidata_qid).catch(() => null)
-    if (wp && !urls.has(wp)) {
-      virtual.push({ id: '', slug: 'wikipedia', entity_id: wp, url: wp, identity_match: null, decision: null, connection_basis: null })
-    }
-  }
   const out: Fetched[] = []
-  for (const s of [...rows.filter((r) => r.slug !== 'wikidata'), ...virtual]) {
+  for (const s of rows.filter((r) => r.slug !== 'wikidata')) {
     if (out.length >= MAX_SOURCES) break
     const url = s.url!
     try {
@@ -139,13 +124,23 @@ async function gatherSources(c: Candidate): Promise<Fetched[]> {
       }
     } catch { /* unreachable source: try the next one */ }
   }
+  // A private manual intake may carry an exact QID without a source row.
+  // Discover only its canonical English article, retaining a null source ID for
+  // the existing guarded SQL apply. Do not replace an explicitly held source.
+  if (out.length < MAX_SOURCES) {
+    const w = await discoverCanonicalWikipedia(c)
+    if (w && !out.some((source) => source.url === w.url) &&
+        !c.sources.some((source) => source.url === w.url)) {
+      out.push({ source_id: null, url: w.url, title: w.title, text: w.text, evidenceSegments: w.evidenceSegments, confidence: 0.9, connection_basis: null })
+    }
+  }
   return out
 }
 
 const SYS = `You check a profile of a real person against source texts. Output ONLY one JSON object.
 Rules:
 - Use ONLY the numbered SOURCE texts. No outside knowledge.
-- Quotes must be copied character-for-character from one source; never paraphrase.
+- Quotes must be copied character-for-character from one source; never paraphrase. If a source has omitted article text, never quote across that omission.
 - NEVER infer sexual orientation or gender identity. lgbti_details and lgbti_connection need a quote that
   explicitly states the LGBTQ+ connection (e.g. the person is described as gay/lesbian/trans/queer, does LGBTQ+
   activism, is an ally of LGBTQ+ people, or performs in explicitly LGBTQ+ work). If no such quote exists, return null.
@@ -231,7 +226,7 @@ async function verifyOne(supabase: ReturnType<typeof getServiceClient>, c: Candi
     const ev = obj(obj(j.evidence)[f])
     const src = sources[Number(ev.source) - 1]
     if (!src) { failures[f] = 'no_source_cited'; continue }
-    const v = groundingVerdict(f, ev.quotes, src.text)
+    const v = groundingVerdict(f, ev.quotes, src.evidenceSegments ?? src.text)
     if (!v.ok) { failures[f] = v.reason; continue }
     let basis: string | null = null
     if (f === 'lgbti_connection') {

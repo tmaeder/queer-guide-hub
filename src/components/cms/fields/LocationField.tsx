@@ -9,6 +9,11 @@ import { useAddressResolver } from '@/hooks/useAddressResolver';
 import { supabase } from '@/integrations/supabase/client';
 import { Check } from '@/components/icons';
 import { toast } from 'sonner';
+import {
+  hotelLocationPatch,
+  hotelLocationSnapshot,
+  validPropertyPoint,
+} from '@/lib/cms/hotelLocation';
 
 /**
  * Location field for the 'location' type.
@@ -19,7 +24,15 @@ import { toast } from 'sonner';
  * - City, state, country, postal code are auto-populated
  * - city_id and country_id are auto-linked via edge function resolver
  */
-export function LocationField({ field, value, onChange, error, disabled, setFields }: FieldProps) {
+export function LocationField({
+  field,
+  value,
+  onChange,
+  error,
+  disabled,
+  setFields,
+  allValues,
+}: FieldProps) {
   const { resolveAddress } = useAddressResolver();
   const [resolved, setResolved] = useState(false);
 
@@ -29,14 +42,22 @@ export function LocationField({ field, value, onChange, error, disabled, setFiel
       coordinates?: { lat: number; lng: number },
       components?: AddressComponents,
     ) => {
-      // Always update the address text field itself
-      onChange(address);
+      // Hotel updates are atomic: a selected property and its validated point
+      // must reach the editor together. Other location fields retain their existing behavior.
+      const propertyAddress =
+        !!field.requirePropertyAddress && !!setFields && !!field.relatedFields;
+      if (!propertyAddress) onChange(address);
       setResolved(false);
 
       if (!setFields || !field.relatedFields) return;
 
       const updates: Record<string, unknown> = {};
       const map = field.relatedFields;
+      if (propertyAddress) {
+        updates[field.name] = address;
+        if (coordinates && !validPropertyPoint(coordinates.lat, coordinates.lng))
+          coordinates = undefined;
+      }
 
       // Structured street + number. A picked suggestion sets both (null when the
       // suggestion has none, so an old number cannot survive under a new
@@ -72,10 +93,17 @@ export function LocationField({ field, value, onChange, error, disabled, setFiel
         updates[map.longitude] = null;
       }
 
-      // Apply text field + coordinate updates immediately
-      if (Object.keys(updates).length > 0) {
-        setFields(updates);
+      // Apply text fields and the coordinate pair atomically for hotels.
+      const applied = propertyAddress
+        ? hotelLocationPatch({ ...allValues, [field.name]: value }, updates, !!coordinates)
+        : updates;
+      if (Object.keys(applied).length > 0) {
+        if (propertyAddress) setFields(applied, { validatedHotelPosition: !!coordinates });
+        else setFields(applied);
       }
+      const expectedValues = propertyAddress
+        ? hotelLocationSnapshot({ ...allValues, ...applied })
+        : undefined;
 
       // Resolve city_id/country_id via edge function
       if (components?.country) {
@@ -110,9 +138,22 @@ export function LocationField({ field, value, onChange, error, disabled, setFiel
           }
 
           if (Object.keys(fkUpdates).length > 0) {
-            setFields(fkUpdates);
+            if (propertyAddress) {
+              // Bind the async city/country answer to the actual selected
+              // property, not a later manual edit, another record or reset.
+              // Only the already-selected exact point may be retained.
+              if (coordinates) {
+                fkUpdates[map.latitude || 'latitude'] = coordinates.lat;
+                fkUpdates[map.longitude || 'longitude'] = coordinates.lng;
+              }
+              setFields(fkUpdates, { expectedValues, validatedHotelPosition: !!coordinates });
+            } else {
+              setFields(fkUpdates);
+            }
           }
-          setResolved(true);
+          // A hotel resolver response is conditional; do not claim it linked
+          // the city if a subsequent edit or reset made the update stale.
+          if (!propertyAddress) setResolved(true);
 
           if (result.created) {
             toast.success(`New city created: ${result.city_name}`);
@@ -125,6 +166,9 @@ export function LocationField({ field, value, onChange, error, disabled, setFiel
       setFields,
       field.relatedFields,
       field.clearCoordinatesOnAddressChange,
+      field.requirePropertyAddress,
+      field.name,
+      allValues,
       value,
       resolveAddress,
     ],
@@ -138,6 +182,7 @@ export function LocationField({ field, value, onChange, error, disabled, setFiel
         placeholder={field.placeholder || 'Search for an address...'}
         required={field.required}
         disabled={disabled}
+        requirePropertyAddress={field.requirePropertyAddress}
       />
       {resolved && (
         <div className="flex items-center gap-1 mt-1">

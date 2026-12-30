@@ -80,29 +80,74 @@ describe('VenueCard', () => {
     expectNoNestedInteractive(container);
   });
 
-  it('says neither the city nor the category twice', () => {
-    render(
+  it('deduplicates place and category while retaining distinct tags in order', () => {
+    const { container } = render(
       <MemoryRouter>
         <VenueCard
           venue={
             {
               ...(VENUE as object),
-              name: 'Kalwil',
+              name: 'Example café',
               city: 'Berlin',
               state: 'Berlin',
               country: 'DE',
               category: 'cafe',
-              tags: ['breakfast', 'cafe', 'coffee'],
+              tags: ['cafe', 'coffee', 'breakfast', 'queer-owned', 'book-cafe', 'desserts', 'tea'],
             } as never
           }
         />
       </MemoryRouter>,
     );
-    expect(screen.queryByText('Berlin, Berlin')).toBeNull();
-    expect(screen.getByText(/^Berlin, /)).toBeInTheDocument();
-    expect(screen.getByText('Breakfast')).toBeInTheDocument();
-    expect(screen.queryByText('Coffee')).toBeNull();
-    expect(screen.queryByText('Cafe')).toBeNull();
+    expect(screen.getByText('Berlin, Germany')).toBeInTheDocument();
+    const visibleTags = [...container.querySelectorAll('[data-tag-slug]')].map((chip) =>
+      chip.getAttribute('data-tag-slug'),
+    );
+    expect(visibleTags).toEqual(['breakfast', 'queer-owned', 'book-cafe', 'desserts']);
+    expect(screen.getByText('+1')).toBeInTheDocument();
+  });
+
+  it('keeps a different region and specific category tag', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <VenueCard
+          venue={
+            {
+              ...(VENUE as object),
+              city: 'Atlanta',
+              state: 'Georgia',
+              country: 'US',
+              category: 'bar',
+              tags: ['bar', 'gay-bar', 'cocktail-bar'],
+            } as never
+          }
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Atlanta, Georgia')).toBeInTheDocument();
+    expect(
+      [...container.querySelectorAll('[data-tag-slug]')].map((chip) =>
+        chip.getAttribute('data-tag-slug'),
+      ),
+    ).toEqual(['gay-bar', 'cocktail-bar']);
+  });
+
+  it('keeps the city when country data is unavailable and uses the unknown fallback', () => {
+    const { rerender } = render(
+      <MemoryRouter>
+        <VenueCard
+          venue={{ ...(VENUE as object), city: 'Berlin', state: 'Berlin', country: null } as never}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Berlin')).toBeInTheDocument();
+    rerender(
+      <MemoryRouter>
+        <VenueCard
+          venue={{ ...(VENUE as object), city: null, state: null, country: null } as never}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Location unknown')).toBeInTheDocument();
   });
 
   it('draws the category mark in the plate when there is no photo', () => {

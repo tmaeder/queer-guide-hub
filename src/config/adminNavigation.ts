@@ -43,7 +43,6 @@ import {
   Download,
   Settings,
   Mail,
-  Route as RouteIcon,
   Timer,
   History,
   MessageSquarePlus,
@@ -76,6 +75,7 @@ export interface AdminNavItem {
   /** Other pages this item names in breadcrumbs and the mobile top bar, for
    *  an item whose `route` is a filtered view (e.g. Feedback → the queue). */
   alsoMatches?: string[];
+  editorOnly?: boolean;
   /** Supabase table name for count badge (optional) */
   countTable?: string;
   /** Direct key from get_admin_counts RPC for review-queue-style counts */
@@ -111,9 +111,7 @@ export interface AdminNavSection {
 
 // ── Navigation Sections ────────────────────────────────────────────────────────
 
-const menuTaxonomies = TAXONOMY_CATALOG.filter(
-  (term) => term.id !== 'unified_tags' && !hiddenTaxonomies.has(term.id),
-);
+const menuTaxonomies = TAXONOMY_CATALOG.filter((term) => !hiddenTaxonomies.has(term.id));
 
 export const adminNavSections: AdminNavSection[] = [
   {
@@ -217,6 +215,7 @@ export const adminNavSections: AdminNavSection[] = [
         icon: Building,
         route: '/admin/content/organizations',
         countTable: 'organizations',
+        alsoMatches: ['/admin/content/hotels', '/admin/content/marketplace_brands'],
         keywords: ['business', 'vendors', 'brands', 'hotels'],
         group: 'Places & events',
       },
@@ -226,6 +225,11 @@ export const adminNavSections: AdminNavSection[] = [
         icon: Network,
         route: '/admin/geography',
         group: 'Places & events',
+        alsoMatches: [
+          '/admin/content/countries',
+          '/admin/content/cities',
+          '/admin/content/queer_villages',
+        ],
         keywords: ['countries', 'cities', 'villages', 'places'],
       },
       {
@@ -304,6 +308,7 @@ export const adminNavSections: AdminNavSection[] = [
       },
       {
         id: 'tags',
+        editorOnly: true,
         label: 'Tags',
         icon: Tag,
         route: '/admin/content/unified_tags',
@@ -357,15 +362,8 @@ export const adminNavSections: AdminNavSection[] = [
         label: 'Marketing',
         icon: Megaphone,
         route: '/admin/marketing',
-        keywords: ['flyers', 'campaigns', 'promotion', 'qr', 'utm'],
-      },
-      {
-        id: 'redirects',
-        label: 'Short links & QR',
-        icon: RouteIcon,
-        route: '/admin/content/redirects',
-        countTable: 'redirects',
-        keywords: ['redirects', 'qr codes', 'flyers', 'utm', 'tracked links', 'link analytics'],
+        alsoMatches: ['/admin/content/redirects'],
+        keywords: ['short links', 'redirects', 'flyers', 'campaigns', 'promotion', 'qr', 'utm'],
       },
     ],
   },
@@ -406,17 +404,6 @@ export const adminNavSections: AdminNavSection[] = [
         icon: Search,
         route: '/admin/search-intelligence',
         adminOnly: true,
-        group: 'Intelligence & graphs',
-      },
-      {
-        // An ontology explorer over the content graph — data tooling, and it
-        // reads a nightly snapshot, which is why it is not in Content.
-        id: 'content-graph',
-        label: 'Content graph',
-        icon: Waypoints,
-        route: '/admin/graph',
-        adminOnly: true,
-        group: 'Intelligence & graphs',
       },
     ],
   },
@@ -548,6 +535,8 @@ export const ADMIN_ROUTE_ROLE_OVERRIDES: Record<string, AdminRole> = {
   '/admin/governance': 'moderator',
   '/admin/editorial-tools': 'admin',
   '/admin/settings': 'moderator',
+  '/admin/graph': 'admin',
+  '/admin/content/redirects': 'admin',
   '/admin/business': 'admin',
   // Confidential member register (statutes Art. 13): the board only.
   '/admin/verein': 'admin',
@@ -602,21 +591,28 @@ export const ADMIN_ROUTE_ROLE_OVERRIDES: Record<string, AdminRole> = {
 
 // Navigation also includes types excluded from the mixed list.
 const contentSection = adminNavSections.find((section) => section.id === 'content')!;
-const marketingSection = adminNavSections.find((section) => section.id === 'marketing')!;
 const contentRoleFloors = Object.fromEntries(
   menuContentTypes.map((config) => [
     config.id,
     getRouteMinRole(`/admin/content/${config.editorContentType ?? config.id}`),
   ]),
 );
-const redirects = marketingSection.items.find((item) => item.id === 'redirects')!;
-marketingSection.items = marketingSection.items.filter((item) => item !== redirects);
-const existingContentItems = [...contentSection.items, redirects];
-const contentTypes = [...menuContentTypes]
+const contentTypes = menuContentTypes
+  .filter(
+    ({ id }) =>
+      ![
+        'countries',
+        'cities',
+        'queer_villages',
+        'hotels',
+        'marketplace_brands',
+        'redirects',
+      ].includes(id),
+  )
   .sort((a, b) => getContentTypeOrder(a.id) - getContentTypeOrder(b.id))
   .map((config) => {
     const route = `/admin/content/${config.id}`;
-    const existing = existingContentItems.find((item) => item.route === route);
+    const existing = contentSection.items.find((item) => item.route === route);
     return {
       ...(existing ?? {
         id: `content-${config.id}`,
@@ -630,25 +626,35 @@ const contentTypes = [...menuContentTypes]
         keywords: ['cultural relationships', 'cultural assignments'],
         alsoMatches: ['/admin/content/cultural_edges', '/admin/content/cultural_assignments'],
       }),
-      group: config.id === 'unified_tags' ? 'Tools & assets' : getContentTypeGroup(config.id),
+      group:
+        config.id === 'unified_tags'
+          ? 'Tools & assets'
+          : config.id === 'marketplace_listings'
+            ? undefined
+            : getContentTypeGroup(config.id),
     };
   });
 contentSection.items = [
-  existingContentItems[0],
+  contentSection.items[0],
   {
     id: 'content-map',
     label: 'Content map',
     icon: Waypoints,
     route: '/admin/content-map',
+    alsoMatches: ['/admin/graph'],
+    keywords: ['content graph', 'editor relationships', 'record links'],
     showCount: false,
   },
   ...contentTypes,
-  ...existingContentItems
+  ...contentSection.items
     .filter(
       (item) =>
-        item !== existingContentItems[0] && !contentTypes.some((type) => type.route === item.route),
+        item !== contentSection.items[0] && !contentTypes.some((type) => type.route === item.route),
     )
-    .map((item) => ({ ...item, group: 'Tools & assets' })),
+    .map((item) => ({
+      ...item,
+      group: item.id === 'geography' ? 'Places & geography' : 'Tools & assets',
+    })),
 ];
 
 /**

@@ -46,6 +46,7 @@ const formatDuration = (seconds: number) => {
 export const UmamiAnalyticsDashboard = () => {
   const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d'>('7d');
   const [deviceFilter, setDeviceFilter] = useState<'all' | 'desktop' | 'mobile' | 'tablet'>('all');
+  const [serverGeography, setServerGeography] = useState(true);
   const [autoRefresh, setAutoRefresh] = useState(true);
   const {
     data: stats,
@@ -120,13 +121,18 @@ export const UmamiAnalyticsDashboard = () => {
     );
   }
 
+  const showServer = serverGeography && stats.serverCountries != null;
+  const countries = showServer ? (stats.serverCountries ?? []) : stats.topCountries;
+  const unit = showServer ? 'page loads' : 'sessions';
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap gap-4 items-center justify-between">
         <div>
           <h2 className="font-semibold">Website traffic excluding admin pages</h2>
           <p className="text-sm text-muted-foreground">
-            Only consented page views. Performance reports do not count as visits.
+            Server counts include visits without analytics consent. Browser views include in-app
+            navigation. Geography lets you switch between server loads and consented sessions.
           </p>
           <p className="text-xs text-muted-foreground">
             {new Date(stats.windowStart).toISOString().slice(0, 16).replace('T', ' ')} –{' '}
@@ -225,15 +231,36 @@ export const UmamiAnalyticsDashboard = () => {
       </Card>
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         <Card>
           <CardHeader>
-            <CardTitle>Page Views</CardTitle>
+            <CardTitle>Server page loads</CardTitle>
+            <Monitor size={16} className="text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <p className="text-2xl font-bold">
+              {stats.serverStartedAt ? (stats.serverPageLoads?.toLocaleString() ?? '—') : '—'}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Full page requests. Known bots and tests excluded.
+            </p>
+            {stats.serverStartedAt &&
+              Date.parse(stats.serverStartedAt) > Date.parse(stats.windowStart) && (
+                <p className="text-xs text-muted-foreground">
+                  Partial data since{' '}
+                  {new Date(stats.serverStartedAt).toISOString().slice(0, 16).replace('T', ' ')} UTC
+                </p>
+              )}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Browser page views</CardTitle>
             <Eye size={16} className="text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.totalPageViews.toLocaleString()}</p>
-            <p className="text-xs text-muted-foreground">Total page views</p>
+            <p className="text-xs text-muted-foreground">Only visitors who opted in</p>
           </CardContent>
         </Card>
 
@@ -431,19 +458,47 @@ export const UmamiAnalyticsDashboard = () => {
         </TabsContent>
 
         <TabsContent value="geography">
-          <UmamiMap countryData={stats.topCountries} loading={loading} />
+          <div className="flex flex-wrap gap-2 my-4" role="group" aria-label="Geography source">
+            <Button
+              size="sm"
+              variant={showServer ? 'default' : 'outline'}
+              aria-pressed={showServer}
+              disabled={!stats.serverCountries}
+              onClick={() => setServerGeography(true)}
+            >
+              Server page loads · {stats.serverPageLoads?.toLocaleString() ?? '—'}
+            </Button>
+            <Button
+              size="sm"
+              variant={showServer ? 'outline' : 'default'}
+              aria-pressed={!showServer}
+              onClick={() => setServerGeography(false)}
+            >
+              Browser sessions · {stats.totalSessions.toLocaleString()}
+            </Button>
+          </div>
+          <p className="text-sm text-muted-foreground mb-4">
+            {showServer
+              ? 'Cloudflare estimates country for each full page load, including visits without analytics cookies. Repeat loads count separately.'
+              : 'Sessions from visitors who opted into browser analytics.'}
+          </p>
+          <UmamiMap countryData={countries} loading={loading} unit={unit} />
 
           {/* Country Details Table */}
           <Card>
             <CardHeader>
               <CardTitle>Country Details</CardTitle>
               <CardDescription>
-                All sessions by country, including unknown locations
+                All {unit} by country, including unknown locations.
+                {showServer &&
+                  countries.some((c) => c.country === 'Not collected') &&
+                  ' “Not collected” covers loads before country tracking started.'}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="flex flex-col gap-4">
-                {stats.topCountries.map((country, index) => (
+                {countries.length === 0 && <p>No {unit} for these filters.</p>}
+                {countries.map((country, index) => (
                   <div
                     key={country.country}
                     className="flex items-center justify-between p-4 rounded-element bg-surface-container"
@@ -453,13 +508,13 @@ export const UmamiAnalyticsDashboard = () => {
                       <div>
                         <p className="font-medium">{country.country}</p>
                         <p className="text-xs text-muted-foreground">
-                          {country.percentage === 0 ? '<1' : country.percentage}% of sessions
+                          {country.percentage === 0 ? '<1' : country.percentage}% of {unit}
                         </p>
                       </div>
                     </div>
                     <div className="text-right">
                       <p className="font-medium">{country.count.toLocaleString()}</p>
-                      <p className="text-xs text-muted-foreground">sessions</p>
+                      <p className="text-xs text-muted-foreground">{unit}</p>
                     </div>
                   </div>
                 ))}
