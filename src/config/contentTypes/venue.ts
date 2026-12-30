@@ -376,6 +376,8 @@ export const venueFields: FieldConfig[] = [
     type: 'boolean',
     group: 'external',
     readOnly: true,
+    // Setting "No" in the open-items spreadsheet is how a row is marked done.
+    importable: true,
     filterable: true,
     listColumn: true,
     essentialInList: true,
