@@ -64,7 +64,7 @@ export const StoryCard = ({ story, hero, imageAsset, tone = 'paper' }: StoryCard
             role="presentation"
             width={800}
             height={450}
-            className="absolute inset-0 h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-contain"
             onError={() => setImgFailed(true)}
           />
         </div>

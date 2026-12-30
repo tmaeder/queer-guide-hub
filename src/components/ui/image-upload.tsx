@@ -164,7 +164,7 @@ export function ImageUpload({
                 style={{
                   width: '100%',
                   height: 192,
-                  objectFit: 'cover',
+                  objectFit: 'contain',
                   borderRadius: 'var(--radius-element)',
                 }}
               />

@@ -43,7 +43,7 @@ export function DestinationTiles({ cities }: DestinationTilesProps) {
                   sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
                   fallbackSrc={fallback}
                   alt=""
-                  className="absolute inset-0 w-full h-full object-cover transition-transform group-hover:scale-[1.02]"
+                  className="absolute inset-0 w-full h-full object-contain"
                   loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"

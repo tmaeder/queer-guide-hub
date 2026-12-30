@@ -899,7 +899,7 @@
   width: 36px;
   height: 36px;
   border-radius: var(--radius-element);
-  object-fit: cover;
+  object-fit: contain;
   flex: 0 0 auto;
 }
 .qg-map-hover__body {
@@ -3715,7 +3715,7 @@ label a:hover {
   width: 100%;
   height: 7rem;
   border-radius: var(--radius-element);
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .knowledge-bento-media figcaption {

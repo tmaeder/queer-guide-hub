@@ -869,3 +869,6 @@ verify_jwt = false
 [functions.personality-media]
 # Job runner sends the internal secret. Handler also accepts authenticated admins.
 verify_jwt = false
+
+[functions.directory-evidence]
+verify_jwt = false

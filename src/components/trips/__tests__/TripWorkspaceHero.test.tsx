@@ -73,10 +73,11 @@ describe('TripWorkspaceHero', () => {
         statusLabel="Planning"
       />,
     );
-    expect(container.querySelector('img')).toHaveAttribute(
-      'src',
-      'https://images.example/berlin.jpg',
-    );
+    const cover = container.querySelector('header > img')!;
+    expect(cover).toHaveClass('object-contain', 'h-auto');
+    expect(cover).not.toHaveClass('absolute');
+    expect(cover.parentElement).toHaveClass('lg:grid-cols-2');
+    expect(cover).toHaveAttribute('src', 'https://images.example/berlin.jpg');
   });
 
   it('lets the owner delete the trip and then leaves its page', async () => {

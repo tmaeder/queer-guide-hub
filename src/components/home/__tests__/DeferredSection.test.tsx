@@ -24,7 +24,7 @@ describe('DeferredSection', () => {
     expect(screen.queryByTestId('skeleton')).toBeNull();
   });
 
-  it('afterInteraction waits for a user event even when already visible', () => {
+  it('keeps the map idle during unrelated input and reveals it on scroll', () => {
     delete (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver;
     render(
       <DeferredSection afterInteraction fallback={<div data-testid="skeleton" />}>
@@ -32,10 +32,31 @@ describe('DeferredSection', () => {
       </DeferredSection>,
     );
     expect(screen.queryByTestId('content')).toBeNull();
+    fireEvent.pointerMove(window);
+    fireEvent.pointerDown(window);
+    fireEvent.keyDown(window, { key: 'b' });
+    const { getByRole } = render(
+      <div role="dialog">
+        <input aria-label="Search" />
+      </div>,
+    );
+    fireEvent.keyDown(getByRole('textbox'), { key: 'Tab' });
+    expect(screen.queryByTestId('content')).toBeNull();
     act(() => {
       window.dispatchEvent(new Event('scroll'));
     });
     expect(screen.getByTestId('content')).toBeTruthy();
+  });
+
+  it('allows direct interaction with an already visible map placeholder', () => {
+    delete (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver;
+    render(
+      <DeferredSection afterInteraction fallback={<span>Placeholder</span>}>
+        <span>Map</span>
+      </DeferredSection>,
+    );
+    fireEvent.pointerEnter(screen.getByText('Placeholder').parentElement!);
+    expect(screen.getByText('Map')).toBeVisible();
   });
 
   it('defers children until intersection, then mounts and disconnects', () => {

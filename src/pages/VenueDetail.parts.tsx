@@ -1052,7 +1052,7 @@ export function VenuePhotos({
               alt={`${venue.name} ${index + 1}`}
               role="presentation"
               referrerPolicy="no-referrer"
-              className="h-full w-full cursor-pointer object-cover"
+              className="h-full w-full cursor-pointer object-contain"
               onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
                 (e.target as HTMLImageElement).src = '/placeholder.svg';
               }}

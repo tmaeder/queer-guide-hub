@@ -143,7 +143,18 @@ describe('grouped proposals', () => {
     expect(recordLinks).toHaveLength(1);
     expect(proposalLinks[0]).toHaveAttribute('href', 'https://example.org/program');
     expect(recordLinks[0]).toHaveAttribute('href', 'https://example.org/program');
-    expect(screen.getAllByRole('link')).toHaveLength(2);
+    expect(
+      within(screen.getByRole('region', { name: 'Record preview' })).getByRole('link', {
+        hidden: true,
+      }),
+    ).toHaveAttribute('href', 'https://example.org/program');
+    expect(
+      screen.getAllByRole('link', { hidden: true }).map((link) => link.getAttribute('href')),
+    ).toEqual([
+      'https://example.org/program',
+      'https://example.org/program',
+      'https://example.org/program',
+    ]);
     expect(screen.queryByRole('button', { name: 'Remove Dance' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Reject tag' }));
     expect(decide).toHaveBeenCalledWith(expect.objectContaining({ action: 'reject' }));
@@ -191,7 +202,21 @@ describe('grouped proposals', () => {
     expect(
       screen.queryByText(/do not render metadata|private.example|javascript:/),
     ).not.toBeInTheDocument();
-    expect(screen.getAllByRole('link')).toHaveLength(2);
+    expect(
+      within(screen.getByRole('region', { name: 'Record preview' })).getByRole('link', {
+        hidden: true,
+      }),
+    ).toHaveAttribute('href', 'https://record.example/home');
+    expect(
+      screen
+        .getAllByRole('link', { hidden: true })
+        .map((link) => link.getAttribute('href'))
+        .sort(),
+    ).toEqual([
+      'https://publisher.example/program',
+      'https://record.example/home',
+      'https://record.example/home',
+    ]);
     expect(decide).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove Dance' }));

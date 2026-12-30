@@ -93,7 +93,7 @@ export function AnchorMilestoneCard({
             alt=""
             loading="lazy"
             onError={() => setImageFailed(true)}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-contain"
           />
         </span>
       ) : (

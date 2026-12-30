@@ -81,6 +81,7 @@ function VenueCardImpl({
         <CardHoverEffect>
           <Card hoverable="group" className="overflow-hidden">
             <Image
+              backdrop
               src={visual.src}
               fit={visual.fit}
               plate={visual.plate ?? undefined}
@@ -90,13 +91,15 @@ function VenueCardImpl({
               fallbackEntityType="venue"
               fallbackIcon={categoryIcon}
               fallbackKey={venue.id}
-            >
+            />
+            <div className="flex flex-wrap items-center gap-2 px-4 pt-4">
+              {visual.src && <StationBadge glyph={glyph} className="size-10" />}
               {overlay && (
                 <div
                   className={
                     overlay.variant === 'closed'
-                      ? 'absolute top-2 left-2 px-2 py-0.5 rounded-badge text-2xs font-semibold uppercase tracking-wider bg-destructive text-destructive-foreground'
-                      : 'absolute top-2 left-2 px-2 py-0.5 rounded-badge text-2xs font-semibold uppercase tracking-wider bg-foreground/80 text-background'
+                      ? 'px-2 py-0.5 rounded-badge text-2xs font-semibold uppercase tracking-wider bg-destructive text-destructive-foreground'
+                      : 'px-2 py-0.5 rounded-badge text-2xs font-semibold uppercase tracking-wider bg-foreground/80 text-background'
                   }
                 >
                   {overlay.label}
@@ -104,7 +107,7 @@ function VenueCardImpl({
               )}
 
               {/* One pill for both card actions: favourite and add-to-trip. */}
-              <div className="absolute top-2 right-2 z-10 flex items-center rounded-element bg-background/90 shadow-soft">
+              <div className="relative z-10 ml-auto flex items-center rounded-element bg-background/90 shadow-soft">
                 <QuietAddToTripButton
                   variant="icon"
                   entity={{
@@ -132,16 +135,9 @@ function VenueCardImpl({
                   <FavoriteButton itemId={venue.id} type="venue" size="tap" />
                 </span>
               </div>
-            </Image>
+            </div>
 
-            <div
-              className={
-                visual.src ? 'px-4 pb-4 group-has-[[data-fallback=station]]/card:pt-4' : 'p-4'
-              }
-            >
-              {/* A card with a photo carries its mark on the seam; an image-less
-                  card already has it in the plate's station disc. */}
-              {visual.src && <StationBadge glyph={glyph} className="-mt-8 mb-2" />}
+            <div className="px-4 pb-4 pt-2">
               {venue.category && (
                 <p className="mb-1 text-2xs font-semibold uppercase tracking-wide text-muted-foreground truncate">
                   {categoryLabel}

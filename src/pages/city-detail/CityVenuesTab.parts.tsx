@@ -244,7 +244,7 @@ export function CityVenuesTab({ venues }: { venues: VenueRelation[] }) {
       <div className={GRID} data-testid="city-place-gallery">
         {filtered.slice(0, visible).map((v) => {
           const visual = v.images?.[0]
-            ? { src: v.images[0], fit: 'cover' as const, plate: null }
+            ? { src: v.images[0], fit: 'photo' as const, plate: null }
             : getVenueVisual(v);
           const name = localizedField(v.name, v.name_i18n as I18nMap, i18n.language);
           return (

@@ -451,7 +451,34 @@ expect_content_type /manifest.json application/json
 # If a rewrite is shadowing static assets — or a colo cached the SPA shell
 # under one of these URLs — they come back as text/html, which is exactly what
 # rendered the homepage unstyled.
-home=$(curl -sS "${CURL_TIMEOUT[@]}" "$SITE/")
+# A build may emit other "index-*.js" chunks for lazy/vendor code. The
+# entry is the module SCRIPT in the document, not the alphabetically first
+# file or a modulepreload link.
+module_entry_path() {
+	printf '%s\n' "$1" | grep -oE '<script[^>]*>' |
+		grep -E "type=['\"]?module['\"]?([[:space:]>])" |
+		grep -oE '/assets/js/index-[A-Za-z0-9_-]+\.js' | sed -n '1p'
+}
+
+# During rollout the canonical homepage can still reference the prior build.
+# Retry that same URL, keeping the mismatch fatal in sweep_built_assets.
+deployment_home() {
+	local expected="" body delay dist="${DIST_DIR:-dist}"
+	if [ -n "${PREV_ASSET_LIST:-}" ] && [ -f "$dist/index.html" ]; then
+		expected=$(module_entry_path "$(cat "$dist/index.html")") || true
+	fi
+	for delay in 0 2 4 8 16; do
+		[ "$delay" = 0 ] || sleep "$delay"
+		body=$(curl -fsS "${CURL_TIMEOUT[@]}" "$SITE/") || continue
+		if [ -z "$expected" ] || [ "$(module_entry_path "$body")" = "$expected" ]; then
+			printf '%s' "$body"
+			return 0
+		fi
+	done
+	printf '%s' "$body"
+}
+
+home=$(deployment_home)
 css=$(printf '%s' "$home" | grep -oE '/assets/css/[^"]+\.css' | sort -u)
 js=$(printf '%s' "$home" | grep -oE '/assets/js/[^"]+\.js' | sort -u)
 
@@ -487,15 +514,6 @@ if [ -n "$js" ]; then
 else
 	echo "  ✗ no entry script found in / — the HTML shell looks wrong"; fail=$((fail+1))
 fi
-
-# A build may emit other "index-*.js" chunks for lazy/vendor code. The
-# entry is the module SCRIPT in the document, not the alphabetically first
-# file or a modulepreload link.
-module_entry_path() {
-	printf '%s\n' "$1" | grep -oE '<script[^>]*>' |
-		grep -E "type=['\"]?module['\"]?([[:space:]>])" |
-		grep -oE '/assets/js/index-[A-Za-z0-9_-]+\.js' | sed -n '1p'
-}
 
 # The deployed build's own asset list (vite.config.ts writes it). Accepted
 # only when it is plain text that names the entry chunk the live shell loads,

@@ -45,8 +45,8 @@ function CoverageThumb({ src, prominent = false }: { src: string | null; promine
       onError={() => setFailedSource(source)}
       className={
         prominent
-          ? 'aspect-[16/9] h-auto w-full object-cover'
-          : 'aspect-[3/2] h-auto w-16 shrink-0 rounded-element object-cover sm:w-[120px]'
+          ? 'aspect-[16/9] h-auto w-full object-contain'
+          : 'aspect-[3/2] h-auto w-16 shrink-0 rounded-element object-contain sm:w-[120px]'
       }
     />
   );
@@ -213,7 +213,6 @@ export default function NewsStoryDetail() {
             frameClassName="lg:aspect-auto lg:min-h-80 lg:flex-1"
             className="lg:absolute lg:inset-0"
             sizes="(min-width: 1024px) 55vw, 100vw"
-            fit="cover"
             imageRole="hero"
             rounded="none"
             priority

@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Link, useSearchParams } from 'react-router';
+import { Button } from '@/components/ui/button';
 import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { z } from 'zod';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
@@ -8,6 +10,8 @@ import { UmamiAnalyticsDashboard } from '@/components/analytics/UmamiAnalyticsDa
 import { GrowthConversionDashboard } from '@/components/analytics/GrowthConversionDashboard';
 import { WebPerformancePanel } from '@/components/analytics/WebPerformancePanel';
 import {
+  ArrowRight,
+  RefreshCw,
   Users,
   Calendar,
   Building,
@@ -29,45 +33,149 @@ const platformStats = z.object({
   newsArticles: count,
 });
 
+const metrics = [
+  [
+    'totalUsers',
+    'Total Users',
+    'Registered accounts excluding test accounts',
+    Users,
+    '/admin/users',
+  ],
+  [
+    'totalEvents',
+    'Active Events',
+    'Approved public events, ongoing or upcoming',
+    Calendar,
+    '/admin/content/events',
+  ],
+  [
+    'totalVenues',
+    'Catalog Venues',
+    'Venues in public catalog',
+    Building,
+    '/admin/content/organizations',
+  ],
+  [
+    'totalGroups',
+    'Community Groups',
+    'Non-archived groups',
+    Users,
+    '/admin/content/community_groups',
+  ],
+  [
+    'marketplaceItems',
+    'Marketplace Items',
+    'Active listings',
+    Star,
+    '/admin/content/marketplace_listings',
+  ],
+  [
+    'newsArticles',
+    'News Articles',
+    'Published, non-archived articles',
+    MessageSquare,
+    '/admin/content/news_articles',
+  ],
+] as const;
+
+function PlatformOverview() {
+  const {
+    data: snapshot,
+    isFetching: loading,
+    isError: failed,
+    refetch: refresh,
+    dataUpdatedAt,
+  } = useQuery({
+    queryKey: ['admin-platform-stats'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('get_admin_platform_stats');
+      if (error) throw error;
+      return platformStats.parse(data);
+    },
+    retry: false,
+  });
+
+  return (
+    <section aria-busy={loading} className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <h2 className="text-15 font-semibold">Platform overview</h2>
+          <p role="status" className="text-13 text-muted-foreground">
+            {loading
+              ? 'Updating counts…'
+              : snapshot && `Updated ${new Date(dataUpdatedAt).toLocaleString()}`}
+          </p>
+        </div>
+        <Button variant="outline" size="sm" disabled={loading} onClick={() => void refresh()}>
+          <RefreshCw size={14} />
+          {failed ? 'Retry' : 'Refresh'}
+        </Button>
+      </div>
+      {failed && (
+        <p role="alert">
+          {snapshot
+            ? 'Refresh failed. Showing the last successful counts.'
+            : 'Platform statistics unavailable.'}
+        </p>
+      )}
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+        {metrics.map(([key, label, description, Icon, to]) =>
+          snapshot ? (
+            <Link key={key} to={to} className="group rounded-element no-underline">
+              <Card hoverable className="h-full p-4 md:p-6">
+                <div className="flex items-center justify-between gap-2 text-muted-foreground">
+                  <Icon size={18} />
+                  <ArrowRight size={15} className="group-hover:text-foreground" />
+                </div>
+                <h3 className="mt-4 text-sm font-medium">{label}</h3>
+                <p className="text-headline font-bold tabular-nums break-words">
+                  {snapshot[key].toLocaleString()}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">{description}</p>
+              </Card>
+            </Link>
+          ) : (
+            loading && (
+              <Card aria-hidden key={key} className="h-40 motion-safe:animate-pulse bg-muted" />
+            )
+          ),
+        )}
+      </div>
+    </section>
+  );
+}
+
 export default function AdminAnalytics() {
-  const [stats, setStats] = useState<z.infer<typeof platformStats> | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function fetchStats() {
-      try {
-        const { data, error } = await supabase.rpc('get_admin_platform_stats');
-        if (error) throw error;
-        setStats(platformStats.parse(data));
-      } catch (error) {
-        console.error('Error fetching analytics stats:', error);
-      } finally {
-        setLoading(false);
-      }
-    }
-    void fetchStats();
-  }, []);
-
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') ?? '';
   return (
     <div>
       <AdminArchetypeHeader className="mb-8" title="Analytics" />
 
-      <Tabs defaultValue="platform" className="flex flex-col gap-6">
-        <TabsList className="grid w-full grid-cols-4">
+      <Tabs
+        value={['growth', 'speed', 'umami'].includes(tab) ? tab : 'platform'}
+        onValueChange={(value) => {
+          const next = new URLSearchParams(params);
+          next.set('tab', value);
+          setParams(next);
+        }}
+        className="flex flex-col gap-6"
+      >
+        <TabsList className="grid h-auto w-full grid-cols-2 lg:grid-cols-4">
           <TabsTrigger value="platform" className="flex gap-2 items-center">
             <BarChart3 size={16} />
-            <span className="sm:hidden">Platform</span>
-            <span className="hidden sm:inline">Platform Analytics</span>
+            <span className="xl:hidden">Platform</span>
+            <span className="hidden xl:inline">Platform Analytics</span>
           </TabsTrigger>
           <TabsTrigger value="growth" className="flex gap-2 items-center">
             <Filter size={16} />
-            <span className="sm:hidden">Growth</span>
-            <span className="hidden sm:inline">Growth &amp; Conversion</span>
+            <span className="xl:hidden">Growth</span>
+            <span className="hidden xl:inline">Growth &amp; Conversion</span>
           </TabsTrigger>
           <TabsTrigger value="umami" className="flex gap-2 items-center">
             <TrendingUp size={16} />
-            <span className="sm:hidden">Website</span>
-            <span className="hidden sm:inline">Website Analytics</span>
+            <span className="xl:hidden">Website</span>
+            <span className="hidden xl:inline">Website Analytics</span>
           </TabsTrigger>
           <TabsTrigger value="speed" className="flex gap-2 items-center">
             <Activity size={16} />
@@ -76,93 +184,7 @@ export default function AdminAnalytics() {
         </TabsList>
 
         <TabsContent value="platform" className="flex flex-col gap-6">
-          {loading ? (
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 md:gap-6">
-              {[...Array(6)].map((_, i) => (
-                <Card key={i}>
-                  <CardHeader>
-                    <div className="h-4 bg-muted rounded-element w-3/4" />
-                    <div className="h-8 bg-muted rounded-element w-1/2" />
-                  </CardHeader>
-                </Card>
-              ))}
-            </div>
-          ) : !stats ? (
-            <p role="alert">Platform statistics unavailable. Reload to try again.</p>
-          ) : (
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 md:gap-6">
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium">Total Users</CardTitle>
-                  <Users size={16} className="text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <p className="text-headline font-bold">{stats.totalUsers.toLocaleString()}</p>
-                  <p className="text-xs text-muted-foreground">
-                    Registered accounts excluding test accounts
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium">Active Events</CardTitle>
-                  <Calendar size={16} className="text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <p className="text-headline font-bold">{stats.totalEvents.toLocaleString()}</p>
-                  <p className="text-xs text-muted-foreground">
-                    Approved public events, ongoing or upcoming
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium">Catalog Venues</CardTitle>
-                  <Building size={16} className="text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <p className="text-headline font-bold">{stats.totalVenues.toLocaleString()}</p>
-                  <p className="text-xs text-muted-foreground">Venues in public catalog</p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium">Community Groups</CardTitle>
-                  <Users size={16} className="text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <p className="text-headline font-bold">{stats.totalGroups.toLocaleString()}</p>
-                  <p className="text-xs text-muted-foreground">Non-archived groups</p>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium">Marketplace Items</CardTitle>
-                  <Star size={16} className="text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <p className="text-headline font-bold">
-                    {stats.marketplaceItems.toLocaleString()}
-                  </p>
-                  <p className="text-xs text-muted-foreground">Active listings</p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium">News Articles</CardTitle>
-                  <MessageSquare size={16} className="text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <p className="text-headline font-bold">{stats.newsArticles.toLocaleString()}</p>
-                  <p className="text-xs text-muted-foreground">Published, non-archived articles</p>
-                </CardContent>
-              </Card>
-            </div>
-          )}
+          <PlatformOverview />
         </TabsContent>
 
         <TabsContent value="speed">

@@ -19,7 +19,7 @@ export function EntityShareCard({ meta, note }: { meta: EntityShareMeta; note?: 
           <img
             src={meta.image_url}
             alt=""
-            className="rounded-element object-cover shrink-0"
+            className="rounded-element object-contain shrink-0"
             style={{ width: 44, height: 44 }}
           />
         ) : (

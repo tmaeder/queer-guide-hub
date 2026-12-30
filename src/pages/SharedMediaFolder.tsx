@@ -39,20 +39,29 @@ function SharedFolder({ token }: { token: string }) {
       if (error) throw new Error('Could not load shared media');
       return data;
     },
-    getNextPageParam: (last) => last?.has_more ? last.pictures.at(-1)?.id : undefined,
+    getNextPageParam: (last) => (last?.has_more ? last.pictures.at(-1)?.id : undefined),
   });
   const pages = folder.data?.pages;
   const first = pages?.[0];
   const deadline = first?.expires_at;
   useEffect(() => {
     if (!deadline) return;
-    const timeout = window.setTimeout(() => setExpired(true), Math.max(0, Date.parse(deadline) - Date.now()));
+    const timeout = window.setTimeout(
+      () => setExpired(true),
+      Math.max(0, Date.parse(deadline) - Date.now()),
+    );
     return () => window.clearTimeout(timeout);
   }, [deadline]);
 
   if (folder.isLoading) return <p role="status">Loading pictures…</p>;
   if (expired || !first || pages?.at(-1) === null) {
-    return <p>{folder.isError ? 'Could not load this folder.' : 'This share link is invalid or has expired.'}</p>;
+    return (
+      <p>
+        {folder.isError
+          ? 'Could not load this folder.'
+          : 'This share link is invalid or has expired.'}
+      </p>
+    );
   }
 
   const pictures = pages?.flatMap((page) => page?.pictures ?? []) ?? [];
@@ -62,16 +71,18 @@ function SharedFolder({ token }: { token: string }) {
       {pictures.length === 0 && <p className="mt-4">No pictures are available.</p>}
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {pictures.map((picture) => {
-          const src = picture.url ?? (picture.storage_path
-            ? supabase.storage.from('cms-media').getPublicUrl(picture.storage_path).data.publicUrl
-            : null);
+          const src =
+            picture.url ??
+            (picture.storage_path
+              ? supabase.storage.from('cms-media').getPublicUrl(picture.storage_path).data.publicUrl
+              : null);
           if (!src) return null;
           return (
             <figure key={picture.id}>
               <img
                 src={src}
                 alt={picture.alt ?? ''}
-                className="aspect-square w-full select-none rounded-element object-cover"
+                className="aspect-square w-full select-none rounded-element object-contain"
                 draggable={false}
                 loading="lazy"
                 referrerPolicy="no-referrer"
@@ -83,7 +94,12 @@ function SharedFolder({ token }: { token: string }) {
         })}
       </div>
       {folder.hasNextPage && (
-        <Button className="mt-4" variant="outline" disabled={folder.isFetchingNextPage} onClick={() => void folder.fetchNextPage()}>
+        <Button
+          className="mt-4"
+          variant="outline"
+          disabled={folder.isFetchingNextPage}
+          onClick={() => void folder.fetchNextPage()}
+        >
           Load more
         </Button>
       )}
