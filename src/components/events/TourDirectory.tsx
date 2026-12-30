@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { RETREAT_SOURCES, TOUR_SOURCES } from '@/lib/tourSources';
@@ -321,7 +322,7 @@ export function TourDirectory({ section }: { section: TourSection }) {
             <p className="mb-6 text-sm font-semibold" role="status" aria-live="polite">
               {t('events.tour.count', { count: query.data.total })}
             </p>
-            <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <ul ref={packPhotoGrid} className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {query.data.items.map((tour) => (
                 <li key={tour.id} className="h-full">
                   <TourCard tour={tour} past={past} risks={query.data?.destination_risks} />

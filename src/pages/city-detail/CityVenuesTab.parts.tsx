@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { LayoutGrid, MapPin } from '@/components/icons';
 import { VENUE_CATEGORY_ICONS } from '@/components/venues/venueCategoryIcon';
 import { useState, type ReactNode } from 'react';
@@ -241,7 +242,7 @@ export function CityVenuesTab({ venues }: { venues: VenueRelation[] }) {
           />
         )}
       </div>
-      <div className={GRID} data-testid="city-place-gallery">
+      <div ref={packPhotoGrid} className={GRID} data-testid="city-place-gallery">
         {filtered.slice(0, visible).map((v) => {
           const visual = v.images?.[0]
             ? { src: v.images[0], fit: 'photo' as const, plate: null }
@@ -294,7 +295,7 @@ export function CityDistricts({ villages }: { villages: VillageRelation[] }) {
   const { t, i18n } = useTranslation();
   if (villages.length === 0) return null;
   return (
-    <div className={GRID} data-testid="city-district-gallery">
+    <div ref={packPhotoGrid} className={GRID} data-testid="city-district-gallery">
       {villages.map((v) => {
         const name = localizedField(v.name, v.name_i18n as I18nMap, i18n.language);
         return (
