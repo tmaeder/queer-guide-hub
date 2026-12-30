@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   assertLocalRunner,
+  assertInboxPolicySource,
   assertFresh,
   validateContainer,
   dockerArguments,
@@ -116,4 +118,15 @@ test('privileged operation only uses the validated container id, its own loopbac
   ]);
   assert.throws(() => psqlArguments('foreign'));
   assert.throws(() => psqlArguments('--privileged'));
+});
+
+test('local inbox policy restoration is pinned to the exact original migration bytes', () => {
+  const original = readFileSync(
+    'supabase/migrations/99991795368571_inbox_counts_dm_dedupe_realtime.sql',
+  );
+  assert.doesNotThrow(() => assertInboxPolicySource(original));
+  assert.throws(
+    () => assertInboxPolicySource(Buffer.concat([original, Buffer.from('\n-- changed')])),
+    /migration bytes changed/,
+  );
 });
