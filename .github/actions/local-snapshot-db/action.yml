@@ -8,6 +8,10 @@ inputs:
   snapshot-key:
     description: secrets.DB_SNAPSHOT_KEY
     required: true
+  cache-key:
+    description: Exact encrypted cache identity selected by the shared plan
+    required: false
+    default: ''
   snapshot-changed:
     description: 'Reject builder changes until synthetic round-trip verification is available'
     required: false
@@ -28,10 +32,17 @@ runs:
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: db-snapshot.tgz.enc
-        key: ${{ steps.key.outputs.cache_key }}
+        key: ${{ inputs.cache-key || steps.key.outputs.cache_key }}
         restore-keys: |
           ${{ steps.key.outputs.cache_key }}-
           db-snapshot-v2-
+    - name: Verify planned snapshot before starting the database
+      if: inputs.cache-key != ''
+      shell: bash
+      env:
+        EXPECTED: ${{ inputs.cache-key }}
+        MATCHED: ${{ steps.snap.outputs.cache-matched-key }}
+      run: test "$EXPECTED" = "$MATCHED"
     - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3
       with:
         version: 2.98.2

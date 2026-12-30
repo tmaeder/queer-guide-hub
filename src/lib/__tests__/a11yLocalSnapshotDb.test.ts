@@ -107,13 +107,15 @@ describe('isolated a11y browser jobs', () => {
 
 describe('one fail-closed local preparation action', () => {
   it('e2e-pr and a11y use the same local-only composite without production credentials', () => {
-    const prepare = e2ePr.jobs.critical.steps.find((s) => s.name === 'Prepare the database');
+    const prepare = e2ePr.jobs.specs.steps.find((s) => s.name === 'Prepare the database');
     expect(prepare?.uses).toBe('./.github/actions/local-snapshot-db');
     expect(prepare?.with?.['snapshot-key']).toBe('${{ secrets.DB_SNAPSHOT_KEY }}');
-    expect(prepare?.with?.['snapshot-changed']).toBe(
-      '${{ steps.changes.outputs.snapshot_changed }}',
-    );
-    expect(Object.keys(action.inputs).sort()).toEqual(['snapshot-changed', 'snapshot-key']);
+    expect(prepare?.with?.['snapshot-changed']).toBe('${{ needs.plan.outputs.snapshot_changed }}');
+    expect(Object.keys(action.inputs).sort()).toEqual([
+      'cache-key',
+      'snapshot-changed',
+      'snapshot-key',
+    ]);
     const actionPrepare = action.runs.steps.find((s) => s.name === 'Prepare the database');
     expect(actionPrepare?.run).toContain('scripts/ci/prepare-local-db.sh');
     expect(actionPrepare?.run).toContain('node --test scripts/ci/local-cron-container.test.mjs');
@@ -125,13 +127,33 @@ describe('one fail-closed local preparation action', () => {
     expect(read('.github/workflows/e2e-pr.yml')).not.toMatch(
       /PROD_DB_URL|PROD_ADMIN_EMAIL|PROD_ADMIN_PASSWORD|secrets\.SUPABASE_DB_URL/,
     );
-    const tests = e2ePr.jobs.critical.steps.find((s) => s.name === 'Run critical-path specs');
+    const tests = e2ePr.jobs.specs.steps.find((s) => s.name === 'Run critical-path specs');
     expect(tests?.run).toContain('node scripts/ci/local-test-backend.mjs browser');
     expect(tests?.run?.split('\n')).toContain(
       'node scripts/ci/check-critical-skips.mjs critical-reports/critical-paths.json',
     );
     expect(tests?.run).not.toContain('$MODE');
   });
+
+  it.each(['specs', 'taxonomy'])(
+    '%s restores the planned snapshot before browser tests',
+    (name) => {
+      const steps = e2ePr.jobs[name].steps;
+      const prepare = steps.find((s) => s.id === 'db');
+      expect(prepare?.uses).toBe('./.github/actions/local-snapshot-db');
+      expect(prepare?.with?.['cache-key']).toBe('${{ needs.plan.outputs.snapshot }}');
+      expect(prepare?.with?.['snapshot-key']).toBe('${{ secrets.DB_SNAPSHOT_KEY }}');
+      expect(prepare?.with?.['snapshot-changed']).toBe(
+        '${{ needs.plan.outputs.snapshot_changed }}',
+      );
+      expect(steps.find((s) => s.name === 'Build app')?.run).toContain(
+        'node scripts/ci/local-realtime-ready.mjs',
+      );
+      expect(steps.some((s) => s.run?.includes('node scripts/ci/check-critical-report.mjs'))).toBe(
+        true,
+      );
+    },
+  );
 
   it('starts genuine local realtime, restores only the existing policy and requires actual SDK readiness', () => {
     const start = script.split('\n').find((line) => line.includes('supabase-retry.sh start'));
