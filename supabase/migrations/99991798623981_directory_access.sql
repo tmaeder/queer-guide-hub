@@ -246,9 +246,9 @@ language sql stable security definer set search_path='' as $$
  where not d.locked and d.verdict='unchecked'
  and (d.evidence->>'basis' is distinct from 'retry' or d.checked_at<now()-interval '24 hours')
  and ((v.review_status='approved' and v.duplicate_of_id is null and not v.safety_gated
- and not v.gated_location_private and v.category is distinct from 'cruising' and v.data_source is distinct from 'gays-cruising'
+ and not v.gated_location_private and v.category is distinct from 'cruising' and api_private.directory_source_allowed(v.data_source,v.website)
  and not coalesce(public.is_private_host_listing(v.booking_url,v.website),false))
- or (o.status='active' and not o.safety_gated and not o.gated_location_private and o.duplicate_of_id is null))
+ or (o.status='active' and api_private.directory_source_allowed(null,o.website) and not o.safety_gated and not o.gated_location_private and o.duplicate_of_id is null))
  order by d.checked_at,d.entity_id limit 4
 $$;
 
@@ -352,12 +352,12 @@ begin
   select k,i,'unchecked','{"basis":"backfill"}'::jsonb from (
    (select 'venue' k,v.id i from public.venues v where v.review_status='approved'
     and v.duplicate_of_id is null and v.closed_at is null and not v.safety_gated and not v.gated_location_private
-    and v.category is distinct from 'cruising' and v.data_source is distinct from 'gays-cruising'
+    and v.category is distinct from 'cruising' and api_private.directory_source_allowed(v.data_source,v.website)
     and not coalesce(public.is_private_host_listing(v.booking_url,v.website),false)
     and not exists(select from api_private.directory_decisions d where d.kind='venue' and d.entity_id=v.id)
     order by v.verified,v.quality_score,v.id limit 60)
    union all
-   (select 'organization',o.id from public.organizations o where o.status='active'
+   (select 'organization',o.id from public.organizations o where o.status='active' and api_private.directory_source_allowed(null,o.website)
     and o.duplicate_of_id is null and not o.safety_gated and not o.gated_location_private
     and not exists(select from api_private.directory_decisions d where d.kind='organization' and d.entity_id=o.id)
     order by o.completeness_score,o.id limit 20)

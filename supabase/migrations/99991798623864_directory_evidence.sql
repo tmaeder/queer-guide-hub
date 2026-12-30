@@ -23,3 +23,11 @@ create policy directory_evidence_hold on public.venues as restrictive for select
  using (id not in ('a3573e18-b425-44ce-91af-f822b1949bfa','b81fad50-84f8-44d9-be52-226e8de773c4')
  or not coalesce(enrichment_status ? 'directory_evidence',false)
  or (select api_private.is_admin(auth.uid())));
+
+-- Exclude restricted sources even when an imported place was miscategorised.
+create or replace function api_private.directory_source_allowed(source_name text, site text)
+returns boolean language sql immutable set search_path='' as $$
+ select source_name is distinct from 'gays-cruising'
+ and coalesce(site,'') !~* 'gays-cruising[.]com'
+$$;
+revoke all on function api_private.directory_source_allowed(text,text) from public,anon,authenticated;

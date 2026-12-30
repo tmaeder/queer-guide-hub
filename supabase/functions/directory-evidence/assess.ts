@@ -11,7 +11,8 @@ export interface Candidate {
 export function officialSource(value: string | null) {
   try {
     const url = new URL(value ?? '')
-    if (url.protocol !== 'https:' || url.username || url.password || url.port ||
+    if (url.username.length || url.password.length) return null
+    if (url.protocol !== 'https:' || url.port || /(^|\.)gays-cruising\.com$/i.test(url.hostname) ||
       !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(url.hostname) || /\.(local|internal|test)$/i.test(url.hostname)) return null
     url.search = ''
     url.hash = ''
