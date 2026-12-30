@@ -226,18 +226,15 @@ describe('AdminOperationalOverview — Jump to', () => {
   it('distinguishes unavailable counts from real zeroes', () => {
     // `milestones` is declared as a countTable in adminNavigation but is not in
     // get_admin_counts' reltuples list.
-    mockCounts.mockReturnValue(counts({ events: 32000, redirects: 0 }));
+    mockCounts.mockReturnValue(counts({ events: 32000, guides: 0 }));
     render();
     const jump = screen.getByRole('region', { name: /jump to/i });
     const milestones = within(jump).getByRole('link', { name: /Milestones/ });
     expect(milestones.textContent).toContain('Count unavailable');
     expect(milestones.textContent).not.toContain('0');
     expect(within(jump).getByRole('link', { name: /Events/ }).textContent).toContain('32.0k');
-    // The redirects table is labelled "Short links & QR" since it moved to the
-    // Marketing section (#6537); a real zero still renders as "0".
-    expect(within(jump).getByRole('link', { name: /Short links & QR/ }).textContent).toBe(
-      'Short links & QR0',
-    );
+    expect(within(jump).getByRole('link', { name: /Guides/ }).textContent).toBe('Guides0');
+    expect(within(jump).queryByRole('link', { name: /Short links & QR/ })).toBeNull();
   });
 });
 

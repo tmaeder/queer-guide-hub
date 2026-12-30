@@ -53,4 +53,6 @@ Linking is explicit. Account, claim and listing details remain in their original
 
 [Twenty's CRM](https://twenty.com/) and [project feature overview](https://github.com/twentyhq/twenty) provided the reference for linked people and companies, opportunity stages, tasks and notes. Queer Guide maps these to member and organisation records, relationship stages, owned follow-ups and a private activity history.
 
-Production schema version is `20261217083607_backend_crm`. The isolated contact-center runner also exercises CRM access control, search, link replay, stale edits, consent lookup and source erasure.
+Contacts & follow-ups uses `crm_queue` to read Guide accounts, canonical organisations and standalone CRM records together. The Members and Businesses URLs select filters. Search covers names, email, contacts, private notes, next steps and linked ticket numbers. Browsing never creates a record. First interaction creates the backing relationship through `crm_save`. Completing a follow-up clears only the date and next step. Undo checks the new version before restoring them.
+
+Apply `*_unified_crm_queue.sql` after `20261217083607_backend_crm.sql` before deploying the workspace. The isolated contact-center runner also exercises CRM access control, search, link replay, stale edits, consent lookup and source erasure.

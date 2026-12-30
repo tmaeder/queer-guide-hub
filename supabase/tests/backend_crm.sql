@@ -9,6 +9,13 @@ insert into public.email_subscribers(email,status) values ('organizer@example.in
 insert into public.email_suppressions(email) values ('organizer@example.invalid');
 insert into public.affiliate_partners(organization_id,partner_name,enabled)
 values ('10000000-0000-0000-0000-000000000001','Pride affiliate',true);
+insert into public.email_outbox(id,recipient_email,template_key,status,payload,erased_at) values
+ (gen_random_uuid(),'Organizer@Example.invalid','welcome','delivered','{"subject":"Welcome","text":"Hello https://example.invalid/secret"}',null),
+ (gen_random_uuid(),'organizer@example.invalid','login_code','accepted','{"subject":"secret","text":"secret"}',null),
+ (gen_random_uuid(),'other@example.invalid','welcome','delivered','{"subject":"secret"}',null),
+ (gen_random_uuid(),'organizer@example.invalid','welcome','delivered','{"subject":"secret"}',now());
+insert into public.notifications(user_id,type,title) select id,'system','Hello' from auth.users;
+insert into public.notifications(user_id,type,title) select id,'dm','secret' from auth.users;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
 
@@ -24,6 +31,11 @@ declare
   contact uuid;
   detail jsonb;
 begin
+  assert public.crm_queue(p_org=>org)#>>'{rows,0,organization_id}'=org::text;
+  assert public.crm_queue(p_org=>org)#>>'{rows,0,relationship_id}' is null;
+  other := public.crm_save('{"name":"Ticket sender","contact_email":"ticket@example.invalid"}',p_ticket=>ticket);
+  assert public.crm_detail(other)#>>'{contacts,0,email}'='ticket@example.invalid';
+  perform public.crm_ticket_link(other,ticket,true);
   relationship := public.crm_save(payload,p_ticket => ticket);
   assert public.crm_detail(p_ticket => ticket)->>'id' = relationship::text;
   assert public.crm_detail(relationship)->>'claim_status' = 'verified';
@@ -45,6 +57,16 @@ begin
   perform public.crm_note(relationship,'Review with events team');
   perform public.crm_contact_save(relationship,'{"name":"Test organiser","email":"Organizer@Example.Invalid","role":"Director"}');
   assert (public.crm_list('organizer@example.invalid')->>'total')::integer = 1;
+  assert public.crm_queue('Review with events team','due')#>>'{rows,0,relationship_id}'=relationship::text;
+  assert public.crm_queue('organizer@example.invalid','businesses')->>'total'='1';
+  assert public.crm_queue('test pride')->>'total'='1';
+  assert public.crm_queue(p_org=>org)->>'due'='1';
+  detail := public.crm_history(relationship,p_filter=>'messages');
+  assert detail->>'total'='2' and detail::text not like '%secret%';
+  assert detail->'rows' @> '[{"body":"Hello [link]","status":"delivered"}]';
+  assert public.crm_history(relationship,p_filter=>'messages',p_page=>1)->'rows'='[]';
+  assert public.crm_history(relationship)->'rows' @> '[{"kind":"contact_added","body":"Test organiser · Director"},{"kind":"ticket_event"}]';
+  assert public.crm_history(p_member=>actor)->>'total'='1';
   detail := public.crm_detail(relationship);
   assert detail#>>'{contacts,0,subscription_status}' = 'suppressed';
   assert detail#>>'{contacts,0,subscriber_id}' is not null;
@@ -88,6 +110,9 @@ begin
   perform public.crm_ticket_link(relationship,ticket);
 
   perform public.crm_save(payload || jsonb_build_object('stage','closed','member_id',actor),relationship,1);
+  assert public.crm_queue(p_org=>org,p_member=>actor)->>'total'='1';
+  assert public.crm_queue('Test Pride','members')->>'total'='1';
+  assert public.crm_queue('Test Pride','due')->>'total'='0';
   assert public.crm_member(actor)->>'relationship_id' = relationship::text;
   assert public.crm_members()->'rows' @> jsonb_build_array(jsonb_build_object(
     'id',actor,'has_profile',false,'relationship_id',relationship));
@@ -111,6 +136,16 @@ $$;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
 do $$
 begin
+  begin
+    perform public.crm_history();
+    raise exception 'Nonadmin history allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.crm_queue();
+    raise exception 'Nonadmin queue allowed';
+  exception when insufficient_privilege then null;
+  end;
   begin
     perform public.crm_list();
     raise exception 'Nonadmin list allowed';
