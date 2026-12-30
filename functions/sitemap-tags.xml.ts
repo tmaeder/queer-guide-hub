@@ -1,3 +1,4 @@
+import { knowledgeFormat } from '../src/lib/knowledge/indexPolicy';
 import {
   withEdgeCache,
   fetchRows,
@@ -18,7 +19,10 @@ export const onRequest: PagesFunction<Env> = withEdgeCache(async ({ env }) => {
     'slug=not.is.null&status=eq.active&seo_indexable=eq.true',
   );
   const entries: SitemapEntry[] = rows
-    .filter((r) => typeof r.slug === 'string' && (r.slug as string).length > 0)
+    .filter(
+      (r) =>
+        typeof r.slug === 'string' && r.slug.length > 0 && knowledgeFormat(r.slug) !== 'hidden',
+    )
     .map((r) => ({
       loc: `${ORIGIN}/tags/${encodeURIComponent(r.slug as string)}`,
       lastmod: typeof r.updated_at === 'string' ? (r.updated_at as string).slice(0, 10) : undefined,
