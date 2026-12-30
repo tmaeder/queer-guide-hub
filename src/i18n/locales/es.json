@@ -9492,6 +9492,13 @@
     }
   },
   "goingOut": {
+    "when": {
+      "tonight": "Esta noche",
+      "this-weekend": "Este fin de semana",
+      "next-7-days": "Próximos 7 días",
+      "pickDay": "Elegir fecha",
+      "label": "Cuándo"
+    },
     "events": {
       "filterLabel": "Tipo de evento",
       "all": "Todos los eventos",
