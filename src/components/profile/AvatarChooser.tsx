@@ -903,7 +903,7 @@ export function AvatarChooser({
                 alt={t('settings.avatar.import.previewAlt', {
                   defaultValue: 'Imported avatar preview',
                 })}
-                className="w-16 h-16 rounded-full object-cover"
+                className="w-16 h-16 rounded-full object-contain"
               />
               <div className="flex gap-2">
                 <Button onClick={confirmImport} disabled={busy}>

@@ -140,7 +140,7 @@ export function SwipeDeck({ cards, onLike, onPass, className }: SwipeDeckProps) 
                 {card.avatar_url ? (
                   <MemberPhotoImg
                     src={card.avatar_url}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-contain"
                     draggable={false}
                     fallback={null}
                   />
