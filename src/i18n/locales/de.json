@@ -2428,7 +2428,9 @@
       "officialDetails": "Offizielle Veranstaltungsdetails",
       "admission": "Einlass",
       "dressCode": "Dresscode",
-      "priceUpTo": "Bis zu {{price}}"
+      "priceUpTo": "Bis zu {{price}}",
+      "entryInDescription": "Preise siehe „Über“",
+      "dateExpected": "Voraussichtlich {{month}} · Termin noch nicht bestätigt"
     },
     "typeLegend": "Event-Symbole & Arten",
     "card": {
@@ -2717,7 +2719,11 @@
       "week": "Pride Week"
     },
     "removeFromTrip": "Aus Reise entfernen",
-    "saveToTrip": "In Reise speichern"
+    "saveToTrip": "In Reise speichern",
+    "partOfEdition": "Teil von {{name}}",
+    "dateExpected": "Voraussichtlich {{month}}",
+    "festivalBreadcrumb": "Festival und Ausgabe",
+    "editionBreadcrumb": "Ausgabe {{year}}"
   },
   "venues": {
     "title": "Orte",
@@ -3863,7 +3869,8 @@
       },
       "cruises": "Kreuzfahrten",
       "tours": "Touren",
-      "retreats": "Retreats"
+      "retreats": "Retreats",
+      "festivals": "Festivals"
     },
     "intents": {
       "knowledge": {
@@ -4750,7 +4757,20 @@
       "filterRight": "Recht",
       "refresh": "Aktualisieren",
       "emptyBrowseEvents": "Veranstaltungen ansehen",
-      "loadMore": "Weitere Artikel laden"
+      "loadMore": "Weitere Artikel laden",
+      "editorsPick": "Tipp der Redaktion",
+      "latestHeadlines": "Neueste Schlagzeilen",
+      "browseNews": "News ansehen",
+      "searchArchive": "Alle News durchsuchen",
+      "refreshError": "Einige News konnten nicht geladen werden. Versuche es noch einmal.",
+      "noStories": "Noch keine Beiträge. Schau bald wieder vorbei oder stöbere im Archiv.",
+      "loadingStories": "News werden geladen",
+      "archiveEyebrow": "Weiterlesen",
+      "archiveBody": "Errungene Rechte, erkämpfte Rechte, lange Nächte und die Menschen dahinter. Durchsuche das ganze Archiv nach Thema, Ort oder Datum.",
+      "openArchive": "Archiv öffnen",
+      "articlesByAuthor": "Artikel von {{author}}",
+      "authorArchiveLede": "Beiträge unter diesem Namen auf Queer Guide.",
+      "showAllNews": "Alle News zeigen"
     },
     "newsDetail": {
       "notFound": "Artikel nicht gefunden",
@@ -5195,7 +5215,13 @@
       "productsCount": "{{count}} Produkte",
       "roleSeller": "Shop",
       "kindVenue": "Ort",
-      "noArticles": "Noch keine Artikel."
+      "noArticles": "Noch keine Artikel.",
+      "nearbyPlace": "1 Ort in der Nähe",
+      "nearbyPlaces": "{{count}} Orte in der Nähe",
+      "nearbyEvent": "1 Event in der Nähe",
+      "nearbyEvents": "{{count}} Events in der Nähe",
+      "nearbyStay": "1 Unterkunft in der Nähe",
+      "nearbyStays": "{{count}} Unterkünfte in der Nähe"
     },
     "professions": {
       "notFound": "Beruf nicht gefunden",
@@ -6445,7 +6471,8 @@
       "atSpot_other": "{{count}} Orte an dieser Stelle",
       "showAll": "Alle Orte im Blick",
       "stackListLabel": "Orte an dieser Stelle",
-      "showOnMap": "{{name}} auf der Karte zeigen"
+      "showOnMap": "{{name}} auf der Karte zeigen",
+      "show": "Orte in der Nähe zeigen"
     },
     "firstRun": {
       "spotsInView_one": "{{count}} queerer Spot im Blick",
@@ -6471,7 +6498,8 @@
       "emptyOpenNow": "Gerade ist hier nichts geöffnet — „Jetzt geöffnet“ ausschalten oder später versuchen.",
       "emptyTimeRange": "Keine Events in diesem Zeitraum — Zeitraum erweitern oder Karte bewegen.",
       "emptySearch": "Keine Treffer für „{{query}}“ hier — Suche löschen oder Karte bewegen.",
-      "emptyDefault": "Hier gibt es noch keine Spots — bewege die Karte oder trag einen ein."
+      "emptyDefault": "Hier gibt es noch keine Spots — bewege die Karte oder trag einen ein.",
+      "noLines": "Alle Linien sind ausgeschaltet. Schalte unter „Linien“ eine ein."
     },
     "layers": {
       "venues": "Orte",
@@ -6505,10 +6533,41 @@
       "T": "Reise & Übernachtung"
     },
     "key": {
-      "saved": "Abzeichen = von dir gespeichert"
+      "saved": "Abzeichen = von dir gespeichert",
+      "areas": "Gebiete",
+      "live": "Pulsierend = jetzt geöffnet / live",
+      "density": "Dichte queeren Lebens",
+      "fewer": "Weniger",
+      "lines": "Linien",
+      "more": "Mehr",
+      "featured": "Doppelter Ring = empfohlen"
     },
     "notice": {
       "noRoute": "Hier gibt es noch keine Route."
+    },
+    "bar": {
+      "filters": "Filter",
+      "search": "Karte durchsuchen",
+      "lines": "Linien"
+    },
+    "controls": {
+      "when": "Wann",
+      "gettingAround": "Unterwegs vor Ort",
+      "view": "Ansicht",
+      "yours": "Deine",
+      "narrow": "Eingrenzen",
+      "actions": "Diese Karte"
+    },
+    "filters": {
+      "openNow": "Jetzt geöffnet",
+      "customDates": "Genaue Daten wählen",
+      "saved": "Nur gespeicherte",
+      "sharedMobility": "Leihräder & E-Scooter"
+    },
+    "actions": {
+      "locate": "Mein Standort",
+      "fit": "Auf Ergebnisse zoomen",
+      "share": "Diese Ansicht teilen"
     }
   },
   "cities": {
@@ -9723,6 +9782,12 @@
       "noOrgs": "Für {{where}} sind noch keine Organisationen eingetragen.",
       "noNeighbourhoods": "Für {{where}} sind noch keine Viertel eingetragen.",
       "noneForFilter": "Für {{where}} ist unter diesem Filter noch nichts eingetragen."
+    },
+    "festivals": {
+      "here": "in deiner Stadt",
+      "label": "Highlights",
+      "from": "Ab {{when}}",
+      "all": "Alle Festivals"
     }
   },
   "emailPreferences": {
@@ -10020,7 +10085,9 @@
     "card": {
       "inDays_one": "In {{count}} Tag",
       "inDays_other": "In {{count}} Tagen",
-      "explore": "Festival entdecken"
+      "explore": "Festival entdecken",
+      "now": "Läuft gerade",
+      "tomorrow": "Morgen"
     },
     "directoryIntro": "Finde deinen nächsten Pride, dein nächstes Festival oder Wochenende unterwegs. Entdecke Termine und Programm und plane deine Reise.",
     "exploreCities": "Städte entdecken",
@@ -10031,8 +10098,80 @@
       "destination": "Mach eine Reise daraus",
       "destinationHint": "Entdecke {{city}} auch abseits des Festivals: Ausgehtipps und weitere Events für deinen Aufenthalt.",
       "exploreCity": "{{city}} entdecken",
-      "cityEvents": "Weitere Events in {{city}}"
-    }
+      "cityEvents": "Weitere Events in {{city}}",
+      "website": "Webseite",
+      "factLength": "Dauer",
+      "factWhere": "Wo",
+      "editions": "Ausgaben",
+      "metaEdition": "{{name}} in {{place}}: nächste Ausgabe {{dates}}, mit Terminen und Programm.",
+      "metaPast": "{{name}} in {{place}}: vergangene Ausgaben.",
+      "notFound": "Festival nicht gefunden",
+      "back": "Alle Festivals",
+      "statusNone": "Kein Termin angekündigt",
+      "factDates": "Termin",
+      "factProgramme": "Programm",
+      "openEdition": "Ausgabe {{year}}",
+      "tickets": "Tickets",
+      "addCalendar": "In den Kalender",
+      "about": "Über das Festival",
+      "readOn": "Mehr auf der Seite zur Ausgabe {{year}}",
+      "programmePreview": "Programmvorschau",
+      "allSessions_one": "Programm {{year}} ansehen ({{count}} Programmpunkt)",
+      "allSessions_other": "Programm {{year}} ansehen ({{count}} Programmpunkte)",
+      "noProgramme": "Noch kein Programm eingetragen.",
+      "noProgrammeExplanation": "Hier sind noch keine Programmpunkte eingetragen. Ankündigungen findest du auf der offiziellen Website. Angaben zur Ausgabe und Tickets sind weiter verfügbar.",
+      "noNext": "Noch keine kommende Ausgabe eingetragen.",
+      "past": "Vergangen",
+      "upcoming": "Demnächst",
+      "around": "Etwa zur selben Zeit"
+    },
+    "type": {
+      "fetish": "Leder & Fetisch",
+      "bear": "Bär",
+      "sports": "Sport",
+      "other": "Sonstiges",
+      "all": "Alle",
+      "pride": "Pride",
+      "festival": "Festival",
+      "circuit": "Circuit",
+      "film": "Film"
+    },
+    "cityFilter": "Stadt",
+    "loadFailed": "Diese Daten konnten gerade nicht geladen werden.",
+    "onNow": "Läuft gerade",
+    "coverage": {
+      "listed_one": "{{count}} Programmpunkt eingetragen",
+      "listed_other": "{{count}} Programmpunkte eingetragen",
+      "loading": "Programmstand wird geprüft…",
+      "error": "Der Programmstand konnte nicht geladen werden.",
+      "partial": "Import unvollständig. Weitere Programmpunkte findest du im offiziellen Programm.",
+      "notFound": "Bei der letzten Prüfung wurde kein Programm gefunden. Ob schon eines angekündigt ist, ist nicht bestätigt.",
+      "unverified": "Ob das Programm vollständig ist, ist nicht geprüft. Sieh vor dem Planen ins offizielle Programm.",
+      "checked": "Zuletzt geprüft: {{date}}"
+    },
+    "datesUnannounced": "Termin noch nicht angekündigt",
+    "lastEdition": "Letzte Ausgabe: {{year}}",
+    "programmeLoading": "Programm wird geladen…",
+    "programmeError": "Das Programm konnte nicht geladen werden.",
+    "eyebrow": "Festivals",
+    "metaTitle": "LGBTQ+ Festivals und Prides | Queer Guide",
+    "directoryMeta": "Prides, Leder-Wochenenden, Bären-Wochen, Filmfestivals und queere Festivals weltweit, mit Terminen und Programm.",
+    "title": "Festivals und Prides",
+    "searchPlaceholder": "Festival, Stadt oder Land",
+    "searchLabel": "Festivals suchen",
+    "editionStatus": "Termin der Ausgabe",
+    "upcoming": "Demnächst",
+    "cityPlaceholder": "Stadt oder mehrere, durch Kommas getrennt",
+    "from": "Von",
+    "to": "Bis",
+    "filterLabel": "Art",
+    "monthNav": "Zu einem Monat springen",
+    "onNowShort": "Jetzt",
+    "undatedSummary_one": "{{count}} Festival noch ohne Termin",
+    "undatedSummary_other": "{{count}} Festivals noch ohne Termin",
+    "clearFilters": "Filter zurücksetzen",
+    "emptyFiltered": "Keine Festivals passen zu dieser Suche.",
+    "empty": "Noch keine Festivals dieser Art."
   },
   "nearby": {
     "layers": {
@@ -11055,5 +11194,18 @@
     "news": "Nachrichten",
     "venues": "Locations",
     "places": "Orte"
+  },
+  "prefs": {
+    "saveDefault": {
+      "save": "Speichern",
+      "dismiss": "Nicht jetzt",
+      "budget": "Diese Preisspanne als Standard verwenden? Sie gilt dann für künftige Suchen."
+    }
+  },
+  "observances": {
+    "partOf": "Teil von {{name}}",
+    "facet": {
+      "label": "Aktionstag"
+    }
   }
 }

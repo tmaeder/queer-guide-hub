@@ -126,7 +126,7 @@ export function MapNotice({
     body = (
       <span className="max-w-xs text-center">
         {t('map.canvas.noLines', {
-          defaultValue: 'Every line is switched off — turn one on under Lines.',
+          defaultValue: 'Every line is switched off. Turn one on under Lines.',
         })}
       </span>
     );

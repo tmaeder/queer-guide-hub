@@ -2188,7 +2188,9 @@
       "officialDetails": "Détails officiels de l'événement",
       "admission": "Entrée",
       "dressCode": "Code vestimentaire",
-      "priceUpTo": "Jusqu'à {{price}}"
+      "priceUpTo": "Jusqu'à {{price}}",
+      "entryInDescription": "Prix : voir « À propos »",
+      "dateExpected": "Prévu : {{month}} · date non confirmée"
     },
     "typeLegend": "Icônes et types d’événements",
     "card": {
@@ -2477,7 +2479,11 @@
       "week": "Semaine des Fiertés"
     },
     "removeFromTrip": "Retirer du voyage",
-    "saveToTrip": "Enregistrer dans un voyage"
+    "saveToTrip": "Enregistrer dans un voyage",
+    "partOfEdition": "Fait partie de {{name}}",
+    "dateExpected": "Prévu : {{month}}",
+    "festivalBreadcrumb": "Festival et édition",
+    "editionBreadcrumb": "Édition {{year}}"
   },
   "venues": {
     "title": "Lieux",
@@ -3867,7 +3873,8 @@
       },
       "cruises": "Croisières",
       "tours": "Circuits",
-      "retreats": "Retraites"
+      "retreats": "Retraites",
+      "festivals": "Festivals"
     },
     "intents": {
       "knowledge": {
@@ -4754,7 +4761,20 @@
       "filterRight": "Droit",
       "refresh": "Actualiser",
       "emptyBrowseEvents": "Parcourir les événements",
-      "loadMore": "Charger plus d'articles"
+      "loadMore": "Charger plus d'articles",
+      "editorsPick": "Choix de la rédaction",
+      "latestHeadlines": "Derniers titres",
+      "browseNews": "Parcourir les actualités",
+      "searchArchive": "Rechercher dans toutes les actualités",
+      "refreshError": "Certaines actualités n’ont pas pu être chargées. Réessaie.",
+      "noStories": "Aucun article pour l’instant. Reviens bientôt ou parcours les archives.",
+      "loadingStories": "Chargement des actualités",
+      "archiveEyebrow": "Continuer la lecture",
+      "archiveBody": "Droits obtenus, droits défendus, nuits de fête et celles et ceux qui les ont faites. Cherche dans toutes les archives par thème, lieu ou date.",
+      "openArchive": "Ouvrir les archives",
+      "articlesByAuthor": "Articles de {{author}}",
+      "authorArchiveLede": "Articles publiés sous cette signature sur Queer Guide.",
+      "showAllNews": "Afficher toutes les actualités"
     },
     "newsDetail": {
       "notFound": "Article introuvable",
@@ -5199,7 +5219,13 @@
       "productsCount": "{{count}} produits",
       "roleSeller": "Boutique",
       "kindVenue": "Lieu",
-      "noArticles": "Aucun article pour le moment."
+      "noArticles": "Aucun article pour le moment.",
+      "nearbyPlace": "1 lieu à proximité",
+      "nearbyPlaces": "{{count}} lieux à proximité",
+      "nearbyEvent": "1 événement à proximité",
+      "nearbyEvents": "{{count}} événements à proximité",
+      "nearbyStay": "1 hébergement à proximité",
+      "nearbyStays": "{{count}} hébergements à proximité"
     },
     "professions": {
       "notFound": "Profession introuvable",
@@ -6449,7 +6475,8 @@
       "atSpot_other": "{{count}} lieux à cet endroit",
       "showAll": "Tous les lieux visibles",
       "stackListLabel": "Lieux à cet endroit",
-      "showOnMap": "Afficher {{name}} sur la carte"
+      "showOnMap": "Afficher {{name}} sur la carte",
+      "show": "Afficher les lieux à proximité"
     },
     "firstRun": {
       "spotsInView_one": "{{count}} lieu queer visible",
@@ -6475,7 +6502,8 @@
       "emptyOpenNow": "Rien d’ouvert en ce moment dans cette zone. Désactive « Ouvert maintenant » ou réessaie plus tard.",
       "emptyTimeRange": "Aucun événement ici sur cette période. Élargis les dates ou la zone.",
       "emptySearch": "Aucun résultat pour « {{query}} » ici. Efface la recherche ou élargis la zone.",
-      "emptyDefault": "Aucun lieu ici pour l’instant. Déplace la carte, dézoome ou ajoute un lieu."
+      "emptyDefault": "Aucun lieu ici pour l’instant. Déplace la carte, dézoome ou ajoute un lieu.",
+      "noLines": "Toutes les lignes sont désactivées. Active-en une dans « Lignes »."
     },
     "layers": {
       "venues": "Lieux",
@@ -6509,10 +6537,41 @@
       "T": "Voyage et hébergement"
     },
     "key": {
-      "saved": "Badge = enregistré par vous"
+      "saved": "Badge = enregistré par vous",
+      "areas": "Zones",
+      "live": "Clignotant = ouvert maintenant / en direct",
+      "density": "Densité de la vie queer",
+      "fewer": "Moins",
+      "lines": "Lignes",
+      "more": "Plus",
+      "featured": "Double anneau = à la une"
     },
     "notice": {
       "noRoute": "Aucun itinéraire à afficher ici pour l'instant."
+    },
+    "bar": {
+      "filters": "Filtres",
+      "search": "Rechercher sur cette carte",
+      "lines": "Lignes"
+    },
+    "controls": {
+      "when": "Quand",
+      "gettingAround": "Se déplacer",
+      "view": "Affichage",
+      "yours": "À toi",
+      "narrow": "Affiner",
+      "actions": "Cette carte"
+    },
+    "filters": {
+      "openNow": "Ouvert maintenant",
+      "customDates": "Choisir des dates précises",
+      "saved": "Enregistrés uniquement",
+      "sharedMobility": "Vélos et trottinettes en libre-service"
+    },
+    "actions": {
+      "locate": "Ma position",
+      "fit": "Ajuster aux résultats",
+      "share": "Partager cette vue"
     }
   },
   "cities": {
@@ -9727,6 +9786,12 @@
       "noOrgs": "Aucune organisation répertoriée pour {{where}} pour le moment.",
       "noNeighbourhoods": "Aucun quartier répertorié pour {{where}} pour le moment.",
       "noneForFilter": "Rien de répertorié pour {{where}} avec ce filtre pour le moment."
+    },
+    "festivals": {
+      "here": "dans ta ville",
+      "label": "Temps forts",
+      "from": "À partir du {{when}}",
+      "all": "Tous les festivals"
     }
   },
   "emailPreferences": {
@@ -10024,7 +10089,9 @@
     "card": {
       "inDays_one": "Dans {{count}} jour",
       "inDays_other": "Dans {{count}} jours",
-      "explore": "Découvrir le festival"
+      "explore": "Découvrir le festival",
+      "now": "En cours",
+      "tomorrow": "Demain"
     },
     "directoryIntro": "Trouvez votre prochaine Pride, votre prochain festival ou week-end. Découvrez les dates et le programme et préparez votre voyage.",
     "exploreCities": "Explorer les villes",
@@ -10035,8 +10102,80 @@
       "destination": "Profitez-en pour voyager",
       "destinationHint": "Découvrez {{city}} au-delà du festival : des lieux où sortir et d’autres événements pendant votre séjour.",
       "exploreCity": "Explorer {{city}}",
-      "cityEvents": "Autres événements à {{city}}"
-    }
+      "cityEvents": "Autres événements à {{city}}",
+      "website": "Site web",
+      "factLength": "Durée",
+      "factWhere": "Où",
+      "editions": "Éditions",
+      "metaEdition": "{{name}} à {{place}} : prochaine édition {{dates}}, avec dates et programme.",
+      "metaPast": "{{name}} à {{place}} : éditions passées.",
+      "notFound": "Festival introuvable",
+      "back": "Tous les festivals",
+      "statusNone": "Aucune date annoncée",
+      "factDates": "Dates",
+      "factProgramme": "Programme",
+      "openEdition": "Édition {{year}}",
+      "tickets": "Billets",
+      "addCalendar": "Ajouter au calendrier",
+      "about": "À propos du festival",
+      "readOn": "En savoir plus sur la page de l’édition {{year}}",
+      "programmePreview": "Aperçu du programme",
+      "allSessions_one": "Voir le programme {{year}} ({{count}} séance)",
+      "allSessions_other": "Voir le programme {{year}} ({{count}} séances)",
+      "noProgramme": "Aucun programme répertorié pour l’instant.",
+      "noProgrammeExplanation": "Aucune séance répertoriée ici pour l’instant. Consulte les annonces sur le site officiel. Les détails de l’édition et les billets restent disponibles.",
+      "noNext": "Aucune prochaine édition répertoriée pour l’instant.",
+      "past": "Passée",
+      "upcoming": "À venir",
+      "around": "Vers les mêmes dates"
+    },
+    "type": {
+      "fetish": "Cuir et fétichisme",
+      "bear": "Ours",
+      "sports": "Sport",
+      "other": "Autre",
+      "all": "Tous",
+      "pride": "Pride",
+      "festival": "Festival",
+      "circuit": "Circuit",
+      "film": "Cinéma"
+    },
+    "cityFilter": "Ville",
+    "loadFailed": "Impossible de charger ces données pour le moment.",
+    "onNow": "En cours",
+    "coverage": {
+      "listed_one": "{{count}} séance répertoriée",
+      "listed_other": "{{count}} séances répertoriées",
+      "loading": "Vérification du programme…",
+      "error": "Impossible de charger l’état du programme.",
+      "partial": "Import incomplet. Consulte le programme officiel pour voir les autres séances.",
+      "notFound": "Aucun programme trouvé lors de la dernière vérification. Nous n’avons pas confirmé s’il a été annoncé.",
+      "unverified": "Nous n’avons pas vérifié si le programme est complet. Consulte le programme officiel avant de t’organiser.",
+      "checked": "Dernière vérification : {{date}}"
+    },
+    "datesUnannounced": "Dates non annoncées",
+    "lastEdition": "Dernière édition : {{year}}",
+    "programmeLoading": "Chargement du programme…",
+    "programmeError": "Impossible de charger le programme.",
+    "eyebrow": "Festivals",
+    "metaTitle": "Festivals et Prides LGBTQ+ | Queer Guide",
+    "directoryMeta": "Prides, week-ends cuir, semaines bear, festivals de cinéma et festivals queer du monde entier, avec dates et programmes.",
+    "title": "Festivals et Prides",
+    "searchPlaceholder": "Festival, ville ou pays",
+    "searchLabel": "Rechercher des festivals",
+    "editionStatus": "Dates de l’édition",
+    "upcoming": "À venir",
+    "cityPlaceholder": "Ville, ou plusieurs séparées par des virgules",
+    "from": "Du",
+    "to": "Au",
+    "filterLabel": "Type",
+    "monthNav": "Aller à un mois",
+    "onNowShort": "Maintenant",
+    "undatedSummary_one": "{{count}} festival en attente de dates",
+    "undatedSummary_other": "{{count}} festivals en attente de dates",
+    "clearFilters": "Effacer les filtres",
+    "emptyFiltered": "Aucun festival ne correspond à cette recherche.",
+    "empty": "Aucun festival de ce type pour l’instant."
   },
   "nearby": {
     "layers": {
@@ -11059,5 +11198,18 @@
     "news": "Actualités",
     "venues": "Établissements",
     "places": "Destinations"
+  },
+  "prefs": {
+    "saveDefault": {
+      "save": "Enregistrer",
+      "dismiss": "Pas maintenant",
+      "budget": "Utiliser cette fourchette de prix par défaut ? Elle s’appliquera aux prochaines recherches."
+    }
+  },
+  "observances": {
+    "partOf": "Fait partie de {{name}}",
+    "facet": {
+      "label": "Journée de sensibilisation"
+    }
   }
 }

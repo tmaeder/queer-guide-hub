@@ -2184,7 +2184,9 @@
       "officialDetails": "官方活动详情",
       "admission": "入场条件",
       "dressCode": "着装要求",
-      "priceUpTo": "最高 {{price}}"
+      "priceUpTo": "最高 {{price}}",
+      "entryInDescription": "价格见“关于”",
+      "dateExpected": "预计{{month}} · 日期尚未确认"
     },
     "typeLegend": "活动图标与类型",
     "card": {
@@ -2473,7 +2475,11 @@
       "week": "骄傲周"
     },
     "removeFromTrip": "从行程中移除",
-    "saveToTrip": "保存到行程"
+    "saveToTrip": "保存到行程",
+    "partOfEdition": "属于：{{name}}",
+    "dateExpected": "预计{{month}}",
+    "festivalBreadcrumb": "节庆与届次",
+    "editionBreadcrumb": "{{year}} 年届"
   },
   "venues": {
     "title": "场所",
@@ -3863,7 +3869,8 @@
       },
       "cruises": "邮轮",
       "tours": "游览",
-      "retreats": "静修"
+      "retreats": "静修",
+      "festivals": "节庆"
     },
     "intents": {
       "knowledge": {
@@ -4750,7 +4757,20 @@
       "filterRight": "权利",
       "refresh": "刷新",
       "emptyBrowseEvents": "浏览活动",
-      "loadMore": "加载更多文章"
+      "loadMore": "加载更多文章",
+      "editorsPick": "编辑精选",
+      "latestHeadlines": "最新头条",
+      "browseNews": "浏览新闻",
+      "searchArchive": "搜索全部新闻",
+      "refreshError": "部分新闻未能加载。请重试。",
+      "noStories": "暂无报道。请稍后再来或浏览存档。",
+      "loadingStories": "正在加载新闻",
+      "archiveEyebrow": "继续阅读",
+      "archiveBody": "赢得的权利、争取的权利、夜生活以及背后的人们。按主题、地点或日期搜索完整存档。",
+      "openArchive": "打开存档",
+      "articlesByAuthor": "{{author}}的文章",
+      "authorArchiveLede": "Queer Guide 上以此署名发布的报道。",
+      "showAllNews": "显示全部新闻"
     },
     "newsDetail": {
       "notFound": "未找到文章",
@@ -5195,7 +5215,13 @@
       "productsCount": "{{count}} 件商品",
       "roleSeller": "商店",
       "kindVenue": "场所",
-      "noArticles": "暂无文章。"
+      "noArticles": "暂无文章。",
+      "nearbyPlace": "附近 1 个地点",
+      "nearbyPlaces": "附近 {{count}} 个地点",
+      "nearbyEvent": "附近 1 个活动",
+      "nearbyEvents": "附近 {{count}} 个活动",
+      "nearbyStay": "附近 1 处住宿",
+      "nearbyStays": "附近 {{count}} 处住宿"
     },
     "professions": {
       "notFound": "未找到该职业",
@@ -6445,7 +6471,8 @@
       "atSpot_other": "此处 {{count}} 个地点",
       "showAll": "视野内的所有地点",
       "stackListLabel": "此处的地点",
-      "showOnMap": "在地图上显示{{name}}"
+      "showOnMap": "在地图上显示{{name}}",
+      "show": "显示附近地点"
     },
     "firstRun": {
       "spotsInView_one": "视野内 {{count}} 个酷儿地点",
@@ -6471,7 +6498,8 @@
       "emptyOpenNow": "视野内目前没有正在营业的地点。请关闭“现在营业”，或稍后再试。",
       "emptyTimeRange": "此处在该时间范围内没有活动。请放宽日期或扩大地图范围。",
       "emptySearch": "此处没有与“{{query}}”匹配的结果。请清除搜索或扩大地图范围。",
-      "emptyDefault": "这里还没有地点。请移动或缩小地图，或添加一个地点。"
+      "emptyDefault": "这里还没有地点。请移动或缩小地图，或添加一个地点。",
+      "noLines": "所有线路均已关闭。请在“线路”中开启一条。"
     },
     "layers": {
       "venues": "场所",
@@ -6505,10 +6533,41 @@
       "T": "出行与住宿"
     },
     "key": {
-      "saved": "徽章 = 已收藏"
+      "saved": "徽章 = 已收藏",
+      "areas": "区域",
+      "live": "闪动 = 正在营业 / 进行中",
+      "density": "酷儿生活密度",
+      "fewer": "较少",
+      "lines": "线路",
+      "more": "较多",
+      "featured": "双圈 = 精选"
     },
     "notice": {
       "noRoute": "这里暂无可显示的路线。"
+    },
+    "bar": {
+      "filters": "筛选",
+      "search": "搜索此地图",
+      "lines": "线路"
+    },
+    "controls": {
+      "when": "时间",
+      "gettingAround": "市内交通",
+      "view": "视图",
+      "yours": "你的",
+      "narrow": "缩小范围",
+      "actions": "此地图"
+    },
+    "filters": {
+      "openNow": "现在营业",
+      "customDates": "选择具体日期",
+      "saved": "仅已保存",
+      "sharedMobility": "共享单车和电动滑板车"
+    },
+    "actions": {
+      "locate": "我的位置",
+      "fit": "适应结果范围",
+      "share": "分享此视图"
     }
   },
   "cities": {
@@ -9723,6 +9782,12 @@
       "noOrgs": "{{where}} 暂无已登记的组织。",
       "noNeighbourhoods": "{{where}} 暂无已登记的街区。",
       "noneForFilter": "在此筛选条件下，{{where}} 暂无内容。"
+    },
+    "festivals": {
+      "here": "在你的城市",
+      "label": "亮点",
+      "from": "{{when}}起",
+      "all": "全部节庆"
     }
   },
   "emailPreferences": {
@@ -10020,7 +10085,9 @@
     "card": {
       "inDays_one": "{{count}} 天后",
       "inDays_other": "{{count}} 天后",
-      "explore": "探索节庆"
+      "explore": "探索节庆",
+      "now": "正在进行",
+      "tomorrow": "明天"
     },
     "directoryIntro": "寻找下一场骄傲节、音乐节或周末之旅。了解日期和节目安排，将它们加入你的旅行计划。",
     "exploreCities": "探索城市",
@@ -10031,8 +10098,80 @@
       "destination": "规划一次旅行",
       "destinationHint": "探索节庆之外的{{city}}：发现值得去的地方和旅途中的更多活动。",
       "exploreCity": "探索{{city}}",
-      "cityEvents": "{{city}}的更多活动"
-    }
+      "cityEvents": "{{city}}的更多活动",
+      "website": "网站",
+      "factLength": "时长",
+      "factWhere": "地点",
+      "editions": "届次",
+      "metaEdition": "{{name}}（{{place}}）：下一届 {{dates}}，含日期与日程。",
+      "metaPast": "{{name}}（{{place}}）：往届。",
+      "notFound": "未找到该节庆",
+      "back": "全部节庆",
+      "statusNone": "日期未公布",
+      "factDates": "日期",
+      "factProgramme": "日程",
+      "openEdition": "{{year}} 年届",
+      "tickets": "门票",
+      "addCalendar": "添加到日历",
+      "about": "关于该节庆",
+      "readOn": "在 {{year}} 年届页面阅读更多",
+      "programmePreview": "日程预览",
+      "allSessions_one": "查看 {{year}} 年日程（{{count}} 场）",
+      "allSessions_other": "查看 {{year}} 年日程（{{count}} 场）",
+      "noProgramme": "暂未收录日程。",
+      "noProgrammeExplanation": "此处暂未收录场次。请查看官方网站的公告。届次详情和门票仍可查看。",
+      "noNext": "暂未收录下一届。",
+      "past": "已结束",
+      "upcoming": "即将举行",
+      "around": "同期活动"
+    },
+    "type": {
+      "fetish": "皮革与恋物",
+      "bear": "熊",
+      "sports": "运动",
+      "other": "其他",
+      "all": "全部",
+      "pride": "骄傲节",
+      "festival": "节庆",
+      "circuit": "Circuit 派对",
+      "film": "电影"
+    },
+    "cityFilter": "城市",
+    "loadFailed": "目前无法加载这些数据。",
+    "onNow": "正在进行",
+    "coverage": {
+      "listed_one": "已收录 {{count}} 场",
+      "listed_other": "已收录 {{count}} 场",
+      "loading": "正在检查日程收录情况…",
+      "error": "无法加载日程收录情况。",
+      "partial": "导入不完整。更多场次请查看官方日程。",
+      "notFound": "上次检查时未找到日程。是否已公布尚未核实。",
+      "unverified": "日程是否完整尚未核实。规划前请查看官方日程。",
+      "checked": "上次检查：{{date}}"
+    },
+    "datesUnannounced": "日期未公布",
+    "lastEdition": "最近一届：{{year}}",
+    "programmeLoading": "正在加载日程…",
+    "programmeError": "无法加载日程。",
+    "eyebrow": "节庆",
+    "metaTitle": "LGBTQ+ 节庆与骄傲节 | Queer Guide",
+    "directoryMeta": "全球骄傲节、皮革周末、熊族周、电影节和酷儿节庆，含日期与日程。",
+    "title": "节庆与骄傲节",
+    "searchPlaceholder": "节庆、城市或国家",
+    "searchLabel": "搜索节庆",
+    "editionStatus": "届次日期",
+    "upcoming": "即将举行",
+    "cityPlaceholder": "城市，多个城市用逗号分隔",
+    "from": "从",
+    "to": "至",
+    "filterLabel": "类型",
+    "monthNav": "跳转到月份",
+    "onNowShort": "现在",
+    "undatedSummary_one": "{{count}} 个节庆待定日期",
+    "undatedSummary_other": "{{count}} 个节庆待定日期",
+    "clearFilters": "清除筛选",
+    "emptyFiltered": "没有符合此搜索的节庆。",
+    "empty": "暂无此类节庆。"
   },
   "nearby": {
     "layers": {
@@ -11055,5 +11194,18 @@
     "news": "新闻",
     "venues": "场所",
     "places": "地点"
+  },
+  "prefs": {
+    "saveDefault": {
+      "save": "保存",
+      "dismiss": "暂不",
+      "budget": "将此价格范围设为默认？它将用于以后的搜索。"
+    }
+  },
+  "observances": {
+    "partOf": "属于：{{name}}",
+    "facet": {
+      "label": "主题纪念日"
+    }
   }
 }

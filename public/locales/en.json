@@ -1412,7 +1412,9 @@
       "officialDetails": "Official event details",
       "admission": "Admission",
       "dressCode": "Dress code",
-      "priceUpTo": "Up to {{price}}"
+      "priceUpTo": "Up to {{price}}",
+      "entryInDescription": "See prices in About",
+      "dateExpected": "Expected {{month}} · date not yet confirmed"
     },
     "typeLegend": "Event icons & types",
     "card": {
@@ -1701,7 +1703,11 @@
       "week": "Pride Week"
     },
     "removeFromTrip": "Remove from trip",
-    "saveToTrip": "Save to trip"
+    "saveToTrip": "Save to trip",
+    "partOfEdition": "Part of {{name}}",
+    "dateExpected": "Expected {{month}}",
+    "festivalBreadcrumb": "Festival and edition",
+    "editionBreadcrumb": "{{year}} edition"
   },
   "venues": {
     "title": "Venues",
@@ -4119,7 +4125,8 @@
       },
       "cruises": "Cruises",
       "tours": "Tours",
-      "retreats": "Retreats"
+      "retreats": "Retreats",
+      "festivals": "Festivals"
     },
     "intents": {
       "knowledge": {
@@ -5002,7 +5009,20 @@
       "filterRight": "Right",
       "refresh": "Refresh",
       "emptyBrowseEvents": "Browse events",
-      "loadMore": "Load more articles"
+      "loadMore": "Load more articles",
+      "editorsPick": "Editor’s pick",
+      "latestHeadlines": "Latest headlines",
+      "browseNews": "Browse news",
+      "searchArchive": "Search all news",
+      "refreshError": "Some news could not be loaded. Try again to refresh the feed.",
+      "noStories": "No stories available yet. Check back soon or browse the archive.",
+      "loadingStories": "Loading news",
+      "archiveEyebrow": "Keep reading",
+      "archiveBody": "Rights won, rights fought for, nights out and the people who made them. Search the full archive by topic, place or date.",
+      "openArchive": "Open archive",
+      "articlesByAuthor": "Articles by {{author}}",
+      "authorArchiveLede": "Reporting credited to this byline on Queer Guide.",
+      "showAllNews": "Show all news"
     },
     "newsDetail": {
       "notFound": "Article Not Found",
@@ -5447,7 +5467,13 @@
       "productsCount": "{{count}} products",
       "roleSeller": "Shop",
       "kindVenue": "Venue",
-      "noArticles": "No articles yet."
+      "noArticles": "No articles yet.",
+      "nearbyPlace": "1 nearby place",
+      "nearbyPlaces": "{{count}} nearby places",
+      "nearbyEvent": "1 nearby event",
+      "nearbyEvents": "{{count}} nearby events",
+      "nearbyStay": "1 nearby stay",
+      "nearbyStays": "{{count}} nearby stays"
     },
     "professions": {
       "notFound": "Profession not found",
@@ -6697,7 +6723,8 @@
       "atSpot_other": "{{count}} places at this spot",
       "showAll": "All places in view",
       "stackListLabel": "Places at this spot",
-      "showOnMap": "Show {{name}} on the map"
+      "showOnMap": "Show {{name}} on the map",
+      "show": "Show nearby places"
     },
     "firstRun": {
       "spotsInView_one": "{{count}} queer spot in view",
@@ -6723,7 +6750,8 @@
       "emptyOpenNow": "Nothing open right now in view. Turn off Open now or try later.",
       "emptyTimeRange": "No events in this time range here. Widen the dates or pan out.",
       "emptySearch": "No matches for \"{{query}}\" here. Clear search or pan out.",
-      "emptyDefault": "No spots here yet. Pan, zoom out, or put one on the map."
+      "emptyDefault": "No spots here yet. Pan, zoom out, or put one on the map.",
+      "noLines": "Every line is switched off. Turn one on under Lines."
     },
     "layers": {
       "venues": "Venues",
@@ -6757,10 +6785,41 @@
       "T": "Travel & stay"
     },
     "key": {
-      "saved": "Badge = saved by you"
+      "saved": "Badge = saved by you",
+      "areas": "Areas",
+      "live": "Pulsing = open now / live",
+      "density": "Density of queer life",
+      "fewer": "Fewer",
+      "lines": "Lines",
+      "more": "More",
+      "featured": "Double ring = featured"
     },
     "notice": {
       "noRoute": "No route to draw here yet."
+    },
+    "bar": {
+      "filters": "Filters",
+      "search": "Search this map",
+      "lines": "Lines"
+    },
+    "controls": {
+      "when": "When",
+      "gettingAround": "Getting around",
+      "view": "View",
+      "yours": "Yours",
+      "narrow": "Narrow it down",
+      "actions": "This map"
+    },
+    "filters": {
+      "openNow": "Open now",
+      "customDates": "Pick exact dates",
+      "saved": "Saved only",
+      "sharedMobility": "Shared bikes & e-scooters"
+    },
+    "actions": {
+      "locate": "My location",
+      "fit": "Fit to results",
+      "share": "Share this view"
     }
   },
   "cities": {
@@ -9690,6 +9749,12 @@
       "noOrgs": "No organisations listed for {{where}} yet.",
       "noNeighbourhoods": "No neighbourhoods listed for {{where}} yet.",
       "noneForFilter": "Nothing listed for {{where}} under this filter yet."
+    },
+    "festivals": {
+      "here": "in your city",
+      "label": "Highlights",
+      "from": "From {{when}}",
+      "all": "All festivals"
     }
   },
   "emailPreferences": {
@@ -9987,7 +10052,9 @@
     "card": {
       "inDays_one": "In {{count}} day",
       "inDays_other": "In {{count}} days",
-      "explore": "Festival details"
+      "explore": "Festival details",
+      "now": "On now",
+      "tomorrow": "Tomorrow"
     },
     "directoryIntro": "Prides, festivals and weekends worldwide. Check dates and programmes, save events and add them to your trip.",
     "exploreCities": "City guides",
@@ -9998,8 +10065,80 @@
       "destination": "Make a trip of it",
       "destinationHint": "Places to go and more events in {{city}} during your stay.",
       "exploreCity": "Browse {{city}}",
-      "cityEvents": "More events in {{city}}"
-    }
+      "cityEvents": "More events in {{city}}",
+      "website": "Website",
+      "factLength": "Length",
+      "factWhere": "Where",
+      "editions": "Editions",
+      "metaEdition": "{{name}} in {{place}}: next edition {{dates}}, with dates and programme listings.",
+      "metaPast": "{{name}} in {{place}}: past editions.",
+      "notFound": "Festival not found",
+      "back": "All festivals",
+      "statusNone": "No dates announced",
+      "factDates": "Dates",
+      "factProgramme": "Programme",
+      "openEdition": "{{year}} edition",
+      "tickets": "Tickets",
+      "addCalendar": "Add to calendar",
+      "about": "About",
+      "readOn": "Read more on the {{year}} edition page",
+      "programmePreview": "Programme preview",
+      "allSessions_one": "View {{year}} programme ({{count}} session)",
+      "allSessions_other": "View {{year}} programme ({{count}} sessions)",
+      "noProgramme": "No programme listed yet.",
+      "noProgrammeExplanation": "No sessions listed here yet. Check the official website for announcements; edition details and tickets remain available.",
+      "noNext": "No upcoming edition listed yet.",
+      "past": "Past",
+      "upcoming": "Upcoming",
+      "around": "Around the same time"
+    },
+    "type": {
+      "fetish": "Leather & fetish",
+      "bear": "Bear",
+      "sports": "Sports",
+      "other": "Other",
+      "all": "All",
+      "pride": "Pride",
+      "festival": "Festival",
+      "circuit": "Circuit",
+      "film": "Film"
+    },
+    "cityFilter": "City",
+    "loadFailed": "This data could not be loaded right now.",
+    "onNow": "On now",
+    "coverage": {
+      "listed_one": "{{count}} session listed",
+      "listed_other": "{{count}} sessions listed",
+      "loading": "Checking programme coverage…",
+      "error": "Coverage information could not load.",
+      "partial": "Import incomplete. Check the official programme for more sessions.",
+      "notFound": "No programme found on the last check. Announcement status is unverified.",
+      "unverified": "Programme completeness not verified. Check the official programme before planning.",
+      "checked": "Last checked: {{date}}"
+    },
+    "datesUnannounced": "Dates unannounced",
+    "lastEdition": "Latest edition: {{year}}",
+    "programmeLoading": "Loading programme…",
+    "programmeError": "Programme could not load.",
+    "eyebrow": "Festivals",
+    "metaTitle": "LGBTQ+ festivals and Prides | Queer Guide",
+    "directoryMeta": "Prides, leather weekends, bear weeks, film festivals and queer festivals worldwide, with dates and programme listings.",
+    "title": "Festivals and Prides",
+    "searchPlaceholder": "Festival, city or country",
+    "searchLabel": "Search festivals",
+    "editionStatus": "Edition dates",
+    "upcoming": "Upcoming",
+    "cityPlaceholder": "City, or cities separated by commas",
+    "from": "From",
+    "to": "To",
+    "filterLabel": "Type",
+    "monthNav": "Jump to month",
+    "onNowShort": "Now",
+    "undatedSummary_one": "{{count}} festival awaiting dates",
+    "undatedSummary_other": "{{count}} festivals awaiting dates",
+    "clearFilters": "Clear filters",
+    "emptyFiltered": "No festivals match this search.",
+    "empty": "No festivals of this type yet."
   },
   "nearby": {
     "layers": {
@@ -11022,5 +11161,18 @@
     "news": "News",
     "venues": "Venues",
     "places": "Places"
+  },
+  "prefs": {
+    "saveDefault": {
+      "save": "Save",
+      "dismiss": "Not now",
+      "budget": "Make this price range your default? It will apply to future searches."
+    }
+  },
+  "observances": {
+    "partOf": "Part of {{name}}",
+    "facet": {
+      "label": "Awareness day"
+    }
   }
 }

@@ -2184,7 +2184,9 @@
       "officialDetails": "イベント公式情報",
       "admission": "入場条件",
       "dressCode": "ドレスコード",
-      "priceUpTo": "最大 {{price}}"
+      "priceUpTo": "最大 {{price}}",
+      "entryInDescription": "料金は「概要」を参照",
+      "dateExpected": "{{month}}の予定・日付は未確定"
     },
     "typeLegend": "イベントのアイコンと種類",
     "card": {
@@ -2473,7 +2475,11 @@
       "week": "プライドウィーク"
     },
     "removeFromTrip": "旅行から削除",
-    "saveToTrip": "旅行に保存"
+    "saveToTrip": "旅行に保存",
+    "partOfEdition": "{{name}}の一部",
+    "dateExpected": "{{month}}の予定",
+    "festivalBreadcrumb": "フェスティバルと開催回",
+    "editionBreadcrumb": "{{year}}年開催"
   },
   "venues": {
     "title": "スポット",
@@ -3863,7 +3869,8 @@
       },
       "cruises": "クルーズ",
       "tours": "ツアー",
-      "retreats": "リトリート"
+      "retreats": "リトリート",
+      "festivals": "フェスティバル"
     },
     "intents": {
       "knowledge": {
@@ -4750,7 +4757,20 @@
       "filterRight": "権利",
       "refresh": "更新",
       "emptyBrowseEvents": "イベントを見る",
-      "loadMore": "記事をさらに読み込む"
+      "loadMore": "記事をさらに読み込む",
+      "editorsPick": "編集部のおすすめ",
+      "latestHeadlines": "最新の見出し",
+      "browseNews": "ニュースを見る",
+      "searchArchive": "すべてのニュースを検索",
+      "refreshError": "一部のニュースを読み込めませんでした。もう一度お試しください。",
+      "noStories": "記事はまだありません。後でもう一度確認するか、アーカイブをご覧ください。",
+      "loadingStories": "ニュースを読み込み中",
+      "archiveEyebrow": "続きを読む",
+      "archiveBody": "勝ち取った権利、闘ってきた権利、夜の街、そしてそれを作った人たち。テーマ、場所、日付で全アーカイブを検索できます。",
+      "openArchive": "アーカイブを開く",
+      "articlesByAuthor": "{{author}}の記事",
+      "authorArchiveLede": "この署名によるQueer Guideの記事。",
+      "showAllNews": "すべてのニュースを表示"
     },
     "newsDetail": {
       "notFound": "記事が見つかりません",
@@ -5195,7 +5215,13 @@
       "productsCount": "{{count}}点の商品",
       "roleSeller": "ショップ",
       "kindVenue": "場所",
-      "noArticles": "まだ記事がありません。"
+      "noArticles": "まだ記事がありません。",
+      "nearbyPlace": "近くのスポット1件",
+      "nearbyPlaces": "近くのスポット{{count}}件",
+      "nearbyEvent": "近くのイベント1件",
+      "nearbyEvents": "近くのイベント{{count}}件",
+      "nearbyStay": "近くの宿泊先1件",
+      "nearbyStays": "近くの宿泊先{{count}}件"
     },
     "professions": {
       "notFound": "職業が見つかりません",
@@ -6445,7 +6471,8 @@
       "atSpot_other": "この地点の場所 {{count}} 件",
       "showAll": "表示中のすべての場所",
       "stackListLabel": "この地点の場所",
-      "showOnMap": "{{name}}を地図に表示"
+      "showOnMap": "{{name}}を地図に表示",
+      "show": "近くのスポットを表示"
     },
     "firstRun": {
       "spotsInView_one": "表示中のクィアスポット {{count}}か所",
@@ -6471,7 +6498,8 @@
       "emptyOpenNow": "表示範囲に現在営業中の場所はありません。「今営業中」をオフにするか、後でもう一度お試しください。",
       "emptyTimeRange": "この期間のイベントはここにはありません。期間を広げるか、地図の範囲を広げてください。",
       "emptySearch": "ここには「{{query}}」に一致するものがありません。検索をクリアするか、地図の範囲を広げてください。",
-      "emptyDefault": "ここにはまだスポットがありません。地図を動かすか縮小するか、スポットを登録してください。"
+      "emptyDefault": "ここにはまだスポットがありません。地図を動かすか縮小するか、スポットを登録してください。",
+      "noLines": "すべての路線がオフです。「路線」でオンにしてください。"
     },
     "layers": {
       "venues": "スポット",
@@ -6505,10 +6533,41 @@
       "T": "旅行と宿泊"
     },
     "key": {
-      "saved": "バッジ = 保存済み"
+      "saved": "バッジ = 保存済み",
+      "areas": "エリア",
+      "live": "点滅 = 営業中・開催中",
+      "density": "クィアな場所の密度",
+      "fewer": "少ない",
+      "lines": "路線",
+      "more": "多い",
+      "featured": "二重の輪 = 注目"
     },
     "notice": {
       "noRoute": "ここに表示するルートはまだありません。"
+    },
+    "bar": {
+      "filters": "フィルター",
+      "search": "この地図を検索",
+      "lines": "路線"
+    },
+    "controls": {
+      "when": "日程",
+      "gettingAround": "市内の移動",
+      "view": "表示",
+      "yours": "あなたの項目",
+      "narrow": "絞り込む",
+      "actions": "この地図"
+    },
+    "filters": {
+      "openNow": "今営業中",
+      "customDates": "日付を指定",
+      "saved": "保存済みのみ",
+      "sharedMobility": "シェア自転車・電動キックボード"
+    },
+    "actions": {
+      "locate": "現在地",
+      "fit": "結果に合わせる",
+      "share": "この表示を共有"
     }
   },
   "cities": {
@@ -9723,6 +9782,12 @@
       "noOrgs": "{{where}}にはまだ団体が登録されていません。",
       "noNeighbourhoods": "{{where}}にはまだエリアが登録されていません。",
       "noneForFilter": "{{where}}にはこの条件でまだ何も登録されていません。"
+    },
+    "festivals": {
+      "here": "あなたの街で",
+      "label": "注目",
+      "from": "{{when}}から",
+      "all": "すべてのフェスティバル"
     }
   },
   "emailPreferences": {
@@ -10020,7 +10085,9 @@
     "card": {
       "inDays_one": "{{count}}日後",
       "inDays_other": "{{count}}日後",
-      "explore": "フェスティバルを見る"
+      "explore": "フェスティバルを見る",
+      "now": "開催中",
+      "tomorrow": "明日"
     },
     "directoryIntro": "次のプライド、フェスティバル、週末旅行を見つけましょう。日程とプログラムを確認して、旅行の計画に加えましょう。",
     "exploreCities": "都市を探す",
@@ -10031,8 +10098,80 @@
       "destination": "旅行も楽しもう",
       "destinationHint": "フェスティバル以外の{{city}}も発見。滞在中に訪れたい場所や他のイベントを探しましょう。",
       "exploreCity": "{{city}}を探す",
-      "cityEvents": "{{city}}の他のイベント"
-    }
+      "cityEvents": "{{city}}の他のイベント",
+      "website": "ウェブサイト",
+      "factLength": "期間",
+      "factWhere": "場所",
+      "editions": "開催回",
+      "metaEdition": "{{place}}の{{name}}：次回開催は{{dates}}。日程とプログラムを掲載。",
+      "metaPast": "{{place}}の{{name}}：過去の開催。",
+      "notFound": "フェスティバルが見つかりません",
+      "back": "すべてのフェスティバル",
+      "statusNone": "日程未発表",
+      "factDates": "日程",
+      "factProgramme": "プログラム",
+      "openEdition": "{{year}}年開催",
+      "tickets": "チケット",
+      "addCalendar": "カレンダーに追加",
+      "about": "フェスティバルについて",
+      "readOn": "{{year}}年開催のページで続きを読む",
+      "programmePreview": "プログラムの一部",
+      "allSessions_one": "{{year}}年のプログラムを見る（{{count}}件）",
+      "allSessions_other": "{{year}}年のプログラムを見る（{{count}}件）",
+      "noProgramme": "プログラムはまだ掲載されていません。",
+      "noProgrammeExplanation": "プログラムはまだ掲載されていません。発表は公式サイトを確認してください。開催情報とチケットは引き続き見られます。",
+      "noNext": "次回の開催はまだ掲載されていません。",
+      "past": "終了",
+      "upcoming": "開催予定",
+      "around": "同じ時期の開催"
+    },
+    "type": {
+      "fetish": "レザー＆フェティッシュ",
+      "bear": "熊系",
+      "sports": "スポーツ",
+      "other": "その他",
+      "all": "すべて",
+      "pride": "プライド",
+      "festival": "フェスティバル",
+      "circuit": "サーキット",
+      "film": "映画"
+    },
+    "cityFilter": "都市",
+    "loadFailed": "現在、このデータを読み込めません。",
+    "onNow": "開催中",
+    "coverage": {
+      "listed_one": "掲載中のプログラム：{{count}}件",
+      "listed_other": "掲載中のプログラム：{{count}}件",
+      "loading": "プログラムの掲載状況を確認中…",
+      "error": "掲載状況を読み込めませんでした。",
+      "partial": "取り込みが完了していません。ほかのプログラムは公式情報を確認してください。",
+      "notFound": "前回の確認ではプログラムが見つかりませんでした。発表済みかどうかは未確認です。",
+      "unverified": "プログラムがすべて掲載されているかは未確認です。予定を立てる前に公式情報を確認してください。",
+      "checked": "最終確認：{{date}}"
+    },
+    "datesUnannounced": "日程未発表",
+    "lastEdition": "直近の開催：{{year}}年",
+    "programmeLoading": "プログラムを読み込み中…",
+    "programmeError": "プログラムを読み込めませんでした。",
+    "eyebrow": "フェスティバル",
+    "metaTitle": "LGBTQ+のフェスティバルとプライド | Queer Guide",
+    "directoryMeta": "世界のプライド、レザーウィークエンド、ベアウィーク、映画祭、クィアフェスティバルの日程とプログラム。",
+    "title": "フェスティバルとプライド",
+    "searchPlaceholder": "フェスティバル、都市、国",
+    "searchLabel": "フェスティバルを検索",
+    "editionStatus": "開催日程",
+    "upcoming": "開催予定",
+    "cityPlaceholder": "都市（複数はカンマ区切り）",
+    "from": "開始日",
+    "to": "終了日",
+    "filterLabel": "種類",
+    "monthNav": "月に移動",
+    "onNowShort": "今",
+    "undatedSummary_one": "日程未定のフェスティバル：{{count}}件",
+    "undatedSummary_other": "日程未定のフェスティバル：{{count}}件",
+    "clearFilters": "フィルターを解除",
+    "emptyFiltered": "この検索に一致するフェスティバルはありません。",
+    "empty": "この種類のフェスティバルはまだありません。"
   },
   "nearby": {
     "layers": {
@@ -11055,5 +11194,18 @@
     "news": "ニュース",
     "venues": "スポット",
     "places": "場所"
+  },
+  "prefs": {
+    "saveDefault": {
+      "save": "保存",
+      "dismiss": "今はしない",
+      "budget": "この価格帯を既定にしますか？今後の検索に適用されます。"
+    }
+  },
+  "observances": {
+    "partOf": "{{name}}の一部",
+    "facet": {
+      "label": "記念日・啓発デー"
+    }
   }
 }
