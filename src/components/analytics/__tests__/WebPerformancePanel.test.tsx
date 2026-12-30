@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { WebPerformancePanel } from '../WebPerformancePanel';
 
@@ -76,4 +76,31 @@ it("does not reuse another account's cached analytics after an account switch", 
   );
   expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load');
   expect(screen.queryByText('Waiting for consented visitor samples.')).not.toBeInTheDocument();
+});
+
+it('filters by p75 rating, route and build without scoring missing timings', async () => {
+  const base = { device: 'mobile', build: 'abcdef123', samples: 9, metric: 'LCP' };
+  const rows = [
+    { ...base, route: '/good', p75: 2500 },
+    { ...base, route: '/moderate', p75: 4000 },
+    { ...base, route: '/slow', p75: 4001 },
+    { ...base, route: '/images', metric: 'Image failures', p75: null },
+    { ...base, route: '/missing', metric: 'CLS', p75: null },
+  ];
+  invoke.mockResolvedValue({ data: { days: 7, sampledEvents: 45, rows } });
+  show();
+  expect(await screen.findByText('Showing 5 of 5 groups')).toBeTruthy();
+  for (const label of ['Good', 'Needs improvement', 'Poor', 'Failed images', 'Unrated']) {
+    expect(screen.getByText(label + ' · 1')).toBeTruthy();
+  }
+  fireEvent.click(screen.getByText('Poor · 1'));
+  expect(screen.getByText('/slow')).toBeTruthy();
+  expect(screen.queryByText('/moderate')).toBeNull();
+  const field = screen.getByRole('searchbox');
+  fireEvent.change(field, { target: { value: 'ABCDEF' } });
+  expect(screen.getByText('/slow')).toBeTruthy();
+  fireEvent.change(field, { target: { value: '/images' } });
+  expect(screen.getByText('No matching groups.')).toBeTruthy();
+  fireEvent.click(screen.getByText('Clear filters'));
+  expect(screen.getByText('/images')).toBeTruthy();
 });
