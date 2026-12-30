@@ -135,20 +135,17 @@ function PersonalityCardImpl({
           // same image-less art as venue, event and hotel cards.
           <StationPlate theme="person" fallbackKey={personality.id} icon={glyph} />
         )}
-
-        {personality.is_featured && (
-          <div className="pointer-events-none absolute right-2 top-2 flex select-none items-center gap-1 rounded-badge bg-foreground px-2 py-1 text-2xs font-bold text-background">
-            <Star size={10} fill="currentColor" color="currentColor" aria-hidden="true" />
-            <span>{t('pages.personalities.ui.featured', 'Featured')}</span>
-          </div>
-        )}
       </div>
-
-      {/* Content */}
-      <div className={showImage ? 'flex-grow px-4 pb-4' : 'flex-grow p-4'}>
-        {/* A portrait card carries the profession's mark on the seam; the
-            plate already draws it when there is no portrait. */}
-        {showImage && <StationBadge glyph={glyph} className="-mt-8 mb-2" />}
+      <div className="flex-grow p-4">
+        <div className="flex flex-wrap items-center gap-2 mb-2">
+          {showImage && <StationBadge glyph={glyph} className="size-10" />}
+          {personality.is_featured && (
+            <div className="pointer-events-none ml-auto flex select-none items-center gap-1 rounded-badge bg-foreground px-2 py-1 text-2xs font-bold text-background">
+              <Star size={10} fill="currentColor" color="currentColor" aria-hidden="true" />
+              <span>{t('pages.personalities.ui.featured', 'Featured')}</span>
+            </div>
+          )}
+        </div>
         <h3 className="truncate text-title font-bold leading-tight text-foreground">
           {personality.name}
         </h3>
