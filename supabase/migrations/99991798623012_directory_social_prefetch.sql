@@ -11,5 +11,7 @@ language sql stable security invoker set search_path='' as $$
    then '{"sweep":true}'::jsonb
  when extract(minute from now())::int%4=0 then '{}'::jsonb end
 $$;
+
 revoke all on function public.job_body_directory_social_rotation() from public,anon,authenticated;
+
 grant execute on function public.job_body_directory_social_rotation() to service_role;

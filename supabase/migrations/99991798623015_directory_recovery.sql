@@ -40,5 +40,7 @@ begin
   where id=candidate.review_id and status='pending';
   return found;
 end $$;
+
 revoke all on function public.save_directory_research(jsonb,jsonb) from public,anon,authenticated;
+
 grant execute on function public.save_directory_research(jsonb,jsonb) to service_role;

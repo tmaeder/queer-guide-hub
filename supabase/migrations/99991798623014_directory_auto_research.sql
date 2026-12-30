@@ -36,11 +36,16 @@ language sql stable security invoker set search_path='' as $$
  select case when exists(select from public.directory_review_candidates())
  then '{}'::jsonb end
 $$;
+
 revoke all on function public.job_body_directory_research_due() from public,anon,authenticated;
+
 grant execute on function public.job_body_directory_research_due() to service_role;
+
 select cron.schedule('directory_closure_watch','2,17,32,47 * * * *','select api_private.directory_closure_watch()');
+
 update public.admin_automations set schedule='4-59/5 * * * *',
  action=jsonb_set(action,'{job,body_fn}','"job_body_directory_research_due"')
  where slug='directory_review_research';
+
 select cron.schedule(slug,schedule,action->>'command') from public.admin_automations
  where slug='directory_review_research' and enabled;

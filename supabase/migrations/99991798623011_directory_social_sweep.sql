@@ -9,10 +9,14 @@ language sql stable security invoker set search_path='' as $$
    then '{"sweep":true}'::jsonb
  when extract(minute from now())::int%4=0 then '{}'::jsonb end
 $$;
+
 revoke all on function public.job_body_directory_social_rotation() from public,anon,authenticated;
+
 grant execute on function public.job_body_directory_social_rotation() to service_role;
+
 update public.admin_automations set schedule='* * * * *',
  action=jsonb_set(action,'{job,body_fn}','"job_body_directory_social_rotation"')
  where slug='directory_social_rotation';
+
 select cron.schedule(slug,schedule,action->>'command') from public.admin_automations
  where slug='directory_social_rotation' and enabled;
