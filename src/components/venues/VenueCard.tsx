@@ -91,7 +91,7 @@ function VenueCardImpl({
               fallbackIcon={categoryIcon}
               fallbackKey={venue.id}
             />
-            <div className="flex flex-wrap items-center gap-2 px-4 pt-3">
+            <div className="flex flex-wrap items-center gap-2 px-4 pt-4">
               {visual.src && <StationBadge glyph={glyph} className="size-10" />}
               {overlay && (
                 <div

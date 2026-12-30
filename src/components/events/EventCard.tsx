@@ -145,7 +145,7 @@ export const EventCard = memo(function EventCard({
               fallbackIcon={typeIcon}
               fallbackKey={event.id}
             />
-            <div className="flex flex-wrap items-center gap-2 px-4 pt-3">
+            <div className="flex flex-wrap items-center gap-2 px-4 pt-4">
               {resolvedImage && <StationBadge glyph={glyph} className="size-10" />}
               {overlay && (
                 <div
