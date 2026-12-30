@@ -10,7 +10,7 @@
 -- Postcode, city and coordinates are untouched. The importer now skips these
 -- headings (scripts/data-quality/import-spartacus.mjs).
 
-select set_config('app.actor', 'migration:99991798570763_address_is_not_a_category', true);
+select set_config('app.actor', 'migration:99991798614638_address_is_not_a_category', true);
 set local statement_timeout = '10min';
 
 do $addr$

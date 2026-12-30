@@ -6,7 +6,7 @@
 -- the word "Cafes"; the street comes from the other row. That row's email names
 -- a person and is not carried over. Undo with unmerge_venues(audit_id).
 
-select set_config('app.actor', 'migration:99991798570761_cafe_kalwil_berlin_merge', true);
+select set_config('app.actor', 'migration:99991798614636_cafe_kalwil_berlin_merge', true);
 
 do $kalwil$
 declare
