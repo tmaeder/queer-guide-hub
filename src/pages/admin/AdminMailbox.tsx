@@ -58,18 +58,8 @@ const CrmClaims = lazyRetry(() =>
   import('@/components/hub/modules/ListingsModule').then((m) => ({ default: m.ListingsModule })),
 );
 
-function CrmNavigation({ section }: { section: string }) {
+function CrmNavigation({ section, compact = false }: { section: string; compact?: boolean }) {
   const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const scope = params.get('scope') ?? section;
-  const queues = [
-    ['tickets', 'Conversations', '/admin/postfach'],
-    ['due', 'Follow-ups due', '/admin/postfach?view=crm&scope=due'],
-    ['mine', 'My records', '/admin/postfach?view=crm&scope=mine'],
-    ['all', 'All contacts', '/admin/postfach?view=crm'],
-    ['members', 'Members', '/admin/postfach?view=crm&scope=members'],
-    ['businesses', 'Businesses', '/admin/postfach?view=crm&scope=businesses'],
-  ];
   const tools = [
     ['staff', 'Staff messages', '/admin/postfach?view=staff'],
     ['claims', 'Ownership claims', '/admin/postfach?view=crm&section=claims'],
@@ -80,35 +70,16 @@ function CrmNavigation({ section }: { section: string }) {
   return (
     <nav
       aria-label="Inbox workspace"
-      className="mb-2 flex min-w-0 items-center gap-2 border-b border-border-hairline pb-2"
+      className={
+        compact
+          ? 'flex min-w-0'
+          : 'mb-2 flex min-w-0 items-center gap-2 border-b border-border-hairline pb-2'
+      }
     >
-      <Link to="/admin/postfach" className="flex items-center gap-2 text-lg font-semibold">
-        <Inbox aria-hidden className="hidden size-4 sm:block" />
-        Inbox
-      </Link>
-      <select
-        aria-label="Inbox queue"
-        className="h-10 min-w-0 max-w-48 rounded-element bg-muted px-2 text-13 font-medium"
-        value={tool ? '' : (queues.find(([id]) => id === scope)?.[2] ?? queues[3][2])}
-        onChange={(event) => navigate(event.target.value)}
-      >
-        {tool && (
-          <option disabled value="">
-            Choose queue
-          </option>
-        )}
-        {queues.map(([id, label, url]) => (
-          <option key={id} value={url}>
-            {label}
-          </option>
-        ))}
-      </select>
-      {section === 'tickets' && (
-        <Link
-          className="hidden text-13 underline sm:inline"
-          to="/admin/postfach?view=crm&scope=due"
-        >
-          Follow-ups due
+      {!compact && (
+        <Link to="/admin/postfach" className="flex items-center gap-2 text-lg font-semibold">
+          <Inbox aria-hidden className="hidden size-4 sm:block" />
+          Inbox
         </Link>
       )}
       <select
@@ -222,7 +193,12 @@ export default function AdminMailbox() {
         : 'tickets';
   return (
     <>
-      <CrmNavigation section={section} />
+      {['staff', 'claims', 'marketing', 'affiliate'].includes(section) ||
+      params.has('accounts') ||
+      params.has('association') ||
+      (section === 'members' && params.has('member')) ? (
+        <CrmNavigation section={section} />
+      ) : null}
       {section === 'staff' ? (
         <StaffMailbox internalOnly />
       ) : section === 'members' &&
@@ -292,10 +268,8 @@ export default function AdminMailbox() {
           </div>
           <CrmAffiliate />
         </>
-      ) : section === 'tickets' ? (
-        <ContactCenter onStaff={() => setParams({ view: 'staff' })} />
       ) : (
-        <RelationshipWorkspace />
+        <ContactCenter tools={<CrmNavigation section={section} compact />} />
       )}
     </>
   );
