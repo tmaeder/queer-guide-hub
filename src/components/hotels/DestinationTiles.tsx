@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { ExternalImg } from '@/components/ui/ExternalImg';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import type { TopHotelCity } from '@/hooks/useHotelDiscovery';
@@ -13,7 +14,7 @@ interface DestinationTilesProps {
 export function DestinationTiles({ cities }: DestinationTilesProps) {
   if (!cities.length) return null;
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+    <div ref={packPhotoGrid} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
       {cities.map((c) => {
         const fallback = getFallbackImage('place', c.city_id);
         const hasOwnImage = isValidImageUrl(c.image_url);

@@ -4837,6 +4837,8 @@ label a:hover {
 }
 
 [data-photo-grid] {
+  isolation: isolate;
+  grid-auto-flow: row dense;
   grid-auto-rows: 4px;
   row-gap: 0;
   align-items: start;
