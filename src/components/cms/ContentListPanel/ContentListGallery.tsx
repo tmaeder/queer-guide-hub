@@ -52,7 +52,9 @@ export function ContentListGallery({
         const rawImage = config?.imageField
           ? (item.raw as Record<string, unknown> | undefined)?.[config.imageField]
           : undefined;
-        const imageUrl = typeof rawImage === 'string' && rawImage ? rawImage : null;
+        const imageUrl = (Array.isArray(rawImage) ? rawImage : [rawImage])
+          .find((url): url is string => typeof url === 'string' && !!url.trim())
+          ?.trim();
 
         return (
           <div
@@ -74,17 +76,8 @@ export function ContentListGallery({
               onClick={() => onEdit(item.contentType, item.id)}
             />
 
-            {/* Above the overlay so selecting does not open the editor. */}
-            <div className="absolute top-2 left-2 z-10">
-              <Checkbox
-                aria-label={`Select ${item.title}`}
-                checked={isSelected}
-                onCheckedChange={() => toggleSelect(key)}
-              />
-            </div>
-
             <div
-              className={`h-24 w-24 shrink-0 overflow-hidden bg-muted sm:block sm:h-[140px] sm:w-full ${
+              className={`pointer-events-none h-24 w-24 shrink-0 overflow-hidden bg-muted sm:block sm:h-[140px] sm:w-full ${
                 imageUrl ? '' : 'hidden'
               }`}
             >
@@ -105,25 +98,29 @@ export function ContentListGallery({
               )}
             </div>
 
-            <div
-              className={`min-w-0 flex-1 p-4 relative z-10 pointer-events-none ${
-                imageUrl ? '' : 'ps-12 sm:ps-4'
-              }`}
-            >
-              <p className="text-sm font-semibold leading-tight line-clamp-2">{item.title}</p>
-              {item.description && (
-                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                  {item.description}
-                </p>
-              )}
-              {item.status && (
-                <Badge
-                  className="mt-2 h-5 text-xs2 font-semibold"
-                  style={{ backgroundColor: getStatusTint(item.status), color: statusColor }}
-                >
-                  {getStatusLabel(item.status)}
-                </Badge>
-              )}
+            <div className="relative z-10 flex min-w-0 flex-1 items-start gap-2 p-4 pointer-events-none">
+              <Checkbox
+                className="pointer-events-auto shrink-0"
+                aria-label={`Select ${item.title}`}
+                checked={isSelected}
+                onCheckedChange={() => toggleSelect(key)}
+              />
+              <div className="min-w-0">
+                <p className="text-sm font-semibold leading-tight line-clamp-2">{item.title}</p>
+                {item.description && (
+                  <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                    {item.description}
+                  </p>
+                )}
+                {item.status && (
+                  <Badge
+                    className="mt-2 h-5 text-xs2 font-semibold"
+                    style={{ backgroundColor: getStatusTint(item.status), color: statusColor }}
+                  >
+                    {getStatusLabel(item.status)}
+                  </Badge>
+                )}
+              </div>
             </div>
           </div>
         );

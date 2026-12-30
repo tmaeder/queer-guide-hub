@@ -8,11 +8,19 @@ interface DeferredSectionProps {
   minHeight?: number | string;
   rootMargin?: string;
   /**
-   * Also wait for the first scroll, pointer, touch or key event. For heavy
+   * Wait for scrolling, keyboard navigation or a pointer over this section. For heavy
    * sections (the homepage map pulls in maplibre, ~315 KB and seconds of main
    * thread) that can sit inside the margin at first paint on tall screens.
    */
   afterInteraction?: boolean;
+}
+
+function isPageTab(event: KeyboardEvent) {
+  return (
+    event.key === 'Tab' &&
+    !event.defaultPrevented &&
+    !(event.target instanceof Element && event.target.closest('[role="dialog"], dialog[open]'))
+  );
 }
 
 /**
@@ -34,11 +42,19 @@ export function DeferredSection({
 
   React.useEffect(() => {
     if (interacted) return;
-    const events = ['scroll', 'pointermove', 'pointerdown', 'touchstart', 'keydown'] as const;
+    const node = ref.current;
     const mark = () => setInteracted(true);
-    for (const e of events) window.addEventListener(e, mark, { once: true, passive: true });
+    const onKey = (event: KeyboardEvent) => {
+      if (isPageTab(event)) mark();
+    };
+    // Typing in search and clicking filters should not start the map renderer.
+    window.addEventListener('scroll', mark, { once: true, passive: true });
+    window.addEventListener('keydown', onKey);
+    node?.addEventListener('pointerenter', mark, { once: true });
     return () => {
-      for (const e of events) window.removeEventListener(e, mark);
+      window.removeEventListener('scroll', mark);
+      window.removeEventListener('keydown', onKey);
+      node?.removeEventListener('pointerenter', mark);
     };
   }, [interacted]);
 
@@ -63,7 +79,7 @@ export function DeferredSection({
     // Mount before Tab's default focus movement instead of letting focus skip
     // an otherwise empty placeholder and jump past the section.
     const revealForKeyboard = (event: KeyboardEvent) => {
-      if (event.key === 'Tab') setVisible(true);
+      if (isPageTab(event)) setVisible(true);
     };
     window.addEventListener('keydown', revealForKeyboard);
     return () => {
