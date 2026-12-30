@@ -238,7 +238,7 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://app.envato.com/photos/f73e2c0d-6f77-47cb-b4b6-cb6348e0b452',
   },
   acespec: {
-    file: 'articles/acespec',
+    file: 'articles/acespec-d39ea985',
     alt: 'Asexual pride colours in a Berlin demonstration in February 2025',
     position: '50% 59%',
     credit: 'Lucas Werkmeister',
@@ -469,7 +469,7 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://www.pexels.com/photo/8035134/',
   },
   bipoc: {
-    file: 'articles/bipoc',
+    file: 'articles/bipoc-a2e20fec',
     alt: 'Raised fists in a gesture of solidarity.',
     position: '50% 46%',
     credit: 'YuriArcursPeopleimages · Envato Elements',
@@ -1062,7 +1062,7 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://unsplash.com/photos/_j4PUrgYFXA',
   },
   'gender-neutral': {
-    file: 'articles/gender-neutral',
+    file: 'articles/gender-neutral-62e12029',
     alt: 'A sign welcoming restroom users according to their gender identity or expression.',
     position: '50% 63%',
     credit: 'spencerpa440 · Envato Elements',
@@ -1308,7 +1308,7 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://www.pexels.com/photo/38622343/',
   },
   'intimate-partner-violence': {
-    file: 'articles/intimate-partner-violence',
+    file: 'articles/intimate-partner-violence-56452f4f',
     alt: 'A purple domestic violence awareness ribbon against a dark background.',
     position: '50% 50%',
     credit: 'africaimages · Envato Elements',
