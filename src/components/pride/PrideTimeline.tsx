@@ -2,6 +2,7 @@ import { useMemo, useRef, useEffect } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Calendar, MapPin, Star } from '@/components/icons';
+import { isPrideDateEstimated, prideStartLabel, prideRangeLabel } from '@/lib/prideCalendarDates';
 import type { PrideCalendarEvent } from '@/hooks/usePrideCalendar';
 import { cn } from '@/lib/utils';
 import { codeToFlagEmoji } from '@/lib/countryFlag';
@@ -50,23 +51,6 @@ interface PlacedEvent {
   row: number;
 }
 
-function formatDateRange(start: string, end: string | null): string {
-  const s = new Date(start);
-  const e = end ? new Date(end) : null;
-  const opts: Intl.DateTimeFormatOptions = {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  };
-  if (!e || s.toDateString() === e.toDateString()) return s.toLocaleDateString(undefined, opts);
-  const sameYear = s.getUTCFullYear() === e.getUTCFullYear();
-  const startShort: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
-  return sameYear
-    ? `${s.toLocaleDateString(undefined, startShort)} – ${e.toLocaleDateString(undefined, opts)}`
-    : `${s.toLocaleDateString(undefined, opts)} – ${e.toLocaleDateString(undefined, opts)}`;
-}
-
 function placeEvents(events: PrideCalendarEvent[], year: number): PlacedEvent[] {
   const yearStartMs = Date.UTC(year, 0, 1);
   const yearEndMs = Date.UTC(year + 1, 0, 1);
@@ -94,7 +78,10 @@ export function PrideTimeline({
   selectedId,
   onSelect: _onSelect,
 }: PrideTimelineProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language || 'en';
+  const expectedMonth = (month: string) =>
+    t('events.dateExpected', 'Expected {{month}}', { month });
   const placed = useMemo(() => placeEvents(events, year), [events, year]);
   const maxRow = useMemo(() => placed.reduce((m, p) => (p.row > m ? p.row : m), 0), [placed]);
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -112,7 +99,12 @@ export function PrideTimeline({
   useEffect(() => {
     if (!selectedId || !scrollRef.current) return;
     const el = scrollRef.current.querySelector<HTMLElement>(`[data-event-id="${selectedId}"]`);
-    if (el) el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    if (el)
+      el.scrollIntoView({
+        behavior: 'smooth',
+        inline: 'center',
+        block: 'nearest',
+      });
   }, [selectedId]);
 
   // Open on the prides a reader can still go to. The track is a whole year
@@ -169,7 +161,11 @@ export function PrideTimeline({
               type="button"
               onClick={() => {
                 const el = scrollRef.current?.querySelector<HTMLDivElement>(`[data-month="${i}"]`);
-                el?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+                el?.scrollIntoView({
+                  behavior: 'smooth',
+                  inline: 'start',
+                  block: 'nearest',
+                });
               }}
               className="min-h-11 px-2 py-1 text-xs2 rounded-badge hover:bg-muted transition-colors"
             >
@@ -188,7 +184,11 @@ export function PrideTimeline({
       >
         <div
           className="relative"
-          style={{ width: `${TRACK_WIDTH}px`, height: trackHeight, minWidth: '100%' }}
+          style={{
+            width: `${TRACK_WIDTH}px`,
+            height: trackHeight,
+            minWidth: '100%',
+          }}
         >
           {/* Month columns */}
           <div className="absolute inset-0 grid" style={{ gridTemplateColumns: 'repeat(12, 1fr)' }}>
@@ -212,7 +212,9 @@ export function PrideTimeline({
           {showToday && (
             <div
               className="absolute top-7 bottom-2 w-px bg-foreground/80 z-20"
-              style={{ left: `${((todayMonthIndex + (todayDay - 1) / 31) / 12) * 100}%` }}
+              style={{
+                left: `${((todayMonthIndex + (todayDay - 1) / 31) / 12) * 100}%`,
+              }}
               aria-hidden="true"
             >
               <div className="absolute -top-1 -translate-x-1/2 text-3xs uppercase tracking-wider bg-foreground text-background px-1 rounded-badge">
@@ -227,12 +229,9 @@ export function PrideTimeline({
               const xPct = ((p.monthIndex + (p.dayInMonth - 1) / 31) / 12) * 100;
               const isSelected = selectedId === p.event.id;
               const y = 36 + p.row * ROW_HEIGHT;
-              const dateLabel = new Date(p.event.start_date).toLocaleDateString(undefined, {
-                month: 'short',
-                day: 'numeric',
-              });
+              const dateLabel = prideStartLabel(p.event, locale, expectedMonth);
               const flag = codeToFlagEmoji(p.event.country);
-              const dateRange = formatDateRange(p.event.start_date, p.event.end_date);
+              const dateRange = prideRangeLabel(p.event, locale, expectedMonth, 'timeline');
               const location = [p.event.city, p.event.country].filter(Boolean).join(', ');
               return (
                 <Tooltip key={p.event.id}>
@@ -333,8 +332,8 @@ export function PrideTimeline({
                         {p.event.description}
                       </p>
                     )}
-                    {p.event.verification_status !== 'verified' && (
-                      <p className="mt-2 text-2xs text-muted-foreground">Date estimated</p>
+                    {isPrideDateEstimated(p.event) && (
+                      <p className="mt-2 text-2xs text-muted-foreground">{t('pride.estimated')}</p>
                     )}
                   </TooltipContent>
                 </Tooltip>
