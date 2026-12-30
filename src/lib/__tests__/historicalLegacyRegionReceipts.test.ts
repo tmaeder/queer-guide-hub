@@ -6,7 +6,7 @@ const read = (path: string) => readFileSync(path, 'utf8');
 const migration = (name: string) => read('supabase/migrations/' + name + '.sql');
 const fixture = (name: string) => read('src/lib/__tests__/fixtures/' + name + '.sql');
 
-it('retains the three already-applied legacy-region regressions in a disposable database only', async () => {
+it('retains the four already-applied legacy-region regressions in a disposable database only', async () => {
   // No URL, credentials, external network, cron, or actual directory data.
   // The original tests redirect helper definitions to their own synthetic temporary tables.
   const db = new PGlite();
@@ -88,6 +88,84 @@ it('retains the three already-applied legacy-region regressions in a disposable 
         name: 'verified_city_boundary',
         body: '3e8c7ba4d86d16330b37b1c9df71c6e7',
         definition: 'da96c8f2cdf9c7df8da6cf0b5c1c1fc7',
+        prosecdef: false,
+        anon_execute: false,
+        auth_execute: false,
+        service_execute: false,
+      },
+    ]);
+    // Installed trigger metadata matches the recorded history; this test does not invoke those live paths.
+    expect(
+      (
+        await db.query(`select tgname,tgenabled,tgtype,md5(pg_get_triggerdef(oid)) as digest
+      from pg_trigger where tgrelid='public.venues'::regclass and not tgisinternal order by tgname`)
+      ).rows,
+    ).toEqual([
+      {
+        tgname: 'a0_keep_state_matched_city',
+        tgenabled: 'O',
+        tgtype: 19,
+        digest: '95766d24e9c162522fa4be58fb73f4e5',
+      },
+      {
+        tgname: 'a0_keep_verified_import_region',
+        tgenabled: 'O',
+        tgtype: 19,
+        digest: '6bb5d58ae09f2d1753afd4bfaf0b2b4b',
+      },
+      {
+        tgname: 'normalize_legacy_region',
+        tgenabled: 'O',
+        tgtype: 23,
+        digest: '0a8409d486184efb80a5a7259416c253',
+      },
+    ]);
+    // Check the fourth original only after all three intermediate historical assertions above.
+    await db.exec(migration('20261230201153_verify_municipal_boundaries_and_district_receipts'));
+    await db.exec(fixture('verify_municipal_boundaries_and_district_receipts'));
+    expect(
+      (
+        await db.query(`
+      select proname as name,md5(prosrc) as body,md5(pg_get_functiondef(p.oid)) as definition,prosecdef,
+        has_function_privilege('anon',p.oid,'EXECUTE') as anon_execute,
+        has_function_privilege('authenticated',p.oid,'EXECUTE') as auth_execute,
+        has_function_privilege('service_role',p.oid,'EXECUTE') as service_execute
+      from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='api_private'
+        and proname in ('normalize_legacy_region','keep_state_matched_city','keep_verified_import_region','verified_city_boundary') order by proname
+    `)
+      ).rows,
+    ).toEqual([
+      {
+        name: 'keep_state_matched_city',
+        body: 'b04425d98a574932f504437ec7da1999',
+        definition: '583a23e1bb7e38d6af2a37f083eaf1cf',
+        prosecdef: false,
+        anon_execute: false,
+        auth_execute: false,
+        service_execute: false,
+      },
+      {
+        name: 'keep_verified_import_region',
+        body: '2a97de5ff129c81aafac25e78434ba5e',
+        definition: '608e129f651286298a8bc82b4b0944ea',
+        prosecdef: false,
+        anon_execute: false,
+        auth_execute: false,
+        service_execute: false,
+      },
+      {
+        name: 'normalize_legacy_region',
+        body: 'b71a759746902f3e78546e7fa256cfc8',
+        definition: 'c29ea9a5b0741ce705cb1eae8facfc95',
+        prosecdef: false,
+        anon_execute: false,
+        auth_execute: false,
+        service_execute: false,
+      },
+      {
+        name: 'verified_city_boundary',
+        body: 'ce8682e53f902f211f93670a731c5cda',
+        definition: '7e1a3142dad325954fe15e50f522d65b',
         prosecdef: false,
         anon_execute: false,
         auth_execute: false,
