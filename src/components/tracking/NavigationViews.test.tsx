@@ -87,3 +87,26 @@ it.each(['1', '0'])(
     );
   },
 );
+
+it('waits for the first page view before reading the route list', async () => {
+  const readPaths = vi.fn(() => ['/events', '/events/:slug', '/about']);
+  vi.resetModules();
+  vi.doMock('../../../functions/_lib/appRoutes.json', () => ({
+    default: {
+      get paths() {
+        return readPaths();
+      },
+    },
+  }));
+  try {
+    const { pageLabel } = await import('@/lib/analyticsPageLabel');
+    expect(readPaths).not.toHaveBeenCalled();
+    expect(pageLabel('/events')).toBe('/events');
+    expect(pageLabel('/events/private-slug')).toBe('/events/*');
+    expect(pageLabel('/@private')).toBe('/@handle');
+    expect(readPaths).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.doUnmock('../../../functions/_lib/appRoutes.json');
+    vi.resetModules();
+  }
+});

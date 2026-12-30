@@ -3,7 +3,7 @@ import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Link } from 'react-router';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import {Images } from '@/components/icons';
+import { Images } from '@/components/icons';
 import { untypedSupabase } from '@/integrations/supabase/untyped';
 
 interface SimilarRow {
@@ -61,7 +61,12 @@ export function SimilarImagesPanel({ assetId }: { assetId: string }) {
                   title={`Hamming distance ${row.distance}`}
                 >
                   {thumb ? (
-                    <img src={thumb} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    <img
+                      src={thumb}
+                      alt=""
+                      loading="lazy"
+                      className="h-full w-full object-contain"
+                    />
                   ) : (
                     <div className="h-full w-full bg-muted" />
                   )}

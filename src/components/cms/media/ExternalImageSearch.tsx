@@ -199,7 +199,7 @@ export default function ExternalImageSearch({
                       src={image.thumbnail}
                       alt={image.alt}
                       loading="lazy"
-                      style={{ width: '100%', height: 140, objectFit: 'cover' }}
+                      style={{ width: '100%', height: 140, objectFit: 'contain' }}
                       className="block"
                     />
 
@@ -263,7 +263,7 @@ export default function ExternalImageSearch({
             <img
               src={selectedImage.thumbnail}
               alt=""
-              className="w-10 h-10 object-cover rounded-badge"
+              className="w-10 h-10 object-contain rounded-badge"
             />
             <div className="flex-1 min-w-0">
               <p className="text-xs font-semibold block truncate">{selectedImage.photographer}</p>

@@ -38,7 +38,7 @@ export function ImageArrayEditor({ field, initialValue, onSave, onCancel, saving
             key={`${src}-${idx}`}
             className="relative aspect-square overflow-hidden rounded-element bg-muted"
           >
-            <img src={src} alt="" role="presentation" className="w-full h-full object-cover" />
+            <img src={src} alt="" role="presentation" className="w-full h-full object-contain" />
             <div className="absolute inset-0 flex flex-col justify-between p-1 opacity-0 hover:opacity-100 transition-opacity bg-foreground/30">
               <div className="flex justify-end">
                 <button
