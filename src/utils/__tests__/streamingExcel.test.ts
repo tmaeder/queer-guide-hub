@@ -20,6 +20,38 @@ async function load(blob: Blob) {
 }
 
 describe('bounded-memory Excel export', () => {
+  it('keeps streamed ZIP data-descriptor flags consistent for strict readers', async () => {
+    const blob = await streamingExcelBlob([
+      {
+        name: 'Data',
+        rows: [{ text: 'a'.repeat(40000) }],
+        columns: [{ header: 'Text', accessor: (row) => row.text }],
+      },
+      { name: 'Empty', rows: [], columns: [] },
+    ]);
+    const view = new DataView(await buffer(blob));
+    // The synthetic archive is small, has no ZIP64 records and no archive comment.
+    const end = view.byteLength - 22;
+    expect(view.getUint32(end, true)).toBe(0x06054b50);
+    const count = view.getUint16(end + 10, true);
+    expect(count).toBe(7);
+    let at = view.getUint32(end + 16, true);
+    for (let i = 0; i < count; i++) {
+      expect(view.getUint32(at, true)).toBe(0x02014b50);
+      const local = view.getUint32(at + 42, true);
+      expect(view.getUint32(local, true)).toBe(0x04034b50);
+      const flags = view.getUint16(local + 6, true);
+      expect(flags & 8).toBe(8);
+      expect(view.getUint16(at + 8, true)).toBe(flags);
+      at +=
+        46 +
+        view.getUint16(at + 28, true) +
+        view.getUint16(at + 30, true) +
+        view.getUint16(at + 32, true);
+    }
+    expect(at).toBe(end);
+  });
+
   it('round trips all 1501 identities, types, Unicode, XML and formula-looking text', async () => {
     const rows = Array.from({ length: 1501 }, (_, id) => ({
       id,
