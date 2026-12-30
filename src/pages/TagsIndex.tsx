@@ -1,5 +1,9 @@
 import { knowledgeFormat, articleByTerm } from '@/lib/knowledge/indexPolicy';
-import { knowledgeSectionForCategory, isKnowledgeArticle } from '@/config/knowledgeSections';
+import {
+  knowledgeSectionForCategory,
+  isKnowledgeArticle,
+  isPublishedKnowledgeEntry,
+} from '@/config/knowledgeSections';
 /**
  * /tags — the LGBTQ+ glossary index.
  *
@@ -190,11 +194,13 @@ export default function TagsIndex() {
   // ── The single indexing pass ────────────────────────────────────────────
   const format = searchParams.get('format') ?? 'all';
   const { entries, byId, termCount } = useMemo(() => {
+    const parentByChildId = new Map<string, string>();
     const subterms = new Map<string, string[]>();
     for (const child of allTags ?? []) {
       const parent = articleByTerm.get(child.slug);
       if (
         !parent ||
+        !isPublishedKnowledgeEntry(child) ||
         (!affirmed &&
           (child.is_adult ||
             child.categories?.some(
@@ -202,6 +208,7 @@ export default function TagsIndex() {
             )))
       )
         continue;
+      parentByChildId.set(child.id, parent);
       subterms.set(parent, [...(subterms.get(parent) ?? []), child.name, child.slug]);
     }
     const list: TagIndexEntry[] = (allTags ?? []).filter(isKnowledgeArticle).map((tag) => {
@@ -220,9 +227,15 @@ export default function TagsIndex() {
         categoryNames,
       };
     });
+    const byId = new Map(list.map((e) => [e.tag.id, e]));
+    const bySlug = new Map(list.map((e) => [e.tag.slug, e]));
+    for (const [childId, slug] of parentByChildId) {
+      const parent = bySlug.get(slug);
+      if (parent) byId.set(childId, parent);
+    }
     return {
       entries: list,
-      byId: new Map(list.map((e) => [e.tag.id, e])),
+      byId,
       termCount: list.filter((e) => KIND_FILTER_MATCHES.concept.has(e.tag.entity_kind ?? 'concept'))
         .length,
     };
@@ -359,11 +372,11 @@ export default function TagsIndex() {
     const scoped = new Set(base.map((e) => e.tag.id));
     const out: TagIndexEntry[] = [];
     for (const hit of aliasHits) {
-      if (already.has(hit.id) || !scoped.has(hit.id)) continue;
       // Join back to the corpus by id: the RPC row carries no `categories[]`,
       // which the card label, the category scope and the adult filter all need.
       const entry = byId.get(hit.id);
-      if (!entry) continue;
+      if (!entry || already.has(entry.tag.id) || !scoped.has(entry.tag.id)) continue;
+      already.add(entry.tag.id);
       out.push(entry);
     }
     // An alias hit is a search result, not a filter bypass.
@@ -371,8 +384,11 @@ export default function TagsIndex() {
   }, [aliasHits, query, primaryResults, base, byId, narrow]);
 
   const aliasIds = useMemo(
-    () => new Set(aliasHits.filter((h) => h.match_via === 'alias').map((h) => h.id)),
-    [aliasHits],
+    () =>
+      new Set(
+        aliasHits.filter((h) => h.match_via === 'alias').map((h) => byId.get(h.id)?.tag.id ?? h.id),
+      ),
+    [aliasHits, byId],
   );
 
   // ── Presentation helpers ────────────────────────────────────────────────

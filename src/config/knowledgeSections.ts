@@ -169,7 +169,7 @@ export function knowledgeSectionForTag(tag: {
   return knowledgeSectionForCategory(primary?.slug);
 }
 
-export function isKnowledgeArticle(tag: {
+export function isPublishedKnowledgeEntry(tag: {
   slug?: string;
   publication_role?: string | null;
   knowledge_published_at?: string | null;
@@ -179,7 +179,6 @@ export function isKnowledgeArticle(tag: {
   entity_kind?: string | null;
 }) {
   return (
-    knowledgeFormat(tag.slug ?? '') !== 'hidden' &&
     (tag.publication_role === 'article' ||
       (tag.publication_role === 'utility' &&
         Boolean(tag.knowledge_published_at) &&
@@ -189,4 +188,8 @@ export function isKnowledgeArticle(tag: {
     tag.entity_kind !== 'person' &&
     tag.entity_kind !== 'place'
   );
+}
+
+export function isKnowledgeArticle(tag: Parameters<typeof isPublishedKnowledgeEntry>[0]) {
+  return knowledgeFormat(tag.slug ?? '') !== 'hidden' && isPublishedKnowledgeEntry(tag);
 }
