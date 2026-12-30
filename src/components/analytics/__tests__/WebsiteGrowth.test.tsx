@@ -258,3 +258,33 @@ it.each([0, 20])('shows ordered conversion for %i savers over selected period', 
     expect(screen.getByText(/5 dropped off/)).toBeTruthy();
   }
 });
+
+it('compares only complete UTC days and handles empty baselines', async () => {
+  const dailyData = [999, 10, 10, 10, 20, 20, 20, 999].map((views, i) => ({
+    date: 'Dec ' + (22 + i),
+    views,
+    sessions: 0,
+    visitors: 0,
+  }));
+  invoke.mockResolvedValue({ data: { ...report, dailyData } });
+  show(<UmamiAnalyticsDashboard />);
+  expect(await screen.findByText('Dec 26 – Dec 28 vs Dec 23 – Dec 25 UTC')).toBeTruthy();
+  expect(screen.getByText('+100% · vs 30')).toBeTruthy();
+  expect(screen.getAllByText('vs 0')).toHaveLength(2);
+});
+it('opens saved device, period and website section from URL', async () => {
+  invoke.mockResolvedValue({ data: report });
+  render(
+    <MemoryRouter
+      initialEntries={['/admin/analytics?tab=umami&range=30d&device=mobile&report=pages']}
+    >
+      <QueryClientProvider client={new QueryClient()}>
+        <UmamiAnalyticsDashboard />
+      </QueryClientProvider>
+    </MemoryRouter>,
+  );
+  expect(await screen.findByText('Top Pages · Browser views')).toBeTruthy();
+  expect(invoke).toHaveBeenCalledWith('umami-dashboard', {
+    body: expect.objectContaining({ dateRange: '30d', deviceFilter: 'mobile' }),
+  });
+});

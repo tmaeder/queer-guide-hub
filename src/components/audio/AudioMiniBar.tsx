@@ -59,6 +59,7 @@ export function AudioMiniBar() {
   return (
     <div
       role="region"
+      data-clear-consent=""
       aria-label={t('audio.playerLabel', 'Podcast player')}
       className={cn(
         'fixed inset-x-0 z-30 mx-auto w-full max-w-3xl px-4',

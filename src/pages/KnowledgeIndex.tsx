@@ -69,15 +69,14 @@ function KnowledgeLanding() {
         <KnowledgeCover
           cover={{
             ...cover,
-            position: 'center 32%',
             alt: t(
               'knowledge.overviewPhotoAlt',
               'People sitting together in a room lined with bookshelves',
             ),
           }}
         >
-          <div className="min-w-0 px-4 pb-12 pt-56 text-white sm:px-8 md:w-3/5 lg:w-[54%] md:py-16 lg:px-12 lg:py-20">
-            <h1 className="m-0 break-words font-sans text-headline font-bold leading-tight tracking-tight text-white sm:text-display lg:text-hero xl:text-hero-xl">
+          <div className="min-w-0 text-white">
+            <h1 className="m-0 break-words font-sans text-headline font-bold leading-tight tracking-tight text-white sm:text-display lg:text-hero">
               {t('knowledge.title', 'Knowledge')}
             </h1>
             <p className="mt-4 hidden max-w-reading text-pretty text-body-lg leading-relaxed md:block">
@@ -156,20 +155,22 @@ function KnowledgeLanding() {
                         <figure className="m-0">
                           <LocalizedLink
                             to={section.to}
-                            className="group block rounded-panel text-foreground no-underline"
+                            className={`group rounded-panel text-foreground no-underline ${photo.portrait ? 'grid grid-cols-[38%_1fr] items-center' : 'block'}`}
                           >
                             <Image
                               src={`/images/knowledge/${photo.file}.webp`}
                               alt={t(`knowledge.editorial.${id}.photos.${photo.file}`, photo.alt)}
                               aspect="auto"
-                              frameClassName="aspect-[16/10] rounded-b-none"
+                              frameClassName={
+                                photo.portrait ? 'aspect-[2/3]' : 'aspect-[3/2] rounded-b-none'
+                              }
                               rounded="container"
                               objectPosition={photo.position}
                               sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                               fallbackEntityType="default"
                               fallbackKey={photo.file}
                             />
-                            <div className="break-words px-4 pt-4 xl:px-6">
+                            <div className="min-w-0 break-words px-4 pt-4 xl:px-6">
                               <div className="flex items-start justify-between gap-2">
                                 <h4 className="font-sans font-bold text-title tracking-tight leading-tight underline-offset-4 group-hover:underline">
                                   {t(`knowledge.sections.${id}.label`, section.label)}
