@@ -317,7 +317,7 @@ export function HotelHero({
             if ((e.target as HTMLImageElement).src !== heroFallback)
               (e.target as HTMLImageElement).src = heroFallback;
           }}
-          className="w-full h-full object-cover"
+          className="w-full h-full object-contain"
         />
       </ParallaxHero>
     </>
@@ -555,7 +555,7 @@ export function HotelPhotos({ hotel }: { hotel: HotelWithRelations }) {
           <img
             src={img}
             alt={`${hotel.name} ${i + 1}`}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-contain"
             loading="lazy"
             referrerPolicy="no-referrer"
           />

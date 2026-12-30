@@ -756,7 +756,7 @@ export function AddPersonalityDialog({ onSuccess }: AddPersonalityDialogProps) {
                         <img
                           src={formData.image_url}
                           alt="Preview"
-                          className="w-32 h-32 object-cover rounded-element"
+                          className="w-32 h-32 object-contain rounded-element"
                         />
                         <Button type="button" variant="destructive" size="sm" onClick={removeImage}>
                           <X />

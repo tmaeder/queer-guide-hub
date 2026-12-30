@@ -407,7 +407,7 @@ export const BulkCreatePersonalities = () => {
                             alt={personality.name}
                             role="presentation"
                             className="rounded-full shrink-0"
-                            style={{ width: '48px', height: '48px', objectFit: 'cover' }}
+                            style={{ width: '48px', height: '48px', objectFit: 'contain' }}
                             onError={(e) => {
                               (e.currentTarget as HTMLImageElement).style.display = 'none';
                             }}

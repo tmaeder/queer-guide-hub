@@ -257,7 +257,7 @@ export function PersonalityHero({
               src={personality.image_url || ''}
               alt={personality.name}
               referrerPolicy="no-referrer"
-              className="object-cover object-top"
+              className="object-contain"
             />
             <AvatarFallback className="knowledge-personality-initials font-display text-display">
               {getInitials(personality.name)}
@@ -480,7 +480,7 @@ function RelatedContent({ personality }: { personality: Personality }) {
                         loading="lazy"
                         decoding="async"
                         onError={(event) => event.currentTarget.removeAttribute('srcset')}
-                        className="h-16 w-16 shrink-0 bg-muted object-cover"
+                        className="h-16 w-16 shrink-0 bg-muted object-contain"
                       />
                     )}
                     <div className="min-w-0 flex-1">
@@ -530,7 +530,7 @@ function RelatedContent({ personality }: { personality: Personality }) {
                         loading="lazy"
                         decoding="async"
                         onError={(event) => event.currentTarget.removeAttribute('srcset')}
-                        className="h-14 w-14 shrink-0 bg-muted object-cover"
+                        className="h-14 w-14 shrink-0 bg-muted object-contain"
                       />
                     )}
                     <div className="min-w-0 flex-1">
