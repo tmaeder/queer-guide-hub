@@ -683,7 +683,7 @@
     "showResults_other": "결과 {{count, number}}개 보기",
     "trySearching": "이렇게 검색해 보세요…",
     "orBrowse": "또는 분류별로 둘러보기:",
-    "unavailableBody": "저희에게 알림이 전달됐어요.",
+    "unavailableBody": "다시 시도해 주세요.",
     "noFilterResults": "이 필터와 일치하는 결과가 없어요.",
     "adjustFilters": "필터 조정",
     "orTry": "또는 다음을 시도해 보세요:"

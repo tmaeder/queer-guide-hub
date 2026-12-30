@@ -683,7 +683,7 @@
     "showResults_other": "Mostra {{count, number}} risultati",
     "trySearching": "Prova a cercare…",
     "orBrowse": "Oppure sfoglia per categoria:",
-    "unavailableBody": "Abbiamo ricevuto la segnalazione.",
+    "unavailableBody": "Riprova.",
     "noFilterResults": "Nessun risultato corrisponde a questi filtri.",
     "adjustFilters": "Modifica i filtri",
     "orTry": "Oppure prova uno di questi:"

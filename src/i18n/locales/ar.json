@@ -715,7 +715,7 @@
     "showResults_other": "عرض النتائج: {{count, number}}",
     "trySearching": "جرّب البحث عن…",
     "orBrowse": "أو تصفّح حسب الفئة:",
-    "unavailableBody": "لقد وصلنا إشعار بذلك.",
+    "unavailableBody": "يرجى المحاولة مرة أخرى.",
     "noFilterResults": "لا نتائج تطابق هذه المرشحات.",
     "adjustFilters": "تعديل المرشحات",
     "orTry": "أو جرّب أحد هذه:"

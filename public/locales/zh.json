@@ -683,7 +683,7 @@
     "showResults_other": "显示 {{count, number}} 条结果",
     "trySearching": "试试搜索…",
     "orBrowse": "或按类别浏览：",
-    "unavailableBody": "我们已收到通知。",
+    "unavailableBody": "请重试。",
     "noFilterResults": "没有符合这些筛选条件的结果。",
     "adjustFilters": "调整筛选",
     "orTry": "或试试以下内容："

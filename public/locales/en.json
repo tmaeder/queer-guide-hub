@@ -956,7 +956,7 @@
     "showResults_other": "Show {{count, number}} results",
     "trySearching": "Try searching for…",
     "orBrowse": "Or browse by category:",
-    "unavailableBody": "We've been notified.",
+    "unavailableBody": "Please try again.",
     "noFilterResults": "No results match these filters.",
     "adjustFilters": "Adjust filters",
     "orTry": "Or try one of these:"

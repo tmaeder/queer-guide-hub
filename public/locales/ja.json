@@ -683,7 +683,7 @@
     "showResults_other": "{{count, number}}件の結果を表示",
     "trySearching": "検索してみましょう…",
     "orBrowse": "またはカテゴリから探す：",
-    "unavailableBody": "問題は運営に通知されました。",
+    "unavailableBody": "もう一度お試しください。",
     "noFilterResults": "このフィルターに一致する結果はありません。",
     "adjustFilters": "フィルターを調整",
     "orTry": "または次を試してください："

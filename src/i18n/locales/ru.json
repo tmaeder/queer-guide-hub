@@ -699,7 +699,7 @@
     "showResults_other": "Показать результаты: {{count, number}}",
     "trySearching": "Попробуйте поискать…",
     "orBrowse": "Или выберите категорию:",
-    "unavailableBody": "Мы уже получили уведомление.",
+    "unavailableBody": "Попробуйте ещё раз.",
     "noFilterResults": "По этим фильтрам ничего не найдено.",
     "adjustFilters": "Изменить фильтры",
     "orTry": "Или попробуйте одно из этого:"
