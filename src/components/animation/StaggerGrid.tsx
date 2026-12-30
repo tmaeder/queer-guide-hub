@@ -1,9 +1,11 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import React from 'react';
 import { useEntranceAnimation } from './useEntranceAnimation';
 
 interface StaggerGridProps {
   children: React.ReactNode;
   stagger?: number;
+  packPhotos?: boolean;
   className?: string;
   style?: React.CSSProperties;
   /** Per-child class applied to each item wrapper. Either a single string
@@ -22,8 +24,12 @@ export const StaggerGrid = ({
   className,
   style,
   itemClassName,
+  packPhotos,
 }: StaggerGridProps) => {
   const ref = useEntranceAnimation<HTMLDivElement>({ children: true, stagger });
+  React.useLayoutEffect(() => {
+    return packPhotos ? packPhotoGrid(ref.current) : undefined;
+  }, [packPhotos, ref]);
   return (
     <div ref={ref} className={className} style={style} data-motion="stagger">
       {React.Children.map(children, (child, i) => {

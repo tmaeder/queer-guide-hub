@@ -132,11 +132,14 @@ export function HomeCityFeature() {
     : t('home.cityFeature.browseEvents', 'Browse {{city}} events', { city: cityName });
 
   return (
-    <section aria-labelledby="home-city-feature-title" className="min-w-0">
+    <section
+      aria-labelledby="home-city-feature-title"
+      className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2"
+    >
       <div
         role="group"
         aria-label={t('home.cityFeature.photos', 'Photos')}
-        className="relative overflow-hidden rounded-panel bg-card"
+        className="relative overflow-hidden rounded-panel bg-card shadow-soft"
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}
         onFocus={() => setFocused(true)}
@@ -150,7 +153,7 @@ export function HomeCityFeature() {
             src={current.url}
             alt={current.alt}
             aspect="card"
-            className="max-h-[30rem]"
+            className="max-h-[65svh]"
             rounded="none"
             priority
             sizes={HOME_HERO_SIZES}
@@ -163,15 +166,7 @@ export function HomeCityFeature() {
             </Suspense>
           </div>
         )}
-        {current && (current.attribution || current.license) && (
-          <ImageCredit
-            attribution={current.attribution ?? undefined}
-            license={current.license ?? undefined}
-            className="block truncate px-4 pt-2 text-2xs text-muted-foreground"
-          />
-        )}
         <div className="flex flex-wrap items-center justify-between gap-2 p-2">
-          {' '}
           <div data-slot="city-caption" className="min-w-0">
             {/* One plate: the city guide link and the control that changes the
               city. Before a city is known it is just the picker. */}
@@ -213,6 +208,13 @@ export function HomeCityFeature() {
               <RegionChip region={region} align="start" />
             )}
           </div>
+          {current && (current.attribution || current.license) && (
+            <ImageCredit
+              attribution={current.attribution ?? undefined}
+              license={current.license ?? undefined}
+              className="block min-w-0 flex-1 truncate pe-2 text-end text-2xs text-muted-foreground"
+            />
+          )}
           <div className="ms-auto empty:hidden">
             {slides.length > 1 && (
               <div className="flex shrink-0 items-center gap-0.5 rounded-element bg-card p-0.5">
@@ -252,7 +254,7 @@ export function HomeCityFeature() {
               </div>
             )}
           </div>
-        </div>{' '}
+        </div>
       </div>
 
       {cityPending && (
@@ -262,17 +264,19 @@ export function HomeCityFeature() {
         </div>
       )}
       {cityReady && (
-        <ul className="mt-1 grid divide-y divide-border-hairline sm:grid-cols-2 sm:divide-y-0">
-          <li className="min-w-0 sm:pe-4">
+        <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+          <li className="min-w-0">
             <LocalizedLink
               to={
                 event
                   ? `/events/${event.slug || event.id}`
                   : `/events?city=${encodeURIComponent(cityName)}`
               }
-              className="flex min-h-14 items-center gap-2 rounded-element px-2 py-2 no-underline underline-offset-4 hover:underline"
+              className="flex h-full min-h-14 items-center gap-2 rounded-container bg-card px-2 py-2 no-underline hover:underline"
             >
-              <TransitIcon name="events" size={20} className="shrink-0" />
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-track-blue text-track-ring">
+                <TransitIcon name="events" size={20} />
+              </span>
               <span className="min-w-0">
                 <span className="block text-13 text-muted-foreground">
                   {date && event ? (
@@ -285,16 +289,18 @@ export function HomeCityFeature() {
               </span>
             </LocalizedLink>
           </li>
-          <li className="min-w-0 sm:border-s sm:border-border-hairline sm:ps-4">
+          <li className="min-w-0">
             <LocalizedLink
               to={
                 isFallback
                   ? '/venues/regenbogenhaus'
                   : `/venues?city=${encodeURIComponent(cityName)}`
               }
-              className="flex min-h-14 items-center gap-2 rounded-element px-2 py-2 no-underline underline-offset-4 hover:underline"
+              className="flex h-full min-h-14 items-center gap-2 rounded-container bg-card px-2 py-2 no-underline hover:underline"
             >
-              <TransitIcon name="near-you" size={20} className="shrink-0" />
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-track-pink text-track-ring">
+                <TransitIcon name="near-you" size={20} />
+              </span>
               <span className="min-w-0">
                 <span className="block text-13 text-muted-foreground">
                   {isFallback ? t('home.cityFeature.communitySpace', 'Community space') : cityName}
