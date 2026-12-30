@@ -147,6 +147,8 @@ jobs:
         if: steps.changes.outputs.relevant == 'true'
         run: |
           node scripts/ci/local-test-backend.mjs test
+          node --test scripts/ci/local-realtime-ready.test.mjs
+          node scripts/ci/local-realtime-ready.mjs
           npm run build
         env:
           NODE_OPTIONS: --max-old-space-size=4096
