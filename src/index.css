@@ -3713,7 +3713,8 @@ label a:hover {
 
 .knowledge-bento-media figure > img {
   width: 100%;
-  height: 7rem;
+  height: auto;
+  max-height: 16rem;
   border-radius: var(--radius-element);
   object-fit: contain;
 }
@@ -3835,6 +3836,13 @@ label a:hover {
 
 .knowledge-personality-overview > :first-child,
 .knowledge-personality-name,
+.knowledge-personality-portrait:has(img),
+.knowledge-personality-portrait img {
+  align-self: start;
+  height: auto;
+  aspect-ratio: auto;
+}
+
 .knowledge-personality-meta,
 .knowledge-personality-summary,
 .knowledge-personality-fields {
@@ -4021,7 +4029,7 @@ label a:hover {
   }
 
   .knowledge-bento-media figure > img {
-    height: 11rem;
+    max-height: 24rem;
   }
 
   .knowledge-personality-identity {
@@ -4826,4 +4834,17 @@ label a:hover {
   white-space: normal;
   overflow-wrap: anywhere;
   padding-block: 0.75rem;
+}
+
+[data-photo-grid] {
+  isolation: isolate;
+  grid-auto-flow: row dense;
+  grid-auto-rows: 4px;
+  row-gap: 0;
+  align-items: start;
+}
+
+[data-photo-grid] > * {
+  height: auto;
+  min-width: 0;
 }

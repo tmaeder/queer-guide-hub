@@ -56,8 +56,8 @@ function CountryTile({
                 <Image
                   src={photo.url}
                   alt={metadata?.alt || name}
-                  aspect="auto"
-                  frameClassName="aspect-video"
+                  aspect="card"
+
                   rounded="none"
                   referrerPolicy="no-referrer"
                   collapseWhenMissing

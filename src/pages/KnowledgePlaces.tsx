@@ -71,7 +71,7 @@ function MagazineFeature({ country, index }: { country: KnowledgePlace; index: n
       className={cn(
         'group relative flex min-w-0 flex-col overflow-hidden rounded-panel transition-transform duration-normal hover:-translate-y-0.5 motion-reduce:transform-none',
         'bg-card text-foreground',
-        lead ? 'lg:col-span-7 lg:row-span-2' : 'lg:col-span-5',
+        lead ? 'lg:col-span-8 lg:row-span-2' : 'lg:col-span-4',
       )}
     >
       {photo.url && (
@@ -79,10 +79,7 @@ function MagazineFeature({ country, index }: { country: KnowledgePlace; index: n
           <Image
             src={photo.url}
             alt={metadata?.alt || country.name}
-            aspect="auto"
-            frameClassName={
-              lead ? 'aspect-[16/7] lg:aspect-[16/9]' : 'aspect-[16/7] lg:aspect-[16/6]'
-            }
+            aspect="card"
             objectPosition="50% 35%"
             rounded="none"
             referrerPolicy="no-referrer"

@@ -191,7 +191,7 @@ export default function ExternalImageSearch({
                     role="button"
                     tabIndex={0}
                     aria-pressed={isSelected}
-                    className={`cursor-pointer rounded-element overflow-hidden relative bg-muted hover:border-muted ${
+                    className={`self-start cursor-pointer rounded-element overflow-hidden relative hover:border-muted ${
                       isSelected ? 'border-primary hover:border-primary' : 'border-transparent'
                     }`}
                   >
@@ -199,7 +199,12 @@ export default function ExternalImageSearch({
                       src={image.thumbnail}
                       alt={image.alt}
                       loading="lazy"
-                      style={{ width: '100%', height: 140, objectFit: 'contain' }}
+                      style={{
+                        width: '100%',
+                        height: 'auto',
+                        maxHeight: 320,
+                        objectFit: 'contain',
+                      }}
                       className="block"
                     />
 
