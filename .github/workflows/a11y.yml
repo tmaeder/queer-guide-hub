@@ -94,7 +94,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: package-lock.json
-      - run: npm install
+      - run: npm ci
         env:
           HUSKY: '0'
       - name: Local snapshot database
@@ -106,6 +106,8 @@ jobs:
       - run: |
           test "${{ steps.localdb.outputs.mode }}" = local
           node scripts/ci/local-test-backend.mjs test
+          node --test scripts/ci/local-realtime-ready.test.mjs
+          node scripts/ci/local-realtime-ready.mjs
           npm run build
         env:
           NODE_OPTIONS: --max-old-space-size=8192
@@ -160,7 +162,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: package-lock.json
-      - run: npm install
+      - run: npm ci
         if: needs.changes.outputs.relevant == 'true'
         env:
           HUSKY: '0'
@@ -178,6 +180,8 @@ jobs:
         run: |
           test "${{ steps.localdb.outputs.mode }}" = local
           node scripts/ci/local-test-backend.mjs test
+          node --test scripts/ci/local-realtime-ready.test.mjs
+          node scripts/ci/local-realtime-ready.mjs
           npm run build
         env:
           NODE_OPTIONS: --max-old-space-size=8192
@@ -266,7 +270,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: package-lock.json
-      - run: npm install
+      - run: npm ci
         env:
           HUSKY: '0'
       - uses: ./.github/actions/setup-playwright
@@ -280,6 +284,8 @@ jobs:
         run: |
           test "${{ steps.localdb.outputs.mode }}" = local
           node scripts/ci/local-test-backend.mjs test
+          node --test scripts/ci/local-realtime-ready.test.mjs
+          node scripts/ci/local-realtime-ready.mjs
           npm run build
         env:
           NODE_OPTIONS: --max-old-space-size=8192
@@ -395,7 +401,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version: 22 }
-      - run: npm install
+      - run: npm ci
         env:
           HUSKY: '0'
       - run: npm i -g lighthouse@12
@@ -409,6 +415,8 @@ jobs:
         run: |
           test "${{ steps.localdb.outputs.mode }}" = local
           node scripts/ci/local-test-backend.mjs test
+          node --test scripts/ci/local-realtime-ready.test.mjs
+          node scripts/ci/local-realtime-ready.mjs
           npm run build
         env:
           NODE_OPTIONS: --max-old-space-size=8192
