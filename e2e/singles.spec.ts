@@ -351,7 +351,10 @@ test.describe('city travel options', () => {
       page.locator('#travel'),
       'no travel section — the network gate is not being exercised at all',
     ).toHaveCount(1);
-    await page.locator('button[aria-controls="travel-detail"]').click();
+    await expect(page.locator('button[aria-controls="travel-detail"]')).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
     await expect(page.locator('#travel-detail')).toBeVisible();
     await expect(page.getByText('Lines', { exact: true })).toHaveCount(0);
     for (const mode of ['Metro network', 'Light rail network', 'Tram network']) {

@@ -56,9 +56,12 @@ test.describe('desktop intent nav', () => {
     const links = nav.locator('a');
     const primary = INTENTS.filter((intent) => intent.href !== '/help');
     await expect(links).toHaveCount(primary.length);
-    await expect(
-      page.getByRole('contentinfo').getByRole('link', { name: 'Support', exact: true }),
-    ).toHaveAttribute('href', '/help');
+    const footer = page.getByRole('contentinfo');
+    await footer.scrollIntoViewIfNeeded();
+    await expect(footer.getByRole('link', { name: 'Support', exact: true })).toHaveAttribute(
+      'href',
+      '/help',
+    );
     for (const [i, intent] of primary.entries()) {
       await expect(links.nth(i)).toHaveText(intent.label);
       await expect(links.nth(i)).toHaveAttribute('href', new RegExp(`${intent.href}$`));
