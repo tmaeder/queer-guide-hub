@@ -590,3 +590,20 @@ it('filters recorded messages before CRM activation and renders safe previews', 
   expect(screen.getByText('<b>Plain text</b>')).toBeVisible();
   expect(rpc.mock.calls.some(([name]) => name === 'crm_save')).toBe(false);
 });
+
+it('shows current reminder even when set at creation without follow-up edits', async () => {
+  rpc.mockImplementation(async (method: string) => ({
+    error: null,
+    data:
+      method === 'crm_queue'
+        ? { rows: [org], total: 1 }
+        : method === 'inbox_contact_timeline'
+          ? { rows: [], total: 0, reminder: { date: '2026-12-31', step: 'Confirm venue' } }
+          : null,
+  }));
+  mount(<RelationshipWorkspace />, '/admin/postfach?view=crm&org=guide-org');
+  fireEvent.click(await screen.findByRole('button', { name: 'Follow-ups' }));
+  expect(await screen.findByText('Confirm venue')).toBeVisible();
+  expect(screen.getByText('Follow-up 2026-12-31')).toBeVisible();
+  expect(screen.queryByText(/No activity entries/)).toBeNull();
+});
