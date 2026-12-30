@@ -1,4 +1,3 @@
-import { knowledgeFormat } from '@/lib/knowledge/indexPolicy';
 export type KnowledgeSectionId =
   | 'identity'
   | 'sex-relationships'
@@ -188,8 +187,4 @@ export function isPublishedKnowledgeEntry(tag: {
     tag.entity_kind !== 'person' &&
     tag.entity_kind !== 'place'
   );
-}
-
-export function isKnowledgeArticle(tag: Parameters<typeof isPublishedKnowledgeEntry>[0]) {
-  return knowledgeFormat(tag.slug ?? '') !== 'hidden' && isPublishedKnowledgeEntry(tag);
 }

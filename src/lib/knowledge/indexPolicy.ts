@@ -1,3 +1,5 @@
+import { isPublishedKnowledgeEntry } from '../../config/knowledgeSections';
+
 // Only the knowledge view is consolidated. Catalogue IDs, filters and original
 // definitions stay separate, including distinct roles in the same article.
 export const termsByArticle = new Map<string, string[]>([
@@ -666,4 +668,8 @@ export function knowledgeRedirect(slug: string, search = '') {
   if (slug === 'not-applicable') return '/tags';
   params.set('q', slug.replaceAll('-', ' '));
   return '/search?' + params.toString();
+}
+
+export function isKnowledgeArticle(tag: Parameters<typeof isPublishedKnowledgeEntry>[0]) {
+  return knowledgeFormat(tag.slug ?? '') !== 'hidden' && isPublishedKnowledgeEntry(tag);
 }

@@ -1,3 +1,4 @@
+import { isAdultVocabulary } from '@/lib/knowledge/adultVocabulary';
 import { knowledgeRedirect, termsByArticle } from '@/lib/knowledge/indexPolicy';
 import { ArticleTerms } from '@/components/knowledge/ArticleTerms';
 import { ArticleGuide } from '@/components/knowledge/ArticleGuide';
@@ -404,7 +405,9 @@ export default function TagDetail() {
   // band. A reference is just a link, so it belongs in the Elsewhere rail next
   // to Wikipedia.
   const { data: referenceLinks } = useTagReferenceLinks(tag?.id ?? null);
-  const references = referenceLinks ?? [];
+  const references = (referenceLinks ?? []).filter(
+    (s) => ageAffirmation.affirmed || !isAdultVocabulary(s.source_url),
+  );
 
   // Parses the document with the DOM, so it must not run in the render body.
   const wiki = useMemo(() => {
@@ -937,7 +940,11 @@ export default function TagDetail() {
           {references.map((s) => (
             <SidebarRow
               key={s.source_url}
-              label={sourceHost(s.source_url)}
+              label={
+                isAdultVocabulary(s.source_url)
+                  ? t('knowledge.usageOnly', 'Term usage only · FetLife 18+')
+                  : sourceHost(s.source_url)
+              }
               value={
                 <a href={s.source_url} target="_blank" rel="noopener noreferrer">
                   {t('tags.detail.readThere', 'Read')}

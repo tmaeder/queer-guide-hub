@@ -1,3 +1,4 @@
+import { isAdultVocabulary } from '@/lib/knowledge/adultVocabulary';
 import { contentLocaleKey, type I18nMap } from '@/lib/localizeContent';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
@@ -8,12 +9,23 @@ import { TagWikiContent } from '@/components/tags/TagWikiContent';
 import { TagDetailWithGate } from '@/components/age-gate/TagDetailWithGate';
 import { termIntros } from '@/lib/knowledge/termIntros';
 
-function Reading({ id, slug, body }: { id: string; slug: string; body: string }) {
+function Reading({
+  id,
+  slug,
+  body,
+  affirmed,
+}: {
+  affirmed: boolean;
+  id: string;
+  slug: string;
+  body: string;
+}) {
   const { data } = useTagReferenceLinks(id);
   const urls = [
     ...new Set(
       (data ?? [])
         .map((s) => s.source_url)
+        .filter((url) => affirmed || !isAdultVocabulary(url))
         .filter((url) => /^https?:\/\//i.test(url) && URL.canParse(url)),
     ),
   ];
@@ -27,7 +39,7 @@ function Reading({ id, slug, body }: { id: string; slug: string; body: string })
           href={url}
           rel="noopener noreferrer"
         >
-          {new URL(url).hostname}
+          {isAdultVocabulary(url) ? 'Term usage only · FetLife 18+' : new URL(url).hostname}
         </a>
       ))}
     </div>
@@ -102,6 +114,7 @@ export function ArticleTerms({ slug, affirmed }: { slug: string; affirmed: boole
                 </p>
               )}
               <Reading
+                affirmed={affirmed}
                 id={row.id}
                 slug={row.slug}
                 body={row.long_description || row.description || ''}

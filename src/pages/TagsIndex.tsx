@@ -1,9 +1,5 @@
-import { knowledgeFormat, articleByTerm } from '@/lib/knowledge/indexPolicy';
-import {
-  knowledgeSectionForCategory,
-  isKnowledgeArticle,
-  isPublishedKnowledgeEntry,
-} from '@/config/knowledgeSections';
+import { knowledgeFormat, articleByTerm, isKnowledgeArticle } from '@/lib/knowledge/indexPolicy';
+import { knowledgeSectionForCategory, isPublishedKnowledgeEntry } from '@/config/knowledgeSections';
 /**
  * /tags — the LGBTQ+ glossary index.
  *
