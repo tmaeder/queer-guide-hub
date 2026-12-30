@@ -13,7 +13,7 @@
  */
 import { fetchRows, type Env } from './sitemap';
 import { SITE_ORIGIN, DEFAULT_OG_IMAGE } from './routeMeta';
-import { formatExpectedMonth } from '../../src/lib/eventDatePrecision';
+import { eventBoundCalendarDay, formatExpectedMonth } from '../../src/lib/eventDatePrecision';
 
 const escape = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -357,8 +357,23 @@ function prideDateLabel(row: Record<string, unknown>): string {
       ? `Expected ${formatExpectedMonth(start, 'en')}`
       : 'Date not yet confirmed';
   }
-  return start.slice(0, 10);
+  return eventBoundCalendarDay(
+    {
+      start_date: start,
+      end_date: typeof row.end_date === 'string' ? row.end_date : null,
+      timezone: typeof row.timezone === 'string' ? row.timezone : null,
+      field_provenance: {
+        start_date: { precision: row.start_precision },
+        end_date: { precision: row.end_precision },
+      },
+    },
+    'start_date',
+  );
 }
+
+// Read only source precision, not the underlying evidence/provenance.
+const PRIDE_DATE_FIELDS =
+  'start_date,end_date,date_status,timezone,start_precision:field_provenance->start_date->>precision,end_precision:field_provenance->end_date->>precision';
 
 function isValidPrideYear(s: string): number | null {
   const n = Number(s);
@@ -373,7 +388,7 @@ async function prideYearLanding(env: Env, year: number): Promise<Response> {
   const events = await fetchRows(
     env,
     'events',
-    'title,slug,city,country,start_date,date_status,cities(slug,name)',
+    `title,slug,city,country,${PRIDE_DATE_FIELDS},cities(slug,name)`,
     `${PUBLIC_PRIDE_FILTER}&start_date=gte.${start}&start_date=lt.${end}&order=start_date.asc,id.asc`,
     MAX_PRIDE_ROWS,
   ).catch(() => []);
@@ -481,7 +496,7 @@ async function worldPrideLanding(env: Env, year: number): Promise<Response> {
   const events = await fetchRows(
     env,
     'events',
-    'title,slug,city,country,start_date,date_status',
+    `title,slug,city,country,${PRIDE_DATE_FIELDS}`,
     `${PUBLIC_PRIDE_FILTER}&start_date=gte.${start}&start_date=lt.${end}&order=start_date.asc`,
     50,
   ).catch(() => []);
@@ -578,7 +593,7 @@ async function prideCityLanding(
   const events = await fetchRows(
     env,
     'events',
-    'title,slug,city,country,start_date,date_status,end_date,address',
+    `title,slug,city,country,${PRIDE_DATE_FIELDS},address`,
     `${PUBLIC_PRIDE_FILTER}&city_id=eq.${cityId}&start_date=gte.${start}&start_date=lt.${end}&order=start_date.asc`,
     200,
   ).catch(() => []);
@@ -668,7 +683,7 @@ async function prideRegionLanding(
   const events = await fetchRows(
     env,
     'events',
-    'title,slug,city,country,start_date,date_status,end_date,is_featured',
+    `title,slug,city,country,${PRIDE_DATE_FIELDS},is_featured`,
     `${PUBLIC_PRIDE_FILTER}&country=in.(${countryFilter})&start_date=gte.${start}&start_date=lt.${end}&order=start_date.asc,id.asc`,
     MAX_PRIDE_ROWS,
   ).catch(() => []);
