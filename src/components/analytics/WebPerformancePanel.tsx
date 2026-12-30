@@ -194,18 +194,29 @@ function Measurements({ data }: { data: Summary }) {
 
 export function WebPerformancePanel() {
   const { user } = useAuth();
+  const [currentOnly, setCurrentOnly] = useState(false);
   const query = useQuery({
-    queryKey: ['admin-web-performance', user?.id],
+    queryKey: ['admin-web-performance', user?.id, currentOnly],
     enabled: Boolean(user),
     retry: false,
-    staleTime: 60_000,
-    queryFn: async (): Promise<Summary> => {
+    staleTime: currentOnly ? 0 : 60_000,
+    queryFn: async (): Promise<Summary & { build?: string }> => {
+      let build: string | undefined;
+      if (currentOnly) {
+        // An admin tab can stay open across deployments.
+        const response = await fetch(`/build-id.txt?speed=${Date.now()}`, { cache: 'no-store' });
+        build = (await response.text()).trim();
+        if (!response.ok || !/^[0-9a-f]{40}$/.test(build)) throw new Error('Invalid build ID');
+      }
       const { data, error } = await supabase.functions.invoke('umami-dashboard', {
-        body: { action: 'get_performance_stats' },
+        body: { action: 'get_performance_stats', ...(build ? { build } : {}) },
       });
       if (error) throw error;
       if (!data || !Array.isArray(data.rows)) throw new Error('Invalid performance summary');
-      return data;
+      if (build && data.rows.some((row: FieldRow) => row.build !== build)) {
+        throw new Error('Unexpected build in performance summary');
+      }
+      return { ...data, build };
     },
   });
   return (
@@ -224,12 +235,34 @@ export function WebPerformancePanel() {
           {query.isFetching ? 'Refreshing…' : 'Refresh'}
         </Button>
       </div>
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Build">
+        {[false, true].map((current) => (
+          <Button
+            key={String(current)}
+            size="sm"
+            variant={currentOnly === current ? 'default' : 'outline'}
+            aria-pressed={currentOnly === current}
+            onClick={() => setCurrentOnly(current)}
+          >
+            {current ? 'Current build' : 'All builds'}
+          </Button>
+        ))}
+        {query.data?.build && !query.isError && (
+          <code className="text-sm" title={query.data.build}>
+            {query.data.build.slice(0, 7)}
+          </code>
+        )}
+      </div>
       {query.isPending ? (
         <p role="status">Loading field measurements…</p>
       ) : query.isError ? (
         <p role="alert">Unable to load field measurements. Try Refresh.</p>
       ) : query.data.rows.length === 0 ? (
-        <p role="status">Waiting for consented visitor samples.</p>
+        <p role="status">
+          {currentOnly
+            ? 'No consented visitor samples for this build yet. Refresh after visitors use the site.'
+            : 'Waiting for consented visitor samples.'}
+        </p>
       ) : (
         <Measurements key={user?.id} data={query.data} />
       )}
