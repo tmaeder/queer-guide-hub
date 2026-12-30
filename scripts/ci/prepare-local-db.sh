@@ -26,6 +26,9 @@ config.write_text(text)
 print(port)
 PY
 )
+# Verify the disposable hosted runner and absence of any existing project
+# container/data volume before asking the CLI to create its own local DB.
+LOCAL_CONTAINER_STARTED=$(node scripts/ci/local-cron-container.mjs before-start)
 # PostgREST stays unhealthy until the snapshot creates pgmq_public (config.toml
 # exposes it); it retries the schema cache on its own, so do not wait for it.
 scripts/ci/supabase-retry.sh start --ignore-health-check -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,realtime,postgres-meta,supavisor
@@ -42,12 +45,12 @@ export NO_PROXY=127.0.0.1,localhost,::1
 # worker during schema restore/replay. Keep exact historical guards as well.
 # Do not change production cron settings; status validation above pins local ports.
 DB_URL="$DB_URL" LOCAL_DB_PORT="$LOCAL_DB_PORT" node scripts/ci/local-test-backend.mjs database
-psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 \
-  -c "create temp table qg_ci_local_cron_proof(port integer not null)" \
-  -c "insert into pg_temp.qg_ci_local_cron_proof values ($LOCAL_DB_PORT)" \
-  -f scripts/ci/disable-local-cron-launcher.sql
+# The local CLI's postgres role is deliberately demoted. The fresh,
+# validated container's internal role is used only for the launcher switch
+# and its read-only verification. No host role or grant is modified.
+LOCAL_CONTAINER_ID=$(node scripts/ci/local-cron-container.mjs disable "$LOCAL_DB_PORT" "$LOCAL_CONTAINER_STARTED")
 cron_isolated() {
-  [ "$(psql "$DB_URL" -X -qAt -v ON_ERROR_STOP=1 -c "select current_setting('cron.launch_active_jobs',true)")" = off ]
+  node scripts/ci/local-cron-container.mjs verify "$LOCAL_DB_PORT" "$LOCAL_CONTAINER_STARTED" "$LOCAL_CONTAINER_ID"
 }
 for i in $(seq 1 30); do if cron_isolated; then break; fi; sleep 1; done
 cron_isolated || { echo '::error::Local cron launcher could not be isolated'; exit 1; }
@@ -254,7 +257,7 @@ SQL
   # research jobs during local replay. Run only exact historical bytes between
   # per-phase checks in the same transaction, so no active cron row commits.
   case "$v" in
-    99991798620201|99991798623000|99991798623011|99991798623013|99991798623014|99991798623016|99991798623019|99991798623020|20261230124537|99991798623024|99991798491664|99991798623027|99991798623028|99991798623029)
+    99991798620201|99991798623000|99991798623011|99991798623013|99991798623014|99991798623016|99991798623019|99991798623020|20261230124537|99991798623024|99991798491664|99991798623027|99991798623028|99991798623029|99991798623031|99991798623032)
       node --input-type=module -e '
         const url = new URL(process.argv[1]);
         if (!(["postgres:", "postgresql:"].includes(url.protocol) &&
@@ -279,6 +282,8 @@ SQL
         99991798623027) expected_hash=d8f59a9cfa474e12bef6bf58049f0a0a8480971b346c862532934edf08fa847a ;;
         99991798623028) expected_hash=f19c9628ccca5ebfdf6d1f69b731bd6ab197aad007fb1971c2b1fbf7b227cb42 ;;
         99991798623029) expected_hash=9eed5611427fdd914b858f74e8f49f6ea6babcbc071607e341f06bb540bb75b9 ;;
+        99991798623031) expected_hash=a7c91cfcf47c9a06bab09bb740884829bc91b3bd08a235447c3556ed2caef6cd ;;
+        99991798623032) expected_hash=59b949aa5765ec041c8f754448491b206f4ab2aed7bd50b75ba4b8acd88bd863 ;;
       esac
       if [ "$(openssl dgst -sha256 "$f" | awk '{print $NF}')" != "$expected_hash" ]; then
         echo '::error::Historical directory continuation migration bytes changed; local replay needs review.'
@@ -298,6 +303,41 @@ SQL
   esac
   # These single-statement concurrent indexes require autocommit, as on prod.
   case "$v" in
+    20261230134139)
+      # Restore only a missing historical comment anchor in this disposable
+      # local database; the original guarded boundary migration remains intact.
+      DB_URL="$DB_URL" LOCAL_DB_PORT="$LOCAL_DB_PORT" node scripts/ci/local-test-backend.mjs database
+      if [ "$(sha256sum "$f" | cut -d ' ' -f 1)" != b00b53acdc554da69c18754af238b9a590615c0156b8ce2320a500d630c881fa ]; then
+        echo '::error::Historical boundary migration bytes changed; local replay needs review.'
+        exit 1
+      fi
+      psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -f - -f "$f" <<'SQL'
+do $boundary$
+declare
+  src text := pg_get_functiondef('api_private.city_link_conflicts()'::regprocedure);
+  marker constant text := '-- Only registered municipal evidence for the unchanged point can overrule a coarse country polygon.';
+  predicate constant text := $predicate$and (p.polygon_country<>k.code and exists(
+  select from public.geo_cms_verifications vf where vf.place_id=c.id and vf.status='verified'
+  and vf.fingerprint=public.geo_cms_fingerprint(c.id)
+  and vf.checks->>'country_code'=k.code and vf.checks->>'country_match'='true'
+  and vf.checks->>'identity_verified'='true' and vf.checks->>'coordinates_verified'='true'
+  and vf.checks->>'parent_verified'='true'
+)) is not true$predicate$;
+  fingerprint constant text := $fp$md5(concat_ws('|',c.id,k.code,c.region_code,c.latitude,c.longitude,p.region_code,p.polygon_country))$fp$;
+begin
+  if array_length(string_to_array(src,predicate),1) <> 2
+     or array_length(string_to_array(src,fingerprint),1) <> 2 then
+    raise exception 'Local boundary evidence predicate or fingerprint changed';
+  end if;
+  if position(marker in src) = 0 then
+    execute replace(src,predicate,marker || chr(10) || predicate);
+  elsif array_length(string_to_array(src,marker),1) <> 2
+      or position(marker || chr(10) || predicate in src) = 0 then
+    raise exception 'Local boundary evidence marker changed';
+  end if;
+end $boundary$;
+SQL
+      ;;
     99991796193556|99991796194555|99991796195266|99991796195405|99991796593840|99991796599607|99991796599608|99991796599609|99991797459653|99991797500747|99991797500748)
       psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 -f "$f" ;;
     *) psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -f "$f" ;;
