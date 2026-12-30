@@ -237,6 +237,16 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'melpaul199 · Envato Elements',
     source: 'https://app.envato.com/photos/f73e2c0d-6f77-47cb-b4b6-cb6348e0b452',
   },
+  acespec: {
+    file: 'articles/acespec',
+    alt: 'Asexual pride colours in a Berlin demonstration in February 2025',
+    position: '50% 59%',
+    credit: 'Lucas Werkmeister',
+    source:
+      'https://commons.wikimedia.org/wiki/File:W%C3%A4hl_Liebe_Berlin_2025-02-15_-_Lucas_Werkmeister_-_23_-_Asexual_%2B_Nonbinary_Pride.jpg',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0',
+  },
   'aftercare-room': {
     file: 'articles/aftercare-room',
     alt: 'Glass of water beside a bed with soft pillows and a reading lamp',
@@ -280,6 +290,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://commons.wikimedia.org/wiki/File:AL-LAD_blotter.jpg',
     license: 'CC0',
     licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+  },
+  alliteration: {
+    file: 'articles/alliteration',
+    alt: 'Rows of the letter A printed in different typefaces',
+    position: '50% 53%',
+    credit: 'Brett Jordan · Pexels',
+    source: 'https://www.pexels.com/photo/6420692/',
   },
   amenorrhoea: {
     file: 'articles/amenorrhoea',
@@ -506,6 +523,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     position: '50% 50%',
     credit: 'seventyfourimages · Envato Elements',
     source: 'https://app.envato.com/photos/4fe4e6ed-2f61-4296-a56c-015f140d9fed',
+  },
+  bonded: {
+    file: 'articles/bonded',
+    alt: 'Interlinked metal chains forming a circle against a green background',
+    position: '50% 50%',
+    credit: 'Sonny Sixteen · Pexels',
+    source: 'https://www.pexels.com/photo/14742413/',
   },
   'boot-fetish': {
     file: 'articles/boot-fetish',
@@ -795,6 +819,15 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'FlyD · Unsplash',
     source: 'https://unsplash.com/photos/mT7lXZPjk7U',
   },
+  dyke: {
+    file: 'articles/dyke',
+    alt: 'Marchers carrying a lesbian visibility banner at the Mainz Dyke March',
+    position: '50% 49%',
+    credit: 'Blauschrift',
+    source: 'https://commons.wikimedia.org/wiki/File:Dyke_March_Mainz_(2026)_20.jpg',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+  },
   'east-berlin': {
     file: 'articles/east-berlin',
     alt: 'A view across the Berlin Wall from Bethaniendamm in 1986.',
@@ -804,12 +837,29 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     license: 'CC BY-SA 3.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
   },
+  ecofeminism: {
+    file: 'articles/ecofeminism',
+    alt: 'Marchers calling for gender and environmental justice at COP23 in Bonn',
+    position: '50% 54%',
+    credit: 'Spielvogel',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Act_now_for_gender_%26_environmental_justice.jpg',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+  },
   enchantress: {
     file: 'articles/enchantress',
     alt: 'Crystal ball and antique books on purple cloth',
     position: '50% 53%',
     credit: 'PedaltotheStock · Envato Elements',
     source: 'https://app.envato.com/photos/93d98411-fc21-49a2-b1f2-bd6e44c6ae33',
+  },
+  'ethical-non-monogamy': {
+    file: 'articles/ethical-non-monogamy',
+    alt: 'Three red hearts arranged on a pale pink surface',
+    position: '50% 50%',
+    credit: 'kaboompics · Pexels',
+    source: 'https://www.pexels.com/photo/5713719/',
   },
   exclusive: {
     file: 'articles/exclusive',
@@ -1031,6 +1081,15 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     position: '62% 37%',
     credit: 'EnriqueMicaelo · Envato Elements',
     source: 'https://app.envato.com/photos/f97019cb-0eae-41fd-bbb5-182c94da223c',
+  },
+  'gender-theory': {
+    file: 'articles/gender-theory',
+    alt: 'Gender theorist Judith Butler at Barcelona’s CCCB in 2018',
+    position: '50% 33%',
+    credit: 'Miquel Taverna',
+    source: 'https://commons.wikimedia.org/wiki/File:Judith_Butler_al_CCCB_2018.jpg',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
   },
   'genderfluid-pride-flag': {
     file: 'articles/genderfluid-pride-flag',
@@ -1714,6 +1773,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Vitaly Gariev · Pexels',
     source: 'https://www.pexels.com/photo/36765306/',
   },
+  polycule: {
+    file: 'articles/polycule',
+    alt: 'Coloured pieces connected by lines to form a network',
+    position: '50% 49%',
+    credit: 'Pixabay · Pexels',
+    source: 'https://www.pexels.com/photo/163064/',
+  },
   'post-traumatic-stress-disorder': {
     file: 'articles/post-traumatic-stress-disorder',
     alt: 'A visitor viewing artwork from a programme for service members experiencing PTSD.',
@@ -1920,6 +1986,15 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     position: '50% 53%',
     credit: 'AnnaStills · Envato Elements',
     source: 'https://app.envato.com/photos/609bbfdb-63a2-48e9-90d6-bde8f5a791ad',
+  },
+  'relationship-anarchy': {
+    file: 'articles/relationship-anarchy',
+    alt: 'Relationship Anarchy lettering and a heart on a wall in Rethymno',
+    position: '50% 49%',
+    credit: 'Tomisti',
+    source: 'https://commons.wikimedia.org/wiki/File:Relationship_anarchy.jpg',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
   },
   reparations: {
     file: 'articles/reparations',
@@ -2327,6 +2402,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     position: '50% 50%',
     credit: 'fauziEv8 · Envato Elements',
     source: 'https://app.envato.com/photos/4b43e406-cbe3-4c4a-93f4-9e081d1bb6d2',
+  },
+  triad: {
+    file: 'articles/triad',
+    alt: 'Three gold rings arranged together on a textured surface',
+    position: '50% 45%',
+    credit: 'Jonathan Goncalves · Pexels',
+    source: 'https://www.pexels.com/photo/41071483/',
   },
   'two-spirit': {
     file: 'articles/two-spirit',
