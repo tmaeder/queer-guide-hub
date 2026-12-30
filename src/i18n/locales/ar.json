@@ -9670,6 +9670,13 @@
     }
   },
   "goingOut": {
+    "when": {
+      "tonight": "الليلة",
+      "this-weekend": "عطلة نهاية الأسبوع",
+      "next-7-days": "٧ أيام",
+      "pickDay": "اختر يومًا",
+      "label": "متى"
+    },
     "events": {
       "filterLabel": "نوع الفعالية",
       "all": "كل الفعاليات",

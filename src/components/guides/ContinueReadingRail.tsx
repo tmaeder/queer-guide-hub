@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useTranslation } from 'react-i18next';
 import { useContinueReadingGuides } from '@/hooks/useGuideReadingProgress';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -23,7 +24,7 @@ export function ContinueReadingRail() {
           {t('guides.continueReading.title', 'Continue reading')}
         </h2>
       </header>
-      <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <ul ref={packPhotoGrid} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {items.map((it) => {
           const hero = resolveImageUrl({ imageUrl: it.guide.hero_image_path });
           return (

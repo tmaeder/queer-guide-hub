@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 import {
   KnowledgeCover,
@@ -86,7 +87,10 @@ function EventsByCountry({ events }: { events: ObservanceEvents }) {
       {byCountry.map(([country, list]) => (
         <section key={country} className="mt-8">
           <h3 className="text-title font-bold">{countryLabel(country, lang)}</h3>
-          <div className="mt-4 grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div
+            ref={packPhotoGrid}
+            className="mt-4 grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+          >
             {list.map((e) => (
               <EventCard key={e.id} event={e} />
             ))}
