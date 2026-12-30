@@ -1181,7 +1181,7 @@ async function attachProgrammeLd(
       env,
       'events',
       'title,slug',
-      `id=eq.${encodeURIComponent(parentId)}&duplicate_of_id=is.null&status=not.in.(cancelled,unconfirmed)&safety_gated=is.false`,
+      `id=eq.${encodeURIComponent(parentId)}&duplicate_of_id=is.null&status=not.in.(cancelled,unconfirmed)&safety_gated=is.false&or=(review_status.is.null,review_status.neq.archived)`,
       1,
     );
     const parent = parents[0];
@@ -1205,7 +1205,7 @@ async function attachProgrammeLd(
     env,
     'events',
     'title,slug,start_date,end_date,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status,end_date_precision:field_provenance->end_date->>precision',
-    `parent_event_id=eq.${encodeURIComponent(selfId)}&duplicate_of_id=is.null&status=not.in.(cancelled,unconfirmed)&safety_gated=is.false&order=start_date.asc`,
+    `parent_event_id=eq.${encodeURIComponent(selfId)}&duplicate_of_id=is.null&status=not.in.(cancelled,unconfirmed)&safety_gated=is.false&or=(review_status.is.null,review_status.neq.archived)&order=start_date.asc`,
     25,
   );
   if (children.length === 0) return;
