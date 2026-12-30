@@ -246,6 +246,38 @@ SQL
       -f "$restore_guard" -f "$f" -c '\set directory_restore_phase post' -f "$restore_guard"
     continue
   fi
+  # Recovered directory registration and cadence changes can activate external
+  # research jobs during local replay. Run only exact historical bytes between
+  # per-phase checks in the same transaction, so no active cron row commits.
+  case "$v" in
+    99991798620201|99991798623000|99991798623011|99991798623013|99991798623014|99991798623016)
+      node --input-type=module -e '
+        const url = new URL(process.argv[1]);
+        if (!(["postgres:", "postgresql:"].includes(url.protocol) &&
+              ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) &&
+              [...url.searchParams.keys()].every(key => key === "sslmode")) ||
+            ["PGHOSTADDR", "PGHOST", "PGSERVICE", "PGSERVICEFILE"].some(key => process.env[key])) {
+          throw new Error("CI directory continuation replay requires a loopback database URL");
+        }
+      ' -- "$DB_URL"
+      case "$v" in
+        99991798620201) expected_hash=f382036082f09dea39e1317f17f55017c500afe0f513eed5f3a84e80cf53c227 ;;
+        99991798623000) expected_hash=de78f6a4752591ae8521155fd6bb29962a142dfa9be5cb854cda0925a9a43643 ;;
+        99991798623011) expected_hash=39a63de58f03fa7a6f893cbb94caccc8bd13b81562c324deb36f54d857cbd71e ;;
+        99991798623013) expected_hash=cae92664e961b0601822f6495308168ca68521073deae18aff383c1914822253 ;;
+        99991798623014) expected_hash=9c533837b8a978557152d94d8756c49f2ae55e0b0c8a8a4b1e9e077da4e1f2e8 ;;
+        99991798623016) expected_hash=a9eac03252a8fd3dcc282cc9e23e69e3c4541f1c4aa53ba0432c11cbc78a1218 ;;
+      esac
+      if [ "$(openssl dgst -sha256 "$f" | awk '{print $NF}')" != "$expected_hash" ]; then
+        echo '::error::Historical directory continuation migration bytes changed; local replay needs review.'
+        exit 1
+      fi
+      continuation_guard=scripts/ci/isolate-directory-continuation-cron.sql
+      psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -v directory_continuation_version="$v" \
+        -v directory_continuation_phase=pre -f "$continuation_guard" -f "$f" \
+        -c '\set directory_continuation_phase post' -f "$continuation_guard"
+      continue ;;
+  esac
   # These single-statement concurrent indexes require autocommit, as on prod.
   case "$v" in
     99991796193556|99991796194555|99991796195266|99991796195405|99991796593840|99991796599607|99991796599608|99991796599609|99991797459653|99991797500747|99991797500748)
