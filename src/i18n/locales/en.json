@@ -1,5 +1,12 @@
 {
   "knowledge": {
+    "usageOnly": "Term usage only · FetLife 18+",
+    "formats": {
+      "all": "All",
+      "article": "Articles",
+      "glossary": "Glossary",
+      "reference": "Reference"
+    },
     "directory": {
       "personal": "Personal life",
       "culture": "Culture & history",
