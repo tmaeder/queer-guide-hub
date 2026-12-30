@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { CONTENT_TYPES } from '@/lib/searchTaxonomy';
@@ -77,7 +77,7 @@ function chipCount(counts: Record<string, number | null> | undefined, id: string
   return n ?? 0;
 }
 
-export function SearchScopeChips({
+export const SearchScopeChips = memo(function SearchScopeChips({
   activeScope,
   onScopeChange,
   variant = 'row',
@@ -201,7 +201,7 @@ export function SearchScopeChips({
       })}
     </div>
   );
-}
+});
 
 function ScopeChip({
   label,
