@@ -1,3 +1,4 @@
+import { isKnowledgeArticle } from '@/lib/knowledge/indexPolicy';
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -12,7 +13,6 @@ import { useCentralizedTags, type CentralizedTag } from '@/hooks/useCentralizedT
 import { useAgeAffirmation } from '@/hooks/useAgeAffirmation';
 import { useSafeMode } from '@/providers/SafeModeProvider';
 import {
-  isKnowledgeArticle,
   knowledgeSectionForTag,
   KNOWLEDGE_SECTIONS,
   type KnowledgeSectionId,
