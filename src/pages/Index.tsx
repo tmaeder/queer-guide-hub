@@ -1,3 +1,4 @@
+import { TransitIcon } from '@/components/transit/TransitIcon';
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -35,16 +36,21 @@ const Index = React.memo(() => {
     <HomeRegionProvider>
       <div className="min-h-screen">
         <SubwayHero />
-        <PageContainer className="py-4">
+        <PageContainer className="pb-6" flush>
           <nav aria-label={t('home.explore', 'Browse')}>
-            <ul className="flex flex-wrap gap-x-6 gap-y-1">
+            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-4">
               {PUBLIC_CONTENT_LINKS.map(({ href, label, labelKey }) => (
                 <li key={href}>
                   <LocalizedLink
                     to={href}
-                    className="inline-flex min-h-11 items-center text-13 font-bold underline underline-offset-4"
+                    className="group flex min-h-11 items-center justify-between gap-2 border-b-2 border-foreground py-2 text-15 font-bold no-underline"
                   >
-                    {t(labelKey, label)}
+                    <span className="min-w-0 break-words">{t(labelKey, label)}</span>
+                    <TransitIcon
+                      name="arrow-right"
+                      size={18}
+                      className="shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-1 rtl:rotate-180"
+                    />
                   </LocalizedLink>
                 </li>
               ))}

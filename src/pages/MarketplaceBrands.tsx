@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { LayoutGrid, List } from '@/components/icons';
 import { useAdultAcknowledgement } from '@/hooks/useAdultContent';
 import { useMemo, useState } from 'react';
@@ -403,7 +404,10 @@ export default function MarketplaceBrands() {
                 'A different set of makers each day, drawn from everyone with photographed goods on the shelf. Not a ranking.',
               )}
             />
-            <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+            <ul
+              ref={packPhotoGrid}
+              className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
+            >
               {featuredBrands.map((b) => (
                 <li key={b.slug}>
                   <BrandPlate brand={b} />
@@ -460,7 +464,10 @@ export default function MarketplaceBrands() {
             )}
 
             {visibleTiles.length > 0 && (
-              <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
+              <ul
+                ref={packPhotoGrid}
+                className="m-0 grid list-none grid-cols-2 gap-4 p-0 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6"
+              >
                 {visibleTiles.map((b) => (
                   <li key={b.slug}>
                     <BrandGalleryTile brand={b} />
@@ -591,7 +598,10 @@ function MarkTileSection({
     <section aria-labelledby={id} className={spaced ? 'mt-16' : undefined}>
       <SectionHeader id={id} eyebrow={eyebrow} title={title} subtitle={subtitle} />
       {visible.some((b) => b.cover_url) ? (
-        <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
+        <ul
+          ref={packPhotoGrid}
+          className="m-0 grid list-none grid-cols-2 gap-4 p-0 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6"
+        >
           {visible.map((b) => (
             <li key={b.slug}>
               {b.cover_url ? <BrandGalleryTile brand={b} /> : <BrandMarkTile brand={b} />}
@@ -599,7 +609,10 @@ function MarkTileSection({
           ))}
         </ul>
       ) : (
-        <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        <ul
+          ref={packPhotoGrid}
+          className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
+        >
           {visible.map((b) => (
             <li key={b.slug}>
               <BrandMarkTile brand={b} />

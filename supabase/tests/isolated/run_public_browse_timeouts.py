@@ -411,6 +411,8 @@ end$$;
         """)
         summary_patch, = (ROOT/'supabase/migrations').glob('*_web_performance_summary.sql')
         sql(summary_patch.read_text())
+        build_patch, = (ROOT/'supabase/migrations').glob('*_speed_build_filter.sql')
+        sql(build_patch.read_text())
         empty = json.loads(sql('set role service_role;select public.web_performance_summary()'))
         assert empty['rows']==[] and empty['sampledEvents']==0,empty
         assert sql("select not has_function_privilege('anon','public.web_performance_summary(integer)','execute') and not has_function_privilege('authenticated','public.web_performance_summary(integer)','execute') and has_function_privilege('service_role','public.web_performance_summary(integer)','execute')")=='t'
@@ -433,7 +435,11 @@ end$$;
         assert summary['sampledEvents']==6 and not summary['atLimit'],summary
         assert json.loads(sql('set role service_role;select public.web_performance_summary(999)'))['days']==30
         assert json.loads(sql('set role service_role;select public.web_performance_summary(-1)'))['days']==1
-        sql(summary_patch.read_text())
+        sql(build_patch.read_text())
+        assert sql("select not has_function_privilege('anon','public.web_performance_summary(integer,text)','execute') and not has_function_privilege('authenticated','public.web_performance_summary(integer,text)','execute')")=='t'
+        filtered = json.loads(sql("set role service_role;select public.web_performance_summary(7,'abcdef123456')"))
+        assert filtered['sampledEvents']==5 and filtered['rows']==[metric],filtered
+        assert json.loads(sql("set role service_role;select public.web_performance_summary(7,'abcdef1')"))['rows']==[]
         print(json.dumps({'performanceSummaryServiceOnly':True,'performanceSummaryMalformedValuesIgnored':True,'performanceSummaryP75':metric['p75']}))
         # Exercise the deployed eight-argument reader and both top-N shortcuts.
         # Earlier parity assertions remain against the historical seven-argument body.
