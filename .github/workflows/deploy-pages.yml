@@ -233,6 +233,39 @@ jobs:
           echo "::error::Smoke test failed (${{ steps.smoke.outputs.failures }} check(s)) and it was not an origin-broken fault, so no re-upload was attempted. Read the smoke step above: a POISONED EDGE CACHE line needs a purge, a STALE cached document needs a route purge, and neither is fixed by redeploying."
           exit 1
 
+      - name: Purge only the 72 held Knowledge covers
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release/knowledge-pages-205'
+        timeout-minutes: 2
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, existsSync } from 'node:fs';
+          import { createHash } from 'node:crypto';
+          const source = readFileSync('scripts/vite/knowledge-cover-release-hold.ts', 'utf8');
+          const slugs = [...source.split(']')[0].matchAll(/^  '([a-z0-9-]+)',/gm)].map(m => m[1]);
+          const digest = createHash('sha256').update(slugs.join('\n') + '\n').digest('hex');
+          if (slugs.length !== 72 || digest !== '83b6a14a39133d88e3dc03b18b3b58e63dbd2b758544f67ebbda4fde95da7d04') {
+            throw Error('Unexpected release hold list');
+          }
+          const { CLOUDFLARE_ZONE_ID: zone, CLOUDFLARE_PURGE_TOKEN: token } = process.env;
+          if (!token || !/^[a-f0-9]{32}$/.test(zone)) throw Error('Missing zone or purge token');
+          const urls = slugs.flatMap(slug => {
+            const path = '/images/knowledge/articles/' + slug + '.webp';
+            if (existsSync('dist' + path)) throw Error('Held file in build');
+            return ['https://queer.guide' + path, 'https://queer.guide' + path + '?v=2'];
+          });
+          for (let i = 0; i < urls.length; i += 24) {
+            const res = await fetch('https://api.cloudflare.com/client/v4/zones/' + zone + '/purge_cache', {
+              method: 'POST',
+              headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ files: urls.slice(i, i + 24) }),
+              signal: AbortSignal.timeout(12000),
+            });
+            if (!res.ok || (await res.json()).success !== true) throw Error('URL purge failed at offset ' + i);
+            await new Promise(resolve => setTimeout(resolve, 1500));
+          }
+          console.log('Purged 144 exact URLs for 72 held Knowledge photos');
+          NODE
+
       # Keep the browser checks inside the serialized deploy, after any asset
       # repair. A UI regression fails the job without triggering a re-upload.
       - name: Set up Chromium for production smoke tests
