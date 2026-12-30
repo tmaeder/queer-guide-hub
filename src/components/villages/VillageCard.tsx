@@ -25,6 +25,7 @@ export const VillageCard = memo(function VillageCard({ village }: VillageCardPro
     <LocalizedLink to={`/villages/${village.slug}`} className="no-underline">
       <Card hoverable className="overflow-hidden">
         <Image
+          backdrop
           src={imageUrl}
           alt={village.name}
           aspect="card"

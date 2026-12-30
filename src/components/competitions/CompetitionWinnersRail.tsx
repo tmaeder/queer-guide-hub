@@ -130,6 +130,7 @@ export function CompetitionWinnersRail({
 function WinnerTile({ entry }: { entry: RosterEntry }) {
   const photo = (
     <Image
+      backdrop
       src={entry.image_url}
       // Decorative. The name is the very next element inside the same link, so
       // an alt repeating it makes the link announce "Crystal Methyd Crystal
