@@ -113,8 +113,8 @@ export function MilestoneHero({ milestone }: { milestone: Milestone }) {
       onError={() => setImageFailed(true)}
       className={
         restrained
-          ? 'w-full max-h-64 object-cover'
-          : 'absolute inset-0 -z-20 h-full w-full object-cover'
+          ? 'w-full max-h-64 object-contain'
+          : 'absolute inset-0 -z-20 h-full w-full object-contain'
       }
     />
   );
@@ -288,7 +288,7 @@ export function MilestoneLinkedEntities({ links }: { links: MilestoneLink[] }) {
                   src={link.image_url}
                   alt=""
                   loading="lazy"
-                  className="h-10 w-10 shrink-0 rounded-full object-cover"
+                  className="h-10 w-10 shrink-0 rounded-full object-contain"
                 />
               ) : (
                 <RouteBullet type={link.entity_type} size={40} />

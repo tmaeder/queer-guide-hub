@@ -54,7 +54,6 @@ export function BrandGalleryTile({ brand }: { brand: DirectoryBrand }) {
           alt=""
           aspect="square"
           rounded="none"
-          fit="cover"
           imageRole="thumb"
           // A tile is at most ~240px wide at the widest breakpoint; the default
           // `thumb` sizes assume a card-width image and over-fetch roughly 2x
