@@ -236,7 +236,9 @@ function FacetList({
   format?: (v: string) => string;
   onToggle: (value: string) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // German nouns keep their capital inside a sentence.
+  const what = i18n.language?.startsWith('de') ? title : title.toLowerCase();
   const [expanded, setExpanded] = useState(false);
   const [needle, setNeedle] = useState('');
   const remote = useFacetSearch(field, needle, query, filters);
@@ -271,11 +273,11 @@ function FacetList({
             onChange={(e) => setNeedle(e.target.value)}
             placeholder={t('search.filter.findIn', {
               defaultValue: 'Find {{what}}',
-              what: title.toLowerCase(),
+              what,
             })}
             aria-label={t('search.filter.findIn', {
               defaultValue: 'Find {{what}}',
-              what: title.toLowerCase(),
+              what,
             })}
             className="h-9 bg-card pl-8 text-sm shadow-none"
           />

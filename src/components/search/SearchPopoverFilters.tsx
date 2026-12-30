@@ -149,10 +149,10 @@ export function SearchPopoverFilters({
   const showButton = (
     <Button onClick={onApply} disabled={!canApply} className="w-full">
       {loading || !canApply
-        ? t('search.filters.show', 'Show results')
+        ? t('search.popoverFilters.show', 'Show results')
         : totalHits === 1
-          ? t('search.filters.showOne', 'Show 1 result')
-          : t('search.filters.showCount', 'Show {{formatted}} results', {
+          ? t('search.popoverFilters.showOne', 'Show 1 result')
+          : t('search.popoverFilters.showCount', 'Show {{formatted}} results', {
               formatted: totalHits.toLocaleString(),
             })}
     </Button>
@@ -174,14 +174,14 @@ export function SearchPopoverFilters({
           )}
         >
           <SlidersHorizontal size={14} aria-hidden />
-          {t('search.filters.toggle', 'Filters')}
+          {t('search.popoverFilters.toggle', 'Filters')}
           {active > 0 && (
             <>
               <span aria-hidden className="tabular-nums">
                 · {active}
               </span>
               <span className="sr-only">
-                , {t('search.filters.activeCount', '{{count}} active', { count: active })}
+                , {t('search.popoverFilters.activeCount', '{{count}} active', { count: active })}
               </span>
             </>
           )}
@@ -215,7 +215,7 @@ export function SearchPopoverFilters({
             onClick={() => onFiltersChange({})}
             className="inline-flex min-h-9 shrink-0 items-center rounded-badge px-2.5 text-13 font-bold text-muted-foreground hover:text-foreground"
           >
-            {t('search.filters.clear', 'Clear')}
+            {t('search.popoverFilters.clear', 'Clear')}
           </button>
         )}
       </div>

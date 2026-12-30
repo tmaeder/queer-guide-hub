@@ -495,7 +495,11 @@
       "people": "사람 찾기…",
       "news": "뉴스 읽기…",
       "resources": "리소스 탐색…",
-      "personalities": "인물 찾기…"
+      "personalities": "인물 찾기…",
+      "generic": "검색…",
+      "hotels": "호텔 검색…",
+      "universalShort": "검색…",
+      "universal": "장소, 이벤트, 인물, 지역 검색…"
     },
     "trending": "인기",
     "browse": "둘러보기",
@@ -536,7 +540,8 @@
       "history": "역사",
       "countries": "국가",
       "organizations": "단체",
-      "guides": "가이드"
+      "guides": "가이드",
+      "shop": "쇼핑"
     },
     "quickLinks": {
       "places": "장소",
@@ -578,7 +583,110 @@
     "cityOnly": "{{city}}의 결과만 표시합니다.",
     "cityEverywhere": "모든 지역의 결과입니다.",
     "searchEverywhere": "전체 검색",
-    "searchInCity": "이 도시만"
+    "searchInCity": "이 도시만",
+    "filter": {
+      "freeOnly": "무료만",
+      "price": "가격",
+      "audience": "대상",
+      "category": "분류",
+      "topics": "주제",
+      "featuredOnly": "추천만",
+      "city": "도시",
+      "location": "위치",
+      "dates": "날짜",
+      "cityPlaceholder": "도시 이름…",
+      "tags": "태그",
+      "findIn": "{{what}} 찾기",
+      "noMatch": "일치하는 항목이 없어요.",
+      "showLess": "접기",
+      "showMore": "{{count}}개 더 보기",
+      "clearPrice": "가격 지우기"
+    },
+    "nearMe": "내 근처",
+    "ask": {
+      "send": "보내기",
+      "back": "검색으로 돌아가기",
+      "title": "가이드에게 물어보기",
+      "thinking": "생각 중…",
+      "placeholder": "장소, 이벤트, 안전 등 LGBTQ+ 여행에 관해 무엇이든 물어보세요.",
+      "input": "질문하기…",
+      "entry": "가이드에게 질문하기",
+      "cta": "가이드에게 물어보기: “{{query}}”",
+      "cta2": "가이드에게 물어보기"
+    },
+    "forYou": "추천",
+    "quick": {
+      "today": "오늘",
+      "weekend": "이번 주말",
+      "near": "내 근처",
+      "free": "무료",
+      "nearFailed": "위치 꺼짐",
+      "budget": "${{max}} 미만"
+    },
+    "popoverFilters": {
+      "show": "결과 보기",
+      "toggle": "필터",
+      "activeCount": "활성 {{count}} 개",
+      "clear": "지우기",
+      "showOne": "결과 1개 보기",
+      "showCount": "결과 {{formatted}}개 보기"
+    },
+    "allLabel": "전체",
+    "date": {
+      "today": "오늘",
+      "weekend": "이번 주말",
+      "week": "7 일 이내",
+      "month": "이번 달"
+    },
+    "members": "멤버",
+    "member": "멤버",
+    "resultsTitle": "검색",
+    "sort": {
+      "oldestFirst": "오래된 순",
+      "newestFirst": "최신순"
+    },
+    "retry": "다시 시도",
+    "error": "문제가 생겼어요",
+    "unavailableTitle": "검색을 잠시 사용할 수 없어요",
+    "calendar": {
+      "jump": "날짜로 이동",
+      "empty": "날짜가 있는 결과가 없어요.",
+      "undated": "날짜 없음"
+    },
+    "suggestionsUnavailable": "추천 검색어를 표시할 수 없지만 검색은 할 수 있어요.",
+    "noSuggestions": "바로 일치하는 항목이 없어요",
+    "noScopeSuggestions": "{{scope}}에서 “{{query}}” 추천 검색어가 없어요",
+    "noQuerySuggestions": "“{{query}}” 추천 검색어가 없어요",
+    "tryAll": "전체에서 검색",
+    "suggestionsLabel": "추천 검색어",
+    "viewAllResults": "모든 결과 보기",
+    "searchIn": "검색 범위",
+    "scopeLabel": "검색 범위",
+    "heroLandmark": "네트워크 검색",
+    "landmark": "사이트 검색",
+    "backToSearch": "검색으로 돌아가기",
+    "close": "검색 닫기",
+    "searching": "검색 중…",
+    "clearQuery": "검색 지우기",
+    "seeAllMembers": "모든 멤버 보기",
+    "resultsCount_one": "“{{q}}” 검색 결과 {{count, number}}개",
+    "resultsCount_other": "“{{q}}” 검색 결과 {{count, number}}개",
+    "resultsCountPlain_one": "결과 {{count, number}}개",
+    "resultsCountPlain_other": "결과 {{count, number}}개",
+    "locationDenied": "위치가 꺼져 있어요. 필터에서 도시를 선택하세요.",
+    "view": "결과 보기 방식",
+    "keepTyping": "계속 입력하세요",
+    "minChars": "검색하려면 2자 이상 입력하세요.",
+    "seeAll": "{{count, number}}개 모두 보기",
+    "someSectionsFailed": "불러오지 못했어요: {{types}}",
+    "showResults_one": "결과 {{count, number}}개 보기",
+    "showResults_other": "결과 {{count, number}}개 보기",
+    "trySearching": "이렇게 검색해 보세요…",
+    "orBrowse": "또는 분류별로 둘러보기:",
+    "unavailableBody": "저희에게 알림이 전달됐어요.",
+    "noFilterResults": "이 필터와 일치하는 결과가 없어요.",
+    "adjustFilters": "필터 조정",
+    "orTry": "또는 다음을 시도해 보세요:"
   },
   "common": {
     "contentInLanguage": "{{lang}}(으)로 표시된 콘텐츠",
@@ -2324,7 +2432,41 @@
       "checkOperator": "가격과 예약 가능 여부는 가져올 때 확인한 것이며 바뀔 수 있습니다. 최신 조건, 객실, 예약 가능 여부는 주최자에게 확인하세요.",
       "sourceCount_one": "출처 {{count}}곳",
       "count_one": "리트릿 {{count}}개"
-    }
+    },
+    "timeUntil": {
+      "past": "지난",
+      "now": "지금 진행 중",
+      "today": "오늘",
+      "tomorrow": "내일",
+      "inDays_one": "{{count}}일 후",
+      "inDays_other": "{{count}}일 후",
+      "inWeeks_one": "{{count}}주 후",
+      "inWeeks_other": "{{count}}주 후",
+      "inMonths_one": "{{count}}개월 후",
+      "inMonths_other": "{{count}}개월 후",
+      "inYears_one": "{{count}}년 후",
+      "inYears_other": "{{count}}년 후"
+    },
+    "rsvpStatus": {
+      "going": "참석",
+      "interested": "관심 있음"
+    },
+    "programme": {
+      "free": "무료",
+      "today": "오늘",
+      "satellite": "연계 행사",
+      "localTime": "이벤트 현지 시간 기준이에요({{zone}}).",
+      "yourTime": "내 시간대 기준이에요({{zone}}).",
+      "yourTimeBare": "내 시간대 기준이에요.",
+      "parade": "퍼레이드",
+      "byDay": "날짜별",
+      "byType": "유형별",
+      "addToCalendar": "프로그램을 캘린더에 추가",
+      "festival": "축제",
+      "week": "프라이드 위크"
+    },
+    "removeFromTrip": "여행에서 삭제",
+    "saveToTrip": "여행에 저장"
   },
   "venues": {
     "title": "장소",
@@ -4016,7 +4158,36 @@
       "age21Plus": "21+",
       "filterAge": "연령: {{value}}",
       "clearFilterAge": "연령 필터 지우기",
-      "calendarView": "달력 보기"
+      "calendarView": "달력 보기",
+      "filterFree": "무료",
+      "filterFeatured": "추천",
+      "filterWhen": "시기",
+      "filterWhere": "장소",
+      "cities": "도시",
+      "searchCities": "도시 검색…",
+      "selectEventTypes": "모든 유형",
+      "showResultsGeneric": "결과 보기",
+      "clearFilterFree": "무료 필터 지우기",
+      "clearFilterFeatured": "추천 필터 지우기",
+      "dateFrom": "시작일",
+      "dateTo": "종료일",
+      "anyDate": "날짜 상관없음",
+      "selectCities": "모든 도시",
+      "noCities": "도시를 찾을 수 없어요.",
+      "filterWhat": "종류",
+      "searchEventTypes": "유형 검색…",
+      "noTypes": "유형을 찾을 수 없어요.",
+      "filterWho": "대상 및 접근성",
+      "anyAudience": "모든 대상",
+      "anyLanguage": "모든 언어",
+      "anyAge": "모든 연령",
+      "filtersAriaLabel": "이벤트 필터",
+      "showResults_one": "이벤트 {{count}}개 보기",
+      "showResults_other": "이벤트 {{count}}개 보기",
+      "resultsNearOfTotal_one": "{{city}} 근처 이벤트 {{total}}개 중 {{count}}개 표시",
+      "resultsNearOfTotal_other": "{{city}} 근처 이벤트 {{total}}개 중 {{count}}개 표시",
+      "resultsCountOfTotal_one": "이벤트 {{total}}개 중 {{count}}개 표시",
+      "resultsCountOfTotal_other": "이벤트 {{total}}개 중 {{count}}개 표시"
     },
     "eventDetail": {
       "loadFailed": "이벤트 상세 정보를 불러올 수 없어요.",
@@ -10856,5 +11027,12 @@
     "decline": "거절",
     "endedNotice": "영상 통화 · {{minutes}}분",
     "endedNoticeShort": "영상 통화 종료"
+  },
+  "nav": {
+    "events": "이벤트",
+    "personalities": "인물",
+    "news": "뉴스",
+    "venues": "장소",
+    "places": "지역"
   }
 }

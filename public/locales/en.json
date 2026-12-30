@@ -810,7 +810,8 @@
       "history": "History",
       "countries": "Countries",
       "organizations": "Organizations",
-      "guides": "Guides"
+      "guides": "Guides",
+      "shop": "Shop"
     },
     "quickLinks": {
       "places": "Places",
@@ -832,7 +833,11 @@
       "people": "Search people",
       "news": "Read news…",
       "resources": "Search resources",
-      "personalities": "Meet personalities…"
+      "personalities": "Meet personalities…",
+      "generic": "Search...",
+      "hotels": "Search hotels...",
+      "universalShort": "Search…",
+      "universal": "Search venues, events, people, places…"
     },
     "ariaLabel": "Search Queer Guide",
     "escape": "esc",
@@ -851,7 +856,110 @@
     "cityOnly": "Only results in {{city}}.",
     "cityEverywhere": "Showing results from everywhere.",
     "searchEverywhere": "Search everywhere",
-    "searchInCity": "Only this city"
+    "searchInCity": "Only this city",
+    "filter": {
+      "freeOnly": "Free only",
+      "price": "Price",
+      "audience": "Audience",
+      "category": "Category",
+      "topics": "Topics",
+      "featuredOnly": "Featured only",
+      "city": "City",
+      "location": "Location",
+      "dates": "Dates",
+      "cityPlaceholder": "City name…",
+      "tags": "Tags",
+      "findIn": "Find {{what}}",
+      "noMatch": "No matching values.",
+      "showLess": "Show less",
+      "showMore": "Show {{count}} more",
+      "clearPrice": "Clear price"
+    },
+    "nearMe": "Near me",
+    "ask": {
+      "send": "Send",
+      "back": "Back to search",
+      "title": "Ask the guide",
+      "thinking": "Thinking…",
+      "placeholder": "Ask about venues, events, safety, or anything LGBTQ+ travel.",
+      "input": "Ask a question…",
+      "entry": "Ask the guide a question",
+      "cta": "Ask the guide: \"{{query}}\"",
+      "cta2": "Ask the guide"
+    },
+    "forYou": "For you",
+    "quick": {
+      "today": "Today",
+      "weekend": "This weekend",
+      "near": "Near me",
+      "free": "Free",
+      "nearFailed": "Location off",
+      "budget": "Under ${{max}}"
+    },
+    "popoverFilters": {
+      "show": "Show results",
+      "toggle": "Filters",
+      "activeCount": "{{count}} active",
+      "clear": "Clear",
+      "showOne": "Show 1 result",
+      "showCount": "Show {{formatted}} results"
+    },
+    "allLabel": "All",
+    "date": {
+      "today": "Today",
+      "weekend": "This weekend",
+      "week": "Next 7 days",
+      "month": "This month"
+    },
+    "members": "Members",
+    "member": "Member",
+    "resultsTitle": "Search",
+    "sort": {
+      "oldestFirst": "Oldest first",
+      "newestFirst": "Newest first"
+    },
+    "retry": "Retry",
+    "error": "Something went wrong",
+    "unavailableTitle": "Search is temporarily unavailable",
+    "calendar": {
+      "jump": "Jump to a date",
+      "empty": "No dated results to show.",
+      "undated": "Undated"
+    },
+    "suggestionsUnavailable": "Suggestions are unavailable. You can still search.",
+    "noSuggestions": "No quick matches",
+    "noScopeSuggestions": "No {{scope}} suggestions for \"{{query}}\"",
+    "noQuerySuggestions": "No suggestions for \"{{query}}\"",
+    "tryAll": "Try All",
+    "suggestionsLabel": "Search suggestions",
+    "viewAllResults": "View all results",
+    "searchIn": "Search in",
+    "scopeLabel": "Search scope",
+    "heroLandmark": "Search the network",
+    "landmark": "Site search",
+    "backToSearch": "Back to search",
+    "close": "Close search",
+    "searching": "Searching…",
+    "clearQuery": "Clear search",
+    "seeAllMembers": "See all members",
+    "resultsCount_one": "{{count, number}} result for \"{{q}}\"",
+    "resultsCount_other": "{{count, number}} results for \"{{q}}\"",
+    "resultsCountPlain_one": "{{count, number}} result",
+    "resultsCountPlain_other": "{{count, number}} results",
+    "locationDenied": "Location is off. Pick a city in the filters instead.",
+    "view": "Result view",
+    "keepTyping": "Keep typing",
+    "minChars": "Enter at least 2 characters to start searching.",
+    "seeAll": "See all {{count, number}}",
+    "someSectionsFailed": "These did not load: {{types}}.",
+    "showResults_one": "Show {{count, number}} result",
+    "showResults_other": "Show {{count, number}} results",
+    "trySearching": "Try searching for…",
+    "orBrowse": "Or browse by category:",
+    "unavailableBody": "We've been notified.",
+    "noFilterResults": "No results match these filters.",
+    "adjustFilters": "Adjust filters",
+    "orTry": "Or try one of these:"
   },
   "common": {
     "back": "Back",
@@ -1552,7 +1660,41 @@
       "moreError": "More retreats could not be loaded.",
       "past": "Past retreats",
       "checkOperator": "Prices and availability were checked at import and can change. Confirm current terms, rooms and availability with the host."
-    }
+    },
+    "timeUntil": {
+      "past": "past",
+      "now": "happening now",
+      "today": "today",
+      "tomorrow": "tomorrow",
+      "inDays_one": "in {{count}} day",
+      "inDays_other": "in {{count}} days",
+      "inWeeks_one": "in {{count}} week",
+      "inWeeks_other": "in {{count}} weeks",
+      "inMonths_one": "in {{count}} month",
+      "inMonths_other": "in {{count}} months",
+      "inYears_one": "in {{count}} year",
+      "inYears_other": "in {{count}} years"
+    },
+    "rsvpStatus": {
+      "going": "Going",
+      "interested": "Interested"
+    },
+    "programme": {
+      "free": "Free",
+      "today": "Today",
+      "satellite": "Satellite",
+      "localTime": "Times are local to the event ({{zone}}).",
+      "yourTime": "Times are in your time zone ({{zone}}).",
+      "yourTimeBare": "Times are in your time zone.",
+      "parade": "Parade",
+      "byDay": "By day",
+      "byType": "By type",
+      "addToCalendar": "Add programme to calendar",
+      "festival": "Festival",
+      "week": "Pride Week"
+    },
+    "removeFromTrip": "Remove from trip",
+    "saveToTrip": "Save to trip"
   },
   "venues": {
     "title": "Venues",
@@ -4268,7 +4410,36 @@
       "showWorldwide": "Show worldwide",
       "noneNearShowingAll": "No upcoming events listed near {{city}}, so this shows every city.",
       "timelineView": "Timeline view",
-      "calendarView": "Calendar view"
+      "calendarView": "Calendar view",
+      "filterFree": "Free",
+      "filterFeatured": "Featured",
+      "filterWhen": "When",
+      "filterWhere": "Where",
+      "cities": "Cities",
+      "searchCities": "Search cities…",
+      "selectEventTypes": "All types",
+      "showResultsGeneric": "Show results",
+      "clearFilterFree": "Clear free filter",
+      "clearFilterFeatured": "Clear featured filter",
+      "dateFrom": "From",
+      "dateTo": "To",
+      "anyDate": "Any date",
+      "selectCities": "Any city",
+      "noCities": "No cities found.",
+      "filterWhat": "What",
+      "searchEventTypes": "Search types…",
+      "noTypes": "No types found.",
+      "filterWho": "Who & access",
+      "anyAudience": "Any audience",
+      "anyLanguage": "Any language",
+      "anyAge": "Any age",
+      "filtersAriaLabel": "Filter events",
+      "showResults_one": "Show {{count}} event",
+      "showResults_other": "Show {{count}} events",
+      "resultsNearOfTotal_one": "Showing {{count}} of {{total}} events near {{city}}",
+      "resultsNearOfTotal_other": "Showing {{count}} of {{total}} events near {{city}}",
+      "resultsCountOfTotal_one": "Showing {{count}} of {{total}} events",
+      "resultsCountOfTotal_other": "Showing {{count}} of {{total}} events"
     },
     "eventDetail": {
       "loadFailed": "Failed to load event details.",
@@ -10823,5 +10994,12 @@
     "decline": "Decline",
     "endedNotice": "Video call · {{minutes}} min",
     "endedNoticeShort": "Video call ended"
+  },
+  "nav": {
+    "events": "Events",
+    "personalities": "Personalities",
+    "news": "News",
+    "venues": "Venues",
+    "places": "Places"
   }
 }

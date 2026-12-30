@@ -495,7 +495,11 @@
       "people": "Scopri persone…",
       "news": "Leggi notizie…",
       "resources": "Esplora risorse…",
-      "personalities": "Incontra personalità…"
+      "personalities": "Incontra personalità…",
+      "generic": "Cerca…",
+      "hotels": "Cerca hotel…",
+      "universalShort": "Cerca…",
+      "universal": "Cerca locali, eventi, persone, luoghi…"
     },
     "trending": "Di tendenza",
     "browse": "Sfoglia",
@@ -536,7 +540,8 @@
       "history": "Storia",
       "countries": "Paesi",
       "organizations": "Organizzazioni",
-      "guides": "Guide"
+      "guides": "Guide",
+      "shop": "Negozio"
     },
     "quickLinks": {
       "places": "Destinazioni",
@@ -578,7 +583,110 @@
     "cityOnly": "Solo risultati a {{city}}.",
     "cityEverywhere": "Risultati da ovunque.",
     "searchEverywhere": "Cerca ovunque",
-    "searchInCity": "Solo questa città"
+    "searchInCity": "Solo questa città",
+    "filter": {
+      "freeOnly": "Solo gratuiti",
+      "price": "Prezzo",
+      "audience": "Pubblico",
+      "category": "Categoria",
+      "topics": "Argomenti",
+      "featuredOnly": "Solo in evidenza",
+      "city": "Città",
+      "location": "Luogo",
+      "dates": "Date",
+      "cityPlaceholder": "Nome della città…",
+      "tags": "Tag",
+      "findIn": "Cerca: {{what}}",
+      "noMatch": "Nessun valore corrispondente.",
+      "showLess": "Mostra meno",
+      "showMore": "Mostrane altri {{count}}",
+      "clearPrice": "Azzera prezzo"
+    },
+    "nearMe": "Vicino a me",
+    "ask": {
+      "send": "Invia",
+      "back": "Torna alla ricerca",
+      "title": "Chiedi alla guida",
+      "thinking": "Sto pensando…",
+      "placeholder": "Chiedi di locali, eventi, sicurezza o qualsiasi cosa sui viaggi LGBTQ+.",
+      "input": "Fai una domanda…",
+      "entry": "Fai una domanda alla guida",
+      "cta": "Chiedi alla guida: «{{query}}»",
+      "cta2": "Chiedi alla guida"
+    },
+    "forYou": "Per te",
+    "quick": {
+      "today": "Oggi",
+      "weekend": "Questo weekend",
+      "near": "Vicino a me",
+      "free": "Gratuito",
+      "nearFailed": "Posizione disattivata",
+      "budget": "Meno di {{max}} $"
+    },
+    "popoverFilters": {
+      "show": "Mostra i risultati",
+      "toggle": "Filtri",
+      "activeCount": "Filtri attivi: {{count}}",
+      "clear": "Cancella",
+      "showOne": "Mostra 1 risultato",
+      "showCount": "Mostra {{formatted}} risultati"
+    },
+    "allLabel": "Tutti",
+    "date": {
+      "today": "Oggi",
+      "weekend": "Questo weekend",
+      "week": "Prossimi 7 giorni",
+      "month": "Questo mese"
+    },
+    "members": "Membri",
+    "member": "Membro",
+    "resultsTitle": "Cerca",
+    "sort": {
+      "oldestFirst": "Più vecchi prima",
+      "newestFirst": "Più recenti prima"
+    },
+    "retry": "Riprova",
+    "error": "Qualcosa è andato storto",
+    "unavailableTitle": "La ricerca non è al momento disponibile",
+    "calendar": {
+      "jump": "Vai a una data",
+      "empty": "Nessun risultato con data.",
+      "undated": "Senza data"
+    },
+    "suggestionsUnavailable": "I suggerimenti non sono disponibili. Puoi comunque cercare.",
+    "noSuggestions": "Nessuna corrispondenza rapida",
+    "noScopeSuggestions": "Nessun suggerimento per «{{query}}» in {{scope}}",
+    "noQuerySuggestions": "Nessun suggerimento per «{{query}}»",
+    "tryAll": "Cerca in tutto",
+    "suggestionsLabel": "Suggerimenti di ricerca",
+    "viewAllResults": "Vedi tutti i risultati",
+    "searchIn": "Cerca in",
+    "scopeLabel": "Ambito di ricerca",
+    "heroLandmark": "Cerca nella rete",
+    "landmark": "Ricerca nel sito",
+    "backToSearch": "Torna alla ricerca",
+    "close": "Chiudi la ricerca",
+    "searching": "Ricerca in corso…",
+    "clearQuery": "Cancella ricerca",
+    "seeAllMembers": "Vedi tutti i membri",
+    "resultsCount_one": "{{count, number}} risultato per «{{q}}»",
+    "resultsCount_other": "{{count, number}} risultati per «{{q}}»",
+    "resultsCountPlain_one": "{{count, number}} risultato",
+    "resultsCountPlain_other": "{{count, number}} risultati",
+    "locationDenied": "La posizione è disattivata. Scegli una città nei filtri.",
+    "view": "Vista dei risultati",
+    "keepTyping": "Continua a digitare",
+    "minChars": "Inserisci almeno 2 caratteri per cercare.",
+    "seeAll": "Vedi tutti ({{count, number}})",
+    "someSectionsFailed": "Non caricati: {{types}}.",
+    "showResults_one": "Mostra {{count, number}} risultato",
+    "showResults_other": "Mostra {{count, number}} risultati",
+    "trySearching": "Prova a cercare…",
+    "orBrowse": "Oppure sfoglia per categoria:",
+    "unavailableBody": "Abbiamo ricevuto la segnalazione.",
+    "noFilterResults": "Nessun risultato corrisponde a questi filtri.",
+    "adjustFilters": "Modifica i filtri",
+    "orTry": "Oppure prova uno di questi:"
   },
   "common": {
     "contentInLanguage": "In {{lang}}",
@@ -2324,7 +2432,41 @@
       "moreError": "Impossibile caricare altri ritiri.",
       "past": "Ritiri passati",
       "checkOperator": "Prezzi e disponibilità sono stati verificati all’importazione e possono cambiare. Conferma condizioni, camere e disponibilità con l’organizzatore."
-    }
+    },
+    "timeUntil": {
+      "past": "Passate",
+      "now": "In corso",
+      "today": "Oggi",
+      "tomorrow": "Domani",
+      "inDays_one": "tra {{count}} giorno",
+      "inDays_other": "tra {{count}} giorni",
+      "inWeeks_one": "tra {{count}} settimana",
+      "inWeeks_other": "tra {{count}} settimane",
+      "inMonths_one": "tra {{count}} mese",
+      "inMonths_other": "tra {{count}} mesi",
+      "inYears_one": "tra {{count}} anno",
+      "inYears_other": "tra {{count}} anni"
+    },
+    "rsvpStatus": {
+      "going": "Partecipo",
+      "interested": "Mi interessa"
+    },
+    "programme": {
+      "free": "Gratuito",
+      "today": "Oggi",
+      "satellite": "Evento collaterale",
+      "localTime": "Orari locali dell’evento ({{zone}}).",
+      "yourTime": "Orari nel tuo fuso orario ({{zone}}).",
+      "yourTimeBare": "Orari nel tuo fuso orario.",
+      "parade": "Parata",
+      "byDay": "Per giorno",
+      "byType": "Per tipo",
+      "addToCalendar": "Aggiungi il programma al calendario",
+      "festival": "Festival",
+      "week": "Pride Week"
+    },
+    "removeFromTrip": "Rimuovi dal viaggio",
+    "saveToTrip": "Salva nel viaggio"
   },
   "venues": {
     "title": "Luoghi",
@@ -4016,7 +4158,36 @@
       "age21Plus": "21+",
       "filterAge": "Età: {{value}}",
       "clearFilterAge": "Cancella filtro età",
-      "calendarView": "Vista calendario"
+      "calendarView": "Vista calendario",
+      "filterFree": "Gratuito",
+      "filterFeatured": "In evidenza",
+      "filterWhen": "Quando",
+      "filterWhere": "Dove",
+      "cities": "Città",
+      "searchCities": "Cerca città…",
+      "selectEventTypes": "Tutti i tipi",
+      "showResultsGeneric": "Mostra i risultati",
+      "clearFilterFree": "Rimuovi filtro Gratuito",
+      "clearFilterFeatured": "Rimuovi filtro In evidenza",
+      "dateFrom": "Dal",
+      "dateTo": "Al",
+      "anyDate": "Qualsiasi data",
+      "selectCities": "Qualsiasi città",
+      "noCities": "Nessuna città trovata.",
+      "filterWhat": "Cosa",
+      "searchEventTypes": "Cerca tipi…",
+      "noTypes": "Nessun tipo trovato.",
+      "filterWho": "Pubblico e accesso",
+      "anyAudience": "Qualsiasi pubblico",
+      "anyLanguage": "Qualsiasi lingua",
+      "anyAge": "Qualsiasi età",
+      "filtersAriaLabel": "Filtra eventi",
+      "showResults_one": "Mostra {{count}} evento",
+      "showResults_other": "Mostra {{count}} eventi",
+      "resultsNearOfTotal_one": "{{count}} di {{total}} eventi vicino a {{city}}",
+      "resultsNearOfTotal_other": "{{count}} di {{total}} eventi vicino a {{city}}",
+      "resultsCountOfTotal_one": "{{count}} di {{total}} eventi",
+      "resultsCountOfTotal_other": "{{count}} di {{total}} eventi"
     },
     "eventDetail": {
       "loadFailed": "Impossibile caricare i dettagli dell'evento.",
@@ -10856,5 +11027,12 @@
     "decline": "Rifiuta",
     "endedNotice": "Videochiamata · {{minutes}} min",
     "endedNoticeShort": "Videochiamata terminata"
+  },
+  "nav": {
+    "events": "Eventi",
+    "personalities": "Personalità",
+    "news": "Notizie",
+    "venues": "Locali",
+    "places": "Luoghi"
   }
 }

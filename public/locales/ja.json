@@ -495,7 +495,11 @@
       "people": "人を探す…",
       "news": "ニュースを読む…",
       "resources": "リソース…",
-      "personalities": "人物を探す…"
+      "personalities": "人物を探す…",
+      "generic": "検索…",
+      "hotels": "ホテルを検索…",
+      "universalShort": "検索…",
+      "universal": "スポット、イベント、人物、場所を検索…"
     },
     "trending": "トレンド",
     "browse": "見て回る",
@@ -536,7 +540,8 @@
       "history": "歴史",
       "countries": "国",
       "organizations": "団体",
-      "guides": "ガイド"
+      "guides": "ガイド",
+      "shop": "ショップ"
     },
     "quickLinks": {
       "places": "場所",
@@ -578,7 +583,110 @@
     "cityOnly": "{{city}} の結果のみ。",
     "cityEverywhere": "すべての場所の結果。",
     "searchEverywhere": "すべての場所で検索",
-    "searchInCity": "この都市のみ"
+    "searchInCity": "この都市のみ",
+    "filter": {
+      "freeOnly": "無料のみ",
+      "price": "価格",
+      "audience": "対象者",
+      "category": "カテゴリ",
+      "topics": "トピック",
+      "featuredOnly": "注目のみ",
+      "city": "都市",
+      "location": "場所",
+      "dates": "日付",
+      "cityPlaceholder": "都市名…",
+      "tags": "タグ",
+      "findIn": "{{what}}を探す",
+      "noMatch": "一致する項目はありません。",
+      "showLess": "表示を減らす",
+      "showMore": "さらに{{count}}件を表示",
+      "clearPrice": "価格をクリア"
+    },
+    "nearMe": "現在地の近く",
+    "ask": {
+      "send": "送信",
+      "back": "検索に戻る",
+      "title": "ガイドに聞く",
+      "thinking": "考え中…",
+      "placeholder": "スポット、イベント、安全、LGBTQ+の旅行全般について質問できます。",
+      "input": "質問を入力…",
+      "entry": "ガイドに質問する",
+      "cta": "ガイドに聞く：「{{query}}」",
+      "cta2": "ガイドに聞く"
+    },
+    "forYou": "あなた向け",
+    "quick": {
+      "today": "今日",
+      "weekend": "今週末",
+      "near": "現在地の近く",
+      "free": "無料",
+      "nearFailed": "位置情報オフ",
+      "budget": "{{max}}ドル未満"
+    },
+    "popoverFilters": {
+      "show": "結果を表示",
+      "toggle": "フィルター",
+      "activeCount": "{{count}}件適用中",
+      "clear": "クリア",
+      "showOne": "1件の結果を表示",
+      "showCount": "{{formatted}}件の結果を表示"
+    },
+    "allLabel": "すべて",
+    "date": {
+      "today": "今日",
+      "weekend": "今週末",
+      "week": "今後7日間",
+      "month": "今月"
+    },
+    "members": "メンバー",
+    "member": "メンバー",
+    "resultsTitle": "検索",
+    "sort": {
+      "oldestFirst": "古い順",
+      "newestFirst": "新しい順"
+    },
+    "retry": "再試行",
+    "error": "エラーが発生しました",
+    "unavailableTitle": "検索は一時的に利用できません",
+    "calendar": {
+      "jump": "日付に移動",
+      "empty": "日付のある結果はありません。",
+      "undated": "日付なし"
+    },
+    "suggestionsUnavailable": "候補を表示できませんが、検索はできます。",
+    "noSuggestions": "すぐに一致する候補はありません",
+    "noScopeSuggestions": "{{scope}}に「{{query}}」の候補はありません",
+    "noQuerySuggestions": "「{{query}}」の候補はありません",
+    "tryAll": "すべてで検索",
+    "suggestionsLabel": "検索候補",
+    "viewAllResults": "すべての結果を見る",
+    "searchIn": "検索対象",
+    "scopeLabel": "検索範囲",
+    "heroLandmark": "ネットワークを検索",
+    "landmark": "サイト内検索",
+    "backToSearch": "検索に戻る",
+    "close": "検索を閉じる",
+    "searching": "検索中…",
+    "clearQuery": "検索をクリア",
+    "seeAllMembers": "すべてのメンバーを見る",
+    "resultsCount_one": "「{{q}}」の検索結果：{{count, number}}件",
+    "resultsCount_other": "「{{q}}」の検索結果：{{count, number}}件",
+    "resultsCountPlain_one": "{{count, number}}件の結果",
+    "resultsCountPlain_other": "{{count, number}}件の結果",
+    "locationDenied": "位置情報がオフです。フィルターで都市を選んでください。",
+    "view": "結果の表示形式",
+    "keepTyping": "入力を続けてください",
+    "minChars": "2文字以上入力すると検索できます。",
+    "seeAll": "{{count, number}}件すべてを見る",
+    "someSectionsFailed": "読み込めませんでした：{{types}}",
+    "showResults_one": "{{count, number}}件の結果を表示",
+    "showResults_other": "{{count, number}}件の結果を表示",
+    "trySearching": "検索してみましょう…",
+    "orBrowse": "またはカテゴリから探す：",
+    "unavailableBody": "問題は運営に通知されました。",
+    "noFilterResults": "このフィルターに一致する結果はありません。",
+    "adjustFilters": "フィルターを調整",
+    "orTry": "または次を試してください："
   },
   "common": {
     "contentInLanguage": "言語：{{lang}}",
@@ -2324,7 +2432,41 @@
       "checkOperator": "料金と空き状況はインポート時点のもので、変更される場合があります。最新の条件、部屋、空き状況は主催者にご確認ください。",
       "sourceCount_one": "{{count}}件の情報源",
       "count_one": "{{count}}件のリトリート"
-    }
+    },
+    "timeUntil": {
+      "past": "過去",
+      "now": "開催中",
+      "today": "今日",
+      "tomorrow": "明日",
+      "inDays_one": "{{count}}日後",
+      "inDays_other": "{{count}}日後",
+      "inWeeks_one": "{{count}}週間後",
+      "inWeeks_other": "{{count}}週間後",
+      "inMonths_one": "{{count}}か月後",
+      "inMonths_other": "{{count}}か月後",
+      "inYears_one": "{{count}}年後",
+      "inYears_other": "{{count}}年後"
+    },
+    "rsvpStatus": {
+      "going": "参加する",
+      "interested": "興味あり"
+    },
+    "programme": {
+      "free": "無料",
+      "today": "今日",
+      "satellite": "関連イベント",
+      "localTime": "時刻は開催地の現地時間です（{{zone}}）。",
+      "yourTime": "時刻はあなたのタイムゾーンで表示しています（{{zone}}）。",
+      "yourTimeBare": "時刻はあなたのタイムゾーンで表示しています。",
+      "parade": "パレード",
+      "byDay": "日別",
+      "byType": "種類別",
+      "addToCalendar": "プログラムをカレンダーに追加",
+      "festival": "フェスティバル",
+      "week": "プライドウィーク"
+    },
+    "removeFromTrip": "旅行から削除",
+    "saveToTrip": "旅行に保存"
   },
   "venues": {
     "title": "スポット",
@@ -4016,7 +4158,36 @@
       "age21Plus": "21+",
       "filterAge": "年齢: {{value}}",
       "clearFilterAge": "年齢フィルターをクリア",
-      "calendarView": "カレンダー表示"
+      "calendarView": "カレンダー表示",
+      "filterFree": "無料",
+      "filterFeatured": "注目",
+      "filterWhen": "日程",
+      "filterWhere": "場所",
+      "cities": "都市",
+      "searchCities": "都市を検索…",
+      "selectEventTypes": "すべての種類",
+      "showResultsGeneric": "結果を表示",
+      "clearFilterFree": "「無料」フィルターを解除",
+      "clearFilterFeatured": "「注目」フィルターを解除",
+      "dateFrom": "開始日",
+      "dateTo": "終了日",
+      "anyDate": "日付指定なし",
+      "selectCities": "すべての都市",
+      "noCities": "都市が見つかりません。",
+      "filterWhat": "内容",
+      "searchEventTypes": "種類を検索…",
+      "noTypes": "種類が見つかりません。",
+      "filterWho": "対象者とアクセス",
+      "anyAudience": "対象者指定なし",
+      "anyLanguage": "すべての言語",
+      "anyAge": "年齢指定なし",
+      "filtersAriaLabel": "イベントを絞り込む",
+      "showResults_one": "{{count}}件のイベントを表示",
+      "showResults_other": "{{count}}件のイベントを表示",
+      "resultsNearOfTotal_one": "{{city}}周辺のイベント{{total}}件中{{count}}件を表示",
+      "resultsNearOfTotal_other": "{{city}}周辺のイベント{{total}}件中{{count}}件を表示",
+      "resultsCountOfTotal_one": "イベント{{total}}件中{{count}}件を表示",
+      "resultsCountOfTotal_other": "イベント{{total}}件中{{count}}件を表示"
     },
     "eventDetail": {
       "loadFailed": "イベントの詳細を読み込めませんでした。",
@@ -10856,5 +11027,12 @@
     "decline": "拒否",
     "endedNotice": "ビデオ通話 · {{minutes}}分",
     "endedNoticeShort": "ビデオ通話が終了しました"
+  },
+  "nav": {
+    "events": "イベント",
+    "personalities": "人物",
+    "news": "ニュース",
+    "venues": "スポット",
+    "places": "場所"
   }
 }

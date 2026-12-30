@@ -495,7 +495,11 @@
       "people": "发现用户…",
       "news": "阅读新闻…",
       "resources": "探索资源…",
-      "personalities": "认识人物…"
+      "personalities": "认识人物…",
+      "generic": "搜索…",
+      "hotels": "搜索酒店…",
+      "universalShort": "搜索…",
+      "universal": "搜索场所、活动、人物、地点…"
     },
     "trending": "热门",
     "browse": "浏览",
@@ -536,7 +540,8 @@
       "history": "历史",
       "countries": "国家",
       "organizations": "组织",
-      "guides": "指南"
+      "guides": "指南",
+      "shop": "商店"
     },
     "quickLinks": {
       "places": "地点",
@@ -578,7 +583,110 @@
     "cityOnly": "仅显示 {{city}} 的结果。",
     "cityEverywhere": "显示所有地点的结果。",
     "searchEverywhere": "搜索所有地点",
-    "searchInCity": "仅此城市"
+    "searchInCity": "仅此城市",
+    "filter": {
+      "freeOnly": "仅免费",
+      "price": "价格",
+      "audience": "面向人群",
+      "category": "类别",
+      "topics": "话题",
+      "featuredOnly": "仅精选",
+      "city": "城市",
+      "location": "地点",
+      "dates": "日期",
+      "cityPlaceholder": "城市名称…",
+      "tags": "标签",
+      "findIn": "查找{{what}}",
+      "noMatch": "没有匹配的选项。",
+      "showLess": "收起",
+      "showMore": "再显示 {{count}} 个",
+      "clearPrice": "清除价格"
+    },
+    "nearMe": "附近",
+    "ask": {
+      "send": "发送",
+      "back": "返回搜索",
+      "title": "向指南提问",
+      "thinking": "思考中…",
+      "placeholder": "可询问场所、活动、安全或任何 LGBTQ+ 旅行相关问题。",
+      "input": "输入问题…",
+      "entry": "向指南提个问题",
+      "cta": "向指南提问：“{{query}}”",
+      "cta2": "向指南提问"
+    },
+    "forYou": "为你推荐",
+    "quick": {
+      "today": "今天",
+      "weekend": "本周末",
+      "near": "附近",
+      "free": "免费",
+      "nearFailed": "定位已关闭",
+      "budget": "低于 {{max}} 美元"
+    },
+    "popoverFilters": {
+      "show": "显示结果",
+      "toggle": "筛选",
+      "activeCount": "已应用 {{count}} 项",
+      "clear": "清除",
+      "showOne": "显示 1 条结果",
+      "showCount": "显示 {{formatted}} 条结果"
+    },
+    "allLabel": "全部",
+    "date": {
+      "today": "今天",
+      "weekend": "本周末",
+      "week": "未来 7 天",
+      "month": "本月"
+    },
+    "members": "成员",
+    "member": "成员",
+    "resultsTitle": "搜索",
+    "sort": {
+      "oldestFirst": "最早优先",
+      "newestFirst": "最新优先"
+    },
+    "retry": "重试",
+    "error": "出现了问题",
+    "unavailableTitle": "搜索暂时不可用",
+    "calendar": {
+      "jump": "跳转到日期",
+      "empty": "没有带日期的结果。",
+      "undated": "无日期"
+    },
+    "suggestionsUnavailable": "暂无搜索建议，但仍可搜索。",
+    "noSuggestions": "没有快速匹配结果",
+    "noScopeSuggestions": "{{scope}}中没有“{{query}}”的搜索建议",
+    "noQuerySuggestions": "没有“{{query}}”的搜索建议",
+    "tryAll": "搜索全部",
+    "suggestionsLabel": "搜索建议",
+    "viewAllResults": "查看全部结果",
+    "searchIn": "搜索范围",
+    "scopeLabel": "搜索范围",
+    "heroLandmark": "搜索全网络",
+    "landmark": "站内搜索",
+    "backToSearch": "返回搜索",
+    "close": "关闭搜索",
+    "searching": "搜索中…",
+    "clearQuery": "清除搜索",
+    "seeAllMembers": "查看所有成员",
+    "resultsCount_one": "“{{q}}”的 {{count, number}} 条结果",
+    "resultsCount_other": "“{{q}}”的 {{count, number}} 条结果",
+    "resultsCountPlain_one": "{{count, number}} 条结果",
+    "resultsCountPlain_other": "{{count, number}} 条结果",
+    "locationDenied": "定位已关闭。请在筛选中选择城市。",
+    "view": "结果视图",
+    "keepTyping": "请继续输入",
+    "minChars": "请输入至少 2 个字符开始搜索。",
+    "seeAll": "查看全部 {{count, number}} 条",
+    "someSectionsFailed": "以下内容未能加载：{{types}}。",
+    "showResults_one": "显示 {{count, number}} 条结果",
+    "showResults_other": "显示 {{count, number}} 条结果",
+    "trySearching": "试试搜索…",
+    "orBrowse": "或按类别浏览：",
+    "unavailableBody": "我们已收到通知。",
+    "noFilterResults": "没有符合这些筛选条件的结果。",
+    "adjustFilters": "调整筛选",
+    "orTry": "或试试以下内容："
   },
   "common": {
     "contentInLanguage": "语言：{{lang}}",
@@ -2324,7 +2432,41 @@
       "checkOperator": "价格和名额在导入时核对，可能会变化。请向主办方确认最新条款、房间和名额。",
       "sourceCount_one": "{{count}} 个来源",
       "count_one": "{{count}} 个静修"
-    }
+    },
+    "timeUntil": {
+      "past": "已结束",
+      "now": "正在进行",
+      "today": "今天",
+      "tomorrow": "明天",
+      "inDays_one": "{{count}} 天后",
+      "inDays_other": "{{count}} 天后",
+      "inWeeks_one": "{{count}} 周后",
+      "inWeeks_other": "{{count}} 周后",
+      "inMonths_one": "{{count}} 个月后",
+      "inMonths_other": "{{count}} 个月后",
+      "inYears_one": "{{count}} 年后",
+      "inYears_other": "{{count}} 年后"
+    },
+    "rsvpStatus": {
+      "going": "参加",
+      "interested": "感兴趣"
+    },
+    "programme": {
+      "free": "免费",
+      "today": "今天",
+      "satellite": "周边活动",
+      "localTime": "时间为活动当地时间（{{zone}}）。",
+      "yourTime": "时间为你所在时区的时间（{{zone}}）。",
+      "yourTimeBare": "时间为你所在时区的时间。",
+      "parade": "游行",
+      "byDay": "按日期",
+      "byType": "按类型",
+      "addToCalendar": "将日程添加到日历",
+      "festival": "节庆",
+      "week": "骄傲周"
+    },
+    "removeFromTrip": "从行程中移除",
+    "saveToTrip": "保存到行程"
   },
   "venues": {
     "title": "场所",
@@ -4016,7 +4158,36 @@
       "age21Plus": "21+",
       "filterAge": "年龄：{{value}}",
       "clearFilterAge": "清除年龄筛选",
-      "calendarView": "日历视图"
+      "calendarView": "日历视图",
+      "filterFree": "免费",
+      "filterFeatured": "精选",
+      "filterWhen": "时间",
+      "filterWhere": "地点",
+      "cities": "城市",
+      "searchCities": "搜索城市…",
+      "selectEventTypes": "所有类型",
+      "showResultsGeneric": "显示结果",
+      "clearFilterFree": "清除免费筛选",
+      "clearFilterFeatured": "清除精选筛选",
+      "dateFrom": "从",
+      "dateTo": "至",
+      "anyDate": "任意日期",
+      "selectCities": "所有城市",
+      "noCities": "未找到城市。",
+      "filterWhat": "内容",
+      "searchEventTypes": "搜索类型…",
+      "noTypes": "未找到类型。",
+      "filterWho": "人群与无障碍",
+      "anyAudience": "所有人群",
+      "anyLanguage": "所有语言",
+      "anyAge": "所有年龄",
+      "filtersAriaLabel": "筛选活动",
+      "showResults_one": "显示 {{count}} 个活动",
+      "showResults_other": "显示 {{count}} 个活动",
+      "resultsNearOfTotal_one": "{{city}}附近的活动：显示 {{count}} / {{total}}",
+      "resultsNearOfTotal_other": "{{city}}附近的活动：显示 {{count}} / {{total}}",
+      "resultsCountOfTotal_one": "显示 {{count}} / {{total}} 个活动",
+      "resultsCountOfTotal_other": "显示 {{count}} / {{total}} 个活动"
     },
     "eventDetail": {
       "loadFailed": "无法加载活动详情。",
@@ -10856,5 +11027,12 @@
     "decline": "拒绝",
     "endedNotice": "视频通话 · {{minutes}} 分钟",
     "endedNoticeShort": "视频通话已结束"
+  },
+  "nav": {
+    "events": "活动",
+    "personalities": "人物",
+    "news": "新闻",
+    "venues": "场所",
+    "places": "地点"
   }
 }
