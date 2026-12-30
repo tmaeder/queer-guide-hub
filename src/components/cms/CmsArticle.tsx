@@ -58,7 +58,7 @@ export function CmsArticle({
         <img
           src={cover.url}
           alt={cover.alt}
-          className="mb-6 max-h-[400px] w-full bg-muted rounded-element object-cover"
+          className="mx-auto mb-6 h-auto max-h-[400px] max-w-full rounded-element object-contain"
         />
       )}
 

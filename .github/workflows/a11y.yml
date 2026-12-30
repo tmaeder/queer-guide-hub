@@ -12,6 +12,8 @@ on:
       - 'scripts/a11y-axe-scan.mjs'
       - 'scripts/a11y-routes.mjs'
       - '.github/workflows/a11y.yml'
+      - '.github/actions/local-snapshot-db/**'
+      - 'scripts/ci/**'
   # Deliberately NOT path-filtered: "Playwright + axe a11y suite" is a REQUIRED
   # status check on main, and a required check skipped by a `paths:` filter never
   # reports, which GitHub treats as permanently pending — making any PR outside
@@ -27,7 +29,7 @@ on:
   workflow_dispatch:
     inputs:
       base_url:
-        description: 'Base URL (leave empty to build the PR locally and test on http://localhost:4173)'
+        description: 'Leave empty for isolated local CI; optional base URL must be the local preview'
         required: false
         default: ''
 
@@ -38,20 +40,7 @@ concurrency:
 permissions:
   contents: read
 
-# BASE_URL resolution:
-#   * workflow_dispatch with input → use the input (manual override)
-#   * schedule (cron)              → hit prod (https://queer.guide)
-#   * push / pull_request          → build the PR locally and test
-#                                    http://localhost:4173, so PRs are
-#                                    actually gated against their own code
-#                                    instead of stale prod
-env:
-  RESOLVED_BASE_URL: >-
-    ${{
-      inputs.base_url != '' && inputs.base_url
-      || (github.event_name == 'schedule' && 'https://queer.guide')
-      || 'http://localhost:4173'
-    }}
+# All a11y test modes use the isolated local backend.
 
 jobs:
   # Replaces the old trigger-level `paths:` filter for pull_request events.
@@ -62,12 +51,17 @@ jobs:
     timeout-minutes: 5
     outputs:
       relevant: ${{ steps.detect.outputs.relevant }}
+      snapshot_changed: ${{ steps.detect.outputs.snapshot_changed }}
     steps:
       - name: Detect
         id: detect
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MANUAL_BASE_URL: ${{ inputs.base_url }}
         run: |
+          if [ -n "$MANUAL_BASE_URL" ] && [ "$MANUAL_BASE_URL" != "http://127.0.0.1:4173" ] && [ "$MANUAL_BASE_URL" != "http://localhost:4173" ]; then
+            echo "::error::a11y CI accepts only the local preview URL."; exit 1
+          fi
           if [ "${{ github.event_name }}" != "pull_request" ]; then
             echo "relevant=true" >> "$GITHUB_OUTPUT"
             echo "::notice::${{ github.event_name }} event - always relevant."
@@ -76,7 +70,10 @@ jobs:
           files=$(gh api "repos/${{ github.repository }}/pulls/${{ github.event.number }}/files" \
             --paginate --jq '.[].filename')
           echo "Changed files:"; echo "$files" | sed 's/^/  /'
-          if echo "$files" | grep -qE '^(src/|e2e/a11y-.*\.spec\.ts$|e2e/focus-visible\.spec\.ts$|eslint\.config\.js$|playwright\.config\.ts$|scripts/a11y-axe-scan\.mjs$|scripts/a11y-routes\.mjs$|\.github/workflows/a11y\.yml$|\.github/actions/setup-playwright/|\.github/actions/local-snapshot-db/|scripts/ci/prepare-local-db\.sh$|scripts/ci/snapshot-fixtures\.mjs$)'; then
+          if echo "$files" | grep -qE '^(scripts/ci/db-snapshot\.sh|scripts/ci/snapshot-fixtures\.mjs|scripts/ci/supabase-retry\.sh|\.github/workflows/db-snapshot\.yml)$'; then
+            echo "snapshot_changed=true" >> "$GITHUB_OUTPUT"
+          fi
+          if echo "$files" | grep -qE '^(src/|e2e/a11y-.*\.spec\.ts$|e2e/focus-visible\.spec\.ts$|eslint\.config\.js$|playwright\.config\.ts$|scripts/a11y-axe-scan\.mjs$|scripts/a11y-routes\.mjs$|\.github/workflows/a11y\.yml$|\.github/actions/setup-playwright/|\.github/actions/local-snapshot-db/|scripts/ci/|supabase/migrations/|\.github/workflows/db-snapshot\.yml$)'; then
             echo "relevant=true" >> "$GITHUB_OUTPUT"
             echo "::notice::Relevant paths changed - running the a11y gate."
           else
@@ -87,15 +84,9 @@ jobs:
   build:
     name: Build (artifact for a11y jobs)
     needs: [changes]
-    if: >-
-      needs.changes.outputs.relevant == 'true' && (
-        github.event_name == 'pull_request' ||
-        github.event_name == 'merge_group' ||
-        github.event_name == 'push' ||
-        (github.event_name == 'workflow_dispatch' && inputs.base_url == '')
-      )
+    if: needs.changes.outputs.relevant == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -106,15 +97,19 @@ jobs:
       - run: npm install
         env:
           HUSKY: '0'
-      - run: npm run build
+      - name: Local snapshot database
+        id: localdb
+        uses: ./.github/actions/local-snapshot-db
+        with:
+          snapshot-key: ${{ secrets.DB_SNAPSHOT_KEY }}
+          snapshot-changed: ${{ needs.changes.outputs.snapshot_changed }}
+      - run: |
+          test "${{ steps.localdb.outputs.mode }}" = local
+          node scripts/ci/local-test-backend.mjs test
+          npm run build
         env:
           NODE_OPTIONS: --max-old-space-size=8192
           VITE_BASEMAP_ASSETS_URL: 'https://protomaps-tiles.maeder-tobiassimon.workers.dev/basemaps-assets'
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: dist
-          path: dist/
-          retention-days: 1
 
   jsx-a11y-lint:
     name: Lint (eslint .)
@@ -144,18 +139,16 @@ jobs:
     # either one makes this check never report and blocks every unrelated PR.
     name: Playwright + axe a11y suite
     needs: [changes, build]
-    if: always() && (needs.build.result == 'success' || needs.build.result == 'skipped')
+    if: always()
     runs-on: ubuntu-latest
     # 20 -> 30: the local database adds about 3 minutes (start, load, build).
     timeout-minutes: 30
     env:
-      E2E_BASE_URL: ${{ inputs.base_url != '' && inputs.base_url || (github.event_name == 'schedule' && 'https://queer.guide') || 'http://localhost:4173' }}
-      # The production admin login is only used when the scan runs against
-      # production. Against the local database, the preparation step exports a
-      # local admin as E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD instead.
-      PROD_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
-      PROD_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+      E2E_BASE_URL: http://127.0.0.1:4173
     steps:
+      - name: Reject invalid test mode or failed setup
+        if: needs.changes.result != 'success' || (needs.changes.outputs.relevant == 'true' && needs.build.result != 'success')
+        run: exit 1
       - name: Skip notice
         if: needs.changes.outputs.relevant != 'true'
         run: echo "::notice::No a11y-relevant paths changed - reporting success without scanning."
@@ -173,58 +166,43 @@ jobs:
           HUSKY: '0'
       - uses: ./.github/actions/setup-playwright
         if: needs.changes.outputs.relevant == 'true'
-      # PRs, the merge queue and pushes test a local build of this commit. That
-      # build now talks to a local Supabase loaded from the nightly production
-      # snapshot instead of to production (as e2e-pr.yml has since 2026-10-23).
-      # Measured 2026-12-12: this workflow's two browser jobs sent about 455,000
-      # requests a day to the production API, roughly 190,000 seconds of
-      # database time, on an instance that was out of CPU. The schedule and a
-      # workflow_dispatch with a base_url still scan the live site.
       - name: Local snapshot database
         id: localdb
-        if: needs.changes.outputs.relevant == 'true' && github.event_name != 'schedule' && !inputs.base_url
+        if: needs.changes.outputs.relevant == 'true'
         uses: ./.github/actions/local-snapshot-db
         with:
           snapshot-key: ${{ secrets.DB_SNAPSHOT_KEY }}
+          snapshot-changed: ${{ needs.changes.outputs.snapshot_changed }}
       - name: Build against the local database
-        if: steps.localdb.outputs.mode == 'local'
-        run: npm run build
+        if: needs.changes.outputs.relevant == 'true'
+        run: |
+          test "${{ steps.localdb.outputs.mode }}" = local
+          node scripts/ci/local-test-backend.mjs test
+          npm run build
         env:
           NODE_OPTIONS: --max-old-space-size=8192
           VITE_BASEMAP_ASSETS_URL: 'https://protomaps-tiles.maeder-tobiassimon.workers.dev/basemaps-assets'
-      - name: Download dist
-        if: needs.changes.outputs.relevant == 'true' && needs.build.result == 'success' && steps.localdb.outputs.mode != 'local'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: dist
-          path: dist/
       - name: Serve dist on :4173
-        if: needs.changes.outputs.relevant == 'true' && (needs.build.result == 'success' || steps.localdb.outputs.mode == 'local')
+        if: needs.changes.outputs.relevant == 'true'
         run: |
-          # `vite preview` from the local install (`npm install` above), not a
-          # registry fetch at job runtime: a fetch inside the 30s readiness
-          # budget once failed the job before a single test ran. It replaced
-          # the `serve` devDependency, whose serve-handler pins a vulnerable
-          # minimatch 3 with no patched release; e2e-pr.yml already serves the
-          # build the same way. Unknown paths fall back to index.html (SPA).
-          ./node_modules/.bin/vite preview --port 4173 --strictPort > serve.log 2>&1 &
+          ./node_modules/.bin/vite preview --host 127.0.0.1 --port 4173 --strictPort > serve.log 2>&1 &
           for i in $(seq 1 30); do
-            if curl -sf http://localhost:4173/ > /dev/null; then
-              echo "serve up after ${i}s"; exit 0
-            fi
+            if curl --noproxy '*' -sf http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
             sleep 1
           done
           echo "::error::serve did not become ready"; cat serve.log; exit 1
-      - name: Run the a11y specs
+      - name: Run local a11y specs
         if: needs.changes.outputs.relevant == 'true'
         env:
-          MODE: ${{ steps.localdb.outputs.mode }}
+          PLAYWRIGHT_JSON_OUTPUT_NAME: a11y-report.json
         run: |
-          if [ "$MODE" != local ]; then
-            export E2E_ADMIN_EMAIL="$PROD_ADMIN_EMAIL" E2E_ADMIN_PASSWORD="$PROD_ADMIN_PASSWORD"
-          fi
-          echo "backend: ${MODE:-prod}"
-          npx playwright test e2e/a11y-admin.spec.ts e2e/a11y-events.spec.ts e2e/a11y-header.spec.ts e2e/a11y-dialogs.spec.ts e2e/focus-visible.spec.ts --workers=1
+          node scripts/ci/local-test-backend.mjs browser
+          node --test scripts/ci/check-a11y-local-report.test.mjs
+          rm -f a11y-report.json
+          a11y_status=0
+          npx playwright test e2e/auth.setup.ts e2e/a11y-admin.spec.ts e2e/a11y-events.spec.ts e2e/a11y-header.spec.ts e2e/a11y-dialogs.spec.ts e2e/focus-visible.spec.ts --workers=1 --reporter=line,json || a11y_status=$?
+          node scripts/ci/check-a11y-local-report.mjs a11y-report.json
+          test "$a11y_status" -eq 0
       - if: always() && needs.changes.outputs.relevant == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         # Non-blocking: a failure to STORE the report must not fail a job whose
@@ -260,7 +238,7 @@ jobs:
     # 30 -> 40: the local database adds about 3 minutes (start, load, build).
     timeout-minutes: 40
     env:
-      BASE_URL: ${{ inputs.base_url != '' && inputs.base_url || (github.event_name == 'schedule' && 'https://queer.guide') || 'http://localhost:4173' }}
+      BASE_URL: http://127.0.0.1:4173
       # Whole public manifest × desktop+mobile, with the 320px reflow gate
       # folded into the mobile pass. OUT_NAME must match the file the gate step
       # below reads.
@@ -292,49 +270,32 @@ jobs:
         env:
           HUSKY: '0'
       - uses: ./.github/actions/setup-playwright
-      # PRs, the merge queue and pushes test a local build of this commit. That
-      # build now talks to a local Supabase loaded from the nightly production
-      # snapshot instead of to production (as e2e-pr.yml has since 2026-10-23).
-      # Measured 2026-12-12: this workflow's two browser jobs sent about 455,000
-      # requests a day to the production API, roughly 190,000 seconds of
-      # database time, on an instance that was out of CPU. The schedule and a
-      # workflow_dispatch with a base_url still scan the live site.
       - name: Local snapshot database
         id: localdb
-        if: github.event_name != 'schedule' && !inputs.base_url
         uses: ./.github/actions/local-snapshot-db
         with:
           snapshot-key: ${{ secrets.DB_SNAPSHOT_KEY }}
+          snapshot-changed: ${{ needs.changes.outputs.snapshot_changed }}
       - name: Build against the local database
-        if: steps.localdb.outputs.mode == 'local'
-        run: npm run build
+        run: |
+          test "${{ steps.localdb.outputs.mode }}" = local
+          node scripts/ci/local-test-backend.mjs test
+          npm run build
         env:
           NODE_OPTIONS: --max-old-space-size=8192
           VITE_BASEMAP_ASSETS_URL: 'https://protomaps-tiles.maeder-tobiassimon.workers.dev/basemaps-assets'
-      - name: Download dist
-        if: needs.build.result == 'success' && steps.localdb.outputs.mode != 'local'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: dist
-          path: dist/
       - name: Serve dist on :4173
-        if: needs.build.result == 'success' || steps.localdb.outputs.mode == 'local'
         run: |
-          # `vite preview` from the local install (`npm install` above), not a
-          # registry fetch at job runtime: a fetch inside the 30s readiness
-          # budget once failed the job before a single test ran. It replaced
-          # the `serve` devDependency, whose serve-handler pins a vulnerable
-          # minimatch 3 with no patched release; e2e-pr.yml already serves the
-          # build the same way. Unknown paths fall back to index.html (SPA).
-          ./node_modules/.bin/vite preview --port 4173 --strictPort > serve.log 2>&1 &
+          ./node_modules/.bin/vite preview --host 127.0.0.1 --port 4173 --strictPort > serve.log 2>&1 &
           for i in $(seq 1 30); do
-            if curl -sf http://localhost:4173/ > /dev/null; then
-              echo "serve up after ${i}s"; exit 0
-            fi
+            if curl --noproxy '*' -sf http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
             sleep 1
           done
           echo "::error::serve did not become ready"; cat serve.log; exit 1
-      - run: node scripts/a11y-axe-scan.mjs
+      - name: Scan all configured routes
+        run: |
+          node scripts/ci/local-test-backend.mjs browser
+          node scripts/a11y-axe-scan.mjs
       - name: Fail on serious/critical
         run: |
           # `complete` and the base-URL check are load-bearing: docs/a11y-audit/
@@ -407,9 +368,9 @@ jobs:
       always() && needs.changes.outputs.relevant == 'true' &&
       (needs.build.result == 'success' || needs.build.result == 'skipped')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     env:
-      BASE_URL: ${{ inputs.base_url != '' && inputs.base_url || (github.event_name == 'schedule' && 'https://queer.guide') || 'http://localhost:4173' }}
+      BASE_URL: http://127.0.0.1:4173
       ROUTE: ${{ matrix.route }}
     strategy:
       fail-fast: false
@@ -434,35 +395,35 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version: 22 }
-      # This job deliberately does NOT run `npm install`, so it cannot use the
-      # local vite the other two jobs use — it would cost a full install across
-      # all 13 matrix routes to save one package, and it has to fetch
-      # lighthouse from the registry regardless. vite is pinned to the exact
-      # version in package-lock.json so all three jobs serve the build
-      # identically; keep the two in step. It runs with an empty config file
-      # because the repo's vite.config.ts imports plugins this job never
-      # installs, and `vite preview` needs none of them.
-      - run: npm i -g lighthouse@12 vite@8.4.6
-      - name: Download dist
-        if: needs.build.result == 'success'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - run: npm install
+        env:
+          HUSKY: '0'
+      - run: npm i -g lighthouse@12
+      - name: Local snapshot database
+        id: localdb
+        uses: ./.github/actions/local-snapshot-db
         with:
-          name: dist
-          path: dist/
-      - name: Serve dist on :4173
-        if: needs.build.result == 'success'
+          snapshot-key: ${{ secrets.DB_SNAPSHOT_KEY }}
+          snapshot-changed: ${{ needs.changes.outputs.snapshot_changed }}
+      - name: Build against the local database
         run: |
-          echo 'export default {}' > "$RUNNER_TEMP/preview.config.mjs"
-          vite preview -c "$RUNNER_TEMP/preview.config.mjs" --outDir "$PWD/dist" --port 4173 --strictPort > serve.log 2>&1 &
+          test "${{ steps.localdb.outputs.mode }}" = local
+          node scripts/ci/local-test-backend.mjs test
+          npm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+          VITE_BASEMAP_ASSETS_URL: 'https://protomaps-tiles.maeder-tobiassimon.workers.dev/basemaps-assets'
+      - name: Serve dist on :4173
+        run: |
+          ./node_modules/.bin/vite preview --host 127.0.0.1 --port 4173 --strictPort > serve.log 2>&1 &
           for i in $(seq 1 30); do
-            if curl -sf http://localhost:4173/ > /dev/null; then
-              echo "serve up after ${i}s"; exit 0
-            fi
+            if curl --noproxy '*' -sf http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
             sleep 1
           done
           echo "::error::serve did not become ready"; cat serve.log; exit 1
       - name: Lighthouse a11y
         run: |
+          node scripts/ci/local-test-backend.mjs browser
           mkdir -p lh
           slug=$(printf '%s' "$ROUTE" | sed 's|/|_|g; s|^_||')
           [ -z "$slug" ] && slug=home

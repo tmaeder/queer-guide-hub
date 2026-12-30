@@ -1,13 +1,5 @@
-# BACKEND (2026-10-23): the specs run against a LOCAL Supabase loaded from the
-# nightly production snapshot (db-snapshot.yml + scripts/ci/db-snapshot.sh),
-# not against production. Until then each run sent ~18 min of browser traffic
-# to the live database: CI e2e was 53% of production API reads, contributed to
-# the egress-quota restriction of 2026-10-20/21, and ~20 suites/hour crashed it
-# twice (2026-10-16, 2026-10-17). The PR's NEW migrations are applied on top of
-# the snapshot, so a migration is tested against the real schema before it
-# ships. Search still uses the production worker (search.queer.guide).
-# PRs that receive no secrets (forks, Dependabot) cannot decrypt the snapshot
-# and fall back to the production backend, with a warning.
+# PR browser suites require an isolated local Supabase and local worker fixtures.
+# No missing-key/cache, exporter-change or credential fallback to production.
 name: E2E Critical Path (PR)
 
 # Fast subset of the Playwright suite that runs on every PR.
@@ -65,8 +57,7 @@ jobs:
     # supersession (runs 32268586231 and 32236106405 were superseded, not
     # timed out).
     #
-    # 60: a PR that changes how the snapshot is built dumps production first
-    # (~13 min on 2026-12-25), which pushed a full local-DB run past 45.
+    # Retain headroom for local database preparation and complete browser suites.
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -114,7 +105,7 @@ jobs:
           # database stalled and was crash-restarted twice (2026-10-16 20:03 at
           # 33/hr, 2026-10-17 07:18 at 31/hr; Azure browser traffic was 71% of
           # REST time in that window). A src/-touching PR still runs everything.
-          if echo "$files" | grep -qE '^(src/|public/|e2e/|index\.html$|vite\.config\.ts$|playwright(\.taxonomy)?\.config\.ts$|tsconfig\.taxonomy-e2e\.json$|package\.json$|package-lock\.json$|\.github/workflows/e2e-pr\.yml$|\.github/actions/setup-playwright/)'; then
+          if echo "$files" | grep -qE '^(src/|public/|e2e/|index\.html$|vite\.config\.ts$|playwright(\.taxonomy)?\.config\.ts$|tsconfig\.taxonomy-e2e\.json$|package\.json$|package-lock\.json$|\.github/workflows/e2e-pr\.yml$|\.github/actions/setup-playwright/|\.github/actions/local-snapshot-db/)'; then
             echo "relevant=true" >> "$GITHUB_OUTPUT"
             echo "scope=full" >> "$GITHUB_OUTPUT"
             echo "::notice::Relevant paths changed - running critical-path specs."
@@ -131,50 +122,32 @@ jobs:
           if echo "$files" | grep -qE '^(scripts/ci/db-snapshot\.sh|scripts/ci/snapshot-fixtures\.mjs|scripts/ci/supabase-retry\.sh|\.github/workflows/db-snapshot\.yml)$'; then
             echo "snapshot_changed=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Snapshot cache key
-        if: steps.changes.outputs.relevant == 'true'
-        id: key
-        # Same versioned key db-snapshot.yml saves under: it changes when the
-        # exporter, fixtures or snapshot workflow change (snapshot-fixtures.mjs).
-        run: echo "cache_key=$(node scripts/ci/snapshot-fixtures.mjs cache-key)" >> "$GITHUB_OUTPUT"
-      - name: Restore DB snapshot
-        if: steps.changes.outputs.relevant == 'true'
-        id: snap
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: db-snapshot.tgz.enc
-          key: ${{ steps.key.outputs.cache_key }}
-          # Fall back to the newest v2 snapshot from main (an older day or digest)
-          # rather than reading production on every run.
-          restore-keys: |
-            ${{ steps.key.outputs.cache_key }}-
-            db-snapshot-v2-
-      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3
-        if: steps.changes.outputs.relevant == 'true'
-        with:
-          version: 2.98.2
-      - name: Prepare the database
-        if: steps.changes.outputs.relevant == 'true'
-        id: db
-        env:
-          KEY: ${{ secrets.DB_SNAPSHOT_KEY }}
-          PROD_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-          HIT: ${{ steps.snap.outputs.cache-matched-key }}
-          REBUILD: ${{ steps.changes.outputs.snapshot_changed }}
-        # The steps live in scripts/ci/prepare-local-db.sh, shared with a11y.yml.
-        run: scripts/ci/prepare-local-db.sh
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         if: steps.changes.outputs.relevant == 'true'
         with:
           node-version: 22
           cache: npm
+      - name: Prepare the database
+        if: steps.changes.outputs.relevant == 'true'
+        id: db
+        uses: ./.github/actions/local-snapshot-db
+        with:
+          snapshot-key: ${{ secrets.DB_SNAPSHOT_KEY }}
+          snapshot-changed: ${{ steps.changes.outputs.snapshot_changed }}
+      - name: Require isolated backend
+        if: steps.changes.outputs.relevant == 'true'
+        run: |
+          test "${{ steps.db.outputs.mode }}" = local
+          node scripts/ci/local-test-backend.mjs test
       - run: npm ci
         if: steps.changes.outputs.relevant == 'true'
       - uses: ./.github/actions/setup-playwright
         if: steps.changes.outputs.relevant == 'true'
       - name: Build app
         if: steps.changes.outputs.relevant == 'true'
-        run: npm run build
+        run: |
+          node scripts/ci/local-test-backend.mjs test
+          npm run build
         env:
           NODE_OPTIONS: --max-old-space-size=4096
       - name: Run all 53 taxonomy mutation regressions on the isolated backend
@@ -182,6 +155,7 @@ jobs:
         env:
           E2E_BASE_URL: http://127.0.0.1:4174
         run: |
+          node scripts/ci/local-test-backend.mjs browser
           npm run test:e2e:taxonomies:contracts
           npx tsc -p tsconfig.taxonomy-e2e.json
           node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4174 --strictPort &
@@ -206,15 +180,10 @@ jobs:
       - name: Run critical-path specs
         if: steps.changes.outputs.relevant == 'true'
         env:
-          E2E_BASE_URL: http://localhost:4173
-          PROD_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
-          PROD_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
-          MODE: ${{ steps.db.outputs.mode }}
+          E2E_BASE_URL: http://127.0.0.1:4173
         run: |
-          if [ "$MODE" = prod ]; then
-            export E2E_ADMIN_EMAIL="$PROD_ADMIN_EMAIL" E2E_ADMIN_PASSWORD="$PROD_ADMIN_PASSWORD"
-          fi
-          node node_modules/vite/bin/vite.js preview --port 4173 --strictPort &
+          node scripts/ci/local-test-backend.mjs browser
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort &
           critical_preview_pid=$!
           trap 'kill "$critical_preview_pid" 2>/dev/null || true; wait "$critical_preview_pid" 2>/dev/null || true' EXIT
           sleep 5
@@ -254,7 +223,7 @@ jobs:
             e2e/map-shell.spec.ts \
             e2e/trans-rights.spec.ts \
             --reporter=line,json || critical_status=$?
-          if [ "$MODE" = local ]; then node scripts/ci/check-critical-skips.mjs critical-reports/critical-paths.json; fi
+          node scripts/ci/check-critical-skips.mjs critical-reports/critical-paths.json
           test "${critical_status:-0}" -eq 0
           # e2e/auth.setup.ts is FIRST on the list and is load-bearing.
           # Passing explicit file paths filters EVERY project, including the

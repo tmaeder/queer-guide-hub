@@ -1,3 +1,4 @@
+import { useAuth } from '@/hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
 import { untypedRpc } from '@/integrations/supabase/untyped';
 
@@ -66,8 +67,10 @@ export function useCruisingSpotsList(
   page: number,
   pageSize = 40,
 ) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: ['cruising-spots', 'list', search, page, pageSize],
+    gcTime: 0,
+    queryKey: ['cruising-spots', user?.id, 'list', search, page, pageSize],
     enabled,
     queryFn: async () => {
       const rows = await searchSpots({
@@ -89,8 +92,10 @@ export function useCruisingMapSpots(
   search: string,
   bounds: CruisingBounds | null,
 ) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: ['cruising-spots', 'map', search, bounds],
+    gcTime: 0,
+    queryKey: ['cruising-spots', user?.id, 'map', search, bounds],
     enabled,
     queryFn: async () => {
       const rows = await searchSpots({

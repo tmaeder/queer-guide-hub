@@ -13,6 +13,7 @@ import { submissionRegistry } from '@/config/submissionRegistry';
 import { contentTypeRegistry } from '@/config/contentTypeRegistry';
 import { placeSubmissionContentType } from '@/config/contentTypes/place';
 import { useSubmission } from '@/hooks/useSubmission';
+import { Textarea as EvidenceText } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchCountryNameById } from '@/hooks/usePageFetchers';
@@ -530,6 +531,21 @@ function SubmitFormInner({ config, embedded, onBack }: SubmitFormInnerProps) {
                   <EventSeriesFields data={data} setFields={setFields} />
                 </div>
               )}
+
+              {currentStep === 0 &&
+                ['place', 'venue', 'organization', 'stay', 'hotel'].includes(config.id) && (
+                  <label className="mt-6 block text-sm">
+                    {t(
+                      'contributeForm.relevanceReason',
+                      'What makes this place or organization relevant to the LGBTQ+ community? Include a concrete example or source.',
+                    )}
+                    <EvidenceText
+                      maxLength={1000}
+                      value={String(data.relevance_reason ?? '')}
+                      onChange={(e) => setField('relevance_reason', e.target.value)}
+                    />
+                  </label>
+                )}
 
               {/* Navigation buttons */}
               <div className="flex justify-between mt-6 gap-4">

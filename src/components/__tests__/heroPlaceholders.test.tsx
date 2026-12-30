@@ -59,7 +59,7 @@ describe('TravelCoverStory', () => {
     cover.isLoading = true;
     renderWithProviders(<TravelCoverStory />);
     const ph = screen.getByTestId('travel-cover-placeholder');
-    expect(ph.querySelector('.aspect-\\[21\\/9\\]')).not.toBeNull();
+    expect(ph.querySelector('.aspect-\\[3\\/2\\]')).not.toBeNull();
     expect(ph.getAttribute('aria-hidden')).toBe('true');
   });
 

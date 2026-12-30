@@ -25,7 +25,7 @@ export function KnowledgePhoto({
         src={`/images/knowledge/${photo.file}.webp`}
         alt={photo.alt}
         aspect="auto"
-        frameClassName="aspect-[4/3]"
+        frameClassName={photo.portrait ? 'aspect-[2/3] max-w-sm mx-auto' : 'aspect-[3/2]'}
         rounded="container"
         imageRole={priority ? 'hero' : 'cover'}
         objectPosition={photo.position}
@@ -54,8 +54,7 @@ export function KnowledgePhoto({
   );
 }
 
-export const COVER_CONTENT =
-  'min-w-0 px-4 pb-14 pt-48 text-white sm:px-8 md:w-2/3 md:py-16 lg:w-3/5 lg:px-12 lg:py-20';
+export const COVER_CONTENT = 'min-w-0 break-words text-white';
 
 export function KnowledgeCover({
   cover,
@@ -66,43 +65,54 @@ export function KnowledgeCover({
   | { cover: EditorialPhoto; media?: never; credit?: never }
   | { cover?: never; media: ReactNode; credit: ReactNode }
 )) {
+  const portrait = cover?.portrait;
+  // Some article URLs cached the HTML fallback before the photos went live.
+  const photoVersion = cover?.file.startsWith('articles/') ? '?v=2' : '';
   return (
-    <figure className="knowledge-cover m-0 relative isolate overflow-hidden rounded-panel bg-track-ring">
-      {cover ? (
-        <Image
-          src={`/images/knowledge/${cover.file}.webp`}
-          alt={cover.alt}
-          aspect="auto"
-          frameClassName="absolute inset-0 -z-20"
-          rounded="container"
-          objectPosition={cover.position ?? '50% 32%'}
-          imageRole="hero"
-          priority
-          sizes="100vw"
-          fallbackEntityType="default"
-          fallbackKey={cover.file}
-        />
-      ) : (
-        media
-      )}
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-linear-to-t from-track-ring/95 via-track-ring/50 to-transparent md:bg-linear-to-r md:from-track-ring/90 md:via-track-ring/65 md:via-50% md:to-transparent rtl:md:bg-linear-to-l"
-      />
+    <figure
+      className={`knowledge-cover m-0 grid items-center gap-6 rounded-panel bg-track-ring p-4 text-white md:p-8 lg:gap-10 ${portrait ? 'md:grid-cols-[1fr_32%]' : 'lg:grid-cols-2'}`}
+    >
       {children}
-      <figcaption className="relative -mt-10 flex flex-wrap justify-end gap-x-2 px-4 pb-4">
+      <div
+        className={`min-w-0 ${portrait ? 'mx-auto w-full max-w-[14rem] md:max-w-xs' : 'order-first lg:order-none'}`}
+      >
+        {cover ? (
+          <Image
+            src={`/images/knowledge/${cover.file}.webp${photoVersion}`}
+            alt={cover.alt}
+            aspect="auto"
+            className="h-auto"
+            frameClassName={
+              portrait
+                ? 'aspect-[2/3]'
+                : cover.file.startsWith('articles/')
+                  ? 'bg-transparent'
+                  : 'aspect-[3/2]'
+            }
+            rounded="container"
+            imageRole="hero"
+            priority
+            sizes="(min-width: 1024px) 48vw, 100vw"
+            fallbackEntityType="default"
+            fallbackKey={cover.file}
+          />
+        ) : (
+          media
+        )}
+      </div>
+      <figcaption className="col-span-full -mt-4 flex flex-wrap justify-end gap-x-2 text-white empty:hidden lg:-mt-8">
         {cover ? (
           <>
             <a
               href={cover.source}
-              className="inline-flex min-h-6 items-center rounded-element bg-track-ring/75 px-2 text-white underline-offset-4 hover:underline"
+              className="inline-flex min-h-6 items-center underline-offset-4 hover:underline"
             >
               <ImageCredit credit={cover.credit} className="text-white" />
             </a>
             {cover.license && cover.licenseUrl && (
               <a
                 href={cover.licenseUrl}
-                className="inline-flex min-h-6 items-center rounded-element bg-track-ring/75 px-2 text-2xs text-white hover:underline"
+                className="inline-flex min-h-6 items-center text-2xs hover:underline"
               >
                 {cover.license}
               </a>
