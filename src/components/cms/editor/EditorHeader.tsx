@@ -93,7 +93,6 @@ export function EditorHeader({
   reviewMode = false,
 }: EditorHeaderProps) {
   const pubText = publicationText(publication);
-  const Icon = contentType.icon;
   const titleValue = (state.data[contentType.titleField] as string) ?? '';
   const displayTitle =
     titleValue || (state.itemId ? 'Untitled' : `New ${contentType.label.singular}`);
@@ -132,7 +131,7 @@ export function EditorHeader({
     <div className="relative flex flex-wrap items-center justify-between gap-4 rounded-t-container px-4 py-4 bg-card flex-shrink-0">
       {/* Left side */}
       <div className="flex flex-wrap items-center gap-4 min-w-0 basis-full lg:basis-auto flex-1 pe-12 sm:pe-0">
-        <ContentBullet id={contentType.id} size={40} fallback={<Icon size={20} aria-hidden />} />
+        <ContentBullet id={contentType.id} size={38} icon={contentType.icon} />
 
         <div className="min-w-0 flex-1">
           <p className="text-xs text-muted-foreground leading-tight">

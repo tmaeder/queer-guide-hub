@@ -671,7 +671,7 @@ function ContentListTableBody({
                     {!contentTypeId && (
                       <TableCell data-label="Type">
                         <span className="inline-flex items-center gap-2 text-xs font-semibold">
-                          <ContentBullet id={item.contentType} size={24} />
+                          <ContentBullet id={item.contentType} size={24} icon={rowConfig?.icon} />
                           {item.contentTypeLabel}
                         </span>
                       </TableCell>

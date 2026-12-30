@@ -239,7 +239,6 @@ function ContentListPanelBody(props: ContentListPanelProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot on mount; c.onEdit is stable per type
   }, [editTypeId, searchParams, setSearchParams]);
 
-  const Icon = c.config?.icon;
   // The controller can return undefined (no type selected); the views model
   // "no config" as null, so normalize once here rather than at each call site.
   const config = c.config ?? null;
@@ -404,14 +403,8 @@ function ContentListPanelBody(props: ContentListPanelProps) {
       {!props.hideHeader && (
         <AdminArchetypeHeader
           title={
-            <span className="flex items-center gap-4">
-              {c.config && (
-                <ContentBullet
-                  id={c.config.id}
-                  size={38}
-                  fallback={Icon && <Icon size={20} aria-hidden />}
-                />
-              )}
+            <span className="flex flex-wrap items-center gap-4">
+              {c.config && <ContentBullet id={c.config.id} size={38} icon={c.config.icon} />}
               {c.config ? c.config.label.plural : 'All Content'}
               {/* The record count sits with the title, not in a countLine slot:
               AdminArchetypeHeader has no such slot (that is AdminIndexFrame's,

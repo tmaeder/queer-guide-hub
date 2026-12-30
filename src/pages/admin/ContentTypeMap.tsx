@@ -29,7 +29,13 @@ import { GRAPH_STROKE } from '@/components/admin/content-graph/contentGraphMeta'
 import { cn } from '@/lib/utils';
 
 type TypeNode = Node<
-  { label: string; group: string; selected: boolean; dimmed: boolean },
+  {
+    label: string;
+    group: string;
+    icon: (typeof navigableContentTypes)[number]['icon'];
+    selected: boolean;
+    dimmed: boolean;
+  },
   'contentType'
 >;
 
@@ -44,7 +50,7 @@ function ContentNode({ id, data }: NodeProps<TypeNode>) {
     >
       <Handle type="target" position={Position.Left} />
       <div className="flex items-center gap-2">
-        <ContentBullet id={id} size={30} />
+        <ContentBullet id={id} size={30} icon={data.icon} />
         <div>
           <p className="m-0 text-2xs text-muted-foreground">{data.group}</p>
           <p className="m-0 text-13 font-bold">{data.label}</p>
@@ -96,6 +102,7 @@ export default function ContentTypeMap() {
         ariaLabel: type.label.plural,
         data: {
           label: type.label.plural,
+          icon: type.icon,
           group,
           selected: selected === type.id,
           dimmed: !focused.has(type.id),
@@ -257,9 +264,9 @@ export default function ContentTypeMap() {
                   <li key={type.id}>
                     <Link
                       to={`/admin/content/${type.id}`}
-                      className="inline-flex items-center gap-2 underline"
+                      className="inline-flex items-center gap-2 font-medium no-underline hover:underline"
                     >
-                      <ContentBullet id={type.id} size={24} />
+                      <ContentBullet id={type.id} size={24} icon={type.icon} />
                       {type.label.plural}
                     </Link>
                   </li>

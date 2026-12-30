@@ -284,7 +284,14 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
   // Closing the mobile drawer still works: AdminShell clears `mobileOpen` on
   // every `location.pathname` change, which a Link triggers exactly as
   // navigate() did.
-  function NavRow({ item, section }: { item: AdminNavItem; section?: AdminNavSection }) {
+  function NavRow({ item }: { item: AdminNavItem }) {
+    const contentId = item.route.match(/^\/admin\/content\/([^/?]+)/)?.[1];
+    const section = adminNavSections.find(
+      (candidate) =>
+        candidate.items.length === 1 &&
+        candidate.items[0] === item &&
+        candidate.label === item.label,
+    );
     const active = item.route === currentRoute;
     const { count, overdue, unit, approximate, asOf } = itemCount(item);
     const countId = useId();
@@ -304,27 +311,26 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
         // ancestor row and would claim the page three times over.
         aria-current={item.route === currentRoute ? 'page' : undefined}
         className={cn(
-          'rounded-element mx-2 mb-1 min-h-10 py-1.5 pr-8 inline-flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring w-[calc(100%-16px)] no-underline',
+          'rounded-element mx-2 mb-1 min-h-10 py-1.5 inline-flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring w-[calc(100%-16px)] no-underline',
+          collapsed ? 'justify-center' : 'pl-2 pr-8',
+          section && 'font-bold',
           active
-            ? 'bg-foreground text-background font-semibold border-l-2 border-foreground pl-2'
-            : 'pl-2 border-l-2 border-transparent text-muted-foreground hover:bg-muted hover:text-foreground',
+            ? 'bg-foreground text-background font-semibold'
+            : [
+                section ? 'text-foreground' : 'text-muted-foreground',
+                'hover:bg-muted hover:text-foreground',
+              ],
         )}
       >
-        <span className="flex shrink-0">
-          <ContentBullet
-            id={item.route.split('/admin/content/')[1] ?? ''}
-            size={28}
-            fallback={
-              section ? (
-                <SectionIcon section={section} />
-              ) : (
-                <span className="grid size-7 place-items-center">
-                  <item.icon size={15} aria-hidden />
-                </span>
-              )
-            }
-          />
-        </span>
+        {section ? (
+          <SectionIcon section={section} />
+        ) : contentId ? (
+          <ContentBullet id={contentId} size={28} icon={item.icon} />
+        ) : (
+          <span className="grid size-7 shrink-0 place-items-center">
+            <item.icon size={16} aria-hidden />
+          </span>
+        )}
         {!collapsed && (
           <>
             <span className="flex-1 text-left text-sm truncate">{item.label}</span>
@@ -443,21 +449,23 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                 <CollapsibleTrigger asChild>
                   <button
                     type="button"
-                    className="mx-4 flex min-h-10 w-[calc(100%-32px)] items-center gap-2 rounded-element px-2 text-left text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="mx-2 flex min-h-10 w-[calc(100%-16px)] items-center gap-2 rounded-element px-2 text-left text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
+                    <span aria-hidden className="grid size-7 place-items-center">
+                      <span className={badgeVariants({ variant: 'count' })}>
+                        {groupItems.length}
+                      </span>
+                    </span>
+                    <span className="flex-1">{label}</span>
                     <ChevronDown
-                      size={12}
+                      size={14}
                       aria-hidden
                       className={cn('shrink-0 transition-transform', !isOpen && '-rotate-90')}
                     />
-                    <span className="flex-1">{label}</span>
-                    <span aria-hidden className="text-2xs tabular-nums">
-                      {groupItems.length}
-                    </span>
                   </button>
                 </CollapsibleTrigger>
                 <CollapsibleContent>
-                  <div className="ml-4 border-l border-border">
+                  <div className="ml-4 border-l border-border-hairline">
                     {groupItems.map((item) => (
                       <NavRow key={item.id} item={item} />
                     ))}
@@ -622,7 +630,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                 const items = section.items.filter((i) => canSee(i, section));
                 if (items.length === 0) return null;
                 if (section.items.length === 1 && section.label === items[0].label)
-                  return <NavRow key={section.id} item={items[0]} section={section} />;
+                  return <NavRow key={section.id} item={items[0]} />;
                 const isCurrentSection = items.some((item) => item.route === currentRoute);
                 const isOpen = sectionOpen[section.id] ?? isCurrentSection;
 
@@ -639,7 +647,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                           }}
                           className={cn(
                             'mx-2 mb-2 flex h-12 w-12 items-center justify-center rounded-element hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                            isCurrentSection && 'bg-foreground text-background',
+                            isCurrentSection && 'bg-foreground text-background hover:bg-foreground',
                           )}
                         >
                           <SectionIcon section={section} />
