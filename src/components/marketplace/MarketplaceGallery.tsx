@@ -119,7 +119,7 @@ export function MarketplaceGallery({ listingId, images, title }: MarketplaceGall
       )}
 
       {showStrip && (
-        <div className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]">
+        <div className="flex items-start gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]">
           {gallery.map((img, i) => (
             <button
               key={`${img.thumb}-${i}`}
@@ -132,7 +132,7 @@ export function MarketplaceGallery({ listingId, images, title }: MarketplaceGall
               aria-label={`Show image ${i + 1} of ${gallery.length}`}
               aria-current={i === safeActive}
               className={cn(
-                'h-16 w-16 flex-shrink-0 snap-start overflow-hidden rounded-element transition-colors md:h-20 md:w-20',
+                'w-16 flex-shrink-0 snap-start overflow-hidden rounded-element transition-colors md:w-20',
                 // Selection uses tone, inset and opacity. No thumbnail needs a
                 // permanent perimeter; aria-current carries the semantic state.
                 i === safeActive
@@ -143,13 +143,12 @@ export function MarketplaceGallery({ listingId, images, title }: MarketplaceGall
               <Image
                 src={img.thumb}
                 alt=""
-                aspect="square"
-                fit="contain"
+                aspect="card"
                 imageRole="avatar"
                 widths={[80, 160, 240]}
                 sizes="(min-width: 768px) 80px, 64px"
                 rounded="none"
-                frameClassName="h-full w-full bg-transparent"
+                frameClassName="w-full bg-transparent"
                 className="p-0"
                 fallbackArtwork={<span aria-hidden="true">—</span>}
               />

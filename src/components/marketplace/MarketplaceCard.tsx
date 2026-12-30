@@ -247,7 +247,7 @@ function MarketplaceCardImpl({
           className="group flex flex-row items-stretch gap-4 p-2"
           onMouseEnter={() => setHovered(true)}
         >
-          <div className="relative w-28 shrink-0 overflow-hidden border border-border-hairline sm:w-32">
+          <div className="relative w-28 shrink-0 self-center overflow-hidden sm:w-32">
             <LocalizedLink
               to={`/marketplace/${listing.slug}`}
               className="block"
@@ -257,7 +257,7 @@ function MarketplaceCardImpl({
               <Image
                 {...listingSources}
                 alt={title}
-                aspect="square"
+                aspect="card"
                 rounded="none"
                 fallbackEntityType="marketplace"
                 fallbackKey={listing.id}

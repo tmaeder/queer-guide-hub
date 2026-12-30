@@ -142,7 +142,7 @@ export function RecommendedForYou({
                     className="shrink-0 w-56"
                     onClick={() => trackClick({ type: it.type, id: it.id }, 'recommended')}
                   >
-                    <Card className="h-40 overflow-hidden transition">
+                    <Card className="overflow-hidden transition">
                       {!isValidImageUrl(it.image_url) &&
                       it.type === 'city' &&
                       hasCityNetwork(it.slug) ? (
@@ -156,7 +156,7 @@ export function RecommendedForYou({
                           thumbnailUrl={it.thumbnail_url}
                           preferThumb
                           alt=""
-                          heightPx={96}
+                          aspect="card"
                           imageRole="thumb"
                           rounded="none"
                           fallbackEntityType={fallbackTheme(it.type)}

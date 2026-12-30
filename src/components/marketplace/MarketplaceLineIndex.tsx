@@ -1,3 +1,4 @@
+import { fitPhotoStrip } from '@/components/ui/photoGrid';
 import { useMarketplaceTaxonomy } from '@/hooks/useMarketplaceTaxonomy';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useDepartmentPhotos, useMarketplaceDepartmentCounts } from '@/hooks/useMarketplaceQueries';
@@ -141,19 +142,20 @@ export function MarketplaceLineIndex({ activeDepartment }: { activeDepartment?: 
                     // Three products, not one: a mosaic stands for a department.
                     <div
                       aria-hidden="true"
-                      className="image-reveal-group grid aspect-[16/10] grid-cols-3 gap-0.5 overflow-hidden bg-muted"
+                      onLoadCapture={fitPhotoStrip}
+                      className="image-reveal-group flex items-start gap-0.5 overflow-hidden"
                     >
                       {photos[tile.slug].map((src) => (
                         <Image
                           key={src}
                           src={src}
                           alt=""
-                          aspect="auto"
+                          aspect="card"
                           imageRole="thumb"
                           widths={[80, 160, 320]}
                           sizes="(min-width: 1024px) 10vw, 20vw"
                           rounded="none"
-                          frameClassName="h-full w-full"
+                          frameClassName="min-w-0 flex-1"
                           referrerPolicy="no-referrer"
                         />
                       ))}
