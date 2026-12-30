@@ -58,9 +58,9 @@ describe('MoreLikeThisByTag', () => {
     expect(photo.getAttribute('srcset')).toContain('width=320');
     fireEvent.error(photo);
     expect(photo).not.toHaveAttribute('srcset');
-    expect(photo.style.display).not.toBe('none');
+    expect(photo.hidden).toBe(false);
     fireEvent.error(photo);
-    expect(photo.style.display).toBe('none');
+    expect(photo.hidden).toBe(true);
   });
 
   it('skips people the page already shows', () => {

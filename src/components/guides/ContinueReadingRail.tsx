@@ -32,13 +32,13 @@ export function ContinueReadingRail() {
                 to={`/guides/${it.guide.slug}`}
                 className="group flex gap-4 items-start rounded-element p-4 no-underline hover:bg-muted/40"
               >
-                <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-badge bg-muted">
+                <div className="w-16 shrink-0 overflow-hidden rounded-element">
                   {hero ? (
                     <img
                       src={hero}
                       alt=""
                       loading="lazy"
-                      className="absolute inset-0 size-full object-contain"
+                      className="block w-full h-auto max-h-24 object-contain"
                     />
                   ) : null}
                 </div>

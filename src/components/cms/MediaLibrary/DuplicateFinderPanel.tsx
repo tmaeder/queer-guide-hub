@@ -162,7 +162,7 @@ export function DuplicateFinderPanel() {
                         return (
                           <div
                             key={item.asset_id}
-                            className={`relative aspect-square bg-muted cursor-pointer ${
+                            className={`relative self-start cursor-pointer ${
                               isSelected ? 'border border-border-hairline' : 'border-transparent'
                             }`}
                             onClick={() => {
@@ -185,16 +185,16 @@ export function DuplicateFinderPanel() {
                             <img
                               src={item.thumbnail_url || item.url}
                               alt=""
-                              className="w-full h-full object-contain"
+                              className="mx-auto h-auto max-h-48 max-w-full object-contain"
                               loading="lazy"
                             />
                             {isSelected && (
-                              <div className="absolute top-1 right-1">
+                              <div className="absolute bottom-1 right-1">
                                 <Check size={14} />
                               </div>
                             )}
-                            <div className="absolute bottom-0 left-0 right-0 bg-black/60 px-1 py-0.5">
-                              <p className="text-white text-2xs truncate">
+                            <div className="ps-1 pe-6 py-1">
+                              <p className="text-foreground text-2xs truncate">
                                 {new Date(item.created_at).toLocaleDateString()}
                               </p>
                             </div>
@@ -224,11 +224,11 @@ export function DuplicateFinderPanel() {
               </p>
               {visualQuery.data.map((pair, i) => (
                 <div key={i} className="flex items-center gap-4 p-4 bg-muted">
-                  <div className="w-20 h-20 bg-muted flex-shrink-0">
+                  <div className="w-20 shrink-0">
                     <img
                       src={pair.thumb_a || pair.url_a}
                       alt=""
-                      className="w-full h-full object-contain"
+                      className="mx-auto h-auto max-h-48 max-w-full object-contain"
                       loading="lazy"
                     />
                   </div>
@@ -237,11 +237,11 @@ export function DuplicateFinderPanel() {
                       dist: {pair.hamming_distance}
                     </Badge>
                   </div>
-                  <div className="w-20 h-20 bg-muted flex-shrink-0">
+                  <div className="w-20 shrink-0">
                     <img
                       src={pair.thumb_b || pair.url_b}
                       alt=""
-                      className="w-full h-full object-contain"
+                      className="mx-auto h-auto max-h-48 max-w-full object-contain"
                       loading="lazy"
                     />
                   </div>

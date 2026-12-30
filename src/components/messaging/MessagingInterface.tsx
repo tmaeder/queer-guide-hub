@@ -88,6 +88,7 @@ export const MessagingInterface = ({
 
   /** Open one conversation in the reading pane, clearing every other selection. */
   const openConversation = (conversationId: string) => {
+    rememberListPosition();
     setComposing(null);
     const next = new URLSearchParams(searchParams);
     next.set('conversation', conversationId);
@@ -117,6 +118,7 @@ export const MessagingInterface = ({
   const { toast } = useToast();
   const navigate = useLocalizedNavigate();
   const handleSelect: typeof selectItem = (item) => {
+    rememberListPosition();
     setComposing(null);
     // A notification with somewhere to go opens it, like the header popover.
     // The detail card only repeated the title above a button to the same page.
@@ -153,10 +155,18 @@ export const MessagingInterface = ({
     clearSelection();
   };
   const compose = (kind: 'message' | 'email') => {
+    rememberListPosition();
     clearSelection();
     setComposing(kind);
   };
   const showPane = Boolean(selected || composing);
+  // Only mobile uses document scrolling. Capture the actual position before
+  // an explicit selection can remove the list, even if scroll is still queued.
+  const listScrollRef = useRef<number | null>(null);
+  const rememberListPosition = () => {
+    if (!showPane && window.matchMedia('(max-width: 767px)').matches)
+      listScrollRef.current = Math.max(0, window.scrollY);
+  };
   const unreadOnly = searchParams.get('unread') === '1';
   const filteredItems = visibleItems
     .filter((item) => {
@@ -182,9 +192,25 @@ export const MessagingInterface = ({
     return host;
   });
   const detailOpen = showPane;
+  // On phones the list scrolls with the page; desktop keeps its own rail.
   useLayoutEffect(() => {
     mountRef.current?.appendChild(workspaceHost);
-    if (!detailOpen) return () => workspaceHost.remove();
+    if (!detailOpen) {
+      const media = window.matchMedia('(max-width: 767px)');
+      const remember = () => {
+        if (media.matches) listScrollRef.current = Math.max(0, window.scrollY);
+      };
+      if (media.matches) {
+        if (listScrollRef.current !== null)
+          window.scrollTo({ top: listScrollRef.current, behavior: 'instant' });
+        else remember();
+      }
+      window.addEventListener('scroll', remember, { passive: true });
+      return () => {
+        window.removeEventListener('scroll', remember);
+        workspaceHost.remove();
+      };
+    }
     const viewport = window.visualViewport;
     const update = () => {
       // The visual viewport shrinks for two reasons: the keyboard, which the
@@ -349,7 +375,7 @@ export const MessagingInterface = ({
             })}
           </p>
         )}
-        <ScrollArea className="min-h-0 flex-1 [&_[data-radix-scroll-area-viewport]>div]:!block">
+        <ScrollArea className="min-h-0 flex-1 max-md:flex-none [&_[data-radix-scroll-area-viewport]>div]:!block">
           {loading || (searching && filteredItems.length === 0) ? (
             <div className="flex items-center justify-center py-16">
               <TrackLoader

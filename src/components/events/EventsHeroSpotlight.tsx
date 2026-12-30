@@ -40,12 +40,11 @@ export function EventsHeroSpotlight({ event }: { event: SpotlightEvent }) {
       className="group flex min-w-0 items-stretch overflow-hidden rounded-container bg-card no-underline outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
     >
       {artwork && (
-        <div className="w-1/4 max-w-48 shrink-0 bg-muted [&>div]:h-full">
+        <div className="w-1/4 max-w-48 shrink-0 self-center">
           <Image
-            backdrop
             src={artwork}
             alt=""
-            aspect="auto"
+            aspect="card"
             rounded="none"
             imageRole="thumb"
             priority

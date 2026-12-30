@@ -57,7 +57,7 @@ export function TagShopRail({ items, tagSlug }: { items: TagMarketplaceItem[]; t
                   <Image
                     imageUrl={m.image_url}
                     alt=""
-                    aspect="square"
+                    aspect="portrait"
                     rounded="none"
                     fallbackEntityType="marketplace"
                     fallbackKey={m.id}
