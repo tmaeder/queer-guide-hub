@@ -1,8 +1,10 @@
+import { ContentBullet } from '@/components/cms/ContentBullet';
+import { TRACK_BG, type Track } from '@/components/transit/routeBulletMap';
 import { useAdminReviewSummary } from '@/hooks/useAdminReview';
 /**
  * AdminSidebar -- Unified left navigation for the admin console.
  * Search-to-filter, pinned favourites, grouped Content subheaders, live counts
- * (shared useAdminCounts), berry active indicator, and a collapse-to-icon-rail.
+ * (shared useAdminCounts), ink active indicator, and a collapse-to-icon-rail.
  */
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -41,17 +43,25 @@ import { trimTrailingSlashes } from '@/lib/trimTrailingSlashes';
 
 const COLLAPSE_KEY = 'admin.nav.collapsed';
 
-function IconBadge({
-  icon: Icon,
-  size = 15,
-}: {
-  icon: React.ComponentType<{ size?: number }>;
-  size?: number;
-}) {
+const sectionTracks: Record<string, Track> = {
+  cockpit: 'yellow',
+  content: 'pink',
+  marketing: 'green',
+  data: 'blue',
+  system: 'green',
+};
+
+function SectionIcon({ section }: { section: AdminNavSection }) {
   return (
-    <div className="w-7 h-7 flex items-center justify-center text-current">
-      <Icon size={size} />
-    </div>
+    <span
+      aria-hidden
+      className={cn(
+        'transit-marker grid size-7 shrink-0 place-items-center rounded-full border-2 border-track-ring text-track-ring',
+        TRACK_BG[sectionTracks[section.id]],
+      )}
+    >
+      <section.icon size={15} />
+    </span>
   );
 }
 
@@ -274,7 +284,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
   // Closing the mobile drawer still works: AdminShell clears `mobileOpen` on
   // every `location.pathname` change, which a Link triggers exactly as
   // navigate() did.
-  function NavRow({ item }: { item: AdminNavItem }) {
+  function NavRow({ item, section }: { item: AdminNavItem; section?: AdminNavSection }) {
     const active = item.route === currentRoute;
     const { count, overdue, unit, approximate, asOf } = itemCount(item);
     const countId = useId();
@@ -301,7 +311,19 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
         )}
       >
         <span className="flex shrink-0">
-          <IconBadge icon={item.icon} />
+          <ContentBullet
+            id={item.route.split('/admin/content/')[1] ?? ''}
+            size={28}
+            fallback={
+              section ? (
+                <SectionIcon section={section} />
+              ) : (
+                <span className="grid size-7 place-items-center">
+                  <item.icon size={15} aria-hidden />
+                </span>
+              )
+            }
+          />
         </span>
         {!collapsed && (
           <>
@@ -600,7 +622,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                 const items = section.items.filter((i) => canSee(i, section));
                 if (items.length === 0) return null;
                 if (section.items.length === 1 && section.label === items[0].label)
-                  return <NavRow key={section.id} item={items[0]} />;
+                  return <NavRow key={section.id} item={items[0]} section={section} />;
                 const isCurrentSection = items.some((item) => item.route === currentRoute);
                 const isOpen = sectionOpen[section.id] ?? isCurrentSection;
 
@@ -620,7 +642,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                             isCurrentSection && 'bg-foreground text-background',
                           )}
                         >
-                          <section.icon size={18} aria-hidden="true" />
+                          <SectionIcon section={section} />
                         </button>
                       </TooltipTrigger>
                       <TooltipContent side="right">{section.label}</TooltipContent>
@@ -643,17 +665,15 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                           aria-expanded={isOpen}
                           className="w-[calc(100%-16px)] rounded-element mx-2 mb-1 py-1 px-2 inline-flex items-center gap-2 min-h-10 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                          <span
-                            className={cn(
-                              'flex items-center transition-transform',
-                              !isOpen && '-rotate-90',
-                            )}
-                          >
-                            <ChevronDown size={14} />
-                          </span>
-                          <span className="flex-1 text-left text-xs font-semibold text-muted-foreground">
+                          <SectionIcon section={section} />
+                          <span className="flex-1 text-left text-sm font-bold text-foreground">
                             {section.label}
                           </span>
+                          <ChevronDown
+                            size={14}
+                            aria-hidden
+                            className={cn('transition-transform', !isOpen && '-rotate-90')}
+                          />
                         </button>
                       </CollapsibleTrigger>
                       <CollapsibleContent>

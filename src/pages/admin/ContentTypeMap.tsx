@@ -1,3 +1,4 @@
+import { ContentBullet } from '@/components/cms/ContentBullet';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import {
@@ -32,7 +33,7 @@ type TypeNode = Node<
   'contentType'
 >;
 
-function ContentNode({ data }: NodeProps<TypeNode>) {
+function ContentNode({ id, data }: NodeProps<TypeNode>) {
   return (
     <div
       className={cn(
@@ -42,8 +43,13 @@ function ContentNode({ data }: NodeProps<TypeNode>) {
       )}
     >
       <Handle type="target" position={Position.Left} />
-      <p className="m-0 text-2xs text-muted-foreground">{data.group}</p>
-      <p className="m-0 text-13 font-bold">{data.label}</p>
+      <div className="flex items-center gap-2">
+        <ContentBullet id={id} size={30} />
+        <div>
+          <p className="m-0 text-2xs text-muted-foreground">{data.group}</p>
+          <p className="m-0 text-13 font-bold">{data.label}</p>
+        </div>
+      </div>
       <Handle type="source" position={Position.Right} />
     </div>
   );
@@ -249,7 +255,11 @@ export default function ContentTypeMap() {
                 .filter((type) => getContentTypeGroup(type.id) === group)
                 .map((type) => (
                   <li key={type.id}>
-                    <Link to={`/admin/content/${type.id}`} className="underline">
+                    <Link
+                      to={`/admin/content/${type.id}`}
+                      className="inline-flex items-center gap-2 underline"
+                    >
+                      <ContentBullet id={type.id} size={24} />
                       {type.label.plural}
                     </Link>
                   </li>

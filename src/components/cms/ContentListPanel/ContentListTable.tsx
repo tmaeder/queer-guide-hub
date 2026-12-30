@@ -1,3 +1,4 @@
+import { ContentBullet } from '@/components/cms/ContentBullet';
 import { Link } from 'react-router';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { useKnowledgeReviewIndex } from '@/hooks/knowledge/useKnowledgeReviewIndex';
@@ -669,15 +670,10 @@ function ContentListTableBody({
 
                     {!contentTypeId && (
                       <TableCell data-label="Type">
-                        <Badge
-                          className="h-5 text-xs2 font-semibold"
-                          style={{
-                            backgroundColor: tintOf(item.contentTypeColor),
-                            color: item.contentTypeColor,
-                          }}
-                        >
+                        <span className="inline-flex items-center gap-2 text-xs font-semibold">
+                          <ContentBullet id={item.contentType} size={24} />
                           {item.contentTypeLabel}
-                        </Badge>
+                        </span>
                       </TableCell>
                     )}
 

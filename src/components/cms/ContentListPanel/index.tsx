@@ -1,3 +1,4 @@
+import { ContentBullet } from '@/components/cms/ContentBullet';
 import { ContentTypeSelect } from './ContentTypeSelect';
 /**
  * ContentListPanel — Paginated list view for a single content type.
@@ -15,7 +16,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 
-import { tintOf } from './types';
 import { ContentListTable } from './ContentListTable';
 import { StatusLegend } from './StatusLegend';
 import { ArchivedViewToggle } from './ArchivedViewToggle';
@@ -239,7 +239,6 @@ function ContentListPanelBody(props: ContentListPanelProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot on mount; c.onEdit is stable per type
   }, [editTypeId, searchParams, setSearchParams]);
 
-  const typeColor = c.config?.color || 'hsl(var(--muted-foreground))';
   const Icon = c.config?.icon;
   // The controller can return undefined (no type selected); the views model
   // "no config" as null, so normalize once here rather than at each call site.
@@ -406,13 +405,12 @@ function ContentListPanelBody(props: ContentListPanelProps) {
         <AdminArchetypeHeader
           title={
             <span className="flex items-center gap-4">
-              {Icon && (
-                <span
-                  className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
-                  style={{ backgroundColor: tintOf(typeColor) }}
-                >
-                  <Icon size={16} style={{ color: typeColor }} />
-                </span>
+              {c.config && (
+                <ContentBullet
+                  id={c.config.id}
+                  size={38}
+                  fallback={Icon && <Icon size={20} aria-hidden />}
+                />
               )}
               {c.config ? c.config.label.plural : 'All Content'}
               {/* The record count sits with the title, not in a countLine slot:
@@ -420,11 +418,7 @@ function ContentListPanelBody(props: ContentListPanelProps) {
               and adopting the full body contract here would mean restructuring
               five view modes in a layout diff). */}
               {!c.loading && !c.countLoading && !c.loadError && (
-                <Badge
-                  variant="secondary"
-                  className="h-[22px] text-xs font-semibold"
-                  style={{ backgroundColor: tintOf(typeColor), color: typeColor }}
-                >
+                <Badge variant="secondary" className="h-[22px] text-xs font-semibold">
                   {c.totalCount.toLocaleString()}
                   {!c.config && ' loaded · up to 100 per type'}
                 </Badge>
@@ -490,7 +484,7 @@ function ContentListPanelBody(props: ContentListPanelProps) {
 
       <section
         aria-label="Content workspace controls"
-        className="mb-4 border-y border-border-hairline py-2"
+        className="mb-4 rounded-element bg-muted/50 p-2"
       >
         {v.views.length > 0 && viewBar}
 

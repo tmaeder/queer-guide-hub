@@ -1,3 +1,4 @@
+import { ContentBullet } from '@/components/cms/ContentBullet';
 /**
  * EditorHeader - Top bar for the CMS editor.
  */
@@ -131,12 +132,7 @@ export function EditorHeader({
     <div className="relative flex flex-wrap items-center justify-between gap-4 rounded-t-container px-4 py-4 bg-card flex-shrink-0">
       {/* Left side */}
       <div className="flex flex-wrap items-center gap-4 min-w-0 basis-full lg:basis-auto flex-1 pe-12 sm:pe-0">
-        <div
-          className="flex items-center justify-center flex-shrink-0 rounded-element w-10 h-10"
-          style={{ backgroundColor: contentType.color + '18', color: contentType.color }}
-        >
-          <Icon style={{ width: 20, height: 20 }} />
-        </div>
+        <ContentBullet id={contentType.id} size={40} fallback={<Icon size={20} aria-hidden />} />
 
         <div className="min-w-0 flex-1">
           <p className="text-xs text-muted-foreground leading-tight">
