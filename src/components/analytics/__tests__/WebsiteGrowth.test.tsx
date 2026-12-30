@@ -33,6 +33,7 @@ vi.mock('recharts', () => ({
 afterEach(() => {
   cleanup();
   vi.resetAllMocks();
+  vi.unstubAllGlobals();
 });
 function show(page: React.ReactNode) {
   return render(
@@ -81,6 +82,12 @@ it('shows scope, exact rolling window and measured duration', async () => {
   expect(invoke).toHaveBeenCalledWith('umami-dashboard', {
     body: expect.objectContaining({ dateRange: '7d', deviceFilter: 'all' }),
   });
+});
+it('explains why this browser skips internal views when Do Not Track is on', async () => {
+  vi.stubGlobal('doNotTrack', '1');
+  invoke.mockResolvedValue({ data: report });
+  show(<UmamiAnalyticsDashboard />);
+  expect(await screen.findByText(/Do Not Track is on in this browser/)).toBeTruthy();
 });
 it('rejects unconfigured zero payloads', async () => {
   invoke.mockResolvedValue({ data: { totalPageViews: 0 } });
