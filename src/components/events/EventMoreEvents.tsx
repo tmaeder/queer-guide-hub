@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 /**
  * One merged "More events" rail for the event detail page. Blends three
  * discovery signals — same-city trending, semantic neighbors (pgvector), and
@@ -157,7 +158,7 @@ export function EventMoreEvents({
     return (
       <section className={className} aria-label="More events">
         <h2 className="mb-4 text-title font-bold">More events</h2>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div ref={packPhotoGrid} className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: limit }).map((_, i) => (
             <Skeleton
               key={i}
@@ -213,7 +214,7 @@ export function EventMoreEvents({
   return (
     <section className={className} aria-label="More events">
       <h2 className="mb-4 text-title font-bold">More events</h2>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      <div ref={packPhotoGrid} className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {cards.map((c) => {
           const location = [c.city, c.country].filter(Boolean).join(', ');
           return (
@@ -225,20 +226,20 @@ export function EventMoreEvents({
               }
               className="group flex flex-col overflow-hidden rounded-element bg-surface-container no-underline text-inherit transition-colors"
             >
-              <div className="relative aspect-[4/3] w-full bg-muted">
+              <div className="w-full">
                 <Image
                   imageUrl={isValidImageUrl(c.imageUrl) ? c.imageUrl : null}
                   optimizedUrl={c.optimizedUrl}
                   thumbnailUrl={c.thumbnailUrl}
                   preferThumb
                   alt=""
-                  heightPx={140}
+                  aspect="card"
                   imageRole="thumb"
                   rounded="none"
                   fallbackEntityType="event"
                   fallbackKey={c.id}
                 />
-                <Badge variant="soft" className="absolute left-2 top-2 text-2xs">
+                <Badge variant="soft" className="mx-4 mt-4 text-2xs">
                   {c.reason}
                 </Badge>
               </div>

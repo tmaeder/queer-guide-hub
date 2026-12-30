@@ -104,7 +104,7 @@ export function EditorialEntries({ activeProfession, onProfessionSelect }: Edito
                     loading="lazy"
                     decoding="async"
                     onError={(event) => event.currentTarget.removeAttribute('srcset')}
-                    className="h-auto max-h-48 w-full object-contain"
+                    className="h-auto w-full object-contain"
                   />
                 ) : (
                   <span className="font-display text-headline text-muted-foreground">
