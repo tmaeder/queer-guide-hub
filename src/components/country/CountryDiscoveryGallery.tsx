@@ -85,7 +85,7 @@ export function DiscoveryPhotoCard({
           aspect="card"
           imageRole="cover"
           rounded="element"
-          fit={item.isLogo ? 'contain' : 'cover'}
+          fit={item.isLogo ? 'contain' : 'photo'}
           plate={item.isLogo ? 'paper' : undefined}
           fallbackIcon={kind === 'event' ? Calendar : MapPin}
           referrerPolicy="no-referrer"

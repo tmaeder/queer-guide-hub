@@ -97,7 +97,7 @@ export function EditorialHero({
               fetchPriority="high"
               decoding="async"
               onError={handleError}
-              className="absolute inset-0 h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full object-contain"
             />
             {decoration === 'grid' && <GridDecor side />}
             {!errored && <CreditTag credit={image.credit} />}
@@ -121,7 +121,7 @@ export function EditorialHero({
         fetchPriority="high"
         decoding="async"
         onError={handleError}
-        className="absolute inset-0 h-full w-full object-cover"
+        className="absolute inset-0 h-full w-full object-contain"
       />
       {scrim && (
         <div
