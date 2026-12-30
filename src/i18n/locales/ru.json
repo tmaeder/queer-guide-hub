@@ -9640,6 +9640,13 @@
     }
   },
   "goingOut": {
+    "when": {
+      "tonight": "Сегодня вечером",
+      "this-weekend": "Выходные",
+      "next-7-days": "7 дней",
+      "pickDay": "Выбрать день",
+      "label": "Когда"
+    },
     "events": {
       "filterLabel": "Тип события",
       "all": "Все события",
