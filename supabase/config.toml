@@ -885,3 +885,6 @@ verify_jwt = false
 [functions.source-queer-connect]
 # Handler enforces internal or admin authentication.
 verify_jwt = false
+
+[functions.directory-evidence]
+verify_jwt = false
