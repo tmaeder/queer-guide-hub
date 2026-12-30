@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { Clock, ArrowRight } from '@/components/icons';
 import { addMonths, startOfDay, addDays, format } from 'date-fns';
@@ -100,7 +101,7 @@ export function TripTemplates() {
         </div>
       </ScrollReveal>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+      <div ref={packPhotoGrid} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
         {isLoading && !templates
           ? Array.from({ length: 3 }).map((_, i) => (
               <Skeleton
@@ -117,73 +118,28 @@ export function TripTemplates() {
                   onClick={() => handleUseTemplate(template)}
                   style={{ overflow: 'hidden' }}
                 >
-                  {/* Photo + a black readability scrim, or paper. The chromatic
-                      gradient this used to fall back to went with SEASONAL_POOL:
-                      a card is paper and a photo, and white type needs a scrim
-                      to sit on, not a colour. */}
-                  <div
-                    className={
-                      template.coverImageUrl
-                        ? 'relative flex flex-col justify-between p-6'
-                        : 'relative flex flex-col justify-between p-6 bg-muted'
-                    }
-                    style={{
-                      minHeight: 140,
-                    }}
-                  >
+                  <div>
                     {template.coverImageUrl && (
                       <Image
                         src={template.coverImageUrl}
                         alt=""
-                        aspect="auto"
+                        aspect="card"
                         widths={[320, 640, 960]}
                         sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
-                        scrim="strong"
                         rounded="none"
-                        frameClassName="absolute inset-0 h-full w-full"
                       />
                     )}
-                    {/* White type belongs on the scrim, never on paper. When
-                        there is no photo the card is a muted surface and the
-                        type is ink — the previous unconditional `text-white`
-                        was invisible the moment a cover failed to resolve. */}
-                    <div className="relative">
-                      <p
-                        className={
-                          template.coverImageUrl
-                            ? 'font-bold text-white mb-1'
-                            : 'font-bold text-foreground mb-1'
-                        }
-                        style={{
-                          lineHeight: 1.3,
-                          textShadow: template.coverImageUrl ? '0 1px 2px rgba(0,0,0,0.5)' : 'none',
-                        }}
-                      >
+                    <div className="px-6 pt-6">
+                      <p className="font-bold text-foreground mb-1 leading-snug">
                         {template.title}
                       </p>
-                      <p
-                        className={
-                          template.coverImageUrl
-                            ? 'text-sm text-white/85'
-                            : 'text-sm text-muted-foreground'
-                        }
-                      >
-                        {template.cities}
-                      </p>
+                      <p className="text-sm text-muted-foreground">{template.cities}</p>
                       {/* Measured, or absent. Never a claim we cannot check. */}
                       {template.reason && (
-                        <p
-                          className={
-                            template.coverImageUrl
-                              ? 'text-xs text-white/75 mt-1'
-                              : 'text-xs text-muted-foreground mt-1'
-                          }
-                        >
-                          {template.reason}
-                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">{template.reason}</p>
                       )}
                     </div>
-                    <div className="relative mt-4">
+                    <div className="p-6 pt-4">
                       <Badge variant="secondary">
                         <span className="inline-flex items-center gap-1">
                           <Clock size={12} />

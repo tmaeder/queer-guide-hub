@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useMemo } from 'react';
 import { Sparkles, ShoppingBag } from '@/components/icons';
 import { useTranslation } from 'react-i18next';
@@ -25,9 +26,7 @@ export function PackingMarketplaceSuggestions({ tripId }: Props) {
     llm.mutate(undefined, {
       onSuccess: (res) =>
         toast({
-          title: res.cached
-            ? t('trips.packing.smartCached')
-            : t('trips.packing.smartReady'),
+          title: res.cached ? t('trips.packing.smartCached') : t('trips.packing.smartReady'),
         }),
       onError: (err) =>
         toast({
@@ -62,9 +61,7 @@ export function PackingMarketplaceSuggestions({ tripId }: Props) {
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           <ShoppingBag size={16} />
-          <p className="text-sm font-bold">
-            {t('trips.packing.suggestedTitle')}
-          </p>
+          <p className="text-sm font-bold">{t('trips.packing.suggestedTitle')}</p>
         </div>
         <button
           type="button"
@@ -82,7 +79,7 @@ export function PackingMarketplaceSuggestions({ tripId }: Props) {
           <span className="font-bold uppercase tracking-wider text-xs text-muted-foreground mb-2 block">
             {t(`trips.packing.category.${category}`, { defaultValue: category })}
           </span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          <div ref={packPhotoGrid} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {(items ?? []).map((s) => (
               <SuggestionCard
                 key={s.id}
@@ -115,7 +112,8 @@ export function PackingMarketplaceSuggestions({ tripId }: Props) {
                   // Marketplace listings exit through the first-party /go
                   // redirect (affiliate attribution, surface=trip_packing).
                   const href =
-                    (s.listingId && marketplaceGoHref(s.listingId, 'trip_packing')) || s.externalUrl;
+                    (s.listingId && marketplaceGoHref(s.listingId, 'trip_packing')) ||
+                    s.externalUrl;
                   // Open first, inside the click: awaiting the telemetry write
                   // before window.open() spends the click's user activation,
                   // which Safari treats as a blocked popup. Record in the background.

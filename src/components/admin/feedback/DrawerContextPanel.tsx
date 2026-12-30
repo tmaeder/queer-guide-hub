@@ -131,6 +131,8 @@ export function DrawerContextPanel({ ctx, screenshotUrl, voteCount, submittedAt 
               tabIndex={0}
               aria-label="Open screenshot in lightbox"
               style={{
+                width: 'fit-content',
+                maxWidth: '100%',
                 borderRadius: 'var(--radius-badge)',
                 overflow: 'hidden',
                 border: '1px solid hsl(var(--border))',
@@ -140,7 +142,13 @@ export function DrawerContextPanel({ ctx, screenshotUrl, voteCount, submittedAt 
               <img
                 src={screenshotUrl}
                 alt="Page screenshot"
-                style={{ width: '100%', maxHeight: 280, objectFit: 'contain' }}
+                style={{
+                  width: 'auto',
+                  height: 'auto',
+                  maxWidth: '100%',
+                  maxHeight: 280,
+                  objectFit: 'contain',
+                }}
                 className="block"
               />
             </div>

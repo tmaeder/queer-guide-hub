@@ -47,7 +47,7 @@ describe('DestinationTiles', () => {
     );
     expect(document.querySelector('img')).toHaveAttribute(
       'sizes',
-      'auto, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw',
+      '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw',
     );
     fireEvent.error(document.querySelector('img')!);
     expect(document.querySelector('img')).toHaveAttribute('src', 'https://img.test/b.jpg');

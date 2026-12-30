@@ -11,7 +11,6 @@ import {
   type PlannedRow,
   type RecordData,
 } from './plan';
-import { resolveCityLinks } from './cityLinks';
 import type { ImportSheet } from './files';
 
 class ImportWriteError extends Error {
@@ -149,14 +148,11 @@ export async function previewImport(
         row.issues.push(error);
       }
     }
-  await resolveCityLinks(config, rows);
   return { actorId, options: structuredClone(options), rows };
 }
 
 function prepared(config: ContentTypeConfig, row: PlannedRow): RecordData {
   const allowed = new Set(writableFields(config).map((f) => f.name));
-  // Written by the planner beside an event time; never a mappable column.
-  if (config.fields.some((f) => f.eventDateTime)) allowed.add('field_provenance');
   const data = Object.fromEntries(
     Object.entries({ ...(!row.before ? config.defaults : {}), ...row.patch }).filter(([k]) =>
       allowed.has(k),
@@ -282,14 +278,6 @@ async function saveRow(
     ...('updated_at' in row.before! ? ['updated_at'] : []),
   ])) {
     const value = row.before![key];
-    // The filter travels in the URL. Long values would exceed its limit, and the
-    // updated_at predicate already refuses a row that changed since the preview.
-    if (
-      key !== 'updated_at' &&
-      row.before!.updated_at &&
-      (key === 'field_provenance' || (typeof value === 'string' && value.length > 1000))
-    )
-      continue;
     const field = config.fields.find((f) => f.name === key);
     const json =
       field &&
