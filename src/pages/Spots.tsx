@@ -34,7 +34,7 @@ function SpotCard({ spot }: { spot: SpotListItem }) {
       <Card hoverable="group" className="h-full overflow-hidden">
         <Image
           src={spot.image_url}
-          fit={isOrg ? 'contain' : 'cover'}
+          fit={isOrg ? 'contain' : 'photo'}
           plate={isOrg ? 'paper' : undefined}
           alt=""
           aspect="card"
