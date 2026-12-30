@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { Clock, ArrowRight } from '@/components/icons';
 import { addMonths, startOfDay, addDays, format } from 'date-fns';
@@ -100,7 +101,7 @@ export function TripTemplates() {
         </div>
       </ScrollReveal>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+      <div ref={packPhotoGrid} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
         {isLoading && !templates
           ? Array.from({ length: 3 }).map((_, i) => (
               <Skeleton

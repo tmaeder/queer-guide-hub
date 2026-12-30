@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -512,7 +513,10 @@ export default function FestivalDetail() {
 
           {around.length > 0 && (
             <SingleSection id="around" title={t('festivals.detail.around', 'Around the same time')}>
-              <ul className="m-0 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2 lg:grid-cols-4">
+              <ul
+                ref={packPhotoGrid}
+                className="m-0 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2 lg:grid-cols-4"
+              >
                 {around.map((r) => (
                   <li key={r.festival.id} className="min-w-0">
                     <FestivalCard festival={r.festival} edition={r.next} />
