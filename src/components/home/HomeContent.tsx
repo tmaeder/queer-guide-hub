@@ -52,7 +52,7 @@ function RegionalContent() {
         <ObservanceBand />
       </HomeSection>
       <HomeSection section="home-map">
-        <DeferredSection rootMargin="200px 0px" afterInteraction fallback={mapLoading}>
+        <DeferredSection rootMargin="0px" afterInteraction fallback={mapLoading}>
           <Suspense fallback={mapLoading}>
             <HomeMap />
           </Suspense>

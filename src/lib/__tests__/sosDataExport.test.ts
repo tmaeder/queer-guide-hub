@@ -65,6 +65,18 @@ const acl = async () =>
   from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where p.proname='export_my_data' and n.nspname in ('api_private','public') order by n.nspname`)
   ).rows;
+
+const containsForeignCoordinates = (value: unknown): boolean => {
+  if (value === 9.9 || value === 8.8 || value === '9.9' || value === '8.8') return true;
+  if (Array.isArray(value)) return value.some(containsForeignCoordinates);
+  if (value !== null && typeof value === 'object')
+    return Object.values(value).some(containsForeignCoordinates);
+  return false;
+};
+const expectNoForeignSosData = (value: unknown) => {
+  expect(JSON.stringify(value)).not.toMatch(/PRIVATE-FUTURE|incoming sender private message/);
+  expect(containsForeignCoordinates(value)).toBe(false);
+};
 let priorAcl: unknown;
 beforeAll(async () => {
   db = new PGlite();
@@ -95,7 +107,8 @@ beforeAll(async () => {
     revoke all on function api_private.export_my_data(uuid),public.export_my_data(uuid) from public,anon;
     grant execute on function api_private.export_my_data(uuid),public.export_my_data(uuid) to authenticated,service_role;
     insert into venue_checkins values ('${ME}','synthetic venue'),('${SAM}','other synthetic venue');
-    insert into sos_settings(user_id,audience) values ('${ME}','chosen'),('${SAM}','all');
+    insert into sos_settings(user_id,audience,updated_at) values
+      ('${ME}','chosen','2026-12-30 10:57:08.81+00'),('${SAM}','all',now());
     insert into sos_trusted_contacts(user_id,contact_id,active) values ('${ME}','${SAM}',true),('${ME}','${OTHER}',false),('${SAM}','${ME}',true);
     insert into sos_alerts(id,sender_id,lat,lng,accuracy,message,location_deleted_at) values
       ('${ALERT}','${ME}',1.5,2.5,10,'own synthetic message',null),
@@ -117,6 +130,16 @@ beforeAll(async () => {
 }, 60000);
 afterAll(() => db.close());
 describe('SOS personal data export', () => {
+  it('rejects exact foreign coordinates and private markers without matching timestamp substrings', () => {
+    const timestamps = ['2026-12-30T10:57:08.81+00:00', '2026-12-30T10:57:09.91+00:00'];
+    expectNoForeignSosData({ timestamps, alerts: [{ lat: 1.5, lng: 2.5 }] });
+    for (const leaked of [9.9, 8.8, '9.9', '8.8']) {
+      expect(() => expectNoForeignSosData({ timestamps, nested: [{ value: leaked }] })).toThrow();
+    }
+    for (const leaked of ['PRIVATE-FUTURE-ALERT', 'incoming sender private message']) {
+      expect(() => expectNoForeignSosData({ timestamps, nested: [{ value: leaked }] })).toThrow();
+    }
+  });
   it('exports only own settings/contacts/sent alerts and historical recipients, no future columns', async () => {
     const e = await exported('authenticated', ME, ME);
     expect(e.venue_checkins).toEqual([{ user_id: ME, venue: 'synthetic venue' }]);
@@ -144,12 +167,12 @@ describe('SOS personal data export', () => {
       accuracy: null,
     });
     expect(e.sos_alerts!.find((x) => x.id === PURGED)!.location_deleted_at).not.toBeNull();
-    const sosOnly = JSON.stringify({
+    expect(e.sos_alerts!.map((x) => x.id).sort()).toEqual([ALERT, PURGED].sort());
+    expectNoForeignSosData({
       settings: e.sos_settings,
       contacts: e.sos_contacts,
       alerts: e.sos_alerts,
     });
-    expect(sosOnly).not.toMatch(/PRIVATE-FUTURE|incoming sender private message|9\.9|8\.8/);
     const sam = await exported('authenticated', SAM, SAM);
     expect(sam.sos_contacts).toEqual([expect.objectContaining({ user_id: SAM, contact_id: ME })]);
     expect(sam.sos_alerts).toEqual([expect.objectContaining({ id: OTHER_ALERT, sender_id: SAM })]);

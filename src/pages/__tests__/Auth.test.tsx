@@ -93,6 +93,17 @@ describe('Auth — sign in', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password.');
   });
 
+  it('reads the latest browser values at submit even without change events', async () => {
+    mockSignIn.mockResolvedValue({ error: null });
+    renderAuth();
+    (screen.getByLabelText('Email') as HTMLInputElement).value = 'saved@example.org';
+    (screen.getByLabelText('Password') as HTMLInputElement).value = 'autofilled';
+    fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    fireEvent.submit(document.querySelector('form')!);
+    expect(mockSignIn).toHaveBeenCalledWith('saved@example.org', 'autofilled', undefined);
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalled());
+  });
+
   it('blocks submit when a field is empty', async () => {
     renderAuth();
     fireEvent.submit(document.querySelector('form')!);
@@ -106,19 +117,19 @@ describe('Auth — forgot password', () => {
     mockResetPassword.mockResolvedValue({ error: null });
     renderAuth();
 
+    const email = screen.getByLabelText('Email');
+    fireEvent.change(email, { target: { value: 'a@b.com' } });
     fireEvent.click(screen.getByText(/forgot/i));
-    // The panels swap under AnimatePresence mode="wait", so for a beat the
-    // exiting sign-in form is still the one in the DOM — interacting before
-    // the swap settles submits through handleLogin instead of handleForgot.
-    await screen.findByText(/back to sign in/i);
-
-    fireEvent.change(document.querySelector('input[type="email"]')!, {
-      target: { value: 'a@b.com' },
-    });
+    expect(screen.getByText(/back to sign in/i)).toBeVisible();
+    expect(screen.getByLabelText('Email')).toBe(email);
+    expect(document.querySelector('#password')).toBeNull();
     fireEvent.submit(document.querySelector('form')!);
 
     await waitFor(() => expect(mockResetPassword).toHaveBeenCalledWith('a@b.com', undefined));
     expect(await screen.findByText(/check your email/i)).toBeTruthy();
+    fireEvent.click(screen.getByText(/back to sign in/i));
+    expect(screen.getByLabelText('Email')).toHaveValue('a@b.com');
+    expect(screen.getByLabelText('Password')).toHaveValue('');
   });
 });
 
