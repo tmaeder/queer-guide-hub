@@ -25,7 +25,7 @@ declare
 begin
   if phase not in ('pre', 'post') or version not in
     ('99991798620201','99991798623000','99991798623011',
-     '99991798623013','99991798623014','99991798623016') then
+     '99991798623013','99991798623014','99991798623016','99991798623019','99991798623020','99991798623024','99991798491664','99991798623027','99991798623028','99991798623029') then
     raise exception 'Unknown local directory continuation replay phase';
   end if;
   if phase = 'pre' then
@@ -51,11 +51,31 @@ begin
       ('99991798623014',2,'directory_review_research','12 8,14,20 * * *','4-59/5 * * * *',
        'select public.job_enqueue_automation(''directory_review_research'')',true,false,false,null,'job_body_directory_research_due'),
       ('99991798623016',1,'directory_review_research','4-59/5 * * * *','*/2 * * * *',
-       'select public.job_enqueue_automation(''directory_review_research'')',true,false,false,'job_body_directory_research_due','job_body_directory_research_due')
+       'select public.job_enqueue_automation(''directory_review_research'')',true,false,false,'job_body_directory_research_due','job_body_directory_research_due'),
+      ('99991798623019',1,'directory_social_rotation','*/2 * * * *','* * * * *',
+       'select public.job_enqueue_automation(''directory_social_rotation'')',true,false,false,'job_body_directory_social_rotation','job_body_directory_social_rotation'),
+      ('99991798623019',2,'directory_social_initial','1-59/2 * * * *','* * * * *',
+       'select public.job_enqueue_automation(''directory_social_initial'')',true,false,false,'job_body_directory_social_initial','job_body_directory_social_initial'),
+      ('99991798623020',1,'directory_social_rotation','* * * * *','15 seconds',
+       'select public.job_enqueue_automation(''directory_social_rotation'')',true,false,false,'job_body_directory_social_rotation','job_body_directory_social_rotation'),
+      ('99991798623020',2,'directory_social_initial','* * * * *','15 seconds',
+       'select public.job_enqueue_automation(''directory_social_initial'')',true,false,false,'job_body_directory_social_initial','job_body_directory_social_initial'),
+      ('99991798623024',1,'directory-local-source-recovery','10 seconds','10 seconds',
+       'select api_private.directory_local_sources()',false,false,false,null,null),
+      ('99991798491664',1,'review-city-region-receipts','33 3 * * *','33 3 * * *',
+       $job$set lock_timeout='3s'; set statement_timeout='3min'; select api_private.reconcile_review_evidence();$job$,false,false,false,null,null),
+      ('99991798623027',1,'directory-press-index','6 seconds','6 seconds',
+       'select api_private.directory_index_press()',false,false,false,null,null),
+      ('99991798623028',1,'directory_social_rotation','15 seconds','8 seconds',
+       'select public.job_enqueue_automation(''directory_social_rotation'')',true,false,false,'job_body_directory_social_rotation','job_body_directory_social_rotation'),
+      ('99991798623028',2,'directory_social_initial','15 seconds','8 seconds',
+       'select public.job_enqueue_automation(''directory_social_initial'')',true,false,false,'job_body_directory_social_initial','job_body_directory_social_initial'),
+      ('99991798623029',1,'directory-press-recovery','12 seconds','12 seconds',
+       'select api_private.directory_press_backfill()',false,false,false,null,null)
     ) as t(migration,ord,jobname,old_schedule,new_schedule,command,automation,register,clone,old_body,new_body)
     where migration = version order by ord
   loop
-    key := 'qg.ci.continuation_' || target.jobname;
+    key := 'qg.ci.continuation_' || replace(target.jobname,'-','_');
     select count(*) into job_count from cron.job where jobname = target.jobname;
     if job_count > 1 then
       raise exception 'Unexpected local directory continuation job count: %', target.jobname;

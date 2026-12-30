@@ -245,18 +245,7 @@ jobs:
         env:
           E2E_BASE_URL: ${{ env.SITE_URL }}
         run: |
-          verify_build() {
-            local live_sha
-            live_sha=$(curl --fail --silent --show-error --max-time 15 \
-              -H 'Cache-Control: no-cache' \
-              "$E2E_BASE_URL/build-id.txt?smoke=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$1")
-            if [[ "$live_sha" != "$GITHUB_SHA" ]]; then
-              echo "::error::Production build mismatch ($1): expected $GITHUB_SHA, got ${live_sha:-<empty>}."
-              return 1
-            fi
-          }
-
-          verify_build before
+          bash scripts/ci/verify-pages-build.sh smoke before
           # Failure screenshots (playwright.config: screenshot only-on-failure)
           # land in smoke-reports/ so the next step can upload them; without
           # them a one-off failure here cannot be explained after the fact.
@@ -264,7 +253,7 @@ jobs:
             e2e/prerendered-body-hidden.spec.ts \
             --project=chromium --no-deps --workers=1 --retries=0 --reporter=list \
             --output=smoke-reports/test-results
-          verify_build after
+          bash scripts/ci/verify-pages-build.sh smoke after
 
       - name: Upload icon and navigation smoke screenshots
         if: always()
@@ -290,18 +279,7 @@ jobs:
         run: |
           : "${E2E_ADMIN_EMAIL:?Production service checks require E2E_ADMIN_EMAIL}"
           : "${E2E_ADMIN_PASSWORD:?Production service checks require E2E_ADMIN_PASSWORD}"
-          verify_build() {
-            local live_sha
-            live_sha=$(curl --fail --silent --show-error --max-time 15 \
-              -H 'Cache-Control: no-cache' \
-              "$E2E_BASE_URL/build-id.txt?services=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$1")
-            if [[ "$live_sha" != "$GITHUB_SHA" ]]; then
-              echo "::error::Production build mismatch ($1): expected $GITHUB_SHA, got ${live_sha:-<empty>}."
-              return 1
-            fi
-          }
-
-          verify_build before
+          bash scripts/ci/verify-pages-build.sh services before
           mkdir -p service-reports
           set -o pipefail
           if npx --no-install playwright test e2e/competitions.spec.ts e2e/messages.spec.ts \
@@ -312,7 +290,7 @@ jobs:
           else
             test_status=$?
           fi
-          verify_build after
+          bash scripts/ci/verify-pages-build.sh services after
           node scripts/ci/check-critical-skips.mjs service-reports/results.json --production
           exit "$test_status"
 

@@ -1,25 +1,20 @@
 name: Local snapshot database
 description: >-
-  Start a local Supabase loaded from the nightly production snapshot
-  (db-snapshot.yml), apply this PR's new migrations, and export the local API
-  URL, anon key and a local admin login to the job's environment. The same
-  preparation e2e-pr.yml runs, via scripts/ci/prepare-local-db.sh. Without a
-  snapshot key (forks, Dependabot) it reports mode=prod and changes nothing.
+  Require an existing authorized encrypted snapshot, prepare a disposable local
+  Supabase, apply this PR's migrations and export only the validated local API
+  and synthetic admin login. Missing key/cache or unsupported snapshot changes
+  fail the required check; no production fallback or dump.
 inputs:
   snapshot-key:
     description: secrets.DB_SNAPSHOT_KEY
     required: true
-  prod-db-url:
-    description: secrets.SUPABASE_DB_URL (only used when rebuild is true)
-    required: false
-    default: ''
-  rebuild:
-    description: '"true" to dump a fresh snapshot instead of restoring last night''s'
+  snapshot-changed:
+    description: 'Reject builder changes until synthetic round-trip verification is available'
     required: false
     default: 'false'
 outputs:
   mode:
-    description: '"local" when the local database is ready, "prod" when it was skipped'
+    description: 'local when the validated local database is ready'
     value: ${{ steps.db.outputs.mode }}
 runs:
   using: composite
@@ -45,7 +40,20 @@ runs:
       shell: bash
       env:
         KEY: ${{ inputs.snapshot-key }}
-        PROD_DB_URL: ${{ inputs.prod-db-url }}
         HIT: ${{ steps.snap.outputs.cache-matched-key }}
-        REBUILD: ${{ inputs.rebuild }}
-      run: scripts/ci/prepare-local-db.sh
+        SNAPSHOT_CHANGED: ${{ inputs.snapshot-changed }}
+      run: |
+        node --test scripts/ci/local-test-backend.test.mjs
+        scripts/ci/prepare-local-db.sh
+    - name: Require local backend and start deterministic worker fixtures
+      shell: bash
+      run: |
+        node scripts/ci/local-test-backend.mjs test
+        node --experimental-strip-types --test scripts/ci/local-worker-fixtures.test.mjs
+        env -i PATH="$PATH" QG_CI_LOCAL_ONLY=1 VITE_SEARCH_PROXY_URL=http://127.0.0.1:4175 VITE_ASSISTANT_URL=http://127.0.0.1:4176 node scripts/ci/local-worker-fixtures.mjs > "$RUNNER_TEMP/local-worker-fixtures.log" 2>&1 &
+        for i in $(seq 1 30); do
+          if curl --noproxy '*' -fsS http://127.0.0.1:4175/healthz | jq -e '.fixture=="search" and .local==true' >/dev/null &&
+             curl --noproxy '*' -fsS http://127.0.0.1:4176/healthz | jq -e '.fixture=="assistant" and .local==true' >/dev/null; then exit 0; fi
+          sleep 1
+        done
+        echo "::error::Local worker fixtures did not become ready."; exit 1

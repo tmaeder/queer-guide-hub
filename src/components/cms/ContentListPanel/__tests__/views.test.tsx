@@ -83,6 +83,28 @@ describe('gallery view', () => {
     expect(screen.getByRole('button', { name: /Edit Berghain/i })).toBeInTheDocument();
   });
 
+  it.each([
+    ['image_url', '/images/og-image.png'],
+    ['images', [null, ' ', '/images/og-image.png', '/images/logo.png']],
+  ] as const)('shows the first usable %s preview beside the selection control', (field, value) => {
+    const { container } = render(
+      <ContentListGallery
+        items={[item({ raw: { [field]: value } })]}
+        loading={false}
+        config={{ ...config, imageField: field }}
+        selected={new Set()}
+        toggleSelect={vi.fn()}
+        onEdit={vi.fn()}
+      />,
+    );
+    const image = container.querySelector('img');
+    expect(image).toHaveAttribute('src', '/images/og-image.png');
+    expect(image).toHaveClass('object-contain');
+    const control = screen.getByRole('checkbox', { name: 'Select Berghain' });
+    expect(control.parentElement).toHaveTextContent('Berghain');
+    expect(control.parentElement).not.toContainElement(image);
+  });
+
   it('falls back to an icon when the type has no image', () => {
     render(
       <ContentListGallery

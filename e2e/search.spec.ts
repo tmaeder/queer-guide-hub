@@ -13,7 +13,7 @@
  */
 import { test, expect, Route, Request } from '@playwright/test';
 
-const SEARCH_HOST_RE = /^https:\/\/search\.queer\.guide\//;
+import { matchesSearchWorker } from './support/searchWorker';
 
 type Hit = {
   objectID: string;
@@ -68,7 +68,7 @@ test.describe('search results', () => {
   });
 
   test('q=queer renders no blank cards and no literal `undefined`', async ({ page }) => {
-    await page.route(SEARCH_HOST_RE, mockSearch({ 1: venuesPage1 }, 20));
+    await page.route(matchesSearchWorker, mockSearch({ 1: venuesPage1 }, 20));
     await page.goto('/search?q=queer');
     await expect(page.getByText('Venue 1', { exact: true })).toBeVisible();
     expect(await page.locator('text=undefined').count()).toBe(0);
@@ -82,7 +82,7 @@ test.describe('search results', () => {
       { objectID: 'c1', title: 'Berlin', type: 'city', category: undefined },
       { objectID: 'p1', title: 'Berlin Person', type: 'personality', category: undefined },
     ];
-    await page.route(SEARCH_HOST_RE, mockSearch({ 1: mixed }, 3));
+    await page.route(matchesSearchWorker, mockSearch({ 1: mixed }, 3));
     await page.goto('/search?q=berlin&categories=Bar');
     await expect(page.getByText('Bar Berlin')).toBeVisible();
     // city/personality must be filtered out by the post-filter.
@@ -90,10 +90,7 @@ test.describe('search results', () => {
   });
 
   test('Load more appends page 2 results in-place', async ({ page }) => {
-    await page.route(
-      SEARCH_HOST_RE,
-      mockSearch({ 1: venuesPage1, 2: venuesPage2 }, 25),
-    );
+    await page.route(matchesSearchWorker, mockSearch({ 1: venuesPage1, 2: venuesPage2 }, 25));
     await page.goto('/search?q=berlin');
     await expect(page.getByRole('heading', { name: 'Venue 1', exact: true })).toBeVisible();
     // Scroll to bottom — the IntersectionObserver inside LoadMore auto-fires.
@@ -107,7 +104,7 @@ test.describe('search results', () => {
 
   test('q=a shows Keep typing empty state and never hits the worker', async ({ page }) => {
     let calls = 0;
-    await page.route(SEARCH_HOST_RE, async (route) => {
+    await page.route(matchesSearchWorker, async (route) => {
       calls += 1;
       await route.fulfill({ status: 200, contentType: 'application/json', body: '{"hits":[]}' });
     });
@@ -118,7 +115,7 @@ test.describe('search results', () => {
 
   test('200-character query does not break the heading layout', async ({ page }) => {
     const longQ = 'q'.repeat(200);
-    await page.route(SEARCH_HOST_RE, mockSearch({ 1: [] }, 0));
+    await page.route(matchesSearchWorker, mockSearch({ 1: [] }, 0));
     await page.goto(`/search?q=${longQ}`);
     const heading = page.locator('h1');
     const headingBox = await heading.boundingBox();
@@ -129,7 +126,7 @@ test.describe('search results', () => {
   });
 
   test('venue-only result set hides Price sort options', async ({ page }) => {
-    await page.route(SEARCH_HOST_RE, mockSearch({ 1: venuesPage1 }, 20));
+    await page.route(matchesSearchWorker, mockSearch({ 1: venuesPage1 }, 20));
     await page.goto('/search?q=berlin&types=venue');
     // Wait for the result-page controls bar to mount. The sort control is a
     // Radix Select <button role=combobox> whose SelectValue shows the current
