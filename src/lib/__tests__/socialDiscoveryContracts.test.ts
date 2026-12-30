@@ -6,11 +6,11 @@ import type { Message } from '@/hooks/useMessaging';
 
 const migrations = join(process.cwd(), 'supabase', 'migrations');
 const foundation = readFileSync(
-  join(migrations, '99991798623002_social_discovery_foundation.sql'),
+  join(migrations, '99991798623794_social_discovery_foundation.sql'),
   'utf8',
 );
-const graph = readFileSync(join(migrations, '99991798623003_social_discovery_graph.sql'), 'utf8');
-const safety = readFileSync(join(migrations, '99991798623004_social_discovery_safety.sql'), 'utf8');
+const graph = readFileSync(join(migrations, '99991798623864_social_discovery_graph.sql'), 'utf8');
+const safety = readFileSync(join(migrations, '99991798623873_social_discovery_safety.sql'), 'utf8');
 
 describe('social discovery safety contracts', () => {
   it('uses auth IDs for eligibility and profile IDs for reports', () => {
