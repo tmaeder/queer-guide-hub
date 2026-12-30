@@ -4180,7 +4180,7 @@
       "filterWho": "人群与无障碍",
       "anyAudience": "所有人群",
       "anyLanguage": "所有语言",
-      "anyAge": "所有年龄",
+      "anyAge": "不按年龄筛选",
       "filtersAriaLabel": "筛选活动",
       "showResults_one": "显示 {{count}} 个活动",
       "showResults_other": "显示 {{count}} 个活动",

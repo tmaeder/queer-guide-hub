@@ -4262,7 +4262,7 @@
       "filterWho": "الجمهور وإمكانية الوصول",
       "anyAudience": "أي جمهور",
       "anyLanguage": "أي لغة",
-      "anyAge": "أي عمر",
+      "anyAge": "بدون تصفية حسب العمر",
       "filtersAriaLabel": "تصفية الفعاليات",
       "showResults_zero": "عرض الفعاليات: {{count}}",
       "showResults_one": "عرض الفعاليات: {{count}}",

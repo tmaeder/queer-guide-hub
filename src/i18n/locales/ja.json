@@ -4180,7 +4180,7 @@
       "filterWho": "対象者とアクセス",
       "anyAudience": "対象者指定なし",
       "anyLanguage": "すべての言語",
-      "anyAge": "年齢指定なし",
+      "anyAge": "年齢フィルターなし",
       "filtersAriaLabel": "イベントを絞り込む",
       "showResults_one": "{{count}}件のイベントを表示",
       "showResults_other": "{{count}}件のイベントを表示",

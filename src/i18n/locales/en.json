@@ -4432,7 +4432,7 @@
       "filterWho": "Who & access",
       "anyAudience": "Any audience",
       "anyLanguage": "Any language",
-      "anyAge": "Any age",
+      "anyAge": "No age filter",
       "filtersAriaLabel": "Filter events",
       "showResults_one": "Show {{count}} event",
       "showResults_other": "Show {{count}} events",

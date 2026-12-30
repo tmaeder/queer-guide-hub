@@ -4180,7 +4180,7 @@
       "filterWho": "Pubblico e accesso",
       "anyAudience": "Qualsiasi pubblico",
       "anyLanguage": "Qualsiasi lingua",
-      "anyAge": "Qualsiasi età",
+      "anyAge": "Nessun filtro per età",
       "filtersAriaLabel": "Filtra eventi",
       "showResults_one": "Mostra {{count}} evento",
       "showResults_other": "Mostra {{count}} eventi",

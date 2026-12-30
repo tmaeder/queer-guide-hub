@@ -4264,7 +4264,7 @@
       "filterWho": "Для кого и доступность",
       "anyAudience": "Любая аудитория",
       "anyLanguage": "Любой язык",
-      "anyAge": "Любой возраст",
+      "anyAge": "Без фильтра по возрасту",
       "filtersAriaLabel": "Фильтр событий",
       "showResults_one": "Показать события: {{count}}",
       "showResults_few": "Показать события: {{count}}",

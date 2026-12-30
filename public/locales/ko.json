@@ -4180,7 +4180,7 @@
       "filterWho": "대상 및 접근성",
       "anyAudience": "모든 대상",
       "anyLanguage": "모든 언어",
-      "anyAge": "모든 연령",
+      "anyAge": "연령 필터 없음",
       "filtersAriaLabel": "이벤트 필터",
       "showResults_one": "이벤트 {{count}}개 보기",
       "showResults_other": "이벤트 {{count}}개 보기",

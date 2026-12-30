@@ -4184,7 +4184,7 @@
       "filterWho": "Public et accès",
       "anyAudience": "Tous les publics",
       "anyLanguage": "Toutes les langues",
-      "anyAge": "Tous les âges",
+      "anyAge": "Pas de filtre d’âge",
       "filtersAriaLabel": "Filtrer les événements",
       "showResults_one": "Afficher {{count}} événement",
       "showResults_other": "Afficher {{count}} événements",

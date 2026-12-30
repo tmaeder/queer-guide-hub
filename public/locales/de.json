@@ -4180,7 +4180,7 @@
       "filterWho": "Für wen & Zugang",
       "anyAudience": "Alle Zielgruppen",
       "anyLanguage": "Alle Sprachen",
-      "anyAge": "Jedes Alter",
+      "anyAge": "Kein Altersfilter",
       "filtersAriaLabel": "Events filtern",
       "showResults_one": "{{count}} Event zeigen",
       "showResults_other": "{{count}} Events zeigen",
