@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { waitForAppReady } from './support/appReady';
+import { isBehaviouralSearchBeacon, matchesSearchWorker } from './support/searchWorker';
 
 /**
  * The output-level guard for the analytics consent gate.
@@ -34,14 +35,14 @@ import { waitForAppReady } from './support/appReady';
 // all: 7,441 ungated rows in 24h against 295 gated ones. A beacon counter is
 // only as honest as its list of destinations — an omitted host reads exactly
 // like a pipeline that stayed silent.
-const INGEST = /\/api\/track|\/functions\/v1\/umami-analytics|search\.[^/]+\/track/;
+const INGEST = /\/api\/track|\/functions\/v1\/umami-analytics/;
 
 /** Count every analytics beacon the page attempts, by pipeline. */
 function countBeacons(page: Page) {
   const urls: string[] = [];
   const pageViewUrls: string[] = [];
   page.on('request', (r) => {
-    if (!INGEST.test(r.url())) return;
+    if (!INGEST.test(r.url()) && !isBehaviouralSearchBeacon(r.url())) return;
     urls.push(r.url());
     // A named event (e.g. `web_vital`) carries `name`; a page view does not.
     if (!/"name"\s*:/.test(r.postData() ?? '')) pageViewUrls.push(r.url());
@@ -68,7 +69,7 @@ function countBeacons(page: Page) {
      * and intimate features.
      */
     get behavioural() {
-      return urls.filter((u) => /search\.[^/]+\/track/.test(u));
+      return urls.filter((url) => isBehaviouralSearchBeacon(url));
     },
     reset() {
       urls.length = 0;
@@ -235,6 +236,12 @@ test.describe('analytics consent gate', () => {
       granted.behavioural.length,
       'with consent the same page must still profile — otherwise the refusal case is vacuous',
     ).toBeGreaterThan(0);
+    if (process.env.QG_CI_LOCAL_ONLY === '1') {
+      expect(
+        granted.behavioural.every((url) => matchesSearchWorker(url)),
+        'the positive control must use only the isolated search fixture',
+      ).toBe(true);
+    }
   });
 
   test('Do Not Track wins over consent', async ({ page }) => {

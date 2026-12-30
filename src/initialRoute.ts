@@ -7,7 +7,10 @@ export function isDefaultReviewLanding(pathname: string, search: string): boolea
   );
 }
 
-export async function prefetchInitialReviewLanding(pathname: string, search: string): Promise<void> {
+export async function prefetchInitialReviewLanding(
+  pathname: string,
+  search: string,
+): Promise<void> {
   if (!isDefaultReviewLanding(pathname, search)) return;
 
   const [{ supabase }, { sessionNeedsMfa }, { getAppQueryClient }, { prefetchAdminReviewLanding }] =
@@ -17,7 +20,10 @@ export async function prefetchInitialReviewLanding(pathname: string, search: str
       import('./utils/queryOptimizations'),
       import('./hooks/adminReviewData'),
     ]);
-  const { data: { session }, error } = await supabase.auth.getSession();
+  const {
+    data: { session },
+    error,
+  } = await supabase.auth.getSession();
   if (error || !session?.user.id || sessionNeedsMfa(session)) return;
 
   // The server authorizes the read while React loads and the admin route checks access.
@@ -29,6 +35,7 @@ export function preloadInitialRoute(pathname: string): void {
   const path = pathname.replace(/^\/(en|es|fr|de|pt|it|ru|zh|ja|ko|ar)(?=\/|$)/, '') || '/';
   let pending: Promise<unknown> | undefined;
   if (path === '/') pending = import('./pages/Index');
+  else if (pathname === '/auth' || pathname === '/auth/') pending = import('./pages/Auth');
   else if (path === '/marketplace') pending = import('./pages/Marketplace');
   else if (/^\/marketplace\/category\/[^/]+\/?$/.test(path))
     pending = import('./pages/MarketplaceCategory');

@@ -66,6 +66,8 @@ export function KnowledgeCover({
   | { cover?: never; media: ReactNode; credit: ReactNode }
 )) {
   const portrait = cover?.portrait;
+  // Some article URLs cached the HTML fallback before the photos went live.
+  const photoVersion = cover?.file.startsWith('articles/') ? '?v=2' : '';
   return (
     <figure
       className={`knowledge-cover m-0 grid items-center gap-6 rounded-panel bg-track-ring p-4 text-white md:p-8 lg:gap-10 ${portrait ? 'md:grid-cols-[1fr_32%]' : 'lg:grid-cols-2'}`}
@@ -76,7 +78,7 @@ export function KnowledgeCover({
       >
         {cover ? (
           <Image
-            src={`/images/knowledge/${cover.file}.webp`}
+            src={`/images/knowledge/${cover.file}.webp${photoVersion}`}
             alt={cover.alt}
             aspect="auto"
             className="h-auto"
