@@ -237,6 +237,13 @@ Deno.serve(withErrorReporting('pipeline-review-gate', async (req) => {
       return true
     }
 
+    const directoryIds = items.filter(i => ['venues', 'organizations'].includes(i.target_table ?? '')).map(i => i.id)
+    const heldDirectory = new Set<string>()
+    if (directoryIds.length) {
+      const holds = await supabase.rpc('directory_staging_holds', { ids: directoryIds })
+      if (holds.error || !holds.data) return errorResponse('Directory review unavailable', 500, req)
+      for (const row of holds.data) heldDirectory.add(row.id)
+    }
     const festivalIds=items.filter(i=>i.source_name==='festival-programme').map(i=>i.id)
     const heldGuideRows=new Map<string,string>()
     if(festivalIds.length) {
@@ -256,6 +263,11 @@ Deno.serve(withErrorReporting('pipeline-review-gate', async (req) => {
     for (const item of items) {
       const confidence = item.ai_confidence_score || 0
       const enriched = (item.enriched_data || {}) as Record<string, unknown>
+      if (heldDirectory.has(item.id)) {
+        if (await sendToReview(item, enriched, 'directory_evidence', { requires_manual_review: true })) sentToReview++
+        else failed++
+        continue
+      }
       const qualityScore = enriched.quality_score as number | undefined
 
       // Graceful fallback: when no completeness score exists (the scorer node
