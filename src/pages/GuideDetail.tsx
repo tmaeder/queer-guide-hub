@@ -280,8 +280,8 @@ const GuideDetail = () => {
 
       {hero && (
         <PageContainer flush className="max-w-5xl mb-12">
-          <div className="relative aspect-[16/9] rounded-container overflow-hidden bg-muted">
-            <img src={hero} alt="" className="absolute inset-0 size-full object-contain" />
+          <div className="rounded-container overflow-hidden">
+            <img src={hero} alt="" className="mx-auto h-auto max-h-[32rem] w-full object-contain" />
           </div>
         </PageContainer>
       )}

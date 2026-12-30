@@ -214,6 +214,7 @@ export function SimilarItems({
                           />
                         ) : (
                           <Image
+                            backdrop
                             imageUrl={imageUrl}
                             optimizedUrl={it.metadata?.optimized_url}
                             thumbnailUrl={it.metadata?.thumbnail_url}
