@@ -15,6 +15,9 @@ begin
  get diagnostics saved=row_count;
  return saved;
 end $$;
+
 revoke all on function api_private.directory_refresh_changed_links() from public,anon,authenticated;
+
 select cron.schedule('directory-refresh-changed-links','*/15 * * * *','select api_private.directory_refresh_changed_links()');
+
 select api_private.directory_refresh_changed_links();
