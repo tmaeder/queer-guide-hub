@@ -140,23 +140,23 @@ function KnowledgeLanding() {
               <section
                 key={group.key}
                 id={'knowledge-' + group.key}
-                className="scroll-mt-24 min-w-0"
+                className="scroll-mt-24 flex min-w-0 flex-col"
               >
                 <h3
                   className={`mb-4 break-words rounded-container px-4 py-4 font-sans font-bold tracking-tight text-title leading-tight text-black ${group.color}`}
                 >
                   {t(`knowledge.directory.${group.key}`, group.label)}
                 </h3>
-                <ul className="m-0 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-1">
+                <ul className="m-0 grid flex-1 list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-1">
                   {group.sections.map((id) => {
                     const section = KNOWLEDGE_SECTIONS.find((item) => item.id === id)!;
                     const photo = KNOWLEDGE_PHOTOS_BY_SECTION[id];
                     return (
                       <li key={id} className="min-w-0 rounded-panel bg-card">
-                        <figure className="m-0">
+                        <figure className="m-0 flex h-full flex-col justify-between">
                           <LocalizedLink
                             to={section.to}
-                            className={`group rounded-panel text-foreground no-underline ${photo.portrait ? 'grid grid-cols-[38%_1fr] items-center' : 'block'}`}
+                            className={`group rounded-panel text-foreground no-underline ${photo.portrait ? 'grid flex-1 grid-cols-[38%_1fr] items-center' : 'block'}`}
                           >
                             <Image
                               src={`/images/knowledge/${photo.file}.webp`}
@@ -173,7 +173,9 @@ function KnowledgeLanding() {
                             />
                             <div className="min-w-0 break-words px-4 pt-4">
                               <div className="flex items-start justify-between gap-2">
-                                <h4 className="min-w-0 [overflow-wrap:anywhere] font-sans font-bold text-title tracking-tight leading-tight underline-offset-4 group-hover:underline">
+                                <h4
+                                  className={`min-w-0 [overflow-wrap:anywhere] font-sans font-bold tracking-tight leading-tight underline-offset-4 group-hover:underline ${photo.portrait ? 'text-body-lg' : 'text-title'}`}
+                                >
                                   {t(`knowledge.sections.${id}.label`, section.label)}
                                 </h4>
                                 <TransitIcon
