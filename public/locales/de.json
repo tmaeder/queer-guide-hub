@@ -497,8 +497,8 @@
       "resources": "Ressourcen erkunden…",
       "personalities": "Persönlichkeiten treffen…"
     },
-    "trending": "Trending",
-    "browse": "Browse",
+    "trending": "Angesagt",
+    "browse": "Stöbern",
     "recentSearches": "Recent searches",
     "clearRecent": "Clear recent searches",
     "savedLabel": "Saved",
@@ -506,12 +506,12 @@
     "saveThisSearch": "Save this search",
     "namePlaceholder": "Name…",
     "noSavedYet": "No saved searches yet.",
-    "loadMore": "Load more",
-    "loading": "Loading…",
+    "loadMore": "Mehr laden",
+    "loading": "Wird geladen…",
     "searchForQ": "Search for \"{{q}}\"",
-    "backToTop": "Back to top",
-    "openFilters": "Open filters",
-    "activeFilters": "Active filters",
+    "backToTop": "Nach oben",
+    "openFilters": "Filter öffnen",
+    "activeFilters": "Aktive Filter",
     "clearAll": "Clear all",
     "noMappable": "No mappable results in this view.",
     "voice": "Voice search",
@@ -524,13 +524,13 @@
     "unavailable": "Search is temporarily unavailable",
     "noResultsFor": "No results found for \"{{q}}\"",
     "scope": {
-      "all": "All",
+      "all": "Alle",
       "venues": "Venues",
       "events": "Events",
       "marketplace": "Marketplace",
       "news": "News",
       "people": "People",
-      "cities": "Cities",
+      "cities": "Städte",
       "places": "Places",
       "tags": "[DE] Tags",
       "history": "Geschichte",
@@ -541,15 +541,15 @@
     "quickLinks": {
       "places": "Places",
       "cities": "Cities",
-      "eventsWeekend": "Events this weekend",
+      "eventsWeekend": "Events am Wochenende",
       "personalities": "Personalities",
       "marketplace": "Marketplace"
     },
     "kbd": {
       "navigate": "Navigate",
-      "select": "Select",
+      "select": "Auswählen",
       "complete": "Complete",
-      "close": "Close"
+      "close": "Schließen"
     },
     "nearMeWithRadius": "Near me ({{km}}km)",
     "searchThisArea": "Search this area",
@@ -2791,6 +2791,25 @@
       "error": "Deine Antwort konnte nicht gespeichert werden. Versuche es erneut.",
       "invalidLink": "Gib eine vollständige Webadresse ein, die mit https:// beginnt.",
       "rateLimited": "Du hast heute schon für 10 Orte geantwortet. Versuche es morgen wieder."
+    },
+    "checkInDialog": {
+      "title": "Am Ort einchecken",
+      "privacyTitle": "Standort und Datenschutz",
+      "privacyBody": "Wir speichern deinen genauen Standort, um die Nähe zum Ort zu prüfen. Berechtigte Administrator*innen können darauf zugreifen. Die regelmässige Bereinigung löscht Koordinaten von Check-ins, die älter als 30 Tage sind; der Check-in selbst bleibt erhalten.",
+      "visible": "Diesen Check-in mit anderen Mitgliedern teilen",
+      "submitting": "Wird eingecheckt …",
+      "tooFarTitle": "Zu weit vom Ort entfernt",
+      "tooFarBody": "Zum Einchecken musst du höchstens {{max}} m vom Ort entfernt sein. Du bist {{distance}} m entfernt.",
+      "successTitle": "Du bist eingecheckt",
+      "successPrivate": "Dein Check-in wurde gespeichert, ohne ihn mit anderen Mitgliedern zu teilen.",
+      "successPublic": "Dein Check-in wurde mit aktivierter Freigabe gespeichert.",
+      "deniedTitle": "Standortzugriff verweigert",
+      "deniedBody": "Erlaube den Zugriff auf deinen Standort, um an Orten einzuchecken.",
+      "timeoutTitle": "Standortabfrage abgelaufen",
+      "timeoutBody": "Dein Standort konnte nicht ermittelt werden. Bitte versuche es noch einmal.",
+      "failedTitle": "Einchecken fehlgeschlagen",
+      "failedBody": "Das Einchecken hat nicht geklappt. Bitte versuche es noch einmal.",
+      "sharingNotice": "Geteilte Check-ins sind für bestätigte Kontakte sichtbar, ohne die genauen Koordinaten deines Geräts. Wenn du das Teilen von Aktivitäten auf Bluesky aktiviert hast, kann der Check-in dort veröffentlicht werden. Lass die Freigabe deaktiviert, wenn andere Mitglieder den Check-in nicht sehen sollen."
     }
   },
   "marketplace": {
@@ -3527,7 +3546,7 @@
     "discover": "Discover",
     "destinationsTitle": "Where the scene lives.",
     "destinationsSubtitle": "Six cities our community keeps coming back to.",
-    "allCities": "All cities",
+    "allCities": "Alle Städte",
     "exploreCity": "Explore",
     "browseEyebrow": "The index",
     "browseTitle": "Browse everything.",
@@ -3596,7 +3615,7 @@
         "cities": "[DE] {{n}} cities",
         "inView": "[DE] {{n}} places in view"
       },
-      "invite": "[DE] Open the map"
+      "invite": "Karte öffnen"
     },
     "bornThisWeek": {
       "eyebrow": "[DE] Community history",
@@ -6371,12 +6390,12 @@
         "legalScope": "Nationale Gesetze. Keine Bewertung der lokalen Sicherheit."
       },
       "eyebrow": "[DE] City",
-      "sections": "[DE] Sections",
+      "sections": "Abschnitte",
       "loadingVenues": "[DE] Loading venues",
       "openEvent": "[DE] Open",
-      "openMap": "[DE] Open the full map",
+      "openMap": "Ganze Karte öffnen",
       "createTrip": "[DE] Create trip",
-      "officialWebsite": "[DE] Official website",
+      "officialWebsite": "Offizielle Website",
       "favorite": "[DE] Save to favorites",
       "favorited": "[DE] Saved to favorites",
       "census": {
@@ -6410,7 +6429,7 @@
         "capitalOfRegion": "Hauptstadt von",
         "majorCity": "[DE] Major city",
         "region": "[DE] Region",
-        "timezone": "[DE] Timezone",
+        "timezone": "Zeitzone",
         "area": "[DE] Area",
         "elevation": "[DE] Elevation",
         "postalCodes": "[DE] Postal codes",
@@ -6449,7 +6468,7 @@
     "capital": "[DE] Capital",
     "regionalCapital": "Landeshauptstadt",
     "continentClear": "[DE] Clear",
-    "continentsTitle": "[DE] Continents",
+    "continentsTitle": "Kontinente",
     "counting": "[DE] Counting…",
     "highRisk": "[DE] Criminalized",
     "inView": "[DE] {{count}} cities in the directory, ranked by how much of each one we hold.",
@@ -6461,7 +6480,7 @@
       "light_rail": "[DE] Light rail network",
       "tram": "[DE] Tram network"
     },
-    "openMap": "[DE] Open the map",
+    "openMap": "Karte öffnen",
     "pridePill": "[DE] Pride · {{date}}",
     "continentCount_one": "[DE] {{count}} city",
     "continentCount_other": "[DE] {{count}} cities",
@@ -7598,7 +7617,7 @@
       "noData": "[DE] Rights data is not available for this location."
     },
     "loadingDetails": "[DE] Loading city details...",
-    "notFoundTitle": "[DE] City not found",
+    "notFoundTitle": "Stadt nicht gefunden",
     "notFoundDescription": "[DE] The city you're looking for doesn't exist.",
     "backToPlaces": "[DE] ← Back to Places",
     "similarCities": "[DE] Similar cities",

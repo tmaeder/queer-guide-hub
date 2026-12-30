@@ -101,34 +101,12 @@ export function detectDelimiter(text: string): string {
   return [...counts].sort((a, b) => b[1] - a[1])[0][0];
 }
 
-/** Our CSV export prefixes formula-like text (a +49 phone number) with '. */
-function unguardFormulas(parsed: ImportSheet): ImportSheet {
-  return {
-    ...parsed,
-    rows: parsed.rows.map((row) =>
-      row.map((cell) => (/^'(?:[\s\uFEFF]*[=+@-]|[\t\r\n])/.test(cell) ? cell.slice(1) : cell)),
-    ),
-  };
-}
-
-/** exceljs leaves OOXML escapes (a carriage return is _x000D_) undecoded. */
-const decodeOoxml = (text: string) =>
-  text.replace(/_x([0-9a-f]{4})_/gi, (_, code: string) => String.fromCharCode(parseInt(code, 16)));
-
-/** Excel dates carry no timezone, so they are read as wall time, rounded to a
- * second because Excel stores times as fractions of a day. */
-function excelDate(value: Date): string {
-  return new Date(Math.round(value.getTime() / 1000) * 1000).toISOString().slice(0, -1);
-}
-
 export async function readImportFile(file: File): Promise<ImportSheet[]> {
   if (file.size > MAX_IMPORT_BYTES) throw new Error('Upload a file of 10 MB or less.');
   const extension = file.name.split('.').at(-1)?.toLowerCase();
   if (['csv', 'tsv', 'txt'].includes(extension ?? '')) {
     const text = await file.text();
-    return [
-      unguardFormulas(parseDelimited(text, extension === 'tsv' ? '\t' : detectDelimiter(text))),
-    ];
+    return [parseDelimited(text, extension === 'tsv' ? '\t' : detectDelimiter(text))];
   }
   if (extension !== 'xlsx') throw new Error('Choose a CSV, TSV or Excel (.xlsx) file.');
   const { Workbook } = await import('exceljs');
@@ -145,14 +123,13 @@ export async function readImportFile(file: File): Promise<ImportSheet[]> {
       for (let col = 1; col <= ws.columnCount; col++) {
         const value = ws.getCell(index, col).value;
         if (value == null) values.push('');
-        else if (value instanceof Date) values.push(excelDate(value));
+        else if (value instanceof Date) values.push(value.toISOString());
         else if (typeof value === 'object') {
           if ('formula' in value || 'sharedFormula' in value)
             throw new Error(
               `${ws.name}, row ${index}: replace formulas with values before importing.`,
             );
-          if ('richText' in value)
-            values.push(decodeOoxml(value.richText.map((v) => v.text).join('')));
+          if ('richText' in value) values.push(value.richText.map((v) => v.text).join(''));
           else if ('text' in value) values.push(String(value.text));
           else throw new Error(`${ws.name}, row ${index}: unsupported Excel cell.`);
         } else {
@@ -163,7 +140,7 @@ export async function readImportFile(file: File): Promise<ImportSheet[]> {
             throw new Error(
               `${ws.name}, row ${index}: this number exceeds spreadsheet precision. Store identifiers as text.`,
             );
-          values.push(typeof value === 'string' ? decodeOoxml(value) : String(value));
+          values.push(String(value));
         }
       }
       matrix.push(values);

@@ -22,12 +22,8 @@ vi.mock('@/components/cms/ContentListPanel', () => ({
 vi.mock('@/components/cms/ContentListPanel/exportContentList', () => ({
   exportContentType: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock('@/lib/tableImport/openItems', () => ({
-  exportOpenItems: vi.fn().mockResolvedValue(undefined),
-}));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 import { exportContentType } from '@/components/cms/ContentListPanel/exportContentList';
-import { exportOpenItems } from '@/lib/tableImport/openItems';
 import { venueContentType } from '@/config/contentTypes/venue';
 vi.mock('@/components/admin/frames/AdminArchetypeHeader', () => ({
   AdminArchetypeHeader: ({ title, actions }: { title: string; actions: React.ReactNode }) => (
@@ -75,18 +71,6 @@ describe('Organisation workspace compatibility', () => {
       expect(vi.mocked(exportContentType).mock.lastCall).toHaveLength(3);
     },
   );
-
-  it('exports open venues and offers the venue import beside them', async () => {
-    render(
-      <MemoryRouter initialEntries={['/admin/content/organizations']}>
-        <Workspace />
-      </MemoryRouter>,
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Export open venues (Excel)' }));
-    await waitFor(() => expect(exportOpenItems).toHaveBeenCalledWith(venueContentType));
-    fireEvent.click(screen.getByRole('button', { name: 'Import venues' }));
-    expect(await screen.findByRole('dialog', { name: 'Import Venues' })).toBeInTheDocument();
-  });
 
   it.each([
     [

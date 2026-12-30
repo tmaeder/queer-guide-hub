@@ -1,7 +1,5 @@
 import { ContentListPanel } from '@/components/cms/ContentListPanel';
 import { exportContentType } from '@/components/cms/ContentListPanel/exportContentList';
-import { TableImportDialog } from '@/components/cms/import/TableImportDialog';
-import { exportOpenItems } from '@/lib/tableImport/openItems';
 import { ExportExcelButton } from '@/components/admin/ExportExcelButton';
 import { venueContentType } from '@/config/contentTypes/venue';
 import { lazy, Suspense } from 'react';
@@ -105,7 +103,7 @@ export default function OrganisationsWorkspace() {
           contentTypeId="organizations"
           workspace
           hideHeader
-          tools={<VenueTableTools />}
+          tools={<VenueExportButtons />}
         />
       </TabsContent>
     </Tabs>
@@ -115,30 +113,16 @@ export default function OrganisationsWorkspace() {
 /**
  * Venues have no admin list of their own: /admin/venues and
  * /admin/content/venues both land on this directory, whose export covers the
- * `organizations` table only. These export and import the `venues` table itself, with
- * every column and record, including archived and merged venues. "Open venues" is
- * the needs-attention worklist, made to be edited and imported again.
+ * `organizations` table only. These export the `venues` table itself, with
+ * every column and record, including archived and merged venues.
  */
-function VenueTableTools() {
-  return (
-    <>
-      <ExportExcelButton
-        label="Export open venues (Excel)"
-        onExport={() => exportOpenItems(venueContentType)}
-      />
-      <TableImportDialog
-        config={venueContentType}
-        triggerLabel="Import venues"
-        onComplete={() => undefined}
-      />
-      {(['Excel', 'CSV'] as const).map((format) => (
-        <ExportExcelButton
-          key={format}
-          format={format}
-          label={`Export venues (${format})`}
-          onExport={() => exportContentType(venueContentType, [], format)}
-        />
-      ))}
-    </>
-  );
+function VenueExportButtons() {
+  return (['Excel', 'CSV'] as const).map((format) => (
+    <ExportExcelButton
+      key={format}
+      format={format}
+      label={`Export venues (${format})`}
+      onExport={() => exportContentType(venueContentType, [], format)}
+    />
+  ));
 }

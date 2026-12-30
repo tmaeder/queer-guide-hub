@@ -4,6 +4,11 @@ import {
   mediaKindKey,
   mediaTitleKey,
   personalityMedia,
+  mediaIdentity,
+  hasMediaIdentity,
+  appendMediaUrl,
+  replaceMediaUrl,
+  pruneOrphanMediaMetadata,
 } from '@/lib/personalityMedia';
 import { useMemo, useState } from 'react';
 import { Globe, Music, Plus, ShoppingBag, X } from '@/components/icons';
@@ -159,12 +164,15 @@ export function SocialLinksField({ field, value, onChange, error, disabled }: Fi
   const links = useMemo(() => toRecord(value), [value]);
   const [quickAdd, setQuickAdd] = useState('');
   const [mediaUrl, setMediaUrl] = useState('');
+  const [duplicateMediaKey, setDuplicateMediaKey] = useState<string>();
   const media = personalityMedia(mediaUrl.trim());
+  const candidateIdentity = mediaIdentity(mediaUrl.trim());
+  const alreadyAdded = candidateIdentity !== null && hasMediaIdentity(links, candidateIdentity);
   const addMedia = () => {
-    if (!media) return;
-    let index = 1;
-    while (links[`media_${index}`]) index++;
-    update({ ...links, [`media_${index}`]: mediaUrl.trim() });
+    if (!media || alreadyAdded) return;
+    const next = appendMediaUrl(links, mediaUrl);
+    if (!next) return;
+    update(next);
     setMediaUrl('');
   };
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -174,19 +182,21 @@ export function SocialLinksField({ field, value, onChange, error, disabled }: Fi
     for (const [k, v] of Object.entries(next)) {
       if (v.trim() !== '') cleaned[k] = v.trim();
     }
-    onChange(cleaned);
+    onChange(field.personalityMedia ? pruneOrphanMediaMetadata(cleaned) : cleaned);
   };
 
   const setUrl = (key: string, url: string) => {
-    const next = { ...links, [key]: url };
-    if (
-      field.personalityMedia &&
-      mediaKey.test(key) &&
-      personalityMedia(links[key])?.src !== personalityMedia(url)?.src
-    ) {
-      delete next[mediaKindKey(key)];
+    if (field.personalityMedia && mediaKey.test(key)) {
+      const next = replaceMediaUrl(links, key, url);
+      if (!next) {
+        setDuplicateMediaKey(key);
+        return;
+      }
+      setDuplicateMediaKey(undefined);
+      update(next);
+      return;
     }
-    update(next);
+    update({ ...links, [key]: url });
   };
   const remove = (key: string) => {
     const next = { ...links };
@@ -194,6 +204,7 @@ export function SocialLinksField({ field, value, onChange, error, disabled }: Fi
     if (field.personalityMedia && mediaKey.test(key)) {
       delete next[mediaTitleKey(key)];
       delete next[mediaKindKey(key)];
+      setDuplicateMediaKey(undefined);
     }
     update(next);
   };
@@ -254,6 +265,11 @@ export function SocialLinksField({ field, value, onChange, error, disabled }: Fi
               >
                 <X className="h-4 w-4" />
               </Button>
+              {duplicateMediaKey === key && (
+                <p role="alert" className="w-full text-sm">
+                  This media is already listed.
+                </p>
+              )}
               {field.personalityMedia && mediaKey.test(key) && personalityMedia(url)?.video && (
                 <label className="flex items-center gap-2 text-sm">
                   <input
@@ -274,7 +290,12 @@ export function SocialLinksField({ field, value, onChange, error, disabled }: Fi
                 <Input
                   value={links[mediaTitleKey(key)] ?? ''}
                   onChange={(event) =>
-                    onChange({ ...links, [mediaTitleKey(key)]: event.target.value })
+                    onChange(
+                      pruneOrphanMediaMetadata({
+                        ...links,
+                        [mediaTitleKey(key)]: event.target.value,
+                      }),
+                    )
                   }
                   aria-label={`${def?.label} playlist or video title`}
                   placeholder="Playlist or video title"
@@ -325,10 +346,11 @@ export function SocialLinksField({ field, value, onChange, error, disabled }: Fi
                       }
                     }}
                   />
-                  <Button type="button" disabled={!media} onClick={addMedia}>
+                  <Button type="button" disabled={!media || alreadyAdded} onClick={addMedia}>
                     {media?.video ? 'Add video' : 'Add playlist'}
                   </Button>
                 </div>
+                {alreadyAdded && <p role="alert">This media is already listed.</p>}
                 {mediaUrl && !media && (
                   <p role="alert">Use full HTTPS playlist or YouTube video URL.</p>
                 )}

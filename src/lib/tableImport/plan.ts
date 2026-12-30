@@ -1,7 +1,5 @@
 import type { ContentTypeConfig, FieldConfig } from '@/types/cms';
 import { validateAgainstRegistry } from '@/lib/cms/zodFromFields';
-import { cellUnchanged, importEventTime } from './cells';
-import type { EventDateFieldName } from '@/lib/cms/eventEditorTime';
 import type { ImportSheet } from './files';
 export type ImportMode = 'create' | 'update' | 'upsert' | 'enrich';
 export type RecordData = Record<string, unknown>;
@@ -67,7 +65,7 @@ export function writableFields(config: ContentTypeConfig): FieldConfig[] {
   }
   const fields = config.fields.filter(
     (f) =>
-      (!f.readOnly || f.importable) &&
+      !f.readOnly &&
       (!f.hidden || related.has(f.name)) &&
       (!f.virtual ||
         (config.editorRpc && f.name === '_locations' && f.type === 'organisation_locations')) &&
@@ -139,12 +137,12 @@ export function convertCell(raw: string, field: FieldConfig): unknown {
       return Number(value);
     }
     case 'boolean':
-      if (['true', 'yes', 'ja', '1'].includes(value.toLowerCase())) return true;
-      if (['false', 'no', 'nein', '0'].includes(value.toLowerCase())) return false;
+      if (['true', 'yes', '1'].includes(value.toLowerCase())) return true;
+      if (['false', 'no', '0'].includes(value.toLowerCase())) return false;
       throw new Error('Use true/false, yes/no or 1/0.');
     case 'date':
     case 'datetime': {
-      if (!/^\d{4}-\d{2}-\d{2}(?:[T ].*)?$/.test(value) || Number.isNaN(Date.parse(value)))
+      if (!/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(value) || Number.isNaN(Date.parse(value)))
         throw new Error('Use an ISO date (YYYY-MM-DD) or timestamp.');
       const date = new Date(value);
       if (new Date(value.slice(0, 10)).toISOString().slice(0, 10) !== value.slice(0, 10))
@@ -156,8 +154,10 @@ export function convertCell(raw: string, field: FieldConfig): unknown {
     case 'multiselect':
     case 'roles_autocomplete':
     case 'unified_tag': {
-      if (!value.startsWith('[') && /[,;]/.test(value) && !value.includes('|'))
-        throw new Error('Use JSON or | between array values; commas and semicolons are ambiguous.');
+      if (!value.startsWith('[') && value.includes(',') && !value.includes('|'))
+        throw new Error(
+          'Use JSON or | between array values; comma-separated exports are ambiguous.',
+        );
       const list: unknown = value.startsWith('[')
         ? JSON.parse(value)
         : value.split('|').map((v) => v.trim());
@@ -184,31 +184,6 @@ export function convertCell(raw: string, field: FieldConfig): unknown {
     default:
       return raw;
   }
-}
-
-function validationIssues(
-  config: ContentTypeConfig,
-  writable: Map<string, FieldConfig>,
-  record: RecordData,
-): Array<{ field: string; message: string }> {
-  const issues: Array<{ field: string; message: string }> = [];
-  const add = (i: { field: string; message: string }) =>
-    issues.push({ field: i.field, message: `${i.field}: ${i.message}` });
-  const checked = validateAgainstRegistry(config, record);
-  if (!checked.ok) checked.issues.forEach(add);
-  if (config.validate) {
-    const custom = config.validate(record);
-    if (!custom.isValid) custom.errors.forEach(add);
-  }
-  for (const field of writable.values()) {
-    if (
-      field.required &&
-      (!field.visibleWhen || field.visibleWhen(record)) &&
-      empty(record[field.name])
-    )
-      issues.push({ field: field.name, message: `${field.label} is required.` });
-  }
-  return issues;
 }
 
 export function buildImportPlan(
@@ -269,31 +244,13 @@ export function buildImportPlan(
         action: 'skip' as const,
         issues: ['Already exists; create-only mode leaves it unchanged.'],
       };
-    // Event times are read in the row's own timezone, so that column goes first.
-    const columns = options.mapping
-      .map((_, col) => col)
-      .sort(
-        (a, b) =>
-          Number(!!writable.get(options.mapping[a])?.eventDateTime) -
-          Number(!!writable.get(options.mapping[b])?.eventDateTime),
-      );
-    for (const col of columns) {
+    for (let col = 0; col < options.mapping.length; col++) {
       const name = options.mapping[col],
         field = writable.get(name);
       if (!field) continue;
-      if (before && cellUnchanged(cells[col], field, before)) continue;
       if (!cells[col].trim() && (!options.clearBlanks || options.mode === 'enrich')) continue;
       if (before && options.mode === 'enrich' && !empty(before[name])) continue;
       try {
-        if (field.eventDateTime && cells[col].trim()) {
-          const time = importEventTime(cells[col], name as EventDateFieldName, {
-            ...(before ?? {}),
-            ...result.patch,
-          });
-          result.patch[name] = time.value;
-          result.patch.field_provenance = time.field_provenance;
-          continue;
-        }
         const value = convertCell(
           name === options.matchField ? cells[col].trim() : cells[col],
           field,
@@ -307,34 +264,24 @@ export function buildImportPlan(
         );
       }
     }
-    // An untouched row needs no validation, and a correction is not blocked by
-    // gaps the stored record already had: open items are incomplete by nature.
-    if (before && !result.issues.length && !Object.keys(result.patch).length)
-      return { ...result, action: 'skip' as const };
-    // The old pin belongs to the old address, as in the editor.
-    if (
-      before &&
-      config.fields.some((f) => f.clearCoordinatesOnAddressChange && f.name in result.patch) &&
-      !('latitude' in result.patch) &&
-      !('longitude' in result.patch)
-    ) {
-      if (before.latitude != null) result.patch.latitude = null;
-      if (before.longitude != null) result.patch.longitude = null;
-    }
     const next = { ...(before ?? config.defaults), ...result.patch };
-    const known = new Set(
-      before
-        ? validationIssues(config, writable, before)
-            .filter((i) => !(i.field in result.patch))
-            .map((i) => i.message)
-        : [],
-    );
-    result.issues.push(
-      ...validationIssues(config, writable, next)
-        .map((i) => i.message)
-        .filter((message) => !known.has(message)),
-    );
+    const checked = validateAgainstRegistry(config, next);
+    if (!checked.ok) result.issues.push(...checked.issues.map((i) => `${i.field}: ${i.message}`));
+    if (config.validate) {
+      const custom = config.validate(next);
+      if (!custom.isValid)
+        result.issues.push(...custom.errors.map((i) => `${i.field}: ${i.message}`));
+    }
+    for (const field of writable.values()) {
+      if (
+        field.required &&
+        (!field.visibleWhen || field.visibleWhen(next)) &&
+        empty(next[field.name])
+      )
+        result.issues.push(`${field.label} is required.`);
+    }
     if (result.issues.length) result.action = 'error';
+    else if (before && !Object.keys(result.patch).length) result.action = 'skip';
     return result;
   });
 }

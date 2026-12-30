@@ -497,8 +497,8 @@
       "resources": "探索资源…",
       "personalities": "认识人物…"
     },
-    "trending": "Trending",
-    "browse": "Browse",
+    "trending": "热门",
+    "browse": "浏览",
     "recentSearches": "Recent searches",
     "clearRecent": "Clear recent searches",
     "savedLabel": "Saved",
@@ -506,12 +506,12 @@
     "saveThisSearch": "Save this search",
     "namePlaceholder": "Name…",
     "noSavedYet": "No saved searches yet.",
-    "loadMore": "Load more",
-    "loading": "Loading…",
+    "loadMore": "加载更多",
+    "loading": "加载中…",
     "searchForQ": "Search for \"{{q}}\"",
-    "backToTop": "Back to top",
-    "openFilters": "Open filters",
-    "activeFilters": "Active filters",
+    "backToTop": "回到顶部",
+    "openFilters": "打开筛选",
+    "activeFilters": "已选筛选条件",
     "clearAll": "Clear all",
     "noMappable": "No mappable results in this view.",
     "voice": "Voice search",
@@ -524,13 +524,13 @@
     "unavailable": "Search is temporarily unavailable",
     "noResultsFor": "No results found for \"{{q}}\"",
     "scope": {
-      "all": "All",
+      "all": "全部",
       "venues": "Venues",
       "events": "Events",
       "marketplace": "Marketplace",
       "news": "News",
       "people": "People",
-      "cities": "Cities",
+      "cities": "城市",
       "places": "Places",
       "tags": "[ZH] Tags",
       "history": "历史",
@@ -541,15 +541,15 @@
     "quickLinks": {
       "places": "Places",
       "cities": "Cities",
-      "eventsWeekend": "Events this weekend",
+      "eventsWeekend": "本周末的活动",
       "personalities": "Personalities",
       "marketplace": "Marketplace"
     },
     "kbd": {
       "navigate": "Navigate",
-      "select": "Select",
+      "select": "选择",
       "complete": "Complete",
-      "close": "Close"
+      "close": "关闭"
     },
     "nearMeWithRadius": "Near me ({{km}}km)",
     "searchThisArea": "Search this area",
@@ -2547,6 +2547,25 @@
       "error": "无法保存你的回答，请重试。",
       "invalidLink": "请输入以 https:// 开头的完整网址。",
       "rateLimited": "你今天已就 10 个地点作答，请明天再试。"
+    },
+    "checkInDialog": {
+      "title": "在场所签到",
+      "privacyTitle": "位置与隐私",
+      "privacyBody": "我们会保存你的精确位置以确认你与场所的距离。获授权的管理员可以访问该信息。定期清理会删除超过30天的签到坐标，但签到记录本身会保留。",
+      "visible": "与其他成员共享此签到",
+      "submitting": "正在签到…",
+      "tooFarTitle": "离场所太远",
+      "tooFarBody": "你必须在场所 {{max}} 米以内才能签到。你目前距离 {{distance}} 米。",
+      "successTitle": "签到成功",
+      "successPrivate": "已保存签到，未与其他成员共享。",
+      "successPublic": "已保存签到，共享已启用。",
+      "deniedTitle": "位置访问被拒绝",
+      "deniedBody": "请允许访问位置，以便在场所签到。",
+      "timeoutTitle": "获取位置超时",
+      "timeoutBody": "无法确定你的位置，请重试。",
+      "failedTitle": "签到失败",
+      "failedBody": "签到未成功，请重试。",
+      "sharingNotice": "共享的签到对已接受的联系人可见，但不包含你设备的精确坐标。如果你启用了 Bluesky 活动共享，签到也可能发布到那里。如果不希望其他成员看到签到，请保持共享关闭。"
     }
   },
   "marketplace": {
@@ -3527,7 +3546,7 @@
     "discover": "Discover",
     "destinationsTitle": "Where the scene lives.",
     "destinationsSubtitle": "Six cities our community keeps coming back to.",
-    "allCities": "All cities",
+    "allCities": "所有城市",
     "exploreCity": "Explore",
     "browseEyebrow": "The index",
     "browseTitle": "Browse everything.",
@@ -3596,7 +3615,7 @@
         "cities": "[ZH] {{n}} cities",
         "inView": "[ZH] {{n}} places in view"
       },
-      "invite": "[ZH] Open the map"
+      "invite": "打开地图"
     },
     "bornThisWeek": {
       "eyebrow": "[ZH] Community history",
@@ -6371,12 +6390,12 @@
         "legalScope": "国家层面的法律。这不是本地安全评级。"
       },
       "eyebrow": "[ZH] City",
-      "sections": "[ZH] Sections",
+      "sections": "栏目",
       "loadingVenues": "[ZH] Loading venues",
       "openEvent": "[ZH] Open",
-      "openMap": "[ZH] Open the full map",
+      "openMap": "打开完整地图",
       "createTrip": "[ZH] Create trip",
-      "officialWebsite": "[ZH] Official website",
+      "officialWebsite": "官方网站",
       "favorite": "[ZH] Save to favorites",
       "favorited": "[ZH] Saved to favorites",
       "census": {
@@ -6410,7 +6429,7 @@
         "capitalOfRegion": "[ZH] Capital of",
         "majorCity": "[ZH] Major city",
         "region": "[ZH] Region",
-        "timezone": "[ZH] Timezone",
+        "timezone": "时区",
         "area": "[ZH] Area",
         "elevation": "[ZH] Elevation",
         "postalCodes": "[ZH] Postal codes",
@@ -6449,7 +6468,7 @@
     "capital": "[ZH] Capital",
     "regionalCapital": "[ZH] Regional capital",
     "continentClear": "[ZH] Clear",
-    "continentsTitle": "[ZH] Continents",
+    "continentsTitle": "大洲",
     "counting": "[ZH] Counting…",
     "highRisk": "[ZH] Criminalized",
     "inView": "[ZH] {{count}} cities in the directory, ranked by how much of each one we hold.",
@@ -6461,7 +6480,7 @@
       "light_rail": "[ZH] Light rail network",
       "tram": "[ZH] Tram network"
     },
-    "openMap": "[ZH] Open the map",
+    "openMap": "打开地图",
     "pridePill": "[ZH] Pride · {{date}}",
     "continentCount_one": "[ZH] {{count}} city",
     "continentCount_other": "[ZH] {{count}} cities",
@@ -7598,7 +7617,7 @@
       "noData": "[ZH] Rights data is not available for this location."
     },
     "loadingDetails": "[ZH] Loading city details...",
-    "notFoundTitle": "[ZH] City not found",
+    "notFoundTitle": "未找到城市",
     "notFoundDescription": "[ZH] The city you're looking for doesn't exist.",
     "backToPlaces": "[ZH] ← Back to Places",
     "similarCities": "[ZH] Similar cities",

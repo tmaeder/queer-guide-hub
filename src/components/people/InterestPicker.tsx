@@ -17,8 +17,8 @@ export { MAX_INTERESTS };
  * The one "What are you into?" picker. Saved per tap to `user_interests`.
  *
  * Shared groups (activities, never identity) show on the profile and feed
- * people matching: shared picks raise the compatibility score, rarer ones
- * more. The private `scene` group (cruising, leather, kink, ...) only tailors
+ * people matching: the score uses the overlap of mutually visible picks.
+ * The private `scene` group (cruising, leather, kink, ...) only tailors
  * places and events; the database keeps it out of every people-facing reader
  * and out of the 12-pick limit (migration 99991798139914). It replaced the
  * separate "Vibes" list that used to sit on /settings/travel.

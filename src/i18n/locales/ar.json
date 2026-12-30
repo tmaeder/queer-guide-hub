@@ -517,8 +517,8 @@
       "resources": "استكشاف الموارد…",
       "personalities": "التعرف على شخصيات…"
     },
-    "trending": "Trending",
-    "browse": "Browse",
+    "trending": "رائج",
+    "browse": "تصفّح",
     "recentSearches": "Recent searches",
     "clearRecent": "Clear recent searches",
     "savedLabel": "Saved",
@@ -526,12 +526,12 @@
     "saveThisSearch": "Save this search",
     "namePlaceholder": "Name…",
     "noSavedYet": "No saved searches yet.",
-    "loadMore": "Load more",
-    "loading": "Loading…",
+    "loadMore": "تحميل المزيد",
+    "loading": "جارٍ التحميل…",
     "searchForQ": "Search for \"{{q}}\"",
-    "backToTop": "Back to top",
-    "openFilters": "Open filters",
-    "activeFilters": "Active filters",
+    "backToTop": "العودة إلى الأعلى",
+    "openFilters": "فتح الفلاتر",
+    "activeFilters": "الفلاتر النشطة",
     "clearAll": "Clear all",
     "noMappable": "No mappable results in this view.",
     "voice": "Voice search",
@@ -544,13 +544,13 @@
     "unavailable": "Search is temporarily unavailable",
     "noResultsFor": "No results found for \"{{q}}\"",
     "scope": {
-      "all": "All",
+      "all": "الكل",
       "venues": "Venues",
       "events": "Events",
       "marketplace": "Marketplace",
       "news": "News",
       "people": "People",
-      "cities": "Cities",
+      "cities": "المدن",
       "places": "Places",
       "tags": "[AR] Tags",
       "history": "التاريخ",
@@ -561,15 +561,15 @@
     "quickLinks": {
       "places": "Places",
       "cities": "Cities",
-      "eventsWeekend": "Events this weekend",
+      "eventsWeekend": "فعاليات نهاية هذا الأسبوع",
       "personalities": "Personalities",
       "marketplace": "Marketplace"
     },
     "kbd": {
       "navigate": "Navigate",
-      "select": "Select",
+      "select": "تحديد",
       "complete": "Complete",
-      "close": "Close"
+      "close": "إغلاق"
     },
     "nearMeWithRadius": "Near me ({{km}}km)",
     "searchThisArea": "Search this area",
@@ -2581,6 +2581,25 @@
       "error": "تعذّر حفظ إجابتك. حاول مرة أخرى.",
       "invalidLink": "أدخل عنوان ويب كاملًا يبدأ بـ https://.",
       "rateLimited": "أجبت اليوم عن 10 أماكن. حاول مرة أخرى غدًا."
+    },
+    "checkInDialog": {
+      "title": "تسجيل الوصول في مكان",
+      "privacyTitle": "الموقع والخصوصية",
+      "privacyBody": "نحفظ موقعك الدقيق للتحقق من قربك من المكان. ويمكن للمشرفين المخوّلين الوصول إليه. تحذف عملية التنظيف المجدولة إحداثيات تسجيلات الوصول الأقدم من 30 يومًا، ويبقى سجل تسجيل الوصول نفسه.",
+      "visible": "مشاركة تسجيل الوصول مع الأعضاء الآخرين",
+      "submitting": "جارٍ تسجيل الوصول…",
+      "tooFarTitle": "أنت بعيد جدًا عن المكان",
+      "tooFarBody": "يجب أن تكون على بُعد {{max}} متر كحد أقصى من المكان لتسجيل الوصول. أنت على بُعد {{distance}} متر.",
+      "successTitle": "تم تسجيل وصولك",
+      "successPrivate": "تم حفظ تسجيل الوصول دون مشاركته مع الأعضاء الآخرين.",
+      "successPublic": "تم حفظ تسجيل الوصول مع تفعيل المشاركة.",
+      "deniedTitle": "رُفض الوصول إلى الموقع",
+      "deniedBody": "اسمح بالوصول إلى موقعك لتسجيل الوصول في الأماكن.",
+      "timeoutTitle": "انتهت مهلة تحديد الموقع",
+      "timeoutBody": "تعذّر تحديد موقعك. حاول مرة أخرى.",
+      "failedTitle": "فشل تسجيل الوصول",
+      "failedBody": "لم ينجح تسجيل الوصول. حاول مرة أخرى.",
+      "sharingNotice": "تظهر تسجيلات الوصول المشتركة لجهات اتصالك المقبولة من دون الإحداثيات الدقيقة لجهازك. وإذا فعّلت مشاركة النشاط على Bluesky، فقد يُنشر تسجيل الوصول هناك أيضًا. اترك المشاركة معطّلة إذا كنت لا تريد أن يرى الأعضاء الآخرون تسجيل الوصول."
     }
   },
   "marketplace": {
@@ -3569,7 +3588,7 @@
     "discover": "Discover",
     "destinationsTitle": "Where the scene lives.",
     "destinationsSubtitle": "Six cities our community keeps coming back to.",
-    "allCities": "All cities",
+    "allCities": "جميع المدن",
     "exploreCity": "Explore",
     "browseEyebrow": "The index",
     "browseTitle": "Browse everything.",
@@ -3638,7 +3657,7 @@
         "cities": "[AR] {{n}} cities",
         "inView": "[AR] {{n}} places in view"
       },
-      "invite": "[AR] Open the map"
+      "invite": "افتح الخريطة"
     },
     "bornThisWeek": {
       "eyebrow": "[AR] Community history",
@@ -6445,12 +6464,12 @@
         "legalScope": "قوانين وطنية. ليس تقييماً محلياً للسلامة."
       },
       "eyebrow": "[AR] City",
-      "sections": "[AR] Sections",
+      "sections": "الأقسام",
       "loadingVenues": "[AR] Loading venues",
       "openEvent": "[AR] Open",
-      "openMap": "[AR] Open the full map",
+      "openMap": "فتح الخريطة الكاملة",
       "createTrip": "[AR] Create trip",
-      "officialWebsite": "[AR] Official website",
+      "officialWebsite": "الموقع الرسمي",
       "favorite": "[AR] Save to favorites",
       "favorited": "[AR] Saved to favorites",
       "census": {
@@ -6484,7 +6503,7 @@
         "capitalOfRegion": "[AR] Capital of",
         "majorCity": "[AR] Major city",
         "region": "[AR] Region",
-        "timezone": "[AR] Timezone",
+        "timezone": "المنطقة الزمنية",
         "area": "[AR] Area",
         "elevation": "[AR] Elevation",
         "postalCodes": "[AR] Postal codes",
@@ -6523,7 +6542,7 @@
     "capital": "[AR] Capital",
     "regionalCapital": "[AR] Regional capital",
     "continentClear": "[AR] Clear",
-    "continentsTitle": "[AR] Continents",
+    "continentsTitle": "القارات",
     "counting": "[AR] Counting…",
     "highRisk": "[AR] Criminalized",
     "inView": "[AR] {{count}} cities in the directory, ranked by how much of each one we hold.",
@@ -6535,7 +6554,7 @@
       "light_rail": "[AR] Light rail network",
       "tram": "[AR] Tram network"
     },
-    "openMap": "[AR] Open the map",
+    "openMap": "افتح الخريطة",
     "pridePill": "[AR] Pride · {{date}}",
     "continentCount_one": "[AR] {{count}} city",
     "continentCount_other": "[AR] {{count}} cities",
@@ -7672,7 +7691,7 @@
       "noData": "[AR] Rights data is not available for this location."
     },
     "loadingDetails": "[AR] Loading city details...",
-    "notFoundTitle": "[AR] City not found",
+    "notFoundTitle": "المدينة غير موجودة",
     "notFoundDescription": "[AR] The city you're looking for doesn't exist.",
     "backToPlaces": "[AR] ← Back to Places",
     "similarCities": "[AR] Similar cities",

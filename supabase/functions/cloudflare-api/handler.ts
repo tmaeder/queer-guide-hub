@@ -13,10 +13,18 @@ interface CloudflareConfig {
   baseUrl: string;
 }
 
-function getCloudflareConfig(): CloudflareConfig | null {
+function getCloudflareConfig(action?: string): CloudflareConfig | null {
   const zoneId = Deno.env.get("CLOUDFLARE_ZONE_ID");
   const accountId = Deno.env.get("CLOUDFLARE_ACCOUNT_ID");
-  const apiToken = Deno.env.get("CLOUDFLARE_API_TOKEN");
+  const dashboard = [
+    "zone-info",
+    "analytics",
+    "security-settings",
+    "performance-settings",
+  ].includes(action ?? "");
+  const apiToken =
+    (dashboard && Deno.env.get("CLOUDFLARE_DASHBOARD_READ_TOKEN")) ||
+    Deno.env.get("CLOUDFLARE_API_TOKEN");
 
   if (!zoneId || !apiToken) return null;
 
@@ -97,7 +105,7 @@ export async function handleRequest(
     if (!params || typeof params !== "object" || Array.isArray(params)) {
       return errorResponse("Invalid params", 400, req);
     }
-    const config = getCloudflareConfig();
+    const config = getCloudflareConfig(action);
 
     if (!config) {
       return errorResponse(

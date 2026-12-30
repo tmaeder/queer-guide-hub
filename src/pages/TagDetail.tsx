@@ -1,8 +1,7 @@
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
-import { KnowledgePhoto } from '@/components/knowledge/KnowledgeSectionIntro';
-import { KNOWLEDGE_CATEGORY_PHOTOS } from '@/config/knowledgeCategoryPhotos';
-import { KNOWLEDGE_PHOTOS_BY_SECTION } from '@/config/knowledgeEditorial';
-import { showsCategoryPhotoOnTerm } from '@/config/knowledgeCategoryPhotos';
+import { KnowledgeCover, COVER_CONTENT } from '@/components/knowledge/KnowledgeSectionIntro';
+import { SEX_RELATIONSHIP_SECTIONS } from '@/lib/sexRelationshipPhotos';
+import { ARTICLE_PHOTOS } from '@/config/knowledgeArticlePhotos';
 import { knowledgeSectionForTag } from '@/config/knowledgeSections';
 import { KnowledgeReferences } from '@/components/knowledge/KnowledgeReferences';
 import { useReferenceTaxonomy } from '@/hooks/useReferenceTaxonomy';
@@ -117,8 +116,6 @@ import { TagFlagBand } from '@/components/tags/TagFlagBand';
 import { TagFigure } from '@/components/tags/TagFigure';
 import { KnowledgeTopicMedia } from '@/components/knowledge/KnowledgeTopicMedia';
 import { knowledgeTopicMediaForSlug } from '@/config/knowledgeTopicMedia';
-import { SexRelationshipsPhoto } from '@/components/knowledge/SexRelationshipsPhoto';
-import { sexRelationshipArticlePhoto } from '@/lib/sexRelationshipPhotos';
 import { shouldShowTagFigure } from '@/lib/tags/tagFigureVisibility';
 import { TagFlagRailCard } from '@/components/tags/TagFlagRailCard';
 import { TagHankyCodeBand } from '@/components/tags/TagHankyCodeBand';
@@ -429,9 +426,6 @@ export default function TagDetail() {
     return names.some((n) => safeMode.isAdultCategory(n));
   }, [tag, safeMode]);
 
-  // A term's own published photo wins over the shared topic photo and the
-  // section article photo: it was chosen for this term, they for a family of
-  // terms. Without this the static media hid the term's own image entirely.
   const ownPhotoVisible =
     Boolean(tag) &&
     shouldShowTagFigure({
@@ -441,34 +435,11 @@ export default function TagDetail() {
       safeMode: safeMode.enabled,
       hasFigure: figures.length > 0,
     });
-  const articlePhoto = ownPhotoVisible ? null : sexRelationshipArticlePhoto(tag?.slug ?? '');
   const topicMedia = ownPhotoVisible ? undefined : knowledgeTopicMediaForSlug(tag?.slug ?? '');
-  const hasArticleMedia = Boolean(topicMedia || articlePhoto);
+  const articlePhoto =
+    tag && Object.hasOwn(ARTICLE_PHOTOS, tag.slug) ? ARTICLE_PHOTOS[tag.slug] : undefined;
   const knowledgeSection = tag ? knowledgeSectionForTag(tag) : undefined;
-  const primaryCategory =
-    tag?.categories?.find((category) => category.is_primary) ?? tag?.categories?.[0];
-  // A category photo illustrates the category, not the term. On sex, kink,
-  // health and drug terms it reads as a claim about the term (green leaves on
-  // PrEP, a glass of water on ketamine), so those pages show no photo unless
-  // the term has its own.
-  const categoryPhoto = !ownPhotoVisible && showsCategoryPhotoOnTerm(primaryCategory?.slug, isAdult)
-    ? (primaryCategory?.slug && KNOWLEDGE_CATEGORY_PHOTOS[primaryCategory.slug]) ||
-      KNOWLEDGE_PHOTOS_BY_SECTION[knowledgeSection?.id ?? 'culture']
-    : null;
-  const showPhoto = useMemo(
-    () =>
-      Boolean(tag) &&
-      (hasArticleMedia ||
-        shouldShowTagFigure({
-          imageUrl: tag!.image_url,
-          imageExplicit: tag!.image_explicit,
-          pageAlreadyGated: isAdult,
-          safeMode: safeMode.enabled,
-          // Reuses the memo this page already keeps for its `figure` station.
-          hasFigure: figures.length > 0,
-        })),
-    [tag, isAdult, safeMode.enabled, figures, hasArticleMedia],
-  );
+  const hasArticleMedia = Boolean(ownPhotoVisible || topicMedia || articlePhoto);
 
   /** The stations are the page's BANDS, with the wiki's own `<h2>`s as
    *  sub-stations under "About". A prose-only table of contents renders nothing
@@ -486,13 +457,6 @@ export default function TagDetail() {
     if (tag.description || tag.long_description) {
       s.push({ id: 'about', title: t('tags.detail.about', 'About') });
       s.push(...(wiki?.sections ?? []).map((x) => ({ ...x, depth: 2 as const })));
-    }
-    // Right after About, matching where the band renders below. The condition
-    // is `shouldShowTagFigure` rather than a re-derivation here, so the stop
-    // cannot appear for a band that stands down (explicit under safe mode, or a
-    // term that already carries a diagram).
-    if (showPhoto && !hasArticleMedia) {
-      s.push({ id: 'photo', title: t('tags.photo.eyebrow', 'Photograph') });
     }
     // Both flag presence and the hanky slug are synchronous TS data, so unlike
     // the async counts below they need no extra memo deps beyond `tag`.
@@ -569,8 +533,6 @@ export default function TagDetail() {
     workbookCount,
     diagrams,
     figures,
-    showPhoto,
-    hasArticleMedia,
     t,
     taxonomyRevision,
     hasOntology,
@@ -606,7 +568,7 @@ export default function TagDetail() {
   useBreadcrumbs(breadcrumbs);
 
   // ── Meta ────────────────────────────────────────────────────────────────
-  // `isAdult` is declared above, next to `showPhoto`, because `stations` needs
+  // `isAdult` is declared above, next to `ownPhotoVisible`, because `stations` needs
   // both and that memo runs before this point.
 
   const meta = useMemo(() => {
@@ -891,20 +853,6 @@ export default function TagDetail() {
   const clinicalAfterHanky = tag.slug === HANKY_CODE_TAG_SLUG;
   const readingTail = (
     <>
-      {!hasArticleMedia && (
-        <TagFigure
-          slug={tag.slug}
-          name={tag.name}
-          imageUrl={tag.image_url}
-          imageAlt={tag.image_alt}
-          imageSource={tag.image_source}
-          imageLicense={tag.image_license}
-          imageAttribution={tag.image_attribution}
-          imageExplicit={tag.image_explicit}
-          pageAlreadyGated={isAdult}
-          safeMode={safeMode.enabled}
-        />
-      )}
       <TagFlagBand tagSlug={tag.slug} />
       {!clinicalAfterHanky && clinicalModules}
     </>
@@ -1090,7 +1038,7 @@ export default function TagDetail() {
       <div className="knowledge-topic-resources">
         <KnowledgeReadingLinks
           links={[
-            ...(articlePhoto
+            ...(SEX_RELATIONSHIP_SECTIONS.some((section) => section.links.includes(tag.slug))
               ? [
                   {
                     href: '/tags/sex-relationships',
@@ -1172,34 +1120,46 @@ export default function TagDetail() {
         }
         density={hasArticleMedia ? 'compact' : 'dense'}
         headerMedia={
-          hasArticleMedia ? (
-            <section
-              id="photo"
-              aria-label={
-                topicMedia?.kind === 'video'
-                  ? t('common.video', 'Video')
-                  : t('tags.photo.eyebrow', 'Photograph')
-              }
-              className={`${SECTION_SCROLL_MARGIN} h-full w-full`}
-            >
-              {topicMedia ? (
-                <KnowledgeTopicMedia media={topicMedia} priority />
-              ) : articlePhoto ? (
-                <SexRelationshipsPhoto
-                  photo={articlePhoto}
-                  alt={t(`sexRelationships.photos.${articlePhoto}`)}
-                  priority
-                  sizes="(min-width: 1024px) 40vw, 100vw"
-                />
-              ) : null}
-            </section>
-          ) : flagsForIdentityTag(tag.slug).length > 0 ? (
+          !hasArticleMedia && flagsForIdentityTag(tag.slug).length > 0 ? (
             <div className="knowledge-flag-context">
               <TagFlagRailCard tagSlug={tag.slug} />
             </div>
-          ) : categoryPhoto ? (
-            <KnowledgePhoto photo={categoryPhoto} priority />
           ) : undefined
+        }
+        renderCover={
+          hasArticleMedia
+            ? (heading) => {
+                const intro = <div className={COVER_CONTENT}>{heading}</div>;
+                if (ownPhotoVisible)
+                  return (
+                    <TagFigure
+                      slug={tag.slug}
+                      name={tag.name}
+                      imageUrl={tag.image_url}
+                      imageAlt={tag.image_alt}
+                      imageSource={tag.image_source}
+                      imageLicense={tag.image_license}
+                      imageAttribution={tag.image_attribution}
+                      imageExplicit={tag.image_explicit}
+                      pageAlreadyGated={isAdult}
+                      safeMode={safeMode.enabled}
+                    >
+                      {intro}
+                    </TagFigure>
+                  );
+                return (
+                  <div id="photo" className={SECTION_SCROLL_MARGIN}>
+                    {topicMedia ? (
+                      <KnowledgeTopicMedia media={topicMedia} priority>
+                        {intro}
+                      </KnowledgeTopicMedia>
+                    ) : (
+                      articlePhoto && <KnowledgeCover cover={articlePhoto}>{intro}</KnowledgeCover>
+                    )}
+                  </div>
+                );
+              }
+            : undefined
         }
         lead={
           displayDescription ? (

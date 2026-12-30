@@ -497,8 +497,8 @@
       "resources": "Esplora risorse…",
       "personalities": "Incontra personalità…"
     },
-    "trending": "Trending",
-    "browse": "Browse",
+    "trending": "Di tendenza",
+    "browse": "Sfoglia",
     "recentSearches": "Recent searches",
     "clearRecent": "Clear recent searches",
     "savedLabel": "Saved",
@@ -506,12 +506,12 @@
     "saveThisSearch": "Save this search",
     "namePlaceholder": "Name…",
     "noSavedYet": "No saved searches yet.",
-    "loadMore": "Load more",
-    "loading": "Loading…",
+    "loadMore": "Carica altro",
+    "loading": "Caricamento…",
     "searchForQ": "Search for \"{{q}}\"",
-    "backToTop": "Back to top",
-    "openFilters": "Open filters",
-    "activeFilters": "Active filters",
+    "backToTop": "Torna su",
+    "openFilters": "Apri filtri",
+    "activeFilters": "Filtri attivi",
     "clearAll": "Clear all",
     "noMappable": "No mappable results in this view.",
     "voice": "Voice search",
@@ -524,13 +524,13 @@
     "unavailable": "Search is temporarily unavailable",
     "noResultsFor": "No results found for \"{{q}}\"",
     "scope": {
-      "all": "All",
+      "all": "Tutto",
       "venues": "Venues",
       "events": "Events",
       "marketplace": "Marketplace",
       "news": "News",
       "people": "People",
-      "cities": "Cities",
+      "cities": "Città",
       "places": "Places",
       "tags": "[IT] Tags",
       "history": "Storia",
@@ -541,15 +541,15 @@
     "quickLinks": {
       "places": "Places",
       "cities": "Cities",
-      "eventsWeekend": "Events this weekend",
+      "eventsWeekend": "Eventi questo weekend",
       "personalities": "Personalities",
       "marketplace": "Marketplace"
     },
     "kbd": {
       "navigate": "Navigate",
-      "select": "Select",
+      "select": "Seleziona",
       "complete": "Complete",
-      "close": "Close"
+      "close": "Chiudi"
     },
     "nearMeWithRadius": "Near me ({{km}}km)",
     "searchThisArea": "Search this area",
@@ -2547,6 +2547,25 @@
       "error": "Non è stato possibile salvare la risposta. Riprova.",
       "invalidLink": "Inserisci un indirizzo web completo che inizi con https://.",
       "rateLimited": "Oggi hai già risposto per 10 posti. Riprova domani."
+    },
+    "checkInDialog": {
+      "title": "Check-in in un luogo",
+      "privacyTitle": "Posizione e riservatezza",
+      "privacyBody": "Conserviamo la tua posizione esatta per verificare la vicinanza al luogo. Gli amministratori autorizzati possono accedervi. La pulizia programmata elimina le coordinate dei check-in risalenti a oltre 30 giorni fa; il check-in rimane registrato.",
+      "visible": "Condividi questo check-in con altre persone iscritte",
+      "submitting": "Check-in in corso…",
+      "tooFarTitle": "Troppo lontano dal luogo",
+      "tooFarBody": "Devi trovarti entro {{max}} m dal luogo per fare il check-in. Sei a {{distance}} m.",
+      "successTitle": "Check-in effettuato",
+      "successPrivate": "Il tuo check-in è stato salvato senza condividerlo con altre persone iscritte.",
+      "successPublic": "Il tuo check-in è stato salvato con la condivisione attivata.",
+      "deniedTitle": "Accesso alla posizione negato",
+      "deniedBody": "Consenti l’accesso alla posizione per fare il check-in nei luoghi.",
+      "timeoutTitle": "Tempo scaduto per la posizione",
+      "timeoutBody": "Non è stato possibile determinare la tua posizione. Riprova.",
+      "failedTitle": "Check-in non riuscito",
+      "failedBody": "Il check-in non ha funzionato. Riprova.",
+      "sharingNotice": "I check-in condivisi sono visibili ai contatti accettati, senza le coordinate esatte del tuo dispositivo. Se hai attivato la condivisione delle attività su Bluesky, il check-in potrebbe essere pubblicato anche lì. Lascia la condivisione disattivata se non vuoi che altre persone iscritte vedano il check-in."
     }
   },
   "marketplace": {
@@ -3527,7 +3546,7 @@
     "discover": "Discover",
     "destinationsTitle": "Where the scene lives.",
     "destinationsSubtitle": "Six cities our community keeps coming back to.",
-    "allCities": "All cities",
+    "allCities": "Tutte le città",
     "exploreCity": "Explore",
     "browseEyebrow": "The index",
     "browseTitle": "Browse everything.",
@@ -3596,7 +3615,7 @@
         "cities": "[IT] {{n}} cities",
         "inView": "[IT] {{n}} places in view"
       },
-      "invite": "[IT] Open the map"
+      "invite": "Apri la mappa"
     },
     "bornThisWeek": {
       "eyebrow": "[IT] Community history",
@@ -6371,12 +6390,12 @@
         "legalScope": "Leggi nazionali. Non è una valutazione della sicurezza locale."
       },
       "eyebrow": "[IT] City",
-      "sections": "[IT] Sections",
+      "sections": "Sezioni",
       "loadingVenues": "[IT] Loading venues",
       "openEvent": "[IT] Open",
-      "openMap": "[IT] Open the full map",
+      "openMap": "Apri la mappa completa",
       "createTrip": "[IT] Create trip",
-      "officialWebsite": "[IT] Official website",
+      "officialWebsite": "Sito ufficiale",
       "favorite": "[IT] Save to favorites",
       "favorited": "[IT] Saved to favorites",
       "census": {
@@ -6410,7 +6429,7 @@
         "capitalOfRegion": "[IT] Capital of",
         "majorCity": "[IT] Major city",
         "region": "[IT] Region",
-        "timezone": "[IT] Timezone",
+        "timezone": "Fuso orario",
         "area": "[IT] Area",
         "elevation": "[IT] Elevation",
         "postalCodes": "[IT] Postal codes",
@@ -6449,7 +6468,7 @@
     "capital": "[IT] Capital",
     "regionalCapital": "[IT] Regional capital",
     "continentClear": "[IT] Clear",
-    "continentsTitle": "[IT] Continents",
+    "continentsTitle": "Continenti",
     "counting": "[IT] Counting…",
     "highRisk": "[IT] Criminalized",
     "inView": "[IT] {{count}} cities in the directory, ranked by how much of each one we hold.",
@@ -6461,7 +6480,7 @@
       "light_rail": "[IT] Light rail network",
       "tram": "[IT] Tram network"
     },
-    "openMap": "[IT] Open the map",
+    "openMap": "Apri la mappa",
     "pridePill": "[IT] Pride · {{date}}",
     "continentCount_one": "[IT] {{count}} city",
     "continentCount_other": "[IT] {{count}} cities",
@@ -7598,7 +7617,7 @@
       "noData": "[IT] Rights data is not available for this location."
     },
     "loadingDetails": "[IT] Loading city details...",
-    "notFoundTitle": "[IT] City not found",
+    "notFoundTitle": "Città non trovata",
     "notFoundDescription": "[IT] The city you're looking for doesn't exist.",
     "backToPlaces": "[IT] ← Back to Places",
     "similarCities": "[IT] Similar cities",

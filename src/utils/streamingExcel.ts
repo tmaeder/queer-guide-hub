@@ -56,26 +56,12 @@ function columnName(index: number): string {
   return name;
 }
 
-function cell(value: Value, address: string, text = false): string {
-  const style = text ? ' s="1"' : '';
+function cell(value: Value, address: string): string {
   if (typeof value === 'number' && Number.isFinite(value)) {
-    return `<c r="${address}"${style}><v>${value}</v></c>`;
+    return `<c r="${address}"><v>${value}</v></c>`;
   }
-  if (typeof value === 'boolean')
-    return `<c r="${address}"${style} t="b"><v>${value ? 1 : 0}</v></c>`;
-  return `<c r="${address}"${style} t="inlineStr"><is><t xml:space="preserve">${xml(String(value ?? ''))}</t></is></c>`;
-}
-
-function columnWidths<T>(columns: ExportColumnDef<T>[], counts: number[]): string {
-  if (!columns.some((col) => col.width)) return '';
-  let index = 0;
-  const cols = columns.flatMap((col, i) =>
-    Array.from({ length: counts[i] }, () => {
-      index++;
-      return `<col min="${index}" max="${index}" width="${col.width ?? 20}"${col.text ? ' style="1"' : ''} customWidth="1"/>`;
-    }),
-  );
-  return `<cols>${cols.join('')}</cols>`;
+  if (typeof value === 'boolean') return `<c r="${address}" t="b"><v>${value ? 1 : 0}</v></c>`;
+  return `<c r="${address}" t="inlineStr"><is><t xml:space="preserve">${xml(String(value ?? ''))}</t></is></c>`;
 }
 
 export function needsStreamingExcel<T>(rows: T[], columns: ExportColumnDef<T>[]): boolean {
@@ -88,13 +74,15 @@ export function needsStreamingExcel<T>(rows: T[], columns: ExportColumnDef<T>[])
   );
 }
 
-/** fflate sets the data-descriptor flag (bit 3) in each local file header but not
- * in the central directory. LibreOffice refuses to open such a file. The last
- * chunk is the central directory. */
-function markDataDescriptors(directory: Uint8Array): void {
+/** fflate 0.8.4 writes a data descriptor for every streamed ZipDeflate entry
+ * but omits bit 3 in the final central-directory records. Match the local
+ * headers so strict ZIP readers (including LibreOffice) accept the workbook.
+ * The final chunk consists of the central directory and its end records. */
+function markStreamedZipEntries(directory: Uint8Array): void {
   const view = new DataView(directory.buffer, directory.byteOffset, directory.byteLength);
-  for (let at = 0; at + 46 <= view.byteLength && view.getUint32(at, true) === 0x02014b50;) {
-    directory[at + 8] |= 8;
+  let at = 0;
+  while (at + 46 <= view.byteLength && view.getUint32(at, true) === 0x02014b50) {
+    view.setUint16(at + 8, view.getUint16(at + 8, true) | 8, true);
     at +=
       46 +
       view.getUint16(at + 28, true) +
@@ -110,7 +98,7 @@ export async function streamingExcelBlob<T>(sheets: StreamingSheet<T>[]): Promis
   const zip = new Zip((error, bytes, final) => {
     if (error) zipError = error;
     else {
-      if (final) markDataDescriptors(bytes);
+      if (final) markStreamedZipEntries(bytes);
       chunks.push(bytes as BlobPart);
     }
   });
@@ -164,7 +152,7 @@ export async function streamingExcelBlob<T>(sheets: StreamingSheet<T>[]): Promis
         }
       };
       push(
-        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${NS}"><dimension ref="A1:${columnName(Math.max(0, columnCount - 1))}${sheet.rows.length + 1}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${columnWidths(sheet.columns, counts)}<sheetData>`,
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${NS}"><dimension ref="A1:${columnName(Math.max(0, columnCount - 1))}${sheet.rows.length + 1}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetData>`,
       );
       const headers: string[] = [];
       sheet.columns.forEach((col, index) => {
@@ -190,24 +178,13 @@ export async function streamingExcelBlob<T>(sheets: StreamingSheet<T>[]): Promis
           const value = sheet.columns[index].accessor(sheet.rows[rowIndex]);
           const parts = typeof value === 'string' ? textParts(value) : [value][Symbol.iterator]();
           for (let part = 0; part < counts[index]; part++) {
-            push(
-              cell(
-                parts.next().value,
-                `${columnName(outputColumn++)}${rowNumber}`,
-                sheet.columns[index].text,
-              ),
-            );
+            push(cell(parts.next().value, `${columnName(outputColumn++)}${rowNumber}`));
           }
         }
         push('</row>');
         await yieldIfNeeded();
       }
-      push(
-        sheet.columns.some((col) => col.width)
-          ? `</sheetData><autoFilter ref="A1:${columnName(columnCount - 1)}${sheet.rows.length + 1}"/></worksheet>`
-          : '</sheetData></worksheet>',
-        true,
-      );
+      push('</sheetData></worksheet>', true);
     }
     if (metadata.length) {
       names.push(metadataName);
@@ -222,7 +199,7 @@ export async function streamingExcelBlob<T>(sheets: StreamingSheet<T>[]): Promis
     }
     add(
       '[Content_Types].xml',
-      `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${names.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`,
+      `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${names.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`,
     );
     add(
       '_rels/.rels',
@@ -234,12 +211,7 @@ export async function streamingExcelBlob<T>(sheets: StreamingSheet<T>[]): Promis
     );
     add(
       'xl/_rels/workbook.xml.rels',
-      `<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${names.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${REL}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${names.length + 1}" Type="${REL}/styles" Target="styles.xml"/></Relationships>`,
-    );
-    // Style 1 is Excel's built-in "Text" number format (49).
-    add(
-      'xl/styles.xml',
-      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${NS}"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf xfId="0"/><xf numFmtId="49" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
+      `<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${names.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${REL}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}</Relationships>`,
     );
     zip.end();
     if (zipError) throw zipError;

@@ -23,7 +23,7 @@ describe('Excel uploads', () => {
     book.addWorksheet('Hidden', { state: 'hidden' }).addRows([['Name'], ['Hidden']]);
     const result = await readImportFile(await file(book));
     expect(result).toHaveLength(2);
-    expect(result[0].rows).toEqual([['Zürich 🏳️‍🌈', 'false', '2026-10-23T00:00:00.000', 'AB']]);
+    expect(result[0].rows).toEqual([['Zürich 🏳️‍🌈', 'false', '2026-10-23T00:00:00.000Z', 'AB']]);
     expect(result[1].rows[0][0]).toBe('00042');
   });
   it('rejects formulas even when a cached value exists', async () => {

@@ -26,14 +26,15 @@ begin;
 do $$
 declare
   expected text[] := array[
-    'id','user_id','username','display_name','avatar_url','website','user_mode',
+    'id','user_id','username','display_name','avatar_url','user_mode',
     'is_business','verified_identity','bio','created_at',
     'status_emoji','status_text','status_expires_at','availability_tags',
     'dnd_until','travel_mode','presence_visibility'
   ];
   granted  text[];
   sensitive text[] := array[
-    'last_seen_at','last_active_at','location',
+    'last_seen_at','last_active_at','location','website','pronouns','occupation','education',
+    'social_links','relationship_status','has_children','has_pets','age_range',
     'email','phone','date_of_birth','emergency_contact_name','emergency_contact_phone',
     'gender_identity','sexual_orientation','kink_interests','kink_experience_level',
     'bdsm_role','sexual_health_status','income_range','immigration_status',
@@ -110,7 +111,7 @@ begin
   select count(*) into n from public.profiles;
 
   -- the members directory, exactly as src/hooks/useUserDirectoryQuery.ts issues it
-  perform user_id, display_name, avatar_url, bio, website, user_mode,
+  perform user_id, display_name, avatar_url, bio, user_mode,
           is_business, verified_identity, created_at
      from public.profiles order by created_at desc limit 60;
 
@@ -219,14 +220,14 @@ declare
     'availability_tags','avatar_url','bio','created_at','display_name','dnd_until','id',
     'is_business','presence_visibility',
     'status_emoji','status_expires_at','status_text','travel_mode','user_id','user_mode',
-    'username','verified_identity','website','age_range','education','gender_identity',
-    'has_children','has_pets','occupation','pronouns','relationship_status',
-    'onboarding_completed_at','body_type','height_cm','moderation_status',
-    'privacy_settings','sexual_orientation','social_links','updated_at',
+    'username','verified_identity',
+    'onboarding_completed_at','body_type','height_cm','moderation_status','updated_at',
     'vibe_emoji','vibe_text','vibe_expires_at'
   ];
   granted text[];
   sensitive text[] := array['last_seen_at','last_active_at','location',
+    'gender_identity','sexual_orientation','pronouns','occupation','education','website',
+    'social_links','relationship_status','has_children','has_pets','age_range','privacy_settings',
     'email','phone','phone_encrypted','date_of_birth',
     'kink_interests','kink_experience_level','verified_email','verified_phone',
     'emergency_contact_phone','emergency_contact_phone_encrypted','interests'];
