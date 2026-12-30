@@ -79,7 +79,7 @@ beforeAll(async () => {
     'supabase/migrations/99991798482100_city_link_preserve_conflicting_source_state.sql',
   );
   await db.exec(src.split('-- Patch the current mapping-groups reconciler')[0]);
-  await db.exec(read('supabase/migrations/99991798616272_review_caba_region_only.sql'));
+  await db.exec(read('supabase/migrations/99991798618107_review_caba_region_only.sql'));
   const guard = (
     await db.query<{ h: string }>(
       "select md5(prosrc) h from pg_proc where oid='api_private.review_venue_region_location_current_evidence(uuid,uuid)'::regprocedure",

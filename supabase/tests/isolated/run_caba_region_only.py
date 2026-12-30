@@ -72,7 +72,7 @@ def main():
             for name in ("99991798486100_review_venue_location_only.sql","99991798550772_nearby_review_cities.sql","99991798550773_review_location_duplicate.sql","99991798570371_review_venue_region_location_only.sql"):
                 call((M/name).read_text())
             call((M/"99991798482100_city_link_preserve_conflicting_source_state.sql").read_text().split("-- Patch the current mapping-groups reconciler")[0])
-            call((M/"99991798616272_review_caba_region_only.sql").read_text())
+            call((M/"99991798618107_review_caba_region_only.sql").read_text())
             call(f"""insert into countries values('{COUNTRY}','AR');
 insert into cities(id,name,country_id,region_name,region_code,latitude,longitude) values('{CITY}','Buenos Aires','{COUNTRY}','Autonomous City of Buenos Aires','AR-C',-34.6,-58.4);
 insert into venues(id,name,slug,city_id,country_id,city,country,state,postal_code,address,category,seo_indexable,data_source,external_id)
