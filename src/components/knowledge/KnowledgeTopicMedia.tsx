@@ -44,7 +44,7 @@ export function KnowledgeTopicMedia({
         className={
           illustration
             ? 'absolute inset-0 h-full w-full object-contain'
-            : 'h-auto max-h-[32rem] w-full rounded-container object-contain'
+            : 'mx-auto h-auto max-h-[32rem] max-w-full rounded-container object-contain'
         }
         style={{
           objectPosition: media.position ?? (children && !illustration ? '50% 32%' : undefined),
