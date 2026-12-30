@@ -100,6 +100,54 @@ describe('grouped proposals', () => {
       tags: ['Pride'],
     };
   });
+  it('offers only skip and explicit rejection for a place without changing the location', () => {
+    state.data!.members = [
+      { ...tag('vienna', 'Vienna'), meta: { group_tag: { name: 'Vienna', entity_kind: 'place' } } },
+    ];
+    const { decide } = setup();
+    expect(screen.getByRole('status')).toHaveTextContent('location unchanged');
+    expect(screen.queryByRole('button', { name: /approve/i })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Skip' })).toBeEnabled();
+    expect(decide).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Reject place tag' }));
+    expect(decide).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'reject',
+        payload: { proposal_group: { fingerprint: 'fresh', selected: [], reviewed_values: {} } },
+      }),
+    );
+  });
+  it('requires explicit removal of a place before saving other tags', () => {
+    state.data!.members[0].meta.group_tag = { name: 'Vienna', entity_kind: 'place' };
+    const { decide } = setup();
+    expect(screen.getByRole('button', { name: 'Save & approve 2 tags' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Vienna' }));
+    expect(decide).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Save & approve 1 tag' }));
+    expect(decide.mock.calls[0][0].payload.proposal_group.selected).toEqual(['tags:two']);
+  });
+  it('keeps identical links separate by evidence scope and lets a single tag be rejected directly', () => {
+    state.data!.members = [tag('one', 'Dance')];
+    state.data!.members[0].meta.group_source = {
+      metadata: { source_url: 'https://example.org/program' },
+    };
+    state.record = { website: 'https://example.org/program', source_url: 'javascript:bad()' };
+    const { decide } = setup();
+    const proposalLinks = within(
+      screen.getByRole('navigation', { name: 'Source references for Dance' }),
+    ).getAllByRole('link');
+    const recordLinks = within(
+      screen.getByRole('navigation', { name: 'Record references' }),
+    ).getAllByRole('link');
+    expect(proposalLinks).toHaveLength(1);
+    expect(recordLinks).toHaveLength(1);
+    expect(proposalLinks[0]).toHaveAttribute('href', 'https://example.org/program');
+    expect(recordLinks[0]).toHaveAttribute('href', 'https://example.org/program');
+    expect(screen.getAllByRole('link')).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: 'Remove Dance' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Reject tag' }));
+    expect(decide).toHaveBeenCalledWith(expect.objectContaining({ action: 'reject' }));
+  });
   it('separates exact proposal links from record references and exposes missing source copies', () => {
     state.data!.members[0].meta.group_source = {
       metadata: {
