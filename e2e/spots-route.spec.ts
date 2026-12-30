@@ -51,7 +51,7 @@ test('an organisation slug under /spots renders the organisation page', async ({
 test('a folded shadow organisation 301s to its venue at the edge', async ({ request }) => {
   // spot_fold_audit wrote each folded org slug into venue_slug_redirects ("…-location-<uuid>").
   const res = await request.get(
-    `${SUPABASE_URL}/rest/v1/venue_slug_redirects?select=old_slug,venues!inner(slug,safety_gated)&old_slug=like.*-location-*&venues.safety_gated=eq.false&limit=1`,
+    `${SUPABASE_URL}/rest/v1/venue_slug_redirects?select=old_slug,venues!inner(slug,safety_gated,duplicate_of_id,review_status,gated_location_private,closed_at,closure_status)&old_slug=like.*-location-*&venues.safety_gated=eq.false&venues.gated_location_private=eq.false&venues.duplicate_of_id=is.null&venues.review_status=eq.approved&venues.closed_at=is.null&venues.closure_status=in.(open,unknown)&venues.category=neq.cruising&limit=1`,
     { headers: await anonHeaders(request) },
   );
   expect(res.ok(), `venue_slug_redirects -> HTTP ${res.status()}`).toBeTruthy();
