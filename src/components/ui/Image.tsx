@@ -248,8 +248,10 @@ export const Image = ({
   }, [src, optimizedUrl, thumbnailUrl, imageUrl, preferThumb]);
 
   const [rung, setRung] = React.useState(0);
-  const [loadedSrc, setLoadedSrc] = React.useState('');
-  const loaded = Boolean(loadedSrc);
+  const [loadedImage, setLoadedImage] = React.useState<{ request: string; src: string } | null>(
+    null,
+  );
+  const loaded = Boolean(loadedImage);
   // Rung whose CF-wrapped srcset failed: that rung retries with the raw URL
   // before the ladder advances. Any host CF's fetcher can't pull (unknown
   // hotlink protection) must degrade to the original URL, not burn the source.
@@ -311,12 +313,36 @@ export const Image = ({
       ? `${thumbnailUrl} 400w, ${optimizedUrl} 1600w`
       : undefined;
   const srcSet = cfSrcSet ?? externalSrcSet;
+  // Keep the existing foreground reveal across optimized-source swaps, but the
+  // extra backdrop must only show a photo actually loaded for this request.
+  const requestKey = JSON.stringify([effectiveSrc, srcSet]);
+  const loadedSrc = loadedImage?.request === requestKey ? loadedImage.src : '';
+  const recordLoaded = React.useCallback(
+    (source: string) => {
+      const candidates = [
+        effectiveSrc,
+        ...(srcSet ?? '').split(', ').map((x) => x.replace(/ \d+w$/, '')),
+      ];
+      const belongs = candidates.some((candidate) => {
+        if (!candidate || !source) return false;
+        try {
+          return (
+            new URL(candidate, document.baseURI).href === new URL(source, document.baseURI).href
+          );
+        } catch {
+          return false;
+        }
+      });
+      setLoadedImage({ request: requestKey, src: belongs ? source : '' });
+    },
+    [effectiveSrc, srcSet, requestKey],
+  );
 
   // An error while a CF-wrapped srcset is live blames the wrap first: retry
   // this rung raw. Only a raw failure moves the ladder down — the texture
   // stays a last resort.
   const onImgError = () => {
-    setLoadedSrc('');
+    setLoadedImage(null);
     if (cfSrcSet) setCfFailedRung(rung);
     else onSourceError();
   };
@@ -334,8 +360,8 @@ export const Image = ({
     cancelReveal.current = null;
     const el = imgRef.current;
     if (!el?.complete || el.naturalWidth === 0) return;
-    cancelReveal.current = queueImageReveal(el, () => setLoadedSrc(el.currentSrc || el.src));
-  }, [effectiveSrc, srcSet]);
+    cancelReveal.current = queueImageReveal(el, () => recordLoaded(el.currentSrc || el.src));
+  }, [effectiveSrc, srcSet, recordLoaded]);
 
   React.useEffect(() => () => cancelReveal.current?.(), []);
 
@@ -345,7 +371,7 @@ export const Image = ({
     const reveal = () => {
       if (imgRef.current !== image || image.currentSrc !== source || !image.isConnected) return;
       cancelReveal.current?.();
-      cancelReveal.current = queueImageReveal(image, () => setLoadedSrc(source || image.src));
+      cancelReveal.current = queueImageReveal(image, () => recordLoaded(source || image.src));
     };
     if (typeof image.decode === 'function') void image.decode().then(reveal, () => {});
     else reveal();
@@ -361,12 +387,12 @@ export const Image = ({
       // Ask the element, never the missable event: an image that finished
       // without firing onLoad must not be replaced by the fallback.
       const el = imgRef.current;
-      if (el?.complete && el.naturalWidth > 0) setLoadedSrc(el.currentSrc || el.src);
+      if (el?.complete && el.naturalWidth > 0) recordLoaded(el.currentSrc || el.src);
       else onImgError();
     }, 8000);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- setState updaters are stable; re-arm on source/priority change and on the CF→raw retry (cfFailedRung) so the raw attempt gets its own 8s window
-  }, [resolved, priority, error, cfFailedRung]);
+  }, [resolved, priority, error, cfFailedRung, recordLoaded]);
   const referrerPolicy =
     referrerPolicyOverride ?? (effectiveSrc ? imageReferrerPolicy(effectiveSrc) : undefined);
 

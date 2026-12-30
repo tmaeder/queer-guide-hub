@@ -80,7 +80,7 @@ export const PersonCard = memo(function PersonCard({
               src={person.avatarUrl}
               alt=""
               loading="lazy"
-              className="h-16 w-16 rounded-full bg-muted object-contain"
+              className="h-16 w-16 rounded-full bg-muted object-cover object-top"
             />
           ) : (
             <div

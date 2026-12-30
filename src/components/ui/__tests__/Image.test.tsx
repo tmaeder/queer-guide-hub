@@ -69,6 +69,37 @@ describe('Image', () => {
     expect(backdrop()).toBeNull();
   });
 
+  it('never paints a prior trusted photo behind a pending new trusted source', () => {
+    stubLoadState({ complete: true, naturalWidth: 800 });
+    const first = 'https://img.queer.guide/first.jpg';
+    const next = 'https://img.queer.guide/next.jpg';
+    const { container, rerender } = render(<Image backdrop src={first} alt="First" priority />);
+    const backdrop = () => container.querySelector<HTMLElement>('span[aria-hidden]');
+    expect(backdrop()?.style.backgroundImage).toContain(first);
+
+    stubLoadState({ complete: false, naturalWidth: 0 });
+    rerender(<Image backdrop src={next} alt="Next" priority />);
+    expect(backdrop()).toBeNull();
+
+    const img = container.querySelector('img')!;
+    Object.defineProperty(img, 'currentSrc', { configurable: true, value: first });
+    fireEvent.load(img);
+    expect(backdrop()).toBeNull();
+
+    Object.defineProperty(img, 'currentSrc', { configurable: true, value: next });
+    fireEvent.load(img);
+    expect(backdrop()?.style.backgroundImage).toContain(next);
+    expect(backdrop()?.style.backgroundImage).not.toContain(first);
+
+    // Accept the actual responsive CDN candidate, whose resize options contain
+    // commas, without accepting a URL from the previous request.
+    const responsive = img.srcset.split(', ')[0].replace(/ \d+w$/, '');
+    expect(responsive).toContain('/cdn-cgi/image/');
+    Object.defineProperty(img, 'currentSrc', { configurable: true, value: responsive });
+    fireEvent.load(img);
+    expect(backdrop()?.style.backgroundImage).toContain(responsive);
+  });
+
   it('uses measured lazy-image sizes while keeping priority images eager', () => {
     stubLoadState({ complete: false, naturalWidth: 0 });
     const { container, rerender } = render(<Image src={REAL} alt="venue" sizes="40vw" />);
