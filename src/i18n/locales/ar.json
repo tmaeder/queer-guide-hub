@@ -9679,9 +9679,9 @@
   "goingOut": {
     "when": {
       "tonight": "الليلة",
-      "this-weekend": "نهاية هذا الأسبوع",
-      "next-7-days": "الأيام السبعة المقبلة",
-      "pickDay": "اختيار تاريخ",
+      "this-weekend": "عطلة نهاية الأسبوع",
+      "next-7-days": "٧ أيام",
+      "pickDay": "اختر يومًا",
       "label": "متى"
     },
     "events": {

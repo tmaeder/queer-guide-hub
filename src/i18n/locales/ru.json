@@ -9649,9 +9649,9 @@
   "goingOut": {
     "when": {
       "tonight": "Сегодня вечером",
-      "this-weekend": "В эти выходные",
-      "next-7-days": "Ближайшие 7 дней",
-      "pickDay": "Выбрать дату",
+      "this-weekend": "Выходные",
+      "next-7-days": "7 дней",
+      "pickDay": "Выбрать день",
       "label": "Когда"
     },
     "events": {

@@ -9468,8 +9468,8 @@
   "goingOut": {
     "when": {
       "tonight": "Tonight",
-      "this-weekend": "This weekend",
-      "next-7-days": "Next 7 days",
+      "this-weekend": "Weekend",
+      "next-7-days": "7 days",
       "pickDay": "Pick a day",
       "label": "When"
     },

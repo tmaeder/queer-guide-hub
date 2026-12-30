@@ -9501,8 +9501,8 @@
   "goingOut": {
     "when": {
       "tonight": "Stasera",
-      "this-weekend": "Questo fine settimana",
-      "next-7-days": "Prossimi 7 giorni",
+      "this-weekend": "Fine settimana",
+      "next-7-days": "7 giorni",
       "pickDay": "Scegli una data",
       "label": "Quando"
     },
