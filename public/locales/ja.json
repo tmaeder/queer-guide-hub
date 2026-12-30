@@ -497,8 +497,8 @@
       "resources": "リソース…",
       "personalities": "人物を探す…"
     },
-    "trending": "Trending",
-    "browse": "Browse",
+    "trending": "トレンド",
+    "browse": "見て回る",
     "recentSearches": "Recent searches",
     "clearRecent": "Clear recent searches",
     "savedLabel": "Saved",
@@ -506,12 +506,12 @@
     "saveThisSearch": "Save this search",
     "namePlaceholder": "Name…",
     "noSavedYet": "No saved searches yet.",
-    "loadMore": "Load more",
-    "loading": "Loading…",
+    "loadMore": "もっと見る",
+    "loading": "読み込み中…",
     "searchForQ": "Search for \"{{q}}\"",
-    "backToTop": "Back to top",
-    "openFilters": "Open filters",
-    "activeFilters": "Active filters",
+    "backToTop": "ページの先頭へ",
+    "openFilters": "フィルターを開く",
+    "activeFilters": "適用中のフィルター",
     "clearAll": "Clear all",
     "noMappable": "No mappable results in this view.",
     "voice": "Voice search",
@@ -524,13 +524,13 @@
     "unavailable": "Search is temporarily unavailable",
     "noResultsFor": "No results found for \"{{q}}\"",
     "scope": {
-      "all": "All",
+      "all": "すべて",
       "venues": "Venues",
       "events": "Events",
       "marketplace": "Marketplace",
       "news": "News",
       "people": "People",
-      "cities": "Cities",
+      "cities": "都市",
       "places": "Places",
       "tags": "[JA] Tags",
       "history": "歴史",
@@ -541,15 +541,15 @@
     "quickLinks": {
       "places": "Places",
       "cities": "Cities",
-      "eventsWeekend": "Events this weekend",
+      "eventsWeekend": "今週末のイベント",
       "personalities": "Personalities",
       "marketplace": "Marketplace"
     },
     "kbd": {
       "navigate": "Navigate",
-      "select": "Select",
+      "select": "選択",
       "complete": "Complete",
-      "close": "Close"
+      "close": "閉じる"
     },
     "nearMeWithRadius": "Near me ({{km}}km)",
     "searchThisArea": "Search this area",
@@ -3546,7 +3546,7 @@
     "discover": "Discover",
     "destinationsTitle": "Where the scene lives.",
     "destinationsSubtitle": "Six cities our community keeps coming back to.",
-    "allCities": "All cities",
+    "allCities": "すべての都市",
     "exploreCity": "Explore",
     "browseEyebrow": "The index",
     "browseTitle": "Browse everything.",
@@ -3615,7 +3615,7 @@
         "cities": "[JA] {{n}} cities",
         "inView": "[JA] {{n}} places in view"
       },
-      "invite": "[JA] Open the map"
+      "invite": "地図を開く"
     },
     "bornThisWeek": {
       "eyebrow": "[JA] Community history",
@@ -6390,12 +6390,12 @@
         "legalScope": "国の法律。地域の安全性の評価ではありません。"
       },
       "eyebrow": "[JA] City",
-      "sections": "[JA] Sections",
+      "sections": "セクション",
       "loadingVenues": "[JA] Loading venues",
       "openEvent": "[JA] Open",
-      "openMap": "[JA] Open the full map",
+      "openMap": "全体地図を開く",
       "createTrip": "[JA] Create trip",
-      "officialWebsite": "[JA] Official website",
+      "officialWebsite": "公式サイト",
       "favorite": "[JA] Save to favorites",
       "favorited": "[JA] Saved to favorites",
       "census": {
@@ -6429,7 +6429,7 @@
         "capitalOfRegion": "[JA] Capital of",
         "majorCity": "[JA] Major city",
         "region": "[JA] Region",
-        "timezone": "[JA] Timezone",
+        "timezone": "タイムゾーン",
         "area": "[JA] Area",
         "elevation": "[JA] Elevation",
         "postalCodes": "[JA] Postal codes",
@@ -6468,7 +6468,7 @@
     "capital": "[JA] Capital",
     "regionalCapital": "[JA] Regional capital",
     "continentClear": "[JA] Clear",
-    "continentsTitle": "[JA] Continents",
+    "continentsTitle": "大陸",
     "counting": "[JA] Counting…",
     "highRisk": "[JA] Criminalized",
     "inView": "[JA] {{count}} cities in the directory, ranked by how much of each one we hold.",
@@ -6480,7 +6480,7 @@
       "light_rail": "[JA] Light rail network",
       "tram": "[JA] Tram network"
     },
-    "openMap": "[JA] Open the map",
+    "openMap": "地図を開く",
     "pridePill": "[JA] Pride · {{date}}",
     "continentCount_one": "[JA] {{count}} city",
     "continentCount_other": "[JA] {{count}} cities",
@@ -7617,7 +7617,7 @@
       "noData": "[JA] Rights data is not available for this location."
     },
     "loadingDetails": "[JA] Loading city details...",
-    "notFoundTitle": "[JA] City not found",
+    "notFoundTitle": "都市が見つかりません",
     "notFoundDescription": "[JA] The city you're looking for doesn't exist.",
     "backToPlaces": "[JA] ← Back to Places",
     "similarCities": "[JA] Similar cities",

@@ -497,8 +497,8 @@
       "resources": "Explorer les ressources…",
       "personalities": "Rencontrer des personnalités…"
     },
-    "trending": "Trending",
-    "browse": "Browse",
+    "trending": "Tendances",
+    "browse": "Parcourir",
     "recentSearches": "Recent searches",
     "clearRecent": "Clear recent searches",
     "savedLabel": "Saved",
@@ -506,12 +506,12 @@
     "saveThisSearch": "Save this search",
     "namePlaceholder": "Name…",
     "noSavedYet": "No saved searches yet.",
-    "loadMore": "Load more",
-    "loading": "Loading…",
+    "loadMore": "Charger plus",
+    "loading": "Chargement…",
     "searchForQ": "Search for \"{{q}}\"",
-    "backToTop": "Back to top",
-    "openFilters": "Open filters",
-    "activeFilters": "Active filters",
+    "backToTop": "Retour en haut",
+    "openFilters": "Ouvrir les filtres",
+    "activeFilters": "Filtres actifs",
     "clearAll": "Clear all",
     "noMappable": "No mappable results in this view.",
     "voice": "Voice search",
@@ -524,13 +524,13 @@
     "unavailable": "Search is temporarily unavailable",
     "noResultsFor": "No results found for \"{{q}}\"",
     "scope": {
-      "all": "All",
+      "all": "Tout",
       "venues": "Venues",
       "events": "Events",
       "marketplace": "Marketplace",
       "news": "News",
       "people": "People",
-      "cities": "Cities",
+      "cities": "Villes",
       "places": "Places",
       "tags": "[FR] Tags",
       "history": "Histoire",
@@ -541,15 +541,15 @@
     "quickLinks": {
       "places": "Places",
       "cities": "Cities",
-      "eventsWeekend": "Events this weekend",
+      "eventsWeekend": "Événements ce week-end",
       "personalities": "Personalities",
       "marketplace": "Marketplace"
     },
     "kbd": {
       "navigate": "Navigate",
-      "select": "Select",
+      "select": "Sélectionner",
       "complete": "Complete",
-      "close": "Close"
+      "close": "Fermer"
     },
     "nearMeWithRadius": "Near me ({{km}}km)",
     "searchThisArea": "Search this area",
@@ -3550,7 +3550,7 @@
     "discover": "Discover",
     "destinationsTitle": "Where the scene lives.",
     "destinationsSubtitle": "Six cities our community keeps coming back to.",
-    "allCities": "All cities",
+    "allCities": "Toutes les villes",
     "exploreCity": "Explore",
     "browseEyebrow": "The index",
     "browseTitle": "Browse everything.",
@@ -3619,7 +3619,7 @@
         "cities": "[FR] {{n}} cities",
         "inView": "[FR] {{n}} places in view"
       },
-      "invite": "[FR] Open the map"
+      "invite": "Ouvrir la carte"
     },
     "bornThisWeek": {
       "eyebrow": "[FR] Community history",
@@ -6394,12 +6394,12 @@
         "legalScope": "Lois nationales. Ce n'est pas une évaluation de la sécurité locale."
       },
       "eyebrow": "[FR] City",
-      "sections": "[FR] Sections",
+      "sections": "Sections",
       "loadingVenues": "[FR] Loading venues",
       "openEvent": "[FR] Open",
-      "openMap": "[FR] Open the full map",
+      "openMap": "Ouvrir la carte complète",
       "createTrip": "[FR] Create trip",
-      "officialWebsite": "[FR] Official website",
+      "officialWebsite": "Site officiel",
       "favorite": "[FR] Save to favorites",
       "favorited": "[FR] Saved to favorites",
       "census": {
@@ -6433,7 +6433,7 @@
         "capitalOfRegion": "[FR] Capital of",
         "majorCity": "[FR] Major city",
         "region": "[FR] Region",
-        "timezone": "[FR] Timezone",
+        "timezone": "Fuseau horaire",
         "area": "[FR] Area",
         "elevation": "[FR] Elevation",
         "postalCodes": "[FR] Postal codes",
@@ -6472,7 +6472,7 @@
     "capital": "[FR] Capital",
     "regionalCapital": "[FR] Regional capital",
     "continentClear": "[FR] Clear",
-    "continentsTitle": "[FR] Continents",
+    "continentsTitle": "Continents",
     "counting": "[FR] Counting…",
     "highRisk": "[FR] Criminalized",
     "inView": "[FR] {{count}} cities in the directory, ranked by how much of each one we hold.",
@@ -6484,7 +6484,7 @@
       "light_rail": "[FR] Light rail network",
       "tram": "[FR] Tram network"
     },
-    "openMap": "[FR] Open the map",
+    "openMap": "Ouvrir la carte",
     "pridePill": "[FR] Pride · {{date}}",
     "continentCount_one": "[FR] {{count}} city",
     "continentCount_other": "[FR] {{count}} cities",
@@ -7621,7 +7621,7 @@
       "noData": "[FR] Rights data is not available for this location."
     },
     "loadingDetails": "[FR] Loading city details...",
-    "notFoundTitle": "[FR] City not found",
+    "notFoundTitle": "Ville introuvable",
     "notFoundDescription": "[FR] The city you're looking for doesn't exist.",
     "backToPlaces": "[FR] ← Back to Places",
     "similarCities": "[FR] Similar cities",

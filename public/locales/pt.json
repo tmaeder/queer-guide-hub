@@ -497,8 +497,8 @@
       "resources": "Explorar recursos…",
       "personalities": "Conhecer personalidades…"
     },
-    "trending": "Trending",
-    "browse": "Browse",
+    "trending": "Em alta",
+    "browse": "Explorar",
     "recentSearches": "Recent searches",
     "clearRecent": "Clear recent searches",
     "savedLabel": "Saved",
@@ -506,12 +506,12 @@
     "saveThisSearch": "Save this search",
     "namePlaceholder": "Name…",
     "noSavedYet": "No saved searches yet.",
-    "loadMore": "Load more",
-    "loading": "Loading…",
+    "loadMore": "Carregar mais",
+    "loading": "Carregando…",
     "searchForQ": "Search for \"{{q}}\"",
-    "backToTop": "Back to top",
-    "openFilters": "Open filters",
-    "activeFilters": "Active filters",
+    "backToTop": "Voltar ao topo",
+    "openFilters": "Abrir filtros",
+    "activeFilters": "Filtros ativos",
     "clearAll": "Clear all",
     "noMappable": "No mappable results in this view.",
     "voice": "Voice search",
@@ -524,13 +524,13 @@
     "unavailable": "Search is temporarily unavailable",
     "noResultsFor": "No results found for \"{{q}}\"",
     "scope": {
-      "all": "All",
+      "all": "Tudo",
       "venues": "Venues",
       "events": "Events",
       "marketplace": "Marketplace",
       "news": "News",
       "people": "People",
-      "cities": "Cities",
+      "cities": "Cidades",
       "places": "Places",
       "tags": "[PT] Tags",
       "history": "História",
@@ -541,15 +541,15 @@
     "quickLinks": {
       "places": "Places",
       "cities": "Cities",
-      "eventsWeekend": "Events this weekend",
+      "eventsWeekend": "Eventos neste fim de semana",
       "personalities": "Personalities",
       "marketplace": "Marketplace"
     },
     "kbd": {
       "navigate": "Navigate",
-      "select": "Select",
+      "select": "Selecionar",
       "complete": "Complete",
-      "close": "Close"
+      "close": "Fechar"
     },
     "nearMeWithRadius": "Near me ({{km}}km)",
     "searchThisArea": "Search this area",
@@ -3546,7 +3546,7 @@
     "discover": "Discover",
     "destinationsTitle": "Where the scene lives.",
     "destinationsSubtitle": "Six cities our community keeps coming back to.",
-    "allCities": "All cities",
+    "allCities": "Todas as cidades",
     "exploreCity": "Explore",
     "browseEyebrow": "The index",
     "browseTitle": "Browse everything.",
@@ -3615,7 +3615,7 @@
         "cities": "[PT] {{n}} cities",
         "inView": "[PT] {{n}} places in view"
       },
-      "invite": "[PT] Open the map"
+      "invite": "Abrir o mapa"
     },
     "bornThisWeek": {
       "eyebrow": "[PT] Community history",
@@ -6390,12 +6390,12 @@
         "legalScope": "Leis nacionais. Não é uma avaliação de segurança local."
       },
       "eyebrow": "[PT] City",
-      "sections": "[PT] Sections",
+      "sections": "Seções",
       "loadingVenues": "[PT] Loading venues",
       "openEvent": "[PT] Open",
-      "openMap": "[PT] Open the full map",
+      "openMap": "Abrir o mapa completo",
       "createTrip": "[PT] Create trip",
-      "officialWebsite": "[PT] Official website",
+      "officialWebsite": "Site oficial",
       "favorite": "[PT] Save to favorites",
       "favorited": "[PT] Saved to favorites",
       "census": {
@@ -6429,7 +6429,7 @@
         "capitalOfRegion": "[PT] Capital of",
         "majorCity": "[PT] Major city",
         "region": "[PT] Region",
-        "timezone": "[PT] Timezone",
+        "timezone": "Fuso horário",
         "area": "[PT] Area",
         "elevation": "[PT] Elevation",
         "postalCodes": "[PT] Postal codes",
@@ -6468,7 +6468,7 @@
     "capital": "[PT] Capital",
     "regionalCapital": "[PT] Regional capital",
     "continentClear": "[PT] Clear",
-    "continentsTitle": "[PT] Continents",
+    "continentsTitle": "Continentes",
     "counting": "[PT] Counting…",
     "highRisk": "[PT] Criminalized",
     "inView": "[PT] {{count}} cities in the directory, ranked by how much of each one we hold.",
@@ -6480,7 +6480,7 @@
       "light_rail": "[PT] Light rail network",
       "tram": "[PT] Tram network"
     },
-    "openMap": "[PT] Open the map",
+    "openMap": "Abrir o mapa",
     "pridePill": "[PT] Pride · {{date}}",
     "continentCount_one": "[PT] {{count}} city",
     "continentCount_other": "[PT] {{count}} cities",
@@ -7617,7 +7617,7 @@
       "noData": "[PT] Rights data is not available for this location."
     },
     "loadingDetails": "[PT] Loading city details...",
-    "notFoundTitle": "[PT] City not found",
+    "notFoundTitle": "Cidade não encontrada",
     "notFoundDescription": "[PT] The city you're looking for doesn't exist.",
     "backToPlaces": "[PT] ← Back to Places",
     "similarCities": "[PT] Similar cities",

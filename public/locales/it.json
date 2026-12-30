@@ -497,8 +497,8 @@
       "resources": "Esplora risorse…",
       "personalities": "Incontra personalità…"
     },
-    "trending": "Trending",
-    "browse": "Browse",
+    "trending": "Di tendenza",
+    "browse": "Sfoglia",
     "recentSearches": "Recent searches",
     "clearRecent": "Clear recent searches",
     "savedLabel": "Saved",
@@ -506,12 +506,12 @@
     "saveThisSearch": "Save this search",
     "namePlaceholder": "Name…",
     "noSavedYet": "No saved searches yet.",
-    "loadMore": "Load more",
-    "loading": "Loading…",
+    "loadMore": "Carica altro",
+    "loading": "Caricamento…",
     "searchForQ": "Search for \"{{q}}\"",
-    "backToTop": "Back to top",
-    "openFilters": "Open filters",
-    "activeFilters": "Active filters",
+    "backToTop": "Torna su",
+    "openFilters": "Apri filtri",
+    "activeFilters": "Filtri attivi",
     "clearAll": "Clear all",
     "noMappable": "No mappable results in this view.",
     "voice": "Voice search",
@@ -524,13 +524,13 @@
     "unavailable": "Search is temporarily unavailable",
     "noResultsFor": "No results found for \"{{q}}\"",
     "scope": {
-      "all": "All",
+      "all": "Tutto",
       "venues": "Venues",
       "events": "Events",
       "marketplace": "Marketplace",
       "news": "News",
       "people": "People",
-      "cities": "Cities",
+      "cities": "Città",
       "places": "Places",
       "tags": "[IT] Tags",
       "history": "Storia",
@@ -541,15 +541,15 @@
     "quickLinks": {
       "places": "Places",
       "cities": "Cities",
-      "eventsWeekend": "Events this weekend",
+      "eventsWeekend": "Eventi questo weekend",
       "personalities": "Personalities",
       "marketplace": "Marketplace"
     },
     "kbd": {
       "navigate": "Navigate",
-      "select": "Select",
+      "select": "Seleziona",
       "complete": "Complete",
-      "close": "Close"
+      "close": "Chiudi"
     },
     "nearMeWithRadius": "Near me ({{km}}km)",
     "searchThisArea": "Search this area",
@@ -3546,7 +3546,7 @@
     "discover": "Discover",
     "destinationsTitle": "Where the scene lives.",
     "destinationsSubtitle": "Six cities our community keeps coming back to.",
-    "allCities": "All cities",
+    "allCities": "Tutte le città",
     "exploreCity": "Explore",
     "browseEyebrow": "The index",
     "browseTitle": "Browse everything.",
@@ -3615,7 +3615,7 @@
         "cities": "[IT] {{n}} cities",
         "inView": "[IT] {{n}} places in view"
       },
-      "invite": "[IT] Open the map"
+      "invite": "Apri la mappa"
     },
     "bornThisWeek": {
       "eyebrow": "[IT] Community history",
@@ -6390,12 +6390,12 @@
         "legalScope": "Leggi nazionali. Non è una valutazione della sicurezza locale."
       },
       "eyebrow": "[IT] City",
-      "sections": "[IT] Sections",
+      "sections": "Sezioni",
       "loadingVenues": "[IT] Loading venues",
       "openEvent": "[IT] Open",
-      "openMap": "[IT] Open the full map",
+      "openMap": "Apri la mappa completa",
       "createTrip": "[IT] Create trip",
-      "officialWebsite": "[IT] Official website",
+      "officialWebsite": "Sito ufficiale",
       "favorite": "[IT] Save to favorites",
       "favorited": "[IT] Saved to favorites",
       "census": {
@@ -6429,7 +6429,7 @@
         "capitalOfRegion": "[IT] Capital of",
         "majorCity": "[IT] Major city",
         "region": "[IT] Region",
-        "timezone": "[IT] Timezone",
+        "timezone": "Fuso orario",
         "area": "[IT] Area",
         "elevation": "[IT] Elevation",
         "postalCodes": "[IT] Postal codes",
@@ -6468,7 +6468,7 @@
     "capital": "[IT] Capital",
     "regionalCapital": "[IT] Regional capital",
     "continentClear": "[IT] Clear",
-    "continentsTitle": "[IT] Continents",
+    "continentsTitle": "Continenti",
     "counting": "[IT] Counting…",
     "highRisk": "[IT] Criminalized",
     "inView": "[IT] {{count}} cities in the directory, ranked by how much of each one we hold.",
@@ -6480,7 +6480,7 @@
       "light_rail": "[IT] Light rail network",
       "tram": "[IT] Tram network"
     },
-    "openMap": "[IT] Open the map",
+    "openMap": "Apri la mappa",
     "pridePill": "[IT] Pride · {{date}}",
     "continentCount_one": "[IT] {{count}} city",
     "continentCount_other": "[IT] {{count}} cities",
@@ -7617,7 +7617,7 @@
       "noData": "[IT] Rights data is not available for this location."
     },
     "loadingDetails": "[IT] Loading city details...",
-    "notFoundTitle": "[IT] City not found",
+    "notFoundTitle": "Città non trovata",
     "notFoundDescription": "[IT] The city you're looking for doesn't exist.",
     "backToPlaces": "[IT] ← Back to Places",
     "similarCities": "[IT] Similar cities",

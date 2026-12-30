@@ -507,8 +507,8 @@
       "resources": "Ресурсы…",
       "personalities": "Личности…"
     },
-    "trending": "Trending",
-    "browse": "Browse",
+    "trending": "Популярное",
+    "browse": "Обзор",
     "recentSearches": "Recent searches",
     "clearRecent": "Clear recent searches",
     "savedLabel": "Saved",
@@ -516,12 +516,12 @@
     "saveThisSearch": "Save this search",
     "namePlaceholder": "Name…",
     "noSavedYet": "No saved searches yet.",
-    "loadMore": "Load more",
-    "loading": "Loading…",
+    "loadMore": "Загрузить ещё",
+    "loading": "Загрузка…",
     "searchForQ": "Search for \"{{q}}\"",
-    "backToTop": "Back to top",
-    "openFilters": "Open filters",
-    "activeFilters": "Active filters",
+    "backToTop": "Наверх",
+    "openFilters": "Открыть фильтры",
+    "activeFilters": "Активные фильтры",
     "clearAll": "Clear all",
     "noMappable": "No mappable results in this view.",
     "voice": "Voice search",
@@ -534,13 +534,13 @@
     "unavailable": "Search is temporarily unavailable",
     "noResultsFor": "No results found for \"{{q}}\"",
     "scope": {
-      "all": "All",
+      "all": "Все",
       "venues": "Venues",
       "events": "Events",
       "marketplace": "Marketplace",
       "news": "News",
       "people": "People",
-      "cities": "Cities",
+      "cities": "Города",
       "places": "Places",
       "tags": "[RU] Tags",
       "history": "История",
@@ -551,15 +551,15 @@
     "quickLinks": {
       "places": "Places",
       "cities": "Cities",
-      "eventsWeekend": "Events this weekend",
+      "eventsWeekend": "События на выходных",
       "personalities": "Personalities",
       "marketplace": "Marketplace"
     },
     "kbd": {
       "navigate": "Navigate",
-      "select": "Select",
+      "select": "Выбрать",
       "complete": "Complete",
-      "close": "Close"
+      "close": "Закрыть"
     },
     "nearMeWithRadius": "Near me ({{km}}km)",
     "searchThisArea": "Search this area",
@@ -3606,7 +3606,7 @@
     "discover": "Discover",
     "destinationsTitle": "Where the scene lives.",
     "destinationsSubtitle": "Six cities our community keeps coming back to.",
-    "allCities": "All cities",
+    "allCities": "Все города",
     "exploreCity": "Explore",
     "browseEyebrow": "The index",
     "browseTitle": "Browse everything.",
@@ -3675,7 +3675,7 @@
         "cities": "[RU] {{n}} cities",
         "inView": "[RU] {{n}} places in view"
       },
-      "invite": "[RU] Open the map"
+      "invite": "Открыть карту"
     },
     "bornThisWeek": {
       "eyebrow": "[RU] Community history",
@@ -6470,12 +6470,12 @@
         "legalScope": "Национальные законы. Это не оценка местной безопасности."
       },
       "eyebrow": "[RU] City",
-      "sections": "[RU] Sections",
+      "sections": "Разделы",
       "loadingVenues": "[RU] Loading venues",
       "openEvent": "[RU] Open",
-      "openMap": "[RU] Open the full map",
+      "openMap": "Открыть полную карту",
       "createTrip": "[RU] Create trip",
-      "officialWebsite": "[RU] Official website",
+      "officialWebsite": "Официальный сайт",
       "favorite": "[RU] Save to favorites",
       "favorited": "[RU] Saved to favorites",
       "census": {
@@ -6509,7 +6509,7 @@
         "capitalOfRegion": "[RU] Capital of",
         "majorCity": "[RU] Major city",
         "region": "[RU] Region",
-        "timezone": "[RU] Timezone",
+        "timezone": "Часовой пояс",
         "area": "[RU] Area",
         "elevation": "[RU] Elevation",
         "postalCodes": "[RU] Postal codes",
@@ -6548,7 +6548,7 @@
     "capital": "[RU] Capital",
     "regionalCapital": "[RU] Regional capital",
     "continentClear": "[RU] Clear",
-    "continentsTitle": "[RU] Continents",
+    "continentsTitle": "Континенты",
     "counting": "[RU] Counting…",
     "highRisk": "[RU] Criminalized",
     "inView": "[RU] {{count}} cities in the directory, ranked by how much of each one we hold.",
@@ -6560,7 +6560,7 @@
       "light_rail": "[RU] Light rail network",
       "tram": "[RU] Tram network"
     },
-    "openMap": "[RU] Open the map",
+    "openMap": "Открыть карту",
     "pridePill": "[RU] Pride · {{date}}",
     "continentCount_one": "[RU] {{count}} city",
     "continentCount_other": "[RU] {{count}} cities",
@@ -7699,7 +7699,7 @@
       "noData": "[RU] Rights data is not available for this location."
     },
     "loadingDetails": "[RU] Loading city details...",
-    "notFoundTitle": "[RU] City not found",
+    "notFoundTitle": "Город не найден",
     "notFoundDescription": "[RU] The city you're looking for doesn't exist.",
     "backToPlaces": "[RU] ← Back to Places",
     "similarCities": "[RU] Similar cities",
