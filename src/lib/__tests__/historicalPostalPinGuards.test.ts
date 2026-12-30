@@ -106,3 +106,68 @@ it('runs the original rejected venue pin test only in a disposable synthetic dat
     await db.exec('reset role');
   });
 }, 60_000);
+
+it('retains the original conflicting-city-center guard regression with synthetic city candidates', async () => {
+  await withSyntheticDb(async (db) => {
+    await db.exec(`
+      create table public.cities(id uuid primary key,name text,region_code text,latitude numeric,longitude numeric,duplicate_of_id uuid,field_provenance jsonb);
+      -- Identity fallback sufficient for the two synthetic US state codes.
+      create function public.geo_subdivision_root(code text) returns text language sql immutable as $fn$select null::text$fn$;
+      create function public.haversine_m(lat1 numeric,lng1 numeric,lat2 numeric,lng2 numeric)
+      returns double precision language sql immutable parallel safe as $fn$
+        select case when lat1 is null or lat2 is null or lng1 is null or lng2 is null then null
+        else 2 * 6371000 * asin(sqrt(power(sin(radians((lat2-lat1)::double precision/2)),2)
+          + cos(radians(lat1::double precision))*cos(radians(lat2::double precision))
+          * power(sin(radians((lng2-lng1)::double precision/2)),2))) end
+      $fn$;
+      insert into public.cities values
+      ('10000000-0000-4000-8000-000000000001','Burlington','US-VT',44.4,-73.2,null,'{}'),
+      ('10000000-0000-4000-8000-000000000002','Synthetic reference','US-VT',44.5,-73.2,null,'{"city_place_audit":{"status":"reference_only"}}');
+    `);
+    // Reconstruct the exact predecessor function from its existing repo source,
+    // not its broader migration (which contains unrelated production writers).
+    const predecessor = migration('99991791810004_entity_location_country_consistency');
+    const start = predecessor.indexOf('CREATE OR REPLACE FUNCTION public.city_region_pick(');
+    const end = predecessor.indexOf('$function$;', start);
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    await db.exec(predecessor.slice(start, end + '$function$;'.length));
+    await db.exec(`revoke all on function public.city_region_pick(uuid[],text,numeric,numeric,boolean) from public,anon,authenticated;
+      grant execute on function public.city_region_pick(uuid[],text,numeric,numeric,boolean) to service_role;`);
+    // Apply only the preceding exact region-picker patch subsection. Its
+    // spaced match anchors protect four later branches, not the first
+    // coordinate branch. Never run the rest of this historic writer/cron file.
+    const integrity = migration('99991798480977_city_link_integrity');
+    const patchStart = integrity.indexOf(
+      'do $patch$\ndeclare\n  d text; before_text text; after_text text;',
+    );
+    const patchEnd = integrity.indexOf('  execute d;', patchStart);
+    expect(patchStart).toBeGreaterThan(-1);
+    expect(patchEnd).toBeGreaterThan(patchStart);
+    await db.exec(
+      integrity.slice(patchStart, patchEnd + '  execute d;'.length) + '\nend\n$patch$;',
+    );
+    await db.exec(migration('20261230164842_guard_conflicting_city_centers'));
+    expect(
+      (
+        await db.query(`
+      select md5(prosrc) as body,md5(pg_get_functiondef(oid)) as definition,prosecdef,
+        has_function_privilege('anon',oid,'EXECUTE') as anon_execute,
+        has_function_privilege('authenticated',oid,'EXECUTE') as auth_execute,
+        has_function_privilege('service_role',oid,'EXECUTE') as service_execute
+      from pg_proc where oid=to_regprocedure('public.city_region_pick(uuid[],text,numeric,numeric,boolean)')
+    `)
+      ).rows,
+    ).toEqual([
+      {
+        body: 'a0e0a214998a4cceeb964a37918c310f',
+        definition: '1b386c8a8309636950070af57a0369c8',
+        prosecdef: false,
+        anon_execute: false,
+        auth_execute: false,
+        service_execute: true,
+      },
+    ]);
+    await db.exec(read('supabase/tests/guard_conflicting_city_centers.sql'));
+  });
+}, 60_000);
