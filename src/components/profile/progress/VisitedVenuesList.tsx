@@ -57,7 +57,7 @@ export function VisitedVenuesList() {
                   >
                     {v.images?.[0] && (
                       <div
-                        className="w-20 h-20 shrink-0 bg-muted bg-cover bg-center"
+                        className="w-20 h-20 shrink-0 bg-muted bg-contain bg-no-repeat bg-center"
                         style={{ backgroundImage: `url(${toR2ImageUrl(v.images[0])})` }}
                         aria-hidden
                       />
