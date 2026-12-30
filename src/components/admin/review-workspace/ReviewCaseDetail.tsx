@@ -1,3 +1,4 @@
+import { PersonalityManualReceiptReview } from './PersonalityManualReceiptReview';
 import { CityBoundaryReviewContext } from './CityBoundaryReviewContext';
 import { isCityBoundaryReview } from './cityBoundaryReview';
 import { JevReviewStatus } from './JevReviewStatus';
@@ -295,6 +296,14 @@ export function ReviewCaseDetail({
                 </Button>
               </div>
             )}
+            <PersonalityManualReceiptReview
+              data={data}
+              caseId={info.id}
+              unavailable={query.isError}
+              busy={busy || decisionPending}
+              refreshing={query.isFetching}
+              refreshVersion={query.dataUpdatedAt}
+            />
             {info.family === 'artwork' && (
               <div>
                 {info.family === 'artwork' && (
