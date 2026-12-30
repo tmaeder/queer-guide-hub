@@ -340,11 +340,6 @@ SQL
       ;;
     99991796193556|99991796194555|99991796195266|99991796195405|99991796593840|99991796599607|99991796599608|99991796599609|99991797459653|99991797500747|99991797500748)
       psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 -f "$f" ;;
-    20261230105007)
-      # Take the migration's NOWAIT locks before replay so local snapshot maintenance can finish.
-      psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 \
-        -c "set local lock_timeout = '30s'; lock table public.organizations, public.venues, public.events, public.festivals, public.hotels in share row exclusive mode;" \
-        -f "$f" ;;
     *) psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -f "$f" ;;
   esac
 done

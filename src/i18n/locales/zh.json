@@ -9666,7 +9666,7 @@
     "when": {
       "tonight": "今晚",
       "this-weekend": "本周末",
-      "next-7-days": "未来7天",
+      "next-7-days": "7 天",
       "pickDay": "选择日期",
       "label": "时间",
       "any": "不限时间",
@@ -9674,7 +9674,7 @@
         "any": "不限",
         "tonight": "今晚",
         "this-weekend": "周末",
-        "next-7-days": "7天"
+        "next-7-days": "7 天"
       }
     },
     "events": {

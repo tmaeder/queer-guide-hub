@@ -9883,16 +9883,16 @@
   "goingOut": {
     "when": {
       "tonight": "الليلة",
-      "this-weekend": "عطلة نهاية الأسبوع هذه",
-      "next-7-days": "الأيام السبعة القادمة",
-      "pickDay": "اختر تاريخًا",
+      "this-weekend": "عطلة نهاية الأسبوع",
+      "next-7-days": "٧ أيام",
+      "pickDay": "اختر يومًا",
       "label": "متى",
       "any": "أي وقت",
       "short": {
         "any": "أي وقت",
         "tonight": "الليلة",
         "this-weekend": "نهاية الأسبوع",
-        "next-7-days": "الأيام السبعة"
+        "next-7-days": "٧ أيام"
       }
     },
     "events": {

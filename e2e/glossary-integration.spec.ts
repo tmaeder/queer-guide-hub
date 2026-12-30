@@ -55,12 +55,8 @@ test.describe('glossary hover cards', () => {
     const chip = page.locator('main a[data-tag-slug]').first();
     await expect(chip).toBeVisible({ timeout: 30_000 });
     await chip.scrollIntoViewIfNeeded();
+    await chip.hover();
     const hoverCard = page.locator('[data-radix-popper-content-wrapper]');
-    // The village header can shift while the pointer waits for the hover delay.
-    await expect.poll(async () => {
-      if (!(await chip.evaluate((el) => el.matches(':hover')))) await chip.hover();
-      return hoverCard.isVisible();
-    }).toBe(true);
     await expect(hoverCard).toBeVisible();
     await expect(hoverCard.getByRole('link', { name: 'Read the entry' })).toBeVisible();
 

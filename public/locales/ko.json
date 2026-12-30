@@ -9666,7 +9666,7 @@
     "when": {
       "tonight": "오늘 밤",
       "this-weekend": "이번 주말",
-      "next-7-days": "향후 7일",
+      "next-7-days": "7일간",
       "pickDay": "날짜 선택",
       "label": "언제",
       "any": "언제든지",
