@@ -87,7 +87,7 @@ export default function Auth() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resetSent, setResetSent] = useState(false);
-  const [loginData, setLoginData] = useState({ email: '', password: '' });
+  const [resetEmail, setResetEmail] = useState('');
   // Set by Signup the moment it submits. Only then is a signed-in `user` the
   // account being created; a user who was already signed in when they opened
   // ?mode=signup must be sent on, or they could create a second account.
@@ -119,9 +119,12 @@ export default function Auth() {
     return null;
   }
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!loginData.email || !loginData.password) {
+    const fields = new FormData(e.currentTarget);
+    const email = fields.get('email');
+    const password = fields.get('password');
+    if (typeof email !== 'string' || !email || typeof password !== 'string' || !password) {
       setError(t('auth.errors.fillAllFields', 'Please fill in all fields'));
       return;
     }
@@ -132,11 +135,7 @@ export default function Auth() {
     setIsLoading(true);
     setError(null);
     try {
-      const { error: signInError } = await signIn(
-        loginData.email,
-        loginData.password,
-        captchaToken ?? undefined,
-      );
+      const { error: signInError } = await signIn(email, password, captchaToken ?? undefined);
       if (signInError) {
         const message = errorMessage(signInError);
         // Turnstile tokens are single-use — refresh for the next attempt.
@@ -161,9 +160,10 @@ export default function Auth() {
     }
   };
 
-  const handleForgot = async (e: React.FormEvent) => {
+  const handleForgot = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!loginData.email) {
+    const email = new FormData(e.currentTarget).get('email');
+    if (typeof email !== 'string' || !email) {
       setError(t('auth.errors.emailRequired', 'Email is required'));
       return;
     }
@@ -173,12 +173,13 @@ export default function Auth() {
     }
     setIsLoading(true);
     setError(null);
-    const { error: resetError } = await resetPassword(loginData.email, captchaToken ?? undefined);
+    const { error: resetError } = await resetPassword(email, captchaToken ?? undefined);
     setIsLoading(false);
     if (resetError) {
       resetCaptcha();
       setError(errorMessage(resetError));
     } else {
+      setResetEmail(email);
       setResetSent(true);
     }
   };
@@ -214,178 +215,168 @@ export default function Auth() {
           className="flex items-center justify-center"
           style={{ minHeight: 'calc(100vh - 6rem)' }}
         >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={mode}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={tweens.fast}
-            >
-              <Card>
-                <CardHeader>
-                  <div className="flex flex-col gap-4">
-                    {/* The logo is the wordmark alone (Brand Guidelines §03:
+          <div>
+            <Card>
+              <CardHeader>
+                <div className="flex flex-col gap-4">
+                  {/* The logo is the wordmark alone (Brand Guidelines §03:
                         "It carries no symbol, no container and no colour").
                         This was a lucide heart beside "Queer Guide" in Space
                         Grotesk — a symbol the brand does not own, and the wrong
                         case: §03 is always lowercase, always with the dot. */}
-                    <div className="flex items-center justify-center">
-                      <Wordmark className="text-title text-foreground" />
-                    </div>
-                    {/* The card is the whole page, so its title is the page's h1. */}
-                    <CardTitle as="h1">
-                      {mode === 'forgot'
-                        ? t('auth.resetPassword', 'Reset password')
-                        : t('auth.welcomeBack', 'Welcome back')}
-                    </CardTitle>
-                    <CardDescription>
-                      {mode === 'forgot'
-                        ? t('auth.forgotBlurb', "We'll email you a reset link.")
-                        : t('auth.signinBlurb', 'Sign in to continue')}
-                    </CardDescription>
+                  <div className="flex items-center justify-center">
+                    <Wordmark className="text-title text-foreground" />
                   </div>
-                </CardHeader>
+                  {/* The card is the whole page, so its title is the page's h1. */}
+                  <CardTitle as="h1">
+                    {mode === 'forgot'
+                      ? t('auth.resetPassword', 'Reset password')
+                      : t('auth.welcomeBack', 'Welcome back')}
+                  </CardTitle>
+                  <CardDescription>
+                    {mode === 'forgot'
+                      ? t('auth.forgotBlurb', "We'll email you a reset link.")
+                      : t('auth.signinBlurb', 'Sign in to continue')}
+                  </CardDescription>
+                </div>
+              </CardHeader>
 
-                <CardContent>
-                  <div className="flex flex-col gap-6">
-                    {error && (
-                      <Alert variant="destructive" role="alert">
-                        <AlertDescription>{error}</AlertDescription>
-                      </Alert>
-                    )}
+              <CardContent>
+                <div className="flex flex-col gap-6">
+                  {error && (
+                    <Alert variant="destructive" role="alert">
+                      <AlertDescription>{error}</AlertDescription>
+                    </Alert>
+                  )}
 
-                    {mode === 'signin' && (
-                      <>
-                        <PasskeyButton mode="signin" />
-                        {OAUTH_ENABLED && <OAuthButtons onError={setError} />}
-                        <div className="flex items-center gap-4" role="separator">
-                          <span className="h-px flex-1 bg-border-hairline" aria-hidden />
-                          <span className="text-2xs uppercase tracking-label text-muted-foreground">
-                            {t('auth.orWithEmail', 'Or with email')}
-                          </span>
-                          <span className="h-px flex-1 bg-border-hairline" aria-hidden />
-                        </div>
-                      </>
-                    )}
+                  {mode === 'signin' && (
+                    <>
+                      <PasskeyButton mode="signin" />
+                      {OAUTH_ENABLED && <OAuthButtons onError={setError} />}
+                      <div className="flex items-center gap-4" role="separator">
+                        <span className="h-px flex-1 bg-border-hairline" aria-hidden />
+                        <span className="text-2xs uppercase tracking-label text-muted-foreground">
+                          {t('auth.orWithEmail', 'Or with email')}
+                        </span>
+                        <span className="h-px flex-1 bg-border-hairline" aria-hidden />
+                      </div>
+                    </>
+                  )}
 
-                    {resetSent ? (
-                      <Alert>
-                        <AlertDescription>
-                          {t('auth.resetSent', 'Check your email for a password reset link.')}
-                        </AlertDescription>
-                      </Alert>
-                    ) : (
-                      <form onSubmit={mode === 'forgot' ? handleForgot : handleLogin}>
-                        <div className="flex flex-col gap-4">
-                          <FloatingInput
-                            label={t('auth.fields.email', 'Email')}
-                            type="email"
-                            autoComplete="email"
-                            value={loginData.email}
-                            onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
-                            disabled={isLoading}
-                            className="rounded-element"
-                            required
-                          />
+                  {resetSent ? (
+                    <Alert>
+                      <AlertDescription>
+                        {t('auth.resetSent', 'Check your email for a password reset link.')}
+                      </AlertDescription>
+                    </Alert>
+                  ) : (
+                    <form method="post" onSubmit={mode === 'forgot' ? handleForgot : handleLogin}>
+                      <div className="flex flex-col gap-4">
+                        <FloatingInput
+                          label={t('auth.fields.email', 'Email')}
+                          type="email"
+                          autoComplete="email"
+                          name="email"
+                          defaultValue={resetEmail}
+                          disabled={isLoading}
+                          className="rounded-element"
+                          required
+                        />
 
-                          {mode === 'signin' && (
-                            <div className="flex flex-col gap-2">
-                              <div className="flex justify-between items-center">
-                                <Label htmlFor="password">
-                                  {t('auth.fields.password', 'Password')}
-                                </Label>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => {
-                                    setMode('forgot');
-                                    setError(null);
-                                  }}
-                                >
-                                  {t('auth.forgotPassword', 'Forgot password?')}
-                                </Button>
-                              </div>
-                              <div className="relative">
-                                <Input
-                                  id="password"
-                                  type={showPassword ? 'text' : 'password'}
-                                  autoComplete="current-password"
-                                  value={loginData.password}
-                                  onChange={(e) =>
-                                    setLoginData({ ...loginData, password: e.target.value })
-                                  }
-                                  disabled={isLoading}
-                                  className="rounded-element pe-12"
-                                  required
-                                />
-                                {/* Inside the field, end-aligned. */}
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon"
-                                  className="absolute inset-y-0 end-0 my-auto"
-                                  onClick={() => setShowPassword(!showPassword)}
-                                  disabled={isLoading}
-                                  aria-label={
-                                    showPassword
-                                      ? t('auth.hidePassword', 'Hide password')
-                                      : t('auth.showPassword', 'Show password')
-                                  }
-                                >
-                                  {showPassword ? (
-                                    <EyeOff className="w-4 h-4" />
-                                  ) : (
-                                    <Eye className="w-4 h-4" />
-                                  )}
-                                </Button>
-                              </div>
+                        {mode === 'signin' && (
+                          <div className="flex flex-col gap-2">
+                            <div className="flex justify-between items-center">
+                              <Label htmlFor="password">
+                                {t('auth.fields.password', 'Password')}
+                              </Label>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  setShowPassword(false);
+                                  setMode('forgot');
+                                  setError(null);
+                                }}
+                              >
+                                {t('auth.forgotPassword', 'Forgot password?')}
+                              </Button>
                             </div>
-                          )}
+                            <div className="relative">
+                              <Input
+                                id="password"
+                                type={showPassword ? 'text' : 'password'}
+                                autoComplete="current-password"
+                                name="password"
+                                disabled={isLoading}
+                                className="rounded-element pe-12"
+                                required
+                              />
+                              {/* Inside the field, end-aligned. */}
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="absolute inset-y-0 end-0 my-auto"
+                                onClick={() => setShowPassword(!showPassword)}
+                                disabled={isLoading}
+                                aria-label={
+                                  showPassword
+                                    ? t('auth.hidePassword', 'Hide password')
+                                    : t('auth.showPassword', 'Show password')
+                                }
+                              >
+                                {showPassword ? (
+                                  <EyeOff className="w-4 h-4" />
+                                ) : (
+                                  <Eye className="w-4 h-4" />
+                                )}
+                              </Button>
+                            </div>
+                          </div>
+                        )}
 
-                          {captcha}
+                        {captcha}
 
-                          <Button
-                            type="submit"
-                            disabled={isLoading || (captchaRequired && !captchaToken)}
-                          >
-                            {isLoading && <TrackLoader size={16} className="mr-2" />}
-                            {mode === 'forgot'
-                              ? t('auth.sendResetLink', 'Send reset link')
-                              : t('auth.signIn', 'Sign in')}
-                          </Button>
-                        </div>
-                      </form>
-                    )}
-
-                    <div className="text-center pt-4">
-                      {mode === 'forgot' ? (
                         <Button
-                          variant="ghost"
-                          onClick={() => {
-                            setMode('signin');
-                            setError(null);
-                            setResetSent(false);
-                          }}
+                          type="submit"
+                          disabled={isLoading || (captchaRequired && !captchaToken)}
                         >
-                          <span className="text-sm text-muted-foreground">
-                            {t('auth.backToSignIn', 'Back to sign in')}
-                          </span>
+                          {isLoading && <TrackLoader size={16} className="mr-2" />}
+                          {mode === 'forgot'
+                            ? t('auth.sendResetLink', 'Send reset link')
+                            : t('auth.signIn', 'Sign in')}
                         </Button>
-                      ) : (
-                        <Button variant="ghost" onClick={() => setMode('signup')}>
-                          <span className="text-sm text-muted-foreground">
-                            {t('auth.noAccount', "Don't have an account? Create one")}
-                          </span>
-                        </Button>
-                      )}
-                    </div>
+                      </div>
+                    </form>
+                  )}
+
+                  <div className="text-center pt-4">
+                    {mode === 'forgot' ? (
+                      <Button
+                        variant="ghost"
+                        onClick={() => {
+                          setMode('signin');
+                          setError(null);
+                          setResetSent(false);
+                        }}
+                      >
+                        <span className="text-sm text-muted-foreground">
+                          {t('auth.backToSignIn', 'Back to sign in')}
+                        </span>
+                      </Button>
+                    ) : (
+                      <Button variant="ghost" onClick={() => setMode('signup')}>
+                        <span className="text-sm text-muted-foreground">
+                          {t('auth.noAccount', "Don't have an account? Create one")}
+                        </span>
+                      </Button>
+                    )}
                   </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          </AnimatePresence>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </PageContainer>
     </div>
