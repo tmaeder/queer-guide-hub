@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   addDays,
@@ -1070,13 +1071,12 @@ export function PersonalisedTripPackages() {
                   height={320}
                   priority
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
-                  <p className="text-2xs font-bold uppercase tracking-wide text-white/80">
+                <div className="p-6 text-card-foreground sm:p-8">
+                  <p className="text-2xs font-bold uppercase tracking-wide text-muted-foreground">
                     {tp('yourPackage', 'Your package')}
                   </p>
                   <h3 className="mt-2 max-w-2xl text-headline font-bold">{best.title}</h3>
-                  <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/85">
+                  <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
                     <span className="inline-flex items-center gap-1">
                       <MapPin size={15} /> {best.cities}
                     </span>
@@ -1343,13 +1343,12 @@ export function PersonalisedTripPackages() {
                   alt={tp('coverAlt', '{{city}} travel inspiration', { city: best.cities })}
                   height={240}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
-                  <p className="text-2xs font-bold uppercase tracking-label text-white/80">
+                <div className="p-6 text-card-foreground sm:p-8">
+                  <p className="text-2xs font-bold uppercase tracking-label text-muted-foreground">
                     {tp('yourEscape', 'Your escape')}
                   </p>
                   <h3 className="mt-1 text-headline font-bold leading-tight">{best.title}</h3>
-                  <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/85">
+                  <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
                     <span className="inline-flex items-center gap-1.5">
                       <MapPin size={14} aria-hidden /> {best.cities}
                     </span>
@@ -1541,7 +1540,7 @@ export function PersonalisedTripPackages() {
                   'The best matches for your choices. Pick one to see the package.',
                 )}
               />
-              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div ref={packPhotoGrid} className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {ranked.slice(0, 6).map((template) => (
                   <button
                     key={template.id}

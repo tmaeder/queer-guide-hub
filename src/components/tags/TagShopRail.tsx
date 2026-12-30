@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/ui/card';
 import { CardHoverEffect } from '@/components/effects/CardHoverEffect';
@@ -46,7 +47,7 @@ export function TagShopRail({ items, tagSlug }: { items: TagMarketplaceItem[]; t
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div ref={packPhotoGrid} className="grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {visible.map((m) => {
           const eyebrow = m.brand ?? m.business_name ?? null;
           const price = priceLine(m);

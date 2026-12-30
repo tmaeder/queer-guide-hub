@@ -10,15 +10,12 @@ interface EventGridViewProps {
   onUpdateAttendance?: (eventId: string, status: 'going' | 'interested' | 'not_going') => void;
 }
 
-/**
- * Even grid of EventCards — the same columns as the venues grid. It was a
- * mosaic whose first tiles spanned half the row, which blew an image-less
- * card's station plate up to ~650px and, on a short list, left two giant
- * cards and nothing else.
- */
 export function EventGridView({ events, onViewDetails, onUpdateAttendance }: EventGridViewProps) {
   return (
-    <StaggerGrid className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+    <StaggerGrid
+      packPhotos
+      className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:gap-6 md:grid-cols-3 lg:grid-cols-4"
+    >
       {events.map((event) => (
         <EventCard
           key={event.id}

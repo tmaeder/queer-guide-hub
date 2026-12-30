@@ -116,7 +116,7 @@ export function BrandSpotlight() {
                         optimizedUrl={asset.optimized_url ?? null}
                         thumbnailUrl={asset.thumbnail_url ?? null}
                         alt=""
-                        aspect="square"
+                        aspect="card"
                         rounded="none"
                         fallbackEntityType="marketplace"
                         fallbackKey={l.id}

@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -69,7 +70,7 @@ const GRID = 'grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-
 
 function CardGrid({ count }: { count: number }) {
   return (
-    <div className={GRID}>
+    <div ref={packPhotoGrid} className={GRID}>
       {Array.from({ length: count }).map((_, i) => (
         <Skeleton key={i} variant="rectangular" height={300} className="rounded-container" />
       ))}
@@ -111,7 +112,7 @@ function OverviewSection({
       {isLoading ? (
         <CardGrid count={4} />
       ) : (
-        <div className={GRID}>
+        <div ref={packPhotoGrid} className={GRID}>
           {orgs.map((org) => (
             <OrganizationCard key={org.id} org={org} />
           ))}
@@ -407,7 +408,7 @@ export default function Organizations() {
           )}
         </div>
       ) : (
-        <div className={GRID}>
+        <div ref={packPhotoGrid} className={GRID}>
           {orgs.map((org) => (
             <OrganizationCard key={org.id} org={org} />
           ))}
