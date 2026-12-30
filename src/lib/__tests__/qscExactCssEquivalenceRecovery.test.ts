@@ -102,7 +102,7 @@ const guardRows=(await db.query<{id:string;rowhash:string;sourcehash:string;acce
  (select md5(jsonb_agg(to_jsonb(i) order by i.id)::text) from public.event_quality_issues i where i.event_id=e.id and i.status='accepted' and i.issue_code='NAMED_VENUE_UNLINKED') acceptedhash
  from public.events e order by e.id`)).rows;
 const guardValues=guardRows.map((x,i)=>` (${q(x.id)}::uuid,${q(h(dirty))},${q(h(plain))},${q(version)}::timestamptz,${q(i===1?mapHash.old:h('{}'))},${q(i===1?mapHash.new:h('{}'))},${q(x.rowhash)},${q(x.sourcehash)},${q(x.acceptedhash)})`).join(',\n');
-const candidate=substitute(recovery).replace(/(INSERT INTO pg_temp.qsc_css85_guard VALUES\n)[\s\S]*?(;\n  IF \(SELECT count\(\*\) FROM pg_temp.qsc_css85_guard\)) <> 85/,(_m,a,b)=>a+guardValues+b+' <> 4');
+const candidate=substitute(recovery).replace(/(INSERT INTO pg_temp.qsc_css85_guard VALUES\n)[\s\S]*?(;\n {2}IF \(SELECT count\(\*\) FROM pg_temp.qsc_css85_guard\)) <> 85/,(_m,a,b)=>a+guardValues+b+' <> 4');
 // A sanitized CI snapshot may have no matching events, or public events with
 // private source receipts omitted. Both remain strict skips, never approvals.
 await db.exec('begin; delete from public.event_sources; delete from public.event_quality_issues; delete from api_private.event_description_jobs; delete from public.events;');

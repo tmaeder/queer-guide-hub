@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { mirrorActivity } from '@/hooks/blueskyActivity';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -8,6 +9,7 @@ const MAX_CHECKIN_DISTANCE_METERS = 100; // 100 meters radius
 export function useVenueCheckins() {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const getCurrentLocation = (): Promise<GeolocationPosition> => {
     return new Promise((resolve, reject) => {
@@ -56,8 +58,11 @@ export function useVenueCheckins() {
         // Check if user is within check-in radius
         if (distance > MAX_CHECKIN_DISTANCE_METERS) {
           toast({
-            title: 'Too far from venue',
-            description: `You must be within ${MAX_CHECKIN_DISTANCE_METERS}m of the venue to check in. You are ${Math.round(distance)}m away.`,
+            title: t('venues.checkInDialog.tooFarTitle'),
+            description: t('venues.checkInDialog.tooFarBody', {
+              max: MAX_CHECKIN_DISTANCE_METERS,
+              distance: Math.round(distance),
+            }),
             variant: 'destructive',
           });
           return { success: false, distance };
@@ -86,30 +91,32 @@ export function useVenueCheckins() {
           mirrorActivity({ kind: 'checkin', entityType: 'venue', entityId: venueId });
 
         toast({
-          title: 'Successfully checked in!',
-          description: `You've checked in at this venue. Your location data will be ${privacySettings.isPublic ? 'visible to friends' : 'kept private'}.`,
+          title: t('venues.checkInDialog.successTitle'),
+          description: privacySettings.isPublic
+            ? t('venues.checkInDialog.successPublic')
+            : t('venues.checkInDialog.successPrivate'),
         });
 
         return { success: true, distance, checkin: data };
       } catch (error: unknown) {
         console.error('Check-in error:', error);
-        const err = error as { code?: number; message?: string };
+        const err = error as { code?: number };
         if (err.code === 1) {
           toast({
-            title: 'Location permission denied',
-            description: 'Please allow location access to check in at venues.',
+            title: t('venues.checkInDialog.deniedTitle'),
+            description: t('venues.checkInDialog.deniedBody'),
             variant: 'destructive',
           });
         } else if (err.code === 3) {
           toast({
-            title: 'Location timeout',
-            description: 'Unable to get your location. Please try again.',
+            title: t('venues.checkInDialog.timeoutTitle'),
+            description: t('venues.checkInDialog.timeoutBody'),
             variant: 'destructive',
           });
         } else {
           toast({
-            title: 'Check-in failed',
-            description: err.message || 'Unable to check in. Please try again.',
+            title: t('venues.checkInDialog.failedTitle'),
+            description: t('venues.checkInDialog.failedBody'),
             variant: 'destructive',
           });
         }
@@ -119,7 +126,7 @@ export function useVenueCheckins() {
         setLoading(false);
       }
     },
-    [toast],
+    [toast, t],
   );
 
   const getVenueCheckins = useCallback(async (venueId: string) => {

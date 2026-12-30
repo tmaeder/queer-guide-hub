@@ -1,5 +1,5 @@
 import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
@@ -122,34 +122,10 @@ function useCrmWrite<T>(name: string, onSaved?: (data: T | null) => void, ensure
       if (name === 'crm_note') toast.success('Note saved');
       if (name === 'crm_contact_save')
         toast.success(args.p_remove ? 'Contact removed' : 'Contact saved');
-      if (name === 'crm_ticket_link' || args.p_ticket) {
-        const id = args.p_id ?? data;
-        toast.success(
-          args.p_remove ? 'Ticket unlinked' : 'Ticket linked',
-          id
-            ? {
-                action: {
-                  label: 'Undo',
-                  onClick: async () => {
-                    try {
-                      await crmRpc('crm_ticket_link', {
-                        p_id: id,
-                        p_ticket: args.p_ticket,
-                        p_remove: !args.p_remove,
-                      });
-                      toast.success('Ticket link restored');
-                      void cache.invalidateQueries({ queryKey: key });
-                    } catch (error) {
-                      toast.error(
-                        error instanceof Error ? error.message : 'Could not restore ticket link',
-                      );
-                    }
-                  },
-                },
-              }
-            : undefined,
-        );
-      }
+      // Ticket-link RPCs can be idempotent and have no link revision token.
+      // An inverse "Undo" could erase another staff member's later decision.
+      if (name === 'crm_ticket_link' || args.p_ticket)
+        toast.success(args.p_remove ? 'Ticket unlinked' : 'Ticket linked');
       // A committed write must not wait for directory or Inbox reads.
       const record = args.p_relationship ?? args.p_id;
       void cache.invalidateQueries({
@@ -193,17 +169,27 @@ export function TicketRelationship({
 }) {
   const linked = useTicketRelationship(ticket);
   const [open, setOpen] = useState(false);
-  const [search, setSearch] = useState(address);
+  // The sender address and later search text are confidential; never use
+  // either as a query-cache key or encode them in the navigation URL.
+  const searchSession = useId();
+  const [localSearch, setLocalSearch] = useState({ text: address, revision: 0 });
+  const search = localSearch.text;
+  const setSearch = (text: string) =>
+    setLocalSearch((previous) =>
+      previous.text === text ? previous : { text, revision: previous.revision + 1 },
+    );
   const [creating, setCreating] = useState(false);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [ticketPage, setTicketPage] = useState(0);
   const [activityPage, setActivityPage] = useState(0);
   const staff = useContactCenterStaff();
   const key = useCrmKey();
-  const query = useDebounce(search.trim(), 250);
+  const debounced = useDebounce(localSearch, 250);
+  const query = debounced.text.trim();
   const matches = useQuery({
-    queryKey: [...key, 'list', query, 'all', 'all', 0],
+    queryKey: [...key, 'list', searchSession, debounced.revision, 'all', 'all', 0],
     enabled: !!key[1] && linked.isSuccess && !linked.data && open && query.length >= 2,
+    gcTime: 0,
     queryFn: () =>
       crmRpc<Queue>('crm_queue', { p_query: query, p_view: 'all', p_stage: 'all', p_page: 0 }),
   });
@@ -371,8 +357,31 @@ export default function RelationshipWorkspace() {
   const key = useCrmKey();
   const staff = useContactCenterStaff();
   const names = new Map(staff.data?.map((person) => [person.id, person.name]));
-  const search = params.get('q') ?? '';
-  const query = useDebounce(search.trim(), 250);
+  // Search includes private notes and email. Do not persist it in URLs, query
+  // keys, history or navigation; the only remote consumer is the admin RPC.
+  const searchSession = useId();
+  const [localSearch, setLocalSearch] = useState({ text: '', revision: 0 });
+  const search = localSearch.text;
+  const setSearch = (text: string) =>
+    setLocalSearch((previous) =>
+      previous.text === text ? previous : { text, revision: previous.revision + 1 },
+    );
+  const debounced = useDebounce(localSearch, 250);
+  const query = debounced.text.trim();
+  // Legacy deep links may already contain sensitive search text. Discard it
+  // without querying or restoring it; replace, never add a history entry.
+  useEffect(() => {
+    if (!params.has('q')) return;
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete('q');
+        next.delete('page');
+        return next;
+      },
+      { replace: true },
+    );
+  }, [params, setParams]);
   const section = params.get('section');
   const view =
     params.get('scope') ?? (section === 'members' || section === 'businesses' ? section : 'all');
@@ -383,8 +392,9 @@ export default function RelationshipWorkspace() {
   const org = params.get('org');
   const member = params.get('person') ?? (section === 'members' ? null : params.get('member'));
   const list = useQuery({
-    queryKey: [...key, 'list', query, view, stage, page],
-    enabled: !!key[1],
+    queryKey: [...key, 'list', searchSession, debounced.revision, view, stage, page],
+    enabled: !!key[1] && !params.has('q'),
+    gcTime: 0,
     queryFn: () =>
       crmRpc<Queue>('crm_queue', { p_query: query, p_view: view, p_stage: stage, p_page: page }),
   });
@@ -400,6 +410,7 @@ export default function RelationshipWorkspace() {
   useEffect(() => {
     if (
       !first ||
+      params.has('q') ||
       !window.matchMedia?.('(min-width: 1024px)').matches ||
       query !== search.trim() ||
       ['relationship', 'org', 'member', 'person', 'ticket', 'new', 'queue'].some((name) =>
@@ -433,6 +444,7 @@ export default function RelationshipWorkspace() {
     setParams(
       (current) => {
         const next = new URLSearchParams(current);
+        next.delete('q');
         for (const [k, v] of Object.entries(values)) {
           if (v) next.set(k, v);
           else next.delete(k);
@@ -514,19 +526,19 @@ export default function RelationshipWorkspace() {
             aria-label="Search all records"
             placeholder="Name, email, note or #ticket…"
             value={search}
-            onChange={(e) =>
+            onChange={(e) => {
+              setSearch(e.target.value);
               change(
                 {
                   ...clear,
-                  q: e.target.value || null,
                   section: null,
                   scope: e.target.value ? 'all' : view,
                   stage: null,
                   page: null,
                 },
                 true,
-              )
-            }
+              );
+            }}
           />
           <div role="group" aria-label="Queue filters" className="flex flex-wrap gap-1">
             {filters.map(([scope, label]) => (
@@ -619,16 +631,16 @@ export default function RelationshipWorkspace() {
                   <p>{view === 'due' ? 'No follow-ups due.' : 'No matching records.'}</p>
                   <Button
                     variant="outline"
-                    onClick={() =>
+                    onClick={() => {
+                      setSearch('');
                       change({
                         ...clear,
-                        q: null,
                         scope: 'all',
                         stage: null,
                         section: null,
                         page: null,
-                      })
-                    }
+                      });
+                    }}
                   >
                     Show all records
                   </Button>
