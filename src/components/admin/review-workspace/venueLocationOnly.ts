@@ -37,6 +37,24 @@ export function isVenueCityLinkCorrectionReview(item: ReviewItem): boolean {
   );
 }
 
+// This is only a UI prefilter for three independently verified cases. The
+// server binds the exact current record, receipt, canonical city and fingerprint.
+const PILOT_REVIEW_IDS = new Set([
+  'f4c27d17-5b35-4bc3-88a2-24ce9e9bef29',
+  'e1781780-97d9-4c9a-97a3-cc9ad1513987',
+  '79f53871-8aac-4232-abd1-efb6b6e0d12d',
+]);
+
+export function isCabaRegionReview(item: ReviewItem): boolean {
+  const details = item.meta.details as Record<string, unknown> | undefined;
+  return (
+    isVenueCityLinkCorrectionReview(item) &&
+    PILOT_REVIEW_IDS.has(item.id) &&
+    details?.reason === 'region conflict' &&
+    details.expected_region === 'AR-B'
+  );
+}
+
 interface Candidate {
   id: string;
   name: string;
