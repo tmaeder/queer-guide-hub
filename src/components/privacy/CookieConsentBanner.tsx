@@ -1,3 +1,4 @@
+import { getCspNonce } from '@/lib/cspNonce';
 import { Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Cookie } from '@/components/icons';
@@ -60,30 +61,28 @@ export function CookieConsentBanner() {
    */
   const [barEl, setBarEl] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
-    const root = document.documentElement;
-    const clear = () => root.style.removeProperty('--consent-bar-clearance');
-    if (!showBanner || showPreferences || !barEl) {
-      clear();
-      return;
-    }
+    if (!showBanner || showPreferences || !barEl) return;
+    // Scope the variable to floating controls. Changing an inherited property
+    // on <html> invalidates styles across long pages on every consent click.
+    const style = document.createElement('style');
+    style.nonce = getCspNonce() ?? '';
+    document.head.appendChild(style);
     // Height is unaffected by the enter/exit transform — CSS animates translate,
     // not the box — so this measures the settled height from the first frame.
     const publish = () => {
       const inset =
-        Number.parseFloat(getComputedStyle(root).getPropertyValue('--island-inset')) || 14;
-      root.style.setProperty(
-        '--consent-bar-clearance',
-        `${Math.round(barEl.getBoundingClientRect().height + inset)}px`,
-      );
+        Number.parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue('--island-inset'),
+        ) || 14;
+      const clearance = Math.round(barEl.getBoundingClientRect().height + inset);
+      style.textContent = `[data-clear-consent] { --consent-bar-clearance: ${clearance}px; }`;
     };
     publish();
     const ro = new ResizeObserver(publish);
     ro.observe(barEl);
-    // Braces are load-bearing: removeProperty() RETURNS a string, so a concise
-    // arrow makes the cleanup `() => string` and the effect's type collapses.
     return () => {
       ro.disconnect();
-      clear();
+      style.remove();
     };
   }, [showBanner, showPreferences, barEl]);
 

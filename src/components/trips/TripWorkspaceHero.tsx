@@ -57,29 +57,21 @@ export function TripWorkspaceHero({ trip, dateRange, statusLabel }: Props) {
     : `/trips/${trip.id}?view=plan&section=plan#trip-itinerary`;
 
   return (
-    <header className="relative isolate overflow-hidden rounded-container bg-foreground text-background">
-      {image ? (
+    <header
+      className={`relative grid items-center gap-6 overflow-hidden rounded-container bg-track-ring p-4 text-white sm:p-8 ${image ? 'lg:grid-cols-2' : ''}`}
+    >
+      {image && (
         <img
           src={image}
           alt=""
-          className="absolute inset-0 h-full w-full object-contain"
+          className="mx-auto h-auto max-h-80 max-w-full rounded-container object-contain lg:order-last lg:max-h-96"
           aria-hidden="true"
-        />
-      ) : (
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(circle_at_78%_18%,hsl(var(--muted-foreground)/0.62),transparent_28%),radial-gradient(circle_at_18%_82%,hsl(var(--muted-foreground)/0.42),transparent_32%)]"
         />
       )}
-      <div
-        className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/25"
-        aria-hidden="true"
-      />
-
-      {trip.primary_city_name ? (
+      {!image && trip.primary_city_name && (
         <div
           aria-hidden="true"
-          className="absolute right-8 top-8 hidden rotate-2 border-2 border-white/55 px-4 py-4 text-center text-white/90 backdrop-blur-sm md:block"
+          className="absolute right-8 top-8 hidden rotate-2 border-2 border-white/55 px-4 py-4 text-center text-white/90 md:block"
         >
           <span className="block text-3xs font-semibold uppercase tracking-[0.24em]">
             queer.guide
@@ -88,9 +80,10 @@ export function TripWorkspaceHero({ trip, dateRange, statusLabel }: Props) {
             {trip.primary_city_name}
           </span>
         </div>
-      ) : null}
-
-      <div className="relative grid min-h-[22rem] items-end gap-8 px-4 pb-6 pt-28 sm:px-8 md:grid-cols-[minmax(0,1fr)_auto] md:px-10 md:pb-8">
+      )}
+      <div
+        className={`relative grid min-w-0 gap-6 ${image ? '' : 'md:pt-20 md:grid-cols-[minmax(0,1fr)_auto] md:items-end'}`}
+      >
         <div className="min-w-0">
           <LocalizedLink
             to="/hub/plans"
@@ -109,7 +102,7 @@ export function TripWorkspaceHero({ trip, dateRange, statusLabel }: Props) {
               </span>
             ) : null}
           </div>
-          <h1 className="max-w-3xl text-balance font-display text-display leading-[0.92] tracking-tight text-white md:text-hero">
+          <h1 className="max-w-3xl break-words text-balance font-display text-headline leading-tight tracking-tight text-white sm:text-display">
             {title}
           </h1>
           <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-white/85">
@@ -134,10 +127,12 @@ export function TripWorkspaceHero({ trip, dateRange, statusLabel }: Props) {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 md:max-w-xs md:justify-end">
+        <div
+          className={`flex flex-wrap items-center gap-4 ${image ? '' : 'md:max-w-xs md:justify-end'}`}
+        >
           {visibleMembers.length > 0 ? (
             <div
-              className="mr-1 flex -space-x-2"
+              className="flex gap-1"
               aria-label={t('trips.workspace.travellerList', 'Trip travellers')}
             >
               {visibleMembers.map((member) => (
@@ -157,7 +152,7 @@ export function TripWorkspaceHero({ trip, dateRange, statusLabel }: Props) {
           ) : null}
           <LocalizedLink
             to={nextHref}
-            className="inline-flex min-h-11 items-center rounded-full bg-white px-6 text-sm font-bold text-black no-underline shadow-[0_12px_28px_hsl(0_0%_0%/0.22)] transition-[transform,box-shadow] duration-normal hover:-translate-y-1 hover:shadow-[0_16px_32px_hsl(0_0%_0%/0.30)] active:translate-y-0"
+            className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-bold text-black no-underline shadow-[0_12px_28px_hsl(0_0%_0%/0.22)] transition-[transform,box-shadow] duration-normal hover:-translate-y-1 hover:shadow-[0_16px_32px_hsl(0_0%_0%/0.30)] active:translate-y-0"
           >
             {nextLabel} →
           </LocalizedLink>

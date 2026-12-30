@@ -48,6 +48,7 @@ import { useTranslation } from 'react-i18next';
 import { dateFnsLocaleFor } from '@/i18n/dateFnsLocale';
 import { useLocation } from 'react-router';
 import { Button } from '@/components/ui/button';
+import { Image } from '@/components/ui/Image';
 import { Card, CardImage } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { FilterChip } from '@/components/transit/FilterChip';
@@ -289,31 +290,25 @@ function ChipGroup<T extends string>({
                 type="button"
                 aria-pressed={on}
                 onClick={() => onChange(option.value)}
-                className={`group relative flex min-h-40 flex-col justify-end overflow-hidden rounded-container bg-foreground p-4 text-left text-white shadow-soft ${
+                className={`group relative flex flex-col overflow-hidden rounded-container bg-card pb-4 text-left text-foreground shadow-soft ${
                   on ? 'ring-4 ring-foreground ring-offset-2 ring-offset-background' : ''
                 }`}
               >
                 {option.image ? (
-                  <span className="absolute inset-0 [&_img]:h-full [&_img]:w-full [&_img]:object-contain">
-                    <CardImage src={option.image} alt="" height={160} className="h-full w-full" />
-                  </span>
+                  <Image
+                    src={option.image}
+                    alt=""
+                    aspect="square"
+                    frameClassName="w-full"
+                    backdrop
+                  />
                 ) : null}
-                <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/5" />
-                {option.icon ? (
-                  <span
-                    aria-hidden
-                    className={`relative mb-2 grid h-8 w-8 place-items-center rounded-full ${
-                      on ? 'bg-white text-black' : 'bg-black/45 text-white backdrop-blur-sm'
-                    }`}
-                  >
-                    <option.icon size={16} />
-                  </span>
-                ) : null}
-                <span className="relative block text-15 font-bold leading-tight break-words hyphens-auto">
+                <span className="mt-2 flex items-center gap-2 px-2 text-15 font-bold leading-tight break-words hyphens-auto">
+                  {option.icon && <option.icon size={16} aria-hidden className="shrink-0" />}
                   {option.label}
                 </span>
                 {option.hint ? (
-                  <span className="relative mt-0.5 line-clamp-2 text-13 leading-snug text-white/80">
+                  <span className="mt-2 px-2 text-13 leading-snug text-muted-foreground">
                     {option.hint}
                   </span>
                 ) : null}
