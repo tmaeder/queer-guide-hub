@@ -80,7 +80,6 @@ export function DiscoveryPhotoCard({
     >
       <div className="relative overflow-hidden rounded-element">
         <Image
-          backdrop
           src={item.image}
           alt=""
           aspect="card"
