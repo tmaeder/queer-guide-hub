@@ -132,6 +132,7 @@ export function TagResults({
   return (
     <>
       <VirtualizedGrid
+        packPhotos={view === 'grid'}
         items={visibleTags}
         columns={view === 'list' ? listColumns : gridColumns}
         rowClassName={view === 'list' ? LIST_CLASS : GRID_CLASS}

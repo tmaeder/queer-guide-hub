@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { HUB_META } from '@/lib/seoMeta';
 import { useEffect, useCallback, useMemo, useState, useRef, lazy, Suspense } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
@@ -323,6 +324,7 @@ export default function Hotels() {
               {/* Even columns, the same as venues and events. The mosaic's first
                   tiles spanned half the row and stretched an image-less plate. */}
               <div
+                ref={packPhotoGrid}
                 data-testid="hotel-results"
                 className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
               >
