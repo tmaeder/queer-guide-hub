@@ -6,7 +6,9 @@ language sql immutable strict security invoker set search_path='' as $$
  from (select regexp_replace(line,'^Website (check failed|returned 404): (https?://[^[:space:]]+)$','Website unreachable: \2') reason
        from unnest(string_to_array(evidence,E'\n')) as r(line)) x
 $$;
+
 revoke all on function api_private.directory_alert_key(text) from public,anon,authenticated;
+
 do $migration$
 declare previous text:=pg_get_functiondef('api_private.directory_closure_watch()'::regprocedure);
  updated text;
