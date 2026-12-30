@@ -26,7 +26,9 @@ language sql stable security invoker set search_path='' as $$
   order by q.details#>>'{research,checked_at}' nulls first, q.created_at,q.id
   limit 3
 $$;
+
 revoke all on function public.directory_review_candidates() from public, anon, authenticated;
+
 grant execute on function public.directory_review_candidates() to service_role;
 
 create or replace function public.save_directory_research(p_snapshot jsonb,p_research jsonb)
@@ -46,7 +48,9 @@ begin
   where id=candidate.review_id and status='pending';
   return found;
 end $$;
+
 revoke all on function public.save_directory_research(jsonb,jsonb) from public,anon,authenticated;
+
 grant execute on function public.save_directory_research(jsonb,jsonb) to service_role;
 
 insert into public.admin_automations(slug,name,description,managed_by,enabled,trigger,conditions,action,schedule,lifecycle_state)
@@ -59,5 +63,6 @@ values ('directory_review_research','Directory closure research',
  "max_attempts":1,"body":{}}'::jsonb),
  '12 8,14,20 * * *','active')
 on conflict(slug) do nothing;
+
 select cron.schedule(slug,schedule,action->>'command') from public.admin_automations
 where slug='directory_review_research' and enabled;
