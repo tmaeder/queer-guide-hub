@@ -31,7 +31,7 @@ PY
 LOCAL_CONTAINER_STARTED=$(node scripts/ci/local-cron-container.mjs before-start)
 # PostgREST stays unhealthy until the snapshot creates pgmq_public (config.toml
 # exposes it); it retries the schema cache on its own, so do not wait for it.
-scripts/ci/supabase-retry.sh start --ignore-health-check -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,realtime,postgres-meta,supavisor
+scripts/ci/supabase-retry.sh start --ignore-health-check -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,postgres-meta,supavisor
 # Parse only the local CLI's exact status fields, never eval its output.
 # Verify loopback ports and local HS256 key provenance before any DB/API call.
 local_status=$(supabase status -o env | node scripts/ci/local-test-backend.mjs status "$LOCAL_DB_PORT")
@@ -351,6 +351,19 @@ for v in 20261215164634 20261215164643 20261215164719 20261215170859 20261215170
   done
 done
 cron_isolated || { echo '::error::Local cron isolation changed during replay'; exit 1; }
+# The CLI starts real local Realtime on the same validated Kong/API URL.
+# Wait for its REST health route without following redirects or using a proxy.
+realtime_ready=0
+for i in $(seq 1 30); do
+  code=$(curl --noproxy '*' --proto '=http' --max-time 5 -sS -I -o /dev/null -w '%{http_code}' \
+    -H "apikey: $ANON_KEY" -H "Authorization: Bearer $ANON_KEY" "$API_URL/realtime/v1/api/ping" || true)
+  if [ "$code" = 200 ]; then realtime_ready=1; break; fi
+  sleep 2
+done
+[ "$realtime_ready" = 1 ] || { echo '::error::Local Realtime did not become ready'; exit 1; }
+# Managed realtime schemas are omitted from the cached schema dump. Restore only
+# the exact existing inbox owner policy on this isolated container, no grants.
+node scripts/ci/local-cron-container.mjs inbox-policy "$LOCAL_DB_PORT" "$LOCAL_CONTAINER_STARTED" "$LOCAL_CONTAINER_ID"
 DB_URL="$DB_URL" node scripts/ci/check-geo-sweep.mjs
 psql "$DB_URL" -X -q -c "notify pgrst, 'reload schema'"
 for i in $(seq 30); do curl --noproxy '*' --proto '=http' -sf "$API_URL/rest/v1/" -H "apikey: $ANON_KEY" -o /dev/null && break; sleep 2; done

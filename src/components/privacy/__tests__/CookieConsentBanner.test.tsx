@@ -28,6 +28,17 @@ describe('CookieConsentBanner', () => {
     consent.showBanner = false;
     vi.clearAllMocks();
   });
+  it('scopes clearance to floating controls and removes it on unmount', () => {
+    consent.showBanner = true;
+    const { unmount } = mount();
+    const rule = Array.from(document.head.querySelectorAll('style')).find((style) =>
+      style.textContent?.includes('[data-clear-consent]'),
+    );
+    expect(rule?.textContent).toContain('--consent-bar-clearance:');
+    expect(document.documentElement.style.getPropertyValue('--consent-bar-clearance')).toBe('');
+    unmount();
+    expect(rule?.isConnected).toBe(false);
+  });
   it('does not mount the preference dialog until requested', () => {
     mount();
     expect(screen.queryByRole('region')).toBeNull();
