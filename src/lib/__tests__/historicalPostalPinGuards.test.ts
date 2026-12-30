@@ -266,3 +266,44 @@ it('runs the exact capital-region rule against synthetic contradictory source re
     await db.exec(read('src/lib/__tests__/fixtures/normalize_verified_buenos_aires_region.sql'));
   });
 }, 60_000);
+
+it('runs the exact opted-in distance postal context regression on synthetic records', async () => {
+  await withSyntheticDb(async (db) => {
+    await db.exec(`
+      create table public.venues(id uuid primary key,name text,address text,postal_code text,website text,safety_gated boolean,gated_location_private boolean,duplicate_of_id uuid);
+      create table public.events(id uuid primary key,title text,address text,postal_code text,website text,safety_gated boolean,gated_location_private boolean,duplicate_of_id uuid,venue_id uuid,start_date timestamptz);
+      -- Independent resolver anchor; no real scan or worker invocation.
+      create function api_private.reconcile_city_links() returns void language plpgsql as $fn$
+      begin
+        perform 1 from pg_temp.synthetic_scan s where exists (select from pg_temp.synthetic_review q where q.entity_id=s.entity and not q.details ? 'auto_closed');
+      end $fn$;
+    `);
+    await db.exec(migration('20261230180510_recheck_confirmed_distance_on_postal_changes'));
+    await db.exec(
+      read('src/lib/__tests__/fixtures/recheck_confirmed_distance_on_postal_changes.sql'),
+    );
+    expect(
+      (
+        await db.query(`select md5(prosrc) as body,md5(pg_get_functiondef(oid)) as definition,prosecdef,
+      has_function_privilege('anon',oid,'EXECUTE') as anon_execute,has_function_privilege('authenticated',oid,'EXECUTE') as auth_execute,has_function_privilege('service_role',oid,'EXECUTE') as service_execute
+      from pg_proc where oid=to_regprocedure('api_private.distance_postal_context(text,uuid)')`)
+      ).rows,
+    ).toEqual([
+      {
+        body: 'e670ae335631e578568169fdbf9eb401',
+        definition: '950f8ae4904e9f29a2979e7293a949b5',
+        prosecdef: false,
+        anon_execute: false,
+        auth_execute: false,
+        service_execute: false,
+      },
+    ]);
+    expect(
+      (
+        await db.query(
+          `select position('or q.details->>''postal_context_v1''=api_private.distance_postal_context(s.kind,s.entity)' in prosrc)>0 as guard from pg_proc where oid=to_regprocedure('api_private.reconcile_city_links()')`,
+        )
+      ).rows,
+    ).toEqual([{ guard: true }]);
+  });
+}, 60_000);
