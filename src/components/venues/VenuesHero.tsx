@@ -149,6 +149,7 @@ function HeroSlide({ venue }: { venue: Venue }) {
     >
       {photo && (
         <Image
+          backdrop
           src={photo}
           alt=""
           aspect="auto"
