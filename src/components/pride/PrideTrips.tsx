@@ -5,6 +5,7 @@ import { ArrowRight, Luggage } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { calculateDistanceKm } from '@/utils/calculateDistance';
+import { prideStartLabel } from '@/lib/prideCalendarDates';
 import type { PrideCalendarEvent } from '@/hooks/usePrideCalendar';
 
 interface PrideTripsProps {
@@ -72,7 +73,12 @@ export function buildClusters(events: PrideCalendarEvent[]): TripCluster[] {
           new Date(chain[0].start_date).getTime()) /
           86_400_000,
       );
-      clusters.push({ id: chain.map((e) => e.id).join('|'), events: chain, span, totalKm });
+      clusters.push({
+        id: chain.map((e) => e.id).join('|'),
+        events: chain,
+        span,
+        totalKm,
+      });
     }
   }
 
@@ -87,12 +93,11 @@ export function buildClusters(events: PrideCalendarEvent[]): TripCluster[] {
   return clusters.slice(0, 6);
 }
 
-function formatShort(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-}
-
 export function PrideTrips({ events, selectedId, onSelect }: PrideTripsProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language || 'en';
+  const expectedMonth = (month: string) =>
+    t('events.dateExpected', 'Expected {{month}}', { month });
   const clusters = useMemo(() => buildClusters(events), [events]);
   if (clusters.length === 0) return null;
 
@@ -116,7 +121,10 @@ export function PrideTrips({ events, selectedId, onSelect }: PrideTripsProps) {
                       days: c.span,
                       km: Math.round(c.totalKm).toLocaleString(),
                     })
-                  : t('pride.trips.meta', { count: c.events.length, days: c.span })}
+                  : t('pride.trips.meta', {
+                      count: c.events.length,
+                      days: c.span,
+                    })}
               </p>
               {c.events.some((e) => e.is_featured) && (
                 <span className="text-2xs uppercase tracking-label text-foreground/60">
@@ -146,7 +154,7 @@ export function PrideTrips({ events, selectedId, onSelect }: PrideTripsProps) {
                         <span className="block text-sm font-medium truncate">{e.title}</span>
                         <span className="block text-xs2 text-foreground/60">
                           {[e.city, e.country].filter(Boolean).join(', ')} ·{' '}
-                          {formatShort(e.start_date)}
+                          {prideStartLabel(e, locale, expectedMonth)}
                         </span>
                       </span>
                     </button>
