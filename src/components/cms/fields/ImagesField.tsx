@@ -41,7 +41,7 @@ export function ImagesField({ field, value, onChange, error, disabled }: FieldPr
       const updated = images.filter((_, i) => i !== index);
       onChange(updated);
     },
-    [images, onChange, disabled]
+    [images, onChange, disabled],
   );
 
   const moveImage = useCallback(
@@ -53,7 +53,7 @@ export function ImagesField({ field, value, onChange, error, disabled }: FieldPr
       updated.splice(toIndex, 0, moved);
       onChange(updated);
     },
-    [images, onChange, disabled]
+    [images, onChange, disabled],
   );
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -90,7 +90,7 @@ export function ImagesField({ field, value, onChange, error, disabled }: FieldPr
                   src={url}
                   alt={`${field.label} ${index + 1}`}
                   role="presentation"
-                  className="w-full h-24 object-cover"
+                  className="w-full h-24 object-contain"
                   onError={() => handleImageError(url)}
                 />
               )}
@@ -147,12 +147,7 @@ export function ImagesField({ field, value, onChange, error, disabled }: FieldPr
           <ImageIcon className="w-8 h-8 mb-2 opacity-40" />
           <span className="text-xs mb-2">No images added</span>
           {!disabled && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setPickerOpen(true)}
-            >
+            <Button type="button" variant="outline" size="sm" onClick={() => setPickerOpen(true)}>
               <FolderOpen className="w-4 h-4 mr-1" />
               Browse Media
             </Button>
