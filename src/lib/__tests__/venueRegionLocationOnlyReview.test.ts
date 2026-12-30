@@ -8,6 +8,7 @@ it('limits region-city correction to exact current distant regional evidence, pr
   try {
     await db.exec(`create schema api_private;create schema auth;create role anon;create role authenticated;create role service_role;
       create schema extensions;
+      -- Model the deployed PostGIS bounding-box predicate in PGlite; production uses real PostGIS.
       create function extensions.st_makepoint(float8,float8) returns point language sql immutable as $$select point($1,$2)$$;
       create function extensions.st_makeenvelope(float8,float8,float8,float8) returns box language sql immutable as $$select box(point($1,$2),point($3,$4))$$;
       create function extensions.overlaps_box(point,box) returns boolean language sql immutable as $$select $1 <@ $2$$;
@@ -31,6 +32,11 @@ create function public.haversine_m(numeric,numeric,numeric,numeric) returns nume
 create function public.fixture_bad_location_trigger() returns trigger language plpgsql as $$begin if new.postal_code='99999' then new.organization_id='ff000000-0000-0000-0000-000000000500';end if;return new;end$$;
 create trigger fixture_bad_location before update on venues for each row execute function public.fixture_bad_location_trigger();`);
     await db.exec(read('supabase/migrations/99991798486100_review_venue_location_only.sql'));
+    await db.exec(read('supabase/migrations/99991798550772_nearby_review_cities.sql'));
+    await db.exec(
+      `create function api_private.resolve_content_identity(text,jsonb) returns uuid language sql stable as $$select case when $2->>'address'='Collision Street' then '${id(3)}'::uuid end$$;`,
+    );
+    await db.exec(read('supabase/migrations/99991798550773_review_location_duplicate.sql'));
     await db.exec(read('supabase/migrations/99991798570371_review_venue_region_location_only.sql'));
     await db.exec(read('supabase/migrations/99991798570371_review_venue_region_location_only.sql'));
     await db.query("insert into countries values($1,'US'),($2,'CA')", [id(100), id(101)]);
@@ -77,6 +83,29 @@ create trigger fixture_bad_location before update on venues for each row execute
     const c = await ctx(1);
     if (!c) throw new Error('expected region context');
     expect(c.candidates.map((x) => x.id)).toEqual([id(103)]);
+    expect(
+      (
+        await db.query<{ value: string }>(
+          "select pg_get_functiondef('api_private.get_review_venue_location_only_context(uuid)'::regprocedure) value",
+        )
+      ).rows[0].value,
+    ).toContain('operator(extensions.&&) extensions.st_makeenvelope');
+    const duplicateCheck = async (cityId: string, address: string) =>
+      (
+        await db.query<{ value: { duplicate: boolean; slug: string | null } }>(
+          'select public.check_review_location_duplicate($1,$2,$3,$4) value',
+          [id(201), cityId, address, '06037'],
+        )
+      ).rows[0].value;
+    expect(await duplicateCheck(id(103), 'Example Street 18')).toEqual({
+      duplicate: false,
+      slug: null,
+    });
+    expect(await duplicateCheck(id(103), 'Collision Street')).toEqual({
+      duplicate: true,
+      slug: null,
+    });
+    await expect(duplicateCheck(id(104), 'Example Street 18')).rejects.toThrow(/Reload and verify/);
     for (const n of [2, 3, 4, 5, 6, 7, 8, 9, 10, 12]) expect(await ctx(n)).toBeNull();
     const distant = await ctx(11);
     if (!distant) throw new Error('expected legacy distant context');
