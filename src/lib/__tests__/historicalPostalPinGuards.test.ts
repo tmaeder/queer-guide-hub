@@ -235,3 +235,34 @@ it('retains the original reviewed event and organization location replay tests o
     ]);
   });
 }, 60_000);
+
+it('runs the exact capital-region rule against synthetic contradictory source receipts', async () => {
+  await withSyntheticDb(async (db) => {
+    await db.exec(`
+      create table public.countries(id uuid primary key,code text);
+      create table public.cities(id uuid primary key,country_id uuid,name text,region_code text,region_name text,duplicate_of_id uuid,shell_status text,field_provenance jsonb);
+      create table public.events(venue_id uuid);
+      create table public.organizations(primary_venue_id uuid);
+      insert into public.countries values('10000000-0000-4000-8000-000000000001','AR');
+      insert into public.cities values('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','Buenos Aires','AR-C','Autonomous City of Buenos Aires',null,'real','{}');
+      -- Minimal independent resolver anchor fixture: never invoke the broader production resolver.
+      create function api_private.reconcile_city_links() returns void language plpgsql as $fn$
+      declare dummy integer;
+      begin
+  with state_receipts as materialized (select 1)
+        select 1 into strict dummy from state_receipts;
+        update pg_temp.synthetic_city_final set city=case when f.proof is not null then f.city else 'unchanged' end from pg_temp.synthetic_city_final f;
+      end
+      $fn$;
+    `);
+    await db.exec(migration('20261230175226_normalize_verified_buenos_aires_region'));
+    expect(
+      (
+        await db.query(
+          `select position('city=case when f.proof is not null and f.candidate is not null then' in prosrc)>0 as guard from pg_proc where oid=to_regprocedure('api_private.reconcile_city_links()')`,
+        )
+      ).rows,
+    ).toEqual([{ guard: true }]);
+    await db.exec(read('src/lib/__tests__/fixtures/normalize_verified_buenos_aires_region.sql'));
+  });
+}, 60_000);
