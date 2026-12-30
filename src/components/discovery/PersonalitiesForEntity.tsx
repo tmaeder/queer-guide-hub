@@ -72,12 +72,12 @@ function PersonalityRailCard({ personality, href }: { personality: Personality; 
   const era = formatEra(personality);
   return (
     <LocalizedLink to={href} className="group flex h-full flex-col gap-2 no-underline">
-      <div className="relative aspect-square w-full overflow-hidden rounded-container bg-muted">
+      <div className="relative w-full overflow-hidden rounded-container not-has-[img]:aspect-square not-has-[img]:bg-muted">
         {src ? (
           <Image
             src={src}
             alt=""
-            aspect="square"
+            aspect="portrait"
             rounded="none"
             fallbackEntityType="person"
             fallbackKey={personality.id}

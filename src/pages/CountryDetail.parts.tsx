@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { ShieldAlert } from '@/components/icons';
 import { hasAnyCriminalizationSignal } from '@/utils/equalityScore';
 import { EntityMap } from '@/components/map/EntityMap';
@@ -156,7 +157,7 @@ export function CountryCitiesTab({
 }) {
   if (cities.length === 0) return null;
   return (
-    <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
+    <div ref={packPhotoGrid} className="grid grid-cols-2 gap-4 xl:grid-cols-3">
       {cities.slice(0, limit).map((city) => (
         <DiscoveryPhotoCard
           key={city.id}

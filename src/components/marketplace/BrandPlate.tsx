@@ -1,3 +1,4 @@
+import { fitPhotoStrip } from '@/components/ui/photoGrid';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Image } from '@/components/ui/Image';
 import { Badge } from '@/components/ui/badge';
@@ -45,7 +46,8 @@ export function BrandPlate({ brand }: { brand: BrandWithCovers }) {
       {covers.length > 0 && (
         <div
           aria-hidden="true"
-          className="grid grid-cols-3 gap-0.5 overflow-hidden rounded-container bg-surface-container"
+          onLoadCapture={fitPhotoStrip}
+          className="flex items-start gap-0.5 overflow-hidden rounded-container [&>*]:min-w-0 [&>*]:flex-1"
         >
           {covers.map((cover, i) => (
             <Image
@@ -57,7 +59,7 @@ export function BrandPlate({ brand }: { brand: BrandWithCovers }) {
               // the overlay link's aria-label, and three product titles read out
               // before it would bury that.
               alt=""
-              aspect="square"
+              aspect="card"
               rounded="none"
               imageRole="thumb"
               // The default `thumb` sizes assume a card-width image; each of
@@ -79,9 +81,7 @@ export function BrandPlate({ brand }: { brand: BrandWithCovers }) {
           name={brand.display_name}
           logoUrl={brand.logo_url}
           onInk={brand.logo_on_ink ?? false}
-          // Pulled up through the strip's bottom edge. The plate is opaque, so
-          // it reads as punched through rather than laid on top.
-          className={`h-14 w-14 rounded-container ${covers.length > 0 ? '-mt-10' : ''}`}
+          className="h-14 w-14 rounded-container"
           /* The monogram is `text-title font-bold`, not the display face: rank 4
              is Space Grotesk and `rankFourFace.test.ts` scans for the pairing.
              The 80px plate on the maker page is rank 3, where Anton is legal. */

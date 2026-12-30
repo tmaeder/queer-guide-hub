@@ -252,7 +252,7 @@ const NewsCardImpl = ({
           </div>
           {hasImage && (
             <div
-              className={`relative order-first shrink-0 overflow-hidden ${mediaSide ? `${isPodcast ? 'aspect-square' : 'aspect-[16/9]'} md:order-last md:aspect-auto md:w-2/5 md:min-h-64` : isPodcast ? 'aspect-square' : 'aspect-[16/9]'}`}
+              className={`relative order-first shrink-0 overflow-hidden ${mediaSide ? 'md:order-last md:w-2/5 md:self-center' : ''}`}
             >
               <ExternalImg
                 loading={priority ? 'eager' : 'lazy'}
@@ -266,7 +266,7 @@ const NewsCardImpl = ({
                 role="presentation"
                 width={1200}
                 height={675}
-                className="absolute inset-0 h-full w-full object-contain"
+                className="block h-auto max-h-[32rem] w-full object-contain"
                 onError={() => setImgFailed(true)}
               />
             </div>

@@ -47,7 +47,6 @@ export function CruiseCard({ cruise, past = false }: { cruise: CruiseListItem; p
       <Card hoverable="group" className="flex h-full flex-col overflow-hidden">
         <figure>
           <Image
-            backdrop
             src={cruise.image ?? undefined}
             alt={cruise.title}
             aspect="card"

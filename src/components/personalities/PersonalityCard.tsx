@@ -114,9 +114,9 @@ function PersonalityCardImpl({
       className="personality-card flex h-full cursor-pointer touch-manipulation flex-col bg-card text-inherit no-underline focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 rounded-container shadow-soft"
       style={{ WebkitTapHighlightColor: 'transparent' }}
     >
-      {/* Portrait. `aspect-[3/4]` replaces a `paddingTop: 133.33%` box and an
-          inline foreground-alpha gradient — both pre-rebrand idioms. */}
-      <div className="relative aspect-[3/4] w-full overflow-hidden border-b border-border-hairline bg-muted">
+      <div
+        className={`relative w-full overflow-hidden rounded-t-container ${showImage ? '' : 'aspect-[3/4] bg-muted'}`}
+      >
         {showImage ? (
           <img
             src={resolvedImageUrl!}
@@ -128,7 +128,7 @@ function PersonalityCardImpl({
             draggable={false}
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
-            className="personality-card-image absolute inset-0 h-full w-full object-contain"
+            className="personality-card-image block aspect-[auto_3/4] h-auto max-h-[65svh] w-full object-contain"
           />
         ) : (
           // No portrait: the station plate with the profession's mark, the

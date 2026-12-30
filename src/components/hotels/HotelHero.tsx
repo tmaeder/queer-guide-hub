@@ -34,7 +34,7 @@ export function HotelHero({ hotel }: HotelHeroProps) {
       <Image
         src={image}
         alt=""
-        aspect="square"
+        aspect="portrait"
         imageRole="thumb"
         priority
         sizes="(max-width: 640px) 80px, 128px"
