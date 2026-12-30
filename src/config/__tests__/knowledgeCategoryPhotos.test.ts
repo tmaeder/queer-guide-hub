@@ -209,6 +209,31 @@ const approvedAdditions = {
   'homosexuality-in-ancient-greece':
     '815534e70efe559dc9ec17de879695ccd2a09147d604cb43f657aedf0f4cf96e',
   secobarbital: '215899d5d5bda93653c895d95e1438b1938bee47110c00e30563c358ef4a454c',
+
+  'boot-worship': '4af834c3a801f7d8fd9bf6a9e5f0da15fc350411b9e82d5f731f6cb2e9cc1fcb',
+  'chain-bondage': '6324483adae05c111d3a7214a15e25b26b5cef249aece9df0183e13046564fb0',
+  'chastity-cage': '38c39252fab09ab91eb9252b2c663b91fe6798ea357fb295557f6363b4b8ad70',
+  'cigarette-top': 'e23cac4bf9044d15cb7378ed346e89a02196a0289e665bd4c2a7c7af7349fcc7',
+  dandy: '946e3f45ede8cebdc62af1365d3f317a2aaaec7eac8c4b27d20eee0f574596f9',
+  'decorative-rope': '8ccf28528afa6d2b86fc99fd3170607e38366591eb608b472ecdd2b8963b0069',
+  decriminalization: '945e9e9848873ffc900e0c906b87bf02af586033da00c0213658d029a5a29bed',
+  handfasted: '83a1fbc930e1b4b5b9bafce7f0db7e8f2815d50724741d885717176e0d106fc6',
+  hermit: '5d846b986f8dcb92e434e7c694ef7fc4d8b99d1ba6c3d55605d517b3bac10228',
+  lambda: 'a5ca00434b857db2fd9262086248957d000b64b823f8f03bea8c5294253f803d',
+  'lavender-marriage': 'a218342f6437c37a1639b9728ae45c9310605f9d1e2f49add540e9e0aaa6eba3',
+  'leather-fetish': '7cf6d87419bcffa7d3f2ce298d7d6af7827aaf219e699a37fb9cbe0d41eb270d',
+  'leather-pony': '572317789ebacf64f048e2ce75534c9a2c56f1c48fdcd8eed4843382de7b727f',
+  'life-partner': '3dd9f106d1a411b323539e7a0d5a94c53007739665e110b5455e572227c3cfcb',
+  monogamous: 'eaa6145b184f5ad28208a2dc2482c3d68bea10df817a1d08947b9fc134c12c6d',
+  'phone-sex': '14dc0211842400167273b5961e37d991a087434cfc35736dde7ad2a55f16e555',
+  puppet: '3c25b0f35cde26498b9ba90a2a3f537761ca1cec9d7369440125b40ab1baeff1',
+  robot: '137e603228f85637b68fdf2c0bceae50b46f2ba106e57c9cc45d7a1fb01834f7',
+  'rope-bondage-terms': 'eccfe2035c9967cc40f8a65efbe8254a02660b4ee1dd16fef6254e2e7f04cc34',
+  'rope-bottom': 'e0ee1a8adfd5d74dca1a6d8b8dde0e1057d9cd0165e459dfcc26680d2fb35955',
+  'rope-jam': '1a9f6604e607d417e6838fd4708eca63cec039febbf2a4be9643ce334696df87',
+  'social-anxiety-disorder': '4e3766b40e9ab2d5704502d645f55f180b1945c1e89282af1f00a7c3307fa851',
+  whip: 'c9d3f54b04a59271c04df07f9c293c50f5fdce6041c4e7215d91de0985c15684',
+  'white-knight': '7e3931ea596818ce80e0d076575c5dbb277714d53e1ea120d3106722ff5c5e7a',
 };
 
 describe('Knowledge article photos', () => {
