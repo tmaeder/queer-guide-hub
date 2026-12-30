@@ -100,13 +100,15 @@ export function DiscoveryPhotoCard({
           </span>
         )}
       </div>
-      <div className="px-2 pb-2 pt-4">
+      <div className="pb-2 pt-2 [overflow-wrap:anywhere] sm:px-2 sm:pt-4">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-body-lg font-bold leading-tight sm:text-title">{item.name}</h3>
+          <h3 className="min-w-0 [overflow-wrap:anywhere] text-15 font-bold leading-tight sm:text-title">
+            {item.name}
+          </h3>
           <ArrowUpRight
             size={16}
             aria-hidden
-            className="mt-1 shrink-0 transition-transform group-hover:translate-x-1 motion-reduce:transform-none"
+            className="mt-1 hidden shrink-0 sm:block transition-transform group-hover:translate-x-1 motion-reduce:transform-none"
           />
         </div>
         {item.city && <p className="mt-2 text-13 text-muted-foreground">{item.city}</p>}

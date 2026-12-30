@@ -171,9 +171,9 @@ function KnowledgeLanding() {
                               fallbackEntityType="default"
                               fallbackKey={photo.file}
                             />
-                            <div className="min-w-0 break-words px-4 pt-4 xl:px-6">
+                            <div className="min-w-0 break-words px-4 pt-4">
                               <div className="flex items-start justify-between gap-2">
-                                <h4 className="font-sans font-bold text-title tracking-tight leading-tight underline-offset-4 group-hover:underline">
+                                <h4 className="min-w-0 [overflow-wrap:anywhere] font-sans font-bold text-title tracking-tight leading-tight underline-offset-4 group-hover:underline">
                                   {t(`knowledge.sections.${id}.label`, section.label)}
                                 </h4>
                                 <TransitIcon

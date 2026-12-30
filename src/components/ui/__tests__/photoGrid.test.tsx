@@ -96,7 +96,11 @@ it('balances poster widths and restores the responsive grid on cleanup', () => {
   try {
     const release = packPhotoGrid(grid);
     expect(cards.map((card) => card.style.gridColumnStart)).toEqual(['1', '2']);
-    expect(grid.style.gridTemplateColumns).toContain('160.0fr');
+    expect(
+      Array.from(grid.style.gridTemplateColumns.matchAll(/([\d.]+)fr/g), (match) =>
+        Number(match[1]),
+      ),
+    ).toEqual([160, 250]);
     release?.();
     expect(grid.style.gridTemplateColumns).toBe('');
     expect(cards[0].style.gridColumnStart).toBe('');

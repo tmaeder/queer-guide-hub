@@ -69,7 +69,15 @@ function balanceBoard(grid: HTMLElement, cards: HTMLElement[], gap: number) {
   const tracks = home
     ? Number(style.getPropertyValue('--board-cols'))
     : style.gridTemplateColumns.split(' ').length;
-  const count = Math.min(visible.length, tracks);
+  let count = Math.min(visible.length, tracks || 1);
+  // Avoid a single card on its own when one more track still fits comfortably.
+  if (
+    !home &&
+    visible.length === count + 1 &&
+    grid.clientWidth >= visible.length * 208 + gap * count
+  )
+    count++;
+  if (!home && count === 4 && visible.length === 6) count = 3;
   if (!home && (count < 2 || !visible.some((card) => card.querySelector('img')))) return;
   const available = grid.clientWidth - gap * (count - 1);
   const width = available / count;
@@ -98,7 +106,7 @@ function balanceBoard(grid: HTMLElement, cards: HTMLElement[], gap: number) {
   const height =
     (available + columns.reduce((n, c) => n + c.fixed / c.ratio, 0)) /
     columns.reduce((n, c) => n + 1 / c.ratio, 0);
-  grid.style.gridTemplateColumns = columns
+  const template = columns
     .map((c) => {
       const ideal = (height - c.fixed) / c.ratio;
       const weight = home
@@ -107,4 +115,15 @@ function balanceBoard(grid: HTMLElement, cards: HTMLElement[], gap: number) {
       return 'minmax(0,' + weight.toFixed(1) + 'fr)';
     })
     .join(' ');
+  grid.style.gridTemplateColumns = template;
+  if (!home && count === tracks) {
+    // Narrower columns can wrap captions onto extra lines. Keep the better layout.
+    const natural = columns.map((c) => c.estimate);
+    const actual = columns.map(() => 0);
+    visible.forEach((card, i) => {
+      actual[assignments[i] - 1] += card.offsetHeight + gap;
+    });
+    const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
+    if (spread(actual) > spread(natural)) grid.style.removeProperty('grid-template-columns');
+  }
 }
