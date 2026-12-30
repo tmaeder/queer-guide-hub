@@ -395,9 +395,13 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
     collapsibleGroups?: boolean;
   }) {
     const groups: Array<{ label?: string; items: AdminNavItem[] }> = [];
-    for (const item of items) {
-      const previous = groups.at(-1);
-      if (previous && previous.label === item.group) previous.items.push(item);
+    for (const [index, item] of items.entries()) {
+      const group = item.group
+        ? groups.find((entry) => entry.label === item.group)
+        : index > 0 && items[index - 1].group === item.group
+          ? groups.at(-1)
+          : undefined;
+      if (group) group.items.push(item);
       else groups.push({ label: item.group, items: [item] });
     }
     return (

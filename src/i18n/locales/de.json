@@ -2791,6 +2791,25 @@
       "error": "Deine Antwort konnte nicht gespeichert werden. Versuche es erneut.",
       "invalidLink": "Gib eine vollständige Webadresse ein, die mit https:// beginnt.",
       "rateLimited": "Du hast heute schon für 10 Orte geantwortet. Versuche es morgen wieder."
+    },
+    "checkInDialog": {
+      "title": "Am Ort einchecken",
+      "privacyTitle": "Standort und Datenschutz",
+      "privacyBody": "Wir speichern deinen genauen Standort, um die Nähe zum Ort zu prüfen. Berechtigte Administrator*innen können darauf zugreifen. Die regelmässige Bereinigung löscht Koordinaten von Check-ins, die älter als 30 Tage sind; der Check-in selbst bleibt erhalten.",
+      "visible": "Diesen Check-in mit anderen Mitgliedern teilen",
+      "submitting": "Wird eingecheckt …",
+      "tooFarTitle": "Zu weit vom Ort entfernt",
+      "tooFarBody": "Zum Einchecken musst du höchstens {{max}} m vom Ort entfernt sein. Du bist {{distance}} m entfernt.",
+      "successTitle": "Du bist eingecheckt",
+      "successPrivate": "Dein Check-in wurde gespeichert, ohne ihn mit anderen Mitgliedern zu teilen.",
+      "successPublic": "Dein Check-in wurde mit aktivierter Freigabe gespeichert.",
+      "deniedTitle": "Standortzugriff verweigert",
+      "deniedBody": "Erlaube den Zugriff auf deinen Standort, um an Orten einzuchecken.",
+      "timeoutTitle": "Standortabfrage abgelaufen",
+      "timeoutBody": "Dein Standort konnte nicht ermittelt werden. Bitte versuche es noch einmal.",
+      "failedTitle": "Einchecken fehlgeschlagen",
+      "failedBody": "Das Einchecken hat nicht geklappt. Bitte versuche es noch einmal.",
+      "sharingNotice": "Geteilte Check-ins sind für bestätigte Kontakte sichtbar, ohne die genauen Koordinaten deines Geräts. Wenn du das Teilen von Aktivitäten auf Bluesky aktiviert hast, kann der Check-in dort veröffentlicht werden. Lass die Freigabe deaktiviert, wenn andere Mitglieder den Check-in nicht sehen sollen."
     }
   },
   "marketplace": {
