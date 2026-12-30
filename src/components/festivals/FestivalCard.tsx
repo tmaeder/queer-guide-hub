@@ -149,7 +149,7 @@ export const FestivalCard = memo(function FestivalCard({
           <p className="text-2xs font-semibold uppercase tracking-wide text-muted-foreground">
             {typeLabel}
           </p>
-          <h3 className="mt-1 line-clamp-2 text-title font-bold leading-tight">{festival.name}</h3>
+          <h3 className="mt-1 break-words text-title font-bold leading-tight">{festival.name}</h3>
           <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-13 font-bold tabular-nums">
             <Calendar size={14} className="shrink-0" aria-hidden />
             <span>
@@ -176,7 +176,7 @@ export const FestivalCard = memo(function FestivalCard({
           {place && (
             <p className="mt-1 flex min-w-0 items-center gap-1.5 text-13 text-muted-foreground">
               <MapPin size={14} className="shrink-0" aria-hidden />
-              <span className="truncate">{place}</span>
+              <span className="min-w-0 break-words">{place}</span>
             </p>
           )}
           <div className="mt-auto flex items-center justify-between gap-2 pt-4 text-13 font-bold">
