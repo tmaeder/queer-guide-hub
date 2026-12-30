@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { untypedFrom, untypedRpc, untypedSupabase } from '@/integrations/supabase/untyped';
@@ -8,6 +9,7 @@ import type { StaffReply } from '@/components/admin/StaffReplyDialog';
 export function useContactCenter(
   filters: {
     search: string;
+    revision: number;
     view: string;
     queue: string;
     source: string;
@@ -18,8 +20,11 @@ export function useContactCenter(
   const { user } = useAuth();
   const client = useQueryClient();
   const key = ['contact-center', user?.id];
+  const searchSession = useId();
+  const { view, queue, source, page } = filters;
   const list = useQuery({
-    queryKey: [...key, 'tickets', filters],
+    queryKey: [...key, 'tickets', searchSession, filters.revision, view, queue, source, page],
+    gcTime: 0,
     enabled: !!user,
     refetchInterval: 30_000,
     queryFn: async ({ signal }) => {
@@ -63,7 +68,10 @@ export function useContactCenter(
     },
   });
   const staff = useContactCenterStaff();
-  const refresh = () => client.invalidateQueries({ queryKey: key });
+  const refresh = () => {
+    void client.invalidateQueries({ queryKey: ['admin-crm', user?.id, 'history'] });
+    return client.invalidateQueries({ queryKey: key });
+  };
   const update = useMutation({
     mutationFn: async ({
       ticket,
@@ -146,7 +154,11 @@ export function useContactConversation(ticket: ContactTicket) {
       const { error } = await untypedRpc('contact_center_note', { p_id: ticket.id, p_body: body });
       if (error) throw new Error(error.message);
     },
-    onSuccess: () => client.invalidateQueries({ queryKey: key }),
+    onSuccess: () => {
+      toast.success('Note saved');
+      void client.invalidateQueries({ queryKey: ['admin-crm', user?.id, 'history'] });
+      void client.invalidateQueries({ queryKey: key });
+    },
   });
   return { events, replies, note };
 }
