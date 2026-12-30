@@ -8,6 +8,7 @@ import {
   fetchAllAgendaq,
   normalizeAgendaqEvent,
   normalizeAgendaqVenue,
+  stripAgendaqHtml,
   type AgendaqPage,
   type AgendaqVenue,
 } from '../../src/sources/agendaq/lib.js';
@@ -17,6 +18,10 @@ const club = page.items[0] as AgendaqVenue;
 const association = page.items[1] as AgendaqVenue;
 
 describe('AgendaQ normalization', () => {
+  it('decodes HTML entities once', () => {
+    expect(stripAgendaqHtml('A &amp; B &amp;lt; &quot;C&quot;')).toBe('A & B &lt; "C"');
+  });
+
   it('normalizes a venue into the staging contract', () => {
     const normalized = normalizeAgendaqVenue(club);
     expect(normalized.name).toBe('101 Club');

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { contrastRatio, deriveCulturalTheme, isAccessibleCulturalTheme } from './themes';
+import {
+  contrastRatio,
+  deriveCulturalTheme,
+  flagPalette,
+  isAccessibleCulturalTheme,
+} from './themes';
 import { PRIDE_FLAGS } from '@/lib/flags';
 
 describe('cultural themes', () => {

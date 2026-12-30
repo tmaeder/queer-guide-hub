@@ -1,4 +1,5 @@
-import { decodeHtmlEntities } from "./news-quality/sanitize.ts";
+import { decodeHtmlEntities } from "./news-quality/html-entities.ts";
+import { newsHtmlToText } from "./news-quality/text-cleanup.ts";
 
 export const QC_KINDS = ["listings", "venues", "organizers", "events"] as const;
 export type QcKind = typeof QC_KINDS[number];
@@ -19,10 +20,7 @@ const prefix: Record<QcKind, string> = {
 };
 
 export function qcText(value: unknown): string {
-  return decodeHtmlEntities(String(value ?? "")).replace(
-    /<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,
-    " ",
-  ).replace(/<\/(p|div|li|h[1-6])>|<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "")
+  return newsHtmlToText(decodeHtmlEntities(String(value ?? "")))
     .replace(/[ \t]+/g, " ").replace(/\n\s*\n/g, "\n\n").trim();
 }
 export function qcUrl(value: unknown): string | null {

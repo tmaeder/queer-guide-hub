@@ -188,18 +188,26 @@ function cleanString(value: unknown): string | null {
   return cleaned || null;
 }
 
+const agendaqEntities: Record<string, string> = {
+  nbsp: ' ',
+  amp: '&',
+  quot: '"',
+  '#39': "'",
+  apos: "'",
+  lt: '<',
+  gt: '>',
+};
+
 export function stripAgendaqHtml(value: unknown): string | null {
   const input = cleanString(value);
   if (!input) return null;
   const cleaned = input
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
+    .replace(
+      /&(nbsp|amp|quot|#39|apos|lt|gt);/gi,
+      (entity, name: string) => agendaqEntities[name.toLowerCase()] ?? entity,
+    )
     .replace(/[ \t]+/g, ' ')
     .replace(/\s*\n\s*/g, '\n')
     .trim();

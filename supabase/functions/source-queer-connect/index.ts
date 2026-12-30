@@ -290,10 +290,7 @@ Deno.serve(withErrorReporting("source-queer-connect", async (req) => {
         console.error("Queer Connect checkpoint failure", stateError.message);
       }
     }
-    return errorResponse(
-      message,
-      500,
-      req,
-    );
+    console.error("Queer Connect import failed", message);
+    return errorResponse("queer_connect_import_failed", 500, req);
   }
 }));
