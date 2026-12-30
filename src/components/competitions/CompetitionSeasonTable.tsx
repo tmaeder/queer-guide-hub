@@ -115,7 +115,7 @@ function WinnerCell({ names, portraits }: { names: string[]; portraits?: WinnerP
         const face = (
           <>
             <Avatar className="h-10 w-10 shrink-0">
-              {p.imageUrl && <AvatarImage src={p.imageUrl} alt="" className="object-cover" />}
+              {p.imageUrl && <AvatarImage src={p.imageUrl} alt="" className="object-contain" />}
               <AvatarFallback className="text-13 font-bold">
                 {p.name.charAt(0).toUpperCase()}
               </AvatarFallback>

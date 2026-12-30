@@ -144,17 +144,19 @@ export const EventCard = memo(function EventCard({
               fallbackEntityType="event"
               fallbackIcon={typeIcon}
               fallbackKey={event.id}
-            >
+            />
+            <div className="flex flex-wrap items-center gap-2 px-4 pt-4">
+              {resolvedImage && <StationBadge glyph={glyph} className="size-10" />}
               {overlay && (
                 <div
-                  className={`absolute top-2 left-2 px-2 py-0.5 rounded-badge text-2xs font-semibold uppercase tracking-wider ${overlayClass}`}
+                  className={`px-2 py-0.5 rounded-badge text-2xs font-semibold uppercase tracking-wider ${overlayClass}`}
                 >
                   {overlay.label}
                 </div>
               )}
 
               {/* One pill for both card actions: favourite and add-to-trip. */}
-              <div className="absolute top-2 right-2 z-10 flex items-center rounded-element bg-background/90 shadow-soft">
+              <div className="relative z-10 ml-auto flex items-center rounded-element bg-background/90 shadow-soft">
                 {!isPast && eventDateAvailable(event) && (
                   <QuietAddToTripButton
                     variant="icon"
@@ -184,16 +186,9 @@ export const EventCard = memo(function EventCard({
                   <FavoriteButton itemId={event.id} type="event" size="tap" />
                 </span>
               </div>
-            </Image>
+            </div>
 
-            <div
-              className={
-                resolvedImage ? 'px-4 pb-4 group-has-[[data-fallback=station]]/card:pt-4' : 'p-4'
-              }
-            >
-              {/* Photo cards carry the type's mark on the seam; an image-less
-                  card already shows it in the plate's station disc. */}
-              {resolvedImage && <StationBadge glyph={glyph} className="-mt-8 mb-2" />}
+            <div className="px-4 pb-4 pt-2">
               {eventTypeTag && (
                 <p className="mb-1 text-2xs font-semibold uppercase tracking-wide text-muted-foreground truncate">
                   {eventTypeLabel}

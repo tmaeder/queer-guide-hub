@@ -43,6 +43,16 @@ function stubLoadState({ complete, naturalWidth }: { complete: boolean; naturalW
 const REAL = 'https://img.example.com/venue.jpg';
 
 describe('Image', () => {
+  it('keeps the entire photo visible without zoom and reserves padding for logos', () => {
+    const { getByRole, rerender } = render(<Image src={REAL} alt="Poster" />);
+    const photo = getByRole('img');
+    expect(photo).toHaveClass('object-contain');
+    expect(photo).not.toHaveClass('p-4');
+    expect(photo.className).not.toMatch(/scale-/);
+    rerender(<Image src={REAL} alt="Logo" fit="contain" />);
+    expect(getByRole('img')).toHaveClass('object-contain', 'p-4');
+  });
+
   it('uses measured lazy-image sizes while keeping priority images eager', () => {
     stubLoadState({ complete: false, naturalWidth: 0 });
     const { container, rerender } = render(<Image src={REAL} alt="venue" sizes="40vw" />);
