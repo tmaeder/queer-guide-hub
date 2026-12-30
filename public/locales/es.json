@@ -9906,7 +9906,7 @@
     "allEvents": "Ver eventos",
     "eventsLoading": "Cargando eventos para tus fechas…",
     "eventsError": "No se pudieron cargar las sugerencias de eventos. Puedes seguir usando el directorio de eventos.",
-    "noEvents": "Aún no hay eventos para estas fechas. Un café o un paseo es un buen comienzo.",
+    "noEvents": "Aún no hay eventos registrados para estas fechas. Un café o un paseo es un buen comienzo.",
     "inviteEvent": "Invitar a alguien a este evento",
     "groups": "Buscar un grupo de la comunidad",
     "startHelp": "Choose a destination and dates to find invitations. You can browse privately, and you do not need a full trip itinerary to take part.",

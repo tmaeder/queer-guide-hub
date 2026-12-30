@@ -10064,7 +10064,7 @@
     "allEvents": "Смотреть события",
     "eventsLoading": "Загрузка событий на ваши даты…",
     "eventsError": "Не удалось загрузить рекомендации событий. Каталог событий по-прежнему доступен.",
-    "noEvents": "На эти даты событий пока нет. Для начала подойдёт кофе или прогулка.",
+    "noEvents": "На эти даты в каталоге пока нет событий. Для начала подойдёт кофе или прогулка.",
     "inviteEvent": "Пригласить кого-нибудь сюда",
     "groups": "Найти группу сообщества",
     "startHelp": "Choose a destination and dates to find invitations. You can browse privately, and you do not need a full trip itinerary to take part.",
