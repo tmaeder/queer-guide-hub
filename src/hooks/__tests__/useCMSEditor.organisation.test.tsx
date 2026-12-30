@@ -44,6 +44,24 @@ describe('transactional organisation editor', () => {
     rpc.mockReset();
   });
 
+  it('allows a retry after timeout and ignores the late response', async () => {
+    vi.useFakeTimers();
+    try {
+      let release!: (data: unknown) => void;
+      rpc.mockReturnValueOnce(new Promise(resolve => { release = resolve; }))
+        .mockResolvedValueOnce({ data: identity, error: null });
+      const { result } = renderHook(() => useCMSEditor({ contentType: 'organizations', itemId: 'org-1' }));
+      await act(async () => { await vi.advanceTimersByTimeAsync(15001); });
+      expect(result.current.state.errors._load).toMatch(/timed out/i);
+      await act(async () => result.current.retryLoad());
+      await act(async () => release({ data: { ...identity, name: 'Stale' }, error: null }));
+      expect(result.current.state.data.name).toBe(identity.name);
+      expect(result.current.state.errors._load).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('accepts a website moved into social links and clears the displayed domain', async () => {
     const website = 'https://instagram.com/example';
     const social = { instagram: 'https://instagram.com/previous', instagram_2: website };
