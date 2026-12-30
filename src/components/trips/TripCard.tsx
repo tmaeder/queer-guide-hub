@@ -165,57 +165,60 @@ export function TripCard({ trip }: Props) {
           alt={displayTitle}
           height={180}
           fallbackIcon={Luggage}
-        >
-          {safetyLevel && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span
-                  aria-label={t(`trips.card.safety.${safetyLevel}`)}
-                  className={cn(
-                    'absolute top-2 left-2 w-7 h-7 rounded-full flex items-center justify-center text-white cursor-help bg-surface-container',
-                    safetyBg,
-                  )}
-                >
-                  {safetyLevel === 'safe' && <ShieldCheck size={16} />}
-                  {safetyLevel === 'caution' && <ShieldAlert size={16} />}
-                  {safetyLevel === 'danger' && <AlertTriangle size={16} />}
-                </span>
-              </TooltipTrigger>
-              <TooltipContent>{t(`trips.card.safety.${safetyLevel}`)}</TooltipContent>
-            </Tooltip>
-          )}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                onClick={(e) => e.stopPropagation()}
-                onPointerDown={(e) => e.stopPropagation()}
-                onKeyDown={(e) => e.stopPropagation()}
-                aria-label={t('trips.card.menuAria')}
-                className="trip-card-menu absolute top-2 right-2 size-11 rounded-full border-0 bg-card/90 p-0 shadow-soft backdrop-blur-sm"
-              >
-                <MoreVertical size={16} />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent onClick={(e) => e.stopPropagation()}>
-              <DropdownMenuItem onClick={handleEdit}>{t('trips.card.edit')}</DropdownMenuItem>
-              <DropdownMenuItem onClick={handleTogglePin} className="flex items-center gap-2">
-                {isActive ? <PinOff size={14} aria-hidden /> : <Pin size={14} aria-hidden />}
-                {isActive
-                  ? t('trips.card.unpin', 'Unpin from active')
-                  : t('trips.card.pin', 'Set as active trip')}
-              </DropdownMenuItem>
-              {canDelete && (
-                <DropdownMenuItem onClick={handleDeleteClick} className="text-destructive">
-                  {t('trips.card.delete')}
-                </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </CardImage>
+        />
 
         <CardContent className="pt-4">
-          <h3 className="mb-2 line-clamp-2 text-title font-bold leading-tight">{displayTitle}</h3>
+          <div className="flex items-center gap-2">
+            <h3 className="min-w-0 flex-1 mb-2 line-clamp-2 text-title font-bold leading-tight">
+              {displayTitle}
+            </h3>
+            {safetyLevel && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span
+                    aria-label={t(`trips.card.safety.${safetyLevel}`)}
+                    className={cn(
+                      'shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-white cursor-help bg-surface-container',
+                      safetyBg,
+                    )}
+                  >
+                    {safetyLevel === 'safe' && <ShieldCheck size={16} />}
+                    {safetyLevel === 'caution' && <ShieldAlert size={16} />}
+                    {safetyLevel === 'danger' && <AlertTriangle size={16} />}
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>{t(`trips.card.safety.${safetyLevel}`)}</TooltipContent>
+              </Tooltip>
+            )}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  onClick={(e) => e.stopPropagation()}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
+                  aria-label={t('trips.card.menuAria')}
+                  className="trip-card-menu shrink-0 size-11 rounded-full border-0 bg-card/90 p-0 shadow-soft backdrop-blur-sm"
+                >
+                  <MoreVertical size={16} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent onClick={(e) => e.stopPropagation()}>
+                <DropdownMenuItem onClick={handleEdit}>{t('trips.card.edit')}</DropdownMenuItem>
+                <DropdownMenuItem onClick={handleTogglePin} className="flex items-center gap-2">
+                  {isActive ? <PinOff size={14} aria-hidden /> : <Pin size={14} aria-hidden />}
+                  {isActive
+                    ? t('trips.card.unpin', 'Unpin from active')
+                    : t('trips.card.pin', 'Set as active trip')}
+                </DropdownMenuItem>
+                {canDelete && (
+                  <DropdownMenuItem onClick={handleDeleteClick} className="text-destructive">
+                    {t('trips.card.delete')}
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
 
           {/* One fact per line: when, then what's in it. */}
           <div className="mb-4 space-y-1 text-13 text-muted-foreground">

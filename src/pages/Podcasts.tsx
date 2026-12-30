@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Headphones } from '@/components/icons';
@@ -103,7 +104,7 @@ export default function Podcasts() {
           <p className="text-muted-foreground">{t('podcasts.empty', 'No shows yet.')}</p>
         )}
 
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <div ref={packPhotoGrid} className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
           {(shows ?? []).map((show) => (
             <LocalizedLink
               key={show.id}

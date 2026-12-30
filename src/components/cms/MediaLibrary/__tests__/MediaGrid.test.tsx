@@ -74,7 +74,7 @@ it('shows private DAM thumbnails only through signed delivery', () => {
     </MemoryRouter>,
   );
   const thumbnail = screen.getByRole('presentation');
-  expect(thumbnail).toHaveClass('object-contain');
+  expect(thumbnail).toHaveClass('object-contain', 'h-auto');
   expect(thumbnail.parentElement).not.toContainElement(
     screen.getByRole('button', { name: 'Star this asset' }),
   );

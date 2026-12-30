@@ -115,7 +115,7 @@ function TrafficComparison({
         {(
           [
             ['views', 'Page views'],
-            ['sessions', 'Sessions'],
+            ['sessions', 'Session days'],
             ['visitors', 'Visitor days'],
           ] as const
         ).map(([key, label]) => {
@@ -168,6 +168,7 @@ export const UmamiAnalyticsDashboard = () => {
   const handleRefresh = () => void refetch();
 
   const handleExport = () => {
+    if (isError || !stats) return;
     const exportData = { dateRange, deviceFilter, ...stats };
     const url = URL.createObjectURL(
       new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' }),
@@ -196,7 +197,7 @@ export const UmamiAnalyticsDashboard = () => {
     );
   }
 
-  if (!stats) {
+  if (isError || !stats) {
     return (
       <div className="flex flex-col gap-6">
         <Card>
@@ -253,7 +254,6 @@ export const UmamiAnalyticsDashboard = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      {isError && <p role="alert">Refresh failed. Showing last successful report.</p>}
       <div className="flex flex-wrap gap-4 items-center justify-between">
         <div>
           <h2 className="font-semibold">Website traffic excluding admin pages</h2>

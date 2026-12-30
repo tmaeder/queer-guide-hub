@@ -13,20 +13,46 @@ import type { ContentTypeConfig, FieldConfig } from '@/types/cms';
 import {
   exportToExcel,
   fetchAllRows,
+  formatArray,
+  formatBoolean,
   generateFilename,
   type ExportColumnDef,
 } from '@/utils/excelExport';
 import { exportToCsv } from '@/utils/csvExport';
-import { exportCell, redactGatedExportLocation } from '@/lib/tableImport/cells';
+import { formatDate, formatDateTime } from '@/lib/format';
 import { applyContentScope } from './filterOps';
-
-export { redactGatedExportLocation };
 
 type Row = Record<string, unknown>;
 
-/** Written exactly as the importer reads it, so an unedited cell round-trips. */
-function accessorFor(field: FieldConfig): (row: Row) => string | number | boolean {
-  return (row) => exportCell(field, row[field.name], row);
+function accessorFor(
+  field: FieldConfig,
+): (row: Row) => string | number | boolean | null | undefined {
+  return (row) => {
+    const v = row[field.name];
+    if (v === null || v === undefined) return '';
+    switch (field.type) {
+      case 'boolean':
+        return formatBoolean(v as boolean);
+      case 'date':
+        return formatDate(v as string);
+      case 'datetime':
+        return formatDateTime(v as string);
+      case 'tags':
+      case 'images':
+      case 'multiselect':
+        return Array.isArray(v) ? formatArray(v as string[]) : String(v);
+      case 'number':
+        return typeof v === 'number' ? v : Number(v) || 0;
+      case 'json':
+      case 'location':
+      case 'social_links':
+        return typeof v === 'object' ? JSON.stringify(v) : String(v);
+      default:
+        if (Array.isArray(v)) return formatArray(v as string[]);
+        if (typeof v === 'object') return JSON.stringify(v);
+        return String(v);
+    }
+  };
 }
 
 /** Every column present on at least one row, in first-seen order. */
@@ -60,19 +86,28 @@ export function exportColumnsFor(
     seen.add(name);
     fields.push({ name, label: name, type: 'text' } as FieldConfig);
   }
-  // A repeated label (City and its city_id reference) falls back to the column
-  // name: the importer needs unique headers and maps either form.
-  const headers = new Set(['title', 'id']);
-  const headerFor = (f: FieldConfig) => {
-    const header = headers.has(f.label.toLowerCase()) ? f.name : f.label;
-    headers.add(header.toLowerCase());
-    return header;
-  };
   return [
     { header: 'Title', accessor: (r) => (r[config.titleField] as string) ?? '' },
-    ...fields.map((f) => ({ header: headerFor(f), accessor: accessorFor(f) })),
+    ...fields.map((f) => ({ header: f.label, accessor: accessorFor(f) })),
     { header: 'ID', accessor: (r) => String(r[config.primaryKey] ?? '') },
   ];
+}
+
+export function redactGatedExportLocation(row: Row): Row {
+  if (row.safety_gated !== true) return row;
+  const safe = { ...row };
+  for (const field of [
+    'address', 'street', 'house_number', 'address_extra', 'address_normalized',
+    'postal_code', 'city_raw', 'venue_address', 'location', 'coordinates', 'geometry',
+    'field_provenance', 'enrichment_status',
+  ]) {
+    if (field in safe) safe[field] = null;
+  }
+  if (row.gated_location_private !== true) {
+    if ('latitude' in safe) safe.latitude = null;
+    if ('longitude' in safe) safe.longitude = null;
+  }
+  return safe;
 }
 
 /** All records, independent of the current list view, with a total ordering. */

@@ -86,14 +86,13 @@ export function AnchorMilestoneCard({
       )}
     >
       {imageUrl ? (
-        <span className="block aspect-[16/10] overflow-hidden rounded-container border-b border-border-hairline bg-muted">
-          {}
+        <span className="block overflow-hidden rounded-container">
           <img
             src={imageUrl}
             alt=""
             loading="lazy"
             onError={() => setImageFailed(true)}
-            className="h-full w-full object-contain"
+            className="h-auto w-full object-contain"
           />
         </span>
       ) : (

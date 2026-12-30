@@ -374,7 +374,7 @@ export default function MediaPickerDialog({
                         role="button"
                         tabIndex={0}
                         aria-pressed={isSelected}
-                        className={`cursor-pointer rounded-element overflow-hidden relative bg-muted hover:border-muted ${
+                        className={`self-start cursor-pointer rounded-element overflow-hidden relative hover:border-muted ${
                           isSelected ? 'border-primary hover:border-primary' : 'border-transparent'
                         }`}
                       >
@@ -383,7 +383,12 @@ export default function MediaPickerDialog({
                             src={getMediaThumbnailUrl(item)}
                             alt={item.alt_text?.en || item.filename}
                             loading="lazy"
-                            style={{ width: '100%', height: 160, objectFit: 'contain' }}
+                            style={{
+                              width: '100%',
+                              height: 'auto',
+                              maxHeight: 320,
+                              objectFit: 'contain',
+                            }}
                             className="block"
                           />
                         ) : (
