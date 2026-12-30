@@ -54,47 +54,62 @@ export function KnowledgePhoto({
   );
 }
 
+export const COVER_CONTENT =
+  'min-w-0 px-4 pb-14 pt-48 text-white sm:px-8 md:w-2/3 md:py-16 lg:w-3/5 lg:px-12 lg:py-20';
+
 export function KnowledgeCover({
   cover,
+  media,
+  credit,
   children,
-}: {
-  cover: EditorialPhoto;
-  children: ReactNode;
-}) {
+}: { children: ReactNode } & (
+  | { cover: EditorialPhoto; media?: never; credit?: never }
+  | { cover?: never; media: ReactNode; credit: ReactNode }
+)) {
   return (
-    <figure className="m-0 relative isolate overflow-hidden rounded-panel bg-track-ring">
-      <Image
-        src={`/images/knowledge/${cover.file}.webp`}
-        alt={cover.alt}
-        aspect="auto"
-        frameClassName="absolute inset-0 -z-20"
-        rounded="container"
-        objectPosition={cover.position ?? '50% 32%'}
-        imageRole="hero"
-        priority
-        sizes="100vw"
-        fallbackEntityType="default"
-        fallbackKey={cover.file}
-      />
+    <figure className="knowledge-cover m-0 relative isolate overflow-hidden rounded-panel bg-track-ring">
+      {cover ? (
+        <Image
+          src={`/images/knowledge/${cover.file}.webp`}
+          alt={cover.alt}
+          aspect="auto"
+          frameClassName="absolute inset-0 -z-20"
+          rounded="container"
+          objectPosition={cover.position ?? '50% 32%'}
+          imageRole="hero"
+          priority
+          sizes="100vw"
+          fallbackEntityType="default"
+          fallbackKey={cover.file}
+        />
+      ) : (
+        media
+      )}
       <div
         aria-hidden
         className="absolute inset-0 -z-10 bg-linear-to-t from-track-ring/95 via-track-ring/50 to-transparent md:bg-linear-to-r md:from-track-ring/90 md:via-track-ring/65 md:via-50% md:to-transparent rtl:md:bg-linear-to-l"
       />
       {children}
       <figcaption className="relative -mt-10 flex flex-wrap justify-end gap-x-2 px-4 pb-4">
-        <a
-          href={cover.source}
-          className="inline-flex min-h-6 items-center rounded-element bg-track-ring/75 px-2 text-white underline-offset-4 hover:underline"
-        >
-          <ImageCredit credit={cover.credit} className="text-white" />
-        </a>
-        {cover.license && cover.licenseUrl && (
-          <a
-            href={cover.licenseUrl}
-            className="inline-flex min-h-6 items-center rounded-element bg-track-ring/75 px-2 text-2xs text-white hover:underline"
-          >
-            {cover.license}
-          </a>
+        {cover ? (
+          <>
+            <a
+              href={cover.source}
+              className="inline-flex min-h-6 items-center rounded-element bg-track-ring/75 px-2 text-white underline-offset-4 hover:underline"
+            >
+              <ImageCredit credit={cover.credit} className="text-white" />
+            </a>
+            {cover.license && cover.licenseUrl && (
+              <a
+                href={cover.licenseUrl}
+                className="inline-flex min-h-6 items-center rounded-element bg-track-ring/75 px-2 text-2xs text-white hover:underline"
+              >
+                {cover.license}
+              </a>
+            )}
+          </>
+        ) : (
+          credit
         )}
       </figcaption>
     </figure>
@@ -119,13 +134,7 @@ export function KnowledgeSectionIntro({
   const { pathname, search } = useLocation();
   const destination = (to: string) => (to.startsWith('#') ? { pathname, search, hash: to } : to);
   const reading = (
-    <div
-      className={
-        photo
-          ? 'min-w-0 px-4 pb-14 pt-48 text-white sm:px-8 md:w-2/3 md:py-16 lg:w-3/5 lg:px-12 lg:py-20'
-          : 'min-w-0 p-4 md:p-8'
-      }
-    >
+    <div className={photo ? COVER_CONTENT : 'min-w-0 p-4 md:p-8'}>
       <h1 className="m-0 break-words text-balance font-sans text-headline font-bold leading-tight tracking-tight sm:text-display xl:text-hero">
         {title}
       </h1>

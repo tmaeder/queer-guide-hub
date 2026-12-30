@@ -158,7 +158,7 @@ describe('Contact center', () => {
 
   it('renders source content as text, keeps activity separate and blocks unsafe issue links', () => {
     mount();
-    expect(screen.getByRole('heading', { name: 'Contact center' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Conversations' })).toBeVisible();
     expect(screen.getAllByText('<script>literal content</script>').length).toBeGreaterThan(0);
     expect(document.querySelector('script')).toBeNull();
     expect(screen.queryByRole('link', { name: /Linked engineering/ })).toBeNull();
