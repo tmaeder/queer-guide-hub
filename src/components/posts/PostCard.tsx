@@ -193,7 +193,7 @@ export const PostCard = ({ post, onLike, onUnlike, onDelete, moderation }: PostC
                     src={image}
                     alt=""
                     role="presentation"
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-cover"
                     onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
                       const target = e.target as HTMLImageElement;
                       target.style.display = 'none';

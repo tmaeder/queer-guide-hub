@@ -116,7 +116,7 @@ export default function KinkShareView() {
         {owner.owner_avatar_url ? (
           <MemberPhotoImg
             src={owner.owner_avatar_url}
-            className="h-12 w-12 rounded-element object-contain"
+            className="h-12 w-12 rounded-element object-cover"
             fallback={<div className="h-12 w-12 rounded-element bg-muted" />}
           />
         ) : (

@@ -300,7 +300,7 @@ function SharedTripPage() {
     <div className="pb-6">
       {/* Branded cover band */}
       <div
-        className="relative mx-2 mt-2 mb-4 flex min-h-[180px] items-end overflow-hidden rounded-container bg-contain bg-no-repeat bg-center md:min-h-[220px]"
+        className="relative mx-2 mt-2 mb-4 flex min-h-[180px] items-end overflow-hidden rounded-container bg-cover bg-center md:min-h-[220px]"
         style={{
           background: hasCover ? undefined : fallbackGradient,
           backgroundImage: hasCover ? `url(${toR2ImageUrl(trip.cover_image_url)})` : undefined,

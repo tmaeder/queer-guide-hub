@@ -59,7 +59,7 @@ const PlainAvatarImage = React.forwardRef<
       alt={alt}
       referrerPolicy={referrerPolicy}
       crossOrigin={crossOrigin}
-      className={cn('aspect-square h-full w-full object-contain', className)}
+      className={cn('aspect-square h-full w-full object-cover', className)}
       {...props}
     />
   );

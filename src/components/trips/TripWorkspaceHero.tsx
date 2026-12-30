@@ -62,7 +62,7 @@ export function TripWorkspaceHero({ trip, dateRange, statusLabel }: Props) {
         <img
           src={image}
           alt=""
-          className="absolute inset-0 h-full w-full object-contain"
+          className="absolute inset-0 h-full w-full object-cover"
           aria-hidden="true"
         />
       ) : (
