@@ -54,6 +54,7 @@ import {
 import { Link, useSearchParams } from 'react-router';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { KnowledgeEditorialPanel } from './KnowledgeEditorialPanel';
+import { PersonalityManualReceipts } from './PersonalityManualReceipts';
 import { PersonalityPublicationRequest } from './PersonalityPublicationRequest';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
@@ -589,12 +590,23 @@ function CMSEditorBody({
                   ) : (
                     <>
                       {contentType === 'personalities' && (
-                        <PersonalityPublicationRequest
-                          entityId={state.itemId!}
-                          savedRecord={state.originalData}
-                          dirty={state.isDirty}
-                          refresh={refresh}
-                        />
+                        <>
+                          <PersonalityPublicationRequest
+                            entityId={state.itemId!}
+                            savedRecord={state.originalData}
+                            dirty={state.isDirty}
+                            refresh={refresh}
+                          />
+                          {supportsEditorial && (
+                            <PersonalityManualReceipts
+                              canManageEvidence={supportsEditorial}
+                              entityId={state.itemId!}
+                              savedRecord={state.originalData}
+                              dirty={state.isDirty}
+                              refresh={refresh}
+                            />
+                          )}
+                        </>
                       )}
                       <KnowledgeEditorialPanel
                         kind={contentType as 'unified_tags' | 'personalities'}
