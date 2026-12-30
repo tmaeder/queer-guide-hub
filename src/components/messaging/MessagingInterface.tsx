@@ -182,9 +182,23 @@ export const MessagingInterface = ({
     return host;
   });
   const detailOpen = showPane;
+  // On phones the list scrolls with the page, and opening an item takes the
+  // list out of the page. Remember where it was for the way back.
+  const listScrollRef = useRef(0);
   useLayoutEffect(() => {
     mountRef.current?.appendChild(workspaceHost);
-    if (!detailOpen) return () => workspaceHost.remove();
+    if (!detailOpen) {
+      if (listScrollRef.current > 0 && window.matchMedia('(max-width: 767px)').matches)
+        window.scrollTo({ top: listScrollRef.current, behavior: 'instant' });
+      const remember = () => {
+        listScrollRef.current = window.scrollY;
+      };
+      window.addEventListener('scroll', remember, { passive: true });
+      return () => {
+        window.removeEventListener('scroll', remember);
+        workspaceHost.remove();
+      };
+    }
     const viewport = window.visualViewport;
     const update = () => {
       // The visual viewport shrinks for two reasons: the keyboard, which the
@@ -349,7 +363,7 @@ export const MessagingInterface = ({
             })}
           </p>
         )}
-        <ScrollArea className="min-h-0 flex-1 [&_[data-radix-scroll-area-viewport]>div]:!block">
+        <ScrollArea className="min-h-0 flex-1 max-md:flex-none [&_[data-radix-scroll-area-viewport]>div]:!block">
           {loading || (searching && filteredItems.length === 0) ? (
             <div className="flex items-center justify-center py-16">
               <TrackLoader

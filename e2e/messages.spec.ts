@@ -671,6 +671,12 @@ test.describe('/messages — unified inbox (signed in)', () => {
     // A mail item, not the seeded alert: a notification with a target navigates
     // away instead of opening the detail pane.
     const item = await requireRailItem(page, SEED.mailOpen);
+    // The list scrolls with the page: a second scroller inside it cuts rows off.
+    const hidden = await item.evaluate((el) => {
+      const list = el.closest('[data-radix-scroll-area-viewport]');
+      return list ? list.scrollHeight - list.clientHeight : null;
+    });
+    expect(hidden).toBe(0);
     await item.click();
     // Detail pane shows the email + a mobile Back control.
     // Exact match avoids colliding with the global "Contribute to Queer Guide" FAB (…back).

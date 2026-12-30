@@ -38,10 +38,10 @@ export default function Messages() {
     if (wantsPeople) navigate('/meet', { replace: true });
   }, [wantsPeople, navigate]);
 
-  // The inbox fills the viewport below its own top edge, which moves with the
-  // breadcrumb, the title row and the filter's second row. Measured, not a
-  // constant: a constant cut the card off on desktop and ran it under the
-  // phone dock.
+  // From md the inbox fills the viewport below its own top edge, which moves
+  // with the breadcrumb and the title row. Measured, not a constant: a constant
+  // cut the card off. Phones have no fixed height: the list scrolls with the
+  // page, because a second scroller inside it cut rows off above empty space.
   const [pane, setPane] = useState<HTMLDivElement | null>(null);
   useLayoutEffect(() => {
     if (!pane) return;
@@ -91,7 +91,7 @@ export default function Messages() {
                 else next.delete('q');
                 setSearchParams(next, { replace: true });
               }}
-              className="h-[calc(100dvh-var(--inbox-top,14rem)-var(--dock-clearance,0px)-1rem)] min-h-80"
+              className="min-h-80 md:h-[calc(100dvh-var(--inbox-top,14rem)-1rem)]"
             />
           </div>
         </div>
