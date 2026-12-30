@@ -141,7 +141,7 @@
       "supabase/migrations/99991798260210_venue_status_checks.sql": "107607587446338fdaee1e6093716b5b5353ea0c",
       "supabase/migrations/99991798389944_sos_contacts.sql": "55645886c671a7e0eb109f58a44d7f842b5936ba",
       "supabase/migrations/99991798570370_sos_recipient_switch.sql": "3d6b83a9c085542933dba0bfa8231195ce3d9557",
-      "supabase/migrations/99991798574010_export_sos_data.sql": "32b56dfd333d7595522964b10b2b5e06472e0157"
+      "supabase/migrations/99991798587838_export_sos_data.sql": "32b56dfd333d7595522964b10b2b5e06472e0157"
     }
   }
 }

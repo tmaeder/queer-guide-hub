@@ -42,8 +42,7 @@ type Export = {
   sos_contacts: Record<string, unknown>[] | null;
   sos_alerts: ExportedAlert[] | null;
 };
-const roles = ['anon', 'authenticated', 'service_role'] as const;
-type Role = (typeof roles)[number];
+type Role = 'anon' | 'authenticated' | 'service_role';
 const act = async <T>(role: Role, actor: string | null, fn: () => Promise<T>) => {
   await db.exec('set role ' + role);
   try {
