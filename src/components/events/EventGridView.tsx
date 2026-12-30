@@ -18,7 +18,10 @@ interface EventGridViewProps {
  */
 export function EventGridView({ events, onViewDetails, onUpdateAttendance }: EventGridViewProps) {
   return (
-    <StaggerGrid className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+    <StaggerGrid
+      packPhotos
+      className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+    >
       {events.map((event) => (
         <EventCard
           key={event.id}

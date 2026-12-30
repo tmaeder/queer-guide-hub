@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Map as MapIcon, Search } from '@/components/icons';
@@ -171,7 +172,7 @@ export default function Spots() {
         <p className="text-muted-foreground">{q ? `No spots match “${q}”.` : 'No spots yet.'}</p>
       ) : (
         <>
-          <div className={GRID}>
+          <div ref={packPhotoGrid} className={GRID}>
             {spots.map((s) => (
               <SpotCard key={s.id} spot={s} />
             ))}
