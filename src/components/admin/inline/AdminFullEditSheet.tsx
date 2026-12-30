@@ -226,7 +226,7 @@ function FieldDisplay({ field, value }: { field: FieldConfig; value: unknown }) 
         src={value}
         alt=""
         role="presentation"
-        className="rounded-element border border-border max-w-32 max-h-32 object-cover"
+        className="rounded-element border border-border max-w-32 max-h-32 object-contain"
       />
     );
   }
@@ -241,7 +241,7 @@ function FieldDisplay({ field, value }: { field: FieldConfig; value: unknown }) 
               src={src}
               alt=""
               role="presentation"
-              className="rounded-element border border-border w-12 h-12 object-cover"
+              className="rounded-element border border-border w-12 h-12 object-contain"
             />
           ))}
       </div>

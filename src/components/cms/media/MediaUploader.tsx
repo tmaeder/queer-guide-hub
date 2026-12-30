@@ -85,7 +85,7 @@ export default function MediaUploader({ onUploaded, bucket, accept }: MediaUploa
             <img
               src={preview.url}
               alt="Preview"
-              className="w-20 h-20 object-cover rounded-badge border border-border"
+              className="w-20 h-20 object-contain rounded-badge border border-border"
             />
           ) : (
             <div className="w-20 h-20 flex items-center justify-center bg-muted rounded-badge">

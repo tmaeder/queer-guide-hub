@@ -50,6 +50,24 @@ export function startupChunk(sourceDirectory: string) {
   const plugin: Plugin = {
     name: 'consolidate-startup-source',
     apply: 'build',
+    // Discover shared JS while the static document paints. modulepreload
+    // fetches without evaluating, preserving main.tsx's boot order and recovery.
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { bundle }) {
+        const tags = [];
+        for (const chunk of Object.values(bundle ?? {})) {
+          if (
+            chunk.type !== 'chunk' ||
+            !['app-bootstrap', 'app-startup', 'vendor'].includes(chunk.name)
+          )
+            continue;
+          if (html.includes(`href="/${chunk.fileName}"`)) continue;
+          tags.push(`<link rel="modulepreload" crossorigin href="/${chunk.fileName}">`);
+        }
+        return html.replace('</head>', tags.join('\n') + '\n</head>');
+      },
+    },
     buildStart() {
       modules.clear();
     },

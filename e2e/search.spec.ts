@@ -13,9 +13,13 @@
  */
 import { test, expect, Route, Request } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { TaxonomyDatabase } from './support/taxonomyDatabase';
+import {
+  localSnapshotRequired,
+  localSnapshotSqlEnvironment,
+  runLocalSnapshotSql,
+} from './support/localSnapshotSql';
 
-const SEARCH_HOST_RE = /^https:\/\/search\.queer\.guide\//;
+import { matchesSearchWorker } from './support/searchWorker';
 
 type Hit = {
   objectID: string;
@@ -70,7 +74,7 @@ test.describe('search results', () => {
   });
 
   test('q=queer renders no blank cards and no literal `undefined`', async ({ page }) => {
-    await page.route(SEARCH_HOST_RE, mockSearch({ 1: venuesPage1 }, 20));
+    await page.route(matchesSearchWorker, mockSearch({ 1: venuesPage1 }, 20));
     await page.goto('/search?q=queer');
     await expect(page.getByText('Venue 1', { exact: true })).toBeVisible();
     expect(await page.locator('text=undefined').count()).toBe(0);
@@ -84,7 +88,7 @@ test.describe('search results', () => {
       { objectID: 'c1', title: 'Berlin', type: 'city', category: undefined },
       { objectID: 'p1', title: 'Berlin Person', type: 'personality', category: undefined },
     ];
-    await page.route(SEARCH_HOST_RE, mockSearch({ 1: mixed }, 3));
+    await page.route(matchesSearchWorker, mockSearch({ 1: mixed }, 3));
     await page.goto('/search?q=berlin&categories=Bar');
     await expect(page.getByText('Bar Berlin')).toBeVisible();
     // city/personality must be filtered out by the post-filter.
@@ -92,10 +96,7 @@ test.describe('search results', () => {
   });
 
   test('Load more appends page 2 results in-place', async ({ page }) => {
-    await page.route(
-      SEARCH_HOST_RE,
-      mockSearch({ 1: venuesPage1, 2: venuesPage2 }, 25),
-    );
+    await page.route(matchesSearchWorker, mockSearch({ 1: venuesPage1, 2: venuesPage2 }, 25));
     await page.goto('/search?q=berlin');
     await expect(page.getByRole('heading', { name: 'Venue 1', exact: true })).toBeVisible();
     // Scroll to bottom — the IntersectionObserver inside LoadMore auto-fires.
@@ -109,7 +110,7 @@ test.describe('search results', () => {
 
   test('q=a shows Keep typing empty state and never hits the worker', async ({ page }) => {
     let calls = 0;
-    await page.route(SEARCH_HOST_RE, async (route) => {
+    await page.route(matchesSearchWorker, async (route) => {
       calls += 1;
       await route.fulfill({ status: 200, contentType: 'application/json', body: '{"hits":[]}' });
     });
@@ -120,7 +121,7 @@ test.describe('search results', () => {
 
   test('200-character query does not break the heading layout', async ({ page }) => {
     const longQ = 'q'.repeat(200);
-    await page.route(SEARCH_HOST_RE, mockSearch({ 1: [] }, 0));
+    await page.route(matchesSearchWorker, mockSearch({ 1: [] }, 0));
     await page.goto(`/search?q=${longQ}`);
     const heading = page.locator('h1');
     const headingBox = await heading.boundingBox();
@@ -131,7 +132,7 @@ test.describe('search results', () => {
   });
 
   test('venue-only result set hides Price sort options', async ({ page }) => {
-    await page.route(SEARCH_HOST_RE, mockSearch({ 1: venuesPage1 }, 20));
+    await page.route(matchesSearchWorker, mockSearch({ 1: venuesPage1 }, 20));
     await page.goto('/search?q=berlin&types=venue');
     // Wait for the result-page controls bar to mount. The sort control is a
     // Radix Select <button role=combobox> whose SelectValue shows the current
@@ -147,25 +148,54 @@ test.describe('search results', () => {
   });
 });
 
-// The critical-path workflow already restores and migrates a native loopback
-// database before these specs. Reuse its existing locality guard. Never run
-// SQL against the production fallback or a malformed/mixed environment.
+// The critical-path workflow restores and migrates a native loopback database.
+// Fail closed when local CI lacks its database; intentional external browser
+// smoke runs without a database do not run the transactional SQL fixture.
 test('native directory decisions gate search before pagination and facets', () => {
   const dbUrl = process.env.E2E_TAXONOMY_DB_URL;
-  const localApi = /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/.test(
-    process.env.VITE_SUPABASE_URL || '',
-  );
-  if (!dbUrl && (process.env.MODE === 'local' || localApi)) {
+  if (!dbUrl && localSnapshotRequired()) {
     throw new Error('Local snapshot search regression requires its loopback database URL');
   }
   test.skip(!dbUrl, 'Requires the isolated native snapshot database');
-  // The helper checks frontend, API and DB protocols/hosts and rejects URL
-  // options before psql is spawned. ON_ERROR_STOP closes/rolls back failed
-  // transactions; the fixture explicitly rolls back successful ones.
-  const db = new TaxonomyDatabase();
   const sql = readFileSync(
     new URL('../supabase/tests/directory_search_visibility.sql', import.meta.url),
     'utf8',
   );
-  expect(db.sql(sql)).toContain('directory search native snapshot regression passed');
+  // ON_ERROR_STOP closes/rolls back failed transactions; the fixture explicitly
+  // rolls back successful ones. Endpoints are validated before psql is spawned.
+  expect(runLocalSnapshotSql(sql)).toContain('directory search native snapshot regression passed');
+});
+
+// Native regression guard is also exercised without a database or credentials.
+test('native snapshot SQL refuses remote and ambiguous connection environments', () => {
+  const local = {
+    QG_CI_LOCAL_ONLY: '1',
+    QG_CI_LOCAL_DB_PORT: '54322',
+    E2E_BASE_URL: 'http://127.0.0.1:4174',
+    VITE_SUPABASE_URL: 'http://127.0.0.1:54321',
+    E2E_TAXONOMY_DB_URL: 'postgresql://local:synthetic@127.0.0.1:54322/postgres',
+    VITE_SUPABASE_ANON_KEY: 'synthetic',
+    E2E_ADMIN_EMAIL: 'ci-admin@example.test',
+    E2E_ADMIN_PASSWORD: 'synthetic',
+    PGHOST: 'remote.invalid',
+    PGOPTIONS: '-c search_path=unsafe',
+    PGSERVICE: 'unsafe',
+  };
+  expect(localSnapshotRequired(local)).toBe(true);
+  const pg = localSnapshotSqlEnvironment(local);
+  expect(pg.PGHOSTADDR).toBe('127.0.0.1');
+  expect(pg.PGDATABASE).toBe('postgres');
+  expect(pg.PGOPTIONS).toBeUndefined();
+  expect(pg.PGSERVICE).toBeUndefined();
+  for (const change of [
+    { E2E_BASE_URL: 'https://remote.invalid' },
+    { VITE_SUPABASE_URL: 'https://remote.invalid' },
+    { E2E_TAXONOMY_DB_URL: '' },
+    { E2E_TAXONOMY_DB_URL: 'postgresql://local:synthetic@remote.invalid:54322/postgres' },
+    { E2E_TAXONOMY_DB_URL: local.E2E_TAXONOMY_DB_URL + '?host=remote.invalid' },
+    { E2E_TAXONOMY_DB_URL: local.E2E_TAXONOMY_DB_URL.replace('/postgres', '/host%3Dremote.invalid') },
+    { QG_CI_LOCAL_DB_PORT: '54323' },
+  ]) {
+    expect(() => localSnapshotSqlEnvironment({ ...local, ...change })).toThrow();
+  }
 });

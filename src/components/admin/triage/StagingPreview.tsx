@@ -202,7 +202,7 @@ export function StagingPreview({
             src={hero}
             alt={item.title}
             loading="lazy"
-            className="aspect-[4/3] w-40 rounded-element bg-muted object-cover"
+            className="aspect-[4/3] w-40 rounded-element bg-muted object-contain"
             onError={() => setBroken((prev) => new Set(prev).add(hero))}
           />
           {images.length > 1 && (
@@ -219,7 +219,7 @@ export function StagingPreview({
                     src={url}
                     alt=""
                     loading="lazy"
-                    className="h-12 w-16 object-cover"
+                    className="h-12 w-16 object-contain"
                     onError={() => setBroken((prev) => new Set(prev).add(url))}
                   />
                 </button>
