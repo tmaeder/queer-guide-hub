@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { Plane, Hotel, Ticket, ArrowRight } from '@/components/icons';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Button } from '@/components/ui/button';
@@ -47,7 +48,11 @@ function SectionHeader({
 }
 
 function ResultsRow({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">{children}</div>;
+  return (
+    <div ref={packPhotoGrid} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+      {children}
+    </div>
+  );
 }
 
 function LoadingRow() {
