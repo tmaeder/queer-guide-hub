@@ -24,7 +24,25 @@ interface UmamiEvent {
   session: UmamiSession;
 }
 
+export interface TrafficRow {
+  label: string;
+  count: number;
+}
+
 interface UmamiStats {
+  browserSources?: TrafficRow[];
+  serverTraffic?: {
+    breakdownStart: string | null;
+    measured: number;
+    lastFive: number;
+    lastHour: number;
+    daily: Record<string, number> | null;
+    hourly: Record<string, number> | null;
+    pages?: TrafficRow[];
+    sources?: TrafficRow[];
+    browsers?: TrafficRow[];
+    devices?: TrafficRow[];
+  };
   windowStart: string;
   windowEnd: string;
   measuredSessions: number;

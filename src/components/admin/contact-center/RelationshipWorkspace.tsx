@@ -49,6 +49,9 @@ type Contact = {
 };
 type Affiliate = { id: string; name: string; enabled: boolean };
 const activityLabels = {
+  inbound: 'Incoming message',
+  follow_up: 'Follow-up',
+  ticket_note: 'Private ticket note',
   automatic: 'Automated email',
   campaign: 'Campaign email',
   mail: 'Mailbox email',
@@ -133,8 +136,8 @@ function useCrmWrite<T>(name: string, onSaved?: (data: T | null) => void, ensure
         predicate: ({ queryKey }) => {
           const section = queryKey[2];
           if (section === 'search-tickets' || section === 'preview') return false;
-          if (section === 'detail' || section === 'history')
-            return !record || queryKey[3] === record;
+          if (section === 'history') return true;
+          if (section === 'detail') return !record || queryKey[3] === record;
           if (section === 'target') return name === 'crm_save' || !record;
           if (section === 'ticket') return queryKey[3] === args.p_ticket;
           return section === 'list' || name === 'crm_save' || !record;
@@ -231,6 +234,7 @@ export function TicketRelationship({
               ticket={ticket}
               linkedId={current.id}
               canLink={false}
+              hideTimeline
               staff={new Map(staff.data?.map((person) => [person.id, person.name]))}
               note={notes[current.id] ?? ''}
               setNote={(value) => setNotes((prev) => ({ ...prev, [current.id]: value }))}
@@ -352,7 +356,16 @@ function subtitle(row: QueueRow) {
     .join(' · ');
 }
 
-export default function RelationshipWorkspace() {
+type InboxLayout = {
+  search: string;
+  setSearch: (text: string) => void;
+  revision: number;
+  query: string;
+  ticketList: ReactNode;
+  detail: ReactNode;
+  hasTickets: boolean;
+};
+export default function RelationshipWorkspace({ inbox }: { inbox?: InboxLayout } = {}) {
   const [params, setParams] = useSearchParams();
   const key = useCrmKey();
   const staff = useContactCenterStaff();
@@ -361,21 +374,22 @@ export default function RelationshipWorkspace() {
   // keys, history or navigation; the only remote consumer is the admin RPC.
   const searchSession = useId();
   const [localSearch, setLocalSearch] = useState({ text: '', revision: 0 });
-  const search = localSearch.text;
+  const search = inbox?.search ?? localSearch.text;
   const setSearch = (text: string) =>
     setLocalSearch((previous) =>
       previous.text === text ? previous : { text, revision: previous.revision + 1 },
     );
   const debounced = useDebounce(localSearch, 250);
-  const query = debounced.text.trim();
+  const query = inbox?.query ?? debounced.text.trim();
   // Legacy deep links may already contain sensitive search text. Discard it
   // without querying or restoring it; replace, never add a history entry.
   useEffect(() => {
-    if (!params.has('q')) return;
+    if (!params.has('q') && !params.has('search')) return;
     setParams(
       (current) => {
         const next = new URLSearchParams(current);
         next.delete('q');
+        next.delete('search');
         next.delete('page');
         return next;
       },
@@ -386,13 +400,32 @@ export default function RelationshipWorkspace() {
   const view =
     params.get('scope') ?? (section === 'members' || section === 'businesses' ? section : 'all');
   const stage = params.get('stage') ?? 'all';
-  const page = pageNumber(params.get('page'));
+  const page = pageNumber(
+    params.get(inbox ? 'contactPage' : 'page') ??
+      (params.get('view') === 'crm' ? params.get('page') : null),
+  );
   const ticket = params.get('ticket');
-  const linked = useTicketRelationship(ticket);
+  const linked = useTicketRelationship(
+    inbox &&
+      !params.has('relationship') &&
+      !params.has('org') &&
+      !params.has('member') &&
+      !params.has('person')
+      ? null
+      : ticket,
+  );
   const org = params.get('org');
   const member = params.get('person') ?? (section === 'members' ? null : params.get('member'));
   const list = useQuery({
-    queryKey: [...key, 'list', searchSession, debounced.revision, view, stage, page],
+    queryKey: [
+      ...key,
+      'list',
+      searchSession,
+      inbox?.revision ?? debounced.revision,
+      view,
+      stage,
+      page,
+    ],
     enabled: !!key[1] && !params.has('q'),
     gcTime: 0,
     queryFn: () =>
@@ -409,6 +442,7 @@ export default function RelationshipWorkspace() {
   // Pin the first desktop result by ID so background sorting cannot change the active record.
   useEffect(() => {
     if (
+      (inbox && (inbox.hasTickets || (!query && !params.has('scope') && !section))) ||
       !first ||
       params.has('q') ||
       !window.matchMedia?.('(min-width: 1024px)').matches ||
@@ -424,11 +458,11 @@ export default function RelationshipWorkspace() {
     else if (first.member_id) next.set('person', first.member_id);
     else return;
     setParams(next, { replace: true });
-  }, [first, params, setParams, query, search]);
+  }, [first, params, setParams, query, search, inbox, section]);
   const id =
     params.get('relationship') ??
     row?.relationship_id ??
-    (!org && !member ? linked.data?.id : null);
+    (!inbox && !org && !member ? linked.data?.id : null);
   const creating =
     params.get('new') === '1' &&
     !member &&
@@ -436,6 +470,7 @@ export default function RelationshipWorkspace() {
     !id &&
     (!ticket || (linked.isSuccess && !linked.data));
   const focused = !!(id || member || org || creating);
+  const onTicket = !!inbox && !focused;
   const total = list.data?.total ?? 0;
   const pages = Math.ceil(total / 25);
   const today = new Date().toISOString().slice(0, 10);
@@ -445,7 +480,10 @@ export default function RelationshipWorkspace() {
       (current) => {
         const next = new URLSearchParams(current);
         next.delete('q');
-        for (const [k, v] of Object.entries(values)) {
+        next.delete('search');
+        for (const [name, v] of Object.entries(values)) {
+          if (inbox && name === 'queue') continue;
+          const k = inbox && name === 'page' ? 'contactPage' : name;
           if (v) next.set(k, v);
           else next.delete(k);
         }
@@ -455,6 +493,7 @@ export default function RelationshipWorkspace() {
     );
   };
   const clear = {
+    ...(inbox ? { ticket: null } : {}),
     relationship: null,
     person: null,
     queue: null,
@@ -490,21 +529,22 @@ export default function RelationshipWorkspace() {
           aria-label="Work queue"
           className={cn(
             'min-w-0 space-y-4 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:border-r lg:border-border-hairline lg:pr-4',
-            focused && 'hidden lg:block',
+            (focused || !!(inbox && ticket)) && 'hidden lg:block',
           )}
         >
+          {inbox && !search.trim() && inbox.ticketList}
           <div className="flex items-center justify-between gap-2">
-            <h1 className="text-xl font-semibold tracking-tight">Work queue</h1>
+            <h2 className="font-semibold">{inbox ? 'Contacts' : 'Work queue'}</h2>
             <Button
               size="sm"
               variant="outline"
-              disabled={!!ticket && (!linked.isSuccess || !!linked.data)}
+              disabled={!inbox && !!ticket && (!linked.isSuccess || !!linked.data)}
               onClick={() => change({ ...clear, new: '1' })}
             >
               New record
             </Button>
           </div>
-          {ticket && (
+          {!inbox && ticket && (
             <div className="space-y-1 text-13">
               <Link className="underline" to={ticketPath(ticket)}>
                 Back to ticket
@@ -520,26 +560,28 @@ export default function RelationshipWorkspace() {
               )}
             </div>
           )}
-          <Input
-            type="search"
-            maxLength={160}
-            aria-label="Search all records"
-            placeholder="Name, email, note or #ticket…"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              change(
-                {
-                  ...clear,
-                  section: null,
-                  scope: e.target.value ? 'all' : view,
-                  stage: null,
-                  page: null,
-                },
-                true,
-              );
-            }}
-          />
+          {!inbox && (
+            <Input
+              type="search"
+              maxLength={160}
+              aria-label="Search all records"
+              placeholder="Name, email, note or #ticket…"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                change(
+                  {
+                    ...clear,
+                    section: null,
+                    scope: e.target.value ? 'all' : view,
+                    stage: null,
+                    page: null,
+                  },
+                  true,
+                );
+              }}
+            />
+          )}
           <div role="group" aria-label="Queue filters" className="flex flex-wrap gap-1">
             {filters.map(([scope, label]) => (
               <button
@@ -554,43 +596,48 @@ export default function RelationshipWorkspace() {
               </button>
             ))}
           </div>
-          <div className="flex items-center justify-between gap-2 text-13">
-            <select
-              aria-label="More filters"
-              className="min-w-0 bg-background py-1"
-              value={['open', 'tracked'].includes(view) ? view : ''}
-              onChange={(e) => filter(e.target.value)}
-            >
-              <option value="" disabled>
-                More filters
-              </option>
-              <option value="open">Open records</option>
-              <option value="tracked">With CRM history</option>
-            </select>
-            <select
-              aria-label="Stage filter"
-              className="min-w-0 bg-background py-1"
-              value={stage}
-              onChange={(e) =>
-                change({
-                  ...clear,
-                  stage: e.target.value,
-                  page: null,
-                  scope:
-                    e.target.value === 'closed' && ['open', 'due', 'mine'].includes(view)
-                      ? 'all'
-                      : view,
-                })
-              }
-            >
-              <option value="all">All stages</option>
-              {Object.entries(stages).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
+          <details>
+            <summary className="cursor-pointer text-13 text-muted-foreground">
+              Contact filters{stage !== 'all' ? ' · ' + stage : ''}
+            </summary>
+            <div className="flex items-center justify-between gap-2 text-13">
+              <select
+                aria-label="More filters"
+                className="min-w-0 bg-background py-1"
+                value={['open', 'tracked'].includes(view) ? view : ''}
+                onChange={(e) => filter(e.target.value)}
+              >
+                <option value="" disabled>
+                  More filters
                 </option>
-              ))}
-            </select>
-          </div>
+                <option value="open">Open records</option>
+                <option value="tracked">With CRM history</option>
+              </select>
+              <select
+                aria-label="Stage filter"
+                className="min-w-0 bg-background py-1"
+                value={stage}
+                onChange={(e) =>
+                  change({
+                    ...clear,
+                    stage: e.target.value,
+                    page: null,
+                    scope:
+                      e.target.value === 'closed' && ['open', 'due', 'mine'].includes(view)
+                        ? 'all'
+                        : view,
+                  })
+                }
+              >
+                <option value="all">All stages</option>
+                {Object.entries(stages).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </details>
           {view === 'members' && (
             <div className="flex flex-wrap gap-4 text-13 underline">
               <Link to="/admin/postfach?view=crm&section=members&accounts=1">
@@ -632,6 +679,10 @@ export default function RelationshipWorkspace() {
                   <Button
                     variant="outline"
                     onClick={() => {
+                      if (inbox) {
+                        inbox.setSearch('');
+                        return;
+                      }
                       setSearch('');
                       change({
                         ...clear,
@@ -646,7 +697,12 @@ export default function RelationshipWorkspace() {
                   </Button>
                 </div>
               )}
-              <ul className="divide-y divide-border-hairline">
+              <ul
+                className={cn(
+                  'divide-y divide-border-hairline',
+                  inbox && 'max-h-[32dvh] overflow-y-auto',
+                )}
+              >
                 {list.data?.rows.map((item) => {
                   const due = item.follow_up_on;
                   return (
@@ -745,18 +801,21 @@ export default function RelationshipWorkspace() {
               </Button>
             </div>
           )}
+          {inbox && search.trim() && inbox.ticketList}
         </section>
-        {focused ? (
+        {onTicket ? (
+          inbox.detail
+        ) : focused ? (
           <section aria-label="Record" className="min-w-0 space-y-4">
             <div className="flex items-center justify-between">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() =>
-                  change({ ...clear, queue: '1', ticket: linked.data ? null : ticket })
+                  change({ ...clear, queue: '1', ticket: inbox || linked.data ? null : ticket })
                 }
               >
-                ← Work queue
+                {inbox ? '← Inbox' : '← Work queue'}
               </Button>
               {ticket && (
                 <Link className="text-13 underline" to={ticketPath(ticket)}>
@@ -1056,6 +1115,7 @@ type PanelProps = {
   ticket: string | null;
   linkedId?: string;
   canLink: boolean;
+  hideTimeline?: boolean;
   staff: Map<string, string>;
   note: string;
   setNote: (note: string) => void;
@@ -1070,6 +1130,7 @@ function RecordPanel({
   ticket,
   linkedId,
   canLink,
+  hideTimeline,
   staff,
   note,
   setNote,
@@ -1112,19 +1173,6 @@ function RecordPanel({
     affiliate_partners: [],
     affiliate_merchants: [],
   };
-  const [filter, setFilter] = useState('all');
-  const history = useQuery({
-    queryKey: [...key, 'history', id, data.member_id, data.organization_id, filter, activityPage],
-    enabled: !!key[1] && !!(id || data.member_id || data.organization_id),
-    queryFn: () =>
-      crmRpc<{ rows: HistoryItem[]; total: number }>('crm_history', {
-        p_id: id ?? null,
-        p_member: id ? null : data.member_id,
-        p_org: id ? null : data.organization_id,
-        p_filter: filter,
-        p_page: activityPage,
-      }),
-  });
   const values = {
     name: data.name,
     stage: data.stage,
@@ -1151,11 +1199,12 @@ function RecordPanel({
     setFinding(false);
     if (ticketPage) onTicketPage(0);
   });
+  const [timelineVersion, setTimelineVersion] = useState(0);
   const addNote = useCrmWrite(
     'crm_note',
     () => {
       setNote('');
-      setFilter('all');
+      setTimelineVersion((v) => v + 1);
       if (activityPage) onActivityPage(0);
     },
     ensure,
@@ -1505,68 +1554,131 @@ function RecordPanel({
             />
           </section>
         </div>
-        <section aria-label="Activity" className="min-w-0 space-y-4 xl:col-start-1 xl:row-start-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-semibold">
-              Activity {history.data?.total ? '· ' + history.data.total : ''}
-            </h3>
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={history.isFetching}
-              onClick={() => void history.refetch()}
-            >
-              Refresh activity
-            </Button>
-          </div>
-          <div role="group" aria-label="Filter activity" className="flex flex-wrap gap-1">
-            {['all', 'messages', 'notes', 'tickets', 'changes'].map((value) => (
-              <Button
-                key={value}
-                size="sm"
-                variant={filter === value ? 'default' : 'ghost'}
-                aria-pressed={filter === value}
-                onClick={() => {
-                  setFilter(value);
-                  if (activityPage) onActivityPage(0);
-                }}
-              >
-                {value === 'messages'
-                  ? 'Messages & email'
-                  : value[0].toUpperCase() + value.slice(1)}
-              </Button>
-            ))}
-          </div>
-          {history.isError && <p role="alert">Could not load activity. Refresh to retry.</p>}
-          {history.isLoading && <p role="status">Loading activity…</p>}
-          {history.data?.rows?.length === 0 && (
-            <AdminEmpty
-              variant="inline"
-              noun={
-                filter === 'messages'
-                  ? 'recorded emails or system notifications'
-                  : 'activity entries'
-              }
-              filtered={filter !== 'all'}
-            />
-          )}
-          <ol className="divide-y divide-border-hairline">
-            {history.data?.rows?.map((item) => (
-              <ActivityEntry key={item.kind + item.id} item={item} staff={staff} />
-            ))}
-          </ol>
-          <RecordPages
-            total={history.data?.total ?? 0}
+        {!hideTimeline && (
+          <ContactTimeline
+            key={timelineVersion}
+            id={id}
+            member={data.member_id}
+            org={data.organization_id}
+            staff={staff}
             page={activityPage}
             onPage={onActivityPage}
-            noun="activity"
           />
-        </section>
+        )}
       </div>
     </>
   );
 }
 
+export function ContactTimeline({
+  id,
+  member,
+  org,
+  ticket,
+  staff,
+  page,
+  onPage,
+  fallback,
+}: {
+  id?: string | null;
+  member?: string | null;
+  org?: string | null;
+  ticket?: string;
+  staff: Map<string, string>;
+  page?: number;
+  onPage?: (p: number) => void;
+  fallback?: ReactNode;
+}) {
+  const key = useCrmKey();
+  const [localPage, setLocalPage] = useState(0);
+  const activityPage = page ?? localPage;
+  const onActivityPage = onPage ?? setLocalPage;
+  const [filter, setFilter] = useState('all');
+  const history = useQuery({
+    queryKey: [...key, 'history', id, member, org, ticket, filter, activityPage],
+    gcTime: 0,
+    refetchInterval: 30000,
+    enabled: !!key[1] && !!(id || member || org || ticket),
+    queryFn: () =>
+      crmRpc<{
+        rows: HistoryItem[];
+        total: number;
+        reminder?: { date: string | null; step: string | null } | null;
+      }>('inbox_contact_timeline', {
+        p_ticket: ticket ?? null,
+        p_id: id ?? null,
+        p_member: id ? null : member,
+        p_org: id ? null : org,
+        p_filter: filter,
+        p_page: activityPage,
+      }),
+  });
+  return (
+    <section
+      aria-label="Contact timeline"
+      className="min-w-0 space-y-4 xl:col-start-1 xl:row-start-2"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-semibold">
+          Timeline {history.data?.total ? '· ' + history.data.total : ''}
+        </h3>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={history.isFetching}
+          onClick={() => void history.refetch()}
+        >
+          Refresh timeline
+        </Button>
+      </div>
+      {ticket && history.data?.reminder && (
+        <div className="break-words rounded-element bg-muted p-2 text-13">
+          <strong>Follow-up {history.data.reminder.date}</strong>
+          <p>{history.data.reminder.step}</p>
+        </div>
+      )}
+      <div role="group" aria-label="Filter timeline" className="flex flex-wrap gap-1">
+        {['all', 'messages', 'notes', 'follow-ups', 'tickets', 'changes'].map((value) => (
+          <Button
+            key={value}
+            size="sm"
+            variant={filter === value ? 'default' : 'ghost'}
+            aria-pressed={filter === value}
+            onClick={() => {
+              setFilter(value);
+              if (activityPage) onActivityPage(0);
+            }}
+          >
+            {value === 'messages' ? 'Messages & email' : value[0].toUpperCase() + value.slice(1)}
+          </Button>
+        ))}
+      </div>
+      {history.isError && fallback}
+      {history.isError && <p role="alert">Could not load activity. Refresh to retry.</p>}
+      {history.isLoading && <p role="status">Loading activity…</p>}
+      {history.data?.rows?.length === 0 && (
+        <AdminEmpty
+          variant="inline"
+          noun={
+            filter === 'messages' ? 'recorded emails or system notifications' : 'activity entries'
+          }
+          filtered={filter !== 'all'}
+        />
+      )}
+      <ol className="divide-y divide-border-hairline">
+        {history.data?.rows?.map((item) => (
+          <ActivityEntry key={item.kind + item.id} item={item} staff={staff} />
+        ))}
+      </ol>
+      <RecordPages
+        total={history.data?.total ?? 0}
+        page={activityPage}
+        onPage={onActivityPage}
+        noun="activity"
+      />
+    </section>
+  );
+}
 type HistoryItem = Detail['activity'][number] & {
   category: string;
   subject: string | null;
@@ -1579,11 +1691,14 @@ type HistoryItem = Detail['activity'][number] & {
 
 function ActivityEntry({ item, staff }: { item: HistoryItem; staff: Map<string, string> }) {
   const message = item.category === 'messages';
-  const actor = item.actor_id
-    ? (staff.get(item.actor_id) ?? 'Staff')
-    : message || item.kind === 'ticket_event'
-      ? 'System'
-      : 'Former staff';
+  const actor =
+    item.kind === 'inbound'
+      ? item.recipient || 'Sender'
+      : item.actor_id
+        ? (staff.get(item.actor_id) ?? 'Staff')
+        : message || item.kind === 'ticket_event'
+          ? 'System'
+          : 'Former staff';
   return (
     <li className="space-y-1 py-4 text-13 [overflow-wrap:anywhere]">
       <div className="flex flex-wrap items-center gap-2">
@@ -1599,11 +1714,11 @@ function ActivityEntry({ item, staff }: { item: HistoryItem; staff: Map<string, 
         <time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString()}</time>
       </p>
       {item.subject && <p className="font-medium">{item.subject}</p>}
-      {item.recipient && <p>To {item.recipient}</p>}
+      {item.kind !== 'inbound' && item.recipient && <p>To {item.recipient}</p>}
       {item.accepted_at && <p>Accepted · {new Date(item.accepted_at).toLocaleString()}</p>}
       {item.delivered_at && <p>Delivered · {new Date(item.delivered_at).toLocaleString()}</p>}
       {item.body ? (
-        message || item.body.length > 300 ? (
+        (message && item.kind !== 'inbound' && item.kind !== 'reply') || item.body.length > 300 ? (
           <details>
             <summary className="cursor-pointer py-1 underline">
               {message ? 'View message' : 'View details'}

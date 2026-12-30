@@ -27,6 +27,7 @@ vi.mock('recharts', () => ({
   Bar: () => null,
   CartesianGrid: () => null,
   Tooltip: () => null,
+  Legend: () => null,
 }));
 
 afterEach(() => {
@@ -168,4 +169,45 @@ it('switches geography between anonymous loads and consented sessions without mi
   expect(screen.queryByText('Canada')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: /Server page loads/ }));
   expect(await screen.findByText('Canada')).toBeTruthy();
+});
+
+it('shows measured server rankings beside consented data and keeps historical load counts separate', async () => {
+  const row = (label: string) => [{ label, count: 5 }];
+  invoke.mockResolvedValue({
+    data: {
+      ...report,
+      topPages: [{ path: '/travel', views: 10 }],
+      browserSources: row('m.example.com'),
+      serverCountries: [{ country: 'Japan', latitude: 35, longitude: 139, count: 8 }],
+      serverTraffic: {
+        breakdownStart: '2026-12-28T07:15:00Z',
+        measured: 10,
+        pages: row('/city/berlin'),
+        sources: row('example.com'),
+        browsers: row('Firefox'),
+        devices: row('tablet'),
+        lastFive: 27,
+        lastHour: 303,
+      },
+    },
+  });
+  show(<UmamiAnalyticsDashboard />);
+  const open = async (name: string) =>
+    fireEvent.mouseDown(await screen.findByRole('tab', { name }), { button: 0, ctrlKey: false });
+  await open('Pages');
+  expect(await screen.findByText('/city/berlin')).toBeTruthy();
+  expect(screen.getByText('/travel')).toBeTruthy();
+  expect(screen.getByText(/10 measured page loads since 2026-12-28 07:15 UTC/)).toBeTruthy();
+  expect(screen.getByText('50%')).toBeTruthy();
+  await open('Traffic Sources');
+  expect(await screen.findByText('example.com')).toBeTruthy();
+  expect(screen.getByText('m.example.com')).toBeTruthy();
+  await open('Audience');
+  expect(await screen.findByText('Japan')).toBeTruthy();
+  await open('Technology');
+  expect(await screen.findByText('Firefox')).toBeTruthy();
+  expect(screen.getByText('tablet')).toBeTruthy();
+  await open('Real-time');
+  expect(await screen.findByText('303')).toBeTruthy();
+  expect(screen.getByText('27')).toBeTruthy();
 });
