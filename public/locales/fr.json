@@ -9672,7 +9672,14 @@
       "this-weekend": "Ce week-end",
       "next-7-days": "7 prochains jours",
       "pickDay": "Choisir une date",
-      "label": "Quand"
+      "label": "Quand",
+      "any": "À tout moment",
+      "short": {
+        "any": "À tout moment",
+        "tonight": "Ce soir",
+        "this-weekend": "Week-end",
+        "next-7-days": "7 prochains jours"
+      }
     },
     "events": {
       "filterLabel": "Type d'événement",

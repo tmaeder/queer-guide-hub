@@ -9668,7 +9668,14 @@
       "this-weekend": "Wochenende",
       "next-7-days": "7 Tage",
       "pickDay": "Datum wählen",
-      "label": "Wann"
+      "label": "Wann",
+      "any": "Jederzeit",
+      "short": {
+        "any": "Jederzeit",
+        "tonight": "Heute Abend",
+        "this-weekend": "Wochenende",
+        "next-7-days": "7 Tage"
+      }
     },
     "events": {
       "filterLabel": "Veranstaltungsart",
