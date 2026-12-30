@@ -16,6 +16,10 @@ insert into public.email_outbox(id,recipient_email,template_key,status,payload,e
  (gen_random_uuid(),'organizer@example.invalid','welcome','delivered','{"subject":"secret"}',now());
 insert into public.notifications(user_id,type,title) select id,'system','Hello' from auth.users;
 insert into public.notifications(user_id,type,title) select id,'dm','secret' from auth.users;
+insert into public.contact_submissions(name,email,category,message) values
+  ('Another sender','organizer@example.invalid','general','Earlier inbound'),
+  ('Test organiser','unrelated@example.invalid','general','Never include');
+select set_config('test.other_ticket',(select t.id::text from public.contact_center_tickets t join public.contact_submissions c on c.id=t.source_id where c.message='Earlier inbound'),true);
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
 
@@ -61,6 +65,14 @@ begin
   assert public.crm_queue('organizer@example.invalid','businesses')->>'total'='1';
   assert public.crm_queue('test pride')->>'total'='1';
   assert public.crm_queue(p_org=>org)->>'due'='1';
+  detail := public.inbox_contact_timeline(p_ticket=>ticket);
+  assert detail=public.inbox_contact_timeline(p_id=>relationship);
+  assert detail=public.inbox_contact_timeline(p_org=>org);
+  assert detail=public.inbox_contact_timeline(p_ticket=>current_setting('test.other_ticket')::uuid);
+  assert detail#>>'{reminder,step}'='Review proposal';
+  assert detail->'rows' @> '[{"kind":"inbound","body":"Original ticket"},{"kind":"inbound","body":"Earlier inbound"},{"kind":"automatic","status":"delivered"},{"kind":"note","body":"Review with events team"}]';
+  assert detail::text not like '%Never include%' and detail::text not like '%secret%';
+  assert public.inbox_contact_timeline(p_ticket=>ticket,p_page=>1)->'rows'='[]';
   detail := public.crm_history(relationship,p_filter=>'messages');
   assert detail->>'total'='2' and detail::text not like '%secret%';
   assert detail->'rows' @> '[{"body":"Hello [link]","status":"delivered"}]';
@@ -136,6 +148,11 @@ $$;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
 do $$
 begin
+  begin
+    perform public.inbox_contact_timeline(p_member=>auth.uid());
+    raise exception 'Nonadmin timeline allowed';
+  exception when insufficient_privilege then null;
+  end;
   begin
     perform public.crm_history();
     raise exception 'Nonadmin history allowed';

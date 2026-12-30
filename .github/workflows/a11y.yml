@@ -471,6 +471,7 @@ jobs:
           # score check below is unchanged.
           attempt=1
           until lighthouse "${BASE_URL}${ROUTE}" \
+            --extra-headers='{"X-QG-Synthetic":"a11y"}' \
             --only-categories=accessibility \
             --output=json --output-path="lh/${slug}.json" \
             --chrome-flags="--no-sandbox --disable-gpu --disable-dev-shm-usage --disable-software-rasterizer --headless=new --window-size=1350,940" \
