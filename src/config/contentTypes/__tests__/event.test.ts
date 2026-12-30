@@ -10,6 +10,7 @@ describe('event editor tasks', () => {
   it.each([
     ['tours', 'tour'],
     ['cruises', 'cruise'],
+    ['retreats', 'retreat'],
     ['festival_events', 'festival'],
   ])('creates %s with the correct event type and canonical identity', (id, eventType) => {
     const config = eventCollectionContentTypes[id];
