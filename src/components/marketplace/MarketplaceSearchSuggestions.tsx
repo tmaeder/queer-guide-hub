@@ -209,7 +209,7 @@ export function MarketplaceSearchSuggestions({
                       loading="lazy"
                       decoding="async"
                       onError={(event) => event.currentTarget.removeAttribute('srcset')}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-contain"
                     />
                   )}
                 </span>

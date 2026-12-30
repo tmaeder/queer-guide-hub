@@ -294,7 +294,7 @@ function ChipGroup<T extends string>({
                 }`}
               >
                 {option.image ? (
-                  <span className="absolute inset-0 [&_img]:h-full [&_img]:w-full [&_img]:object-cover">
+                  <span className="absolute inset-0 [&_img]:h-full [&_img]:w-full [&_img]:object-contain">
                     <CardImage src={option.image} alt="" height={160} className="h-full w-full" />
                   </span>
                 ) : null}
@@ -1235,7 +1235,7 @@ export function PersonalisedTripPackages() {
                                 <img
                                   src={stay.imageUrl}
                                   alt=""
-                                  className="h-16 w-[72px] rounded-element object-cover"
+                                  className="h-16 w-[72px] rounded-element object-contain"
                                   loading="lazy"
                                 />
                               ) : (

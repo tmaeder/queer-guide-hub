@@ -69,18 +69,13 @@ interface ImageProps {
   // ── Layout ──────────────────────────────────────────────────────────
   alt: string;
   aspect?: AspectToken;
-  /**
-   * Object-fit of the rendered image. `cover` (default) crops to fill — right for
-   * photos. `contain` letterboxes on the neutral tile with padding and no hover
-   * zoom — right for brand logos, which must not be cropped. The texture fallback
-   * and icon tile always stay `cover` regardless.
-   */
-  fit?: 'cover' | 'contain';
+  /** Photos use all available space. Contained logos get extra padding and an optional plate. */
+  fit?: 'photo' | 'contain';
   /**
    * Pin a CONTAINED image's ground to a mode-independent literal instead of the
    * themed `bg-muted`. Logo artwork has a polarity of its own: on a ground that
    * flips with the theme, a dark mark is erased in dark mode and a light one in
-   * light mode. Ignored for `cover`, which fills its own tile.
+   * light mode. Ignored for photos.
    */
   plate?: 'paper' | 'ink';
   /** Classes for the frame <div> (e.g. `bg-transparent` over a custom ground). */
@@ -218,7 +213,7 @@ export const Image = ({
   collapseWhenMissing = false,
   alt,
   aspect = 'card',
-  fit = 'cover',
+  fit = 'photo',
   heightPx,
   imageRole = 'cover',
   objectPosition,
@@ -282,7 +277,6 @@ export const Image = ({
   const showingFallback = !resolved || error;
   const showIconTile = showingFallback && !!FallbackIcon;
   const effectiveSrc = showIconTile ? null : showingFallback ? fallback : resolved;
-  // Logos render contained; the texture fallback and icon tile always cover.
   const useContain = fit === 'contain' && !showingFallback && !showIconTile;
 
   const widthSet = widths ?? DEFAULT_WIDTHS[imageRole];
@@ -372,16 +366,6 @@ export const Image = ({
   const referrerPolicy =
     referrerPolicyOverride ?? (effectiveSrc ? imageReferrerPolicy(effectiveSrc) : undefined);
 
-  // Person photos are framed head-and-shoulders; the face sits in the upper
-  // third. Default to a face-safe crop so `object-cover` keeps the face:
-  //  - a tall `portrait` frame barely crops vertically → `top` keeps the head.
-  //  - a short landscape card (16/10) crops heavily → `top` would show only the
-  //    scalp/forehead, so anchor ~35% down to land on the face.
-  // Landscape venue/event/city photos keep center (heads aren't the subject).
-  const effectiveObjectPosition =
-    objectPosition ??
-    (aspect === 'portrait' ? 'top' : fallbackEntityType === 'person' ? '50% 35%' : undefined);
-
   const scrimClass = SCRIM_CLASS[scrim];
 
   if (collapseWhenMissing && showingFallback) return null;
@@ -405,17 +389,15 @@ export const Image = ({
       // during the riso work carried the older handler forward, which would
       // have silently dropped that retry.
       onError={onImgError}
-      style={effectiveObjectPosition ? { objectPosition: effectiveObjectPosition } : undefined}
+      style={objectPosition ? { objectPosition: objectPosition } : undefined}
       className={cn(
         // A priority image is the page's LCP candidate: it paints as soon as
         // its bytes decode. The fade waits on onLoad + decode() + a React
         // commit and then a --motion-slow transition, which Lighthouse mobile
         // measured as 580 ms of "element render delay" on the homepage hero.
         priority ? 'h-full w-full' : 'img-lazy-fade h-full w-full',
-        'motion-reduce:transform-none',
-        useContain
-          ? 'object-contain p-4'
-          : 'object-cover group-hover:scale-[1.025] motion-reduce:scale-100',
+        'object-contain',
+        useContain && 'p-4',
         loaded && 'loaded',
         className,
       )}
