@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Ship } from '@/components/icons';
@@ -154,9 +155,12 @@ const Cruises = () => {
                   })
                 : t('events.cruise.page.count', 'Trips: {{n}}', { n: data?.total ?? 0 })}
             </p>
-            <ul className="grid grid-cols-12 gap-6">
+            <ul
+              ref={packPhotoGrid}
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            >
               {items.map((c) => (
-                <li key={c.event_id} className="col-span-12 md:col-span-6 lg:col-span-4">
+                <li key={c.event_id}>
                   <CruiseCard cruise={c} past={past} />
                 </li>
               ))}

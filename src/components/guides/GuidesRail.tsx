@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { GuideCard } from '@/components/guides/GuideCard';
@@ -52,7 +53,7 @@ export function GuidesRail({
         </LocalizedLink>
       </header>
       {guides.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div ref={packPhotoGrid} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {guides.map((g) => (
             <GuideCard key={g.id} guide={g} />
           ))}
