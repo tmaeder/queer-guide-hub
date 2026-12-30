@@ -9492,6 +9492,13 @@
     }
   },
   "goingOut": {
+    "when": {
+      "tonight": "今晚",
+      "this-weekend": "本周末",
+      "next-7-days": "未来7天",
+      "pickDay": "选择日期",
+      "label": "时间"
+    },
     "events": {
       "filterLabel": "活动类型",
       "all": "全部活动",

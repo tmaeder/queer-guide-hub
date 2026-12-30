@@ -9492,6 +9492,13 @@
     }
   },
   "goingOut": {
+    "when": {
+      "tonight": "오늘 밤",
+      "this-weekend": "이번 주말",
+      "next-7-days": "향후 7일",
+      "pickDay": "날짜 선택",
+      "label": "언제"
+    },
     "events": {
       "filterLabel": "이벤트 유형",
       "all": "모든 이벤트",
