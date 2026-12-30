@@ -190,3 +190,48 @@ it('retains the original conflicting-city-center guard regression with synthetic
     await db.exec(read('supabase/tests/guard_conflicting_city_centers.sql'));
   });
 }, 60_000);
+
+it('retains the original reviewed event and organization location replay tests only on synthetic data', async () => {
+  await withSyntheticDb(async (db) => {
+    await db.exec(`
+      create table public.events(id uuid primary key,title text,address text,city_id uuid,country_id uuid,state text,postal_code text,venue_id uuid,start_date timestamptz,latitude numeric(10,8),longitude numeric(11,8),duplicate_of_id uuid,safety_gated boolean,gated_location_private boolean);
+      create table public.organizations(id uuid primary key,name text,address text,city_id uuid,country_id uuid,state text,postal_code text,primary_venue_id uuid,latitude numeric(10,8),longitude numeric(11,8),duplicate_of_id uuid,safety_gated boolean,gated_location_private boolean);
+      create table public.review_queue(id uuid default gen_random_uuid(),entity_type text,entity_id uuid,review_type text,status text,details jsonb);
+      grant usage on schema public,api_private to service_role;
+      grant select,update on public.events,public.organizations to service_role;
+      grant select on public.review_queue to service_role;
+      insert into public.events values('10000000-0000-4000-8000-000000000001','Synthetic Event','Synthetic address','20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','Synthetic region',null,null,'2027-02-01T18:00:00Z',null,null,null,false,false);
+      insert into public.organizations values('10000000-0000-4000-8000-000000000002','Synthetic Organization','Synthetic address','20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','Synthetic region',null,null,null,null,null,false,false);
+      insert into public.review_queue(entity_type,entity_id,review_type,status,details)
+      select 'event',v.id,'city_link_corrected','resolved',jsonb_build_object('previous_latitude',35,'previous_longitude',-100,'rejected_location_v1',
+        jsonb_build_array(v.title,v.address,v.city_id,v.country_id,v.state,v.postal_code,v.venue_id,extract(epoch from v.start_date),35::float8,-100::float8)) from public.events v
+      union all
+      select 'organization',v.id,'city_link_corrected','resolved',jsonb_build_object('previous_latitude',35,'previous_longitude',-100,'rejected_location_v1',
+        jsonb_build_array(v.name,v.address,v.city_id,v.country_id,v.state,v.postal_code,v.primary_venue_id,null::numeric,35::float8,-100::float8)) from public.organizations v;
+    `);
+    await db.exec(migration('20261230173647_protect_reviewed_event_and_organization_locations'));
+    // Original test reads an ambient fixture; its exact bytes stay isolated to this in-memory database.
+    await db.exec(
+      read('src/lib/__tests__/fixtures/protect_reviewed_event_and_organization_locations.sql'),
+    );
+    expect(
+      (
+        await db.query(
+          `select md5(prosrc) as body,md5(pg_get_functiondef(oid)) as definition from pg_proc where oid=to_regprocedure('api_private.keep_reviewed_location()')`,
+        )
+      ).rows,
+    ).toEqual([
+      { body: '407804a3febe9b72bff9dc9c5f4d2280', definition: '8056455f4bc15fbd5ff91a5412a13d31' },
+    ]);
+    expect(
+      (
+        await db.query(
+          `select tgrelid::regclass::text as relation,md5(pg_get_triggerdef(oid)) as digest from pg_trigger where tgname='a00_keep_reviewed_location' order by 1`,
+        )
+      ).rows,
+    ).toEqual([
+      { relation: 'events', digest: 'bd94004773612365d793b4e066fe0582' },
+      { relation: 'organizations', digest: 'ac7673b75252afcf71939aeb06ce4f32' },
+    ]);
+  });
+}, 60_000);
