@@ -710,9 +710,20 @@ test.describe('/messages — unified inbox (signed in)', () => {
       });
     expect(await railOverflow()).toBe(0);
     await item.scrollIntoViewIfNeeded();
-    const previous = await page.evaluate(() => window.scrollY);
-    expect(previous).toBeGreaterThan(0);
+    // Read the position at the click itself: Playwright may scroll the item to
+    // another edge before clicking, and that is where the reader then is.
+    await page.evaluate(() => {
+      window.addEventListener(
+        'pointerdown',
+        () => (document.documentElement.dataset.scrollAtClick = String(window.scrollY)),
+        { capture: true, once: true },
+      );
+    });
     await item.click();
+    const previous = await page.evaluate(() =>
+      Number(document.documentElement.dataset.scrollAtClick),
+    );
+    expect(previous).toBeGreaterThan(0);
     // Detail pane shows the email + a mobile Back control.
     // Exact match avoids colliding with the global "Contribute to Queer Guide" FAB (…back).
     const back = page.getByRole('button', { name: 'Back', exact: true });
