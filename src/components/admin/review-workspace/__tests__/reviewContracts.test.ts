@@ -204,6 +204,10 @@ describe('unified review contracts', () => {
       '/admin?selected=abc&queue=staging',
     );
   });
+  it('opens the quality workspace without overriding explicit queues', () => {
+    expect(reviewRedirectUrl('', 'engines')).toBe('/admin?view=quality');
+    expect(reviewRedirectUrl('?queue=event-quality', 'engines')).toBe('/admin?queue=event-quality');
+  });
   it('maps the old engines home to the same queue', () => {
     expect(reviewRedirectUrl('?mode=engines')).toBe('/admin');
   });

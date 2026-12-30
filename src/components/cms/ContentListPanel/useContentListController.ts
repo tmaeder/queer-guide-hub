@@ -103,7 +103,9 @@ export function useContentListController({
   // `filters` is an ORDERED LIST, not a map keyed by field: two filters on the
   // same field (price >= 1 AND price <= 4) are legal and a map cannot hold them.
   const [filters, setFilters] = useState<Filter[]>(
-    () => normalizeSpec({ filters: persisted?.filters }, config ?? null).filters,
+    () => normalizeSpec({ filters: persisted?.filters }, config ?? null).filters.filter(
+      f => contentTypeId !== 'taxonomy_terms' || f.id !== 'url-taxonomy',
+    ),
   );
   // Ordered list of VISIBLE fields. Replaces the old subtractive
   // `hiddenColumns`: the array is the column order, so there is no second
@@ -176,7 +178,8 @@ export function useContentListController({
   // Load dynamic filter options (e.g. country/city dropdowns).
   useEffect(() => {
     let cancelled = false;
-    const dynFields = filterFields.filter((f) => f.dynamicOptions);
+    const dynFields = filterFields.filter((f) => f.dynamicOptions &&
+      (!f.dynamicOptions.searchByLabel || filters.some(filter => filter.field === f.name)));
     if (dynFields.length === 0) return;
 
     Promise.all(
@@ -201,7 +204,7 @@ export function useContentListController({
     return () => {
       cancelled = true;
     };
-  }, [filterFields, optionsVersion, refreshKey]);
+  }, [filterFields, optionsVersion, refreshKey, filters]);
 
   // Debounced search
   useEffect(() => {

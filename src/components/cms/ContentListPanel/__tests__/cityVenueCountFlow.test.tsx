@@ -13,7 +13,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter, Routes, Route, useLocation } from 'react-router';
+import { Link, MemoryRouter, Routes, Route, useLocation } from 'react-router';
 import { TooltipProvider } from '@/components/ui/tooltip';
 
 type Call = { table: string; ops: Array<[string, unknown[]]> };
@@ -70,7 +70,8 @@ const setPath = (p: string) => {
   loc.path = p;
 };
 function Probe({ onPath }: { onPath: (p: string) => void }) {
-  onPath(useLocation().pathname);
+  const location = useLocation();
+  onPath(location.pathname + location.search);
   return null;
 }
 
@@ -82,6 +83,7 @@ const renderApp = (entry: string) =>
       <MemoryRouter initialEntries={[entry]}>
         <TooltipProvider>
           <Probe onPath={setPath} />
+          <Link to="/admin/content/taxonomy_terms?taxonomy=marketplace_occasion">Occasions</Link>
           <Routes>
             <Route path="/admin/content/:type" element={<ContentListPanel />} />
           </Routes>
@@ -157,9 +159,19 @@ describe('place venue count → organisations with a venue there (real controlle
     await waitFor(() => expectFilteredToVenuePlace(column, 'place-1'));
   });
 
+  it('keeps classification links shareable and clears the URL with the filter', async () => {
+    const url = '/admin/content/taxonomy_terms?taxonomy=marketplace_occasion';
+    renderApp('/admin/content/taxonomy_terms?taxonomy=marketplace_category');
+    await screen.findByRole('button', { name: /Remove filter: Taxonomy.*marketplace_category/i });
+    fireEvent.click(screen.getByText('Occasions'));
+    const remove = await screen.findByRole('button', { name: /Remove filter: Taxonomy.*marketplace_occasion/i });
+    expect(loc.path).toBe(url);
+    fireEvent.click(remove);
+    await waitFor(() => expect(loc.path).toBe('/admin/content/taxonomy_terms'));
+  });
   it('keeps an /admin/content/venues?city_id= link on the venue list', async () => {
     renderApp('/admin/content/venues?city_id=city-1&city_id_label=Tinytown');
     await waitFor(() => expectVenueListFilteredTo('city_id', 'city-1'));
-    expect(loc.path).toBe('/admin/content/venues');
+    await waitFor(() => expect(loc.path).toBe('/admin/content/venues'));
   });
 });

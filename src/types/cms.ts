@@ -162,6 +162,7 @@ export interface FieldConfig {
     table: string;
     valueColumn: string;
     labelColumn: string;
+    searchByLabel?: boolean;
     orderBy?: string;
     filters?: Record<string, string>;
     activeColumn?: string;

@@ -142,7 +142,7 @@ export default function AdminRedirects() {
     );
   }, [searchParams, setSearchParams]);
 
-  const rows = inventory.data?.rows;
+  const rows = inventory.data?.rows ?? inventory.preview?.rows;
   const domains = useMemo(() => inventoryDomainFacets(rows ?? []), [rows]);
   const origins = useMemo(() => [...new Set(rows?.map((row) => row.origin) ?? [])].sort(), [rows]);
   const baseFiltered = useMemo(
@@ -197,7 +197,7 @@ export default function AdminRedirects() {
       }
       return { scope: selectionScope, ids: next };
     });
-  const partial = !!inventory.data?.errors.length;
+  const partial = !!inventory.data?.errors.length || !!inventory.preview;
 
   const secondaryActions = (
     <>
@@ -268,7 +268,7 @@ export default function AdminRedirects() {
         </Link>{' '}
         / Short links &amp; QR. Choose a source to browse automatic aliases or static rules.{' '}
         <Link to="/admin/content/redirects/manual" className="underline underline-offset-2">
-          Manage manual rules
+          Advanced table for manual rules
         </Link>
         .
       </p>
@@ -292,7 +292,7 @@ export default function AdminRedirects() {
           ))}
           <option value="venue_redirects">Venue redirects</option>
           <option value="username_redirects">Username aliases</option>
-          <option value="all">All sources (slow)</option>
+          <option value="all">All sources</option>
         </select>
       </label>
       <fieldset
@@ -475,7 +475,12 @@ export default function AdminRedirects() {
           </Button>
         </div>
       )}
-      {partial && (
+      {inventory.preview && (
+        <p role="status" className="mb-4 text-sm">
+          Showing the first {inventory.preview.rows.length.toLocaleString()} of {inventory.preview.total.toLocaleString()} venue aliases while the inventory loads. Filters apply to the preview.
+        </p>
+      )}
+      {inventory.data && partial && (
         <div role="alert" className="mb-4 rounded-element border border-destructive p-4 text-13">
           <p className="font-medium">
             Some redirect sources could not be loaded. This list and its total are incomplete.
@@ -499,9 +504,10 @@ export default function AdminRedirects() {
       {inventory.isError && (
         <p role="alert" className="mb-4 text-destructive">
           Could not load redirects. {inventory.error.message}
+          <Button variant="outline" onClick={() => void inventory.refetch()}>Retry</Button>
         </p>
       )}
-      {inventory.isPending ? (
+      {inventory.isPending && !inventory.preview ? (
         <p role="status" className="py-8 text-muted-foreground">
           Loading selected redirects…
         </p>

@@ -81,7 +81,7 @@ function StatusDots({ statuses }: { statuses: string[] }) {
 export default function OverviewTab() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { data: rows, isLoading } = useUnifiedPipelineOverview();
+  const { data: rows, isLoading, isError, refetch } = useUnifiedPipelineOverview();
   const { data: counts24h } = usePipelineRunCounts24h();
   const { data: circuitBreakers } = useCircuitBreakers();
   const [filter, setFilter] = useState<Filter>('all');
@@ -89,7 +89,7 @@ export default function OverviewTab() {
 
   const openCircuits = circuitBreakers?.filter((cb) => cb.state === 'open').length || 0;
   const activeCount = rows?.filter((r) => r.is_enabled && !r.is_template).length || 0;
-  const failingCount = rows?.filter((r) => r.last_run_status === 'failed').length || 0;
+  const failingCount = rows?.filter((r) => r.is_enabled && !r.is_template && r.last_run_status === 'failed').length || 0;
   const pipelineCount = rows?.filter((r) => r.kind === 'pipeline').length || 0;
   const workflowCount = rows?.filter((r) => r.kind === 'workflow').length || 0;
 
@@ -133,7 +133,7 @@ export default function OverviewTab() {
     return rows.filter((r) => {
       if (filter === 'pipelines' && r.kind !== 'pipeline') return false;
       if (filter === 'workflows' && r.kind !== 'workflow') return false;
-      if (filter === 'failing' && r.last_run_status !== 'failed') return false;
+      if (filter === 'failing' && (!r.is_enabled || r.is_template || r.last_run_status !== 'failed')) return false;
       if (filter === 'disabled' && r.is_enabled) return false;
       if (
         search &&
@@ -328,6 +328,10 @@ export default function OverviewTab() {
     },
   ];
 
+  if (isError) return (
+    <div role="alert">Could not load pipeline history. <Button variant="outline" onClick={() => void refetch()}>Retry</Button></div>
+  );
+
   return (
     <TooltipProvider delayDuration={200}>
       <div className="flex flex-col gap-6">
@@ -349,7 +353,7 @@ export default function OverviewTab() {
             icon={AlertTriangle}
             iconClassName={failingCount > 0 ? 'text-destructive' : 'text-muted-foreground'}
             value={failingCount}
-            label="Currently failing"
+            label="Active · last run failed"
             alert={failingCount > 0}
           />
           <AdminStatTile
@@ -366,8 +370,8 @@ export default function OverviewTab() {
           <GitBranch className="h-3.5 w-3.5" />
           <span>
             Dedup decisions →{' '}
-            <Link to="/admin/inbox?queue=dedup-review" className="underline text-foreground">
-              inbox
+            <Link to="/admin?queue=dedup-review" className="underline text-foreground">
+              Review queue
             </Link>
           </span>
         </div>

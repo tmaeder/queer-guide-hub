@@ -39,7 +39,10 @@ const relation = (
   group: 'basic',
   required,
   filterable: true,
-  dynamicOptions: { table, valueColumn: 'id', labelColumn },
+  dynamicOptions: {
+    table, valueColumn: 'id', labelColumn,
+    searchByLabel: ['personalities', 'cities', 'cms_competition_entrants', 'cms_competition_episodes'].includes(table),
+  },
 });
 const status = choice('status', 'Status', ['draft', 'review', 'published', 'disputed', 'retired']);
 const node = (name = 'node_id', label = 'Cultural record') =>
