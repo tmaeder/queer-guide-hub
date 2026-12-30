@@ -224,7 +224,7 @@ function MarketplaceCardImpl({
                 loading="lazy"
                 decoding="async"
                 onError={(event) => event.currentTarget.removeAttribute('srcset')}
-                className="absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-normal group-hover:opacity-100"
+                className="absolute inset-0 h-full w-full bg-card object-contain opacity-0 transition-opacity duration-normal group-hover:opacity-100"
               />
             )}
           </div>
@@ -247,7 +247,7 @@ function MarketplaceCardImpl({
           className="group flex flex-row items-stretch gap-4 p-2"
           onMouseEnter={() => setHovered(true)}
         >
-          <div className="relative w-28 shrink-0 overflow-hidden border border-border-hairline sm:w-32">
+          <div className="relative w-28 shrink-0 self-center overflow-hidden sm:w-32">
             <LocalizedLink
               to={`/marketplace/${listing.slug}`}
               className="block"
@@ -257,7 +257,7 @@ function MarketplaceCardImpl({
               <Image
                 {...listingSources}
                 alt={title}
-                aspect="square"
+                aspect="card"
                 rounded="none"
                 fallbackEntityType="marketplace"
                 fallbackKey={listing.id}
@@ -304,7 +304,7 @@ function MarketplaceCardImpl({
                 <LocalizedLink
                   to={`/marketplace/brands/${brandSlug(listing.brand)}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="inline-flex min-h-0 max-w-full items-center truncate rounded-element bg-muted px-2 py-1 no-underline hover:bg-foreground hover:text-background"
+                  className="inline-flex min-h-6 min-w-6 max-w-full items-center truncate rounded-element bg-muted px-2 py-1 no-underline hover:bg-foreground hover:text-background"
                 >
                   <HighlightedText text={listing.brand} query={searchQuery} />
                 </LocalizedLink>
@@ -315,7 +315,7 @@ function MarketplaceCardImpl({
                   <LocalizedLink
                     to={`/marketplace/merchants/${listing.merchant_domain}`}
                     onClick={(e) => e.stopPropagation()}
-                    className="inline-flex min-h-0 max-w-full items-center truncate rounded-element bg-muted px-2 py-1 no-underline hover:bg-foreground hover:text-background"
+                    className="inline-flex min-h-6 min-w-6 max-w-full items-center truncate rounded-element bg-muted px-2 py-1 no-underline hover:bg-foreground hover:text-background"
                   >
                     <HighlightedText text={listing.business_name} query={searchQuery} />
                   </LocalizedLink>

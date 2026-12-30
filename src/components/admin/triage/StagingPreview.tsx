@@ -202,7 +202,7 @@ export function StagingPreview({
             src={hero}
             alt={item.title}
             loading="lazy"
-            className="aspect-[4/3] w-40 rounded-element bg-muted object-contain"
+            className="h-auto max-h-60 w-40 rounded-element object-contain"
             onError={() => setBroken((prev) => new Set(prev).add(hero))}
           />
           {images.length > 1 && (

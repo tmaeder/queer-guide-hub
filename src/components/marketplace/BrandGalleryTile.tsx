@@ -27,10 +27,6 @@ const OWNERSHIP_LABEL = new Map(COMMUNITY_OWNED_OPTIONS.map((o) => [o.value, o.l
  * makers can fill it. Reusing it here would have silently cut the gallery from
  * 657 makers to 94 while looking like a styling decision.
  *
- * The cover is `aspect-square` rather than the product's own ratio: a grid of
- * mixed ratios has a ragged baseline, and the mark that sits beneath each
- * cover would stop lining up across a row.
- *
  * The link is an absolute overlay SIBLING of the content, never a wrapper —
  * the ownership badges sit inside this tile, and an `<a>` around them is
  * `nested-interactive` (axe serious, WCAG 4.1.2). `no-underline` is
@@ -52,7 +48,7 @@ export function BrandGalleryTile({ brand }: { brand: DirectoryBrand }) {
           // by the overlay link's aria-label. A product title read out here
           // would bury the name the reader is actually scanning for.
           alt=""
-          aspect="square"
+          aspect="card"
           rounded="none"
           imageRole="thumb"
           // A tile is at most ~240px wide at the widest breakpoint; the default
@@ -73,9 +69,7 @@ export function BrandGalleryTile({ brand }: { brand: DirectoryBrand }) {
           name={brand.display_name}
           logoUrl={brand.logo_url}
           onInk={brand.logo_on_ink ?? false}
-          // Punched up through the cover's bottom edge. The plate is opaque,
-          // so it reads as cut into the photograph rather than laid on top.
-          className="-mt-8 h-11 w-11 rounded-element"
+          className="h-11 w-11 rounded-element"
           /* Rank 4 is Space Grotesk, never the display face —
              `rankFourFace.test.ts` scans for the pairing. */
           monogramClassName="text-13 font-bold"

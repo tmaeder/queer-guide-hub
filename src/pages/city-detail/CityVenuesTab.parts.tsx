@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { LayoutGrid, MapPin } from '@/components/icons';
 import { VENUE_CATEGORY_ICONS } from '@/components/venues/venueCategoryIcon';
 import { useState, type ReactNode } from 'react';
@@ -241,7 +242,7 @@ export function CityVenuesTab({ venues }: { venues: VenueRelation[] }) {
           />
         )}
       </div>
-      <div className={GRID} data-testid="city-place-gallery">
+      <div ref={packPhotoGrid} className={GRID} data-testid="city-place-gallery">
         {filtered.slice(0, visible).map((v) => {
           const visual = v.images?.[0]
             ? { src: v.images[0], fit: 'photo' as const, plate: null }
@@ -294,7 +295,7 @@ export function CityDistricts({ villages }: { villages: VillageRelation[] }) {
   const { t, i18n } = useTranslation();
   if (villages.length === 0) return null;
   return (
-    <div className={GRID} data-testid="city-district-gallery">
+    <div ref={packPhotoGrid} className={GRID} data-testid="city-district-gallery">
       {villages.map((v) => {
         const name = localizedField(v.name, v.name_i18n as I18nMap, i18n.language);
         return (
@@ -513,12 +514,16 @@ export function CityEventsTab({
               types.find((option) => option.value === key)?.label || t('eventTypes.other', 'Other')
             }
           >
-            <h3 className="mb-4 flex items-center gap-4 text-lg font-bold">
+            <div className="mb-4 flex items-center gap-4">
               <StationBadge line="event" />
-              {types.find((option) => option.value === key)?.label ||
-                t('eventTypes.other', 'Other')}
-              <span className="text-sm font-normal text-muted-foreground">{group.length}</span>
-            </h3>
+              <h3 className="flex items-center gap-4 text-lg font-bold">
+                <span>
+                  {types.find((option) => option.value === key)?.label ||
+                    t('eventTypes.other', 'Other')}
+                </span>{' '}
+                <span className="text-sm font-normal text-muted-foreground">{group.length}</span>
+              </h3>
+            </div>
             <CityEventRows events={group.slice(0, type === 'all' ? 3 : visible)} timeZone={zone} />
             {type === 'all' && group.length > 3 && (
               <button
