@@ -838,7 +838,7 @@ export const UniversalSearchBar = ({
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              aria-label={t('search.close', 'Close search')}
+              aria-label={`${t('search.escape', 'esc')} ${t('search.close', 'Close search')}`}
               className="min-h-10 rounded-element border border-border-hairline px-2 text-xs2 font-medium uppercase leading-none text-muted-foreground transition-colors hover:bg-surface-container hover:text-foreground"
             >
               {t('search.escape', 'esc')}
