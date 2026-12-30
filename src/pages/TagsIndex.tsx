@@ -1,4 +1,5 @@
-import { knowledgeSectionForCategory, isKnowledgeArticle } from '@/config/knowledgeSections';
+import { knowledgeFormat, articleByTerm, isKnowledgeArticle } from '@/lib/knowledge/indexPolicy';
+import { knowledgeSectionForCategory, isPublishedKnowledgeEntry } from '@/config/knowledgeSections';
 /**
  * /tags — the LGBTQ+ glossary index.
  *
@@ -187,7 +188,25 @@ export default function TagsIndex() {
   );
 
   // ── The single indexing pass ────────────────────────────────────────────
+  const format = searchParams.get('format') ?? 'all';
   const { entries, byId, termCount } = useMemo(() => {
+    const parentByChildId = new Map<string, string>();
+    const subterms = new Map<string, string[]>();
+    for (const child of allTags ?? []) {
+      const parent = articleByTerm.get(child.slug);
+      if (
+        !parent ||
+        !isPublishedKnowledgeEntry(child) ||
+        (!affirmed &&
+          (child.is_adult ||
+            child.categories?.some(
+              (c) => safeMode.isAdultCategory(c.name) || safeMode.isAdultCategory(c.parent_name),
+            )))
+      )
+        continue;
+      parentByChildId.set(child.id, parent);
+      subterms.set(parent, [...(subterms.get(parent) ?? []), child.name, child.slug]);
+    }
     const list: TagIndexEntry[] = (allTags ?? []).filter(isKnowledgeArticle).map((tag) => {
       const categoryNames = [
         ...(tag.categories?.map((c) => c.name) ?? []),
@@ -196,20 +215,27 @@ export default function TagsIndex() {
       const primary = tag.categories?.find((c) => c.is_primary) ?? tag.categories?.[0];
       return {
         tag,
-        haystack: `${tag.name} ${tag.slug} ${tag.description ?? ''}`.toLowerCase(),
+        haystack:
+          `${tag.name} ${tag.slug} ${tag.description ?? ''} ${(subterms.get(tag.slug) ?? []).join(' ')}`.toLowerCase(),
         letter: letterFor(tag.name),
         parentName: primary?.parent_name ?? primary?.name ?? null,
         stopSlug: primary?.slug ?? null,
         categoryNames,
       };
     });
+    const byId = new Map(list.map((e) => [e.tag.id, e]));
+    const bySlug = new Map(list.map((e) => [e.tag.slug, e]));
+    for (const [childId, slug] of parentByChildId) {
+      const parent = bySlug.get(slug);
+      if (parent) byId.set(childId, parent);
+    }
     return {
       entries: list,
-      byId: new Map(list.map((e) => [e.tag.id, e])),
+      byId,
       termCount: list.filter((e) => KIND_FILTER_MATCHES.concept.has(e.tag.entity_kind ?? 'concept'))
         .length,
     };
-  }, [allTags]);
+  }, [allTags, affirmed, safeMode]);
 
   // ── Category scope, from the path ───────────────────────────────────────
   const scope = useMemo(() => {
@@ -257,6 +283,11 @@ export default function TagsIndex() {
   const browseEntries = useMemo(
     () =>
       entries.filter((e) => {
+        if (
+          ['article', 'glossary', 'reference'].includes(format) &&
+          knowledgeFormat(e.tag.slug) !== format
+        )
+          return false;
         const entityKind = e.tag.entity_kind ?? 'concept';
         // Proper names and places are not glossary content — never on the
         // public index. Place tags redirect to /city or /country.
@@ -267,7 +298,7 @@ export default function TagsIndex() {
         if (hideAdult && (e.tag.is_adult || safeMode.shouldHide(e.categoryNames))) return false;
         return true;
       }),
-    [entries, hideAdult, safeMode, state.kind],
+    [entries, hideAdult, safeMode, state.kind, format],
   );
 
   const base = useMemo(() => browseEntries.filter(inScope), [browseEntries, inScope]);
@@ -337,11 +368,11 @@ export default function TagsIndex() {
     const scoped = new Set(base.map((e) => e.tag.id));
     const out: TagIndexEntry[] = [];
     for (const hit of aliasHits) {
-      if (already.has(hit.id) || !scoped.has(hit.id)) continue;
       // Join back to the corpus by id: the RPC row carries no `categories[]`,
       // which the card label, the category scope and the adult filter all need.
       const entry = byId.get(hit.id);
-      if (!entry) continue;
+      if (!entry || already.has(entry.tag.id) || !scoped.has(entry.tag.id)) continue;
+      already.add(entry.tag.id);
       out.push(entry);
     }
     // An alias hit is a search result, not a filter bypass.
@@ -349,8 +380,11 @@ export default function TagsIndex() {
   }, [aliasHits, query, primaryResults, base, byId, narrow]);
 
   const aliasIds = useMemo(
-    () => new Set(aliasHits.filter((h) => h.match_via === 'alias').map((h) => h.id)),
-    [aliasHits],
+    () =>
+      new Set(
+        aliasHits.filter((h) => h.match_via === 'alias').map((h) => byId.get(h.id)?.tag.id ?? h.id),
+      ),
+    [aliasHits, byId],
   );
 
   // ── Presentation helpers ────────────────────────────────────────────────
@@ -445,7 +479,7 @@ export default function TagsIndex() {
     );
   }
 
-  const filtered = hasActiveFilters(state);
+  const filtered = format !== 'all' || hasActiveFilters(state);
   const section = knowledgeSectionForCategory(categorySlug);
   const categoryTitle = scope ? t(`knowledge.categories.${categorySlug}`, scope.name) : title;
   const categoryDescription = scope?.node.description || section?.description || '';
@@ -460,6 +494,31 @@ export default function TagsIndex() {
   const displayView = state.view;
   const filterControls = (
     <>
+      <div className="mb-4 flex flex-wrap gap-2">
+        {(['all', 'article', 'glossary', 'reference'] as const).map((key) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={key === format}
+            className="rounded-element border border-border-hairline px-4 py-2 text-13 font-semibold aria-pressed:bg-foreground aria-pressed:text-background"
+            onClick={() =>
+              setSearchParams((prev) => {
+                const next = new URLSearchParams(prev);
+                next.set('format', key);
+                next.delete('letter');
+                return next;
+              })
+            }
+          >
+            {t(
+              'knowledge.formats.' + key,
+              { all: 'All', article: 'Articles', glossary: 'Glossary', reference: 'Reference' }[
+                key
+              ],
+            )}
+          </button>
+        ))}
+      </div>
       <TagsFilterSpine
         contained
         q={state.q}
