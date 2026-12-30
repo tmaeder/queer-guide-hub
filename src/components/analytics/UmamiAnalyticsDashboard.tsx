@@ -1,3 +1,4 @@
+import { isDoNotTrackEnabled } from '@/lib/analyticsConsent';
 import { useWebsiteStats, type TrafficRow } from './useWebsiteStats';
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -196,6 +197,12 @@ export const UmamiAnalyticsDashboard = () => {
             Browser views overlap with server views. Compare them separately. Sessions and visitor
             estimates use consented browser data.
           </p>
+          {isDoNotTrackEnabled() && (
+            <p className="text-sm font-medium">
+              Do Not Track is on in this browser. Internal navigation is excluded, as are full loads
+              that send the Do Not Track signal.
+            </p>
+          )}
           <p className="text-xs text-muted-foreground">
             {new Date(stats.windowStart).toISOString().slice(0, 16).replace('T', ' ')} –{' '}
             {new Date(stats.windowEnd).toISOString().slice(0, 16).replace('T', ' ')} UTC
@@ -304,7 +311,8 @@ export const UmamiAnalyticsDashboard = () => {
               {stats.serverStartedAt ? (stats.serverPageLoads?.toLocaleString() ?? '—') : '—'}
             </p>
             <p className="text-xs text-muted-foreground">
-              Full loads and internal page changes. Known bots and tests excluded.
+              Full loads and internal page changes. Excludes Do Not Track requests, known bots and
+              tests.
             </p>
             {stats.serverStartedAt &&
               Date.parse(stats.serverStartedAt) > Date.parse(stats.windowStart) && (
