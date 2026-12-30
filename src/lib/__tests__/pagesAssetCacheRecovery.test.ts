@@ -159,9 +159,10 @@ it('checks both smoke suites against fresh build IDs and rejects persistent mism
       [
         '-c',
         `
+      E2E_BASE_URL=https://example.invalid
+      GITHUB_RUN_ID=12 GITHUB_RUN_ATTEMPT=1 GITHUB_SHA=new
       sleep() { :; }
       curl() {
-        echo "$*" >&2
         case "$*" in
           *'?smoke=12-1-before-2') echo ${fresh ? 'new' : 'old'} ;;
           *) echo old ;;
@@ -171,12 +172,6 @@ it('checks both smoke suites against fresh build IDs and rejects persistent mism
     `,
       ],
       {
-        env: {
-          E2E_BASE_URL: site,
-          GITHUB_RUN_ID: '12',
-          GITHUB_RUN_ATTEMPT: '1',
-          GITHUB_SHA: 'new',
-        },
         stdio: 'pipe',
       },
     );
