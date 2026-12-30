@@ -175,7 +175,7 @@ export default function Verein() {
             'Queer Guide is run by Verein Querverbindung, an association under Swiss law (Art. 60 ff. ZGB) based in the canton of Zurich. The association carries the platform and is responsible for running it.',
           )}
           image={IMAGES.hero}
-          imagePosition="cover"
+          imagePosition="side"
           height="lg"
         >
           <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
@@ -186,7 +186,7 @@ export default function Verein() {
             ].map((fact) => (
               <li
                 key={fact}
-                className="rounded-badge bg-white/15 px-2 py-1 text-13 font-bold text-white"
+                className="rounded-badge bg-background px-2 py-1 text-13 font-bold text-foreground"
               >
                 {fact}
               </li>

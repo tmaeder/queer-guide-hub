@@ -68,6 +68,7 @@ export function TourPhoto({ tour }: { tour: TourDeparture }) {
   return (
     <figure>
       <Image
+        backdrop
         src={tour.image_url}
         alt={
           tour.image_metadata?.kind === 'destination'

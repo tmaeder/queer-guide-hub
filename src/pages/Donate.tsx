@@ -72,7 +72,7 @@ export default function Donate() {
             'queer.guide is a free platform connecting the LGBTQ+ community with safe spaces, events, and resources worldwide. Your donation helps us keep it running and accessible to everyone.',
           )}
           image={donateImages.hero}
-          imagePosition="cover"
+          imagePosition="side"
           decoration="grid"
           height="lg"
         >
@@ -80,7 +80,7 @@ export default function Donate() {
               programmes it named do not exist, and the allocation is not
               something this repo can evidence — see the note on IMPACT. A
               claim about where a stranger's money goes fails closed. */}
-          <div className="flex items-center gap-2 text-white/90">
+          <div className="flex items-center gap-2 text-foreground">
             <Heart className="w-4 h-4" aria-hidden="true" />
             <span className="text-13 font-medium uppercase tracking-label">
               No ads. No paywall. No premium tier.
