@@ -54,6 +54,7 @@ import {
 import { Link, useSearchParams } from 'react-router';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { KnowledgeEditorialPanel } from './KnowledgeEditorialPanel';
+import { PersonalityPublicationRequest } from './PersonalityPublicationRequest';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 /** Map field groups to Lucide icons for tab labels */
@@ -586,10 +587,20 @@ function CMSEditorBody({
                   {reviewRolesLoading ? (
                     <TrackLoader size={22} label="Loading review permissions" />
                   ) : (
-                    <KnowledgeEditorialPanel
-                      kind={contentType as 'unified_tags' | 'personalities'}
-                      entityId={state.itemId!}
-                    />
+                    <>
+                      {contentType === 'personalities' && (
+                        <PersonalityPublicationRequest
+                          entityId={state.itemId!}
+                          savedRecord={state.originalData}
+                          dirty={state.isDirty}
+                          refresh={refresh}
+                        />
+                      )}
+                      <KnowledgeEditorialPanel
+                        kind={contentType as 'unified_tags' | 'personalities'}
+                        entityId={state.itemId!}
+                      />
+                    </>
                   )}
                 </>
               ) : (

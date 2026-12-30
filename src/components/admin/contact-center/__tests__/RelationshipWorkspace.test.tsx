@@ -1,11 +1,16 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useLocation } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, expect, it, vi } from 'vitest';
 import RelationshipWorkspace, { TicketRelationship } from '../RelationshipWorkspace';
 
-const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
+const { rpc, toastSuccess, toastError } = vi.hoisted(() => ({
+  rpc: vi.fn(),
+  toastSuccess: vi.fn(),
+  toastError: vi.fn(),
+}));
+vi.mock('sonner', () => ({ toast: { success: toastSuccess, error: toastError } }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'staff' } }) }));
 vi.mock('@/hooks/useContactCenter', () => ({
   useContactCenterStaff: () => ({ data: [{ id: 'staff', name: 'Staff member' }] }),
@@ -43,17 +48,31 @@ const relationship = {
   affiliate_merchants: [],
 };
 
+function LocationProbe() {
+  const location = useLocation();
+  return (
+    <output hidden data-testid="crm-location">
+      {location.search}
+    </output>
+  );
+}
 function mount(child: React.ReactNode, location: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  const view = render(
     <MemoryRouter initialEntries={[location]}>
-      <QueryClientProvider client={client}>{child}</QueryClientProvider>
+      <QueryClientProvider client={client}>
+        {child}
+        <LocationProbe />
+      </QueryClientProvider>
     </MemoryRouter>,
   );
+  return { ...view, client };
 }
 
 beforeEach(() => {
   rpc.mockReset();
+  toastSuccess.mockClear();
+  toastError.mockClear();
 });
 
 it('creates a relationship from canonical directory ID and explicit ticket context', async () => {
@@ -105,15 +124,47 @@ it('suggests sender matches but links only on explicit selection', async () => {
     data: method === 'crm_queue' ? { rows: [org], total: 1 } : null,
     error: null,
   }));
-  mount(
+  const { client } = mount(
     <TicketRelationship ticket="ticket-2" address="qa@example.invalid" />,
     '/admin/postfach?ticket=ticket-2',
   );
   fireEvent.click(await screen.findByRole('button', { name: /Find or add contact/ }));
-  const button = await screen.findByRole('button', { name: 'Link contact' });
+  await screen.findByRole('button', { name: 'Link contact' });
   expect(screen.getByLabelText('Find conversation contact')).toHaveValue('qa@example.invalid');
+  expect(rpc).toHaveBeenCalledWith(
+    'crm_queue',
+    expect.objectContaining({ p_query: 'qa@example.invalid' }),
+  );
+  expect(screen.getByTestId('crm-location').textContent).not.toContain('qa@example.invalid');
+  expect(
+    JSON.stringify(
+      client
+        .getQueryCache()
+        .getAll()
+        .map((q) => q.queryKey),
+    ),
+  ).not.toContain('qa@example.invalid');
+  fireEvent.change(screen.getByLabelText('Find conversation contact'), {
+    target: { value: 'private note phrase' },
+  });
+  expect(screen.queryByRole('button', { name: 'Link contact' })).toBeNull();
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith(
+      'crm_queue',
+      expect.objectContaining({ p_query: 'private note phrase' }),
+    ),
+  );
+  expect(screen.getByTestId('crm-location').textContent).not.toContain('private');
+  expect(
+    JSON.stringify(
+      client
+        .getQueryCache()
+        .getAll()
+        .map((q) => q.queryKey),
+    ),
+  ).not.toContain('private note phrase');
   expect(rpc.mock.calls.some(([name]) => name === 'crm_save')).toBe(false);
-  fireEvent.click(button);
+  fireEvent.click(await screen.findByRole('button', { name: 'Link contact' }));
   await waitFor(() =>
     expect(rpc).toHaveBeenCalledWith(
       'crm_save',
@@ -206,7 +257,28 @@ it('opens member accounts in context and starts relationships with the selected 
             : null,
     error: null,
   }));
-  mount(<RelationshipWorkspace />, '/admin/postfach?view=crm&section=members&q=alex&page=1');
+  const { client } = mount(<RelationshipWorkspace />, '/admin/postfach?view=crm&section=members');
+  fireEvent.change(screen.getByLabelText('Search all records'), { target: { value: 'alex' } });
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith('crm_queue', expect.objectContaining({ p_query: 'alex' })),
+  );
+  fireEvent.change(await screen.findByLabelText('Page number'), { target: { value: '2' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Go' }));
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith(
+      'crm_queue',
+      expect.objectContaining({ p_query: 'alex', p_page: 1 }),
+    ),
+  );
+  expect(screen.getByTestId('crm-location').textContent).not.toContain('alex');
+  expect(
+    JSON.stringify(
+      client
+        .getQueryCache()
+        .getAll()
+        .map((q) => q.queryKey),
+    ),
+  ).not.toContain('alex');
   fireEvent.click(await screen.findByRole('button', { name: /Alex/ }));
   const name = await screen.findByRole('link', { name: 'Manage account' });
   expect(name).toHaveAttribute('href', '/admin/postfach?view=crm&section=members&member=member-1');
@@ -219,6 +291,7 @@ it('opens member accounts in context and starts relationships with the selected 
   fireEvent.click(screen.getByRole('button', { name: /Work queue/ }));
   expect(screen.getByLabelText('Search all records')).toHaveValue('alex');
   expect(screen.getByLabelText('Page number')).toHaveValue(2);
+  expect(screen.getByTestId('crm-location').textContent).not.toContain('alex');
   await waitFor(() =>
     expect(rpc).toHaveBeenCalledWith(
       'crm_save',
@@ -227,6 +300,34 @@ it('opens member accounts in context and starts relationships with the selected 
       }),
     ),
   );
+});
+
+it('discards a legacy confidential q parameter without restoring or querying it', async () => {
+  rpc.mockResolvedValue({ data: { rows: [org], total: 1 }, error: null });
+  const { client } = mount(
+    <RelationshipWorkspace />,
+    '/admin/postfach?view=crm&section=businesses&q=private%20note%20phrase&page=7',
+  );
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith(
+      'crm_queue',
+      expect.objectContaining({ p_query: '', p_page: 0 }),
+    ),
+  );
+  expect(screen.getByLabelText('Search all records')).toHaveValue('');
+  const params = new URLSearchParams(screen.getByTestId('crm-location').textContent ?? '');
+  expect(params.has('q')).toBe(false);
+  expect(params.has('page')).toBe(false);
+  expect(params.get('section')).toBe('businesses');
+  expect(JSON.stringify(rpc.mock.calls)).not.toContain('private note phrase');
+  expect(
+    JSON.stringify(
+      client
+        .getQueryCache()
+        .getAll()
+        .map((q) => q.queryKey),
+    ),
+  ).not.toContain('private note phrase');
 });
 
 it('jumps across business pages and clears stale page numbers on search', async () => {
@@ -313,6 +414,13 @@ it('manages existing business contacts, follow-ups and ticket links inside direc
     }),
   );
   expect(screen.getByRole('region', { name: 'Record' })).toBeVisible();
+  // The link RPC returns no changed/revision distinction, including replay.
+  // A stale admin may have linked this ticket already; never offer an inverse
+  // action against another staff member's later decision.
+  await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith('Ticket linked'));
+  expect(toastSuccess.mock.calls.filter(([message]) => message === 'Ticket linked')).toEqual([
+    ['Ticket linked'],
+  ]);
 });
 
 it('confirms committed notes while the detail refresh is still pending', async () => {
