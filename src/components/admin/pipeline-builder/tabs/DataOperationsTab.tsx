@@ -276,7 +276,7 @@ export default function DataOperationsTab() {
         <Link className={linkClass} to="/admin/automation/pipelines?tab=health">
           Run monitoring
         </Link>
-        <Link className={linkClass} to="/admin/inbox?queue=dedup-review">
+        <Link className={linkClass} to="/admin?queue=dedup-review">
           Dedup decisions
         </Link>
       </nav>

@@ -4,6 +4,14 @@ export function reviewRedirectUrl(search: string, mode?: string): string {
   const oldMode = mode ?? params.get('mode');
   const panel = params.get('tagPanel');
   if (!params.has('queue') && params.has('tab')) params.set('queue', params.get('tab')!);
+  if (
+    mode === 'engines' &&
+    !['queue', 'view', 'family', 'selected', 'q', 'scope', 'sort', 'page'].some((key) =>
+      params.has(key),
+    )
+  ) {
+    params.set('view', 'quality');
+  }
   if (!params.has('queue') && oldMode === 'tags') {
     if (panel === 'sensitive') params.set('queue', 'sensitive-tags');
     else if (panel === 'suggestions') params.set('queue', 'tag-enrichment');
