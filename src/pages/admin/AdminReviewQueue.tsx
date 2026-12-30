@@ -1,3 +1,4 @@
+import { DirectoryReview } from '@/components/admin/review-workspace/DirectoryReview';
 import {
   QualityQueue,
   ReviewQualityStatus,
@@ -735,6 +736,7 @@ function StandardReviewQueue() {
       >
         {/* eslint-disable-next-line queerguide/admin-ui-primitives -- The shell shows the route title. Retain the workspace heading for screen readers. */}
         <h1 className="sr-only">Review queue</h1>
+        <DirectoryReview />
         {view === 'review' ? (
           <>
             {focus ? (

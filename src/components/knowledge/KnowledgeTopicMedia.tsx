@@ -43,7 +43,7 @@ export function KnowledgeTopicMedia({
         decoding="async"
         className={
           illustration || children
-            ? 'absolute inset-0 h-full w-full object-cover'
+            ? 'absolute inset-0 h-full w-full object-contain'
             : 'h-auto max-h-[32rem] w-full rounded-container object-contain'
         }
         style={{
