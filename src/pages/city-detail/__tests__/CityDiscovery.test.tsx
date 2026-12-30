@@ -1,20 +1,41 @@
 // @vitest-environment jsdom
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { CityDistricts, CityEventsTab, CityVenuesTab } from '../CityVenuesTab.parts';
+import { useEventTypeOptions } from '@/lib/eventTypes';
+
+const vocabulary = vi.hoisted(() => ({
+  language: 'en',
+  managed: undefined as { value: string; label: string }[] | undefined,
+}));
+const german: Record<string, string> = {
+  'eventTypes.fetish': 'Fetisch',
+  'eventTypes.other': 'Sonstiges',
+};
+vi.mock('@/hooks/useManagedOptions', () => ({
+  useVocabularyOptions: (
+    source: { table: string },
+    fallback: { value: string; label: string }[],
+  ) => (source.table === 'event_types' ? (vocabulary.managed ?? fallback) : fallback),
+  useClassificationOptions: (_taxonomy: string, fallback: { value: string; label: string }[]) =>
+    fallback,
+  classificationSource: (taxonomy: string) => ({ table: taxonomy }),
+  useManagedLabel: (_source: unknown, _value: unknown, fallback: string) => fallback,
+}));
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    i18n: { language: 'en' },
+    i18n: { language: vocabulary.language },
     t: (
-      _key: string,
+      key: string,
       fallback: string | { defaultValue: string },
       values?: Record<string, string | number>,
     ) =>
-      typeof fallback === 'object'
+      (vocabulary.language === 'de' && german[key]) ||
+      (typeof fallback === 'object'
         ? fallback.defaultValue
-        : fallback.replace(/{{(\w+)}}/g, (_, name) => String(values?.[name] ?? '')),
+        : fallback.replace(/{{(\w+)}}/g, (_, name) => String(values?.[name] ?? ''))),
   }),
 }));
 vi.mock('@/components/ui/Image', () => ({
@@ -25,6 +46,8 @@ vi.mock('@/components/ui/Image', () => ({
 
 afterEach(() => {
   cleanup();
+  vocabulary.language = 'en';
+  vocabulary.managed = undefined;
   vi.useRealTimers();
 });
 const wrap = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRouter>);
@@ -126,6 +149,63 @@ describe('city galleries and filters', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reset filters' }));
     expect(screen.getAllByRole('link')).toHaveLength(3);
   });
+
+  it.each([
+    ['en', 'Fetish', 'Other'],
+    ['de', 'Fetisch', 'Sonstiges'],
+  ])(
+    'keeps %s event headings readable and localized once managed choices arrive',
+    (language, fetish, other) => {
+      vocabulary.language = language;
+      const events = [
+        { id: 'f1', title: 'First', event_type: 'fetish', start_date: '2099-01-01' },
+        { id: 'f2', title: 'Second', event_type: 'fetish', start_date: '2099-01-02' },
+        { id: 'o1', title: 'Third', event_type: 'other', start_date: '2099-01-03' },
+      ];
+      const { rerender } = wrap(<CityEventsTab events={events} />);
+      const assertHeadings = () => {
+        const region = screen.getByRole('region', { name: fetish });
+        const heading = within(region).getByRole('heading', { level: 3, name: `${fetish} 2` });
+        expect(heading.textContent).toBe(`${fetish} 2`);
+        expect(heading.previousElementSibling).toHaveAttribute('aria-hidden', 'true');
+        expect(heading.previousElementSibling?.textContent).toBe('E');
+        expect(screen.getByRole('heading', { level: 3, name: `${other} 1` }).textContent).toBe(
+          `${other} 1`,
+        );
+      };
+      assertHeadings();
+      vocabulary.managed = [
+        { value: 'fetish', label: 'Fetish' },
+        { value: 'other', label: 'Other' },
+      ];
+      rerender(
+        <MemoryRouter>
+          <CityEventsTab events={events} />
+        </MemoryRouter>,
+      );
+      assertHeadings();
+    },
+  );
+
+  it('preserves managed renames, unknown, inactive and saved legacy choices and order', () => {
+    vocabulary.language = 'de';
+    vocabulary.managed = [
+      { value: 'custom', label: 'Custom managed type' },
+      { value: 'fetish', label: 'Alternative name' },
+      { value: 'other', label: 'Other' },
+      { value: 'party', label: 'Party (inactive)' },
+      { value: 'legacy', label: 'legacy (existing)' },
+    ];
+    const { result } = renderHook(() => useEventTypeOptions('legacy'));
+    expect(result.current).toEqual([
+      { value: 'custom', label: 'Custom managed type' },
+      { value: 'fetish', label: 'Alternative name' },
+      { value: 'other', label: 'Sonstiges' },
+      { value: 'party', label: 'Party (inactive)' },
+      { value: 'legacy', label: 'legacy (existing)' },
+    ]);
+  });
+
   it('lists one event per type flat, in date order, without a heading per event', () => {
     // Columbus on prod: three upcoming events of three types rendered as
     // "Other 1", "Pride 1", "Festival 1".
