@@ -6802,10 +6802,14 @@
       "past": "Past",
       "today": "Today",
       "tomorrow": "Tomorrow",
-      "inDays": "In {{count}} days",
-      "inWeeks": "In {{count}} weeks",
-      "inMonths": "In {{count}} months",
-      "inYears": "In {{count}}y"
+      "inDays_one": "In {{count}} day",
+      "inDays_other": "In {{count}} days",
+      "inWeeks_one": "In {{count}} week",
+      "inWeeks_other": "In {{count}} weeks",
+      "inMonths_one": "In {{count}} month",
+      "inMonths_other": "In {{count}} months",
+      "inYears_one": "In {{count}} year",
+      "inYears_other": "In {{count}} years"
     },
     "spotlight": {
       "eyebrow": "Spotlight",
