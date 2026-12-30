@@ -15,6 +15,9 @@ type Step = {
   env?: Record<string, string>;
 };
 type Job = {
+  name?: string;
+  needs?: string[];
+  outputs?: Record<string, string>;
   if?: string;
   env?: Record<string, string>;
   steps: Step[];
@@ -28,10 +31,12 @@ const e2ePr = parse(read('.github/workflows/e2e-pr.yml')) as {
 };
 const action = parse(read('.github/actions/local-snapshot-db/action.yml')) as {
   inputs: Record<string, unknown>;
+  outputs?: Record<string, { value?: string }>;
   runs: { steps: Step[] };
 };
 const script = read('scripts/ci/prepare-local-db.sh');
-const BROWSER_JOBS = ['axe-playwright', 'axe-route-sweep', 'lighthouse'];
+const LIGHTHOUSE_SHARDS = ['lighthouse-a', 'lighthouse-b', 'lighthouse-c'];
+const BROWSER_JOBS = ['axe-playwright', 'axe-route-sweep', ...LIGHTHOUSE_SHARDS];
 
 describe('isolated a11y browser jobs', () => {
   it.each(BROWSER_JOBS)(
@@ -77,9 +82,31 @@ describe('isolated a11y browser jobs', () => {
       '/help',
       '/pride',
     ]);
-    const run = a11y.jobs.lighthouse.steps.find((s) => s.name === 'Lighthouse a11y');
-    expect(run?.run).toContain('node scripts/ci/local-test-backend.mjs browser');
-    expect(run?.run).toContain('if [ "$score" -lt 95 ]');
+    const reporter = a11y.jobs.lighthouse;
+    expect(reporter.name).toBe('Lighthouse a11y >= 95');
+    expect(reporter.needs).toEqual(['changes', 'build', ...LIGHTHOUSE_SHARDS]);
+    expect(reporter.if).toContain('always()');
+    expect(reporter.env?.ROUTE).toBe('${{ matrix.route }}');
+    expect(reporter.steps.some((s) => s.name === 'Build against the local database')).toBe(false);
+    expect(
+      reporter.steps.find((s) => s.name === 'Verify individual Lighthouse route result')?.run,
+    ).toContain('node scripts/ci/lighthouse-local-shards.mjs report "$ROUTE"');
+    expect(a11y.jobs.build.outputs?.snapshot).toBe('${{ steps.localdb.outputs.snapshot }}');
+    expect(action.outputs?.snapshot?.value).toBe('${{ steps.snap.outputs.cache-matched-key }}');
+    for (const job of LIGHTHOUSE_SHARDS) {
+      const shard = a11y.jobs[job];
+      const ready = shard.steps.find((s) => s.name === 'Require exact planned snapshot identity');
+      expect(ready?.run).toBe('test -n "$SNAPSHOT"');
+      expect(ready?.env?.SNAPSHOT).toBe('${{ needs.build.outputs.snapshot }}');
+      const db = shard.steps.find((s) => s.id === 'localdb');
+      expect(db?.with?.['cache-key']).toBe('${{ needs.build.outputs.snapshot }}');
+      const run = shard.steps.find((s) => s.name === 'Lighthouse a11y');
+      expect(run?.run).toContain('node scripts/ci/local-test-backend.mjs browser');
+      expect(run?.run).toContain('node --test scripts/ci/lighthouse-local-shards.test.mjs');
+      expect(run?.run).toContain('node scripts/ci/lighthouse-local-shards.mjs scan ' + job.at(-1));
+      expect(shard.outputs?.manifest).toBe('${{ steps.scan.outputs.manifest }}');
+    }
+    expect(read('scripts/ci/lighthouse-local-shards.mjs')).toContain('if (score < 95)');
   });
 
   it('rejects remote manual URLs and keeps all a11y test modes local, with exact skip audit', () => {

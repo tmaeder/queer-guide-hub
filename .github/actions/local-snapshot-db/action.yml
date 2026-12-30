@@ -20,6 +20,9 @@ outputs:
   mode:
     description: 'local when the validated local database is ready'
     value: ${{ steps.db.outputs.mode }}
+  snapshot:
+    description: 'Exact encrypted cache identity actually restored'
+    value: ${{ steps.snap.outputs.cache-matched-key }}
 runs:
   using: composite
   steps:
