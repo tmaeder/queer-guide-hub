@@ -238,6 +238,52 @@ const candidateDigests = {
   'white-knight': '7e3931ea596818ce80e0d076575c5dbb277714d53e1ea120d3106722ff5c5e7a',
 };
 
+// Exact source-tree removal authorized separately from the website release hold.
+const removedEnvato = [
+  'ablutophilia',
+  'aftercare-room',
+  'aquaphilia',
+  'balloon-fetish',
+  'board-member',
+  'boot-fetish',
+  'boss',
+  'cat',
+  'coulrophilia',
+  'devil',
+  'doctor',
+  'fear-of-intimacy',
+  'flirt',
+  'fox',
+  'human-trafficking',
+  'hypno-bottom',
+  'infidelity',
+  'key-jewellery',
+  'maid',
+  'menorrhagia-heavy-periods',
+  'miscarriage',
+  'misgendering',
+  'neoprene-clothing',
+  'neurodivergence',
+  'pirate',
+  'prince',
+  'princess',
+  'professor',
+  'queen',
+  'queerbaiting',
+  'retreat',
+  'safety-shears',
+  'sailor',
+  'substance-use-disorder',
+  'taskmaster',
+  'testicle',
+  'trauma',
+  'uterus',
+  'wax-top',
+  'wet-room',
+  'whistleblower-protection',
+  'workplace-discrimination',
+] as const;
+
 const held = new Set<string>(HELD_KNOWLEDGE_COVERS);
 const activeAdditions = Object.entries(candidateDigests).filter(([slug]) => !held.has(slug));
 
@@ -251,6 +297,19 @@ describe('Knowledge article photos', () => {
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
     expect(activeAdditions).toHaveLength(39 + 74);
+  });
+  it('removes only the 42 Envato source files from the current public tree', () => {
+    const removed = new Set<string>(removedEnvato);
+    expect(removed.size).toBe(42);
+    for (const slug of removed) {
+      expect(held.has(slug), slug).toBe(true);
+      expect(existsSync(`public/images/knowledge/articles/${slug}.webp`), slug).toBe(false);
+    }
+    for (const slug of held) {
+      if (!removed.has(slug)) {
+        expect(existsSync(`public/images/knowledge/articles/${slug}.webp`), slug).toBe(true);
+      }
+    }
   });
   it('keeps unverified assets out of the public cover registry and candidate tree', () => {
     for (const slug of pendingRights) {
