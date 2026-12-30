@@ -10,13 +10,15 @@ import { describe, expect, it } from 'vitest';
 const source = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
 
 describe('Knowledge surface design contract', () => {
-  it('uses all-corner radius on the full-bleed cover without changing Image card defaults', () => {
+  it('uses all-corner radius on the split cover without changing Image card defaults', () => {
     const intro = source('src/components/knowledge/KnowledgeSectionIntro.tsx');
     const cover = intro.slice(
       intro.indexOf('export function KnowledgeCover'),
       intro.indexOf('export function KnowledgeSectionIntro'),
     );
-    expect(cover).toMatch(/frameClassName="absolute inset-0 -z-20"\s+rounded="container"/);
+    expect(cover).toContain("'aspect-[2/3]'");
+    expect(cover).toContain("'aspect-[3/2]'");
+    expect(cover).toContain('rounded="container"');
     const image = source('src/components/ui/Image.tsx');
     expect(image).toContain("rounded = 'top'");
     expect(image).toContain("container: 'rounded-container'");

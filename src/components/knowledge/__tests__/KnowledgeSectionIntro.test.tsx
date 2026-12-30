@@ -1,11 +1,30 @@
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import { KnowledgeSectionIntro, KnowledgeSectionLinks } from '../KnowledgeSectionIntro';
+import { ARTICLE_PHOTOS } from '@/config/knowledgeArticlePhotos';
+import {
+  KnowledgeCover,
+  KnowledgeSectionIntro,
+  KnowledgeSectionLinks,
+} from '../KnowledgeSectionIntro';
 import { KNOWLEDGE_CATEGORY_PHOTOS } from '@/config/knowledgeCategoryPhotos';
 import { KNOWLEDGE_SECTION_PHOTOS } from '@/config/knowledgeEditorial';
 
 describe('Shared Knowledge introductions', () => {
+  it('bypasses cached HTML for newly published article photos', () => {
+    const photo = ARTICLE_PHOTOS['restorative-justice'];
+    if (!photo) throw new Error('Missing restorative justice article photo');
+    render(
+      <MemoryRouter>
+        <KnowledgeCover cover={photo}>Restorative justice</KnowledgeCover>
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('img', { name: photo.alt })).toHaveAttribute(
+      'src',
+      '/images/knowledge/articles/restorative-justice.webp?v=2',
+    );
+  });
+
   it.each(Object.entries(KNOWLEDGE_SECTION_PHOTOS))(
     'gives %s a credited, prioritized local photograph',
     (_, photo) => {

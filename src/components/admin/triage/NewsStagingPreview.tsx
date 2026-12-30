@@ -180,7 +180,7 @@ export function NewsStagingPreview({ news, editor }: NewsStagingPreviewProps) {
               src={news.image}
               alt=""
               loading="lazy"
-              className="aspect-[4/3] w-40 rounded-element bg-muted object-cover"
+              className="aspect-[4/3] w-40 rounded-element bg-muted object-contain"
               onError={() => setImageBroken(true)}
             />
             {img && (
