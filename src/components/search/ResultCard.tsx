@@ -170,7 +170,7 @@ function ResultCardImpl({
         {...(size === 'sm'
           ? { width: 88, height: 88 }
           : { sizes: '(max-width: 768px) 100vw, 33vw' })}
-        className="h-full w-full object-cover"
+        className="h-full w-full object-contain"
       />
     ) : date && size === 'sm' ? (
       <span className="flex flex-col items-center leading-none" aria-hidden>

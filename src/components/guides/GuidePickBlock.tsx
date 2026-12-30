@@ -58,17 +58,17 @@ export function GuidePickBlock({
       {heroUrl && (
         <div className="col-span-12 md:col-span-5">
           <div className="md:sticky md:top-24 space-y-4">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-container bg-muted">
+            <div className="overflow-hidden rounded-container">
               {heroUrl ? (
                 <img
                   src={heroUrl}
                   alt=""
                   loading="lazy"
-                  className="absolute inset-0 size-full object-cover"
+                  className="mx-auto h-auto max-h-[32rem] w-full object-contain"
                 />
               ) : null}
               {entity.unavailable && (
-                <div className="absolute inset-x-0 bottom-0 bg-foreground/80 text-background text-13 text-center py-2">
+                <div className="bg-foreground/80 text-background text-13 text-center py-2">
                   {t('guides.pick.unavailable', 'No longer available')}
                 </div>
               )}

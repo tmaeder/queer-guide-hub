@@ -1,5 +1,5 @@
 import { parse } from 'tldts';
-import routes from './appRoutes.json';
+export { pageLabel } from '../../src/lib/analyticsPageLabel';
 import { syntheticTrafficReason } from '../../workers/search-proxy/src/syntheticTraffic';
 import { isBotUserAgent } from './botUa';
 import type { Env } from './sitemap';
@@ -12,6 +12,18 @@ const auditProfiles = new Set([
 ]);
 
 export function pageLoadDevice(request: Request, path: string, response: Response) {
+  if (
+    request.method !== 'GET' ||
+    response.status !== 200 ||
+    !/^text\/html\b/i.test(response.headers.get('content-type') ?? '') ||
+    request.headers.get('sec-fetch-dest') !== 'document' ||
+    request.headers.get('sec-fetch-mode') !== 'navigate'
+  )
+    return null;
+  return publicViewDevice(request, path);
+}
+
+export function publicViewDevice(request: Request, path: string) {
   const headers = request.headers;
   const ua = headers.get('user-agent') ?? '';
   const cf = (
@@ -24,13 +36,9 @@ export function pageLoadDevice(request: Request, path: string, response: Respons
   ).cf;
   const bot = cf?.botManagement;
   if (
-    request.method !== 'GET' ||
     new URL(request.url).hostname !== 'queer.guide' ||
+    /^(1|yes)$/i.test(headers.get('dnt') ?? '') ||
     /^\/admin(?:\/|$)/i.test(path) ||
-    response.status !== 200 ||
-    !/^text\/html\b/i.test(response.headers.get('content-type') ?? '') ||
-    headers.get('sec-fetch-dest') !== 'document' ||
-    headers.get('sec-fetch-mode') !== 'navigate' ||
     /prefetch|prerender/i.test(
       [headers.get('purpose'), headers.get('sec-purpose'), headers.get('x-moz')].join(' '),
     ) ||
@@ -46,18 +54,6 @@ export function pageLoadDevice(request: Request, path: string, response: Respons
 
   if (/iPad|Tablet/i.test(ua) || (/Android/i.test(ua) && !/Mobi/i.test(ua))) return 'tablet';
   return /Mobi|iPhone|iPod/i.test(ua) ? 'mobile' : 'desktop';
-}
-
-const staticPages = new Set(routes.paths.filter((path) => !/[:*]/.test(path)));
-
-// Only resolved, public detail pages may retain their slug. Never store handles,
-// share tokens, search strings, or arbitrary user-supplied paths.
-export function pageLabel(path: string, publicDetail = false) {
-  if (staticPages.has(path)) return path;
-  if (publicDetail && /^\/[a-z-]+(?:\/[a-z-]+)?\/[a-z0-9_-]{1,180}$/i.test(path)) return path;
-  if (path.startsWith('/@')) return '/@handle';
-  const section = '/' + path.split('/')[1];
-  return staticPages.has(section) ? section + '/*' : 'Other routes';
 }
 
 export function trafficSource(referrer: string | null) {
@@ -90,6 +86,7 @@ export async function recordPageLoad(
   country: unknown,
   page: string,
   headers: Headers,
+  source = trafficSource(headers.get('referer')),
 ) {
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key || !env.SUPABASE_URL) return;
@@ -107,7 +104,7 @@ export async function recordPageLoad(
         body: JSON.stringify({
           p_device: device,
           p_page: page,
-          p_source: trafficSource(headers.get('referer')),
+          p_source: source,
           p_browser: browserFamily(headers.get('user-agent') ?? ''),
           p_country: typeof country === 'string' && /^[A-Z]{2}$/.test(country) ? country : 'XX',
         }),

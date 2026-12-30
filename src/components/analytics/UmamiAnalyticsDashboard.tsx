@@ -1,3 +1,4 @@
+import { isDoNotTrackEnabled } from '@/lib/analyticsConsent';
 import { useWebsiteStats, type TrafficRow } from './useWebsiteStats';
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -172,7 +173,7 @@ export const UmamiAnalyticsDashboard = () => {
     server?.breakdownStart && Date.parse(server.breakdownStart) > Date.parse(stats.windowStart)
       ? ` since ${new Date(server.breakdownStart).toISOString().slice(0, 16).replace('T', ' ')} UTC`
       : '';
-  const sample = `${measured.toLocaleString()} measured page loads${coverage}.`;
+  const sample = `${measured.toLocaleString()} measured page views${coverage}.`;
   const daily = stats.dailyData.map((row, index) => {
     const day = Date.parse(stats.windowStart.slice(0, 10)) + index * 86400000;
     const covered = stats.serverStartedAt && day + 86400000 > Date.parse(stats.serverStartedAt);
@@ -184,7 +185,7 @@ export const UmamiAnalyticsDashboard = () => {
   }));
   const showServer = serverGeography && stats.serverCountries != null;
   const countries = showServer ? (stats.serverCountries ?? []) : stats.topCountries;
-  const unit = showServer ? 'page loads' : 'sessions';
+  const unit = showServer ? 'page views' : 'sessions';
 
   return (
     <div className="flex flex-col gap-6">
@@ -192,9 +193,16 @@ export const UmamiAnalyticsDashboard = () => {
         <div>
           <h2 className="font-semibold">Website traffic excluding admin pages</h2>
           <p className="text-sm text-muted-foreground">
-            Server counts include visits without analytics consent. Browser views include in-app
-            navigation. Sessions and visitor estimates use consented browser data.
+            Server views include full loads and internal navigation without analytics cookies.
+            Browser views overlap with server views. Compare them separately. Sessions and visitor
+            estimates use consented browser data.
           </p>
+          {isDoNotTrackEnabled() && (
+            <p className="text-sm font-medium">
+              Do Not Track is on in this browser. Internal navigation is excluded, as are full loads
+              that send the Do Not Track signal.
+            </p>
+          )}
           <p className="text-xs text-muted-foreground">
             {new Date(stats.windowStart).toISOString().slice(0, 16).replace('T', ' ')} –{' '}
             {new Date(stats.windowEnd).toISOString().slice(0, 16).replace('T', ' ')} UTC
@@ -295,7 +303,7 @@ export const UmamiAnalyticsDashboard = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         <Card>
           <CardHeader>
-            <CardTitle>Server page loads</CardTitle>
+            <CardTitle>Server page views</CardTitle>
             <Monitor size={16} className="text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -303,7 +311,8 @@ export const UmamiAnalyticsDashboard = () => {
               {stats.serverStartedAt ? (stats.serverPageLoads?.toLocaleString() ?? '—') : '—'}
             </p>
             <p className="text-xs text-muted-foreground">
-              Full page requests. Known bots and tests excluded.
+              Full loads and internal page changes. Excludes Do Not Track requests, known bots and
+              tests.
             </p>
             {stats.serverStartedAt &&
               Date.parse(stats.serverStartedAt) > Date.parse(stats.windowStart) && (
@@ -396,7 +405,7 @@ export const UmamiAnalyticsDashboard = () => {
             <CardHeader>
               <CardTitle>Traffic Overview</CardTitle>
               <CardDescription>
-                Server loads, browser views and sessions by UTC day. First and last days are
+                Server views, browser views and sessions by UTC day. First and last days are
                 partial.
               </CardDescription>
             </CardHeader>
@@ -427,7 +436,7 @@ export const UmamiAnalyticsDashboard = () => {
                   <Area
                     type="monotone"
                     dataKey="loads"
-                    name="Server loads"
+                    name="Server views"
                     stroke="hsl(var(--foreground))"
                     strokeWidth={2}
                     fill="none"
@@ -449,7 +458,7 @@ export const UmamiAnalyticsDashboard = () => {
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="hour" />
                   <Legend />
-                  <Bar dataKey="loads" name="Server loads" fill="hsl(var(--foreground))" />
+                  <Bar dataKey="loads" name="Server views" fill="hsl(var(--foreground))" />
                   <YAxis />
                   <Tooltip />
                   <Bar
@@ -468,7 +477,7 @@ export const UmamiAnalyticsDashboard = () => {
         <TabsContent value="pages">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <TrafficRanking
-              title="Top Pages · Server loads"
+              title="Top Pages · Server views"
               description={
                 sample + ' Private routes are grouped. Language variants share one path.'
               }
@@ -486,13 +495,13 @@ export const UmamiAnalyticsDashboard = () => {
 
         <TabsContent value="sources">
           <p className="text-sm text-muted-foreground mb-4">
-            Direct / unknown includes requests without a referrer. Internal means a link from
-            queer.guide. Counts describe page traffic, not unique visitors.
+            Direct / unknown means no referrer. Internal means a full load from queer.guide.
+            Internal navigation counts page changes without a reload.
           </p>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <TrafficRanking
-              title="Referring domains · Server loads"
-              description={sample + ' Based on the HTTP referrer.'}
+              title="Referring domains · Server views"
+              description={sample + ' Based on referrers and in-app navigation.'}
               rows={server?.sources}
               total={measured}
             />
@@ -508,8 +517,8 @@ export const UmamiAnalyticsDashboard = () => {
         <TabsContent value="audience">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <TrafficRanking
-              title="Top Countries · Server loads"
-              description="Share of all server loads. Unlocated loads appear in Geography."
+              title="Top Countries · Server views"
+              description="Share of all server views. Unlocated views appear in Geography."
               rows={stats.serverCountries
                 ?.filter((c) => c.latitude != null && c.longitude != null)
                 .slice(0, 5)
@@ -564,7 +573,7 @@ export const UmamiAnalyticsDashboard = () => {
               disabled={!stats.serverCountries}
               onClick={() => setServerGeography(true)}
             >
-              Server page loads · {stats.serverPageLoads?.toLocaleString() ?? '—'}
+              Server page views · {stats.serverPageLoads?.toLocaleString() ?? '—'}
             </Button>
             <Button
               size="sm"
@@ -577,7 +586,7 @@ export const UmamiAnalyticsDashboard = () => {
           </div>
           <p className="text-sm text-muted-foreground mb-4">
             {showServer
-              ? 'Cloudflare estimates country for each full page load, including visits without analytics cookies. Repeat loads count separately.'
+              ? 'Cloudflare estimates country for each page view, including visits without analytics cookies. Repeat views count separately.'
               : 'Sessions from visitors who opted into browser analytics.'}
           </p>
           <UmamiMap countryData={countries} loading={loading} unit={unit} />
@@ -590,7 +599,7 @@ export const UmamiAnalyticsDashboard = () => {
                 All {unit} by country, including unknown locations.
                 {showServer &&
                   countries.some((c) => c.country === 'Not collected') &&
-                  ' “Not collected” covers loads before country tracking started.'}
+                  ' “Not collected” covers views before country tracking started.'}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -624,14 +633,14 @@ export const UmamiAnalyticsDashboard = () => {
         <TabsContent value="technology">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
             <TrafficRanking
-              title="Browsers · Server loads"
+              title="Browsers · Server views"
               description={sample + ' Browser family estimated from request headers.'}
               rows={server?.browsers}
               total={measured}
             />
             <TrafficRanking
-              title="Devices · Server loads"
-              description="All recorded server loads by device type."
+              title="Devices · Server views"
+              description="All recorded server views by device type."
               rows={server?.devices}
               total={stats.serverPageLoads ?? 0}
             />
@@ -741,11 +750,11 @@ export const UmamiAnalyticsDashboard = () => {
                   </div>
                   <div className="flex flex-col gap-2">
                     <div className="flex justify-between text-sm">
-                      <span>Server loads (last 5 minutes)</span>
+                      <span>Server views (last 5 minutes)</span>
                       <span className="font-medium">{server?.lastFive ?? '—'}</span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span>Server loads (last hour)</span>
+                      <span>Server views (last hour)</span>
                       <span className="font-medium">{server?.lastHour ?? '—'}</span>
                     </div>
                     <div className="flex justify-between text-sm">

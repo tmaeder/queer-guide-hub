@@ -199,6 +199,10 @@ Deno.serve(withErrorReporting('source-community-submissions', async (req) => {
       // Enrichment: the submitter linked this to an existing entity. Preset the
       // dedup match + force review so the commit_*_staging_batch merge path
       // updates that entity on admin approval (never auto-commits a new record).
+      const directory = targetTable === 'venues' || targetTable === 'organizations'
+      const direct = directory
+        ? (await supabase.rpc('directory_submission_allowed', { submission: row.id })).data === true
+        : true
       const isEnrich = row.submission_intent === 'enrich' && !!row.proposed_link_id
       // Both branches must set dedup_status/review_status explicitly: PostgREST
       // bulk inserts unify keys across rows, so a batch mixing enrich and
@@ -215,7 +219,7 @@ Deno.serve(withErrorReporting('source-community-submissions', async (req) => {
           }
         : {
             dedup_status:  'pending',
-            review_status: 'auto',
+            review_status: direct ? 'auto' : 'pending_review',
           }
       stagingRows.push({
         source_type:     row.platform ? `community-${row.platform}` : 'community-submission',

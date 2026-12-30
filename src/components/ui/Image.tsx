@@ -5,7 +5,7 @@ import * as React from 'react';
 import type { LucideIcon } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { buildCfSrcSet } from '@/utils/cloudflareOptimizations';
-import { imageCrossOrigin, imageReferrerPolicy } from '@/utils/imageHost';
+import { imageCrossOrigin, imageReferrerPolicy, isTrustedSrc } from '@/utils/imageHost';
 import { getFallbackImage, type FallbackTheme } from '@/utils/fallbackImages';
 
 /**
@@ -69,18 +69,15 @@ interface ImageProps {
   // ── Layout ──────────────────────────────────────────────────────────
   alt: string;
   aspect?: AspectToken;
-  /**
-   * Object-fit of the rendered image. `cover` (default) crops to fill — right for
-   * photos. `contain` letterboxes on the neutral tile with padding and no hover
-   * zoom — right for brand logos, which must not be cropped. The texture fallback
-   * and icon tile always stay `cover` regardless.
-   */
-  fit?: 'cover' | 'contain';
+  /** Photos use all available space. Contained logos get extra padding and an optional plate. */
+  fit?: 'photo' | 'contain';
+  /** Extend the photo's colors behind fixed frames with mixed source ratios. */
+  backdrop?: boolean;
   /**
    * Pin a CONTAINED image's ground to a mode-independent literal instead of the
    * themed `bg-muted`. Logo artwork has a polarity of its own: on a ground that
    * flips with the theme, a dark mark is erased in dark mode and a light one in
-   * light mode. Ignored for `cover`, which fills its own tile.
+   * light mode. Ignored for photos.
    */
   plate?: 'paper' | 'ink';
   /** Classes for the frame <div> (e.g. `bg-transparent` over a custom ground). */
@@ -218,7 +215,8 @@ export const Image = ({
   collapseWhenMissing = false,
   alt,
   aspect = 'card',
-  fit = 'cover',
+  fit = 'photo',
+  backdrop = false,
   heightPx,
   imageRole = 'cover',
   objectPosition,
@@ -250,7 +248,8 @@ export const Image = ({
   }, [src, optimizedUrl, thumbnailUrl, imageUrl, preferThumb]);
 
   const [rung, setRung] = React.useState(0);
-  const [loaded, setLoaded] = React.useState(false);
+  const [loadedSrc, setLoadedSrc] = React.useState('');
+  const loaded = Boolean(loadedSrc);
   // Rung whose CF-wrapped srcset failed: that rung retries with the raw URL
   // before the ladder advances. Any host CF's fetcher can't pull (unknown
   // hotlink protection) must degrade to the original URL, not burn the source.
@@ -282,7 +281,6 @@ export const Image = ({
   const showingFallback = !resolved || error;
   const showIconTile = showingFallback && !!FallbackIcon;
   const effectiveSrc = showIconTile ? null : showingFallback ? fallback : resolved;
-  // Logos render contained; the texture fallback and icon tile always cover.
   const useContain = fit === 'contain' && !showingFallback && !showIconTile;
 
   const widthSet = widths ?? DEFAULT_WIDTHS[imageRole];
@@ -318,7 +316,7 @@ export const Image = ({
   // this rung raw. Only a raw failure moves the ladder down — the texture
   // stays a last resort.
   const onImgError = () => {
-    setLoaded(false);
+    setLoadedSrc('');
     if (cfSrcSet) setCfFailedRung(rung);
     else onSourceError();
   };
@@ -336,7 +334,7 @@ export const Image = ({
     cancelReveal.current = null;
     const el = imgRef.current;
     if (!el?.complete || el.naturalWidth === 0) return;
-    cancelReveal.current = queueImageReveal(el, () => setLoaded(true));
+    cancelReveal.current = queueImageReveal(el, () => setLoadedSrc(el.currentSrc || el.src));
   }, [effectiveSrc, srcSet]);
 
   React.useEffect(() => () => cancelReveal.current?.(), []);
@@ -347,7 +345,7 @@ export const Image = ({
     const reveal = () => {
       if (imgRef.current !== image || image.currentSrc !== source || !image.isConnected) return;
       cancelReveal.current?.();
-      cancelReveal.current = queueImageReveal(image, () => setLoaded(true));
+      cancelReveal.current = queueImageReveal(image, () => setLoadedSrc(source || image.src));
     };
     if (typeof image.decode === 'function') void image.decode().then(reveal, () => {});
     else reveal();
@@ -363,7 +361,7 @@ export const Image = ({
       // Ask the element, never the missable event: an image that finished
       // without firing onLoad must not be replaced by the fallback.
       const el = imgRef.current;
-      if (el?.complete && el.naturalWidth > 0) setLoaded(true);
+      if (el?.complete && el.naturalWidth > 0) setLoadedSrc(el.currentSrc || el.src);
       else onImgError();
     }, 8000);
     return () => clearTimeout(timer);
@@ -371,16 +369,6 @@ export const Image = ({
   }, [resolved, priority, error, cfFailedRung]);
   const referrerPolicy =
     referrerPolicyOverride ?? (effectiveSrc ? imageReferrerPolicy(effectiveSrc) : undefined);
-
-  // Person photos are framed head-and-shoulders; the face sits in the upper
-  // third. Default to a face-safe crop so `object-cover` keeps the face:
-  //  - a tall `portrait` frame barely crops vertically → `top` keeps the head.
-  //  - a short landscape card (16/10) crops heavily → `top` would show only the
-  //    scalp/forehead, so anchor ~35% down to land on the face.
-  // Landscape venue/event/city photos keep center (heads aren't the subject).
-  const effectiveObjectPosition =
-    objectPosition ??
-    (aspect === 'portrait' ? 'top' : fallbackEntityType === 'person' ? '50% 35%' : undefined);
 
   const scrimClass = SCRIM_CLASS[scrim];
 
@@ -405,17 +393,16 @@ export const Image = ({
       // during the riso work carried the older handler forward, which would
       // have silently dropped that retry.
       onError={onImgError}
-      style={effectiveObjectPosition ? { objectPosition: effectiveObjectPosition } : undefined}
+      style={objectPosition ? { objectPosition } : undefined}
       className={cn(
         // A priority image is the page's LCP candidate: it paints as soon as
         // its bytes decode. The fade waits on onLoad + decode() + a React
         // commit and then a --motion-slow transition, which Lighthouse mobile
         // measured as 580 ms of "element render delay" on the homepage hero.
         priority ? 'h-full w-full' : 'img-lazy-fade h-full w-full',
-        'motion-reduce:transform-none',
-        useContain
-          ? 'object-contain p-4'
-          : 'object-cover group-hover:scale-[1.025] motion-reduce:scale-100',
+        'object-contain',
+        backdrop && 'relative',
+        useContain && 'p-4',
         loaded && 'loaded',
         className,
       )}
@@ -439,6 +426,13 @@ export const Image = ({
       )}
       style={heightPx != null ? { height: heightPx } : undefined}
     >
+      {backdrop && loadedSrc && !showingFallback && !useContain && isTrustedSrc(loadedSrc) && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -inset-6 bg-cover bg-center blur-xl brightness-75"
+          style={{ backgroundImage: `url(${JSON.stringify(loadedSrc)})` }}
+        />
+      )}
       {showIconTile ? (
         iconSlug(FallbackIcon) ? (
           <StationPlate icon={iconSlug(FallbackIcon)} fallbackKey={fallbackKey} />

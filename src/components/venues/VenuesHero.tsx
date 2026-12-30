@@ -149,6 +149,7 @@ function HeroSlide({ venue }: { venue: Venue }) {
     >
       {photo && (
         <Image
+          backdrop
           src={photo}
           alt=""
           aspect="auto"
@@ -159,7 +160,6 @@ function HeroSlide({ venue }: { venue: Venue }) {
           sizes={VENUES_HERO_SIZES}
           widths={VENUES_HERO_WIDTHS}
           frameClassName="absolute inset-0 h-full w-full rounded-panel"
-          className="transition-transform duration-slow group-hover:scale-[1.025] motion-reduce:scale-100 motion-reduce:transform-none"
         />
       )}
       <div
