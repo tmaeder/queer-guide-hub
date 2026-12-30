@@ -1,4 +1,4 @@
-import { useWebsiteStats } from './useWebsiteStats';
+import { useWebsiteStats, type TrafficRow } from './useWebsiteStats';
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -30,6 +30,7 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
+  Legend,
   ResponsiveContainer,
   AreaChart,
   Area,
@@ -42,6 +43,50 @@ const formatDuration = (seconds: number) => {
   if (s < 60) return `${s}s`;
   return `${Math.floor(s / 60)}m ${s % 60}s`;
 };
+
+function TrafficRanking({
+  title,
+  description,
+  rows = [],
+  total,
+}: {
+  title: string;
+  description: string;
+  rows?: TrafficRow[];
+  total: number;
+}) {
+  return (
+    <Card className="min-w-0">
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>{description}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        {!rows.length && (
+          <p className="text-sm text-muted-foreground">No data for these filters yet.</p>
+        )}
+        {rows.map(({ label, count }, i) => {
+          const pct = total ? (count * 100) / total : 0;
+          return (
+            <div key={label} className="flex items-center gap-3">
+              <Badge variant="secondary">{i + 1}</Badge>
+              <div className="min-w-0 flex-1">
+                <p className="break-all text-sm font-medium">{label}</p>
+                <Progress value={pct} />
+              </div>
+              <div className="text-right tabular-nums">
+                <p className="text-sm font-medium">{count.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground">
+                  {pct > 0 && pct < 1 ? '<1' : Math.round(pct)}%
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </CardContent>
+    </Card>
+  );
+}
 
 export const UmamiAnalyticsDashboard = () => {
   const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d'>('7d');
@@ -121,6 +166,22 @@ export const UmamiAnalyticsDashboard = () => {
     );
   }
 
+  const server = stats.serverTraffic;
+  const measured = server?.measured ?? 0;
+  const coverage =
+    server?.breakdownStart && Date.parse(server.breakdownStart) > Date.parse(stats.windowStart)
+      ? ` since ${new Date(server.breakdownStart).toISOString().slice(0, 16).replace('T', ' ')} UTC`
+      : '';
+  const sample = `${measured.toLocaleString()} measured page loads${coverage}.`;
+  const daily = stats.dailyData.map((row, index) => {
+    const day = Date.parse(stats.windowStart.slice(0, 10)) + index * 86400000;
+    const covered = stats.serverStartedAt && day + 86400000 > Date.parse(stats.serverStartedAt);
+    return { ...row, loads: covered && server ? (server.daily?.[row.date] ?? 0) : null };
+  });
+  const hourly = stats.hourlyData.map((row) => ({
+    ...row,
+    loads: server && stats.serverStartedAt ? (server.hourly?.[row.hour] ?? 0) : null,
+  }));
   const showServer = serverGeography && stats.serverCountries != null;
   const countries = showServer ? (stats.serverCountries ?? []) : stats.topCountries;
   const unit = showServer ? 'page loads' : 'sessions';
@@ -132,7 +193,7 @@ export const UmamiAnalyticsDashboard = () => {
           <h2 className="font-semibold">Website traffic excluding admin pages</h2>
           <p className="text-sm text-muted-foreground">
             Server counts include visits without analytics consent. Browser views include in-app
-            navigation. Geography lets you switch between server loads and consented sessions.
+            navigation. Sessions and visitor estimates use consented browser data.
           </p>
           <p className="text-xs text-muted-foreground">
             {new Date(stats.windowStart).toISOString().slice(0, 16).replace('T', ' ')} –{' '}
@@ -149,7 +210,7 @@ export const UmamiAnalyticsDashboard = () => {
                 backgroundColor: 'green',
               }}
             />
-            {stats.liveVisitors} in last 5 min
+            {stats.liveVisitors} browser visitors in last 5 min
           </Badge>
           <Button variant="outline" size="sm" onClick={handleRefresh} loading={refreshing}>
             Refresh
@@ -322,6 +383,7 @@ export const UmamiAnalyticsDashboard = () => {
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="pages">Pages</TabsTrigger>
+          <TabsTrigger value="sources">Traffic Sources</TabsTrigger>
           <TabsTrigger value="audience">Audience</TabsTrigger>
           <TabsTrigger value="geography">Geography</TabsTrigger>
           <TabsTrigger value="technology">Technology</TabsTrigger>
@@ -334,12 +396,13 @@ export const UmamiAnalyticsDashboard = () => {
             <CardHeader>
               <CardTitle>Traffic Overview</CardTitle>
               <CardDescription>
-                Page views and sessions by UTC day. First and last days are partial.
+                Server loads, browser views and sessions by UTC day. First and last days are
+                partial.
               </CardDescription>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={400}>
-                <AreaChart data={stats.dailyData}>
+                <AreaChart data={daily}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="date" />
                   <YAxis />
@@ -347,6 +410,7 @@ export const UmamiAnalyticsDashboard = () => {
                   <Area
                     type="monotone"
                     dataKey="views"
+                    name="Browser views"
                     stroke="hsl(var(--primary))"
                     fill="hsl(var(--primary))"
                     fillOpacity={0.6}
@@ -354,9 +418,19 @@ export const UmamiAnalyticsDashboard = () => {
                   <Area
                     type="monotone"
                     dataKey="sessions"
+                    name="Browser sessions"
                     stroke="hsl(var(--secondary))"
                     fill="hsl(var(--secondary))"
                     fillOpacity={0.6}
+                  />
+                  <Legend />
+                  <Area
+                    type="monotone"
+                    dataKey="loads"
+                    name="Server loads"
+                    stroke="hsl(var(--foreground))"
+                    strokeWidth={2}
+                    fill="none"
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -371,13 +445,16 @@ export const UmamiAnalyticsDashboard = () => {
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={stats.hourlyData}>
+                <BarChart data={hourly}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="hour" />
+                  <Legend />
+                  <Bar dataKey="loads" name="Server loads" fill="hsl(var(--foreground))" />
                   <YAxis />
                   <Tooltip />
                   <Bar
                     dataKey="views"
+                    name="Browser views"
                     fill="hsl(var(--primary))"
                     animationDuration={durationMs.reveal}
                     animationEasing="ease-out"
@@ -389,35 +466,56 @@ export const UmamiAnalyticsDashboard = () => {
         </TabsContent>
 
         <TabsContent value="pages">
-          <Card>
-            <CardHeader>
-              <CardTitle>Top Pages</CardTitle>
-              <CardDescription>Most visited pages with performance metrics</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-col gap-4">
-                {stats.topPages.map((page, index) => (
-                  <div key={page.path} className="flex items-center justify-between">
-                    <div className="flex items-center gap-4 flex-1">
-                      <Badge variant="secondary">{index + 1}</Badge>
-                      <div className="flex-1">
-                        <p className="font-mono text-sm font-medium">{page.path}</p>
-                        <Progress value={page.percentage} />
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-medium">{page.views.toLocaleString()} views</p>
-                      <p className="text-xs text-muted-foreground">{page.percentage}%</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <TrafficRanking
+              title="Top Pages · Server loads"
+              description={
+                sample + ' Private routes are grouped. Language variants share one path.'
+              }
+              rows={server?.pages}
+              total={measured}
+            />
+            <TrafficRanking
+              title="Top Pages · Browser views"
+              description="Consented views, including in-app navigation."
+              rows={stats.topPages.map((p) => ({ label: p.path, count: p.views }))}
+              total={stats.totalPageViews}
+            />
+          </div>
+        </TabsContent>
+
+        <TabsContent value="sources">
+          <p className="text-sm text-muted-foreground mb-4">
+            Direct / unknown includes requests without a referrer. Internal means a link from
+            queer.guide. Counts describe page traffic, not unique visitors.
+          </p>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <TrafficRanking
+              title="Referring domains · Server loads"
+              description={sample + ' Based on the HTTP referrer.'}
+              rows={server?.sources}
+              total={measured}
+            />
+            <TrafficRanking
+              title="Referring hosts · Browser views"
+              description="Consented views. In-app navigation can repeat the original referrer."
+              rows={stats.browserSources}
+              total={stats.totalPageViews}
+            />
+          </div>
         </TabsContent>
 
         <TabsContent value="audience">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <TrafficRanking
+              title="Top Countries · Server loads"
+              description="Share of all server loads. Unlocated loads appear in Geography."
+              rows={stats.serverCountries
+                ?.filter((c) => c.latitude != null && c.longitude != null)
+                .slice(0, 5)
+                .map((c) => ({ label: c.country, count: c.count }))}
+              total={stats.serverPageLoads ?? 0}
+            />
             {/* Countries Chart */}
             <Card>
               <CardHeader>
@@ -524,6 +622,20 @@ export const UmamiAnalyticsDashboard = () => {
         </TabsContent>
 
         <TabsContent value="technology">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <TrafficRanking
+              title="Browsers · Server loads"
+              description={sample + ' Browser family estimated from request headers.'}
+              rows={server?.browsers}
+              total={measured}
+            />
+            <TrafficRanking
+              title="Devices · Server loads"
+              description="All recorded server loads by device type."
+              rows={server?.devices}
+              total={stats.serverPageLoads ?? 0}
+            />
+          </div>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Browsers */}
             <Card>
@@ -629,7 +741,15 @@ export const UmamiAnalyticsDashboard = () => {
                   </div>
                   <div className="flex flex-col gap-2">
                     <div className="flex justify-between text-sm">
-                      <span>Page views (last hour)</span>
+                      <span>Server loads (last 5 minutes)</span>
+                      <span className="font-medium">{server?.lastFive ?? '—'}</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span>Server loads (last hour)</span>
+                      <span className="font-medium">{server?.lastHour ?? '—'}</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span>Browser views (last hour)</span>
                       <span className="font-medium">{stats.lastHourViews ?? '—'}</span>
                     </div>
                     <div className="flex justify-between text-sm">
@@ -641,12 +761,12 @@ export const UmamiAnalyticsDashboard = () => {
               </CardContent>
             </Card>
 
-            {/* Recent Activity */}
+            {/* Recent browser activity */}
             <Card>
               <CardHeader>
                 <CardTitle>
                   <Activity size={16} />
-                  Recent Activity
+                  Recent browser activity
                 </CardTitle>
                 <CardDescription>Latest page views</CardDescription>
               </CardHeader>
