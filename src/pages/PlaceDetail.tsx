@@ -258,7 +258,7 @@ export default function PlaceDetail() {
               <img
                 src={place.image_url}
                 alt={place.name}
-                className="max-h-[420px] w-full rounded-container object-cover"
+                className="max-h-[420px] w-full rounded-container object-contain"
               />
             )}
             {profile?.tags && profile.tags.length > 0 && (

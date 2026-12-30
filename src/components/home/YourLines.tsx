@@ -161,7 +161,7 @@ export function YourLines({ recent }: { recent: RecentlyViewedItem[] }) {
               fallbackKey={c.slug}
               imageRole="cover"
               aspect="card"
-              fit={CONTAINED_TYPES.has(c.type) ? 'contain' : 'cover'}
+              fit={CONTAINED_TYPES.has(c.type) ? 'contain' : 'photo'}
               plate="paper"
               rounded="top"
               alt=""

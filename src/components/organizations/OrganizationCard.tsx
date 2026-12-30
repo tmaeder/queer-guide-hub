@@ -49,7 +49,7 @@ export function OrganizationCard({ org }: { org: OrgListItem }) {
       <Card hoverable="group" className="h-full overflow-hidden">
         <Image
           src={src}
-          fit={isLogo ? 'contain' : 'cover'}
+          fit={isLogo ? 'contain' : 'photo'}
           plate={isLogo ? 'paper' : undefined}
           alt=""
           aspect="card"

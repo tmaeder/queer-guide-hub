@@ -25,7 +25,7 @@ export function PublicPagePhoto({
         height={1000}
         loading="eager"
         decoding="async"
-        className="aspect-[16/9] max-h-[400px] w-full rounded-element bg-muted object-cover md:aspect-[3/1]"
+        className="aspect-[16/9] max-h-[400px] w-full rounded-element bg-muted object-contain md:aspect-[3/1]"
       />
       <figcaption className="mt-2 text-2xs text-muted-foreground">
         <a

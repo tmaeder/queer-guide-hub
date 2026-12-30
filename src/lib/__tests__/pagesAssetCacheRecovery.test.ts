@@ -11,7 +11,10 @@ const site = 'https://queer.guide';
 const path = '/assets/js/command-6sVhd1UK.js';
 
 function harness(responses: Response[]) {
-  type FetchEventStub = { request: Request; respondWith: (response: Response | PromiseLike<Response>) => void };
+  type FetchEventStub = {
+    request: Request;
+    respondWith: (response: Response | PromiseLike<Response>) => void;
+  };
   const listeners = new Map<string, (event: FetchEventStub) => void>();
   const requests: Request[] = [];
   const cached: string[] = [];
@@ -19,10 +22,17 @@ function harness(responses: Response[]) {
   runInNewContext(sw, {
     self: {
       location,
-      addEventListener: (name: string, fn: (event: FetchEventStub) => void) => listeners.set(name, fn),
+      addEventListener: (name: string, fn: (event: FetchEventStub) => void) =>
+        listeners.set(name, fn),
       clients: { matchAll: async () => [] },
     },
-    location, URL, Request, Response, AbortController, setTimeout, clearTimeout,
+    location,
+    URL,
+    Request,
+    Response,
+    AbortController,
+    setTimeout,
+    clearTimeout,
     fetch: async (request: Request) => {
       requests.push(request);
       const response = responses.shift();
@@ -31,25 +41,34 @@ function harness(responses: Response[]) {
     },
     caches: {
       match: async () => undefined,
-      open: async () => ({ match: async () => undefined, put: async (request: Request) => cached.push(request.url) }),
+      open: async () => ({
+        match: async () => undefined,
+        put: async (request: Request) => cached.push(request.url),
+      }),
     },
   });
-  const respond = (request: Request) => new Promise<Response>((resolve) => {
-    const listener = listeners.get('fetch');
-    if (!listener) throw new Error('missing fetch handler');
-    listener({ request, respondWith: resolve });
-  });
+  const respond = (request: Request) =>
+    new Promise<Response>((resolve) => {
+      const listener = listeners.get('fetch');
+      if (!listener) throw new Error('missing fetch handler');
+      listener({ request, respondWith: resolve });
+    });
   return { respond, requests, cached };
 }
 
-const html = () => new Response('<html>old shell</html>', { status: 200, headers: { 'content-type': 'text/html' } });
-const js = () => new Response('export default 7;', { status: 200, headers: { 'content-type': 'application/javascript' } });
+const html = () =>
+  new Response('<html>old shell</html>', { status: 200, headers: { 'content-type': 'text/html' } });
+const js = () =>
+  new Response('export default 7;', {
+    status: 200,
+    headers: { 'content-type': 'application/javascript' },
+  });
 
 it('recovers an edge-poisoned current chunk through exactly one alternate query key', async () => {
   const h = harness([html(), html(), js()]);
   const result = await h.respond(new Request(site + path));
   expect(await result.text()).toBe('export default 7;');
-  expect(h.requests.map(r => r.cache)).toEqual(['default','reload','no-store']);
+  expect(h.requests.map((r) => r.cache)).toEqual(['default', 'reload', 'no-store']);
   expect(h.requests[0].url).toBe(site + path);
   expect(h.requests[1].url).toBe(site + path);
   expect(new URL(h.requests[2].url).pathname).toBe(path);
@@ -59,7 +78,7 @@ it('recovers an edge-poisoned current chunk through exactly one alternate query 
 });
 
 it('does not query-bypass authorization or repeatedly retry genuinely missing chunks', async () => {
-  const denied = harness([new Response('denied', {status: 403})]);
+  const denied = harness([new Response('denied', { status: 403 })]);
   expect((await denied.respond(new Request(site + path))).status).toBe(403);
   expect(denied.requests).toHaveLength(1);
   expect(denied.cached).toEqual([]);
@@ -72,9 +91,13 @@ it('does not query-bypass authorization or repeatedly retry genuinely missing ch
 it('derives the deployed entry from the module script, not another index-named chunk', () => {
   const fn = smoke.match(/module_entry_path\(\) \{[\s\S]*?\n\}/)?.[0];
   expect(fn).toBeTruthy();
-  const html = '<link rel="modulepreload" href="/assets/js/index-BUsisVB6-92l7afvE.js"><script crossorigin type="module" src="/assets/js/index-DA8sUQam.js"></script>';
-  expect(execFileSync('bash', ['-c', fn + '\nmodule_entry_path "$1"', '_', html], { encoding: 'utf8' }).trim())
-    .toBe('/assets/js/index-DA8sUQam.js');
+  const html =
+    '<link rel="modulepreload" href="/assets/js/index-BUsisVB6-92l7afvE.js"><script crossorigin type="module" src="/assets/js/index-DA8sUQam.js"></script>';
+  expect(
+    execFileSync('bash', ['-c', fn + '\nmodule_entry_path "$1"', '_', html], {
+      encoding: 'utf8',
+    }).trim(),
+  ).toBe('/assets/js/index-DA8sUQam.js');
 });
 
 it('uses a nested Pages asset 404 with no root 404 or immutable compiled asset rule', () => {
@@ -83,4 +106,42 @@ it('uses a nested Pages asset 404 with no root 404 or immutable compiled asset r
   const block = read('public/_headers').match(/^\/assets\/\*\s*\n((?: +[^\n]+\n)*)/m)?.[1];
   expect(block).toContain('Cross-Origin-Resource-Policy: cross-origin');
   expect(block).not.toContain('immutable');
+});
+
+it('waits for the deployed homepage and keeps persistent mismatches visible', () => {
+  const functions = smoke.match(
+    /module_entry_path\(\) \{[\s\S]*?deployment_home\(\) \{[\s\S]*?\n\}/,
+  )?.[0];
+  expect(functions).toBeTruthy();
+  const entry = (hash: string) =>
+    '<script type="module" src="/assets/js/index-' + hash + '.js"></script>';
+  const run = (switchAfter: number) =>
+    execFileSync(
+      'bash',
+      [
+        '-c',
+        functions +
+          `
+      PREV_ASSET_LIST=previous
+      DIST_DIR=.
+      attempts=0
+      sleep() { attempts=$((attempts+1)); }
+      cat() { echo "$expectedHtml"; }
+      curl() { if [ "$attempts" -ge "$after" ]; then echo "$expectedHtml"; else echo "$oldHtml"; fi; }
+      deployment_home
+    `,
+        '_',
+      ],
+      {
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          expectedHtml: entry('new'),
+          oldHtml: entry('old'),
+          after: String(switchAfter),
+        },
+      },
+    );
+  expect(run(2)).toBe(entry('new'));
+  expect(run(10)).toBe(entry('old'));
 });
