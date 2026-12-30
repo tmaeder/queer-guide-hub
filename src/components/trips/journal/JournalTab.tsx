@@ -225,7 +225,7 @@ export function JournalTab({ tripId, members }: Props) {
                       src={url}
                       alt=""
                       loading="lazy"
-                      className="rounded-element object-contain h-auto max-h-80 self-start w-full"
+                      className="rounded-element object-cover aspect-square w-full"
                     />
                   ))}
                 </div>
