@@ -46,9 +46,7 @@ function BoardCard({ row, locale }: { row: NearYouRow; locale: string }) {
         ) : (
           row.kind !== 'event' && <RouteBullet type={row.kind} size={28} decorative />
         )}
-        <span className="break-words text-15 max-[360px]:text-13 font-bold leading-tight">
-          {row.title}
-        </span>
+        <span className="break-words text-15 font-bold leading-tight">{row.title}</span>
         {row.via && ' '}
         {row.via && (
           <span className="break-words text-13 leading-tight text-muted-foreground">{row.via}</span>
@@ -64,7 +62,7 @@ export function BoardRows({ rows, locale }: { rows: NearYouRow[]; locale: string
       data-layout="list"
       data-board
       ref={packPhotoGrid}
-      className="grid grid-flow-row-dense grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4 [--board-cols:2] lg:[--board-cols:3] xl:[--board-cols:4] max-sm:[&>:nth-child(n+6)]:hidden max-[360px]:[&>:nth-child(5)]:hidden"
+      className="grid grid-flow-row-dense grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4 [--board-cols:2] lg:[--board-cols:3] xl:[--board-cols:4] max-sm:[&>:nth-child(n+6)]:hidden max-[360px]:[&>:nth-child(5)]:hidden max-[360px]:[--board-cols:1] max-[360px]:grid-cols-1"
     >
       {rows.map((r) => (
         <BoardCard key={r.kind + ':' + r.id} row={r} locale={locale} />
