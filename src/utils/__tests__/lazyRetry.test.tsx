@@ -4,7 +4,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { lazyOptional, lazyRetry } from '../lazyRetry';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 
-vi.mock('@sentry/react', () => ({ captureException: vi.fn() }));
+vi.mock('@/sentry', () => ({ captureException: vi.fn() }));
 
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});

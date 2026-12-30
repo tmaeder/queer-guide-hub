@@ -17,7 +17,7 @@ export function EnhancedFormValidator({
   contentFields = ['content', 'description', 'bio', 'message'],
   maxAttempts = 10,
   timeWindow = 60,
-  onValidationError
+  onValidationError,
 }: EnhancedFormValidatorProps) {
   const { user } = useAuth();
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
@@ -63,7 +63,7 @@ export function EnhancedFormValidator({
           const result = await validateContent(value, user?.id);
 
           if (!result.isValid) {
-            errors.push(...result.errors.map(error => `${fieldName}: ${error}`));
+            errors.push(...result.errors.map((error) => `${fieldName}: ${error}`));
           }
         }
       }
@@ -101,7 +101,6 @@ export function EnhancedFormValidator({
 
       setIsBlocked(false);
       return true;
-
     } catch (error) {
       console.error('Form validation error:', error);
       // eslint-disable-next-line react-hooks/immutability -- validateForm runs in event handlers; mutating the local `errors` array is correct.
@@ -114,9 +113,12 @@ export function EnhancedFormValidator({
 
   // Enhanced form wrapper with validation
   const enhancedChildren = React.Children.map(children, (child) => {
-    if (React.isValidElement(child) && child.type === 'form') {
+    if (
+      React.isValidElement<React.FormHTMLAttributes<HTMLFormElement>>(child) &&
+      child.type === 'form'
+    ) {
       return React.cloneElement(child, {
-        onSubmit: async (e: React.FormEvent) => {
+        onSubmit: async (e: React.SubmitEvent<HTMLFormElement>) => {
           e.preventDefault();
 
           if (isBlocked) {
@@ -131,7 +133,7 @@ export function EnhancedFormValidator({
           if (isValid && child.props.onSubmit) {
             child.props.onSubmit(e);
           }
-        }
+        },
       } as React.HTMLAttributes<HTMLFormElement>);
     }
     return child;
@@ -144,7 +146,9 @@ export function EnhancedFormValidator({
           <AlertTriangle size={16} />
           <AlertDescription>
             {isBlocked ? (
-              <span>Form submission blocked due to too many invalid attempts. Please wait and try again.</span>
+              <span>
+                Form submission blocked due to too many invalid attempts. Please wait and try again.
+              </span>
             ) : (
               <div>
                 <span>Please fix the following issues:</span>
@@ -169,7 +173,10 @@ export function useFormValidation() {
   const { user } = useAuth();
   const { validateContent } = useContentValidation();
 
-  const validateFormData = async (data: Record<string, unknown>, contentFields: string[] = ['content']) => {
+  const validateFormData = async (
+    data: Record<string, unknown>,
+    contentFields: string[] = ['content'],
+  ) => {
     const errors: string[] = [];
 
     for (const fieldName of contentFields) {
@@ -177,18 +184,18 @@ export function useFormValidation() {
       if (value && typeof value === 'string') {
         const result = await validateContent(value, user?.id);
         if (!result.isValid) {
-          errors.push(...result.errors.map(error => `${fieldName}: ${error}`));
+          errors.push(...result.errors.map((error) => `${fieldName}: ${error}`));
         }
       }
     }
 
     return {
       isValid: errors.length === 0,
-      errors
+      errors,
     };
   };
 
   return {
-    validateFormData
+    validateFormData,
   };
 }

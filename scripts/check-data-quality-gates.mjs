@@ -201,6 +201,74 @@ if (!eventRes.ok) {
   }
 }
 
+// Milestone v2 gates are separate so older deployments retain the base RPC.
+const milestoneRes = await callWithRetry('milestone_quality_gate_checks', () =>
+  callRpc(`${BASE}/rest/v1/rpc/milestone_quality_gate_checks`, {
+  method: 'POST',
+  headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' },
+  body: '{}',
+}),
+);
+if (!milestoneRes.ok) {
+  const body = milestoneRes.body;
+  if (milestoneRes.status === 404 && body.includes('PGRST202')) {
+    console.warn('⚠ milestone_quality_gate_checks is not deployed yet — rollout window');
+  } else {
+    console.error(`milestone_quality_gate_checks → HTTP ${milestoneRes.status}: ${body}`);
+    process.exit(1);
+  }
+} else {
+  const milestoneRows = milestoneRes.data;
+  for (const r of milestoneRows.sort(
+    (a, b) => a.severity.localeCompare(b.severity) || a.gate.localeCompare(b.gate),
+  )) {
+    const n = Number(r.failures);
+    const detail = r.detail && Object.keys(r.detail).length ? ` ${JSON.stringify(r.detail)}` : '';
+    if (n === 0) console.log(`✓ [${r.severity}] ${r.gate}: 0`);
+    else if (r.severity === 'critical') {
+      blocking += n;
+      console.error(`✗ [critical] ${r.gate}: ${n}${detail}`);
+    } else {
+      console.warn(`⚠ [${r.severity}] ${r.gate}: ${n}${detail}`);
+    }
+  }
+}
+
+// Country governance gates are isolated during rollout so older deployments do
+// not lose the existing release checks. A missing RPC is the only tolerated
+// failure; once deployed, every query/permission error fails the workflow.
+const countryRes = await callWithRetry('country_quality_gate_checks', () =>
+  callRpc(`${BASE}/rest/v1/rpc/country_quality_gate_checks`, {
+  method: 'POST',
+  headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' },
+  body: '{}',
+}),
+);
+if (!countryRes.ok) {
+  const body = countryRes.body;
+  if (countryRes.status === 404 && body.includes('PGRST202')) {
+    console.warn('⚠ country_quality_gate_checks is not deployed yet — rollout window');
+  } else {
+    console.error(`country_quality_gate_checks → HTTP ${countryRes.status}: ${body}`);
+    process.exit(1);
+  }
+} else {
+  const countryRows = countryRes.data;
+  for (const r of countryRows.sort(
+    (a, b) => a.severity.localeCompare(b.severity) || a.gate.localeCompare(b.gate),
+  )) {
+    const n = Number(r.failures);
+    const detail = r.detail && Object.keys(r.detail).length ? ` ${JSON.stringify(r.detail)}` : '';
+    if (n === 0) console.log(`✓ [${r.severity}] ${r.gate}: 0`);
+    else if (r.severity === 'critical') {
+      blocking += n;
+      console.error(`✗ [critical] ${r.gate}: ${n}${detail}`);
+    } else {
+      console.warn(`⚠ [${r.severity}] ${r.gate}: ${n}${detail}`);
+    }
+  }
+}
+
 if (blocking > 0) {
   console.error(`\n✗ ${blocking} critical data-quality failure(s) — blocking.`);
   process.exit(1);

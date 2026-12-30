@@ -1,3 +1,5 @@
+import { useCulturalContext } from '@/hooks/useCulturalGraph';
+import { CulturalContextRail } from '@/components/cultural/CulturalContextRail';
 import { boundArticleBody, cleanExcerpt } from '@/utils/htmlDecode';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useParams } from 'react-router';
@@ -95,6 +97,7 @@ export default function MarketplaceItemDetail() {
   });
 
   const listing = data?.listing ?? null;
+  const { data: culturalContext = [] } = useCulturalContext('marketplace', listing?.id);
 
   // Merged-duplicate slug redirect (marketplace_slug_redirects); client-side
   // fallback for in-app navigation — the edge middleware handles the 301.
@@ -428,7 +431,16 @@ export default function MarketplaceItemDetail() {
       }
       body={body}
       rail={rail}
-      footer={recommendations}
+      footer={
+        culturalContext.length ? (
+          <>
+            <CulturalContextRail context={culturalContext} />
+            {recommendations}
+          </>
+        ) : (
+          recommendations
+        )
+      }
     />
   );
 }

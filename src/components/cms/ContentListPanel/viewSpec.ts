@@ -50,6 +50,21 @@ export const VIEW_KINDS: ContentView[] = ['table', 'gallery', 'board', 'timeline
 /** Caps mirrored by the DB CHECK, so a spec that saves also loads. */
 export const SPEC_LIMITS = { columns: 60, filters: 25, sorts: 5 } as const;
 
+/** Essential properties are an admin invariant, not a view preference. */
+export function essentialListColumns(config: ContentTypeConfig | null): string[] {
+  return (config?.fields ?? [])
+    .filter((field) => field.essentialInList && capabilitiesFor(field).displayable)
+    .map((field) => field.name);
+}
+
+function withEssentialColumns(columns: string[], config: ContentTypeConfig | null): string[] {
+  const essential = essentialListColumns(config);
+  return [...essential, ...columns.filter((name) => !essential.includes(name))].slice(
+    0,
+    SPEC_LIMITS.columns,
+  );
+}
+
 /**
  * A new view starts from the type's existing curation: the fields already
  * flagged `listColumn` are shown, its `defaultSort` applies. Those flags are
@@ -57,7 +72,10 @@ export const SPEC_LIMITS = { columns: 60, filters: 25, sorts: 5 } as const;
  */
 export function buildDefaultSpec(config: ContentTypeConfig | null): ViewSpec {
   const fields = config?.fields ?? [];
-  const columns = fields.filter((f) => f.listColumn).map((f) => f.name);
+  const columns = withEssentialColumns(
+    fields.filter((f) => f.listColumn).map((f) => f.name),
+    config,
+  );
   const defaultSort = config?.defaultSort;
   return {
     kind: 'table',
@@ -101,9 +119,12 @@ export function normalizeSpec(input: unknown, config: ContentTypeConfig | null):
       : base.kind;
 
   const columns = Array.isArray(raw.columns)
-    ? Array.from(new Set(raw.columns.filter(known)))
-        .filter((n) => capabilitiesFor(byName.get(n)!).displayable)
-        .slice(0, SPEC_LIMITS.columns)
+    ? withEssentialColumns(
+        Array.from(new Set(raw.columns.filter(known))).filter(
+          (n) => capabilitiesFor(byName.get(n)!).displayable,
+        ),
+        config,
+      )
     : base.columns;
 
   const filters = Array.isArray(raw.filters)

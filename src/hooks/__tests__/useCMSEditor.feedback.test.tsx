@@ -4,7 +4,8 @@ import { act, renderHook } from '@testing-library/react';
 const { insert } = vi.hoisted(() => ({ insert: vi.fn() }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'submitter' } }) }));
 vi.mock('@/hooks/use-toast', () => ({ toast: vi.fn() }));
-vi.mock('@/integrations/supabase/untyped', () => ({
+vi.mock('@/integrations/supabase/untyped', async () => ({
+  untypedFrom: (await import('@/integrations/supabase/client')).supabase.from,
   untypedRpc: vi.fn(async () => ({ data: null, error: null })),
 }));
 vi.mock('@/integrations/supabase/client', () => ({

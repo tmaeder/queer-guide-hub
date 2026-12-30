@@ -36,17 +36,17 @@ export function NextLegFromHere({ cityId, latitude, longitude }: Props) {
     rows: NearbyCity[];
   }> = [
     {
-      bucket: 'short',
+      bucket: 'short' as const,
       label: t('discovery.nextLeg.short', '< 2h flight'),
       rows: data.filter((c) => c.bucket === 'short'),
     },
     {
-      bucket: 'medium',
+      bucket: 'medium' as const,
       label: t('discovery.nextLeg.medium', '2–5h flight'),
       rows: data.filter((c) => c.bucket === 'medium'),
     },
     {
-      bucket: 'long',
+      bucket: 'long' as const,
       label: t('discovery.nextLeg.long', '5h+ flight'),
       rows: data.filter((c) => c.bucket === 'long'),
     },

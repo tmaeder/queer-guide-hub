@@ -195,7 +195,9 @@ export const GroupPostCard = ({
 
         <CardContent>
           <div className="flex flex-col gap-4">
-            <div className="text-sm leading-relaxed">{renderMentions(post.content)}</div>
+            <div className="whitespace-pre-line text-sm leading-relaxed" data-testid="post-message">
+              {renderMentions(post.content)}
+            </div>
 
             {post.post_type === 'poll' && renderPoll()}
 

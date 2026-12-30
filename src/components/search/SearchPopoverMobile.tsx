@@ -20,6 +20,7 @@ export interface SearchPopoverMobileProps {
   discoverySource?: 'recommended' | 'trending';
   setScope: (s: string | null) => void;
   onSelect: (s: SearchSuggestion) => void;
+  onRetry: () => void;
   onSearchAll: () => void;
   /** Closes the sheet; used when a Browse link navigates away. */
   onClose: () => void;
@@ -47,6 +48,7 @@ export function SearchPopoverMobile({
   discoverySource,
   setScope,
   onSelect,
+  onRetry,
   onSearchAll,
   onClose,
   onPrefetch,
@@ -103,6 +105,7 @@ export function SearchPopoverMobile({
             onSelect={(s) => onSelect(s)}
             onHover={setResultsFocused}
             onPrefetch={onPrefetch}
+            onRetry={onRetry}
             onSearchAll={onSearchAll}
             onClearScope={() => setScope(null)}
             onAsk={onAsk}

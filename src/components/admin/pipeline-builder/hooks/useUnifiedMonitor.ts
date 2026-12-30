@@ -14,8 +14,8 @@ export interface UnifiedRun {
   error_message: string | null;
   started_at: string | null;
   created_at: string;
-  node_states?: Record<string, unknown>;
-  output_result?: Record<string, unknown>;
+  node_states?: Record<string, unknown> | null;
+  output_result?: Record<string, unknown> | null;
 }
 
 function usePipelineRunsRaw(limit = 30) {
@@ -23,11 +23,17 @@ function usePipelineRunsRaw(limit = 30) {
     queryKey: ['unified-pipeline-runs', limit],
     queryFn: async () => {
       const { data, error } = await untypedFrom('pipeline_runs')
-        .select('id, pipeline_name, status, items_processed, items_succeeded, items_failed, duration_ms, error_message, started_at, created_at, node_states')
+        .select(
+          'id, pipeline_name, status, items_processed, items_succeeded, items_failed, duration_ms, error_message, started_at, created_at, node_states',
+        )
         .order('created_at', { ascending: false })
-        .limit(limit);
+        .limit(limit)
+        .overrideTypes<
+          Array<Omit<UnifiedRun, 'name' | 'type' | 'output_result'> & { pipeline_name: string }>,
+          { merge: false }
+        >();
       if (error) throw error;
-      return (data || []).map((r: Record<string, unknown>) => ({
+      return (data || []).map((r) => ({
         id: r.id,
         name: r.pipeline_name,
         type: 'pipeline' as const,
@@ -51,11 +57,17 @@ function useWorkflowRunsRaw(limit = 30) {
     queryKey: ['unified-workflow-runs', limit],
     queryFn: async () => {
       const { data, error } = await untypedFrom('workflow_runs')
-        .select('id, workflow_name, status, items_processed, items_succeeded, items_failed, duration_ms, error_message, started_at, created_at, output_result')
+        .select(
+          'id, workflow_name, status, items_processed, items_succeeded, items_failed, duration_ms, error_message, started_at, created_at, output_result',
+        )
         .order('created_at', { ascending: false })
-        .limit(limit);
+        .limit(limit)
+        .overrideTypes<
+          Array<Omit<UnifiedRun, 'name' | 'type' | 'node_states'> & { workflow_name: string }>,
+          { merge: false }
+        >();
       if (error) throw error;
-      return (data || []).map((r: Record<string, unknown>) => ({
+      return (data || []).map((r) => ({
         id: r.id,
         name: r.workflow_name,
         type: 'workflow' as const,
@@ -80,13 +92,17 @@ export function useUnifiedMonitor() {
 
   const allRuns = useMemo(() => {
     const combined = [...(pipelineRuns || []), ...(workflowRuns || [])];
-    return combined.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 50);
+    return combined
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+      .slice(0, 50);
   }, [pipelineRuns, workflowRuns]);
 
   const stats = useMemo(() => {
-    const running = allRuns.filter(r => r.status === 'running').length;
-    const completed = allRuns.filter(r => r.status === 'completed').length;
-    const failed = allRuns.filter(r => r.status === 'failed' || r.status === 'dead_letter').length;
+    const running = allRuns.filter((r) => r.status === 'running').length;
+    const completed = allRuns.filter((r) => r.status === 'completed').length;
+    const failed = allRuns.filter(
+      (r) => r.status === 'failed' || r.status === 'dead_letter',
+    ).length;
     return { running, completed, failed, total: allRuns.length };
   }, [allRuns]);
 

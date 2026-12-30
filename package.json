@@ -33,6 +33,8 @@
     "typecheck:functions": "tsc -p tsconfig.functions.json --noEmit && tsc -p tsconfig.functions-tests.json --noEmit",
     "typecheck:baseline": "node scripts/typecheck-ratchet.mjs --write",
     "test": "vitest run",
+    "test:tooling": "node --test scripts/__tests__/*.test.mjs",
+    "typecheck:fast": "node scripts/typecheck-ratchet.mjs --incremental",
     "test:merge-policy": "tsx scripts/test-merge-gap-policy.mjs",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",

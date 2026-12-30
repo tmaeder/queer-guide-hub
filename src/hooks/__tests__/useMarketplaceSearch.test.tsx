@@ -76,7 +76,7 @@ describe('useMarketplace search routing', () => {
     const { result } = renderHook(() => useMarketplace());
 
     await act(async () => {
-      await result.current.fetchListings({ search: 'M2193 Low Rise Brief' }, 0, 'relevance');
+      await result.current.fetchListings({ search: 'M2193 Low Rise Brief' }, 0, 'boutique');
     });
 
     expect(searchFetchMock).toHaveBeenCalledTimes(1);
@@ -100,7 +100,7 @@ describe('useMarketplace search routing', () => {
 
     await act(async () => {
       try {
-        await result.current.fetchListings({ search: 'a' }, 0, 'relevance');
+        await result.current.fetchListings({ search: 'a' }, 0, 'boutique');
       } catch {
         /* the catalog path isn't fully mocked, that's fine */
       }

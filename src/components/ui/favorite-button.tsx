@@ -41,7 +41,7 @@ export const FavoriteButton = ({
   const trackSave = useSaveAction();
 
   const [animating, setAnimating] = React.useState(false);
-  const timerRef = useRef<number>();
+  const timerRef = useRef<number | undefined>(undefined);
 
   useEffect(() => () => clearTimeout(timerRef.current), []);
 

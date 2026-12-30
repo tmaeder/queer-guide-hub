@@ -1,9 +1,9 @@
+import { PlansWorkspace } from '@/components/hub/modules/PlansWorkspace';
 import { useTranslation } from 'react-i18next';
 import { lazy, Suspense } from 'react';
 import { AuthGate } from '@/components/layout/AuthGate';
 import { HubShell } from '@/components/hub/HubShell';
 import { OverviewModule } from '@/components/hub/modules/OverviewModule';
-import { PlansModule } from '@/components/hub/modules/PlansModule';
 import { SavedModule } from '@/components/hub/modules/SavedModule';
 import { ProgressTab } from '@/components/profile/tabs/ProgressTab';
 import Feed from '@/pages/Feed';
@@ -33,7 +33,17 @@ const MODULE_TITLES: Record<HubModuleId, string> = {
  */
 export default function HubPage({ module = 'overview' }: { module?: HubModuleId }) {
   const { t } = useTranslation();
-  useMeta({ title: `${MODULE_TITLES[module]} · Hub`, noIndex: true });
+  const isPublicFeed = module === 'feed';
+  useMeta({
+    title: isPublicFeed
+      ? 'Community Feed — What Queer People Are Posting'
+      : `${MODULE_TITLES[module]} · Hub`,
+    description: isPublicFeed
+      ? 'Recommendations, questions, meet-ups and news shared by Queer Guide members worldwide.'
+      : undefined,
+    canonicalPath: isPublicFeed ? '/hub/feed' : undefined,
+    noIndex: !isPublicFeed,
+  });
 
   const body =
     module === 'listings' ? (
@@ -43,7 +53,7 @@ export default function HubPage({ module = 'overview' }: { module?: HubModuleId 
     ) : module === 'feed' ? (
       <Feed embedded />
     ) : module === 'plans' ? (
-      <PlansModule />
+      <PlansWorkspace />
     ) : module === 'saved' ? (
       <SavedModule />
     ) : module === 'progress' ? (

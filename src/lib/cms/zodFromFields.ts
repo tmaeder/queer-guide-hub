@@ -50,12 +50,16 @@ export function fieldToZod(field: FieldConfig): ZodTypeAny {
   let schema = baseSchemaForType(field.type);
 
   if (schema instanceof z.ZodString) {
-    if (typeof field.minLength === 'number') schema = schema.min(field.minLength);
-    if (typeof field.maxLength === 'number') schema = schema.max(field.maxLength);
+    let text = schema;
+    if (typeof field.minLength === 'number') text = text.min(field.minLength);
+    if (typeof field.maxLength === 'number') text = text.max(field.maxLength);
+    schema = text;
   }
   if (schema instanceof z.ZodNumber) {
-    if (typeof field.min === 'number') schema = schema.min(field.min);
-    if (typeof field.max === 'number') schema = schema.max(field.max);
+    let number = schema;
+    if (typeof field.min === 'number') number = number.min(field.min);
+    if (typeof field.max === 'number') number = number.max(field.max);
+    schema = number;
   }
   if (
     !field.dynamicOptions &&

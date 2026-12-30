@@ -104,4 +104,8 @@ describe('meetModules registry', () => {
     expect(getActiveMeetModule('/meet/dating/onboarding')?.id).toBe('dating');
     expect(getActiveMeetModule('/hub/feed')).toBeUndefined();
   });
+
+  it('gives the public feed its canonical Hub route', () => {
+    expect(HUB_MODULES.find((m) => m.id === 'feed')?.path).toBe('/hub/feed');
+  });
 });

@@ -21,7 +21,7 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: () => ({
       select: () => ({
-        eq: mockSelect,
+        eq: (...args: unknown[]) => ({ overrideTypes: () => mockSelect(...args) }),
       }),
       delete: () => ({
         eq: () => ({
@@ -59,7 +59,9 @@ describe('useFavorites', () => {
     mockInsert.mockResolvedValue({ error: null });
     const { result } = renderHook(() => useFavorites('venue'));
     await waitFor(() => expect(result.current.loading).toBe(false));
-    await act(async () => { await result.current.toggleFavorite('v-new'); });
+    await act(async () => {
+      await result.current.toggleFavorite('v-new');
+    });
     expect(result.current.isFavorited('v-new')).toBe(true);
   });
 
@@ -67,7 +69,9 @@ describe('useFavorites', () => {
     mockDelete.mockResolvedValue({ error: null });
     const { result } = renderHook(() => useFavorites('venue'));
     await waitFor(() => expect(result.current.loading).toBe(false));
-    await act(async () => { await result.current.toggleFavorite('v-1'); });
+    await act(async () => {
+      await result.current.toggleFavorite('v-1');
+    });
     expect(result.current.isFavorited('v-1')).toBe(false);
   });
 

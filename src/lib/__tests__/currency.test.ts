@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import {
   formatCurrency,
   formatCents,
@@ -44,5 +44,20 @@ describe('currency', () => {
   });
   it('ZERO_DECIMAL_CURRENCIES includes JPY', () => {
     expect(ZERO_DECIMAL_CURRENCIES.has('JPY')).toBe(true);
+  });
+});
+
+describe('currency formatter compatibility', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('preserves whole-unit rounding and zero-decimal currency handling', () => {
+    vi.stubGlobal('navigator', { language: 'en-US' });
+    expect(formatCurrency(1.55, 'usd')).toBe('$2');
+    expect(formatCents(155, 'USD')).toBe('$2');
+    expect(formatCents(155, 'JPY')).toBe('¥155');
+    expect(getCurrencySymbol('usd')).toBe('$');
+    expect(getCurrencySymbol('eur')).toBe('€');
+    expect(getCurrencySymbol('INVALID')).toBe('INVALID');
+    expect(() => formatCurrency(5, 'INVALID')).toThrow(RangeError);
   });
 });

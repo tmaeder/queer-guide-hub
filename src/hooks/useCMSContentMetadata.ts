@@ -4,9 +4,7 @@ import type { WorkflowState, VisibilityLevel } from '@/types/cms';
 export async function insertContentActions(
   rows: Array<Record<string, unknown>>,
 ): Promise<{ error: { message: string } | null }> {
-  const { error } = await supabase
-    .from('content_actions' as 'events')
-    .insert(rows as never);
+  const { error } = await supabase.from('content_actions' as 'events').insert(rows as never);
   return { error: error ? { message: error.message } : null };
 }
 
@@ -19,7 +17,7 @@ export interface CMSContentMetadata {
 
 export async function fetchCMSReviewQueueMetadata<T = unknown>(): Promise<T[]> {
   const { data, error } = await supabase
-    .from('cms_content_metadata' as 'events')
+    .from('cms_content_metadata')
     .select('*')
     .eq('workflow_state', 'review')
     .order('last_edited_at', { ascending: false });

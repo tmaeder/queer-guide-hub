@@ -1,8 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  buildEmptyTitle,
-  buildLooseningSuggestion,
-} from '../marketplaceEmptyState';
+import { buildEmptyTitle, buildLooseningSuggestion } from '../marketplaceEmptyState';
 
 describe('buildEmptyTitle', () => {
   it('uses generic noun without filters', () => {
@@ -57,7 +54,6 @@ describe('buildLooseningSuggestion', () => {
       communityOwned: ['queer_owned'],
       subcategory: 'fetish_gear',
       verifiedWithinDays: 30,
-      relevanceMin: 0.5,
     });
     expect(out.split('?').filter((s) => s.trim()).length).toBe(2);
   });

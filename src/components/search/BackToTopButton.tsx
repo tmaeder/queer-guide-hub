@@ -34,10 +34,21 @@ export function BackToTopButton() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const handler = () => setVisible(window.scrollY > SHOW_AFTER_PX);
-    handler();
-    window.addEventListener('scroll', handler, { passive: true });
-    return () => window.removeEventListener('scroll', handler);
+    let frame: number | undefined;
+    const update = () => {
+      frame = undefined;
+      setVisible(window.scrollY > SHOW_AFTER_PX);
+    };
+    const onScroll = () => {
+      if (frame === undefined) frame = window.requestAnimationFrame(update);
+    };
+    // Restored scroll positions still show the button immediately on mount.
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
+    };
   }, []);
 
   if (!visible) return null;

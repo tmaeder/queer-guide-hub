@@ -297,8 +297,8 @@
     },
     "loading": "Opening the private cruising guide",
     "eyebrow": "Private · signed-in adults",
-    "title": "Queer cruising map",
-    "intro": "See all listed cruising places and opted-in dating profiles in one view. People appear only as approximate city areas; spots use their listed coordinates.",
+    "title": "Cruise the queer map",
+    "intro": "Browse cruising places alongside profiles from opted-in adults. People appear only as approximate city areas; spots use their listed coordinates.",
     "layers": {
       "label": "Map layers",
       "both": "Both",
@@ -308,7 +308,11 @@
     "safety": {
       "short": "Meet with consent, check local law and keep an exit plan.",
       "guideShort": "Cruising guide",
-      "healthShort": "Sexual health"
+      "healthShort": "Sexual health",
+      "body": "Mutual consent is required. Shared places still belong to non-participants. Check local law, protect your privacy, and keep an exit plan.",
+      "guide": "Read the cruising guide",
+      "healthLead": "or review the",
+      "health": "sexual-health guide"
     },
     "tabs": {
       "label": "Cruising results",
@@ -6855,6 +6859,7 @@
     }
   },
   "country": {
+    "overview": "Overview",
     "loading": "Loading country…",
     "planTrip": "Plan a trip to {{country}}",
     "moreCities": "More cities",
@@ -6892,6 +6897,7 @@
       "cities": "Cities"
     },
     "section": {
+      "about": "About {{country}}",
       "rights": "Rights & safety",
       "cities": "Cities",
       "venues": "Venues",
@@ -6903,8 +6909,7 @@
       "news": "News",
       "map": "Map",
       "history": "Legal record",
-      "historyNote": "What changed and when. Safety information without a date is not safety information.",
-      "about": "About {{country}}"
+      "historyNote": "What changed and when. Safety information without a date is not safety information."
     },
     "practical": {
       "languages": "Languages",
@@ -7012,7 +7017,6 @@
       "body": "Every country page carries the same legal breakdown, from the same sources, with the date it was checked.",
       "rights": "Rights across the world"
     },
-    "overview": "Overview",
     "gallery": {
       "allTypes": "All types",
       "verifiedOnly": "Verified venues only",
@@ -7398,6 +7402,10 @@
     }
   },
   "people": {
+    "nav": {
+      "label": "People sections",
+      "connect": "Connect"
+    },
     "intent": {
       "lookingForOptions": {
         "friends": "Friends",
@@ -7544,6 +7552,48 @@
       "saved": "Saved",
       "progress": "Progress"
     },
+    "messages": {
+      "description": "Conversations, mail and alerts in one place.",
+      "chats": "Chats",
+      "people": "People",
+      "inboxDescription": "Your conversations, mail and updates."
+    },
+    "plans": {
+      "description": "Your commitments, queer calendar and trips.",
+      "trips": "Your trips",
+      "sections": {
+        "label": "Plans view",
+        "calendar": "Calendar",
+        "trips": "Trips"
+      }
+    },
+    "saved": {
+      "description": "Places, events, products, stories and searches you kept.",
+      "loading": "Loading your saved items…",
+      "count": "{{count}} saved items",
+      "searchCount": "{{count}} saved searches",
+      "filter": "Saved item type",
+      "all": "All",
+      "places": "Places",
+      "events": "Events",
+      "shop": "Shop",
+      "stories": "Stories",
+      "searches": "Searches",
+      "listView": "List view",
+      "gridView": "Grid view",
+      "emptyTitle": "Nothing saved yet",
+      "emptyDescription": "Save places, events, products and stories to find them here.",
+      "browseEvents": "Browse events",
+      "browsePlaces": "Browse places",
+      "noSearches": "No saved searches yet",
+      "noSearchesDescription": "Save a search from News to return to it here.",
+      "filteredNews": "Filtered news",
+      "enableAlert": "Enable alert",
+      "disableAlert": "Disable alert",
+      "alertFailed": "Could not update alert",
+      "deleteSearch": "Delete saved search",
+      "deleteFailed": "Could not delete saved search"
+    },
     "calendar": {
       "title": "Upcoming",
       "empty": "Nothing upcoming yet.",
@@ -7591,6 +7641,8 @@
       "cellItems_one": "{{count}} item",
       "cellItems_other": "{{count}} items",
       "historyCount": "Queer history · {{count}}",
+      "contextCount": "Context · {{count}}",
+      "context": "Queer history and saved news",
       "more": "+{{count}} more",
       "dayEmpty": "Nothing on this day.",
       "weekEmpty": "Nothing this week.",
@@ -7633,6 +7685,7 @@
     },
     "overview": {
       "title": "Overview",
+      "description": "The messages, plans and requests that need your attention.",
       "seePlans": "All plans",
       "unread": "{{count}} unread",
       "openMessages": "Open inbox",
@@ -7642,13 +7695,15 @@
       "noSaved": "Nothing saved yet.",
       "openMatches": "Open matches",
       "matchCount": "{{count}} matches",
+      "continueTrip": "Continue planning",
+      "allCaughtUpDescription": "New messages, requests and upcoming plans will appear here.",
       "noMatches": "No matches yet.",
       "people": "People",
       "friendCount": "{{count}} friends",
       "findPeople": "Find people",
       "noFriends": "No friends yet.",
       "wantsToConnect": "Wants to connect",
-      "allCaughtUp": "All caught up.",
+      "allCaughtUp": "No actions right now.",
       "next48h": "Next two days",
       "requests": "Friend requests",
       "allPeople": "All people",
@@ -7656,13 +7711,6 @@
       "allTrips": "All trips",
       "nothingNeedsYou": "Nothing needs you right now.",
       "meet": "Meet"
-    },
-    "messages": {
-      "chats": "Chats",
-      "people": "People"
-    },
-    "plans": {
-      "trips": "Your trips"
     },
     "progress": {
       "description": "Missions, level, streaks and recognition. Visible only to you."
@@ -7766,7 +7814,11 @@
       "law-criminalization": "Criminalization",
       "depathologization": "Depathologization",
       "persecution-destruction": "Persecution / Destruction",
-      "other": "Other"
+      "other": "Other",
+      "culture-media": "Culture / Media",
+      "politics-representation": "Politics / Representation",
+      "health-aids": "Health / AIDS",
+      "community-institution": "Community / Institution"
     },
     "impact": {
       "positive": "Progress",

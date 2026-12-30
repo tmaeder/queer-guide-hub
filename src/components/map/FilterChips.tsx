@@ -71,6 +71,14 @@ function buildChips(filters: MapShellFilters): Chip[] {
     });
   if (filters.era)
     chips.push({ key: 'era', label: `${filters.era.decadeStart}s–${filters.era.decadeEnd}s` });
+  if (filters.culturalNodeIds?.length)
+    chips.push({
+      key: 'culturalNodeIds',
+      label: tOr(
+        'map.filterChips.culture',
+        `${filters.culturalNodeIds.length} cultural signal${filters.culturalNodeIds.length === 1 ? '' : 's'}`,
+      ),
+    });
   return chips;
 }
 

@@ -327,6 +327,19 @@ export const STATIC_ROUTE_BODY: Record<string, RouteBody> = {
     ],
   },
 
+  '/culture/visual': {
+    h1: 'Queer visual culture — flags, historic marks and community signals',
+    paragraphs: [
+      'Explore literal pride flags, adapted transit-line artwork, reclaimed historic symbols and Queer Guide wayfinding as a connected visual culture rather than decoration.',
+      'Every published association is selected or editor-reviewed and carries a visible reason. Adult scene signals are hidden in Safe Mode and require a separate age affirmation; personal identity is never inferred from an association.',
+    ],
+    links: [
+      { href: '/history', label: 'Queer history timeline' },
+      { href: '/guides', label: 'Editorial guides' },
+      { href: '/tags', label: 'LGBTQ+ glossary' },
+    ],
+  },
+
   '/news': {
     h1: 'LGBTQ+ news — daily, curated, ad-free',
     paragraphs: [

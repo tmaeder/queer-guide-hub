@@ -116,7 +116,11 @@ export function useTripBudget(tripId: string | undefined, displayCurrency?: stri
   const { data: fxRates } = useFxRates();
 
   const summary: BudgetSummary = query.data
-    ? computeSummary(query.data, displayCurrency, fxRates ?? undefined)
+    ? computeSummary(
+        query.data,
+        displayCurrency,
+        fxRates ? new Map(Object.entries(fxRates)) : undefined,
+      )
     : {
         totalByCategory: {},
         totalByCurrency: {},

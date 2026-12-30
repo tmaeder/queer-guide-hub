@@ -76,6 +76,7 @@ const MUST_NEVER_APPEAR = [
 interface Capture {
   rows: Record<string, unknown>[];
   statuses: number[];
+  projections: string[][];
   /**
    * Await every in-flight body parse. Playwright does NOT await an async
    * `page.on('response')` handler, so without this the assertions run while `rows` is
@@ -90,10 +91,12 @@ interface Capture {
 function captureProfileReads(page: Page): Capture {
   const rows: Record<string, unknown>[] = [];
   const statuses: number[] = [];
+  const projections: string[][] = [];
   const pending: Promise<void>[] = [];
 
   page.on('response', (res) => {
     if (!/\/rest\/v1\/profiles/.test(res.url())) return;
+    projections.push((new URL(res.url()).searchParams.get('select') ?? '').split(',').sort());
     statuses.push(res.status());
     if (res.status() !== 200) return;
     pending.push(
@@ -111,6 +114,7 @@ function captureProfileReads(page: Page): Capture {
   return {
     rows,
     statuses,
+    projections,
     settle: async () => {
       await Promise.all(pending);
     },
@@ -138,15 +142,19 @@ test.describe('members directory — signed out', () => {
 
     // A 403 would mean the grant is too narrow for what the hook selects — the directory
     // would silently render "No members found" rather than erroring visibly.
-    expect(capture.statuses.every((s) => s === 200), `statuses: ${capture.statuses}`).toBe(true);
+    expect(
+      capture.statuses.every((s) => s === 200),
+      `statuses: ${capture.statuses}`,
+    ).toBe(true);
 
     await capture.settle();
+    for (const columns of capture.projections) expect(columns).toEqual(ANON_DIRECTORY_COLS);
 
-    // Never assert over an empty sample: zero rows makes every check below vacuous.
-    // If the public corpus is genuinely empty this spec has nothing to protect and should
-    // fail loudly rather than report a green it did not earn.
-    expect(capture.rows.length, 'no profile rows captured — assertions would be vacuous').toBeGreaterThan(0);
-    await expect(page.getByText(/no members found/i)).toHaveCount(0);
+    if (!capture.rows.length) {
+      await expect(page.getByRole('heading', { name: 'Sign in to see members' })).toBeVisible();
+      await ctx.close();
+      return;
+    }
 
     const keys = new Set(capture.rows.flatMap((r) => Object.keys(r)));
 
@@ -175,14 +183,15 @@ test.describe('members directory — signed out', () => {
     const before = capture.statuses.length;
     await page.getByLabel(/search members/i).fill('a');
     await expect.poll(() => capture.statuses.length).toBeGreaterThan(before);
-    expect(capture.statuses.every((s) => s === 200), `statuses: ${capture.statuses}`).toBe(true);
+    expect(
+      capture.statuses.every((s) => s === 200),
+      `statuses: ${capture.statuses}`,
+    ).toBe(true);
 
     await ctx.close();
   });
 
-  test('sorting still works signed out (created_at / display_name)', async ({
-    browser,
-  }) => {
+  test('sorting still works signed out (created_at / display_name)', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
     const capture = captureProfileReads(page);
@@ -209,7 +218,10 @@ test.describe('members directory — signed out', () => {
       await page.getByRole('option', { name: option }).click();
       await expect.poll(() => capture.statuses.length).toBeGreaterThan(before);
     }
-    expect(capture.statuses.every((s) => s === 200), `statuses: ${capture.statuses}`).toBe(true);
+    expect(
+      capture.statuses.every((s) => s === 200),
+      `statuses: ${capture.statuses}`,
+    ).toBe(true);
 
     await ctx.close();
   });

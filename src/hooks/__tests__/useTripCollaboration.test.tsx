@@ -46,11 +46,21 @@ vi.mock('@/integrations/supabase/client', () => ({
     },
     channel() {
       return {
-        on() { return this; },
-        subscribe() { return this; },
-        presenceState() { return {}; },
-        track() { return Promise.resolve(); },
-        send() { return Promise.resolve(); },
+        on() {
+          return this;
+        },
+        subscribe() {
+          return this;
+        },
+        presenceState() {
+          return {};
+        },
+        track() {
+          return Promise.resolve();
+        },
+        send() {
+          return Promise.resolve();
+        },
       };
     },
     removeChannel() {},
@@ -58,13 +68,11 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: useAuthMock }));
 
-import {
-  useTripMessages,
-  useTripNotes,
-  useTripPolls,
-} from '../useTripCollaboration';
+import { useTripMessages, useTripNotes, useTripPolls } from '../useTripCollaboration';
 
-function withResults(...r: MockResult[]) { state.results.push(...r); }
+function withResults(...r: MockResult[]) {
+  state.results.push(...r);
+}
 function wrapper({ children }: { children: ReactNode }) {
   const qc = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },
@@ -94,9 +102,9 @@ describe('useTripMessages', () => {
     await waitFor(() => expect(result.current.data).toBeDefined());
 
     expect(state.calls[0].table).toBe('trip_messages');
-    const eq = state.calls[0].chain.find(s => s.method === 'eq');
+    const eq = state.calls[0].chain.find((s) => s.method === 'eq');
     expect(eq?.args).toEqual(['trip_id', 't1']);
-    const order = state.calls[0].chain.find(s => s.method === 'order');
+    const order = state.calls[0].chain.find((s) => s.method === 'order');
     expect((order?.args[1] as { ascending: boolean }).ascending).toBe(true);
   });
 
@@ -107,8 +115,13 @@ describe('useTripMessages', () => {
 
     await result.current.sendMessage.mutateAsync({ content: 'hello', replyTo: 'm-prev' });
 
-    const insertCall = state.calls.find((c, i) => i > 0 && c.chain.some(s => s.method === 'insert'));
-    const payload = insertCall?.chain.find(s => s.method === 'insert')?.args[0] as Record<string, unknown>;
+    const insertCall = state.calls.find(
+      (c, i) => i > 0 && c.chain.some((s) => s.method === 'insert'),
+    );
+    const payload = insertCall?.chain.find((s) => s.method === 'insert')?.args[0] as Record<
+      string,
+      unknown
+    >;
     expect(payload).toEqual({
       trip_id: 't1',
       sender_id: 'u1',
@@ -124,8 +137,13 @@ describe('useTripMessages', () => {
 
     await result.current.sendMessage.mutateAsync({ content: 'hi' });
 
-    const insertCall = state.calls.find((c, i) => i > 0 && c.chain.some(s => s.method === 'insert'));
-    const payload = insertCall?.chain.find(s => s.method === 'insert')?.args[0] as Record<string, unknown>;
+    const insertCall = state.calls.find(
+      (c, i) => i > 0 && c.chain.some((s) => s.method === 'insert'),
+    );
+    const payload = insertCall?.chain.find((s) => s.method === 'insert')?.args[0] as Record<
+      string,
+      unknown
+    >;
     expect(payload.reply_to).toBeNull();
   });
 
@@ -136,9 +154,9 @@ describe('useTripMessages', () => {
 
     await result.current.deleteMessage.mutateAsync('m1');
 
-    const deleteCall = state.calls.find((c, i) => i > 0);
-    expect(deleteCall?.chain.some(s => s.method === 'delete')).toBe(true);
-    const eq = deleteCall?.chain.find(s => s.method === 'eq');
+    const deleteCall = state.calls.find((_c, i) => i > 0);
+    expect(deleteCall?.chain.some((s) => s.method === 'delete')).toBe(true);
+    const eq = deleteCall?.chain.find((s) => s.method === 'eq');
     expect(eq?.args).toEqual(['id', 'm1']);
   });
 });
@@ -149,8 +167,8 @@ describe('useTripNotes', () => {
     renderHook(() => useTripNotes('t1'), { wrapper });
     await waitFor(() => expect(state.calls).toHaveLength(1));
 
-    const orders = state.calls[0].chain.filter(s => s.method === 'order');
-    expect(orders.map(o => o.args[0])).toEqual(['is_pinned', 'updated_at']);
+    const orders = state.calls[0].chain.filter((s) => s.method === 'order');
+    expect(orders.map((o) => o.args[0])).toEqual(['is_pinned', 'updated_at']);
     expect((orders[0].args[1] as { ascending: boolean }).ascending).toBe(false);
   });
 
@@ -161,8 +179,11 @@ describe('useTripNotes', () => {
 
     await result.current.createNote.mutateAsync({ title: 'idea', content: 'body' });
 
-    const insertCall = state.calls.find((c, i) => i > 0);
-    const payload = insertCall?.chain.find(s => s.method === 'insert')?.args[0] as Record<string, unknown>;
+    const insertCall = state.calls.find((_c, i) => i > 0);
+    const payload = insertCall?.chain.find((s) => s.method === 'insert')?.args[0] as Record<
+      string,
+      unknown
+    >;
     expect(payload.category).toBe('general');
     expect(payload.author_id).toBe('u1');
   });
@@ -174,8 +195,11 @@ describe('useTripNotes', () => {
 
     await result.current.updateNote.mutateAsync({ id: 'n1', title: 'new title' });
 
-    const updateCall = state.calls.find((c, i) => i > 0);
-    const payload = updateCall?.chain.find(s => s.method === 'update')?.args[0] as Record<string, unknown>;
+    const updateCall = state.calls.find((_c, i) => i > 0);
+    const payload = updateCall?.chain.find((s) => s.method === 'update')?.args[0] as Record<
+      string,
+      unknown
+    >;
     expect(payload.title).toBe('new title');
     expect(typeof payload.updated_at).toBe('string');
   });
@@ -187,8 +211,8 @@ describe('useTripNotes', () => {
 
     await result.current.togglePin.mutateAsync({ id: 'n1', isPinned: false });
 
-    const call = state.calls.find((c, i) => i > 0);
-    const update = call?.chain.find(s => s.method === 'update');
+    const call = state.calls.find((_c, i) => i > 0);
+    const update = call?.chain.find((s) => s.method === 'update');
     expect(update?.args[0]).toEqual({ is_pinned: true });
   });
 
@@ -199,8 +223,8 @@ describe('useTripNotes', () => {
 
     await result.current.deleteNote.mutateAsync('n1');
 
-    const call = state.calls.find((c, i) => i > 0);
-    expect(call?.chain.some(s => s.method === 'delete')).toBe(true);
+    const call = state.calls.find((_c, i) => i > 0);
+    expect(call?.chain.some((s) => s.method === 'delete')).toBe(true);
   });
 });
 
@@ -216,14 +240,17 @@ describe('useTripPolls', () => {
       isMultipleChoice: true,
     });
 
-    const call = state.calls.find((c, i) => i > 0);
-    const payload = call?.chain.find(s => s.method === 'insert')?.args[0] as Record<string, unknown>;
+    const call = state.calls.find((_c, i) => i > 0);
+    const payload = call?.chain.find((s) => s.method === 'insert')?.args[0] as Record<
+      string,
+      unknown
+    >;
     expect(payload.question).toBe('What time?');
     expect(payload.is_multiple_choice).toBe(true);
     const opts = payload.options as Array<{ id: string; text: string; votes: string[] }>;
-    expect(opts.map(o => o.text)).toEqual(['7pm', '8pm']);
-    expect(opts.every(o => typeof o.id === 'string' && o.id.length > 0)).toBe(true);
-    expect(opts.every(o => o.votes.length === 0)).toBe(true);
+    expect(opts.map((o) => o.text)).toEqual(['7pm', '8pm']);
+    expect(opts.every((o) => typeof o.id === 'string' && o.id.length > 0)).toBe(true);
+    expect(opts.every((o) => o.votes.length === 0)).toBe(true);
   });
 
   it('vote toggles single-choice — removes prior vote, adds new', async () => {
@@ -251,10 +278,12 @@ describe('useTripPolls', () => {
     await result.current.vote.mutateAsync({ pollId: 'p1', optionId: 'o2' });
 
     // Find the update call
-    const updateCall = state.calls.find(c => c.chain.some(s => s.method === 'update'));
-    const payload = updateCall?.chain.find(s => s.method === 'update')?.args[0] as { options: Array<{ id: string; votes: string[] }> };
-    expect(payload.options.find(o => o.id === 'o1')?.votes).toEqual([]);
-    expect(payload.options.find(o => o.id === 'o2')?.votes).toEqual(['u1']);
+    const updateCall = state.calls.find((c) => c.chain.some((s) => s.method === 'update'));
+    const payload = updateCall?.chain.find((s) => s.method === 'update')?.args[0] as {
+      options: Array<{ id: string; votes: string[] }>;
+    };
+    expect(payload.options.find((o) => o.id === 'o1')?.votes).toEqual([]);
+    expect(payload.options.find((o) => o.id === 'o2')?.votes).toEqual(['u1']);
   });
 
   it('closePoll sets is_closed=true', async () => {
@@ -264,8 +293,8 @@ describe('useTripPolls', () => {
 
     await result.current.closePoll.mutateAsync('p1');
 
-    const call = state.calls.find((c, i) => i > 0);
-    const update = call?.chain.find(s => s.method === 'update');
+    const call = state.calls.find((_c, i) => i > 0);
+    const update = call?.chain.find((s) => s.method === 'update');
     expect(update?.args[0]).toEqual({ is_closed: true });
   });
 });

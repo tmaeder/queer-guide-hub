@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { useState } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Button } from '@/components/ui/button';
@@ -73,7 +74,7 @@ const BulkCreateAITags = ({ onComplete }: BulkCreateAITagsProps) => {
       }
     } catch (error) {
       console.error('Error in bulk create:', error);
-      toast.error(`Error: ${error.message}`);
+      toast.error(`Error: ${errorMessage(error)}`);
     } finally {
       setIsLoading(false);
     }

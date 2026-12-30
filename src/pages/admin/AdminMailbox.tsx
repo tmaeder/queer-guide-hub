@@ -1,3 +1,4 @@
+import type { Tables } from '@/integrations/supabase/types';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { lazyRetry } from '@/utils/lazyRetry';
@@ -524,13 +525,13 @@ export function StaffMailbox({ internalOnly = false }: { internalOnly?: boolean 
   const { data: staff } = useQuery({
     queryKey: ['admin-staff-directory'],
     queryFn: async () => {
-      const { data: roles, error: rErr } = await untypedFrom('user_roles')
+      const { data: roles, error: rErr } = await untypedFrom<Tables<'user_roles'>>('user_roles')
         .select('user_id, role')
         .in('role', ['admin', 'moderator', 'editor']);
       if (rErr) throw rErr;
       const ids = [...new Set((roles ?? []).map((r) => String(r.user_id)))];
       if (ids.length === 0) return [] as StaffUser[];
-      const { data: profiles, error: pErr } = await untypedFrom('profiles')
+      const { data: profiles, error: pErr } = await untypedFrom<Tables<'profiles'>>('profiles')
         .select('user_id, display_name, username')
         .in('user_id', ids);
       if (pErr) throw pErr;

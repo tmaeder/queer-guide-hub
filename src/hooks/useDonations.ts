@@ -35,7 +35,8 @@ export function useDonorWall(limit = 20) {
         .from('donor_wall')
         .select('id, donor_name, message, amount, currency, created_at, donation_type')
         .order('created_at', { ascending: false })
-        .limit(limit);
+        .limit(limit)
+        .overrideTypes<DonorWallEntry[], { merge: false }>();
 
       if (error) {
         console.error('Donor wall fetch error:', error);

@@ -28,6 +28,7 @@ export interface ReviewQueueGuard {
 }
 
 export interface ReviewQueueGuardOptions {
+  rejectAnyValue?: boolean
   /** Compat view to read, e.g. 'venue_review_queue'. */
   view: string
   /** Its entity-id column, e.g. 'venue_id'. */
@@ -159,6 +160,7 @@ export async function loadReviewQueueGuard(
       // repeat rejection on record (126 groups, 273 rows): ALL 126 re-proposed a
       // byte-identical value and NONE differed, so this suppresses pure repeats and
       // leaves a genuinely changed proposal free to reach a human.
+      if (opts.rejectAnyValue && rejectedValues?.has(k)) return 'rejected'
       if (rejectedValues?.get(k)?.has(norm(field, proposedValue))) return 'rejected'
       return null
     },

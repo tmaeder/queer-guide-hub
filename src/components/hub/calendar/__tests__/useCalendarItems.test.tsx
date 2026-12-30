@@ -99,9 +99,9 @@ describe('useCalendarItems', () => {
     expect(newsSpy).toHaveBeenLastCalledWith(false);
   });
 
-  it('merges enabled layers sorted by start', () => {
+  it('merges enabled layers with personal commitments before context', () => {
     const { items } = run(['trips', 'events', 'history']);
-    expect(items.map((i) => i.kind)).toEqual(['trip', 'history', 'event_rsvp']);
+    expect(items.map((i) => i.kind)).toEqual(['trip', 'event_rsvp', 'history']);
     expect(items.find((i) => i.kind === 'history')?.open_target).toBe('/personalities/icon');
   });
 

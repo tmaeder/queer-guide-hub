@@ -14,7 +14,7 @@ interface Props {
   status: string;
   priority: number;
   assigneeId: string | null;
-  resolution: FeedbackResolution | null;
+  resolution: string | null;
   resolvedAt: string | null;
   admins: AdminProfile[];
   onStatusChange: (status: KanbanStatus) => void;

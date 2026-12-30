@@ -64,7 +64,7 @@ describe('MonthGrid', () => {
     ]);
     renderGrid(byDay);
     // aggregate history chip, not individual names
-    expect(screen.getByText(/Queer history · 2/)).toBeTruthy();
+    expect(screen.getByText(/Context · 2/)).toBeTruthy();
     expect(screen.queryByText('H1')).toBeNull();
     // 4 non-history items, 3 chips max → +1 more
     expect(screen.getByText('+1 more')).toBeTruthy();

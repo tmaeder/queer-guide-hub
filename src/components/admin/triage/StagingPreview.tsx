@@ -262,6 +262,14 @@ export function StagingPreview({
 
       {!news && editor}
 
+      <StructuredFieldEditor
+        key={item.id}
+        data={normalized}
+        onSave={onSaveFields}
+        onDirtyChange={onDirtyChange}
+        saving={isSavingFields}
+      />
+
       {/* Dedup: side-by-side with the matched live entity */}
       {matchData && (
         <div className="border-t">

@@ -21,7 +21,7 @@ type FakeEntry = {
 function stubResourceEntries(entries: FakeEntry[]) {
   return vi
     .spyOn(performance, 'getEntriesByType')
-    .mockReturnValue(entries as unknown as PerformanceEntryList);
+    .mockReturnValue(entries as unknown as PerformanceResourceTiming[]);
 }
 
 afterEach(() => {
@@ -67,13 +67,28 @@ describe('failedAssetUrls', () => {
   it('flags error statuses and empty completed transfers, not healthy loads', () => {
     stubResourceEntries([
       // Chromium exposes the status: a cached/synthesized 404 — the incident shape.
-      { name: `${ORIGIN}/assets/js/tripPhase-a.js`, responseStatus: 404, transferSize: 0, decodedBodySize: 0 },
-      { name: `${ORIGIN}/assets/js/router-b.js`, responseStatus: 200, transferSize: 0, decodedBodySize: 4000 },
+      {
+        name: `${ORIGIN}/assets/js/tripPhase-a.js`,
+        responseStatus: 404,
+        transferSize: 0,
+        decodedBodySize: 0,
+      },
+      {
+        name: `${ORIGIN}/assets/js/router-b.js`,
+        responseStatus: 200,
+        transferSize: 0,
+        decodedBodySize: 4000,
+      },
       // No responseStatus (Safari): empty body is the only failure signal.
       { name: `${ORIGIN}/assets/js/currency-c.js`, transferSize: 0, decodedBodySize: 0 },
       { name: `${ORIGIN}/assets/js/avatar-d.js`, transferSize: 0, decodedBodySize: 812 },
       // Failed but not ours.
-      { name: 'https://third.party/x.js', responseStatus: 404, transferSize: 0, decodedBodySize: 0 },
+      {
+        name: 'https://third.party/x.js',
+        responseStatus: 404,
+        transferSize: 0,
+        decodedBodySize: 0,
+      },
     ]);
     expect(failedAssetUrls()).toEqual([
       `${ORIGIN}/assets/js/tripPhase-a.js`,
@@ -83,8 +98,19 @@ describe('failedAssetUrls', () => {
 
   it('ignores non-critical initiators (aborted images cannot blank the app)', () => {
     stubResourceEntries([
-      { name: `${ORIGIN}/assets/img/hero-x.webp`, initiatorType: 'img', transferSize: 0, decodedBodySize: 0 },
-      { name: `${ORIGIN}/assets/js/chunk-y.js`, initiatorType: 'script', responseStatus: 404, transferSize: 0, decodedBodySize: 0 },
+      {
+        name: `${ORIGIN}/assets/img/hero-x.webp`,
+        initiatorType: 'img',
+        transferSize: 0,
+        decodedBodySize: 0,
+      },
+      {
+        name: `${ORIGIN}/assets/js/chunk-y.js`,
+        initiatorType: 'script',
+        responseStatus: 404,
+        transferSize: 0,
+        decodedBodySize: 0,
+      },
     ]);
     expect(failedAssetUrls()).toEqual([`${ORIGIN}/assets/js/chunk-y.js`]);
   });
@@ -96,7 +122,12 @@ describe('healBootAssets', () => {
     vi.stubGlobal('fetch', fetchMock);
     document.head.innerHTML = '<link rel="modulepreload" href="/assets/js/vendor-doc.js">';
     stubResourceEntries([
-      { name: `${ORIGIN}/assets/js/lazy-failed.js`, responseStatus: 404, transferSize: 0, decodedBodySize: 0 },
+      {
+        name: `${ORIGIN}/assets/js/lazy-failed.js`,
+        responseStatus: 404,
+        transferSize: 0,
+        decodedBodySize: 0,
+      },
     ]);
 
     await healBootAssets([`${ORIGIN}/assets/js/from-event.js`, 'https://evil.example/assets/x.js']);
@@ -114,9 +145,7 @@ describe('healFailedAssets', () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response('ok'));
     vi.stubGlobal('fetch', fetchMock);
     const url = `${ORIGIN}/assets/js/once-only.js`;
-    stubResourceEntries([
-      { name: url, responseStatus: 404, transferSize: 0, decodedBodySize: 0 },
-    ]);
+    stubResourceEntries([{ name: url, responseStatus: 404, transferSize: 0, decodedBodySize: 0 }]);
 
     await healFailedAssets();
     await healFailedAssets();

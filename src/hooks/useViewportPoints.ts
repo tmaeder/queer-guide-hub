@@ -1,3 +1,4 @@
+import { addBreadcrumb } from '@/lib/sentryClient';
 /**
  * Viewport-aware fetching of point elements (venues, events, restrooms)
  * for the explore map. Returns a GeoJSON FeatureCollection suitable
@@ -18,7 +19,6 @@
 import { mapDebug } from '@/components/map/mapDebug';
 import { calculateDistanceKm } from '@/utils/calculateDistance';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import * as Sentry from '@/lib/sentryClient';
 import { supabase } from '@/integrations/supabase/client';
 import { untypedFrom } from '@/integrations/supabase/untyped';
 import type { ExploreMapFilters, LayerType } from '@/hooks/useExploreMapData';
@@ -303,10 +303,10 @@ async function fetchVenuesInBbox(
 
   const assets = await fetchOptimizedAssets(
     'venue',
-    (data ?? []).map((v: Record<string, unknown>) => String(v.id)),
+    (data ?? []).map((v) => String(v.id)),
   );
 
-  return (data ?? []).map((v: Record<string, unknown>) => {
+  return (data ?? []).map((v) => {
     const images = Array.isArray(v.images) ? (v.images as string[]) : [];
     const logoUrl = typeof v.logo_url === 'string' ? v.logo_url : undefined;
     const isLogo = Boolean(logoUrl);
@@ -432,7 +432,7 @@ export async function fetchEventsInBbox(
 
   // Keep only events with a usable location inside the bbox.
   const rows = (data ?? [])
-    .map((e: Record<string, unknown>) => {
+    .map((e) => {
       let lat = e.latitude;
       let lng = e.longitude;
       if (lat == null && e.venues) {
@@ -443,7 +443,7 @@ export async function fetchEventsInBbox(
       if (lat < bbox.south || lat > bbox.north || lng < bbox.west || lng > bbox.east) return null;
       return { e, lat: Number(lat), lng: Number(lng) };
     })
-    .filter(Boolean) as { e: Record<string, unknown>; lat: number; lng: number }[];
+    .filter((row) => row !== null);
 
   // Social-proof: going-count per event (best-effort; never blocks the map).
   const goingById = new Map<string, number>();
@@ -516,7 +516,7 @@ async function fetchHotelsInBbox(bbox: Bbox): Promise<PointFeature[]> {
     .gte('longitude', bbox.west)
     .lte('longitude', bbox.east);
   if (error) throw error;
-  return (data ?? []).map((h: Record<string, unknown>) => ({
+  return (data ?? []).map((h) => ({
     type: 'Feature' as const,
     geometry: { type: 'Point' as const, coordinates: [Number(h.longitude), Number(h.latitude)] },
     properties: {
@@ -600,7 +600,10 @@ async function fetchRestroomsInBbox(bbox: Bbox): Promise<PointFeature[]> {
   if (error) throw error;
 
   return ((data ?? []) as Record<string, unknown>[])
-    .filter((r) => typeof r.latitude === 'number' && typeof r.longitude === 'number')
+    .filter(
+      (r): r is Record<string, unknown> & { latitude: number; longitude: number } =>
+        typeof r.latitude === 'number' && typeof r.longitude === 'number',
+    )
     .filter(
       (r) =>
         r.latitude >= bbox.south &&
@@ -819,7 +822,7 @@ export function useViewportPoints({
       // Diagnostic breadcrumb. If pins ever silently stop rendering in
       // prod, the Sentry trail will show "fetch returned N venues" so
       // we know whether the bug is in the data path or the renderer.
-      Sentry.addBreadcrumb({
+      addBreadcrumb({
         category: 'venues-map',
         level: 'info',
         message: 'viewport-fetch',

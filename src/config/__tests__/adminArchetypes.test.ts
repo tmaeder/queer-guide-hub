@@ -139,7 +139,7 @@ describe('admin archetype registry', () => {
     const exempt = ADMIN_ARCHETYPES.filter((e) => e.archetype === null).length;
     // The email workspace adds a standard inbox route. The taxonomy directory adds a standard index route. Organisation workspace has its own static route; Business remains a redirect.
     // Process map and content type map add clean G routes.
-    expect({ clean, caveated, exempt }).toEqual({ clean: 30, caveated: 17, exempt: 6 });
+    expect({ clean, caveated, exempt }).toEqual({ clean: 30, caveated: 18, exempt: 6 });
     expect(clean + caveated + exempt).toBe(ADMIN_ARCHETYPES.length);
   });
 

@@ -159,7 +159,7 @@ export function CreateGroupEventDialog({ onCreateEvent, isCreating }: CreateGrou
                     mode="single"
                     selected={startDate}
                     onSelect={setStartDate}
-                    initialFocus
+                    autoFocus
                     style={{ pointerEvents: 'auto' }}
                   />
                 </PopoverContent>
@@ -180,7 +180,7 @@ export function CreateGroupEventDialog({ onCreateEvent, isCreating }: CreateGrou
                     mode="single"
                     selected={endDate}
                     onSelect={setEndDate}
-                    initialFocus
+                    autoFocus
                     style={{ pointerEvents: 'auto' }}
                   />
                 </PopoverContent>

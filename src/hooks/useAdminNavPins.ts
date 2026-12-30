@@ -4,10 +4,10 @@
  * Shared by the sidebar (Pinned pseudo-section) and the command palette.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
+import { createLocalStorageStore } from '@/lib/localStorageStore';
 
 const STORAGE_KEY = 'admin.nav.pins';
-const EVENT = 'admin-nav-pins-changed';
 
 function read(): string[] {
   try {
@@ -20,37 +20,15 @@ function read(): string[] {
   }
 }
 
-function write(pins: string[]) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(pins));
-    window.dispatchEvent(new CustomEvent(EVENT));
-  } catch {
-    // ignore quota / private-mode failures
-  }
+const store = createLocalStorageStore(STORAGE_KEY, read, [] as string[]);
+
+function togglePin(id: string) {
+  const previous = store.getSnapshot();
+  store.set(previous.includes(id) ? previous.filter((x) => x !== id) : [...previous, id]);
 }
 
 export function useAdminNavPins() {
-  const [pins, setPins] = useState<string[]>(read);
-
-  useEffect(() => {
-    const sync = () => setPins(read());
-    window.addEventListener(EVENT, sync);
-    window.addEventListener('storage', sync);
-    return () => {
-      window.removeEventListener(EVENT, sync);
-      window.removeEventListener('storage', sync);
-    };
-  }, []);
-
-  const togglePin = useCallback((id: string) => {
-    setPins((prev) => {
-      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
-      write(next);
-      return next;
-    });
-  }, []);
-
+  const pins = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
   const isPinned = useCallback((id: string) => pins.includes(id), [pins]);
-
   return { pins, togglePin, isPinned };
 }

@@ -70,7 +70,7 @@ describe('ContentListPanel/types', () => {
   });
 
   it('extractStatus returns string or undefined', () => {
-    const r = extractStatus({ status: 'draft' }, 'venues');
+    const r = extractStatus({ status: 'draft' });
     expect(typeof r === 'string' || r === undefined).toBe(true);
   });
 

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { ArrowRight, Clock } from '@/components/icons';
 import { useTranslation } from 'react-i18next';
 import { type SearchHit } from '@/lib/searchClient';
 import { DESTINATIONS, INTENT_NAV } from '@/config/navigation';
@@ -20,17 +21,15 @@ export interface SearchPopoverEmptyProps {
 /** The mock's eyebrow: small, loud, and the one sanctioned wide-tracked type. */
 function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <div className="px-6 pb-2 pt-4 text-2xs font-bold uppercase tracking-label text-muted-foreground">
+    <div className="px-4 pb-2 pt-4 sm:px-6 text-2xs font-bold uppercase tracking-label text-muted-foreground">
       {children}
     </div>
   );
 }
 
-/** Bordered chip that inverts to ink on hover — the mock's only chip state.
- *  It fills rather than lifts: at chip scale a 5px hard shadow is larger than
- *  the chip's own padding and the row turns into a stack of dominoes. */
+/** Compact navigation links; recent queries receive a quiet bordered surface. */
 const CHIP =
-  'inline-flex cursor-pointer items-center gap-2 bg-transparent px-4 py-1.5 text-13 font-bold text-foreground transition-colors hover:bg-foreground hover:text-background';
+  'inline-flex cursor-pointer min-h-10 items-center gap-2 rounded-element bg-transparent px-2 py-2 text-13 font-semibold text-foreground transition-colors hover:bg-surface-container';
 
 export function SearchPopoverEmpty({
   trending,
@@ -52,31 +51,36 @@ export function SearchPopoverEmpty({
   const leftovers = DESTINATIONS.filter((d) => !covered.has(d.to));
 
   return (
-    <div className="min-h-0 flex-1">
+    <div className="flex min-h-0 flex-1 flex-col">
       {recentItems.length > 0 && onSelectRecent && (
         <>
-          <Eyebrow>{t('search.recent', 'Recent')}</Eyebrow>
-          <div className="flex flex-wrap items-center gap-2 px-6 pb-2">
-            {recentItems.map((term, i) => (
-              <button
-                key={`recent-${i}`}
-                type="button"
-                onClick={() => onSelectRecent(term)}
-                className={`${CHIP} max-w-[200px]`}
-              >
-                <span className="truncate">{term}</span>
-              </button>
-            ))}
+          <div className="flex items-center justify-between px-4 pt-4 sm:px-6">
+            <span className="text-2xs font-bold uppercase tracking-label text-muted-foreground">
+              {t('search.recent', 'Recent')}
+            </span>
             {onClearRecents && (
               <button
                 type="button"
                 onClick={onClearRecents}
                 aria-label={t('search.clearRecent', 'Clear')}
-                className="cursor-pointer bg-transparent p-1 text-13 text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                className="min-h-8 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
               >
                 {t('search.clearRecent', 'Clear')}
               </button>
             )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2 px-4 pb-1 sm:px-6">
+            {recentItems.map((term, i) => (
+              <button
+                key={`recent-${i}`}
+                type="button"
+                onClick={() => onSelectRecent(term)}
+                className={`${CHIP} max-w-[200px] border border-border-hairline bg-surface-container/50`}
+              >
+                <Clock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                <span className="truncate">{term}</span>
+              </button>
+            ))}
           </div>
         </>
       )}
@@ -129,6 +133,10 @@ export function SearchPopoverEmpty({
                         <span className="block truncate text-13 text-muted-foreground">{meta}</span>
                       )}
                     </span>
+                    <ArrowRight
+                      className="h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                      aria-hidden
+                    />
                   </button>
                 </li>
               );

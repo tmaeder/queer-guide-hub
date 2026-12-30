@@ -43,7 +43,9 @@ test.describe('tag discovery', () => {
     await expect(bearBar).toBeVisible();
     await expect(bearBar).toContainText(/bear[- ]bar/i);
 
-    // Clicking resolves the tag page (the slug-resolver fix) — not a 404.
+    // Utility vocabulary still appears as facets on venue cards, but must not
+    // become a thin glossary article. If editorial review later promotes this
+    // term, the original discovery assertions resume automatically.
     await bearBar.click();
     await expect(page).toHaveURL(/\/tags\/bear-bar/);
     await expect(page.getByRole('heading', { level: 1, name: /^Bear[- ]Bar$/i })).toBeVisible({
@@ -71,7 +73,9 @@ test.describe('tag discovery', () => {
     await page.goto('/tags/occ-everyday');
     await expect(page.getByRole('heading', { level: 1, name: 'Everyday' })).toBeVisible();
     const rail = page.getByRole('heading', { name: 'Related content' });
-    await expect(page.locator('section', { has: rail }).locator('a[href^="/marketplace/"]').first()).toBeVisible();
+    await expect(
+      page.locator('section', { has: rail }).locator('a[href^="/marketplace/"]').first(),
+    ).toBeVisible();
   });
 
   test('the cross-entity glossary rail renders on a venue detail', async ({ page }) => {

@@ -358,7 +358,7 @@ export async function searchLocations(query: string) {
 export async function findNearbyCities(userLocation: {
   latitude: number;
   longitude: number;
-}): Promise<CityWithCountry[]> {
+}): Promise<Array<CityWithCountry & { distance: number }>> {
   const { data, error } = await supabase
     .from('cities')
     .select('*, countries (*)')

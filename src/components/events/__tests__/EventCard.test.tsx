@@ -10,8 +10,17 @@ vi.mock('@/hooks/useEntityTripStatus', () => ({ useEntityTripStatus: () => ({ da
 vi.mock('@/hooks/useVisitedPlaceLookup', () => ({
   useVisitedPlaceLookup: () => ({ has: () => false, mark: vi.fn() }),
 }));
+vi.mock('@/hooks/useTripCapture', () => ({
+  useTripCapture: () => ({
+    capture: vi.fn(),
+    dialogIntent: null,
+    closeDialog: vi.fn(),
+    isPending: false,
+  }),
+}));
 vi.mock('@/hooks/useActiveTrip', () => ({
   useActiveTrip: () => ({
+    activeTrip: null,
     trip: null,
     addToTrip: vi.fn(),
     removeFromTrip: vi.fn(),

@@ -1,3 +1,4 @@
+import { jsonValue } from '@/lib/jsonValue';
 import { uploadImageToR2 } from '@/lib/uploadImageToR2';
 import { MATCHING_QUERY_KEYS } from '@/lib/intimate/matching';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -115,7 +116,7 @@ export const useProfile = () => {
       const { error } = await supabase
         .from('profiles')
         .update({
-          avatar_config: avatarConfig,
+          avatar_config: jsonValue(avatarConfig),
           avatar_url: null,
           updated_at: new Date().toISOString(),
         })

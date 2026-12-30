@@ -1,3 +1,4 @@
+import { jsonValue } from '@/lib/jsonValue';
 /**
  * autoFileError — fire-and-forget client → feedback-board error filing.
  *
@@ -93,11 +94,13 @@ interface FileErrorArgs {
 // Our own e2e/CI browsers and crawlers file the bulk of board noise; their
 // crashes are either self-inflicted (no WebGL/canvas in headless) or stale-chunk
 // bot re-reports. Real-user environments never match these.
-const NON_HUMAN_UA_RE = /HeadlessChrome|Playwright|Lighthouse|PhantomJS|Electron|bot|spider|crawl|slurp|bingpreview|facebookexternalhit/i;
+const NON_HUMAN_UA_RE =
+  /HeadlessChrome|Playwright|Lighthouse|PhantomJS|Electron|bot|spider|crawl|slurp|bingpreview|facebookexternalhit/i;
 
 // Stale-chunk failures self-heal via lazyRetry's one-time reload for real
 // users; only bots (no sessionStorage persistence) keep re-reporting them.
-const BENIGN_MESSAGE_RE = /stale\/partial chunk|Importing a module script failed|Failed to fetch dynamically imported module|error loading dynamically imported module|'text\/html' is not a valid JavaScript MIME type/i;
+const BENIGN_MESSAGE_RE =
+  /stale\/partial chunk|Importing a module script failed|Failed to fetch dynamically imported module|error loading dynamically imported module|'text\/html' is not a valid JavaScript MIME type/i;
 
 /** Fire-and-forget. Safe to call from any error path — never throws. */
 export function fileError({ kind, error, routePath, extra }: FileErrorArgs): void {
@@ -148,7 +151,7 @@ export function fileError({ kind, error, routePath, extra }: FileErrorArgs): voi
     void supabase
       .rpc('upsert_api_error', {
         p_fingerprint: fingerprint,
-        p_data: payload,
+        p_data: jsonValue(payload),
         p_source: kind,
       })
       .then(undefined, () => {

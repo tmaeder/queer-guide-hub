@@ -1036,7 +1036,7 @@ export function useFlyerScan(options: UseFlyerScanOptions = {}) {
       // `as 'venues'` mirrors useSubmission — community_submissions isn't in the
       // generated table types yet.
       const { data, error } = await supabase
-        .from('community_submissions' as 'venues')
+        .from('community_submissions')
         .insert(payload as never)
         .select('id, content_type, data');
       // PostgREST returns its error as a plain object, not an Error, so a

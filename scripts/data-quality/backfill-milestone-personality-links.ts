@@ -10,8 +10,9 @@
 //   • Unicode word-boundary matching (accent-folded, case-insensitive) so
 //     "Milk" never matches inside "milkman" and "René" matches "Rene".
 //   • HIGH  — a UNIQUE, multi-token full name appearing verbatim in the
-//             milestone TITLE → inserted straight into milestone_links (role
-//             null). Verbatim full-name title matches are unambiguous.
+//             milestone TITLE → inserted straight into milestone_links with
+//             controlled role_kind='subject'. Verbatim full-name title matches
+//             are unambiguous.
 //   • MEDIUM — a unique multi-token full name in the DESCRIPTION only → staged
 //             in milestone_link_proposals for admin review.
 //   • LOW   — a mononym (single-token name, len ≥ 5, TITLE only) OR an
@@ -31,23 +32,23 @@
 //   npx tsx scripts/data-quality/backfill-milestone-personality-links.ts
 //   npx tsx scripts/data-quality/backfill-milestone-personality-links.ts --published-only
 
-import { execFileSync } from 'node:child_process'
+import { execFileSync } from 'node:child_process';
 
-const PROJECT = 'xqeacpakadqfxjxjcewc'
-const DRY_RUN = process.argv.includes('--dry-run')
-const PUBLISHED_ONLY = process.argv.includes('--published-only')
-const BATCH = 100
+const PROJECT = 'xqeacpakadqfxjxjcewc';
+const DRY_RUN = process.argv.includes('--dry-run');
+const PUBLISHED_ONLY = process.argv.includes('--published-only');
+const BATCH = 100;
 
 function token(): string {
-  if (process.env.SUPABASE_PAT) return process.env.SUPABASE_PAT
+  if (process.env.SUPABASE_PAT) return process.env.SUPABASE_PAT;
   const raw = execFileSync('security', ['find-generic-password', '-s', 'Supabase CLI', '-w'], {
     encoding: 'utf8',
-  }).trim()
-  return Buffer.from(raw.replace(/^go-keyring-base64:/, ''), 'base64').toString('utf8')
+  }).trim();
+  return Buffer.from(raw.replace(/^go-keyring-base64:/, ''), 'base64').toString('utf8');
 }
-const TOKEN = token()
+const TOKEN = token();
 
-type SqlRow = Record<string, unknown>
+type SqlRow = Record<string, unknown>;
 async function sql(query: string): Promise<SqlRow[]> {
   const res = await fetch(`https://api.supabase.com/v1/projects/${PROJECT}/database/query`, {
     method: 'POST',
@@ -57,71 +58,67 @@ async function sql(query: string): Promise<SqlRow[]> {
       'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
     },
     body: JSON.stringify({ query }),
-  })
-  if (!res.ok) throw new Error(`mgmt API ${res.status}: ${(await res.text()).slice(0, 400)}`)
-  return res.json() as Promise<SqlRow[]>
+  });
+  if (!res.ok) throw new Error(`mgmt API ${res.status}: ${(await res.text()).slice(0, 400)}`);
+  return res.json() as Promise<SqlRow[]>;
 }
 
-const lit = (s: string) => `'${s.replace(/'/g, "''")}'`
-const fold = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
+const lit = (s: string) => `'${s.replace(/'/g, "''")}'`;
+const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 // Note: in `u`-mode regex, `\-` outside a char class is an invalid escape, so
 // `-` is intentionally NOT escaped here.
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Unicode word-boundary regex on accent-folded text.
 function boundaryRe(foldedName: string): RegExp {
-  return new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(foldedName)}(?![\\p{L}\\p{N}])`, 'u')
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(foldedName)}(?![\\p{L}\\p{N}])`, 'u');
 }
 // Accent-folded word tokens present in a string (for first-token bucketing).
 function wordTokens(foldedText: string): Set<string> {
-  const set = new Set<string>()
-  for (const m of foldedText.matchAll(/[\p{L}\p{N}]+/gu)) set.add(m[0])
-  return set
+  const set = new Set<string>();
+  for (const m of foldedText.matchAll(/[\p{L}\p{N}]+/gu)) set.add(m[0]);
+  return set;
 }
 
 interface Person {
-  id: string
-  name: string
+  id: string;
+  name: string;
 }
 interface Candidate {
-  displayName: string
-  foldedName: string
-  firstToken: string
-  mononym: boolean
-  ambiguous: boolean
-  ids: string[]
-  re: RegExp
+  displayName: string;
+  foldedName: string;
+  firstToken: string;
+  mononym: boolean;
+  ambiguous: boolean;
+  ids: string[];
+  re: RegExp;
 }
 
 async function main() {
-  console.log(`\nBackfill milestone→personality links${DRY_RUN ? ' (DRY RUN)' : ''}\n`)
+  console.log(`\nBackfill milestone→personality links${DRY_RUN ? ' (DRY RUN)' : ''}\n`);
 
   const persons = (await sql(
     `select id, btrim(name) as name from personalities
      where visibility='public' and duplicate_of_id is null
        and name is not null and btrim(name) <> ''`,
-  )) as unknown as Person[]
+  )) as unknown as Person[];
 
   // Group by folded name string → detect ambiguity (same name, >1 person).
-  const byFolded = new Map<string, { displayName: string; ids: string[] }>()
+  const byFolded = new Map<string, { displayName: string; ids: string[] }>();
   for (const p of persons) {
-    const f = fold(p.name)
-    const g = byFolded.get(f)
-    if (g) g.ids.push(p.id)
-    else byFolded.set(f, { displayName: p.name, ids: [p.id] })
+    const f = fold(p.name);
+    const g = byFolded.get(f);
+    if (g) g.ids.push(p.id);
+    else byFolded.set(f, { displayName: p.name, ids: [p.id] });
   }
 
-  const candidates: Candidate[] = []
+  const candidates: Candidate[] = [];
   for (const [foldedName, { displayName, ids }] of byFolded) {
-    const tokens = foldedName.split(/\s+/).filter(Boolean)
-    if (tokens.length === 0) continue
-    const mononym = tokens.length === 1
+    const tokens = foldedName.split(/\s+/).filter(Boolean);
+    if (tokens.length === 0) continue;
+    const mononym = tokens.length === 1;
     // Drop junk / too-short mononyms outright — high false-positive risk.
-    if (mononym && foldedName.length < 5) continue
+    if (mononym && foldedName.length < 5) continue;
     candidates.push({
       displayName,
       foldedName,
@@ -130,49 +127,54 @@ async function main() {
       ambiguous: ids.length > 1,
       ids,
       re: boundaryRe(foldedName),
-    })
+    });
   }
 
-  const byFirstToken = new Map<string, Candidate[]>()
+  const byFirstToken = new Map<string, Candidate[]>();
   for (const c of candidates) {
-    const arr = byFirstToken.get(c.firstToken)
-    if (arr) arr.push(c)
-    else byFirstToken.set(c.firstToken, [c])
+    const arr = byFirstToken.get(c.firstToken);
+    if (arr) arr.push(c);
+    else byFirstToken.set(c.firstToken, [c]);
   }
   console.log(
     `Personalities: ${persons.length} public • candidates: ${candidates.length} ` +
       `(${candidates.filter((c) => c.mononym).length} mononym, ` +
       `${candidates.filter((c) => c.ambiguous).length} ambiguous)`,
-  )
+  );
 
   const milestones = (await sql(
     `select id, title, coalesce(description,'') as description from milestones
      where duplicate_of_id is null${PUBLISHED_ONLY ? " and status='published'" : ''}`,
-  )) as unknown as Array<{ id: string; title: string; description: string }>
-  console.log(`Milestones to scan: ${milestones.length}\n`)
+  )) as unknown as Array<{ id: string; title: string; description: string }>;
+  console.log(`Milestones to scan: ${milestones.length}\n`);
 
   // Existing links + proposals → skip (idempotent, avoid dupes).
-  const existingLinks = new Set<string>()
+  const existingLinks = new Set<string>();
   for (const r of await sql(
     `select milestone_id, entity_id from milestone_links where entity_type='personality'`,
   ))
-    existingLinks.add(`${r.milestone_id}:${r.entity_id}`)
-  const existingProposals = new Set<string>()
+    existingLinks.add(`${r.milestone_id}:${r.entity_id}`);
+  const existingProposals = new Set<string>();
   for (const r of await sql(
     `select milestone_id, entity_id from milestone_link_proposals where entity_type='personality'`,
   ))
-    existingProposals.add(`${r.milestone_id}:${r.entity_id}`)
+    existingProposals.add(`${r.milestone_id}:${r.entity_id}`);
 
-  type Hit = { milestone_id: string; entity_id: string; matched_name: string; field: 'title' | 'description' }
-  const highLinks: Hit[] = []
-  const proposals: Array<Hit & { confidence: 'medium' | 'low' }> = []
-  const seenHigh = new Set<string>()
+  type Hit = {
+    milestone_id: string;
+    entity_id: string;
+    matched_name: string;
+    field: 'title' | 'description';
+  };
+  const highLinks: Hit[] = [];
+  const proposals: Array<Hit & { confidence: 'medium' | 'low' }> = [];
+  const seenHigh = new Set<string>();
 
   for (const m of milestones) {
-    const foldedTitle = fold(m.title || '')
-    const foldedDesc = fold(m.description || '')
-    const titleTokens = wordTokens(foldedTitle)
-    const descTokens = wordTokens(foldedDesc)
+    const foldedTitle = fold(m.title || '');
+    const foldedDesc = fold(m.description || '');
+    const titleTokens = wordTokens(foldedTitle);
+    const descTokens = wordTokens(foldedDesc);
 
     const queueProposal = (
       id: string,
@@ -180,89 +182,105 @@ async function main() {
       confidence: 'medium' | 'low',
       field: 'title' | 'description',
     ) => {
-      const key = `${m.id}:${id}`
-      if (existingLinks.has(key) || existingProposals.has(key)) return
-      existingProposals.add(key) // de-dup within this run too
-      proposals.push({ milestone_id: m.id, entity_id: id, matched_name: displayName, field, confidence })
-    }
+      const key = `${m.id}:${id}`;
+      if (existingLinks.has(key) || existingProposals.has(key)) return;
+      existingProposals.add(key); // de-dup within this run too
+      proposals.push({
+        milestone_id: m.id,
+        entity_id: id,
+        matched_name: displayName,
+        field,
+        confidence,
+      });
+    };
 
     // Only test candidates whose first token appears somewhere in the text.
-    const firstTokens = new Set<string>([...titleTokens, ...descTokens])
+    const firstTokens = new Set<string>([...titleTokens, ...descTokens]);
     for (const ft of firstTokens) {
-      const bucket = byFirstToken.get(ft)
-      if (!bucket) continue
+      const bucket = byFirstToken.get(ft);
+      if (!bucket) continue;
       for (const c of bucket) {
-        const inTitle = titleTokens.has(c.firstToken) && c.re.test(foldedTitle)
-        const inDesc = !inTitle && descTokens.has(c.firstToken) && c.re.test(foldedDesc)
-        if (!inTitle && !inDesc) continue
+        const inTitle = titleTokens.has(c.firstToken) && c.re.test(foldedTitle);
+        const inDesc = !inTitle && descTokens.has(c.firstToken) && c.re.test(foldedDesc);
+        if (!inTitle && !inDesc) continue;
 
         // Mononyms: title-only, always low-confidence review.
         if (c.mononym) {
-          if (!inTitle) continue
-          for (const id of c.ids) queueProposal(id, c.displayName, 'low', 'title')
-          continue
+          if (!inTitle) continue;
+          for (const id of c.ids) queueProposal(id, c.displayName, 'low', 'title');
+          continue;
         }
         // Ambiguous multi-token name: can't pick which person → review each.
         if (c.ambiguous) {
-          for (const id of c.ids) queueProposal(id, c.displayName, 'low', inTitle ? 'title' : 'description')
-          continue
+          for (const id of c.ids)
+            queueProposal(id, c.displayName, 'low', inTitle ? 'title' : 'description');
+          continue;
         }
         // Unique multi-token full name.
-        const id = c.ids[0]
+        const id = c.ids[0];
         if (inTitle) {
-          const key = `${m.id}:${id}`
-          if (existingLinks.has(key) || seenHigh.has(key)) continue
-          seenHigh.add(key)
-          highLinks.push({ milestone_id: m.id, entity_id: id, matched_name: c.displayName, field: 'title' })
+          const key = `${m.id}:${id}`;
+          if (existingLinks.has(key) || seenHigh.has(key)) continue;
+          seenHigh.add(key);
+          highLinks.push({
+            milestone_id: m.id,
+            entity_id: id,
+            matched_name: c.displayName,
+            field: 'title',
+          });
         } else {
-          queueProposal(id, c.displayName, 'medium', 'description')
+          queueProposal(id, c.displayName, 'medium', 'description');
         }
       }
     }
   }
 
   // A pair promoted to a HIGH link must not also sit in the proposal queue.
-  const highKeys = new Set(highLinks.map((h) => `${h.milestone_id}:${h.entity_id}`))
-  const finalProposals = proposals.filter((p) => !highKeys.has(`${p.milestone_id}:${p.entity_id}`))
+  const highKeys = new Set(highLinks.map((h) => `${h.milestone_id}:${h.entity_id}`));
+  const finalProposals = proposals.filter((p) => !highKeys.has(`${p.milestone_id}:${p.entity_id}`));
 
-  console.log(`HIGH (direct milestone_links inserts): ${highLinks.length}`)
+  console.log(`HIGH (direct milestone_links inserts): ${highLinks.length}`);
   console.log(
     `PROPOSALS (staged for review): ${finalProposals.length} ` +
       `(${finalProposals.filter((p) => p.confidence === 'medium').length} medium, ` +
       `${finalProposals.filter((p) => p.confidence === 'low').length} low)\n`,
-  )
+  );
 
   const sample = (arr: Hit[], n: number) =>
-    arr.slice(0, n).forEach((h) => console.log(`   • ${h.matched_name}  [${h.field}]  ms=${h.milestone_id}`))
-  console.log('Sample HIGH links:')
-  sample(highLinks, 12)
-  console.log('\nSample proposals:')
-  sample(finalProposals as Hit[], 12)
+    arr
+      .slice(0, n)
+      .forEach((h) => console.log(`   • ${h.matched_name}  [${h.field}]  ms=${h.milestone_id}`));
+  console.log('Sample HIGH links:');
+  sample(highLinks, 12);
+  console.log('\nSample proposals:');
+  sample(finalProposals as Hit[], 12);
 
   if (DRY_RUN) {
-    console.log('\nDry run — no writes.')
-    return
+    console.log('\nDry run — no writes.');
+    return;
   }
 
   // --- Writes ---------------------------------------------------------------
-  let written = 0
+  let written = 0;
   for (let i = 0; i < highLinks.length; i += BATCH) {
-    const rows = highLinks.slice(i, i + BATCH)
+    const rows = highLinks.slice(i, i + BATCH);
     const values = rows
-      .map((h) => `(${lit(h.milestone_id)}, 'personality', ${lit(h.entity_id)}, null, 0)`)
-      .join(',\n')
+      .map(
+        (h) => `(${lit(h.milestone_id)}, 'personality', ${lit(h.entity_id)}, null, 'subject', 0)`,
+      )
+      .join(',\n');
     await sql(
-      `insert into milestone_links (milestone_id, entity_type, entity_id, role, sort_order)
+      `insert into milestone_links (milestone_id, entity_type, entity_id, role, role_kind, sort_order)
        values ${values}
        on conflict (milestone_id, entity_type, entity_id) do nothing;`,
-    )
-    written += rows.length
-    console.log(`  links: ${written}/${highLinks.length}`)
+    );
+    written += rows.length;
+    console.log(`  links: ${written}/${highLinks.length}`);
   }
 
-  let pwritten = 0
+  let pwritten = 0;
   for (let i = 0; i < finalProposals.length; i += BATCH) {
-    const rows = finalProposals.slice(i, i + BATCH)
+    const rows = finalProposals.slice(i, i + BATCH);
     const values = rows
       .map(
         (p) =>
@@ -270,21 +288,23 @@ async function main() {
             p.field,
           )}, ${lit(p.confidence)})`,
       )
-      .join(',\n')
+      .join(',\n');
     await sql(
       `insert into milestone_link_proposals
          (milestone_id, entity_type, entity_id, matched_name, matched_field, confidence)
        values ${values}
        on conflict (milestone_id, entity_type, entity_id) do nothing;`,
-    )
-    pwritten += rows.length
-    console.log(`  proposals: ${pwritten}/${finalProposals.length}`)
+    );
+    pwritten += rows.length;
+    console.log(`  proposals: ${pwritten}/${finalProposals.length}`);
   }
 
-  console.log(`\nDone. Inserted ${highLinks.length} links, staged ${finalProposals.length} proposals.`)
+  console.log(
+    `\nDone. Inserted ${highLinks.length} links, staged ${finalProposals.length} proposals.`,
+  );
 }
 
 main().catch((e) => {
-  console.error(e)
-  process.exit(1)
-})
+  console.error(e);
+  process.exit(1);
+});

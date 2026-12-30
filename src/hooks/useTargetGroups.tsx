@@ -1,8 +1,9 @@
+import type { Tables } from '@/integrations/supabase/types';
 import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
 export function useTargetGroups() {
-  const [targetGroups, setTargetGroups] = useState<Record<string, unknown>[]>([]);
+  const [targetGroups, setTargetGroups] = useState<Tables<'target_groups'>[]>([]);
   const [loading, setLoading] = useState(false);
 
   /**

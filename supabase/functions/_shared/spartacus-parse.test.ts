@@ -167,3 +167,13 @@ Deno.test('mapCategory never returns "unknown"', () => {
   assertEquals(mapCategory({ vertical: 'saunas' }), 'sauna')
   assertEquals(mapCategory({}), 'other')
 })
+
+Deno.test('detail categories override shared map icons and sauna vertical', () => {
+  assertEquals(mapCategory({ marker: 'bars', label: 'Cafes' }), 'cafe')
+  assertEquals(mapCategory({ marker: 'bars', label: 'Danceclubs' }), 'club')
+  assertEquals(mapCategory({ marker: 'bars', label: 'Restaurants' }), 'restaurant')
+  assertEquals(mapCategory({ marker: 'sauna', label: 'Sex Shops/Blue Movies', vertical: 'saunas' }), 'shop')
+  assertEquals(mapCategory({ marker: 'sauna', label: 'Massage', vertical: 'saunas' }), 'other')
+  assertEquals(mapCategory({ marker: 'bars', label: "Men's Clubs" }), 'cruising')
+  assertEquals(mapCategory({ marker: 'shops', label: 'Travel And Transport' }), 'other')
+})

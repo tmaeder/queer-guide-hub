@@ -53,12 +53,12 @@ import type { AppNode, AppEdge } from './types';
 interface LatestRun {
   id: string;
   status: string;
-  started_at?: string;
+  started_at?: string | null;
   created_at: string;
   items_total?: number;
   items_succeeded?: number;
-  error_message?: string;
-  pipeline_version?: number;
+  error_message?: string | null;
+  pipeline_version?: number | null;
 }
 
 interface Props {
@@ -124,7 +124,7 @@ interface Props {
   setLogDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
   // metrics
   viewingRunId: string | null;
-  latestRun: LatestRun | undefined;
+  latestRun: LatestRun | null | undefined;
   validationCount: number;
   // navigation
   navigate: (path: string) => void;

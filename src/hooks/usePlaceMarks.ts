@@ -34,7 +34,7 @@ export function useMyPlaceMarks() {
     queryKey: user ? QK.all(user.id) : ['place_marks', 'anon'],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await untypedFrom('user_place_marks')
+      const { data, error } = await untypedFrom<PlaceMark>('user_place_marks')
         .select('*')
         .order('marked_at', { ascending: false });
       if (error) throw error;
@@ -46,10 +46,11 @@ export function useMyPlaceMarks() {
 export function useEntityMarks(entity_type: PlaceMarkEntity, entity_id: string | undefined) {
   const { user } = useAuth();
   return useQuery({
-    queryKey: user && entity_id ? QK.forEntity(user.id, entity_type, entity_id) : ['place_marks', 'noop'],
+    queryKey:
+      user && entity_id ? QK.forEntity(user.id, entity_type, entity_id) : ['place_marks', 'noop'],
     enabled: !!user && !!entity_id,
     queryFn: async () => {
-      const { data, error } = await untypedFrom('user_place_marks')
+      const { data, error } = await untypedFrom<PlaceMark>('user_place_marks')
         .select('*')
         .eq('entity_type', entity_type)
         .eq('entity_id', entity_id!);
@@ -71,7 +72,7 @@ export function useTogglePlaceMark() {
       note?: string;
     }) => {
       if (!user) throw new Error('Not signed in');
-      const { data: existing } = await untypedFrom('user_place_marks')
+      const { data: existing } = await untypedFrom<PlaceMark>('user_place_marks')
         .select('id')
         .eq('user_id', user.id)
         .eq('entity_type', input.entity_type)
@@ -80,11 +81,13 @@ export function useTogglePlaceMark() {
         .maybeSingle();
 
       if (existing) {
-        const { error } = await untypedFrom('user_place_marks').delete().eq('id', existing.id);
+        const { error } = await untypedFrom<PlaceMark>('user_place_marks')
+          .delete()
+          .eq('id', existing.id);
         if (error) throw error;
         return { removed: true };
       }
-      const { error } = await untypedFrom('user_place_marks').insert({
+      const { error } = await untypedFrom<PlaceMark>('user_place_marks').insert({
         user_id: user.id,
         entity_type: input.entity_type,
         entity_id: input.entity_id,
@@ -101,11 +104,7 @@ export function useTogglePlaceMark() {
   });
 }
 
-export function useFootprintEntities(ids: {
-  venue: string[];
-  event: string[];
-  village: string[];
-}) {
+export function useFootprintEntities(ids: { venue: string[]; event: string[]; village: string[] }) {
   const enabled = ids.venue.length + ids.event.length + ids.village.length > 0;
   return useQuery({
     queryKey: ['footprint-entities', ids],
@@ -194,7 +193,9 @@ export function useCityMarkableTotals(city_id: string | undefined) {
     queryKey: city_id ? QK.cityTotals(city_id) : ['city_markable_totals', 'noop'],
     enabled: !!city_id,
     queryFn: async () => {
-      const { data, error } = await untypedSupabase.rpc('city_markable_totals', { p_city_id: city_id! });
+      const { data, error } = await untypedSupabase.rpc('city_markable_totals', {
+        p_city_id: city_id!,
+      });
       if (error) throw error;
       return (data || []) as Array<{ entity_type: PlaceMarkEntity; total: number }>;
     },

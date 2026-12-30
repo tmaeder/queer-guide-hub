@@ -88,7 +88,8 @@ export function useInboxUnreadCount() {
 // One private channel per signed-in user, shared by every mounted consumer.
 // The DB sends `inbox_changed` to `inbox:<user_id>` whenever anything that
 // feeds this user's inbox changes (migration 99991795368571).
-let shared: { userId: string; refs: number; teardown: () => void } | null = null;
+type Client = ReturnType<typeof useQueryClient>;
+let shared: { userId: string; clients: Map<Client, number>; teardown: () => void } | null = null;
 
 /**
  * Keeps the inbox caches fresh. Mount it once per screen (the header does);
@@ -107,13 +108,17 @@ export function useInboxRealtime() {
     }
     if (!shared) {
       let timer: ReturnType<typeof setTimeout> | undefined;
+      const clients = new Map<Client, number>();
       const invalidate = () => {
+        if (shared?.clients !== clients) return;
         clearTimeout(timer);
         // Coalesce bursts (one message pings sender and recipient, a read
         // clears several rows) into a single refetch.
         timer = setTimeout(() => {
-          void queryClient.invalidateQueries({ queryKey: ['inbox-feed', userId] });
-          void queryClient.invalidateQueries({ queryKey: countKey(userId) });
+          for (const client of clients.keys()) {
+            void client.invalidateQueries({ queryKey: ['inbox-feed', userId] });
+            void client.invalidateQueries({ queryKey: countKey(userId) });
+          }
         }, 250);
       };
       const channel = supabase
@@ -122,7 +127,7 @@ export function useInboxRealtime() {
         .subscribe();
       shared = {
         userId,
-        refs: 0,
+        clients,
         teardown: () => {
           clearTimeout(timer);
           void supabase.removeChannel(channel);
@@ -130,13 +135,19 @@ export function useInboxRealtime() {
       };
     }
     const entry = shared;
-    entry.refs += 1;
+    entry.clients.set(queryClient, (entry.clients.get(queryClient) ?? 0) + 1);
     return () => {
-      entry.refs -= 1;
-      if (entry.refs === 0 && shared === entry) {
-        entry.teardown();
-        shared = null;
-      }
+      const remaining = (entry.clients.get(queryClient) ?? 1) - 1;
+      if (remaining) entry.clients.set(queryClient, remaining);
+      else entry.clients.delete(queryClient);
+      // A StrictMode replay can reclaim this private topic before unsubscribe starts.
+      if (!entry.clients.size)
+        queueMicrotask(() => {
+          if (!entry.clients.size && shared === entry) {
+            shared = null;
+            entry.teardown();
+          }
+        });
     };
   }, [user?.id, queryClient]);
 }

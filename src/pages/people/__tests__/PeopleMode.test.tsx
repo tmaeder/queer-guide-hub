@@ -7,7 +7,14 @@ import { renderWithProviders, screen } from '@/test/test-utils';
 const metaCalls: { title?: string; canonicalPath?: string }[] = [];
 
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (k: string, d?: string) => d ?? k }),
+  useTranslation: () => ({
+    t: (k: string, d?: string | { defaultValue?: string; city?: string }) =>
+      typeof d === 'string' ? d : (d?.defaultValue?.replace('{{city}}', d.city ?? '') ?? k),
+  }),
+}));
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'me' }, loading: false }) }));
+vi.mock('@/hooks/useIntentLocation', () => ({
+  useIntentLocation: () => ({ cityId: 'city-1', cityName: 'Zürich', loading: false }),
 }));
 // MeetNav (via MeetNavBar) is real page chrome here, and it reads the signed-in
 // user to decide whether the Dating tab shows. These specs render
@@ -20,7 +27,19 @@ vi.mock('@/hooks/useMeta', () => ({
   },
 }));
 vi.mock('../PeopleModeView', () => ({
-  PeopleModeView: ({ mode }: { mode: string }) => <div data-testid="mode-view">{mode}</div>,
+  PeopleModeView: ({
+    mode,
+    cityId,
+    tripId,
+  }: {
+    mode: string;
+    cityId?: string;
+    tripId?: string;
+  }) => (
+    <div data-testid="mode-view" data-city={cityId} data-trip={tripId}>
+      {mode}
+    </div>
+  ),
 }));
 vi.mock('../NearbyView', () => ({ NearbyView: () => <div data-testid="nearby-view">nearby</div> }));
 vi.mock('@/components/messaging/VibeEditor', () => ({ VibeEditor: () => null }));
@@ -38,6 +57,14 @@ describe('PeopleMode', () => {
   it('renders the travel matching view', () => {
     renderWithProviders(<PeopleMode tab="travel" />);
     expect(screen.getByTestId('mode-view')).toHaveTextContent('travel');
+  });
+
+  it('preserves explicit trip and city context in travel discovery', () => {
+    renderWithProviders(<PeopleMode tab="travel" />, {
+      route: '/people/travel?tripId=trip-1&city=zurich',
+    });
+    expect(screen.getByTestId('mode-view')).toHaveAttribute('data-city', 'city-1');
+    expect(screen.getByTestId('mode-view')).toHaveAttribute('data-trip', 'trip-1');
   });
 
   it('renders the nearby view', () => {

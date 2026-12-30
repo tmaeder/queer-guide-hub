@@ -424,7 +424,12 @@ Deno.serve(async (req: Request) => {
       }
 
       if (skipGated) gatedProposals.length = 0
-      if (gatedProposals.length) update.needs_attention = true
+      // Do not resurrect needs_attention when every generated proposal has already
+      // been rejected. Open proposals still keep the flag because this composer
+      // intentionally refreshes them when its grounding changes.
+      if (gatedProposals.some((g) => guard.blocked(c.id, g.field, g.value) !== 'rejected')) {
+        update.needs_attention = true
+      }
 
       if (!dryRun) {
         await supabase.from('cities').update(update).eq('id', c.id)

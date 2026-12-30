@@ -1,7 +1,7 @@
 // Versioned junk phrase list for the news sanitizer.
 // Bump JUNK_PHRASES_VERSION when adding/removing entries so audit logs stay coherent.
 
-export const JUNK_PHRASES_VERSION = '2026.08.03.1'
+export const JUNK_PHRASES_VERSION = '2026.11.26.1'
 
 // Exact-match snippets stripped wholesale (case-insensitive). Order matters: longer first.
 export const EXACT_PHRASES: ReadonlyArray<string> = [

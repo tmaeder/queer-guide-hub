@@ -6612,6 +6612,7 @@
     }
   },
   "country": {
+    "overview": "Vue d’ensemble",
     "loading": "Chargement du pays…",
     "planTrip": "Planifier un voyage en {{country}}",
     "similar": "Plus de destinations",
@@ -6648,6 +6649,7 @@
       "cities": "Villes"
     },
     "section": {
+      "about": "À propos de {{country}}",
       "rights": "Droits et sécurité",
       "cities": "Villes",
       "venues": "Lieux",
@@ -6659,8 +6661,7 @@
       "news": "Actualités",
       "map": "Carte",
       "history": "[FR] Legal record",
-      "historyNote": "[FR] What changed and when. Safety information without a date is not safety information.",
-      "about": "À propos de {{country}}"
+      "historyNote": "[FR] What changed and when. Safety information without a date is not safety information."
     },
     "practical": {
       "languages": "Langues",
@@ -6768,7 +6769,6 @@
       "body": "[FR] Every country page carries the same legal breakdown, from the same sources, with the date it was checked.",
       "rights": "[FR] Rights across the world"
     },
-    "overview": "Vue d’ensemble",
     "gallery": {
       "allTypes": "Tous les types",
       "verifiedOnly": "Lieux vérifiés uniquement",
@@ -7463,6 +7463,10 @@
       "messageName": "Écrire à {{name}}",
       "message": "Message",
       "allFriends": "Tous les amis"
+    },
+    "nav": {
+      "connect": "Créer des liens",
+      "label": "Rubriques Membres"
     }
   },
   "hub": {
@@ -7540,7 +7544,9 @@
       "tripsDrawer": {
         "title": "Tes voyages"
       },
-      "yearsAgo": "il y a {{count}} ans"
+      "yearsAgo": "il y a {{count}} ans",
+      "context": "Histoire queer et actualités enregistrées",
+      "contextCount": "Contexte · {{count}}"
     },
     "contacts": {
       "title": "Contacts",
@@ -7595,14 +7601,25 @@
       "nextTrip": "Prochain voyage",
       "allTrips": "Tous les voyages",
       "nothingNeedsYou": "Rien ne vous attend pour l’instant.",
-      "meet": "Rencontrer"
+      "meet": "Rencontrer",
+      "allCaughtUpDescription": "Les nouveaux messages, demandes et projets apparaîtront ici.",
+      "continueTrip": "Continuer à organiser",
+      "description": "Messages, projets et demandes à suivre."
     },
     "messages": {
       "chats": "Discussions",
-      "people": "Personnes"
+      "people": "Personnes",
+      "description": "Discussions, courrier et alertes au même endroit.",
+      "inboxDescription": "Vos discussions, votre courrier et vos actualités."
     },
     "plans": {
-      "trips": "Tes voyages"
+      "trips": "Tes voyages",
+      "description": "Vos engagements, votre calendrier queer et vos voyages.",
+      "sections": {
+        "calendar": "Calendrier",
+        "label": "Vue des projets",
+        "trips": "Voyages"
+      }
     },
     "progress": {
       "description": "Missions, niveau, séries et reconnaissance. Visible par toi seul·e."
@@ -7614,6 +7631,33 @@
       "progressEmpty": "Aucune mission en cours.",
       "nextMission": "Prochaine mission",
       "post": "Publier"
+    },
+    "saved": {
+      "alertFailed": "Impossible de modifier l’alerte",
+      "all": "Tout",
+      "browseEvents": "Explorer les événements",
+      "browsePlaces": "Explorer les lieux",
+      "count": "Éléments enregistrés · {{count}}",
+      "deleteFailed": "Impossible de supprimer la recherche",
+      "deleteSearch": "Supprimer la recherche enregistrée",
+      "description": "Vos lieux, événements, produits, récits et recherches enregistrés.",
+      "disableAlert": "Désactiver l’alerte",
+      "emptyDescription": "Enregistrez des lieux, événements, produits et récits pour les retrouver ici.",
+      "emptyTitle": "Aucun élément enregistré",
+      "enableAlert": "Activer l’alerte",
+      "events": "Événements",
+      "filter": "Type d’élément",
+      "filteredNews": "Actualités filtrées",
+      "gridView": "Grille",
+      "listView": "Liste",
+      "loading": "Chargement des favoris…",
+      "noSearches": "Aucune recherche enregistrée",
+      "noSearchesDescription": "Enregistrez une recherche dans Actualités pour la retrouver ici.",
+      "places": "Lieux",
+      "searchCount": "Recherches enregistrées · {{count}}",
+      "searches": "Recherches",
+      "shop": "Boutique",
+      "stories": "Récits"
     }
   },
   "city": {
@@ -7706,7 +7750,11 @@
       "law-criminalization": "Criminalisation",
       "depathologization": "Dépathologisation",
       "persecution-destruction": "Persécution / Destruction",
-      "other": "Autre"
+      "other": "Autre",
+      "culture-media": "Culture / Media",
+      "politics-representation": "Politics / Representation",
+      "health-aids": "Health / AIDS",
+      "community-institution": "Community / Institution"
     },
     "impact": {
       "positive": "Progrès",
@@ -9081,7 +9129,11 @@
     "safety": {
       "short": "Rencontrez-vous avec consentement, vérifiez la loi locale et prévoyez une porte de sortie.",
       "guideShort": "Guide du cruising",
-      "healthShort": "Santé sexuelle"
+      "healthShort": "Santé sexuelle",
+      "body": "Le consentement mutuel est indispensable. Respectez les autres usagers. Vérifiez la loi locale, protégez votre vie privée et prévoyez comment partir.",
+      "guide": "Lire le guide de drague",
+      "health": "guide de santé sexuelle",
+      "healthLead": "ou consulter le"
     },
     "intro": "Trouvez tous les lieux cruising répertoriés et les profils de rencontres activés dans une seule vue. Les gens n'apparaissent que sous forme de zones urbaines approximatives ; les spots utilisent leurs coordonnées répertoriées.",
     "eyebrow": "Privé · adultes connectés",

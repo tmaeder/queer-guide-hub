@@ -91,9 +91,10 @@ export function AuditLog({ sourceTable, sourceId }: AuditLogProps) {
   const { entries, loading, error, totalCount, loadForContent, loadGlobal } = useCMSAudit();
   const [searchParams, setSearchParams] = useSearchParams();
   const sinceParam = searchParams.get('since');
-  const since: SinceOption = (['24h', '7d', '30d'] as const).includes(sinceParam as SinceOption)
-    ? (sinceParam as SinceOption)
-    : 'all';
+  const since: SinceOption =
+    sinceParam === '24h' || sinceParam === '7d' || sinceParam === '30d'
+      ? (sinceParam as SinceOption)
+      : 'all';
   const [actionFilter, setActionFilter] = useState<string>('all');
   const [page, setPage] = useState(1);
 

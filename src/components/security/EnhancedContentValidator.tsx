@@ -1,3 +1,4 @@
+import { jsonValue } from '@/lib/jsonValue';
 import { supabase } from '@/integrations/supabase/client';
 
 interface ContentValidationResult {
@@ -67,7 +68,7 @@ export class EnhancedContentValidator {
       await supabase.rpc('log_security_event', {
         p_event_type: eventType,
         p_user_id: userId || '',
-        p_metadata: metadata,
+        p_metadata: jsonValue(metadata),
         p_severity: severity,
       });
     } catch (error) {

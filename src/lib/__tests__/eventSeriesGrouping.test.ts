@@ -188,6 +188,24 @@ describe('search_events', () => {
     expect(children).toContain('p_start is not null');
     expect(children).toContain('p_end is not null');
   });
+
+  it('uses city_id first and only falls back to exact city text with country evidence', () => {
+    expect(lower).toMatch(/e\.city_id\s*=\s*p_city_id/);
+    expect(lower).toMatch(/e\.city_id\s+is\s+null/);
+    expect(lower).toMatch(/p_country_id\s+is\s+not\s+null/);
+    expect(lower).toMatch(/e\.country_id\s*=\s*p_country_id/);
+    expect(lower).toMatch(
+      /immutable_unaccent\(lower\(btrim\(e\.city\)\)\)\s*=\s*public\.immutable_unaccent\(lower\(btrim\(p_city\)\)\)/,
+    );
+  });
+
+  it('does not permit a fuzzy namesake fallback when city_id is supplied', () => {
+    const idBranch = lower.slice(
+      lower.indexOf('(p_city_id is not null'),
+      lower.indexOf('or (p_city_id is null'),
+    );
+    expect(idBranch).not.toMatch(/ilike/);
+  });
 });
 
 describe('run_event_programme_link', () => {

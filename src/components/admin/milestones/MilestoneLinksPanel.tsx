@@ -16,6 +16,24 @@ import { untypedFrom } from '@/integrations/supabase/untyped';
 import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
 
 type LinkEntityType = 'personality' | 'event' | 'venue' | 'news' | 'organization';
+type LinkRole =
+  | 'subject'
+  | 'participant'
+  | 'organizer'
+  | 'decision-maker'
+  | 'affected-person'
+  | 'location'
+  | 'coverage';
+
+const LINK_ROLES: LinkRole[] = [
+  'subject',
+  'participant',
+  'organizer',
+  'decision-maker',
+  'affected-person',
+  'location',
+  'coverage',
+];
 
 const ENTITY_TABLES: Record<LinkEntityType, { table: string; nameCol: string }> = {
   personality: { table: 'personalities', nameCol: 'name' },
@@ -30,6 +48,7 @@ interface LinkRow {
   entity_type: LinkEntityType;
   entity_id: string;
   role: string | null;
+  role_kind: LinkRole | null;
   sort_order: number;
   resolved_name?: string;
 }
@@ -43,13 +62,14 @@ export function MilestoneLinksPanel({ milestoneId }: { milestoneId: string }) {
   const qc = useQueryClient();
   const [type, setType] = useState<LinkEntityType>('personality');
   const [search, setSearch] = useState('');
+  const [roleKind, setRoleKind] = useState<LinkRole>('subject');
   const [role, setRole] = useState('');
 
   const { data: links } = useQuery({
     queryKey: ['milestone-links', milestoneId],
     queryFn: async (): Promise<LinkRow[]> => {
       const { data, error } = await untypedFrom('milestone_links')
-        .select('id, entity_type, entity_id, role, sort_order')
+        .select('id, entity_type, entity_id, role, role_kind, sort_order')
         .eq('milestone_id', milestoneId)
         .order('sort_order');
       if (error) throw error;
@@ -59,7 +79,10 @@ export function MilestoneLinksPanel({ milestoneId }: { milestoneId: string }) {
         const ids = rows.filter((r) => r.entity_type === t).map((r) => r.entity_id);
         if (!ids.length) continue;
         const { table, nameCol } = ENTITY_TABLES[t];
-        const { data: named } = await untypedFrom(table).select(`id, ${nameCol}`).in('id', ids);
+        const { data: named } = await untypedFrom(table)
+          .select(`id, ${nameCol}`)
+          .in('id', ids)
+          .overrideTypes<Record<string, string>[], { merge: false }>();
         const byId = new Map(
           ((named ?? []) as Array<Record<string, string>>).map((n) => [n.id, n[nameCol]]),
         );
@@ -77,7 +100,8 @@ export function MilestoneLinksPanel({ milestoneId }: { milestoneId: string }) {
       const { data, error } = await untypedFrom(table)
         .select(`id, ${nameCol}`)
         .ilike(nameCol, `%${search.trim()}%`)
-        .limit(8);
+        .limit(8)
+        .overrideTypes<Record<string, string>[], { merge: false }>();
       if (error) throw error;
       return (data ?? []) as Array<Record<string, string>>;
     },
@@ -90,6 +114,7 @@ export function MilestoneLinksPanel({ milestoneId }: { milestoneId: string }) {
         entity_type: type,
         entity_id: entityId,
         role: role.trim() || null,
+        role_kind: roleKind,
         sort_order: links?.length ?? 0,
       });
       if (error) throw error;
@@ -123,7 +148,11 @@ export function MilestoneLinksPanel({ milestoneId }: { milestoneId: string }) {
             <Badge variant="outline">{l.entity_type}</Badge>
             <span className="min-w-0 flex-1 truncate text-sm">
               {l.resolved_name ?? l.entity_id}
-              {l.role ? <span className="text-muted-foreground"> — {l.role}</span> : null}
+              <span className="text-muted-foreground">
+                {' — '}
+                {l.role_kind ?? 'role review needed'}
+                {l.role ? ` · ${l.role}` : ''}
+              </span>
             </span>
             <Button
               variant="ghost"
@@ -167,9 +196,21 @@ export function MilestoneLinksPanel({ milestoneId }: { milestoneId: string }) {
         <Input
           value={role}
           onChange={(e) => setRole(e.target.value)}
-          placeholder="Role (optional), e.g. Beteiligte am Aufstand"
-          aria-label="Role"
+          placeholder="Role note (optional)"
+          aria-label="Role note"
         />
+        <Select value={roleKind} onValueChange={(v) => setRoleKind(v as LinkRole)}>
+          <SelectTrigger aria-label="Controlled link role">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {LINK_ROLES.map((item) => (
+              <SelectItem key={item} value={item}>
+                {item}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         {!!suggestions?.length && (
           <ul className="flex flex-col">
             {suggestions.map((s) => (

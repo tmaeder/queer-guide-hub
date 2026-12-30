@@ -5,7 +5,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { TextField } from '../TextField';
 
-const field = { name: 'title', label: 'Title', type: 'text' } as never;
+const field = { group: 'basic', name: 'title', label: 'Title', type: 'text' } as const;
 
 describe('TextField', () => {
   it('renders input', () => {
@@ -19,7 +19,7 @@ describe('TextField', () => {
     expect(onChange).toHaveBeenCalledWith('X');
   });
   it('prepends https:// on url blur', () => {
-    const urlField = { ...field, type: 'url' } as never;
+    const urlField = { ...field, type: 'url' } as const;
     const onChange = vi.fn();
     render(<TextField field={urlField} value="example.com" onChange={onChange} />);
     fireEvent.blur(screen.getByLabelText('Title'));

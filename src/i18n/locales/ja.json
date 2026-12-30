@@ -6608,6 +6608,7 @@
     }
   },
   "country": {
+    "overview": "概要",
     "loading": "国を読み込み中…",
     "planTrip": "{{country}}への旅行を計画",
     "similar": "その他の旅行先",
@@ -6644,6 +6645,7 @@
       "cities": "都市"
     },
     "section": {
+      "about": "{{country}}について",
       "rights": "権利と安全",
       "cities": "都市",
       "venues": "施設",
@@ -6655,8 +6657,7 @@
       "news": "ニュース",
       "map": "地図",
       "history": "[JA] Legal record",
-      "historyNote": "[JA] What changed and when. Safety information without a date is not safety information.",
-      "about": "{{country}}について"
+      "historyNote": "[JA] What changed and when. Safety information without a date is not safety information."
     },
     "practical": {
       "languages": "言語",
@@ -6764,7 +6765,6 @@
       "body": "[JA] Every country page carries the same legal breakdown, from the same sources, with the date it was checked.",
       "rights": "[JA] Rights across the world"
     },
-    "overview": "概要",
     "gallery": {
       "allTypes": "すべての種類",
       "verifiedOnly": "確認済みの施設のみ",
@@ -7459,6 +7459,10 @@
       "messageName": "{{name}}にメッセージ",
       "message": "メッセージ",
       "allFriends": "すべての友達"
+    },
+    "nav": {
+      "connect": "つながる",
+      "label": "メンバーのセクション"
     }
   },
   "hub": {
@@ -7536,7 +7540,9 @@
       "tripsDrawer": {
         "title": "あなたの旅行"
       },
-      "yearsAgo": "{{count}}年前"
+      "yearsAgo": "{{count}}年前",
+      "context": "クィアの歴史と保存したニュース",
+      "contextCount": "関連情報 · {{count}}"
     },
     "contacts": {
       "title": "連絡先",
@@ -7591,14 +7597,25 @@
       "nextTrip": "次の旅行",
       "allTrips": "すべての旅行",
       "nothingNeedsYou": "今は対応が必要なものはありません。",
-      "meet": "出会う"
+      "meet": "出会う",
+      "allCaughtUpDescription": "新しいメッセージ、リクエスト、今後の予定がここに表示されます。",
+      "continueTrip": "計画を続ける",
+      "description": "確認が必要なメッセージ、予定、リクエスト。"
     },
     "messages": {
       "chats": "チャット",
-      "people": "ユーザー"
+      "people": "ユーザー",
+      "description": "会話、メール、通知をまとめて確認。",
+      "inboxDescription": "会話、メール、最新情報。"
     },
     "plans": {
-      "trips": "あなたの旅行"
+      "trips": "あなたの旅行",
+      "description": "予定、クィアカレンダー、旅行。",
+      "sections": {
+        "calendar": "カレンダー",
+        "label": "予定の表示",
+        "trips": "旅行"
+      }
     },
     "progress": {
       "description": "ミッション、レベル、連続記録、表彰。あなただけに表示されます。"
@@ -7610,6 +7627,33 @@
       "progressEmpty": "未完了のミッションはありません。",
       "nextMission": "次のミッション",
       "post": "投稿"
+    },
+    "saved": {
+      "alertFailed": "通知を更新できませんでした",
+      "all": "すべて",
+      "browseEvents": "イベントを見る",
+      "browsePlaces": "場所を見る",
+      "count": "保存済み {{count}} 件",
+      "deleteFailed": "検索を削除できませんでした",
+      "deleteSearch": "保存した検索を削除",
+      "description": "保存した場所、イベント、商品、ストーリー、検索。",
+      "disableAlert": "通知をオフにする",
+      "emptyDescription": "場所、イベント、商品、ストーリーを保存するとここに表示されます。",
+      "emptyTitle": "まだ保存されていません",
+      "enableAlert": "通知をオンにする",
+      "events": "イベント",
+      "filter": "保存項目の種類",
+      "filteredNews": "絞り込んだニュース",
+      "gridView": "グリッド表示",
+      "listView": "リスト表示",
+      "loading": "保存項目を読み込み中…",
+      "noSearches": "保存した検索はありません",
+      "noSearchesDescription": "ニュースで検索を保存するとここから開けます。",
+      "places": "場所",
+      "searchCount": "保存した検索 {{count}} 件",
+      "searches": "検索",
+      "shop": "ショップ",
+      "stories": "ストーリー"
     }
   },
   "city": {
@@ -7702,7 +7746,11 @@
       "law-criminalization": "犯罪化",
       "depathologization": "脱病理化",
       "persecution-destruction": "迫害・破壊",
-      "other": "その他"
+      "other": "その他",
+      "culture-media": "Culture / Media",
+      "politics-representation": "Politics / Representation",
+      "health-aids": "Health / AIDS",
+      "community-institution": "Community / Institution"
     },
     "impact": {
       "positive": "前進",
@@ -9076,7 +9124,11 @@
     "safety": {
       "short": "同意のうえで会い、現地の法律を確認し、退出の手段を用意しましょう。",
       "guideShort": "クルージングガイド",
-      "healthShort": "性の健康"
+      "healthShort": "性の健康",
+      "body": "双方の同意が必要です。共有の場では周囲の人に配慮し、現地の法律を確認し、プライバシーを守り、帰る方法を考えておきましょう。",
+      "guide": "クルージングガイドを読む",
+      "health": "性の健康ガイド",
+      "healthLead": "または次を確認"
     },
     "loading": "プライベート クルージング ガイドを開く",
     "eyebrow": "プライベート · サインインした大人",

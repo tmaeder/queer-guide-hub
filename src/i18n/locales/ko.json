@@ -6608,6 +6608,7 @@
     }
   },
   "country": {
+    "overview": "개요",
     "loading": "국가 불러오는 중…",
     "planTrip": "{{country}} 여행 계획",
     "similar": "더 많은 여행지",
@@ -6644,6 +6645,7 @@
       "cities": "도시"
     },
     "section": {
+      "about": "{{country}} 소개",
       "rights": "권리 및 안전",
       "cities": "도시",
       "venues": "장소",
@@ -6655,8 +6657,7 @@
       "news": "뉴스",
       "map": "지도",
       "history": "법적 기록",
-      "historyNote": "무엇이 언제 바뀌었는지예요. 날짜 없는 안전 정보는 안전 정보가 아니에요.",
-      "about": "{{country}} 소개"
+      "historyNote": "무엇이 언제 바뀌었는지예요. 날짜 없는 안전 정보는 안전 정보가 아니에요."
     },
     "practical": {
       "languages": "언어",
@@ -6764,7 +6765,6 @@
       "body": "모든 국가 페이지는 같은 구성으로, 같은 출처의 법적 내용을 다루고, 확인한 날짜를 밝혀요.",
       "rights": "세계의 권리"
     },
-    "overview": "개요",
     "gallery": {
       "allTypes": "모든 유형",
       "verifiedOnly": "확인된 장소만",
@@ -7459,6 +7459,10 @@
       "messageName": "{{name}}에게 메시지",
       "message": "메시지",
       "allFriends": "모든 친구"
+    },
+    "nav": {
+      "connect": "연결하기",
+      "label": "사람 섹션"
     }
   },
   "hub": {
@@ -7536,7 +7540,9 @@
       "tripsDrawer": {
         "title": "내 여행"
       },
-      "yearsAgo": "{{count}} 년 전"
+      "yearsAgo": "{{count}} 년 전",
+      "context": "퀴어 역사와 저장한 뉴스",
+      "contextCount": "관련 정보 · {{count}}"
     },
     "contacts": {
       "title": "연락처",
@@ -7591,14 +7597,25 @@
       "nextTrip": "다음 여행",
       "allTrips": "모든 여행",
       "nothingNeedsYou": "지금 처리할 일이 없습니다.",
-      "meet": "만나기"
+      "meet": "만나기",
+      "allCaughtUpDescription": "새 메시지와 요청, 예정된 계획이 여기에 표시됩니다.",
+      "continueTrip": "계속 계획하기",
+      "description": "확인이 필요한 메시지, 계획, 요청."
     },
     "messages": {
       "chats": "채팅",
-      "people": "사람들"
+      "people": "사람들",
+      "description": "대화, 메일, 알림을 한곳에서 확인하세요.",
+      "inboxDescription": "내 대화, 메일, 새 소식."
     },
     "plans": {
-      "trips": "내 여행"
+      "trips": "내 여행",
+      "description": "내 일정, 퀴어 달력, 여행.",
+      "sections": {
+        "calendar": "달력",
+        "label": "계획 보기",
+        "trips": "여행"
+      }
     },
     "progress": {
       "description": "미션, 레벨, 연속 기록, 인정. 나만 볼 수 있습니다."
@@ -7610,6 +7627,33 @@
       "progressEmpty": "진행 중인 미션이 없습니다.",
       "nextMission": "다음 미션",
       "post": "게시"
+    },
+    "saved": {
+      "alertFailed": "알림을 변경하지 못했습니다",
+      "all": "전체",
+      "browseEvents": "행사 둘러보기",
+      "browsePlaces": "장소 둘러보기",
+      "count": "저장한 항목 {{count}}개",
+      "deleteFailed": "검색을 삭제하지 못했습니다",
+      "deleteSearch": "저장한 검색 삭제",
+      "description": "저장한 장소, 행사, 상품, 이야기, 검색.",
+      "disableAlert": "알림 끄기",
+      "emptyDescription": "장소, 행사, 상품, 이야기를 저장하면 여기에서 볼 수 있습니다.",
+      "emptyTitle": "저장한 항목 없음",
+      "enableAlert": "알림 켜기",
+      "events": "행사",
+      "filter": "저장 항목 유형",
+      "filteredNews": "필터링한 뉴스",
+      "gridView": "격자 보기",
+      "listView": "목록 보기",
+      "loading": "저장한 항목 불러오는 중…",
+      "noSearches": "저장한 검색 없음",
+      "noSearchesDescription": "뉴스에서 검색을 저장하면 여기에서 다시 볼 수 있습니다.",
+      "places": "장소",
+      "searchCount": "저장한 검색 {{count}}개",
+      "searches": "검색",
+      "shop": "상점",
+      "stories": "이야기"
     }
   },
   "city": {
@@ -7702,7 +7746,11 @@
       "law-criminalization": "범죄화",
       "depathologization": "탈병리화",
       "persecution-destruction": "박해 / 파괴",
-      "other": "기타"
+      "other": "기타",
+      "culture-media": "Culture / Media",
+      "politics-representation": "Politics / Representation",
+      "health-aids": "Health / AIDS",
+      "community-institution": "Community / Institution"
     },
     "impact": {
       "positive": "진전",
@@ -9078,7 +9126,11 @@
     "safety": {
       "short": "서로 동의한 상태에서 만나고, 현지 법을 확인하고, 빠져나올 방법을 준비하세요.",
       "guideShort": "크루징 가이드",
-      "healthShort": "성 건강"
+      "healthShort": "성 건강",
+      "body": "서로 동의해야 합니다. 공용 공간의 다른 이용자를 존중하세요. 현지 법을 확인하고 개인정보를 보호하며 떠날 방법을 마련하세요.",
+      "guide": "크루징 가이드 읽기",
+      "health": "성 건강 가이드",
+      "healthLead": "또는 다음 내용 확인"
     },
     "loading": "비공개 크루징 가이드 여는 중",
     "tabs": {

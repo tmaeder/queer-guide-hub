@@ -140,11 +140,15 @@ export function HotelsMap({ hotels, height = 560 }: HotelsMapProps) {
         if (!feature) return;
         const clusterId = feature.properties?.cluster_id;
         const source = map.getSource(SOURCE_ID) as GeoJSONSource;
-        source.getClusterExpansionZoom(clusterId, (err, zoom) => {
-          if (err) return;
-          const [lng, lat] = (feature.geometry as GeoJSON.Point).coordinates;
-          map.easeTo({ center: [lng, lat], zoom: zoom ?? map.getZoom() + 2 });
-        });
+        void source
+          .getClusterExpansionZoom(clusterId)
+          .then((zoom) => {
+            const [lng, lat] = (feature.geometry as GeoJSON.Point).coordinates;
+            map.easeTo({ center: [lng, lat], zoom: zoom ?? map.getZoom() + 2 });
+          })
+          .catch(() => {
+            /* Cluster may disappear during a source update. */
+          });
       });
 
       map.on('click', POINT_LAYER, (e) => {

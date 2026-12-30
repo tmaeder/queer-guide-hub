@@ -5,7 +5,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { TextAreaField } from '../TextAreaField';
 
-const field = { name: 'body', label: 'Body', type: 'textarea' } as never;
+const field = { group: 'basic', name: 'body', label: 'Body', type: 'textarea' } as const;
 
 describe('TextAreaField', () => {
   it('renders textarea', () => {
@@ -19,7 +19,7 @@ describe('TextAreaField', () => {
     expect(onChange).toHaveBeenCalledWith('hi');
   });
   it('shows char count when maxLength set', () => {
-    const f = { ...field, maxLength: 100 } as never;
+    const f = { ...field, maxLength: 100 } as const;
     render(<TextAreaField field={f} value="abc" onChange={vi.fn()} />);
     expect(screen.getByText('3/100')).toBeInTheDocument();
   });

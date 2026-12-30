@@ -1,0 +1,387 @@
+{
+  "date": "2026-10-25",
+  "project_id": "xqeacpakadqfxjxjcewc",
+  "production_url": "https://queer.guide",
+  "status": "COMPLETE: all nine missing foreign-key indexes live, zero unindexed-FK warnings, 14/14 production E2E passed.",
+  "migration": {
+    "version": "20261025200145",
+    "name": "cover_remaining_email_transit_foreign_keys",
+    "file": "supabase/migrations/20261025200145_cover_remaining_email_transit_foreign_keys.sql"
+  },
+  "deployment": {
+    "method": "Nine sequential CREATE INDEX CONCURRENTLY builds using psql autocommit, followed by idempotent guarded migration recording",
+    "build_seconds": 6.4,
+    "statement_timeout": "10min",
+    "lock_timeout": "2min",
+    "new_indexes": [
+      {
+        "name": "city_transit_service_feed_key_idx",
+        "bytes": 106496,
+        "ready": true,
+        "table": "city_transit_service",
+        "valid": true,
+        "definition": "CREATE INDEX city_transit_service_feed_key_idx ON public.city_transit_service USING btree (feed_key)"
+      },
+      {
+        "name": "email_campaigns_created_by_idx",
+        "bytes": 8192,
+        "ready": true,
+        "table": "email_campaigns",
+        "valid": true,
+        "definition": "CREATE INDEX email_campaigns_created_by_idx ON public.email_campaigns USING btree (created_by)"
+      },
+      {
+        "name": "email_campaigns_template_key_idx",
+        "bytes": 8192,
+        "ready": true,
+        "table": "email_campaigns",
+        "valid": true,
+        "definition": "CREATE INDEX email_campaigns_template_key_idx ON public.email_campaigns USING btree (template_key)"
+      },
+      {
+        "name": "email_experiments_audience_id_idx",
+        "bytes": 8192,
+        "ready": true,
+        "table": "email_experiments",
+        "valid": true,
+        "definition": "CREATE INDEX email_experiments_audience_id_idx ON public.email_experiments USING btree (audience_id)"
+      },
+      {
+        "name": "email_segment_versions_created_by_idx",
+        "bytes": 8192,
+        "ready": true,
+        "table": "email_segment_versions",
+        "valid": true,
+        "definition": "CREATE INDEX email_segment_versions_created_by_idx ON public.email_segment_versions USING btree (created_by)"
+      },
+      {
+        "name": "email_segments_created_by_idx",
+        "bytes": 8192,
+        "ready": true,
+        "table": "email_segments",
+        "valid": true,
+        "definition": "CREATE INDEX email_segments_created_by_idx ON public.email_segments USING btree (created_by)"
+      },
+      {
+        "name": "email_segments_updated_by_idx",
+        "bytes": 8192,
+        "ready": true,
+        "table": "email_segments",
+        "valid": true,
+        "definition": "CREATE INDEX email_segments_updated_by_idx ON public.email_segments USING btree (updated_by)"
+      },
+      {
+        "name": "email_subscription_tokens_confirmation_outbox_id_idx",
+        "bytes": 8192,
+        "ready": true,
+        "table": "email_subscription_tokens",
+        "valid": true,
+        "definition": "CREATE INDEX email_subscription_tokens_confirmation_outbox_id_idx ON public.email_subscription_tokens USING btree (confirmation_outbox_id)"
+      },
+      {
+        "name": "email_subscription_tokens_requested_user_id_idx",
+        "bytes": 8192,
+        "ready": true,
+        "table": "email_subscription_tokens",
+        "valid": true,
+        "definition": "CREATE INDEX email_subscription_tokens_requested_user_id_idx ON public.email_subscription_tokens USING btree (requested_user_id)"
+      }
+    ],
+    "new_index_bytes": 172032
+  },
+  "foreign_keys": [
+    {
+      "constraint": "city_transit_service_feed_key_fkey",
+      "table": "public.city_transit_service",
+      "definition": "FOREIGN KEY (feed_key) REFERENCES transit_feeds(feed_key) ON DELETE CASCADE",
+      "index": "public.city_transit_service_feed_key_idx",
+      "columns": [
+        {
+          "name": "feed_key",
+          "type": "text",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "constraint": "email_campaigns_created_by_fkey",
+      "table": "public.email_campaigns",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "index": "public.email_campaigns_created_by_idx",
+      "columns": [
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "not_null": false
+        }
+      ]
+    },
+    {
+      "constraint": "email_campaigns_template_key_fkey",
+      "table": "public.email_campaigns",
+      "definition": "FOREIGN KEY (template_key) REFERENCES email_templates(template_key)",
+      "index": "public.email_campaigns_template_key_idx",
+      "columns": [
+        {
+          "name": "template_key",
+          "type": "text",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "constraint": "email_experiments_audience_id_fkey",
+      "table": "public.email_experiments",
+      "definition": "FOREIGN KEY (audience_id) REFERENCES email_campaign_audiences(id) ON DELETE CASCADE",
+      "index": "public.email_experiments_audience_id_idx",
+      "columns": [
+        {
+          "name": "audience_id",
+          "type": "uuid",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "constraint": "email_segment_versions_created_by_fkey",
+      "table": "public.email_segment_versions",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "index": "public.email_segment_versions_created_by_idx",
+      "columns": [
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "not_null": false
+        }
+      ]
+    },
+    {
+      "constraint": "email_segments_created_by_fkey",
+      "table": "public.email_segments",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "index": "public.email_segments_created_by_idx",
+      "columns": [
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "not_null": false
+        }
+      ]
+    },
+    {
+      "constraint": "email_segments_updated_by_fkey",
+      "table": "public.email_segments",
+      "definition": "FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "index": "public.email_segments_updated_by_idx",
+      "columns": [
+        {
+          "name": "updated_by",
+          "type": "uuid",
+          "not_null": false
+        }
+      ]
+    },
+    {
+      "constraint": "email_subscription_tokens_confirmation_outbox_id_fkey",
+      "table": "public.email_subscription_tokens",
+      "definition": "FOREIGN KEY (confirmation_outbox_id) REFERENCES email_outbox(id) ON DELETE SET NULL",
+      "index": "public.email_subscription_tokens_confirmation_outbox_id_idx",
+      "columns": [
+        {
+          "name": "confirmation_outbox_id",
+          "type": "uuid",
+          "not_null": false
+        }
+      ]
+    },
+    {
+      "constraint": "email_subscription_tokens_requested_user_id_fkey",
+      "table": "public.email_subscription_tokens",
+      "definition": "FOREIGN KEY (requested_user_id) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "index": "public.email_subscription_tokens_requested_user_id_idx",
+      "columns": [
+        {
+          "name": "requested_user_id",
+          "type": "uuid",
+          "not_null": false
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "permissions_and_rls_unchanged": true,
+    "foreign_keys_unchanged": true,
+    "new_indexes": 9,
+    "new_index_bytes": 172032,
+    "regression_test": "remaining_foreign_key_indexes.sql: PASS on production",
+    "query_plans": [
+      {
+        "name": "city_transit_service_feed_key_idx",
+        "uses_expected_index": true
+      },
+      {
+        "name": "email_campaigns_created_by_idx",
+        "uses_expected_index": true
+      },
+      {
+        "name": "email_campaigns_template_key_idx",
+        "uses_expected_index": true
+      },
+      {
+        "name": "email_experiments_audience_id_idx",
+        "uses_expected_index": true
+      },
+      {
+        "name": "email_segment_versions_created_by_idx",
+        "uses_expected_index": true
+      },
+      {
+        "name": "email_segments_created_by_idx",
+        "uses_expected_index": true
+      },
+      {
+        "name": "email_segments_updated_by_idx",
+        "uses_expected_index": true
+      },
+      {
+        "name": "email_subscription_tokens_confirmation_outbox_id_idx",
+        "uses_expected_index": true
+      },
+      {
+        "name": "email_subscription_tokens_requested_user_id_idx",
+        "uses_expected_index": true
+      }
+    ],
+    "query_plan_method": "EXPLAIN without ANALYZE with enable_seqscan=off locally in a rolled-back transaction verifies availability. Does not artificially scan indexes or change global planner settings.",
+    "advisors": {
+      "before": {
+        "unindexed_foreign_keys": 9,
+        "security": 0,
+        "unused_index_information": 597
+      },
+      "after": {
+        "unindexed_foreign_keys": 0,
+        "security": 0,
+        "unused_index_information": 606
+      },
+      "note": "The nine newly built FK indexes can generate unused-index INFO until real traffic uses them. They deliberately provide FK lookup and cascade coverage.",
+      "final_recheck": {
+        "unindexed_foreign_keys": 0,
+        "security_findings": 0,
+        "unused_index_information": 606
+      }
+    },
+    "e2e": {
+      "status": "PASS",
+      "command": "npx playwright test --config outputs/foreign-key-coverage-2026-10-25/playwright.config.ts",
+      "results_file": "outputs/foreign-key-coverage-2026-10-25/results.json",
+      "devices": [
+        "desktop",
+        "mobile"
+      ],
+      "journeys_per_device": 7,
+      "workers": 1,
+      "retries": 0,
+      "stats": {
+        "startTime": "2026-10-25T20:02:05.374Z",
+        "duration": 181546.303,
+        "expected": 14,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "observed_unhandled_javascript_errors": 0,
+      "observed_first_party_api_5xx": 0,
+      "limitations": "Read-only browser journeys with real production data and guest admin access checks; no user-data writes or email sends. Index definitions, FK coverage, permissions and RLS were verified separately in SQL.",
+      "tests": [
+        {
+          "title": "home to going out to venue detail",
+          "project": "production-desktop",
+          "status": "expected",
+          "duration_ms": 7618
+        },
+        {
+          "title": "glossary search, display mode and term detail",
+          "project": "production-desktop",
+          "status": "expected",
+          "duration_ms": 3495
+        },
+        {
+          "title": "marketplace search to product detail",
+          "project": "production-desktop",
+          "status": "expected",
+          "duration_ms": 3182
+        },
+        {
+          "title": "global search to venue detail",
+          "project": "production-desktop",
+          "status": "expected",
+          "duration_ms": 9859
+        },
+        {
+          "title": "country and city detail load real geography data",
+          "project": "production-desktop",
+          "status": "expected",
+          "duration_ms": 5905
+        },
+        {
+          "title": "news listing to article detail",
+          "project": "production-desktop",
+          "status": "expected",
+          "duration_ms": 2967
+        },
+        {
+          "title": "signed-out readers cannot enter the admin area",
+          "project": "production-desktop",
+          "status": "expected",
+          "duration_ms": 2185
+        },
+        {
+          "title": "home to going out to venue detail",
+          "project": "production-mobile",
+          "status": "expected",
+          "duration_ms": 29414
+        },
+        {
+          "title": "glossary search, display mode and term detail",
+          "project": "production-mobile",
+          "status": "expected",
+          "duration_ms": 22956
+        },
+        {
+          "title": "marketplace search to product detail",
+          "project": "production-mobile",
+          "status": "expected",
+          "duration_ms": 16641
+        },
+        {
+          "title": "global search to venue detail",
+          "project": "production-mobile",
+          "status": "expected",
+          "duration_ms": 17476
+        },
+        {
+          "title": "country and city detail load real geography data",
+          "project": "production-mobile",
+          "status": "expected",
+          "duration_ms": 10824
+        },
+        {
+          "title": "news listing to article detail",
+          "project": "production-mobile",
+          "status": "expected",
+          "duration_ms": 8344
+        },
+        {
+          "title": "signed-out readers cannot enter the admin area",
+          "project": "production-mobile",
+          "status": "expected",
+          "duration_ms": 1501
+        }
+      ]
+    }
+  },
+  "rollback_file": "scripts/rollback/20261025_remaining_foreign_key_indexes.sql",
+  "concurrent_build_file": "scripts/20261025_build_remaining_foreign_key_indexes.sql",
+  "scope": "Indexes only. No data changes, permission changes, RLS changes, constraint changes or frontend deployment."
+}

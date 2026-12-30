@@ -343,6 +343,12 @@ verify_jwt = false
 [functions.source-foursquare]
 verify_jwt = false
 
+# Stable guarded Foursquare OS/API route. Authentication is enforced inside
+# the handler by requireInternalOrAdmin so operator and cron calls can pass the
+# gateway with X-Internal-Secret.
+[functions.source-foursquare-free]
+verify_jwt = false
+
 [functions.source-gaycities]
 verify_jwt = false
 
@@ -648,6 +654,12 @@ verify_jwt = false
 [functions.pipeline-enrich-country-editorial]
 verify_jwt = false
 
+# Internal/admin-only image remediation. The handler performs its own
+# requireAdmin check (including X-Internal-Secret), so cron/pg_net calls must
+# be allowed through the platform gateway before that application gate runs.
+[functions.fetch-images]
+verify_jwt = false
+
 [functions.pipeline-enrich-country-stats]
 verify_jwt = false
 
@@ -868,4 +880,8 @@ verify_jwt = false
 
 [functions.personality-media]
 # Job runner sends the internal secret. Handler also accepts authenticated admins.
+verify_jwt = false
+
+[functions.source-queer-connect]
+# Handler enforces internal or admin authentication.
 verify_jwt = false

@@ -68,7 +68,7 @@ export function useGranularRoles(): GranularRolesReturn {
     async function fetchPermissions() {
       try {
         const { data } = await supabase
-          .from('user_role_permissions' as 'venues')
+          .from('user_role_permissions')
           .select('*')
           .eq('user_id', user!.id);
 

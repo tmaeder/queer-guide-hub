@@ -6774,6 +6774,7 @@
     "summary_many": "{{count}} فعالية فخر · البلدان: {{countries}} · المدن: {{cities}}"
   },
   "country": {
+    "overview": "نظرة عامة",
     "loading": "جارٍ تحميل الدولة…",
     "planTrip": "خطّط لرحلة إلى {{country}}",
     "similar": "وجهات أخرى",
@@ -6810,6 +6811,7 @@
       "cities": "المدن"
     },
     "section": {
+      "about": "عن {{country}}",
       "rights": "الحقوق والأمان",
       "cities": "المدن",
       "venues": "الأماكن",
@@ -6821,8 +6823,7 @@
       "news": "الأخبار",
       "map": "الخريطة",
       "history": "[AR] Legal record",
-      "historyNote": "[AR] What changed and when. Safety information without a date is not safety information.",
-      "about": "عن {{country}}"
+      "historyNote": "[AR] What changed and when. Safety information without a date is not safety information."
     },
     "practical": {
       "languages": "اللغات",
@@ -6930,7 +6931,6 @@
       "body": "[AR] Every country page carries the same legal breakdown, from the same sources, with the date it was checked.",
       "rights": "[AR] Rights across the world"
     },
-    "overview": "نظرة عامة",
     "gallery": {
       "allTypes": "كل الأنواع",
       "verifiedOnly": "أماكن موثّقة فقط",
@@ -7625,6 +7625,10 @@
       "messageName": "راسل {{name}}",
       "message": "رسالة",
       "allFriends": "كل الأصدقاء"
+    },
+    "nav": {
+      "connect": "تواصل",
+      "label": "أقسام الأشخاص"
     }
   },
   "hub": {
@@ -7706,7 +7710,9 @@
       "cellItems_zero": "لا عناصر",
       "cellItems_two": "عنصران",
       "cellItems_few": "{{count}} عناصر",
-      "cellItems_many": "{{count}} عنصرًا"
+      "cellItems_many": "{{count}} عنصرًا",
+      "context": "تاريخ مجتمع الميم والأخبار المحفوظة",
+      "contextCount": "السياق · {{count}}"
     },
     "contacts": {
       "title": "جهات الاتصال",
@@ -7761,14 +7767,25 @@
       "nextTrip": "الرحلة القادمة",
       "allTrips": "كل الرحلات",
       "nothingNeedsYou": "لا شيء يحتاجك الآن.",
-      "meet": "تعارف"
+      "meet": "تعارف",
+      "allCaughtUpDescription": "ستظهر هنا الرسائل والطلبات والخطط الجديدة.",
+      "continueTrip": "متابعة التخطيط",
+      "description": "الرسائل والخطط والطلبات التي تحتاج إلى اهتمامك."
     },
     "messages": {
       "chats": "المحادثات",
-      "people": "الأشخاص"
+      "people": "الأشخاص",
+      "description": "المحادثات والبريد والتنبيهات في مكان واحد.",
+      "inboxDescription": "محادثاتك وبريدك ومستجداتك."
     },
     "plans": {
-      "trips": "رحلاتك"
+      "trips": "رحلاتك",
+      "description": "التزاماتك وتقويم مجتمع الميم ورحلاتك.",
+      "sections": {
+        "calendar": "التقويم",
+        "label": "عرض الخطط",
+        "trips": "الرحلات"
+      }
     },
     "progress": {
       "description": "المهام والمستوى والسلاسل والتقدير. لا يراها غيرك."
@@ -7780,6 +7797,33 @@
       "progressEmpty": "لا توجد مهام مفتوحة.",
       "nextMission": "المهمة التالية",
       "post": "نشر"
+    },
+    "saved": {
+      "alertFailed": "تعذّر تحديث التنبيه",
+      "all": "الكل",
+      "browseEvents": "تصفح الفعاليات",
+      "browsePlaces": "تصفح الأماكن",
+      "count": "العناصر المحفوظة · {{count}}",
+      "deleteFailed": "تعذّر حذف البحث",
+      "deleteSearch": "حذف البحث المحفوظ",
+      "description": "الأماكن والفعاليات والمنتجات والقصص وعمليات البحث المحفوظة.",
+      "disableAlert": "تعطيل التنبيه",
+      "emptyDescription": "احفظ الأماكن والفعاليات والمنتجات والقصص لتجدها هنا.",
+      "emptyTitle": "لا شيء محفوظ حتى الآن",
+      "enableAlert": "تفعيل التنبيه",
+      "events": "الفعاليات",
+      "filter": "نوع العنصر",
+      "filteredNews": "أخبار مصفّاة",
+      "gridView": "شبكة",
+      "listView": "قائمة",
+      "loading": "جارٍ تحميل العناصر المحفوظة…",
+      "noSearches": "لا توجد عمليات بحث محفوظة",
+      "noSearchesDescription": "احفظ بحثًا في الأخبار للعودة إليه هنا.",
+      "places": "الأماكن",
+      "searchCount": "عمليات البحث المحفوظة · {{count}}",
+      "searches": "عمليات البحث",
+      "shop": "المتجر",
+      "stories": "القصص"
     }
   },
   "city": {
@@ -7872,7 +7916,11 @@
       "law-criminalization": "تجريم",
       "depathologization": "إزالة التصنيف المرضي",
       "persecution-destruction": "اضطهاد / تدمير",
-      "other": "أخرى"
+      "other": "أخرى",
+      "culture-media": "Culture / Media",
+      "politics-representation": "Politics / Representation",
+      "health-aids": "Health / AIDS",
+      "community-institution": "Community / Institution"
     },
     "impact": {
       "positive": "تقدّم",
@@ -9251,7 +9299,11 @@
     "safety": {
       "short": "التقِ بموافقة متبادلة، وتحقق من القانون المحلي، وجهّز خطة للمغادرة.",
       "guideShort": "دليل الكروزينغ",
-      "healthShort": "الصحة الجنسية"
+      "healthShort": "الصحة الجنسية",
+      "body": "الموافقة المتبادلة ضرورية. احترم غير المشاركين وتحقق من القوانين المحلية واحمِ خصوصيتك وضع خطة للمغادرة.",
+      "guide": "اقرأ دليل التعارف في الأماكن العامة",
+      "health": "دليل الصحة الجنسية",
+      "healthLead": "أو راجع"
     },
     "intro": "ابحث عن كل مكان من أماكن التعارف الحميمي المدرجة وملفات تعريف المواعدة التي تم الاشتراك فيها في عرض واحد. يظهر الأشخاص فقط كمناطق مدينة تقريبية؛ تستخدم البقع إحداثياتها المدرجة.",
     "meta": {

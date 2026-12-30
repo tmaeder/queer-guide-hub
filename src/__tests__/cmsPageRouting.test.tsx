@@ -66,6 +66,11 @@ vi.mock('@/pages/HealthPage', () => ({ default: () => <div>HEALTH_SENTINEL</div>
 vi.mock('@/pages/SexRelationshipsPage', () => ({
   default: () => <div>SEX_RELATIONSHIPS_SENTINEL</div>,
 }));
+vi.mock('@/pages/Travel', async () => {
+  const { useLocation } = await import('react-router');
+  const TravelMock = () => <div>TRAVEL_SENTINEL:{useLocation().pathname}</div>;
+  return { default: TravelMock };
+});
 vi.mock('@/pages/About', () => ({ default: () => <div>ABOUT_SENTINEL</div> }));
 vi.mock('@/pages/Contact', () => ({ default: () => <div>CONTACT_SENTINEL</div> }));
 vi.mock('@/pages/HelpHotlines', () => ({ default: () => <div>HELP_SENTINEL</div> }));
@@ -225,13 +230,17 @@ describe('Knowledge article route resolution', () => {
   it('resolves article slugs colliding with top-level route names', async () => {
     for (const slug of TOP_LEVEL_ROUTE_NAMES) {
       const view = renderAt(`/tags/${slug}`);
-      expect(await screen.findByText(`TAG_PAGE_SENTINEL:${slug}`)).toBeTruthy();
+      const target = slug === 'travel' ? 'TRAVEL_SENTINEL:/travel' : `TAG_PAGE_SENTINEL:${slug}`;
+      expect(await screen.findByText(target)).toBeTruthy();
       expect(screen.queryByText('NOT_FOUND_SENTINEL')).toBeNull();
       view.unmount();
     }
   });
 
   it('preserves localized articles and dedicated section routes', async () => {
+    const travel = renderAt('/de/tags/travel');
+    expect(await screen.findByText('TRAVEL_SENTINEL:/de/travel')).toBeTruthy();
+    travel.unmount();
     for (const path of ['/en/tags/support', '/de/tags/support']) {
       const view = renderAt(path);
       expect(await screen.findByText('TAG_PAGE_SENTINEL:support')).toBeTruthy();

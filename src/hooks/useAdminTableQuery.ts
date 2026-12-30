@@ -1,5 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { untypedFrom } from '@/integrations/supabase/untyped';
+
+const selectRows = (table: string, select: string) => untypedFrom(table).select(select);
+type AdminFilterBuilder = ReturnType<typeof selectRows>;
 import type { AdminTableState } from '@/components/admin/data-table/types';
 import { fetchAdminUsers } from '@/lib/adminUsers';
 
@@ -13,7 +16,7 @@ interface UseAdminTableQueryOptions {
 }
 
 function applyFilters(
-  builder: ReturnType<typeof supabase.from>,
+  builder: AdminFilterBuilder,
   state: UseAdminTableQueryOptions['state'],
   searchColumns: string[],
   baseFilters: Record<string, unknown>,
@@ -102,22 +105,13 @@ export function useAdminTableQuery<T = Record<string, unknown>>(
         });
       }
       // Count query
-      const countBuilder = supabase
-        .from(tableName as 'venues')
-        .select(select, { count: 'exact', head: true });
-      const filtered = applyFilters(
-        countBuilder as unknown as ReturnType<typeof supabase.from>,
-        state,
-        searchColumns,
-        baseFilters,
-      );
-      const { count, error: countError } = await (filtered as ReturnType<typeof supabase.from>);
+      const countBuilder = untypedFrom(tableName).select(select, { count: 'exact', head: true });
+      const filtered = applyFilters(countBuilder, state, searchColumns, baseFilters);
+      const { count, error: countError } = await filtered;
       if (countError) throw countError;
 
       // Data query
-      let dataBuilder: ReturnType<ReturnType<typeof supabase.from>['select']> = supabase
-        .from(tableName as 'venues')
-        .select(select);
+      let dataBuilder = selectRows(tableName, select);
       dataBuilder = applyFilters(dataBuilder, state, searchColumns, baseFilters);
 
       // Sorting
@@ -138,7 +132,7 @@ export function useAdminTableQuery<T = Record<string, unknown>>(
       const { data, error } = await dataBuilder;
       if (error) throw error;
 
-      return { data: (data || []) as T[], totalCount: count || 0 };
+      return { data: (data || []) as unknown as T[], totalCount: count || 0 };
     },
     enabled,
     staleTime: 30_000,

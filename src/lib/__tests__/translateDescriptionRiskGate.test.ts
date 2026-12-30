@@ -19,9 +19,14 @@ describe('translate-i18n-batch automatic application', () => {
   });
 
   it('generation and retries use the same atomic writer for every destination', () => {
-    const migration = readFileSync(resolve(__dirname,
-      '../../../supabase/migrations/99991797346919_review_translation_autoapply.sql'), 'utf8');
-    const writer = src.match(/supabase\.rpc\('([^']+)', \{ p_id: inserted\.id \}\)/)?.[1];
+    const migration = readFileSync(
+      resolve(
+        __dirname,
+        '../../../supabase/migrations/99991797346919_review_translation_autoapply.sql',
+      ),
+      'utf8',
+    );
+    const writer = src.match(/supabase\.rpc\(\s*'([^']+)',\s*\{ p_id: inserted\.id \},?\s*\)/)?.[1];
     expect(writer).toBe('auto_apply_ai_translation');
     expect(migration).toContain(`create function public.${writer}(p_id uuid)`);
     expect(migration).toContain(`r:=public.${writer}(s.id);`);
@@ -54,17 +59,30 @@ describe('translate-i18n-batch automatic application', () => {
 
   it('every table/field the batch translates is accepted by the atomic writer', () => {
     const migration = readFileSync(
-      resolve(__dirname, '../../../supabase/migrations/99991797346919_review_translation_autoapply.sql'),
+      resolve(
+        __dirname,
+        '../../../supabase/migrations/99991797346919_review_translation_autoapply.sql',
+      ),
       'utf8',
     );
     const allowed = new Map<string, string[]>();
-    const block = migration.slice(migration.indexOf('(s.entity_type,field) in('), migration.indexOf('and s.locale'));
+    const block = migration.slice(
+      migration.indexOf('(s.entity_type,field) in('),
+      migration.indexOf('and s.locale'),
+    );
     for (const [, table, field] of block.matchAll(/\('(\w+)','(\w+)'\)/g)) {
       allowed.set(table, [...(allowed.get(table) ?? []), field]);
     }
     const migrationDirectory = resolve(__dirname, '../../../supabase/migrations');
-    const tourExtension = readFileSync(resolve(migrationDirectory,
-      readdirSync(migrationDirectory).find(name => name.endsWith('_trips_tours_localized_search.sql'))!), 'utf8');
+    const tourExtension = readFileSync(
+      resolve(
+        migrationDirectory,
+        readdirSync(migrationDirectory).find((name) =>
+          name.endsWith('_trips_tours_localized_search.sql'),
+        )!,
+      ),
+      'utf8',
+    );
     for (const [, field] of tourExtension.matchAll(/\(''tour_departures'',''(\w+)''\)/g)) {
       allowed.set('tour_departures', [...(allowed.get('tour_departures') ?? []), field]);
     }

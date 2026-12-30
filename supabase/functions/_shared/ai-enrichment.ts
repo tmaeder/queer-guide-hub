@@ -1094,7 +1094,7 @@ export async function researchEnrichHotelFromPage(
   const result = await chatCompletion(supabase, {
     callerFn: 'hotel-agentic-enrich',
     messages: [
-      { role: 'system', content: `${BASE_CONTEXT}\nExtract accommodation facts exclusively from the supplied source. Omit unsupported fields. Do not infer LGBTQ+ friendliness from location or booking-platform membership. Star rating must explicitly describe official hotel stars, never guest-review scores. Do not infer safety from an equality score. Return JSON with description, amenities, queer_safety_notes, star_rating (1-5), price_range (1-4), lgbtq_relevance_score (0-1), confidence (0-1).` },
+      { role: 'system', content: `${BASE_CONTEXT}\nUse ONLY facts stated in the supplied source text. Omit unsupported fields. Do not infer LGBTQ+ friendliness from location or booking-platform membership. Star rating must explicitly describe official hotel stars, never guest-review scores. Do not infer safety from an equality score. Return JSON with description, amenities, queer_safety_notes, star_rating (1-5), price_range (1-4), lgbtq_relevance_score (0-1), confidence (0-1).` },
       { role: 'user', content: `Name: ${ud(hotel.name)}\nCity: ${ud(hotel.city || '')}\nCountry: ${ud(hotel.country || '')}\nType: ${ud(hotel.hotel_type || '')}\nSource: ${ud(hotel.sourceText.slice(0, 10000))}\nCountry context: ${ud(hotel.safetyContext || '')}` },
     ],
     temperature: 0.1,

@@ -58,6 +58,9 @@ export function assertPublicHttpUrl(raw: string): URL {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     throw new Error(`Blocked URL scheme: ${url.protocol}`)
   }
+  if (url.username || url.password) {
+    throw new Error('Blocked URL credentials')
+  }
   const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, '')
   if (
     host === 'localhost' ||
@@ -67,8 +70,13 @@ export function assertPublicHttpUrl(raw: string): URL {
   ) {
     throw new Error('Blocked URL host (local)')
   }
+  // Bare hostnames can resolve through an internal DNS search suffix. Public
+  // source URLs must use a qualified host or a literal IP address.
+  if (!host.includes('.') && !host.includes(':')) {
+    throw new Error('Blocked URL host (unqualified)')
+  }
   // IPv6 loopback / unique-local / link-local
-  if (host === '::1' || host.startsWith('fc') || host.startsWith('fd') || host.startsWith('fe80')) {
+  if (host === '::' || host === '::1' || host.startsWith('fc') || host.startsWith('fd') || host.startsWith('fe80')) {
     throw new Error('Blocked URL host (ipv6 private)')
   }
   const v4 = ipv4ToParts(host)

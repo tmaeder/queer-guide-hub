@@ -1,3 +1,5 @@
+import { readPeopleContext } from '@/lib/peopleContext';
+import { useIntentLocation } from '@/hooks/useIntentLocation';
 import { Suspense } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -51,8 +53,10 @@ export default function PeopleMode({ tab }: { tab: PeopleTab }) {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
 
-  const tripId = searchParams.get('tripId') ?? undefined;
-  const cityId = searchParams.get('cityId') ?? undefined;
+  const context = readPeopleContext(searchParams);
+  const { cityId: resolvedCityId } = useIntentLocation(context.city, { cityId: context.cityId });
+  const cityId = context.city || context.cityId ? (resolvedCityId ?? context.cityId) : undefined;
+  const tripId = context.tripId;
   const meta = META[tab];
 
   // useMeta already appends " | Queer Guide" — adding a suffix here renders it
@@ -86,6 +90,7 @@ export default function PeopleMode({ tab }: { tab: PeopleTab }) {
             </div>
           }
         >
+          {tab === 'nearby' && <NearbyView />}
           {tab === 'travel' && (
             <PeopleModeView
               mode="travel"
@@ -94,7 +99,6 @@ export default function PeopleMode({ tab }: { tab: PeopleTab }) {
               emptyState={<MeetMembersNotice />}
             />
           )}
-          {tab === 'nearby' && <NearbyView />}
         </Suspense>
       </MeetPageLayout>
     </>

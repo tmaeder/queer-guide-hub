@@ -1,10 +1,11 @@
 /** @vitest-environment jsdom */
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
+import { waitFor, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 
+const mocks = vi.hoisted(() => ({ order: vi.fn(), select: vi.fn(), from: vi.fn() }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (_key: string, fallback: string) => fallback }),
 }));
@@ -14,7 +15,10 @@ vi.mock('@/hooks/useCurrency', () => ({
     return { currency, setCurrency };
   },
 }));
-vi.mock('@/hooks/usePageFetchers', () => ({ listFrom: vi.fn().mockResolvedValue([]) }));
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: { from: mocks.from },
+}));
+
 import { CurrencySelector } from '../CurrencySelector';
 
 function setup() {
@@ -37,7 +41,24 @@ function setup() {
   return userEvent.setup();
 }
 
+function mount() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  const view = render(
+    <QueryClientProvider client={client}>
+      <CurrencySelector />
+    </QueryClientProvider>,
+  );
+  return { ...view, client };
+}
+
 describe('CurrencySelector', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.from.mockReturnValue({ select: mocks.select });
+    mocks.select.mockReturnValue({ order: mocks.order });
+    mocks.order.mockResolvedValue({ data: [], error: null });
+  });
+
   it('shows every currency and retains a changed selection', async () => {
     const user = setup();
     const select = screen.getByRole('combobox', { name: 'Select currency' });
@@ -68,4 +89,18 @@ describe('CurrencySelector', () => {
     await user.selectOptions(select, 'EUR');
     expect(select.parentElement?.querySelector('span')).toHaveTextContent(/^EUR$/);
   });
+
+  for (const failure of ['empty', 'database', 'network']) {
+    it(`keeps the selector hidden for an ${failure} result`, async () => {
+      if (failure === 'database')
+        mocks.order.mockResolvedValue({ data: null, error: { message: 'offline' } });
+      if (failure === 'network') mocks.order.mockRejectedValue(new Error('offline'));
+      const { client } = mount();
+      await waitFor(() =>
+        expect(client.getQueryState(['currencies-list'])?.status).toBe('success'),
+      );
+      expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+      expect(mocks.order).toHaveBeenCalledOnce();
+    });
+  }
 });

@@ -104,10 +104,10 @@ export function MonthGrid({
           {days.map((d, idx) => {
             const key = localDayKey(d);
             const items = byDay.get(key) ?? [];
-            const nonHistory = items.filter((i) => i.kind !== 'history');
-            const historyCount = items.length - nonHistory.length;
-            const chips = nonHistory.slice(0, MAX_CHIPS);
-            const overflow = nonHistory.length - chips.length;
+            const personal = items.filter((i) => i.kind !== 'history' && i.kind !== 'news');
+            const contextCount = items.length - personal.length;
+            const chips = personal.slice(0, MAX_CHIPS);
+            const overflow = personal.length - chips.length;
             const isToday = isSameDay(d, today);
             const inMonth = isSameMonth(d, date);
             const label = `${d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })} — ${t('hub.calendar.cellItems', { defaultValue: '{{count}} items', count: items.length })}`;
@@ -134,7 +134,7 @@ export function MonthGrid({
                 <span
                   className={cn(
                     'flex h-8 w-8 items-center justify-center rounded-full text-sm tabular-nums',
-                    nonHistory.length > 0 && 'font-bold',
+                    personal.length > 0 && 'font-bold',
                     isToday && 'bg-foreground font-bold text-background',
                   )}
                 >
@@ -146,13 +146,13 @@ export function MonthGrid({
                   {chips.map((item) => (
                     <EventChip key={item.id} item={item} />
                   ))}
-                  {historyCount > 0 && (
+                  {contextCount > 0 && (
                     <span className="flex items-center gap-1 rounded-badge px-1.5 py-0.5 text-2xs text-muted-foreground bg-surface-container">
                       <Sparkles className="h-3 w-3 shrink-0" aria-hidden />
                       <span className="truncate">
-                        {t('hub.calendar.historyCount', {
-                          defaultValue: 'Queer history · {{count}}',
-                          count: historyCount,
+                        {t('hub.calendar.contextCount', {
+                          defaultValue: 'Context · {{count}}',
+                          count: contextCount,
                         })}
                       </span>
                     </span>
@@ -167,7 +167,7 @@ export function MonthGrid({
                 {/* Mobile: a dot per own plan (max 3). History and news are on
                     nearly every day, so dotting them marked every cell. */}
                 <span className="flex h-1.5 gap-0.5 md:hidden" aria-hidden>
-                  {nonHistory
+                  {personal
                     .filter((item) => item.kind !== 'news')
                     .slice(0, 3)
                     .map((item) => (

@@ -29,7 +29,7 @@ export function GlossaryLinkedText({
   maxLinks?: number;
   className?: string;
 }) {
-  const vocabulary = useGlossaryLinkVocabulary();
+  const vocabulary = useGlossaryLinkVocabulary(Boolean(text?.trim()));
 
   const segments = useMemo(
     () => (text ? segmentGlossaryText(text, vocabulary, { currentSlug, maxLinks }) : []),
@@ -82,7 +82,7 @@ export function GlossaryLinkedProse({
   className?: string;
   paragraphClassName?: string;
 }) {
-  const vocabulary = useGlossaryLinkVocabulary();
+  const vocabulary = useGlossaryLinkVocabulary(Boolean(text?.trim()));
 
   const paragraphs = useMemo(() => {
     if (!text) return [];

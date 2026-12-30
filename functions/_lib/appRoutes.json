@@ -40,6 +40,7 @@
     "/admin/content/venue-quality",
     "/admin/content/village-quality",
     "/admin/countries",
+    "/admin/cultural-graph",
     "/admin/data-sources",
     "/admin/design",
     "/admin/diagnostics",
@@ -154,6 +155,8 @@
     "/country/:slug",
     "/cruising",
     "/culture",
+    "/culture/:slug",
+    "/culture/visual",
     "/dashboard",
     "/data-licence",
     "/dating",
@@ -381,6 +384,7 @@
     "/tags/sex-relationships",
     "/tags/sti-guide",
     "/tags/topic/:slug",
+    "/tags/travel",
     "/technical",
     "/terms",
     "/tools/checklist",
@@ -629,6 +633,11 @@
     },
     "/quests": {
       "to": "/guides?format=quest",
+      "localized": true,
+      "preserveQuery": true
+    },
+    "/tags/travel": {
+      "to": "/travel",
       "localized": true,
       "preserveQuery": true
     },
@@ -933,8 +942,10 @@
     "/.well-known/webfinger",
     "/api/adult/affirm",
     "/api/csp-report",
+    "/api/culture/map-assignments",
     "/api/geo",
     "/api/oembed",
+    "/api/profiles/:id/hanky",
     "/api/qr",
     "/api/redirects/*",
     "/api/track",

@@ -82,15 +82,13 @@ export const pageVariants: Variants = {
 };
 
 // ── Stagger helpers ──────────────────────────────────────────────────────────
-export const staggerContainerVariants = (
-  step: number = stagger.normal,
-  delayChildren = 0,
-): Variants => ({
-  hidden: {},
-  visible: {
-    transition: { staggerChildren: step, delayChildren },
-  },
-});
+export const staggerContainerVariants = (step: number = stagger.normal, delayChildren = 0) =>
+  ({
+    hidden: {},
+    visible: {
+      transition: { staggerChildren: step, delayChildren },
+    },
+  }) satisfies Variants;
 
 export const staggerItem: Variants = fadeUp;
 

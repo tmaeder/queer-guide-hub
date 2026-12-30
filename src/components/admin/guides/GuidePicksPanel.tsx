@@ -100,10 +100,11 @@ export function GuidePicksPanel({
         const ids = rows.filter((r) => r.entity_type === t).map((r) => r.entity_id);
         if (!ids.length) continue;
         const { table, nameCol } = ENTITY_TABLES[t];
-        const { data: named } = await untypedFrom(table).select(`id, ${nameCol}`).in('id', ids);
-        const byId = new Map(
-          ((named ?? []) as Array<Record<string, string>>).map((n) => [n.id, n[nameCol]]),
-        );
+        const { data: named } = await untypedFrom(table)
+          .select(`id, ${nameCol}`)
+          .in('id', ids)
+          .overrideTypes<Record<string, string>[], { merge: false }>();
+        const byId = new Map((named ?? []).map((n) => [n.id, n[nameCol]]));
         for (const r of rows) if (r.entity_type === t) r.resolved_name = byId.get(r.entity_id);
       }
       return rows;
@@ -118,9 +119,10 @@ export function GuidePicksPanel({
       const { data, error } = await untypedFrom(table)
         .select(`id, ${nameCol}`)
         .ilike(nameCol, `%${search.trim()}%`)
-        .limit(8);
+        .limit(8)
+        .overrideTypes<Record<string, string>[], { merge: false }>();
       if (error) throw error;
-      return (data ?? []) as Array<Record<string, string>>;
+      return data ?? [];
     },
   });
 

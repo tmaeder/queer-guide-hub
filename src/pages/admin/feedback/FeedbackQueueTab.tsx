@@ -4,10 +4,7 @@ import { FeedbackFilters } from '@/components/admin/feedback/FeedbackFilters';
 import { FeedbackPresets } from '@/components/admin/feedback/FeedbackPresets';
 import { FeedbackBulkBar } from '@/components/admin/feedback/FeedbackBulkBar';
 import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
-import {
-  kanbanColumns,
-  type KanbanStatus,
-} from '@/components/admin/feedback/constants';
+import { kanbanColumns, type KanbanStatus } from '@/components/admin/feedback/constants';
 import type {
   AdminProfile,
   FeedbackSubmission,
@@ -26,7 +23,7 @@ interface FeedbackQueueTabProps {
   currentUserId: string | null;
   admins: AdminProfile[];
   availableLabels: string[];
-  searchInputRef: RefObject<HTMLInputElement>;
+  searchInputRef: RefObject<HTMLInputElement | null>;
 
   grouped: Record<KanbanStatus, FeedbackSubmission[]>;
   totalVisibleCount: number;
@@ -128,9 +125,7 @@ export function FeedbackQueueTab({
           adminById={adminMap}
           storyByItem={submissionStoryMap}
           onStoryClick={(storyId) => update({ tab: 'stories', story: storyId })}
-          isNew={(id, submittedAt) =>
-            submittedAt > sessionStartIso && !seenIds.has(id)
-          }
+          isNew={(id, submittedAt) => submittedAt > sessionStartIso && !seenIds.has(id)}
           onCardClick={(item) => {
             setFocusedId(item.id);
             const colIdx = kanbanColumns.findIndex(

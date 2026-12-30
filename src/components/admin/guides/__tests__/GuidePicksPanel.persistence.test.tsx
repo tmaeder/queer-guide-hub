@@ -46,14 +46,16 @@ function builder(table: string) {
       }
       return b;
     },
-    in: () =>
-      Promise.resolve({
-        data: [
-          { id: 'v1', name: 'BOILER' },
-          { id: 'v2', name: 'Lab' },
-        ],
-        error: null,
-      }),
+    in: () => ({
+      overrideTypes: () =>
+        Promise.resolve({
+          data: [
+            { id: 'v1', name: 'BOILER' },
+            { id: 'v2', name: 'Lab' },
+          ],
+          error: null,
+        }),
+    }),
     order: () => Promise.resolve({ data: table === 'guide_picks' ? picks : [], error: null }),
     update: (patch: unknown) => {
       b._update = patch;
@@ -72,7 +74,9 @@ import { GuidePicksPanel } from '../GuidePicksPanel';
 
 const mount = () =>
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
       <GuidePicksPanel guideId="g1" />
     </QueryClientProvider>,
   );

@@ -5,6 +5,14 @@ import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
+// These independent preference editors own their query providers and tests.
+vi.mock('@/components/cultural/HankySignalSettings', () => ({
+  HankySignalSettings: () => <div>Hanky signals editor</div>,
+}));
+vi.mock('@/components/cultural/MyLinesSettings', () => ({
+  MyLinesSettings: () => <div>Visual culture editor</div>,
+}));
+
 import { IdentityTab } from '../IdentityTab';
 
 describe('IdentityTab', () => {

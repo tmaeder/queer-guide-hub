@@ -73,7 +73,7 @@ export function AddMemberDialog({
                     <Avatar style={{ height: 32, width: 32 }}>
                       <AvatarImage src={profile.avatar_url || undefined} />
                       <AvatarFallback>
-                        {profile.display_name.charAt(0).toUpperCase()}
+                        {(profile.display_name ?? '').charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                     <span>{profile.display_name}</span>

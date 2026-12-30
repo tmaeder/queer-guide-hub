@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
+import { vi, afterEach, describe, it, expect, beforeEach } from 'vitest';
+import { cleanup, renderHook, act } from '@testing-library/react';
 import { useReducedMotion } from '../useReducedMotion';
 import { AccessibilityProvider, useAccessibility } from '../useAccessibility';
 import type { ReactNode } from 'react';
@@ -9,6 +9,10 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 );
 
 describe('useAccessibility', () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
   beforeEach(() => {
     localStorage.clear();
     document.documentElement.className = '';

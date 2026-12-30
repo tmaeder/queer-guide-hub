@@ -1,3 +1,4 @@
+import { PublicHankySignals } from '@/components/cultural/PublicHankySignals';
 import { Suspense, useEffect, useState, useRef } from 'react';
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
@@ -139,7 +140,8 @@ export default function ProfilePage() {
 
   const ownView = isOwnProfile && lens === 'you';
   const profilePage = useProfilePage(user ? targetUserId : undefined);
-  const viewed = !!profile && !isOwnProfile && !(profile as Record<string, unknown>).locked;
+  const viewed =
+    !!profile && !isOwnProfile && !(profile as unknown as Record<string, unknown>).locked;
   useEffect(() => {
     if (viewed && targetUserId) recordProfileHit(targetUserId, 'view');
   }, [viewed, targetUserId]);
@@ -320,7 +322,7 @@ export default function ProfilePage() {
     );
   }
 
-  if ((profile as Record<string, unknown>).locked && !isOwnProfile) {
+  if ('locked' in profile && profile.locked && !isOwnProfile) {
     return (
       <PageContainer>
         {/* A locked profile is the basic card every signed-in member may see:
@@ -338,7 +340,7 @@ export default function ProfilePage() {
           </div>
           <p className="text-sm text-muted-foreground">
             {[
-              USER_MODE_LABELS[(profile as Record<string, unknown>).user_mode as string],
+              USER_MODE_LABELS[(profile as unknown as Record<string, unknown>).user_mode as string],
               profile.created_at &&
                 t('profile.page.joined', {
                   date: new Date(profile.created_at).toLocaleDateString(i18n.language, {
@@ -353,7 +355,7 @@ export default function ProfilePage() {
           </p>
           <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
             <Lock size={14} aria-hidden />
-            {(profile as Record<string, unknown>).profile_visibility === 'friends'
+            {(profile as unknown as Record<string, unknown>).profile_visibility === 'friends'
               ? t('profile.page.lockedFriends', {
                   defaultValue: 'The rest of this profile is visible to friends only.',
                 })
@@ -504,6 +506,7 @@ export default function ProfilePage() {
               }
             />
 
+            {!ownView && targetUserId && <PublicHankySignals userId={targetUserId} />}
             <Tabs
               value={tab}
               onValueChange={(next) => void setTab(next)}

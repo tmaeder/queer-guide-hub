@@ -189,13 +189,28 @@ export async function fetchSimilar(
 }
 
 /** Trending entities by 7d weighted popularity (clicks + saves). */
+export interface TrendingHit {
+  entity_type: string;
+  entity_id: string;
+  score: number;
+  title?: string;
+  city?: string;
+  country?: string;
+  slug?: string;
+  image_url?: string | null;
+  optimized_url?: string | null;
+  thumbnail_url?: string | null;
+  start_date?: string;
+  end_date?: string;
+}
+
 export async function fetchTrending(
   types: string[] = ['venue', 'event'],
   city?: string,
   limit = 10,
   userId?: string | null,
-): Promise<SearchHit[]> {
-  const data = await post<{ trending: SearchHit[] }>('/trending', {
+): Promise<TrendingHit[]> {
+  const data = await post<{ trending: TrendingHit[] }>('/trending', {
     types,
     city,
     limit,

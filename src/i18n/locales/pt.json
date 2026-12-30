@@ -6608,6 +6608,7 @@
     }
   },
   "country": {
+    "overview": "Visão geral",
     "loading": "A carregar país…",
     "planTrip": "Planear uma viagem para {{country}}",
     "similar": "Mais destinos",
@@ -6644,6 +6645,7 @@
       "cities": "Cidades"
     },
     "section": {
+      "about": "Sobre {{country}}",
       "rights": "Direitos e segurança",
       "cities": "Cidades",
       "venues": "Locais",
@@ -6655,8 +6657,7 @@
       "news": "Notícias",
       "map": "Mapa",
       "history": "[PT] Legal record",
-      "historyNote": "[PT] What changed and when. Safety information without a date is not safety information.",
-      "about": "Sobre {{country}}"
+      "historyNote": "[PT] What changed and when. Safety information without a date is not safety information."
     },
     "practical": {
       "languages": "Idiomas",
@@ -6764,7 +6765,6 @@
       "body": "[PT] Every country page carries the same legal breakdown, from the same sources, with the date it was checked.",
       "rights": "[PT] Rights across the world"
     },
-    "overview": "Visão geral",
     "gallery": {
       "allTypes": "Todos os tipos",
       "verifiedOnly": "Apenas locais verificados",
@@ -7459,6 +7459,10 @@
       "messageName": "Enviar mensagem a {{name}}",
       "message": "Mensagem",
       "allFriends": "Todos os amigos"
+    },
+    "nav": {
+      "connect": "Conectar",
+      "label": "Seções de pessoas"
     }
   },
   "hub": {
@@ -7536,7 +7540,9 @@
       "tripsDrawer": {
         "title": "Suas viagens"
       },
-      "yearsAgo": "há {{count}} anos"
+      "yearsAgo": "há {{count}} anos",
+      "context": "História queer e notícias salvas",
+      "contextCount": "Contexto · {{count}}"
     },
     "contacts": {
       "title": "Contatos",
@@ -7591,14 +7597,25 @@
       "nextTrip": "Próxima viagem",
       "allTrips": "Todas as viagens",
       "nothingNeedsYou": "Nada precisa de você agora.",
-      "meet": "Conhecer"
+      "meet": "Conhecer",
+      "allCaughtUpDescription": "Novas mensagens, solicitações e planos aparecerão aqui.",
+      "continueTrip": "Continuar planejando",
+      "description": "Mensagens, planos e solicitações que precisam de atenção."
     },
     "messages": {
       "chats": "Conversas",
-      "people": "Pessoas"
+      "people": "Pessoas",
+      "description": "Conversas, correio e alertas em um só lugar.",
+      "inboxDescription": "Suas conversas, mensagens e novidades."
     },
     "plans": {
-      "trips": "Suas viagens"
+      "trips": "Suas viagens",
+      "description": "Seus compromissos, calendário queer e viagens.",
+      "sections": {
+        "calendar": "Calendário",
+        "label": "Visualização de planos",
+        "trips": "Viagens"
+      }
     },
     "progress": {
       "description": "Missões, nível, sequências e reconhecimento. Só tu vês."
@@ -7610,6 +7627,33 @@
       "progressEmpty": "Nenhuma missão em aberto.",
       "nextMission": "Próxima missão",
       "post": "Publicar"
+    },
+    "saved": {
+      "alertFailed": "Não foi possível atualizar o alerta",
+      "all": "Tudo",
+      "browseEvents": "Explorar eventos",
+      "browsePlaces": "Explorar lugares",
+      "count": "Itens salvos · {{count}}",
+      "deleteFailed": "Não foi possível excluir a pesquisa",
+      "deleteSearch": "Excluir pesquisa salva",
+      "description": "Lugares, eventos, produtos, histórias e pesquisas que você salvou.",
+      "disableAlert": "Desativar alerta",
+      "emptyDescription": "Salve lugares, eventos, produtos e histórias para encontrá-los aqui.",
+      "emptyTitle": "Nada salvo ainda",
+      "enableAlert": "Ativar alerta",
+      "events": "Eventos",
+      "filter": "Tipo de item",
+      "filteredNews": "Notícias filtradas",
+      "gridView": "Grade",
+      "listView": "Lista",
+      "loading": "Carregando itens salvos…",
+      "noSearches": "Nenhuma pesquisa salva",
+      "noSearchesDescription": "Salve uma pesquisa em Notícias para encontrá-la aqui.",
+      "places": "Lugares",
+      "searchCount": "Pesquisas salvas · {{count}}",
+      "searches": "Pesquisas",
+      "shop": "Loja",
+      "stories": "Histórias"
     }
   },
   "city": {
@@ -7702,7 +7746,11 @@
       "law-criminalization": "Criminalização",
       "depathologization": "Despatologização",
       "persecution-destruction": "Perseguição / Destruição",
-      "other": "Outro"
+      "other": "Outro",
+      "culture-media": "Culture / Media",
+      "politics-representation": "Politics / Representation",
+      "health-aids": "Health / AIDS",
+      "community-institution": "Community / Institution"
     },
     "impact": {
       "positive": "Avanço",
@@ -9084,7 +9132,11 @@
     "safety": {
       "short": "Encontre-se com consentimento, verifique a lei local e tenha um plano de saída.",
       "guideShort": "Guia de cruising",
-      "healthShort": "Saúde sexual"
+      "healthShort": "Saúde sexual",
+      "body": "É necessário consentimento mútuo. Respeite quem não participa. Consulte a legislação local, proteja sua privacidade e planeje uma saída.",
+      "guide": "Leia o guia de cruising",
+      "health": "guia de saúde sexual",
+      "healthLead": "ou consulte o"
     },
     "selectedArea_one": "Mostrando perfis de namoro em torno de {{city}}. A bolha representa a pessoa ativa {{count}} sem revelar as posições exatas.",
     "search": {

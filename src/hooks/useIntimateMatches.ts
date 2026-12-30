@@ -55,11 +55,11 @@ export function useIntimateMatches() {
     enabled: !!user,
     queryFn: async (): Promise<IntimateMatch[]> => {
       if (!user) return [];
-      const { data, error } = await untypedFrom('intimate_matches')
+      const { data, error } = await untypedFrom<IntimateMatch>('intimate_matches')
         .select('viewer_id, other_id, matched_at')
         .order('matched_at', { ascending: false });
       if (error) throw error;
-      return (data as IntimateMatch[]) ?? [];
+      return data ?? [];
     },
   });
 }

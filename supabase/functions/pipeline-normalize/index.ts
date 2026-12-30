@@ -40,6 +40,7 @@ Deno.serve(withErrorReporting('pipeline-normalize', async (req) => {
     try { cohort = parseIngestionCohort(body) } catch { return errorResponse('invalid_ingestion_cohort', 400, req) }
     const pipelineRunId = body.pipeline_run_id as string | undefined
     const entityType    = body.entityType as string
+    const targetTable   = body.targetTable as string | undefined
     const batchSize     = body.batch_size || 50
     const dryRun        = body.dry_run || false
 
@@ -55,6 +56,7 @@ Deno.serve(withErrorReporting('pipeline-normalize', async (req) => {
     if (pipelineRunId) query = query.eq('pipeline_run_id', pipelineRunId)
     if (entityType)    query = query.eq('entity_type', entityType)
 
+    if (targetTable) query = query.eq('target_table', targetTable).in('disposition', ['pending', 'approved'])
     if (cohort) query = query.in('id', cohort.ids).eq('target_table', cohort.targetTable).in('disposition', ['pending', 'approved'])
 
     const { data: items, error } = await query

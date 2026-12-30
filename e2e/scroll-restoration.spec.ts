@@ -12,7 +12,7 @@ import { test, expect, type Page } from '@playwright/test';
  * footer. Measured on the running app at 1440x900 before the fix:
  *
  *   /about at y=4163  -> click /venues -> y=2567 of maxY 2567
- *   /venues at bottom -> click /cities -> y=2042 of maxY 2042
+ *   /venues at bottom -> click /about -> y=2042 of maxY 2042
  *
  * The rules live in src/lib/scrollBehavior.ts and are unit-tested there. This
  * spec exercises them through a real browser, where the parts that cannot be

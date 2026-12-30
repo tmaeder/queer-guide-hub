@@ -69,6 +69,11 @@ function makeTrip(overrides: Partial<TripProp> = {}): TripProp {
   const base: Trip = {
     id: 'trip-1',
     owner_id: 'user-1',
+    primary_city_id: null,
+    primary_country_id: null,
+    primary_city_name: null,
+    primary_country_code: null,
+    timezone: null,
     title: 'Pride Week Berlin',
     description: null,
     cover_image_url: null,

@@ -28,7 +28,7 @@ function schemaForField(field: FieldConfig): ZodTypeAny {
   };
 
   const stringish = (refine?: (s: z.ZodString) => z.ZodString): ZodTypeAny => {
-    const base = z.string({ invalid_type_error: requiredMsg });
+    const base = z.string({ error: requiredMsg });
     if (required) {
       return decorate(base.min(1, requiredMsg), refine);
     }
@@ -77,7 +77,7 @@ function schemaForField(field: FieldConfig): ZodTypeAny {
         return out;
       };
       return required
-        ? withRange(z.coerce.number({ invalid_type_error: requiredMsg }))
+        ? withRange(z.coerce.number({ error: requiredMsg }))
         : z
             .union([withRange(z.coerce.number()), z.literal(''), z.null(), z.undefined()])
             .optional();

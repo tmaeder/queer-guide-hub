@@ -102,9 +102,10 @@ async function runSearch(
 		const parseBody = () => (init?.body ? (JSON.parse(init.body as string) as Record<string, unknown>) : {});
 		if (u.includes("/rpc/search_hybrid")) {
 			hybridArgs = parseBody();
+			if (opts.failHybrid) throw new Error("upstream unavailable");
 			return {
 				ok: true,
-				json: async () => ({ total: 1, hits: [{ objectID: "e1", type: "event", title: "Heldenbar", _rankingScore: 0.22 }] }),
+				json: async () => ({ total: 1, hits: opts.hits ?? [{ objectID: "e1", type: "event", title: "Heldenbar", _rankingScore: 0.22 }] }),
 			} as unknown as Response;
 		}
 		if (u.includes("/rpc/search_facets")) return { ok: true, json: async () => ({}) } as unknown as Response;
@@ -120,7 +121,7 @@ async function runSearch(
 		new Request("https://search.queer.guide/search", {
 			method: "POST",
 			headers: { "content-type": "application/json" },
-			body: JSON.stringify({ query, lang: opts.lang ?? "en", debug: true, hitsPerPage: 10 }),
+			body: JSON.stringify({ query, lang: opts.lang ?? "en", debug: true, hitsPerPage: 10, page: opts.page ?? 0, filters: opts.filters ?? {} }),
 		}),
 		env,
 		ctx,
@@ -249,4 +250,43 @@ describe("rewrite augments, never replaces", () => {
 		const h = await runSearch("Heldenbar", null);
 		expect((h.body.debug as Record<string, unknown>).rewriteOutcome).toBe("empty");
 	});
+});
+
+
+describe("query results never top up with unrelated popular content", () => {
+  it.each([0, 1])("preserves an empty result page %i without a popularity request", async (page) => {
+    const h = await runSearch("germany", null, { hits: [], page });
+    expect(h.res.status).toBe(200);
+    expect(h.body.hits).toEqual([]);
+    expect(h.hybridArgs?.p_offset).toBe(page * 10);
+    expect(vi.mocked(global.fetch).mock.calls.some(([url]) => String(url).includes("v_popular_entities"))).toBe(false);
+  });
+
+  it("preserves sparse matches without filling the page with recommendations", async () => {
+    const h = await runSearch("germany", null);
+    expect((h.body.hits as unknown[]).length).toBe(1);
+    expect(vi.mocked(global.fetch).mock.calls.some(([url]) => String(url).includes("v_popular_entities"))).toBe(false);
+  });
+
+  it("reports an upstream failure so the interface can offer retry", async () => {
+    const h = await runSearch("germany", null, { failHybrid: true });
+    expect(h.res.status).toBe(503);
+    expect(h.body.code).toBe("search_unavailable");
+    expect(vi.mocked(global.fetch).mock.calls.some(([url]) => String(url).includes("v_popular_entities"))).toBe(false);
+  });
+});
+
+
+describe("filter-aware search", () => {
+  it("keeps explicit scope filters for a bare LGBTQ query", async () => {
+    const h = await runSearch("trans", null, { filters: { types: ["event"] } });
+    expect(h.hybridArgs?.p_query).toBe("trans");
+    expect(h.hybridArgs?.p_content_types).toEqual(["event"]);
+  });
+
+  it("returns a retryable failure for filter-only browsing", async () => {
+    const h = await runSearch("", null, { failHybrid: true, filters: { types: ["event"] } });
+    expect(h.res.status).toBe(503);
+    expect(h.body.code).toBe("search_unavailable");
+  });
 });

@@ -1,3 +1,5 @@
+import { getNumberFormatter } from '../numberFormat';
+
 /**
  * Shared price formatting helpers for booking results.
  *
@@ -27,7 +29,7 @@ export function formatPrice(
     options?.locale ??
     (typeof navigator !== 'undefined' && navigator.language ? navigator.language : 'en-US');
   try {
-    return new Intl.NumberFormat(locale, {
+    return getNumberFormatter(locale, {
       style: 'currency',
       currency: code,
       minimumFractionDigits: 0,

@@ -1,3 +1,4 @@
+import { jsonValue } from '@/lib/jsonValue';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Mock supabase client
@@ -51,18 +52,20 @@ describe('useModeration (unit)', () => {
       // requires a React renderer, so we assert the contract the hook
       // promises (table name + row fields + defaults).
       const { supabase } = await import('@/integrations/supabase/client');
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       await supabase
         .from('moderation_flags')
         .insert({
-          content_type:      flagData.content_type,
-          content_id:        flagData.content_id,
-          flag_type:         flagData.flag_type,
-          reason:            flagData.reason,
-          suggested_changes: flagData.suggested_changes ?? null,
-          reporter_user_id:  user!.id,
-          source:            'user',
-          status:            'OPEN',
+          content_type: flagData.content_type,
+          content_id: flagData.content_id,
+          flag_type: flagData.flag_type,
+          reason: flagData.reason,
+          suggested_changes: jsonValue(flagData.suggested_changes ?? null),
+          reporter_user_id: user!.id,
+          source: 'user',
+          status: 'OPEN',
         })
         .select()
         .single();
@@ -70,12 +73,12 @@ describe('useModeration (unit)', () => {
       expect(mockFrom).toHaveBeenCalledWith('moderation_flags');
       expect(insert).toHaveBeenCalledWith(
         expect.objectContaining({
-          content_type:     'venues',
-          content_id:       'venue-123',
-          flag_type:        'REVIEW',
+          content_type: 'venues',
+          content_id: 'venue-123',
+          flag_type: 'REVIEW',
           reporter_user_id: 'admin-user-id',
-          source:           'user',
-          status:           'OPEN',
+          source: 'user',
+          status: 'OPEN',
           suggested_changes: null,
         }),
       );
@@ -88,20 +91,24 @@ describe('useModeration (unit)', () => {
       });
 
       const { supabase } = await import('@/integrations/supabase/client');
-      await supabase.from('moderation_flags').insert({
-        content_type:      'venues',
-        content_id:        'venue-123',
-        flag_type:         'CORRECTION',
-        reason:            'Wrong address',
-        suggested_changes: { address: '123 New Street' },
-        reporter_user_id:  'admin-user-id',
-        source:            'user',
-        status:            'OPEN',
-      }).select().single();
+      await supabase
+        .from('moderation_flags')
+        .insert({
+          content_type: 'venues',
+          content_id: 'venue-123',
+          flag_type: 'CORRECTION',
+          reason: 'Wrong address',
+          suggested_changes: { address: '123 New Street' },
+          reporter_user_id: 'admin-user-id',
+          source: 'user',
+          status: 'OPEN',
+        })
+        .select()
+        .single();
 
       expect(insert).toHaveBeenCalledWith(
         expect.objectContaining({
-          flag_type:         'CORRECTION',
+          flag_type: 'CORRECTION',
           suggested_changes: { address: '123 New Street' },
         }),
       );
@@ -120,9 +127,7 @@ describe('useModeration (unit)', () => {
         count: 0,
       };
       // Make range return a thenable
-      mockQuery.range.mockReturnValue(
-        Promise.resolve({ data: [], error: null, count: 0 }),
-      );
+      mockQuery.range.mockReturnValue(Promise.resolve({ data: [], error: null, count: 0 }));
       mockFrom.mockReturnValue(mockQuery);
 
       const { supabase } = await import('@/integrations/supabase/client');
@@ -137,10 +142,15 @@ describe('useModeration (unit)', () => {
   describe('flag type validation', () => {
     it('all valid flag types are accepted by the type system', () => {
       const validTypes: CreateFlagParams['flag_type'][] = [
-        'REVIEW', 'CORRECTION', 'DELETE_REQUEST', 'LINK_ISSUE', 'DUPLICATE', 'OTHER',
+        'REVIEW',
+        'CORRECTION',
+        'DELETE_REQUEST',
+        'LINK_ISSUE',
+        'DUPLICATE',
+        'OTHER',
       ];
       expect(validTypes).toHaveLength(6);
-      validTypes.forEach(t => expect(typeof t).toBe('string'));
+      validTypes.forEach((t) => expect(typeof t).toBe('string'));
     });
   });
 

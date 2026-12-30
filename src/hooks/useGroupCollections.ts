@@ -33,7 +33,7 @@ export function useGroupCollections(groupId: string | null | undefined) {
     enabled: !!groupId,
     queryFn: async (): Promise<GroupCollection[]> => {
       if (!groupId) return [];
-      const { data, error } = await untypedFrom('group_collections')
+      const { data, error } = await untypedFrom<GroupCollection>('group_collections')
         .select('*')
         .eq('group_id', groupId)
         .order('created_at', { ascending: true });
@@ -50,7 +50,7 @@ export function useCollectionItems(collectionId: string | null | undefined) {
     enabled: !!collectionId,
     queryFn: async (): Promise<GroupCollectionItem[]> => {
       if (!collectionId) return [];
-      const { data, error } = await untypedFrom('group_collection_items')
+      const { data, error } = await untypedFrom<GroupCollectionItem>('group_collection_items')
         .select('*')
         .eq('collection_id', collectionId)
         .order('added_at', { ascending: false });
@@ -73,7 +73,7 @@ export function useCreateCollection() {
     mutationFn: async (args: { groupId: string; name: string; description?: string }) => {
       if (!user) throw new Error('not signed in');
       const slug = collectionSlug(args.name);
-      const { data, error } = await untypedFrom('group_collections')
+      const { data, error } = await untypedFrom<GroupCollection>('group_collections')
         .insert({
           group_id: args.groupId,
           slug,
@@ -104,14 +104,13 @@ export function useAddCollectionItem() {
       note?: string;
     }) => {
       if (!user) throw new Error('not signed in');
-      const { error } = await untypedFrom('group_collection_items')
-        .insert({
-          collection_id: args.collectionId,
-          item_type: args.itemType,
-          item_id: args.itemId,
-          note: args.note?.trim() || null,
-          added_by: user.id,
-        });
+      const { error } = await untypedFrom<GroupCollectionItem>('group_collection_items').insert({
+        collection_id: args.collectionId,
+        item_type: args.itemType,
+        item_id: args.itemId,
+        note: args.note?.trim() || null,
+        added_by: user.id,
+      });
       if (error) throw error;
     },
     onSuccess: (_data, vars) => {
@@ -125,7 +124,7 @@ export function useRemoveCollectionItem(collectionId: string | null) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (itemId: string) => {
-      const { error } = await untypedFrom('group_collection_items')
+      const { error } = await untypedFrom<GroupCollectionItem>('group_collection_items')
         .delete()
         .eq('id', itemId);
       if (error) throw error;

@@ -59,7 +59,7 @@ beforeEach(() => {
 });
 
 describe('PeopleModeView', () => {
-  // Signed-out and no-matches deliberately render the SAME node. They used to
+  // Authentication is distinct from an empty discovery result. They used to
   // differ — signed-out got a bare "Sign in to find people." with no heading or
   // button, which was the whole signed-out state of a top-level nav intent —
   // and to a visitor both are just an empty page, so the caller now supplies one

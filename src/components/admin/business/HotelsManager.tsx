@@ -202,7 +202,7 @@ export function HotelsManager() {
 
     // A later geocoder reply must not repopulate the form during or after save.
     locationRequest.current += 1;
-    const payload: Record<string, unknown> = {
+    const payload: Record<string, unknown> & { name: string } = {
       name: formData.name.trim(),
       description: formData.description.trim() || null,
       hotel_type: formData.hotel_type,
@@ -223,9 +223,9 @@ export function HotelsManager() {
       verified: formData.verified,
     };
     if ((formData as Record<string, unknown>).city_id)
-      payload.city_id = (formData as Record<string, unknown>).city_id;
+      payload.city_id = String((formData as Record<string, unknown>).city_id);
     if ((formData as Record<string, unknown>).country_id)
-      payload.country_id = (formData as Record<string, unknown>).country_id;
+      payload.country_id = String((formData as Record<string, unknown>).country_id);
 
     try {
       if (editingHotel) {
@@ -245,7 +245,7 @@ export function HotelsManager() {
         toast.success('Hotel updated');
       } else {
         payload.created_by = user?.id;
-        await createHotel(payload as Record<string, unknown>);
+        await createHotel(payload);
         toast.success('Hotel created');
       }
       resetForm();

@@ -31,7 +31,7 @@ export function PreferenceChips({ chips, onToggle, onForget, className }: Prefer
   const { t } = useTranslation();
   const reduced = useReducedMotion() ?? false;
   const [menuFor, setMenuFor] = useState<string | null>(null);
-  const pressTimer = useRef<ReturnType<typeof setTimeout>>();
+  const pressTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const longPressed = useRef(false);
 
   if (chips.length === 0) return null;

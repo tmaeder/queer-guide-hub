@@ -1,3 +1,4 @@
+import type { Json } from '@/integrations/supabase/types';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -22,7 +23,6 @@ export interface Personality {
   bio?: string;
   birth_date?: string;
   death_date?: string;
-  death_place?: string;
   cause_of_death?: string;
   is_living: boolean | null;
   profession?: string;
@@ -30,7 +30,7 @@ export interface Personality {
   achievements: string[];
   image_url?: string;
   image_status?: 'pending' | 'available' | 'unavailable' | 'rejected' | 'needs_review';
-  social_links: Record<string, unknown>;
+  social_links: { [key: string]: Json | undefined };
   website_url?: string;
   nationality?: string;
   birth_place?: string;
@@ -105,7 +105,7 @@ function transformRow(input: PersonalityRow): Personality {
       string | undefined,
     fields: Array.isArray(row.fields) ? (row.fields as string[]) : [],
     achievements: Array.isArray(row.achievements) ? (row.achievements as string[]) : [],
-    social_links: (row.social_links as Record<string, unknown>) || {},
+    social_links: (row.social_links as Personality['social_links']) || {},
     tags: row.tags || [],
     verification_status:
       (row.verification_status as 'pending' | 'verified' | 'disputed') || 'pending',
@@ -113,7 +113,11 @@ function transformRow(input: PersonalityRow): Personality {
   };
 }
 
-function applyFilters(query: ReturnType<typeof supabase.from>, filters?: PersonalityFilters) {
+const selectPersonalities = (columns: string) =>
+  supabase.from('personalities').select(columns, { count: 'exact' });
+type PersonalityQuery = ReturnType<typeof selectPersonalities>;
+
+function applyFilters(query: PersonalityQuery, filters?: PersonalityFilters) {
   if (!filters) return query;
 
   if (filters.search) {
@@ -175,7 +179,7 @@ function applyFilters(query: ReturnType<typeof supabase.from>, filters?: Persona
   return query;
 }
 
-function applySort(query: ReturnType<typeof supabase.from>, sortBy: PersonalitySort = 'featured') {
+function applySort(query: PersonalityQuery, sortBy: PersonalitySort = 'featured') {
   // Stable secondary order on `id` keeps pagination deterministic when the
   // primary sort key has ties (very common for view_count / created_at).
   switch (sortBy) {
@@ -226,9 +230,7 @@ export function usePersonalities(autoFetch: boolean = true) {
       // try to type the embed; transformRow strips it from each row.
       const competed = parseCompetedIn(filters?.competed_in);
       const columns: string = competed ? `*,${COMPETED_IN_EMBED}` : '*';
-      let query = supabase
-        .from('personalities')
-        .select(columns, { count: 'exact' })
+      let query = selectPersonalities(columns)
         .eq('visibility', 'public')
         .is('duplicate_of_id', null);
       const competedCol = competed ? competedInColumn(competed) : null;

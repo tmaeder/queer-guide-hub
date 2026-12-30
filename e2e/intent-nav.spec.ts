@@ -54,8 +54,12 @@ test.describe('desktop intent nav', () => {
     await expect(nav).toBeVisible();
 
     const links = nav.locator('a');
-    await expect(links).toHaveCount(INTENTS.length);
-    for (const [i, intent] of INTENTS.entries()) {
+    const primary = INTENTS.filter((intent) => intent.href !== '/help');
+    await expect(links).toHaveCount(primary.length);
+    await expect(
+      page.getByRole('contentinfo').getByRole('link', { name: 'Support', exact: true }),
+    ).toHaveAttribute('href', '/help');
+    for (const [i, intent] of primary.entries()) {
       await expect(links.nth(i)).toHaveText(intent.label);
       await expect(links.nth(i)).toHaveAttribute('href', new RegExp(`${intent.href}$`));
     }
@@ -197,7 +201,6 @@ test.describe('honest coverage', () => {
 
   // Written BEFORE the feature, deliberately, and left failing-by-default.
   //
-
 });
 
 test.describe('crisis-adjacent surfaces stay calm', () => {

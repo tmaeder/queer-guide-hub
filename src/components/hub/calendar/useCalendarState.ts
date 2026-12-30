@@ -16,14 +16,14 @@ function parseDateParam(raw: string | null): Date | null {
  * URL-backed calendar state on the static /hub/plans route:
  * ?view=month|week|day&date=YYYY-MM-DD. Writes use replace:true and preserve
  * unrelated params (e.g. the /travel ?cityId trip-seed family). Invalid or
- * absent params → month view anchored on today.
+ * absent params use the caller's responsive default and anchor on today.
  */
-export function useCalendarState() {
+export function useCalendarState(defaultView: CalendarView = 'month') {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const view: CalendarView = VIEWS.includes(searchParams.get('view') as CalendarView)
     ? (searchParams.get('view') as CalendarView)
-    : 'month';
+    : defaultView;
 
   const date = useMemo(() => {
     const parsed = parseDateParam(searchParams.get('date'));

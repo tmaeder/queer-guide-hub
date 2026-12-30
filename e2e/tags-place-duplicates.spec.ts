@@ -66,6 +66,7 @@ const DUPLICATES: Array<{ slug: string; geo: string; bucket: string }> = [
   // and pins the middleware fallback. Brighton pins a same-name resolution.
   { slug: 'san-francisco', geo: '/city/san-francisco', bucket: 'late city rule' },
   { slug: 'brighton', geo: '/city/brighton', bucket: 'same-name city resolution' },
+  { slug: 'travel', geo: '/travel', bucket: 'first-class product surface' },
 ];
 
 // The controls are the whole value of this file. "Place tags are deindexed" also passes on a

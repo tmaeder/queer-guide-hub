@@ -1,3 +1,5 @@
+import type { TablesUpdate } from '@/integrations/supabase/types';
+import { jsonValue } from '@/lib/jsonValue';
 import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
@@ -42,7 +44,7 @@ export function useModeration() {
           content_id: params.content_id,
           flag_type: params.flag_type,
           reason: params.reason,
-          suggested_changes: params.suggested_changes ?? null,
+          suggested_changes: jsonValue(params.suggested_changes ?? null),
           reporter_user_id: user.id,
           source: 'user',
           status: 'OPEN',
@@ -104,7 +106,7 @@ export function useModeration() {
         const {
           data: { user },
         } = await supabase.auth.getUser();
-        const updates: Record<string, unknown> = {
+        const updates: TablesUpdate<'moderation_flags'> = {
           status,
           updated_at: new Date().toISOString(),
         };
@@ -140,7 +142,7 @@ export function useModeration() {
         const {
           data: { user },
         } = await supabase.auth.getUser();
-        const updates: Record<string, unknown> = {
+        const updates: TablesUpdate<'moderation_flags'> = {
           status,
           resolved_by: user?.id || null,
           resolved_at: new Date().toISOString(),

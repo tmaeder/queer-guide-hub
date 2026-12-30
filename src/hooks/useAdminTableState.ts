@@ -9,7 +9,12 @@ interface UseAdminTableStateOptions {
 }
 
 export function useAdminTableState(options: UseAdminTableStateOptions = {}) {
-  const { defaultSort = null, defaultPageSize = 25, defaultColumnVisibility = {}, defaultFilters = {} } = options;
+  const {
+    defaultSort = null,
+    defaultPageSize = 25,
+    defaultColumnVisibility = {},
+    defaultFilters = {},
+  } = options;
 
   const [state, setState] = useState<AdminTableState>({
     search: '',
@@ -27,7 +32,7 @@ export function useAdminTableState(options: UseAdminTableStateOptions = {}) {
   const [focusedId, setFocusedId] = useState<string | null>(null);
 
   // Debounce search
-  const searchTimer = useRef<ReturnType<typeof setTimeout>>();
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => {
     return () => {
       if (searchTimer.current) clearTimeout(searchTimer.current);

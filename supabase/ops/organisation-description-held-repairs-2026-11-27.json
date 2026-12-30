@@ -1,0 +1,128 @@
+[
+  {
+    "entity_table": "venues",
+    "id": "408e84aa-917b-4fec-8ca9-cfb9136b764e",
+    "name": "Source of Light",
+    "website": "https://www.sourceoflight.net",
+    "category": "shop",
+    "expected": {
+      "name": "Source of Light",
+      "status": "approved",
+      "description": "Source of Light is a welcoming bar in Chicago's vibrant LGBTQ+ community, offering a safe and inclusive space for patrons to socialize and enjoy a night out. Located in the heart of the city, this bar provides a unique experience for LGBTQ+ visitors and locals alike. With its commitment to creating a warm and accepting atmosphere, Source of Light is a must-visit destination for those looking to connect with the Chicago LGBTQ+ scene.",
+      "duplicate_of_id": null,
+      "content_language": null
+    },
+    "description": "Source of Light is a lighting retailer in Chicago, listed by Artemide at 229 North Damen Avenue.",
+    "sources": [
+      "https://www.artemide.net/en/store-locator/",
+      "https://www.chicagomag.com/chicago-magazine/august-2013/best-lighting-stores/"
+    ],
+    "note": "Name, domain, phone and address match lighting retailer. Existing bar and LGBTQ+ safety claims lack support. Current operating status and LGBTQ+ relevance still need review.",
+    "attention": true,
+    "original_category": "bar"
+  },
+  {
+    "entity_table": "venues",
+    "id": "a3b92605-cd5e-4ac5-a891-8129f7aef967",
+    "name": "Tolhuistuin Amsterdam",
+    "website": "https://www.tht.nl",
+    "category": "bar",
+    "expected": {
+      "name": "Tolhuistuin Amsterdam",
+      "status": "approved",
+      "description": "Tolhuistuin Amsterdam is a welcoming bar that hosts various LGBTQ+ events and activities, making it a great spot for queer travelers to connect with the local community. Located in the heart of Amsterdam, this vibrant bar offers a unique and inclusive atmosphere where everyone can feel at home. With its diverse programming and stunning views of the IJpromenade, Tolhuistuin Amsterdam is a must-visit destination for LGBTQ+ visitors to the city.",
+      "duplicate_of_id": null,
+      "content_language": null
+    },
+    "description": "Tolhuistuin is a cultural venue on the IJ in Amsterdam, with concert and performance spaces, a garden and the THT café-restaurant. THT serves internationally influenced small plates for sharing and accepts electronic payments only.",
+    "sources": [
+      "https://tolhuistuin.nl/over-ons",
+      "https://tolhuistuin.nl/en/eat-drink"
+    ],
+    "note": "Official pages support cultural programme, site facilities and restaurant/payment details. Removed unsubstantiated generic LGBTQ+ claims.",
+    "original_category": "bar"
+  },
+  {
+    "entity_table": "venues",
+    "id": "d4b3d50d-40db-4148-ada2-44b4582e6199",
+    "name": "Bar Internazionale",
+    "website": "https://bar-internazionale.de/",
+    "category": "restaurant",
+    "expected": {
+      "name": "Bar Internazionale",
+      "status": "approved",
+      "description": "Bar Internazionale, located in the heart of Berlin, is a welcoming restaurant that serves as a popular gathering spot for the local LGBTQ+ community. Situated on Rosa-Luxemburg-Straße, the venue is nestled in a vibrant and historically significant neighborhood known for its rich queer history and culture. By offering a inclusive and diverse dining experience, Bar Internazionale provides a comfortable space for LGBTQ+ visitors to enjoy good food and company.",
+      "duplicate_of_id": null,
+      "content_language": null
+    },
+    "description": "Bar Internazionale is a pizzeria, bar and café on Rosa-Luxemburg-Straße in Berlin. It serves stone-oven pizza and has an outdoor terrace; terrace seats cannot be reserved.",
+    "sources": [
+      "https://bar-internazionale.de/"
+    ],
+    "note": "Official site supports venue type, street, pizza and terrace reservation limitation. Removed unsupported generic LGBTQ+ and neighbourhood-history claims.",
+    "original_category": "restaurant"
+  },
+  {
+    "entity_table": "organizations",
+    "id": "145ec545-a339-4adf-b400-d7c82f868c38",
+    "name": "Bar Internazionale",
+    "website": "https://bar-internazionale.de/",
+    "category": null,
+    "expected": {
+      "name": "Bar Internazionale",
+      "status": "active",
+      "description": "Bar Internazionale, located in the heart of Berlin, is a welcoming restaurant that serves as a popular gathering spot for the local LGBTQ+ community. Situated on Rosa-Luxemburg-Straße, the venue is nestled in a vibrant and historically significant neighborhood known for its rich queer history and culture. By offering a inclusive and diverse dining experience, Bar Internazionale provides a comfortable space for LGBTQ+ visitors to enjoy good food and company.",
+      "duplicate_of_id": null,
+      "content_language": null
+    },
+    "description": "Bar Internazionale is a pizzeria, bar and café on Rosa-Luxemburg-Straße in Berlin. It serves stone-oven pizza and has an outdoor terrace; terrace seats cannot be reserved.",
+    "sources": [
+      "https://bar-internazionale.de/"
+    ],
+    "note": "Official site supports venue type, street, pizza and terrace reservation limitation. Removed unsupported generic LGBTQ+ and neighbourhood-history claims.",
+    "original_category": null
+  },
+  {
+    "entity_table": "organizations",
+    "id": "20605f9b-1828-49cc-872d-8ef6ac562066",
+    "name": "Source of Light",
+    "website": "https://www.sourceoflight.net",
+    "category": "shop",
+    "expected": {
+      "name": "Source of Light",
+      "status": "active",
+      "description": "Source of Light is a welcoming bar in Chicago's vibrant LGBTQ+ community, offering a safe and inclusive space for patrons to socialize and enjoy a night out. Located in the heart of the city, this bar provides a unique experience for LGBTQ+ visitors and locals alike. With its commitment to creating a warm and accepting atmosphere, Source of Light is a must-visit destination for those looking to connect with the Chicago LGBTQ+ scene.",
+      "duplicate_of_id": null,
+      "content_language": null
+    },
+    "description": "Source of Light is a lighting retailer in Chicago, listed by Artemide at 229 North Damen Avenue.",
+    "sources": [
+      "https://www.artemide.net/en/store-locator/",
+      "https://www.chicagomag.com/chicago-magazine/august-2013/best-lighting-stores/"
+    ],
+    "note": "Name, domain, phone and address match lighting retailer. Existing bar and LGBTQ+ safety claims lack support. Current operating status and LGBTQ+ relevance still need review.",
+    "attention": true,
+    "original_category": null
+  },
+  {
+    "entity_table": "organizations",
+    "id": "25a645c2-016f-4d36-ac69-968dbfa74e35",
+    "name": "Tolhuistuin Amsterdam",
+    "website": "https://www.tht.nl",
+    "category": null,
+    "expected": {
+      "name": "Tolhuistuin Amsterdam",
+      "status": "active",
+      "description": "Tolhuistuin Amsterdam is a welcoming bar that hosts various LGBTQ+ events and activities, making it a great spot for queer travelers to connect with the local community. Located in the heart of Amsterdam, this vibrant bar offers a unique and inclusive atmosphere where everyone can feel at home. With its diverse programming and stunning views of the IJpromenade, Tolhuistuin Amsterdam is a must-visit destination for LGBTQ+ visitors to the city.",
+      "duplicate_of_id": null,
+      "content_language": null
+    },
+    "description": "Tolhuistuin is a cultural venue on the IJ in Amsterdam, with concert and performance spaces, a garden and the THT café-restaurant. THT serves internationally influenced small plates for sharing and accepts electronic payments only.",
+    "sources": [
+      "https://tolhuistuin.nl/over-ons",
+      "https://tolhuistuin.nl/en/eat-drink"
+    ],
+    "note": "Official pages support cultural programme, site facilities and restaurant/payment details. Removed unsubstantiated generic LGBTQ+ claims.",
+    "original_category": null
+  }
+]

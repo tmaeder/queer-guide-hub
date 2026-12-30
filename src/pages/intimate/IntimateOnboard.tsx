@@ -152,7 +152,10 @@ export default function IntimateOnboard() {
   const isLast = visibleIdx === visibleSteps.length - 1;
 
   const next = () => {
-    if (isLast) return submit();
+    if (isLast) {
+      void submit();
+      return;
+    }
     const nextStep = visibleSteps[visibleIdx + 1];
     setStepIdx(STEP_ORDER.indexOf(nextStep));
   };

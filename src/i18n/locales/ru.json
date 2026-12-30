@@ -6736,6 +6736,7 @@
     "summary_many": "{{count}} прайдов · стран: {{countries}} · городов: {{cities}}"
   },
   "country": {
+    "overview": "Обзор",
     "loading": "Загрузка страны…",
     "planTrip": "Спланировать поездку в {{country}}",
     "similar": "Больше направлений",
@@ -6772,6 +6773,7 @@
       "cities": "Города"
     },
     "section": {
+      "about": "О стране {{country}}",
       "rights": "Права и безопасность",
       "cities": "Города",
       "venues": "Места",
@@ -6783,8 +6785,7 @@
       "news": "Новости",
       "map": "Карта",
       "history": "[RU] Legal record",
-      "historyNote": "[RU] What changed and when. Safety information without a date is not safety information.",
-      "about": "О стране {{country}}"
+      "historyNote": "[RU] What changed and when. Safety information without a date is not safety information."
     },
     "practical": {
       "languages": "Языки",
@@ -6892,7 +6893,6 @@
       "body": "[RU] Every country page carries the same legal breakdown, from the same sources, with the date it was checked.",
       "rights": "[RU] Rights across the world"
     },
-    "overview": "Обзор",
     "gallery": {
       "allTypes": "Все категории",
       "verifiedOnly": "Только проверенные места",
@@ -7589,6 +7589,10 @@
       "messageName": "Написать {{name}}",
       "message": "Написать",
       "allFriends": "Все друзья"
+    },
+    "nav": {
+      "connect": "Общаться",
+      "label": "Разделы участников"
     }
   },
   "hub": {
@@ -7668,7 +7672,9 @@
       },
       "yearsAgo": "{{count}} лет назад",
       "cellItems_few": "{{count}} записи",
-      "cellItems_many": "{{count}} записей"
+      "cellItems_many": "{{count}} записей",
+      "context": "Квир-история и сохранённые новости",
+      "contextCount": "Контекст · {{count}}"
     },
     "contacts": {
       "title": "Контакты",
@@ -7723,14 +7729,25 @@
       "nextTrip": "Следующая поездка",
       "allTrips": "Все поездки",
       "nothingNeedsYou": "Сейчас ничего не требует вашего внимания.",
-      "meet": "Знакомства"
+      "meet": "Знакомства",
+      "allCaughtUpDescription": "Здесь появятся новые сообщения, запросы и планы.",
+      "continueTrip": "Продолжить планирование",
+      "description": "Сообщения, планы и запросы, требующие внимания."
     },
     "messages": {
       "chats": "Чаты",
-      "people": "Люди"
+      "people": "Люди",
+      "description": "Чаты, почта и уведомления в одном месте.",
+      "inboxDescription": "Ваши чаты, почта и новости."
     },
     "plans": {
-      "trips": "Ваши поездки"
+      "trips": "Ваши поездки",
+      "description": "Ваши дела, квир-календарь и поездки.",
+      "sections": {
+        "calendar": "Календарь",
+        "label": "Вид планов",
+        "trips": "Поездки"
+      }
     },
     "progress": {
       "description": "Миссии, уровень, серии и награды. Видно только вам."
@@ -7742,6 +7759,33 @@
       "progressEmpty": "Нет открытых миссий.",
       "nextMission": "Следующая миссия",
       "post": "Опубликовать"
+    },
+    "saved": {
+      "alertFailed": "Не удалось обновить уведомление",
+      "all": "Все",
+      "browseEvents": "Смотреть события",
+      "browsePlaces": "Смотреть места",
+      "count": "Сохранено · {{count}}",
+      "deleteFailed": "Не удалось удалить поиск",
+      "deleteSearch": "Удалить сохранённый поиск",
+      "description": "Ваши сохранённые места, события, товары, истории и запросы.",
+      "disableAlert": "Отключить уведомление",
+      "emptyDescription": "Сохраняйте места, события, товары и истории, чтобы видеть их здесь.",
+      "emptyTitle": "Пока ничего нет",
+      "enableAlert": "Включить уведомление",
+      "events": "События",
+      "filter": "Тип записи",
+      "filteredNews": "Новости с фильтрами",
+      "gridView": "Сетка",
+      "listView": "Список",
+      "loading": "Загрузка сохранённого…",
+      "noSearches": "Нет сохранённых запросов",
+      "noSearchesDescription": "Сохраните поиск в новостях, чтобы вернуться к нему здесь.",
+      "places": "Места",
+      "searchCount": "Сохранённые запросы · {{count}}",
+      "searches": "Запросы",
+      "shop": "Магазин",
+      "stories": "Истории"
     }
   },
   "city": {
@@ -7834,7 +7878,11 @@
       "law-criminalization": "Криминализация",
       "depathologization": "Депатологизация",
       "persecution-destruction": "Преследование / Разрушение",
-      "other": "Другое"
+      "other": "Другое",
+      "culture-media": "Culture / Media",
+      "politics-representation": "Politics / Representation",
+      "health-aids": "Health / AIDS",
+      "community-institution": "Community / Institution"
     },
     "impact": {
       "positive": "Прогресс",
@@ -9215,7 +9263,11 @@
     "safety": {
       "short": "Встречайтесь только по взаимному согласию, проверьте местные законы и продумайте, как уйти.",
       "guideShort": "Гид по крузингу",
-      "healthShort": "Сексуальное здоровье"
+      "healthShort": "Сексуальное здоровье",
+      "body": "Необходимо взаимное согласие. Уважайте окружающих. Узнайте местные законы, берегите личные данные и продумайте, как уйти.",
+      "guide": "Прочитайте гид по круизингу",
+      "health": "гид по сексуальному здоровью",
+      "healthLead": "или изучите"
     },
     "tabs": {
       "spots": "Все места",

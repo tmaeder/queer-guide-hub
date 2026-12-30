@@ -83,7 +83,7 @@ export function useCMSEditor({
 }: UseCMSEditorOptions): UseCMSEditorReturn {
   const { user } = useAuth();
   const config = getContentType(contentType);
-  const autoSaveTimer = useRef<ReturnType<typeof setInterval>>();
+  const autoSaveTimer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const serverUpdatedAt = useRef<string | null>(null);
   // Per-field dirty tracking — updated on every setField/setFields with a
   // single-field compare, replacing full-record JSON.stringify per keystroke.
@@ -373,8 +373,7 @@ export function useCMSEditor({
         // between (or the row is gone). Replaces the old pre-save SELECT
         // round-trip. Selecting the row back also surfaces any DB-side
         // mutation (e.g. BEFORE triggers like sanitize_website_field).
-        let update = supabase
-          .from(config.tableName as 'venues')
+        let update = untypedFrom(config.tableName)
           .update(saveData)
           .eq(config.primaryKey, effectiveId);
         if (serverUpdatedAt.current) {
@@ -432,8 +431,7 @@ export function useCMSEditor({
           }
 
           savedId = resolvedId;
-          const { data: fetched } = await supabase
-            .from(config.tableName as 'venues')
+          const { data: fetched } = await untypedFrom(config.tableName)
             .select('*')
             .eq(config.primaryKey, resolvedId)
             .maybeSingle();
@@ -450,8 +448,7 @@ export function useCMSEditor({
             });
           }
         } else {
-          const { data: inserted, error } = await supabase
-            .from(config.tableName as 'venues')
+          const { data: inserted, error } = await untypedFrom(config.tableName)
             .insert(saveData)
             .select('*')
             .single();
@@ -567,7 +564,7 @@ export function useCMSEditor({
           void (async () => {
             const now = new Date().toISOString();
             const { data: newMeta } = await supabase
-              .from('cms_content_metadata' as 'venues')
+              .from('cms_content_metadata')
               .upsert(
                 {
                   source_table: config.tableName,
@@ -681,7 +678,7 @@ export function useCMSEditor({
         if (metadata) {
           // Update existing
           const { data, error } = await supabase
-            .from('cms_content_metadata' as 'venues')
+            .from('cms_content_metadata')
             .update(metaData)
             .eq('id', metadata.id)
             .select()
@@ -693,7 +690,7 @@ export function useCMSEditor({
           // Insert new — seeded so creating the sidecar changes nothing.
           if (metadataStatus !== 'loaded') throw new Error('Publication status not loaded');
           const { data, error } = await supabase
-            .from('cms_content_metadata' as 'venues')
+            .from('cms_content_metadata')
             .insert({
               ...(sidecarSeedFromRecord(config.id, state.data) ?? {}),
               ...metaData,

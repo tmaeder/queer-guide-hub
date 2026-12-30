@@ -39,10 +39,7 @@ export const TagSelector = ({
   const handleSearch = async (query: string) => {
     setSearchQuery(query);
     if (query.trim()) {
-      const results = await searchTags(
-        query,
-        activeCategory === 'all' ? undefined : activeCategory,
-      );
+      const results = await searchTags(query);
       setSearchResults(results);
     } else {
       setSearchResults([]);
@@ -92,7 +89,7 @@ export const TagSelector = ({
                   ...(tag
                     ? {
                         backgroundColor: `${tag.color}20`,
-                        borderColor: tag.color,
+                        borderColor: tag.color ?? undefined,
                       }
                     : {}),
                 }}
@@ -174,7 +171,9 @@ export const TagSelector = ({
                       aria-selected={selectedTags.includes(tag.name)}
                     >
                       <div className="flex items-center gap-2 flex-1">
-                        <div style={{ width: 12, height: 12, backgroundColor: tag.color }} />
+                        <div
+                          style={{ width: 12, height: 12, backgroundColor: tag.color ?? undefined }}
+                        />
                         <div className="flex-1">
                           <p className="font-medium text-sm">{tag.name}</p>
                           {tag.description && (

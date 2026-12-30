@@ -1,3 +1,4 @@
+import { generateRandomConfig } from '../avatarConfig';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -34,7 +35,7 @@ describe('AvatarDisplay', () => {
   });
 
   it('should render BigHead when avatarConfig provided', () => {
-    const config = { body: 'chest', eyes: 'normal', hair: 'short' } as unknown;
+    const config = generateRandomConfig();
     render(<AvatarDisplay avatarConfig={config} />);
     expect(screen.getByTestId('bighead-avatar')).toBeInTheDocument();
   });
@@ -46,7 +47,9 @@ describe('AvatarDisplay', () => {
   });
 
   it('should prioritize avatarUrl over avatarConfig', () => {
-    render(<AvatarDisplay avatarUrl="https://example.com/a.jpg" avatarConfig={{} as unknown} />);
+    render(
+      <AvatarDisplay avatarUrl="https://example.com/a.jpg" avatarConfig={generateRandomConfig()} />,
+    );
     expect(screen.queryByTestId('bighead-avatar')).not.toBeInTheDocument();
   });
 

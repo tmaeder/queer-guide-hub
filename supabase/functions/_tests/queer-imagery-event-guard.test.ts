@@ -19,8 +19,12 @@ Deno.test('stock imagery rejects event requests before selection/search/storage 
     } })
     globalThis.fetch = async (input, init) => {
       const request = new Request(input, init)
-      assert.equal(request.url, 'https://fixture.supabase.co/rest/v1/rpc/entities_due_for_queer_image', 'Unexpected external request or write')
-      calls.push(await request.json())
+      const body = await request.json()
+      const milestone = calls.length === 2
+      const selector = milestone ? 'milestones_due_for_quality_image' : 'entities_due_for_queer_image'
+      assert.equal(request.url, 'https://fixture.supabase.co/rest/v1/rpc/' + selector, 'Unexpected external request or write')
+      if (milestone) assert.deepEqual(Object.keys(body), ['p_limit'])
+      calls.push(body)
       return new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } })
     }
     await import('../queer-imagery-backfill/index.ts')
@@ -45,7 +49,7 @@ Deno.test('stock imagery rejects event requests before selection/search/storage 
       assert.equal(response.status, 200)
       assert.equal((await response.json()).processed, 0)
     }
-    assert.deepEqual(calls.map(body => body.p_entity_type), ['city', 'country', 'milestone'])
+    assert.deepEqual(calls.map(body => body.p_entity_type), ['city', 'country', undefined])
 
     // The other legacy stock endpoint must reject event batches too, including
     // force-update requests authenticated through its unchanged admin gate.

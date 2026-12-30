@@ -1,4 +1,4 @@
-import * as Sentry from '@/lib/sentryClient';
+import { captureException } from '@/lib/sentryClient';
 import { fileError } from '@/utils/autoFileError';
 
 /**
@@ -71,7 +71,7 @@ export function isWebSocketAvailable(): boolean {
 function report(error: unknown, context: string, reason: string) {
   // Never throw from error reporting.
   try {
-    Sentry.captureException(error, {
+    captureException(error, {
       level: 'warning',
       tags: { subsystem: 'realtime', realtime_context: context, realtime_reason: reason },
     });
@@ -121,11 +121,7 @@ export function subscribeSafely<TChannel>({
   if (!isWebSocketAvailable()) {
     // Provably cannot work — don't construct a channel whose subscribe() would
     // throw. Still reported, so "no realtime here" is visible rather than silent.
-    report(
-      new Error('WebSocket is not available in this environment'),
-      context,
-      'no-websocket',
-    );
+    report(new Error('WebSocket is not available in this environment'), context, 'no-websocket');
     return () => {};
   }
 

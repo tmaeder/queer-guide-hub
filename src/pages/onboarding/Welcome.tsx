@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { ChangePasswordPanel } from '@/components/profile/ChangePasswordPanel';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -128,7 +129,7 @@ export default function Welcome() {
     const { error } = await enrollPasskey();
     setEnrolling(false);
     if (error) {
-      setEnrollErr(error.message ?? 'Passkey enrollment failed');
+      setEnrollErr(errorMessage(error, 'Passkey enrollment failed'));
     } else {
       toast({ title: t('onboarding.passkeyEnrolled', 'Passkey enabled') });
     }

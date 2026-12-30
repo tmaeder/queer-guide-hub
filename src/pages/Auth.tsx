@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { useEffect, useState } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Navigate, useLocation, useSearchParams } from 'react-router';
@@ -137,16 +138,17 @@ export default function Auth() {
         captchaToken ?? undefined,
       );
       if (signInError) {
+        const message = errorMessage(signInError);
         // Turnstile tokens are single-use — refresh for the next attempt.
         resetCaptcha();
-        if (signInError.message?.includes('Invalid login credentials')) {
+        if (message?.includes('Invalid login credentials')) {
           setError(t('auth.errors.invalidCredentials', 'Invalid email or password.'));
-        } else if (signInError.message?.includes('Email not confirmed')) {
+        } else if (message?.includes('Email not confirmed')) {
           setError(
             t('auth.errors.emailNotConfirmed', 'Please confirm your email before signing in.'),
           );
         } else {
-          setError(signInError.message);
+          setError(message);
         }
       } else {
         toast({ title: t('auth.welcomeBack', 'Welcome back!') });
@@ -175,7 +177,7 @@ export default function Auth() {
     setIsLoading(false);
     if (resetError) {
       resetCaptcha();
-      setError(resetError.message);
+      setError(errorMessage(resetError));
     } else {
       setResetSent(true);
     }

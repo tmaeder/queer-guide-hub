@@ -510,6 +510,18 @@ const titlecase = (s: string) =>
     .replace(/Lgbtq\+?/i, 'LGBTQ+');
 
 function dynamicMeta(pathname: string): RouteMeta | null {
+  const culture = /^\/culture\/([^/?#]+)/.exec(pathname);
+  if (culture) {
+    const nice = titlecase(decodeURIComponent(culture[1]));
+    return {
+      title: truncate(`${nice} — Queer Visual Culture${TITLE_SUFFIX}`, MAX_TITLE),
+      description: truncate(
+        `Sources, dates, variants and connected histories for ${nice} in the Queer Guide Visual Culture Graph.`,
+        MAX_DESC,
+      ),
+    };
+  }
+
   // Glossary category pages, ahead of the generic matcher below — which would
   // otherwise read `/tags/c/health-wellness` as kind=tag, slug="c" and title
   // all 56 of them "C — Tag | Queer Guide". These URLs became indexable when
@@ -618,6 +630,7 @@ export function canonicalUrl(pathname: string): string {
  * redirect, and it keeps its own meta entry above.
  */
 const CLIENT_REDIRECT_STUBS = new Set([
+  '/tags/travel',
   '/travel/tours',
   '/travel/book',
   '/travel/plan',
@@ -687,6 +700,9 @@ export function isIndexable(pathname: string): boolean {
     /^\/cruising(\/|$)/,
     // The signed-in friends list. Nothing public to render, same class as /hub.
     /^\/community\/friends(\/|$)/,
+    // Hanky entries name explicit adult scene meanings. They are available
+    // only after Safe Mode is off and an 18+ affirmation, never to crawlers.
+    /^\/culture\/hanky(?:-|\/|$)/,
     // /shop folded into /marketplace. public/_redirects 301s the whole subtree
     // at the edge, so this is the defensive second layer — it matters off
     // Cloudflare (dev, `vite preview`, e2e) and for localized `/de/shop`, which

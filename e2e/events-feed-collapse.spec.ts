@@ -122,7 +122,21 @@ test('the browse feed serves no merged duplicate, no series repeat and no progra
 test('collapsing is actually happening, and releases when dates are requested', async ({
   request,
 }) => {
-  const browse = await searchEvents(request, { p_limit: 200 });
+  // Ranking can put 200 one-off festivals ahead of every recurring series.
+  // Derive a real upcoming subject instead of assuming the first page contains one.
+  const subjectResponse = await request.get(
+    `${SUPABASE_URL}/rest/v1/events?select=id,title,city,city_id,series_key` +
+      '&series_size=gt.1&series_next=is.true&duplicate_of_id=is.null&parent_event_id=is.null&status=eq.active' +
+      `&or=(end_date.gte.${new Date().toISOString()},and(end_date.is.null,start_date.gte.${new Date().toISOString()}))&limit=1`,
+    { headers: { apikey: ANON_KEY!, Authorization: `Bearer ${ANON_KEY!}` } },
+  );
+  expect(subjectResponse.ok()).toBeTruthy();
+  const [subject] = await subjectResponse.json() as Array<{
+    id: string; title: string; city: string | null; city_id: string | null; series_key: string;
+  }>;
+  expect(subject, 'no upcoming recurring series exists — the recompute may be inert').toBeTruthy();
+  const scope = { p_search: subject.title, ...(subject.city_id ? { p_city_id: subject.city_id } : { p_city: subject.city }) };
+  const browse = await searchEvents(request, { ...scope, p_limit: 200 });
 
   // POSITIVE CONTROL FOR THE COLLAPSE, asked where it is observable.
   //
@@ -166,6 +180,7 @@ test('collapsing is actually happening, and releases when dates are requested', 
   const now = new Date();
   const in400d = new Date(now.getTime() + 400 * 24 * 3600 * 1000);
   const ranged = await searchEvents(request, {
+    ...scope,
     p_start: now.toISOString(),
     p_end: in400d.toISOString(),
     p_limit: 1,

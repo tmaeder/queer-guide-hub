@@ -5,7 +5,9 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 const { insertMock, getUserMock } = vi.hoisted(() => ({
   insertMock: vi.fn(() => Promise.resolve({ data: null, error: null })),
-  getUserMock: vi.fn(() => Promise.resolve({ data: { user: { id: 'user-1' } }, error: null })),
+  getUserMock: vi.fn<() => Promise<{ data: { user: { id: string } | null }; error: null }>>(() =>
+    Promise.resolve({ data: { user: { id: 'user-1' } }, error: null }),
+  ),
 }));
 
 vi.mock('@/integrations/supabase/client', () => ({
@@ -24,7 +26,7 @@ interface UmamiWindow extends Window {
 const CONSENT_KEY = 'queer-guide-cookie-consent';
 
 describe('trackTripEvent', () => {
-  let trackSpy: ReturnType<typeof vi.fn>;
+  let trackSpy: ReturnType<typeof vi.fn<(event: string, data: Record<string, string>) => void>>;
 
   beforeEach(() => {
     localStorage.setItem(

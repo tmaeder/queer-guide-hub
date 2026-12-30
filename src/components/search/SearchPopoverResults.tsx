@@ -16,6 +16,7 @@ export interface SearchPopoverResultsProps {
   onSelect: (suggestion: SearchSuggestion, index: number) => void;
   onHover: (index: number) => void;
   onPrefetch: (suggestion: SearchSuggestion) => void;
+  onRetry: () => void;
   onSearchAll: () => void;
   onClearScope: () => void;
   /** Open the inline Ask-the-guide chat seeded with the current query. */
@@ -35,6 +36,7 @@ export function SearchPopoverResults({
   onSelect,
   onHover,
   onPrefetch,
+  onRetry,
   onSearchAll,
   onClearScope,
   onAsk,
@@ -51,12 +53,18 @@ export function SearchPopoverResults({
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       {error && (
-        <p role="status" className="px-6 py-2 text-sm text-muted-foreground">
-          {t('search.suggestionsUnavailable', 'Suggestions are unavailable. You can still search.')}
+        <p role="alert" className="px-6 py-2 text-sm text-muted-foreground">
+          {t('search.suggestionsUnavailable', 'Suggestions are unavailable. You can still search.')}{' '}
+          <button type="button" className="underline" onClick={onRetry}>
+            {t('common.retry', 'Retry')}
+          </button>
         </p>
       )}
       {loading && suggestions.length === 0 && (
         <div className="p-2">
+          <span role="status" className="sr-only">
+            {t('search.searching', 'Searching…')}
+          </span>
           {[0, 1, 2].map((i) => (
             <div key={i} className="flex items-center gap-4 px-4 py-2">
               <div className="h-8 w-8 animate-pulse rounded-full bg-muted" />
@@ -85,7 +93,10 @@ export function SearchPopoverResults({
                   scope: scopeLabel,
                   query,
                 })
-              : t('search.noQuerySuggestions', { defaultValue: 'No suggestions for "{{query}}"', query })}
+              : t('search.noQuerySuggestions', {
+                  defaultValue: 'No suggestions for "{{query}}"',
+                  query,
+                })}
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             {activeScope && (
@@ -120,10 +131,13 @@ export function SearchPopoverResults({
       >
         {suggestions.map((suggestion, i) => {
           const displayName = suggestion.name || suggestion.title || '';
-          const subtitle = Array.from(new Set(
-            [suggestion.subtitle, suggestion.city, suggestion.country]
-              .filter((part) => part && part !== displayName),
-          )).join(' · ');
+          const subtitle = Array.from(
+            new Set(
+              [suggestion.subtitle, suggestion.city, suggestion.country].filter(
+                (part) => part && part !== displayName,
+              ),
+            ),
+          ).join(' · ');
           return (
             <SearchResultRow
               key={`${suggestion.type}-${suggestion.id}-${i}`}
@@ -182,7 +196,6 @@ export function SearchPopoverResults({
           </span>
         </button>
       )}
-
     </div>
   );
 }

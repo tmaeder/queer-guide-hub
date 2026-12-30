@@ -3,6 +3,9 @@ import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHe
 import { ContentListPanel } from '@/components/cms/ContentListPanel';
 import { MilestoneDiscoveryButton } from '@/components/admin/MilestoneDiscoveryButton';
 import { MilestoneLinkProposalsPanel } from '@/components/admin/milestones/MilestoneLinkProposalsPanel';
+import { MilestoneQualityPanel } from '@/components/admin/milestones/MilestoneQualityPanel';
+import { MilestoneReviewPanel } from '@/components/admin/milestones/MilestoneReviewPanel';
+import { MilestoneDuplicateReviewPanel } from '@/components/admin/milestones/MilestoneDuplicateReviewPanel';
 
 /**
  * Milestones admin: the generic CMS list plus an "AI suggestions" action next to
@@ -35,6 +38,9 @@ export default function MilestonesAdmin() {
         AI suggestions land as <b>pending</b> — never public. Review and publish them here; filter
         the list by review status “pending” to find them.
       </p>
+      <MilestoneQualityPanel />
+      <MilestoneReviewPanel />
+      <MilestoneDuplicateReviewPanel />
       <MilestoneLinkProposalsPanel />
       <ContentListPanel key={refreshKey} contentTypeId="milestones" hideHeader />
     </div>

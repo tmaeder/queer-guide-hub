@@ -1,3 +1,4 @@
+import { newsTextIssues } from '../_shared/news-quality/text-cleanup.ts'
 import { preserveSourceWording } from '../_shared/news-quality/source-wording.ts'
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import { withCircuitBreaker, CircuitOpenError } from '../_shared/circuit-breaker.ts'
@@ -263,7 +264,7 @@ async function processJob(
     criticalPaywall: sani.criticalPaywall,
     truncated: sani.truncated,
     codeResidue: sani.codeResidue,
-    textIssues: sani.textIssues,
+    textIssues: [...sani.textIssues, ...newsTextIssues(decision.cleanedBody ?? '')],
     hasEntityReviewItems: false,
     imageProbeOk: imageProbe.ok,
   })

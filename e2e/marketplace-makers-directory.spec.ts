@@ -79,16 +79,20 @@ test.describe('makers directory', () => {
     });
     await expect(page.getByRole('heading', { name: 'Every other maker' })).toBeVisible();
 
-    // The counter is the one image-bearing band. Assert the images DECODED,
-    // not that <img> tags exist — a 1011 from the mirror still leaves the tag
-    // in the DOM, and `BrandMark`'s onError deliberately hides a failed logo,
-    // so a tag count would stay green through exactly the failure that matters.
-    const decoded = await page.evaluate(() => {
-      const imgs = [...document.querySelectorAll('main img')];
-      return {
-        total: imgs.length,
-        broken: imgs.filter((i) => i.complete && i.naturalWidth === 0).length,
-      };
+    // Brand logos have a separate monogram fallback. Check the product
+    // strips themselves, including lazy images below the fold.
+    const covers = page
+      .getByRole('heading', { name: COUNTER_BAND })
+      .locator('xpath=ancestor::section[1]')
+      .locator('li [aria-hidden="true"].grid img');
+    expect(await covers.count()).toBeGreaterThan(20);
+    await covers.evaluateAll(async (images: HTMLImageElement[]) => {
+      await Promise.all(
+        images.map((image) => {
+          image.loading = 'eager';
+          return image.decode();
+        }),
+      );
     });
     expect(decoded.total).toBeGreaterThan(20);
     expect(decoded.broken).toBe(0);

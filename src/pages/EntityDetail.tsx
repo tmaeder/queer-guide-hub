@@ -19,6 +19,8 @@ import { useOrganizationDescriptor } from '@/components/entity/adapters/useOrgan
 import { useMilestoneDescriptor } from '@/components/entity/adapters/useMilestoneDescriptor';
 import type { EntitySource, EntityDescriptorResult } from '@/components/entity/entityDescriptor';
 import { PageContainer } from '@/components/layout/PageContainer';
+import { useCulturalContext } from '@/hooks/useCulturalGraph';
+import { CulturalContextRail } from '@/components/cultural/CulturalContextRail';
 
 /**
  * Unified detail page. The route fixes `source`; we branch once into a
@@ -91,6 +93,8 @@ function EntityDetailView({
   const { descriptor, isLoading, error, notFound } = result;
   const { track } = useTrackEvent();
   const navigate = useLocalizedNavigate();
+  const culturalEntityType = source === 'milestone' ? 'milestone' : source;
+  const { data: culturalContext = [] } = useCulturalContext(culturalEntityType, descriptor?.id);
 
   const redirectConfig = REDIRECT_CONFIG[source] ?? NO_REDIRECT_CONFIG;
   const redirectSlug = useSlugRedirect(
@@ -143,10 +147,21 @@ function EntityDetailView({
   // stay on the legacy scroll. Venue moved first (#2777 follow-up) and
   // organisations followed, sharing its layout; milestones are the last on
   // the scroll, and when they move this branch and `EntityDetailScroll` go.
-  return descriptor?.single || source === 'venue' ? (
-    <EntitySingle descriptor={descriptor} loading={isLoading} error={error} />
-  ) : (
-    <EntityDetailScroll descriptor={descriptor} loading={isLoading} error={error} />
+  const detail =
+    descriptor?.single || source === 'venue' ? (
+      <EntitySingle descriptor={descriptor} loading={isLoading} error={error} />
+    ) : (
+      <EntityDetailScroll descriptor={descriptor} loading={isLoading} error={error} />
+    );
+  return (
+    <>
+      {detail}
+      {culturalContext.length > 0 && (
+        <PageContainer>
+          <CulturalContextRail context={culturalContext} />
+        </PageContainer>
+      )}
+    </>
   );
 }
 

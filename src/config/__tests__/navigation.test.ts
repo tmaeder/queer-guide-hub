@@ -381,6 +381,7 @@ describe('findActiveIntent', () => {
     expect(findActiveIntent('/venues/some-bar')?.id).toBe('going-out');
     expect(findActiveIntent('/city/berlin')?.id).toBe('travelling');
     expect(findActiveIntent('/community/groups')?.id).toBe('meet');
+    expect(findActiveIntent('/people/groups')?.id).toBe('meet');
     expect(findActiveIntent('/tags/bear-bar')?.id).toBe('glossary');
     expect(findActiveIntent('/personalities')?.id).toBe('glossary');
     expect(findActiveIntent('/personalities/alan-cumming')?.id).toBe('glossary');

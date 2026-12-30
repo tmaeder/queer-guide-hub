@@ -85,6 +85,21 @@ async function persistAccountAffirmation(
   return metadataResult.error ?? null;
 }
 
+/** Refreshes the HttpOnly proof used by protected adult API routes. */
+export async function syncAdultAffirmationCookie(): Promise<boolean> {
+  if (typeof fetch !== 'function') return false;
+  try {
+    const response = await fetch('/api/adult/affirm', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'x-qg-age-affirmation': 'confirmed' },
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Tracks the visitor's "I am 18 or older" affirmation for adult-content
  * subtrees (Tags, Marketplace and Intimate/Dating). Browser confirmation is

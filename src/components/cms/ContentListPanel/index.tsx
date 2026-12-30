@@ -63,6 +63,7 @@ interface ContentListPanelProps extends WorkspaceListOptions {
   hideHeader?: boolean;
 
   contentTypeId?: string;
+  legacyLocationIds?: boolean;
   onEdit?: (contentType: string, itemId: string) => void;
   onCreate?: (contentType: string) => void;
 }

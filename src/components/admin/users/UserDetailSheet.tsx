@@ -460,7 +460,7 @@ function InfoRow({
   label,
   value,
 }: {
-  icon: React.ComponentType<{ style?: React.CSSProperties }>;
+  icon: React.ComponentType<{ style?: React.CSSProperties; className?: string }>;
   label: string;
   value: string | null | undefined;
 }) {

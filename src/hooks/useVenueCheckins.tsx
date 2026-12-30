@@ -1,8 +1,20 @@
+import { useToast } from '@/hooks/use-toast';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { mirrorActivity } from '@/hooks/blueskyActivity';
 import { supabase } from '@/integrations/supabase/client';
-import { useToast } from '@/hooks/use-toast';
+import { untypedRpc } from '@/integrations/supabase/untyped';
+
+interface SecureVenueCheckin {
+  id: string;
+  venue_id: string;
+  user_id: string;
+  checked_in_at: string;
+  distance_meters: number;
+  is_public: boolean;
+  can_view_precise_location: boolean;
+  location_data: { latitude: number; longitude: number; precise: boolean } | null;
+}
 
 const MAX_CHECKIN_DISTANCE_METERS = 100; // 100 meters radius
 
@@ -29,8 +41,8 @@ export function useVenueCheckins() {
   const checkInAtVenue = useCallback(
     async (
       venueId: string,
-      venueLat: number,
-      venueLng: number,
+      _venueLat: number,
+      _venueLng: number,
       privacySettings = { isPublic: false, locationVisibility: 'private' },
     ) => {
       setLoading(true);
@@ -68,12 +80,17 @@ export function useVenueCheckins() {
           return { success: false, distance };
         }
 
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!user) throw new Error('Login required to check in');
+
         // Create check-in record with enhanced privacy controls
         const { data, error } = await supabase
           .from('venue_checkins')
           .insert({
             venue_id: venueId,
-            user_id: (await supabase.auth.getUser()).data.user?.id,
+            user_id: user.id,
             latitude: userLat,
             longitude: userLng,
             distance_meters: distance,
@@ -131,7 +148,7 @@ export function useVenueCheckins() {
 
   const getVenueCheckins = useCallback(async (venueId: string) => {
     // SECURITY: Use secure function that applies proper privacy controls
-    const { data, error } = await supabase.rpc('get_secure_venue_checkins', {
+    const { data, error } = await untypedRpc<SecureVenueCheckin[]>('get_secure_venue_checkins', {
       venue_id: venueId,
     });
 
@@ -142,7 +159,7 @@ export function useVenueCheckins() {
 
     // Transform the secure data for compatibility
     const checkinArray = Array.isArray(data) ? data : [];
-    return checkinArray.map((checkin: Record<string, unknown>) => ({
+    return checkinArray.map((checkin) => ({
       id: checkin.id,
       venue_id: checkin.venue_id,
       user_id: checkin.user_id,
@@ -161,7 +178,7 @@ export function useVenueCheckins() {
     if (!user) return [];
 
     // Use secure function to get user's own check-ins with full access
-    const { data, error } = await supabase.rpc('get_secure_venue_checkins', {
+    const { data, error } = await untypedRpc<SecureVenueCheckin[]>('get_secure_venue_checkins', {
       venue_id: null, // Get all venues
     });
 
@@ -172,9 +189,7 @@ export function useVenueCheckins() {
 
     // Get venue details for user's check-ins
     const checkinData = Array.isArray(data) ? data : [];
-    const venueIds = [
-      ...new Set(checkinData.map((c: Record<string, unknown>) => c.venue_id as string)),
-    ];
+    const venueIds = [...new Set(checkinData.map((c) => c.venue_id as string))];
 
     if (venueIds.length === 0) return [];
 
@@ -189,7 +204,7 @@ export function useVenueCheckins() {
     }
 
     // Merge venue data with check-ins
-    return checkinData.map((checkin: Record<string, unknown>) => ({
+    return checkinData.map((checkin) => ({
       ...checkin,
       venues: venues?.find((v) => v.id === checkin.venue_id) || null,
     }));

@@ -32,6 +32,8 @@ export interface PresenceLiveStatus {
   isHighRisk: boolean;
   expiresAt: string | null;
   written: boolean;
+  shieldStatus?: 'inactive' | 'active' | 'panic_cleared';
+  safeSpaces?: Array<{ venue_id: string; name: string }>;
 }
 
 /**
@@ -145,17 +147,24 @@ export function useNearMe() {
         );
         return null;
       }
-      const row = (
-        data as
-          | {
-              city_id: string | null;
-              precision_m: number | null;
-              is_high_risk: boolean;
-              expires_at: string | null;
-              written: boolean;
-            }[]
-          | null
-      )?.[0];
+      const envelope = data as {
+        ok?: boolean;
+        data?: {
+          city_id: string | null;
+          precision_m: number | null;
+          is_high_risk: boolean;
+          expires_at: string | null;
+          written: boolean;
+          shield_status?: 'inactive' | 'active' | 'panic_cleared';
+          safe_spaces?: Array<{ venue_id: string; name: string }>;
+        };
+        error?: { message?: string } | null;
+      } | null;
+      if (!envelope?.ok || !envelope.data) {
+        setError(envelope?.error?.message ?? 'presence_failed');
+        return null;
+      }
+      const row = envelope.data;
       const status: PresenceLiveStatus = {
         audience,
         cityId: row?.city_id ?? null,
@@ -163,6 +172,8 @@ export function useNearMe() {
         isHighRisk: row?.is_high_risk ?? false,
         expiresAt: row?.expires_at ?? null,
         written: row?.written ?? false,
+        shieldStatus: row?.shield_status ?? 'inactive',
+        safeSpaces: row?.safe_spaces ?? [],
       };
       queryClient.setQueryData(['my-presence', userId], status.written ? status : null);
       void queryClient.invalidateQueries({ queryKey: ['cruising-presence-areas'] });

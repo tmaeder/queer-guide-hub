@@ -174,6 +174,12 @@ export const ADMIN_ARCHETYPES: AdminArchetypeEntry[] = [
     caveat: 'Exact-byline article index reached from author management.',
   },
   {
+    path: 'cultural-graph',
+    archetype: 'F',
+    title: 'Visual Culture Graph',
+    caveat: 'Link review queue with governance metrics above the proposals.',
+  },
+  {
     path: 'news-authors',
     archetype: 'A',
     title: 'News Authors',

@@ -3,6 +3,7 @@ import type { NormalizedItem, RawItem } from './source-adapter.ts'
 import { extractDomain, normalizeEmail, normalizeName, normalizePhone } from './venue-pipeline-utils.ts'
 
 const FOURSQUARE_API_BASE = 'https://places-api.foursquare.com'
+export const FOURSQUARE_REFRESH_TERMINAL_DISPOSITIONS = ['committed', 'inserted', 'updated']
 export const FOURSQUARE_API_VERSION = '2025-06-17'
 
 // Pro-only response fields. Premium fields (photos, rating, hours, attributes,

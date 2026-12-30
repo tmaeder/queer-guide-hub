@@ -318,6 +318,7 @@ export default function CountryDetail() {
         },
         {
           id: 'venues',
+          presentation: 'disclosure',
           title: t('country.section.venues', 'Venues'),
           content:
             venues.length > 0 ? (

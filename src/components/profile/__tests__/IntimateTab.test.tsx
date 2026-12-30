@@ -132,6 +132,6 @@ describe('IntimateTab', () => {
   it('shows loading state', () => {
     useMyIntimateProfile.mockReturnValue({ data: undefined, isLoading: true });
     render(wrap(<IntimateTab />));
-    expect(screen.getByText(/Loading/)).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Loading intimate profile' })).toBeInTheDocument();
   });
 });

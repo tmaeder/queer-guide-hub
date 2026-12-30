@@ -236,7 +236,7 @@ export function useTripPolls(tripId: string | undefined) {
           trip_id: tripId!,
           author_id: user!.id,
           question: input.question,
-          options: optionsJson,
+          options: optionsJson.map((option) => ({ ...option })),
           is_multiple_choice: input.isMultipleChoice || false,
           deadline: input.deadline || null,
         })
@@ -276,7 +276,10 @@ export function useTripPolls(tripId: string | undefined) {
         return opt;
       });
 
-      const { error } = await supabase.from('trip_polls').update({ options }).eq('id', pollId);
+      const { error } = await supabase
+        .from('trip_polls')
+        .update({ options: options.map((option) => ({ ...option })) })
+        .eq('id', pollId);
       if (error) throw error;
     },
     onSuccess: () => {

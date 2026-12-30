@@ -1,30 +1,87 @@
-import { useTranslation } from 'react-i18next';
-import { SavedTab } from '@/components/profile/tabs/SavedTab';
-import { NewsSavedSearchesPanel } from '@/components/news/NewsSavedSearchesPanel';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { ArrowRight, Store } from '@/components/icons';
+import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
+import { HubModuleHeader } from '@/components/hub/HubModuleHeader';
+import { SavedSearchesList } from '@/components/hub/SavedSearchesList';
+import { SavedTab, type SavedItemType, type SavedLayout } from '@/components/profile/tabs/SavedTab';
+import { useNewsSavedSearches } from '@/hooks/useNewsSavedSearches';
 
-/**
- * Hub Saved module — everything the viewer bookmarked in one place. SavedTab
- * already spans venues, events, marketplace and saved news stories; the News
- * module's saved-search manager folds in below it here (2026-07), so saved
- * searches no longer live on a separate /hub/news surface. (The followed-tags
- * discovery feed moved to the public /news "For You" section.)
- */
+const TYPE_FROM_QUERY: Record<string, SavedItemType> = {
+  all: 'all',
+  places: 'venue',
+  events: 'event',
+  shop: 'marketplace',
+  stories: 'news',
+  searches: 'searches',
+};
+
+const QUERY_FROM_TYPE: Record<SavedItemType, string> = {
+  all: 'all',
+  venue: 'places',
+  event: 'events',
+  marketplace: 'shop',
+  news: 'stories',
+  searches: 'searches',
+};
+
+function storedLayout(): SavedLayout {
+  try {
+    return localStorage.getItem('qg:hub:saved:layout') === 'grid' ? 'grid' : 'list';
+  } catch {
+    return 'list';
+  }
+}
+
 export function SavedModule() {
   const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { searches } = useNewsSavedSearches();
+  const activeType = TYPE_FROM_QUERY[searchParams.get('type') ?? 'all'] ?? 'all';
+  const layoutParam = searchParams.get('layout');
+  const layout: SavedLayout =
+    layoutParam === 'grid' || layoutParam === 'list' ? layoutParam : storedLayout();
+
+  const setType = (type: SavedItemType) => {
+    setSearchParams((previous) => {
+      const queryValue = QUERY_FROM_TYPE[type];
+      if (queryValue === 'all') previous.delete('type');
+      else previous.set('type', queryValue);
+      return previous;
+    });
+  };
+
+  const setLayout = (next: SavedLayout) => {
+    try {
+      localStorage.setItem('qg:hub:saved:layout', next);
+    } catch {
+      // URL state remains authoritative when storage is unavailable.
+    }
+    setSearchParams(
+      (previous) => {
+        previous.set('layout', next);
+        return previous;
+      },
+      { replace: true },
+    );
+  };
 
   return (
-    <div className="flex flex-col gap-10">
-      <SavedTab />
-
-      <section className="flex flex-col gap-4">
-        <h2 className="text-title font-bold">
-          {t('hub.news.savedSearches', { defaultValue: 'Saved searches' })}
-        </h2>
-        <NewsSavedSearchesPanel />
-      </section>
-
+    <div className="flex flex-col gap-6">
+      <HubModuleHeader
+        title={t('hub.modules.saved', { defaultValue: 'Saved' })}
+        description={t('hub.saved.description', {
+          defaultValue: 'Places, events, products, stories and searches you kept.',
+        })}
+      />
+      <SavedTab
+        activeType={activeType}
+        layout={layout}
+        onTypeChange={setType}
+        onLayoutChange={setLayout}
+        searchCount={searches.length}
+        searchesContent={<SavedSearchesList />}
+      />
       {/* My listings (places you own or manage) is part of Saved; its tools
           stay on their own page, which claim and invitation links open. */}
       <section className="flex flex-col gap-4">

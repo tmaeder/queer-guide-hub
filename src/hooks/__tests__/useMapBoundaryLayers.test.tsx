@@ -11,7 +11,12 @@ describe('useMapBoundaryLayers', () => {
       useMapBoundaryLayers({
         mapRef: { current: null },
         mapReady: false,
-        config: { key: 'countries', entityType: 'country', matchKey: 'ISO_A2', matchMode: 'code' },
+        config: {
+          key: 'countries',
+          entityType: 'countries',
+          matchKey: 'ISO_A2',
+          matchMode: 'code',
+        },
         boundaries: undefined,
         markers: [],
         enabled: false,

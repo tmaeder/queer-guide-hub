@@ -137,6 +137,7 @@ export const queerVillageFields: FieldConfig[] = [
     hidden: true,
     virtual: true,
     listColumn: true,
+    essentialInList: true,
     listRender: (row) => {
       const c = row.cities as { name?: string } | null | undefined;
       return c?.name ?? null;
@@ -150,6 +151,7 @@ export const queerVillageFields: FieldConfig[] = [
     hidden: true,
     virtual: true,
     listColumn: true,
+    essentialInList: true,
     listRender: (row) => {
       const c = row.countries as { name?: string } | null | undefined;
       return c?.name ?? null;

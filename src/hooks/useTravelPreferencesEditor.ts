@@ -105,7 +105,7 @@ export async function saveProfileTravelPreferences(
 ): Promise<void> {
   const { error } = await supabase
     .from('profiles')
-    .update({ travel_preferences: prefs })
+    .update({ travel_preferences: { ...prefs } })
     .eq('user_id', userId);
   if (error) throw error;
 }

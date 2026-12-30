@@ -44,8 +44,8 @@ describe('usePeopleDiscovery', () => {
       p_limit: 8,
     });
     expect(result.current.data).toEqual([
-      { userId: 'a', score: 80, shared: { mutual_friends: 2 } },
-      { userId: 'b', score: 50, shared: {} },
+      { kind: 'person', userId: 'a', score: 80, shared: { mutual_friends: 2 } },
+      { kind: 'person', userId: 'b', score: 50, shared: {} },
     ]);
   });
 

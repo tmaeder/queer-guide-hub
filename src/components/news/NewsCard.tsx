@@ -4,7 +4,6 @@ import { CardHoverEffect } from '@/components/effects/CardHoverEffect';
 import { BookOpen } from '@/components/icons';
 import { formatDistanceToNow } from 'date-fns';
 import { estimateReadingTime } from '@/lib/share';
-import type { Tables } from '@/integrations/supabase/types';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { FavoriteButton } from '@/components/ui/favorite-button';
 import { memo, useState, useMemo } from 'react';
@@ -24,13 +23,7 @@ import { useTranslation } from 'react-i18next';
 import { localizedNewsTitle } from '@/lib/newsTitle';
 import { ContentLangBadge } from '@/components/i18n/ContentLangBadge';
 
-type NewsArticle = Tables<'news_articles'> & {
-  news_sources?: Tables<'news_sources'>;
-  // Podcast columns (migration 20260623063103); not yet in generated types.
-  media_type?: string | null;
-  audio_url?: string | null;
-  duration_seconds?: number | null;
-};
+import type { NewsArticle } from '@/hooks/useNews';
 
 interface NewsCardProps {
   article?: NewsArticle;

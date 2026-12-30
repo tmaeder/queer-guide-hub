@@ -111,6 +111,15 @@ export interface FieldConfig {
   /** Show as a column in the admin list view */
   listColumn?: boolean;
   /**
+   * Operational context that must remain visible in every admin list view.
+   *
+   * Use this sparingly for a field that changes what an administrator should
+   * work next (for example a review flag, safety score or verification age).
+   * Saved views may reorder optional properties, but normalization always
+   * restores essential properties and the property manager cannot hide them.
+   */
+  essentialInList?: boolean;
+  /**
    * Custom cell renderer for the list view. Receives the full row (incl. joined
    * relations from `ContentTypeConfig.listSelect`). When omitted the default
    * by-type renderer reads `row[field.name]`.

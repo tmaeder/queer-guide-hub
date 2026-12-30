@@ -491,10 +491,12 @@ Deno.serve(withErrorReporting('queer-imagery-backfill', async (req) => {
     const pK = Deno.env.get('PEXELS_API_KEY') || undefined
     const uK = Deno.env.get('UNSPLASH_ACCESS_KEY') || undefined
 
-    const { data: rows, error } = await supabase.rpc('entities_due_for_queer_image', {
-      p_entity_type: entityType,
-      p_limit: batchLimit,
-    })
+    const { data: rows, error } = entityType === 'milestone'
+      ? await supabase.rpc('milestones_due_for_quality_image', { p_limit: batchLimit })
+      : await supabase.rpc('entities_due_for_queer_image', {
+          p_entity_type: entityType,
+          p_limit: batchLimit,
+        })
     if (error) return errorResponse(`select: ${error.message}`, 500, req)
     const due = (rows ?? []) as DueRow[]
     if (due.length === 0) {

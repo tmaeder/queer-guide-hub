@@ -4277,6 +4277,7 @@ export type Database = {
           editorial_hook: string | null
           editorial_long: string | null
           enrichment_status: Json
+          field_provenance: Json
           equality_score: number | null
           exports: string[] | null
           flag_emoji: string | null
@@ -4360,6 +4361,7 @@ export type Database = {
           editorial_hook?: string | null
           editorial_long?: string | null
           enrichment_status?: Json
+          field_provenance?: Json
           equality_score?: number | null
           exports?: string[] | null
           flag_emoji?: string | null
@@ -4443,6 +4445,7 @@ export type Database = {
           editorial_hook?: string | null
           editorial_long?: string | null
           enrichment_status?: Json
+          field_provenance?: Json
           equality_score?: number | null
           exports?: string[] | null
           flag_emoji?: string | null
@@ -5045,6 +5048,7 @@ export type Database = {
       }
       editorial_drafts: {
         Row: {
+          citations: Json
           draft_hook: string | null
           draft_long: string | null
           entity_id: string
@@ -5056,9 +5060,11 @@ export type Database = {
           reviewed_at: string | null
           reviewer_id: string | null
           reviewer_note: string | null
+          source_hash: string | null
           status: Database["public"]["Enums"]["editorial_draft_status"]
         }
         Insert: {
+          citations?: Json
           draft_hook?: string | null
           draft_long?: string | null
           entity_id: string
@@ -5070,9 +5076,11 @@ export type Database = {
           reviewed_at?: string | null
           reviewer_id?: string | null
           reviewer_note?: string | null
+          source_hash?: string | null
           status?: Database["public"]["Enums"]["editorial_draft_status"]
         }
         Update: {
+          citations?: Json
           draft_hook?: string | null
           draft_long?: string | null
           entity_id?: string
@@ -5084,6 +5092,7 @@ export type Database = {
           reviewed_at?: string | null
           reviewer_id?: string | null
           reviewer_note?: string | null
+          source_hash?: string | null
           status?: Database["public"]["Enums"]["editorial_draft_status"]
         }
         Relationships: []
@@ -9402,6 +9411,11 @@ export type Database = {
           flagged_reason: string | null
           format: string | null
           height: number | null
+          health_checked_at: string | null
+          health_consecutive_failures: number
+          health_content_type: string | null
+          health_error: string | null
+          health_http_status: number | null
           id: string
           is_flagged: boolean
           last_seen_at: string
@@ -9439,6 +9453,11 @@ export type Database = {
           flagged_reason?: string | null
           format?: string | null
           height?: number | null
+          health_checked_at?: string | null
+          health_consecutive_failures?: number
+          health_content_type?: string | null
+          health_error?: string | null
+          health_http_status?: number | null
           id?: string
           is_flagged?: boolean
           last_seen_at?: string
@@ -9476,6 +9495,11 @@ export type Database = {
           flagged_reason?: string | null
           format?: string | null
           height?: number | null
+          health_checked_at?: string | null
+          health_consecutive_failures?: number
+          health_content_type?: string | null
+          health_error?: string | null
+          health_http_status?: number | null
           id?: string
           is_flagged?: boolean
           last_seen_at?: string
@@ -12868,6 +12892,11 @@ export type Database = {
       }
       milestones: {
         Row: {
+          geography_exemption_reason: string | null
+          image_waiver_reason: string | null
+          link_requirement: string
+          quality_status: string
+          quality_tier: string | null
           category: string | null
           city_id: string | null
           city_name: string | null
@@ -12905,6 +12934,11 @@ export type Database = {
           what_changed: string | null
         }
         Insert: {
+          geography_exemption_reason?: string | null
+          image_waiver_reason?: string | null
+          link_requirement?: string
+          quality_status?: string
+          quality_tier?: string | null
           category?: string | null
           city_id?: string | null
           city_name?: string | null
@@ -12942,6 +12976,11 @@ export type Database = {
           what_changed?: string | null
         }
         Update: {
+          geography_exemption_reason?: string | null
+          image_waiver_reason?: string | null
+          link_requirement?: string
+          quality_status?: string
+          quality_tier?: string | null
           category?: string | null
           city_id?: string | null
           city_name?: string | null
@@ -23558,6 +23597,10 @@ export type Database = {
       }
       unified_tags: {
         Row: {
+          canonical_entity_id: string | null
+          canonical_entity_path: string | null
+          canonical_entity_reviewed_at: string | null
+          canonical_entity_type: string | null
           category: string | null
           category_id: string | null
           confidence_score: number | null
@@ -23586,11 +23629,16 @@ export type Database = {
           merged_into_id: string | null
           name: string
           name_i18n: Json
+          ontology_review_status: string
+          ontology_reviewed_at: string | null
           prose_reviewed_at: string | null
           publication_role: string
           restoration_review_required: boolean
           quality_breakdown: Json | null
           quality_score: number | null
+          restoration_original_entity_kind: Database["public"]["Enums"]["tag_entity_kind"] | null
+          restoration_previous_reason: string | null
+          restoration_started_at: string | null
           scientific_data: Json | null
           sensitive_topics: string[] | null
           seo_deindex_reason: string | null
@@ -23606,6 +23654,10 @@ export type Database = {
           wolfram_enriched_at: string | null
         }
         Insert: {
+          canonical_entity_id?: string | null
+          canonical_entity_path?: string | null
+          canonical_entity_reviewed_at?: string | null
+          canonical_entity_type?: string | null
           category?: string | null
           category_id?: string | null
           confidence_score?: number | null
@@ -23634,11 +23686,16 @@ export type Database = {
           merged_into_id?: string | null
           name: string
           name_i18n?: Json
+          ontology_review_status?: string
+          ontology_reviewed_at?: string | null
           prose_reviewed_at?: string | null
           publication_role?: string
           restoration_review_required?: boolean
           quality_breakdown?: Json | null
           quality_score?: number | null
+          restoration_original_entity_kind?: Database["public"]["Enums"]["tag_entity_kind"] | null
+          restoration_previous_reason?: string | null
+          restoration_started_at?: string | null
           scientific_data?: Json | null
           sensitive_topics?: string[] | null
           seo_deindex_reason?: string | null
@@ -23654,6 +23711,10 @@ export type Database = {
           wolfram_enriched_at?: string | null
         }
         Update: {
+          canonical_entity_id?: string | null
+          canonical_entity_path?: string | null
+          canonical_entity_reviewed_at?: string | null
+          canonical_entity_type?: string | null
           category?: string | null
           category_id?: string | null
           confidence_score?: number | null
@@ -23682,11 +23743,16 @@ export type Database = {
           merged_into_id?: string | null
           name?: string
           name_i18n?: Json
+          ontology_review_status?: string
+          ontology_reviewed_at?: string | null
           prose_reviewed_at?: string | null
           publication_role?: string
           restoration_review_required?: boolean
           quality_breakdown?: Json | null
           quality_score?: number | null
+          restoration_original_entity_kind?: Database["public"]["Enums"]["tag_entity_kind"] | null
+          restoration_previous_reason?: string | null
+          restoration_started_at?: string | null
           scientific_data?: Json | null
           sensitive_topics?: string[] | null
           seo_deindex_reason?: string | null
@@ -25858,6 +25924,10 @@ export type Database = {
           url_status: string | null
           venue_subtype: string | null
           verified: boolean | null
+          verification_evidence: Json
+          verification_source: string | null
+          verified_at: string | null
+          verified_by: string | null
           vibe_tags: string[] | null
           website: string | null
           website_domain: string | null
@@ -25957,6 +26027,10 @@ export type Database = {
           url_status?: string | null
           venue_subtype?: string | null
           verified?: boolean | null
+          verification_evidence?: Json
+          verification_source?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
           vibe_tags?: string[] | null
           website?: string | null
           website_domain?: string | null
@@ -26056,6 +26130,10 @@ export type Database = {
           url_status?: string | null
           venue_subtype?: string | null
           verified?: boolean | null
+          verification_evidence?: Json
+          verification_source?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
           vibe_tags?: string[] | null
           website?: string | null
           website_domain?: string | null
@@ -27096,6 +27174,50 @@ export type Database = {
           slug: string | null
           subtitle: string | null
           title: string | null
+          updated_at: string | null
+        }
+        Relationships: []
+      }
+      country_quality_profile: {
+        Row: {
+          active_image: boolean | null
+          blockers: string[] | null
+          city_hierarchy_mismatches: number | null
+          code: string | null
+          content_completeness_score: number | null
+          editorial_score: number | null
+          event_venue_mismatches: number | null
+          healthy_image: boolean | null
+          hierarchy_score: number | null
+          id: string | null
+          identity_score: number | null
+          image_checked_at: string | null
+          image_provenance: boolean | null
+          imagery_score: number | null
+          issue_codes: string[] | null
+          locally_hosted: boolean | null
+          name: string | null
+          other_events: number | null
+          other_venues: number | null
+          provenance_score: number | null
+          publication_ready: boolean | null
+          relationships_score: number | null
+          relationship_mismatches: number | null
+          relevance_approved: boolean | null
+          rights_score: number | null
+          seo_indexable: boolean | null
+          shell_status: string | null
+          slug: string | null
+          translation_count: number | null
+          translation_score: number | null
+          updated_at: string | null
+          warnings: string[] | null
+        }
+        Relationships: []
+      }
+      country_sitemap_entries: {
+        Row: {
+          slug: string | null
           updated_at: string | null
         }
         Relationships: []
@@ -30253,6 +30375,20 @@ export type Database = {
         Args: { p_draft_id: string }
         Returns: undefined
       }
+      apply_country_subregions_from_staging: {
+        Args: never
+        Returns: Json
+      }
+      country_quality_gate_checks: {
+        Args: never
+        Returns: {
+          gate: string
+          detail: Json
+          failures: number
+          severity: string
+        }[]
+      }
+      country_quality_health: { Args: never; Returns: Json }
       approve_entity_review: {
         Args: { p_confirm?: boolean; p_id: string; p_note?: string }
         Returns: Json
@@ -33075,6 +33211,30 @@ export type Database = {
           event_id: string
           match_type: string
           score: number
+          time_diff_hours: number
+        }[]
+      }
+      find_event_identity_candidates: {
+        Args: {
+          p_title: string
+          p_start_date: string
+          p_end_date?: string
+          p_venue_id?: string
+          p_venue_name?: string
+          p_city?: string
+          p_city_id?: string
+          p_country?: string
+          p_country_id?: string
+          p_lat?: number
+          p_lng?: number
+          p_edition?: string
+          p_limit?: number
+        }
+        Returns: {
+          event_id: string
+          match_type: string
+          score: number
+          distance_m: number
           time_diff_hours: number
         }[]
       }

@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { type ReactNode, useState, useEffect } from 'react';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useToast } from '@/hooks/use-toast';
@@ -80,7 +81,24 @@ function AddSavedToTripButton({ item }: { item: FavoriteItem }) {
  * Rendered as the "Saved" tab of the /me hub — own-profile only. Folds in what
  * used to be the standalone /favorites page.
  */
-export function SavedTab() {
+export type SavedItemType = 'all' | 'venue' | 'event' | 'marketplace' | 'news' | 'searches';
+export type SavedLayout = 'list' | 'grid';
+
+export function SavedTab({
+  activeType,
+  layout = 'list',
+  onTypeChange,
+  onLayoutChange,
+  searchCount = 0,
+  searchesContent,
+}: {
+  activeType?: SavedItemType;
+  layout?: SavedLayout;
+  onTypeChange?: (type: SavedItemType) => void;
+  onLayoutChange?: (layout: SavedLayout) => void;
+  searchCount?: number;
+  searchesContent?: ReactNode;
+}) {
   const { user } = useAuth();
   const navigate = useLocalizedNavigate();
   const { toast } = useToast();
@@ -99,8 +117,11 @@ export function SavedTab() {
     news: [],
   });
   const [loading, setLoading] = useState(true);
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
-  const [activeTab, setActiveTab] = useState('all');
+  const viewMode = layout;
+  const { t, i18n } = useTranslation();
+  const [localType, setLocalType] = useState<SavedItemType>('all');
+  const activeTab = activeType ?? localType;
+  const setActiveTab = (value: string) => (onTypeChange ?? setLocalType)(value as SavedItemType);
 
   useEffect(() => {
     if (user) {
@@ -125,32 +146,32 @@ export function SavedTab() {
         venue:
           venueData?.map((venue) => ({
             id: venue.id,
-            slug: venue.slug,
+            slug: venue.slug ?? undefined,
             title: venue.name || '',
             description: descriptionSummary(venue.description as string | null),
             image_url: venue.image_url,
-            location: venue.location,
-            rating: venue.rating,
+            location: venue.location ?? undefined,
+            rating: venue.rating ?? undefined,
             category: venue.category,
             type: 'venue' as const,
           })) || [],
         event:
           eventData?.map((event) => ({
             id: event.id,
-            slug: event.slug,
+            slug: event.slug ?? undefined,
             title: event.title || '',
-            description: event.description,
-            image_url: event.images?.[0],
+            description: event.description ?? undefined,
+            image_url: event.images?.[0] ?? undefined,
             location: `${event.city}${event.state ? ', ' + event.state : ''}`,
-            date: event.start_date,
-            price: event.price_min,
-            category: event.event_type,
+            date: event.start_date ?? undefined,
+            price: event.price_min ?? undefined,
+            category: event.event_type ?? undefined,
             type: 'event' as const,
           })) || [],
         marketplace:
           marketplaceData?.map((listing) => ({
             id: listing.id,
-            slug: listing.slug,
+            slug: listing.slug ?? undefined,
             title: listing.title || '',
             description: descriptionSummary(listing.description as string | null),
             image_url: listing.images?.[0],
@@ -162,12 +183,12 @@ export function SavedTab() {
         news:
           newsData?.map((article) => ({
             id: article.id,
-            slug: article.slug,
+            slug: article.slug ?? undefined,
             title: article.title || '',
-            description: article.excerpt,
-            image_url: article.image_url,
-            date: article.published_at,
-            category: article.category,
+            description: article.excerpt ?? undefined,
+            image_url: article.image_url ?? undefined,
+            date: article.published_at ?? undefined,
+            category: article.category ?? undefined,
             type: 'news' as const,
           })) || [],
       };
@@ -189,8 +210,13 @@ export function SavedTab() {
     Object.values(favorites).reduce((total, items) => total + items.length, 0);
   const getTabCount = (type: string) => {
     if (type === 'all') return getTotalCount();
+    if (type === 'searches') return searchCount;
     return favorites[type as keyof typeof favorites]?.length || 0;
   };
+
+  const eligibleTripItemIds = new Set(
+    [...favorites.venue, ...favorites.event].map((item) => item.id),
+  );
 
   const handleCalendarSubscription = async () => {
     const url = await getCalendarFeedUrl();
@@ -315,7 +341,7 @@ export function SavedTab() {
               </div>
             )}
             <div className="flex-1 min-w-0">
-              <div className="flex items-start justify-between gap-2">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
                     {getIcon()}
@@ -340,7 +366,7 @@ export function SavedTab() {
                     {item.date && (
                       <div className="flex items-center gap-1">
                         <Calendar size={12} />
-                        {new Date(item.date).toLocaleDateString()}
+                        {new Date(item.date).toLocaleDateString(i18n.language)}
                       </div>
                     )}
                     {item.rating && (
@@ -351,7 +377,7 @@ export function SavedTab() {
                     )}
                   </div>
                 </div>
-                <div className="flex flex-col items-end gap-2">
+                <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto sm:shrink-0 sm:flex-col sm:items-end">
                   <FavoriteButton itemId={item.id} type={item.type} variant="ghost" />
                   {item.price && (
                     <span className="font-semibold text-xl text-primary">${item.price}</span>
@@ -381,18 +407,26 @@ export function SavedTab() {
     <div className="flex flex-col gap-6 pt-4">
       {/* Saves → trips bridge: turn clusters of saved places into a plan.
           Self-hides until there are ≥2 saves in one city. */}
-      {!loading && getTotalCount() > 0 && <SavedToTripCard />}
+      {activeTab !== 'searches' && !loading && eligibleTripItemIds.size > 0 && (
+        <SavedToTripCard eligibleItemIds={eligibleTripItemIds} />
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
-          {loading ? 'Loading your saved items…' : `${getTotalCount()} saved items`}
+          {activeTab === 'searches'
+            ? t('hub.saved.searchCount', {
+                defaultValue: '{{count}} saved searches',
+                count: searchCount,
+              })
+            : loading
+              ? t('hub.saved.loading', { defaultValue: 'Loading your saved items…' })
+              : t('hub.saved.count', {
+                  defaultValue: '{{count}} saved items',
+                  count: getTotalCount(),
+                })}
         </p>
-        {!loading && getTotalCount() > 0 && (
+        {activeTab !== 'searches' && !loading && getTotalCount() > 0 && (
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => navigate('/hub/plans')}>
-              <CalendarDays size={16} className="mr-1.5" />
-              My calendar
-            </Button>
             {getEventCount() > 0 && (
               <Button
                 variant="outline"
@@ -404,20 +438,20 @@ export function SavedTab() {
                 Subscribe to Events Calendar
               </Button>
             )}
-            <div className="flex items-center rounded-element">
+            <div className="hidden items-center rounded-element md:flex">
               <Button
                 variant={viewMode === 'list' ? 'default' : 'ghost'}
                 size="sm"
-                onClick={() => setViewMode('list')}
-                aria-label="List view"
+                onClick={() => onLayoutChange?.('list')}
+                aria-label={t('hub.saved.listView', { defaultValue: 'List view' })}
               >
                 <List size={16} />
               </Button>
               <Button
                 variant={viewMode === 'grid' ? 'default' : 'ghost'}
                 size="sm"
-                onClick={() => setViewMode('grid')}
-                aria-label="Grid view"
+                onClick={() => onLayoutChange?.('grid')}
+                aria-label={t('hub.saved.gridView', { defaultValue: 'Grid view' })}
               >
                 <Grid size={16} />
               </Button>
@@ -519,20 +553,22 @@ export function SavedTab() {
       </Dialog>
 
       {/* Content */}
-      {loading ? (
+      {loading && activeTab !== 'searches' ? (
         <PageLoadingState count={4} variant={viewMode === 'grid' ? 'card' : 'list'} />
-      ) : getTotalCount() === 0 ? (
+      ) : getTotalCount() === 0 && activeTab !== 'searches' ? (
         <EmptyState
           icon={Heart}
-          title="Nothing saved yet"
-          description="Heart the things you love and find them here."
+          title={t('hub.saved.emptyTitle', { defaultValue: 'Nothing saved yet' })}
+          description={t('hub.saved.emptyDescription', {
+            defaultValue: 'Save places, events, products and stories to find them here.',
+          })}
           mood="encouraging"
           primaryAction={{
-            label: 'Browse Events',
+            label: t('hub.saved.browseEvents', { defaultValue: 'Browse events' }),
             onClick: () => navigate('/events'),
           }}
           secondaryAction={{
-            label: 'Browse Venues',
+            label: t('hub.saved.browsePlaces', { defaultValue: 'Browse places' }),
             onClick: () => navigate('/venues'),
             variant: 'outline',
           }}
@@ -546,23 +582,27 @@ export function SavedTab() {
               return (
                 <>
                   <TabsTrigger value="all" className={lineTab}>
-                    All ({getTabCount('all')})
+                    {t('hub.saved.all', { defaultValue: 'All' })} ({getTabCount('all')})
                   </TabsTrigger>
                   <TabsTrigger value="venue" className={lineTab}>
                     <MapPin size={12} />
-                    Venues ({getTabCount('venue')})
+                    {t('hub.saved.places', { defaultValue: 'Places' })} ({getTabCount('venue')})
                   </TabsTrigger>
                   <TabsTrigger value="event" className={lineTab}>
                     <Calendar size={12} />
-                    Events ({getTabCount('event')})
+                    {t('hub.saved.events', { defaultValue: 'Events' })} ({getTabCount('event')})
                   </TabsTrigger>
                   <TabsTrigger value="marketplace" className={lineTab}>
                     <ShoppingBag size={12} />
-                    Marketplace ({getTabCount('marketplace')})
+                    {t('hub.saved.shop', { defaultValue: 'Shop' })} ({getTabCount('marketplace')})
                   </TabsTrigger>
                   <TabsTrigger value="news" className={lineTab}>
                     <Newspaper size={12} />
-                    News ({getTabCount('news')})
+                    {t('hub.saved.stories', { defaultValue: 'Stories' })} ({getTabCount('news')})
+                  </TabsTrigger>
+                  <TabsTrigger value="searches" className={lineTab}>
+                    {t('hub.saved.searches', { defaultValue: 'Searches' })} (
+                    {getTabCount('searches')})
                   </TabsTrigger>
                 </>
               );
@@ -607,6 +647,7 @@ export function SavedTab() {
               <div className={gridClass}>{items.map(renderFavoriteCard)}</div>
             </TabsContent>
           ))}
+          <TabsContent value="searches">{searchesContent}</TabsContent>
         </Tabs>
       )}
     </div>

@@ -131,7 +131,7 @@ export function VenueFilters({
           targetGroupItems={f.targetGroups.map((g) => ({
             key: g.slug,
             label: g.name,
-            color: g.color,
+            color: g.color ?? undefined,
           }))}
           onToggleTargetGroup={f.handleTargetGroupToggle}
           hasActiveFilters={f.hasActiveFilters}

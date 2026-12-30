@@ -5,6 +5,8 @@ import { useSearchParams } from 'react-router';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { breadcrumbJsonLd } from '@/lib/breadcrumbJsonLd';
 import {
+  type NewsFilters as NewsFilterValues,
+  type NewsArticle,
   incrementArticleViews,
   useFeaturedNewsArticles,
   useNewsArticleTags,
@@ -39,11 +41,10 @@ import { Newspaper, Grid3X3, List, SortAsc, Filter, Layers } from '@/components/
 import { useNewsStories } from '@/hooks/useNewsStories';
 import { StoryCard } from '@/components/news/StoryCard';
 import { fetchNamesByIds } from '@/hooks/usePageFetchers';
-import type { Tables } from '@/integrations/supabase/types';
 import { newsTagsForRight, rightFromNewsParam } from '@/lib/rights/rightsNews';
 import { topicListLabel, type RightTopic } from '@/lib/rights/rightsCatalog';
 
-type FeaturedArticle = Tables<'news_articles'> & { news_sources?: Tables<'news_sources'> };
+type FeaturedArticle = NewsArticle;
 import { StaggerGrid } from '@/components/animation/StaggerGrid';
 import { useTranslation } from 'react-i18next';
 import {
@@ -129,7 +130,7 @@ export default function NewsArchive() {
   const initialPage = Math.max(1, parseInt(searchParams.get('page') ?? '1', 10) || 1);
   const initialCategory = searchParams.get('category');
   const initialSearch = searchParams.get('q') ?? '';
-  const initialFilters: Record<string, unknown> = {};
+  const initialFilters: NewsFilterValues = {};
   if (initialRight) initialFilters.tags = [...newsTagsForRight(initialRight)];
   const sourceParam = searchParams.get('source');
   if (sourceParam) initialFilters.sourceId = sourceParam;
@@ -158,7 +159,7 @@ export default function NewsArchive() {
   const [sortBy, setSortBy] = useState(initialSort);
   const [quickSearch, setQuickSearch] = useState(initialSearch);
   const [showFilters, setShowFilters] = useState(false);
-  const [currentFilters, setCurrentFilters] = useState<Record<string, unknown>>(initialFilters);
+  const [currentFilters, setCurrentFilters] = useState<NewsFilterValues>(initialFilters);
   const [currentPage, setCurrentPage] = useState(initialPage);
   const [activeCategory, setActiveCategory] = useState<string | null>(initialCategory);
   // The URL's filters are the FIRST request, so a deep link like
@@ -243,8 +244,8 @@ export default function NewsArchive() {
 
   const sourcesMap = useMemo(() => {
     const map: Record<string, { id: string; name: string; url?: string }> = {};
-    sources.forEach((s: { id: string; name: string; url?: string }) => {
-      map[s.id] = s;
+    sources.forEach((s) => {
+      map[s.id] = { id: s.id, name: s.name, url: s.url ?? undefined };
     });
     return map;
   }, [sources]);
@@ -313,7 +314,7 @@ export default function NewsArchive() {
     if (articles.length === 0) return;
     const allCityIds = new Set<string>();
     const allCountryIds = new Set<string>();
-    articles.forEach((a: { city_ids?: string[]; country_ids?: string[] }) => {
+    articles.forEach((a) => {
       (a.city_ids || []).forEach((id: string) => allCityIds.add(id));
       (a.country_ids || []).forEach((id: string) => allCountryIds.add(id));
     });
@@ -329,7 +330,7 @@ export default function NewsArchive() {
   }, [articles]);
 
   const buildSearchFilters = useCallback(
-    (filters: Record<string, unknown>): NewsSearchFilters => ({
+    (filters: NewsFilterValues): NewsSearchFilters => ({
       tags: filters.tags as string[] | undefined,
       dateRange: filters.dateRange as { from?: string; to?: string } | undefined,
       featured: filters.featured as boolean | undefined,
@@ -375,7 +376,7 @@ export default function NewsArchive() {
     if (query.trim().length < 2) fetchArticles(filters);
   };
 
-  const handleFiltersChange = (filters: Record<string, unknown>) => {
+  const handleFiltersChange = (filters: NewsFilterValues) => {
     const option = sortOptions.find((opt) => opt.value === sortBy);
     const filtersWithSort = {
       ...filters,
@@ -499,8 +500,8 @@ export default function NewsArchive() {
       let aVal, bVal;
       switch (option.field) {
         case 'published_at':
-          aVal = new Date(a.published_at).getTime();
-          bVal = new Date(b.published_at).getTime();
+          aVal = new Date(a.published_at ?? 0).getTime();
+          bVal = new Date(b.published_at ?? 0).getTime();
           break;
         case 'views_count':
           aVal = a.views_count || 0;
@@ -543,7 +544,7 @@ export default function NewsArchive() {
     quickSearch ||
     activeCategory ||
     activeRight ||
-    Object.keys(currentFilters).some((k) => currentFilters[k] !== undefined);
+    Object.values(currentFilters).some((value) => value !== undefined);
 
   const isSemanticSearch = quickSearch.trim().length >= 2;
   const sortedArticles = isSemanticSearch
@@ -769,7 +770,7 @@ export default function NewsArchive() {
               />
               <NewsSavedSearchesPanel
                 currentQuery={quickSearch}
-                currentFilters={currentFilters}
+                currentFilters={{ ...currentFilters }}
                 onLoadSearch={(q, f) => {
                   setActiveRight(null);
                   setQuickSearch(q);

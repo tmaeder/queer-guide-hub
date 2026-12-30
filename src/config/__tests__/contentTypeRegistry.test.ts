@@ -33,7 +33,7 @@ describe('contentTypeRegistry', () => {
   it('should return fields for a group', () => {
     const fields = getFieldsByGroup('venues', 'basic');
     expect(fields.length).toBeGreaterThan(0);
-    expect(fields.every(f => f.group === 'basic')).toBe(true);
+    expect(fields.every((f) => f.group === 'basic')).toBe(true);
   });
 
   it('should return all fields when no group specified', () => {
@@ -55,7 +55,7 @@ describe('contentTypeRegistry', () => {
   it('each content type should have required name or title field', () => {
     for (const id of getContentTypeIds()) {
       const config = getContentType(id)!;
-      const _fields = config.fields;      // Most content types should have a name/title
+      // Most content types should have a name/title
       expect(config.label).toBeTruthy();
     }
   });

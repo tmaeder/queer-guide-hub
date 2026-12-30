@@ -1,3 +1,4 @@
+import { buildEventDedupArgs } from '../_shared/event-dedup-args.ts'
 import { parseIngestionCohort } from '../_shared/ingestion-cohort.ts'
 import { findGayOutOrganizationCandidates } from './gayout-organizations.ts'
 import { requireGayOutCandidateSearch } from './gayout.ts'
@@ -60,21 +61,8 @@ export function buildDetArgs(type: EntityType, n: Record<string, unknown>, isHot
   const c = (n.contacts ?? {}) as Record<string, unknown>
   const meta = (n.metadata ?? {}) as Record<string, unknown>
   switch (type) {
-    case 'event': {
-      const dates = (n.dates ?? {}) as Record<string, unknown>
-      const startDate = (n.start_date as string) ?? (dates.start as string) ?? null
-      if (!startDate) return null
-      return {
-        p_title: String(n.title ?? n.name ?? ''),
-        p_start_date: startDate,
-        p_venue_id: (n.venue_id as string) ?? null,
-        p_city: (loc.city as string) ?? (n.city as string) ?? null,
-        p_lat: loc.lat ?? n.latitude ?? null,
-        p_lng: loc.lng ?? n.longitude ?? null,
-        p_edition: (n.edition as string) ?? null,
-        p_limit: 10,
-      }
-    }
+    case 'event':
+      return buildEventDedupArgs(n)
     case 'venue':
     case 'hotel': {
       // p_city_id stays null because staging genuinely has no city_id — measured

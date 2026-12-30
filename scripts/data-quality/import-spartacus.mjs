@@ -452,10 +452,20 @@ const CATEGORY_MAP = {
   darkrooms: 'cruising',
   apartments: 'hotel',
   guesthouses: 'hotel',
+  sexshopsbluemovies: 'shop',
+  leatherfetishshops: 'shop',
+  fashionshops: 'shop',
+  lifestyleshops: 'shop',
+  condomshops: 'shop',
+  bodybeautyshops: 'shop',
+  mensclubs: 'cruising',
+  massage: 'other',
+  tattoopiercing: 'salon',
+  guesthousesresorts: 'hotel',
 };
 
 function mapCategory(rec) {
-  const keys = [rec.marker, rec.category_label].filter(Boolean).map((s) =>
+  const keys = [rec.category_label, rec.marker].filter(Boolean).map((s) =>
     String(s)
       .toLowerCase()
       .replace(/[^a-z]/g, ''),

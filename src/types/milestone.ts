@@ -8,6 +8,10 @@ export type MilestoneCategory =
   | 'law-criminalization'
   | 'depathologization'
   | 'persecution-destruction'
+  | 'culture-media'
+  | 'politics-representation'
+  | 'health-aids'
+  | 'community-institution'
   | 'other';
 
 export type MilestoneImpact = 'positive' | 'neutral' | 'negative';
@@ -23,6 +27,15 @@ export interface MilestoneLink {
   entity_type: 'personality' | 'event' | 'venue' | 'news' | 'organization';
   entity_id: string;
   role: string | null;
+  role_kind?:
+    | 'subject'
+    | 'participant'
+    | 'organizer'
+    | 'decision-maker'
+    | 'affected-person'
+    | 'location'
+    | 'coverage'
+    | null;
   sort_order: number;
   name: string;
   slug: string | null;
@@ -119,6 +132,10 @@ export const MILESTONE_CATEGORIES: MilestoneCategory[] = [
   'law-criminalization',
   'depathologization',
   'persecution-destruction',
+  'culture-media',
+  'politics-representation',
+  'health-aids',
+  'community-institution',
   'other',
 ];
 

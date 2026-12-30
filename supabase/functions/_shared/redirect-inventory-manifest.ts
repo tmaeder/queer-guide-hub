@@ -3882,6 +3882,16 @@ export const deployedRedirectManifest = [
     "updatedAt": null
   },
   {
+    "id": "client:locale:%2Ftags%2Ftravel:%2Ftravel:LocalizedRedirect:0",
+    "source": "/tags/travel",
+    "target": "/travel",
+    "origin": "Client router",
+    "kind": "Client",
+    "statusCode": null,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
     "id": "client:locale:%2Ftags%2Ftopic%2F%3Aslug:%2Ftags:Navigate:0",
     "source": "/tags/topic/:slug",
     "target": "/tags",

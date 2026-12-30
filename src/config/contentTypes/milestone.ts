@@ -92,6 +92,10 @@ export const milestoneFields: FieldConfig[] = [
       { value: 'law-criminalization', label: 'Law / Criminalization' },
       { value: 'depathologization', label: 'Depathologization' },
       { value: 'persecution-destruction', label: 'Persecution / Destruction' },
+      { value: 'culture-media', label: 'Culture / Media' },
+      { value: 'politics-representation', label: 'Politics / Representation' },
+      { value: 'health-aids', label: 'Health / AIDS' },
+      { value: 'community-institution', label: 'Community / Institution' },
       { value: 'other', label: 'Other' },
     ],
   },
@@ -156,6 +160,30 @@ export const milestoneFields: FieldConfig[] = [
   },
   { name: 'tags', label: 'Tags', type: 'unified_tag', group: 'details' },
   { name: 'image_url', label: 'Image', type: 'image', group: 'media' },
+  {
+    name: 'image_waiver_reason',
+    label: 'Image waiver',
+    type: 'textarea',
+    group: 'media',
+    helpText: 'For Tier A/B only: explain why no suitable licensed historical image exists.',
+  },
+  {
+    name: 'link_requirement',
+    label: 'Entity-link applicability',
+    type: 'select',
+    group: 'details',
+    options: [
+      { value: 'unknown', label: 'Needs review' },
+      { value: 'required', label: 'Named entity link required' },
+      { value: 'not_applicable', label: 'No suitable entity' },
+    ],
+  },
+  {
+    name: 'geography_exemption_reason',
+    label: 'Historical geography exemption',
+    type: 'textarea',
+    group: 'location',
+  },
   // Settings
   {
     name: 'status',
@@ -204,6 +232,14 @@ export const milestoneFields: FieldConfig[] = [
     readOnly: true,
   },
   { name: 'trust_score', label: 'Trust score', type: 'number', group: 'external', readOnly: true },
+  { name: 'quality_tier', label: 'Quality tier', type: 'text', group: 'external', readOnly: true },
+  {
+    name: 'quality_status',
+    label: 'Quality status',
+    type: 'text',
+    group: 'external',
+    readOnly: true,
+  },
   {
     name: 'needs_attention',
     label: 'Needs attention',

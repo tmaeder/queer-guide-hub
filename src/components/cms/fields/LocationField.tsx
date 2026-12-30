@@ -1,3 +1,4 @@
+import { nullableRpc } from '@/integrations/supabase/nullable-rpc';
 import { useCallback, useState } from 'react';
 import { FieldWrapper } from './FieldWrapper';
 import type { FieldProps } from './FieldRenderer';
@@ -6,7 +7,6 @@ import {
   type AddressComponents,
 } from '@/components/ui/location-autocomplete';
 import { useAddressResolver } from '@/hooks/useAddressResolver';
-import { supabase } from '@/integrations/supabase/client';
 import { Check } from '@/components/icons';
 import { toast } from 'sonner';
 import {
@@ -124,7 +124,7 @@ export function LocationField({
           // Resolve queer village from coordinates
           if (coordinates && map.queer_village_id) {
             try {
-              const { data: villages } = await supabase.rpc('find_queer_village', {
+              const { data: villages } = await nullableRpc('find_queer_village', {
                 p_lat: coordinates.lat,
                 p_lng: coordinates.lng,
                 p_city_id: result.city_id ?? null,

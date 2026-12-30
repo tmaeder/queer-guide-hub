@@ -1,3 +1,4 @@
+import { nullableRpc } from '@/integrations/supabase/nullable-rpc';
 import { MATCHING_QUERY_KEYS } from '@/lib/intimate/matching';
 import { useDatingProfile } from '@/hooks/useDatingMatching';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -139,7 +140,7 @@ export function useUpsertIntimateProfile() {
         .from('intimate_profiles')
         // dating_prefs is jsonb (`Json` in the generated types); our shape is a
         // narrower object, so widen it for the client.
-        .upsert({ id: user.id, ...patch } as TablesInsert<'intimate_profiles'>, {
+        .upsert({ ...patch, id: user.id } as TablesInsert<'intimate_profiles'>, {
           onConflict: 'id',
         })
         .select(SELECT)
@@ -174,6 +175,7 @@ export function useOptOutIntimateProfile() {
     onSuccess: () => {
       MATCHING_QUERY_KEYS.forEach((key) => qc.invalidateQueries({ queryKey: [key] }));
       qc.invalidateQueries({ queryKey: ['intimate-profile'] });
+      MATCHING_QUERY_KEYS.forEach((key) => qc.invalidateQueries({ queryKey: [key] }));
     },
   });
 }
@@ -214,7 +216,7 @@ export function useSetIntimateText() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (args: { aboutIntimate: string | null; lookingFor: string | null }) => {
-      const { error } = await supabase.rpc('intimate_set_text', {
+      const { error } = await nullableRpc('intimate_set_text', {
         p_about: args.aboutIntimate,
         p_looking: args.lookingFor,
       });
@@ -249,13 +251,17 @@ export function useReportIntimateProfile() {
   return useMutation({
     mutationFn: async (args: { targetId: string; reason: string; details?: string }) => {
       if (!user) throw new Error('not signed in');
-      const { error } = await supabase.from('intimate_reports').insert({
-        reporter_id: user.id,
-        target_id: args.targetId,
-        reason: args.reason,
-        details: args.details ?? null,
-      });
+      const { data, error } = await untypedRpc<{ ok: boolean; error?: { message: string } }>(
+        'intimate_report',
+        {
+          p_target_user_id: args.targetId,
+          p_reason: args.reason,
+          p_details: args.details ?? null,
+          p_idempotency_key: crypto.randomUUID(),
+        },
+      );
       if (error) throw error;
+      if (!data?.ok) throw new Error(data?.error?.message ?? 'Could not submit report');
     },
   });
 }

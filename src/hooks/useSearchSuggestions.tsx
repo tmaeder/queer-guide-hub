@@ -144,7 +144,8 @@ export function useSearchSuggestions(query: string, scopeTypes?: string[]) {
 
   // Request identity changed → enter loading (or clear, below the minimum)
   // during render, so the effect only does the fetch.
-  const fetchKey = active ? `${debounced}|${scopeKey}` : null;
+  const [attempt, setAttempt] = useState(0);
+  const fetchKey = active ? `${debounced}|${scopeKey}|${attempt}` : null;
   const [prevFetchKey, setPrevFetchKey] = useState<string | null>(null);
   if (fetchKey !== prevFetchKey) {
     setPrevFetchKey(fetchKey);
@@ -172,7 +173,12 @@ export function useSearchSuggestions(query: string, scopeTypes?: string[]) {
       });
 
     return () => controller.abort();
-  }, [active, debounced, indexKeys, scoped]);
+  }, [active, debounced, indexKeys, scoped, attempt]);
 
-  return { suggestions, loading: eligible && (!active || loading), error };
+  return {
+    suggestions,
+    loading: eligible && (!active || loading),
+    error,
+    retry: () => setAttempt((value) => value + 1),
+  };
 }

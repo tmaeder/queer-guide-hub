@@ -32,11 +32,11 @@ import { supabase } from './client';
  */
 type LooseRow = Record<string, unknown>;
 
-interface LooseDatabase {
+interface LooseDatabase<Row extends object = LooseRow> {
   public: {
     Tables: {
       [table: string]: {
-        Row: LooseRow;
+        Row: { [K in keyof Row]: Row[K] };
         Insert: LooseRow;
         Update: LooseRow;
         Relationships: [];
@@ -67,8 +67,10 @@ type UntypedClient = SupabaseClient<LooseDatabase>;
 
 export const untypedSupabase = supabase as unknown as UntypedClient;
 
-export function untypedFrom(table: string) {
-  return untypedSupabase.from(table);
+/** Supply a row contract only for tables absent from the generated schema. */
+export function untypedFrom<Row extends object = LooseRow>(table: string) {
+  const client = untypedSupabase as unknown as SupabaseClient<LooseDatabase<Row>>;
+  return client.from(table);
 }
 
 /**

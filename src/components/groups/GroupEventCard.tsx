@@ -50,7 +50,7 @@ export function GroupEventCard({
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4" />
               <p className="text-sm text-muted-foreground">
-                {formatEventDate(event.start_date, event.end_date)}
+                {formatEventDate(event.start_date, event.end_date ?? undefined)}
               </p>
             </div>
           </div>
@@ -138,7 +138,8 @@ export function GroupEventCard({
                   onClick={() => onJoinEvent(event.id)}
                   disabled={
                     isJoining ||
-                    (event.max_attendees && (event.attendee_count || 0) >= event.max_attendees)
+                    (event.max_attendees != null &&
+                      (event.attendee_count || 0) >= event.max_attendees)
                   }
                 >
                   <UserPlus className="w-4 h-4 mr-2" />
@@ -149,7 +150,7 @@ export function GroupEventCard({
               {(event.ticket_url || event.website) && (
                 <Button variant="soft" size="sm" asChild>
                   <a
-                    href={event.ticket_url || event.website}
+                    href={event.ticket_url || event.website || undefined}
                     target="_blank"
                     rel="noopener noreferrer"
                   >

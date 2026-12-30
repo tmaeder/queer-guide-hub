@@ -16,13 +16,6 @@ function makeQueryClient() {
       queries: { retry: false, gcTime: 0, staleTime: 0 },
       mutations: { retry: false },
     },
-    // Silence TanStack Query's error logger in tests — the errors we trigger
-    // on purpose in "failure path" tests are expected.
-    logger: {
-      log: () => {},
-      warn: () => {},
-      error: () => {},
-    } as unknown as undefined,
   });
 }
 
@@ -80,9 +73,7 @@ export * from '@testing-library/react';
  * siblings, never wrappers.
  */
 export function expectNoNestedInteractive(container: HTMLElement) {
-  const nested = Array.from(
-    container.querySelectorAll('a a, a button, a [role="button"]'),
-  );
+  const nested = Array.from(container.querySelectorAll('a a, a button, a [role="button"]'));
   if (nested.length > 0) {
     throw new Error(
       `Nested interactive element(s) inside an <a>:\n` +
@@ -101,9 +92,7 @@ export function expectNoPlaceholderLeaks(container: HTMLElement) {
   ];
   for (const [label, re] of needles) {
     if (re.test(text)) {
-      throw new Error(
-        `Placeholder leak detected (${label}):\n${text.slice(0, 500)}`,
-      );
+      throw new Error(`Placeholder leak detected (${label}):\n${text.slice(0, 500)}`);
     }
   }
 }

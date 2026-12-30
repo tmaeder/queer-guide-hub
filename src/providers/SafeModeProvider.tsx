@@ -1,6 +1,14 @@
 /* eslint-disable react-refresh/only-export-components -- intentionally co-locates helpers/constants with the primary component */
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { isAdultCategoryName } from '@/components/resources/categoryMeta';
 
 const STORAGE_KEY = 'qg_safe_mode';
@@ -31,6 +39,12 @@ function readStored(): SafeMode {
   }
 }
 
+function syncSafeModeCookie(mode: SafeMode) {
+  if (typeof document === 'undefined') return;
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `qg_safe_mode=${mode}; Path=/api; Max-Age=31536000; SameSite=Lax${secure}`;
+}
+
 export function SafeModeProvider({ children }: { children: ReactNode }) {
   const [mode, setModeState] = useState<SafeMode>(() => readStored());
 
@@ -40,6 +54,7 @@ export function SafeModeProvider({ children }: { children: ReactNode }) {
     } catch {
       // Best effort — fall back to in-memory state.
     }
+    syncSafeModeCookie(next);
     setModeState(next);
   }, []);
 
@@ -49,13 +64,16 @@ export function SafeModeProvider({ children }: { children: ReactNode }) {
 
   // Cross-tab sync.
   useEffect(() => {
+    syncSafeModeCookie(mode);
     const onStorage = (e: StorageEvent) => {
       if (e.key !== STORAGE_KEY) return;
-      setModeState(readStored());
+      const next = readStored();
+      syncSafeModeCookie(next);
+      setModeState(next);
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
-  }, []);
+  }, [mode]);
 
   const value = useMemo<SafeModeCtx>(() => {
     const isAdultCategory = isAdultCategoryName;

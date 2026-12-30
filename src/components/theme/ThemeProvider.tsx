@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { createMediaQueryStore } from '@/lib/mediaQueryStore';
 
 type Theme = 'dark' | 'light' | 'system';
 
@@ -23,37 +24,47 @@ const initialState: ThemeProviderState = {
 
 const ThemeProviderContext = React.createContext<ThemeProviderState>(initialState);
 
+const systemTheme = createMediaQueryStore('(prefers-color-scheme: dark)');
+const subscribeExplicitTheme = () => () => {};
+
+function readTheme(storageKey: string, fallback: Theme): Theme {
+  try {
+    const stored = typeof window === 'undefined' ? null : window.localStorage.getItem(storageKey);
+    return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export function ThemeProvider({
   children,
   defaultTheme = 'system',
   storageKey = 'ui-theme',
   ...props
 }: ThemeProviderProps) {
-  const [theme, setThemeState] = React.useState<Theme>(
-    () =>
-      (typeof window !== 'undefined' && (localStorage.getItem(storageKey) as Theme)) ||
-      defaultTheme,
+  const [theme, setThemeState] = React.useState<Theme>(() => readTheme(storageKey, defaultTheme));
+
+  // An explicit choice is independent of OS preferences. Subscribe only while
+  // following the system, reading its current value again when returning to it.
+  const followsSystem = theme === 'system';
+  const systemDark = React.useSyncExternalStore(
+    followsSystem ? systemTheme.subscribe : subscribeExplicitTheme,
+    followsSystem ? systemTheme.getSnapshot : systemTheme.getServerSnapshot,
+    systemTheme.getServerSnapshot,
   );
+  const resolvedMode = followsSystem ? (systemDark ? 'dark' : 'light') : theme;
 
-  const [systemMode, setSystemMode] = React.useState<'light' | 'dark'>(() => {
-    if (typeof window !== 'undefined') {
-      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-    return 'light';
-  });
-
-  // Listen for system theme changes
-  React.useEffect(() => {
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const handler = (e: MediaQueryListEvent) => {
-      setSystemMode(e.matches ? 'dark' : 'light');
-    };
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, []);
-
-  // Resolve "system" to actual light/dark
-  const resolvedMode = theme === 'system' ? systemMode : theme;
+  const setTheme = React.useCallback(
+    (newTheme: Theme) => {
+      setThemeState(newTheme);
+      try {
+        if (typeof window !== 'undefined') window.localStorage.setItem(storageKey, newTheme);
+      } catch {
+        // The current session still works when storage is blocked or full.
+      }
+    },
+    [storageKey],
+  );
 
   // Keep HTML class and theme-color meta tag in sync
   React.useEffect(() => {
@@ -72,14 +83,9 @@ export function ThemeProvider({
     () => ({
       theme,
       resolvedTheme: resolvedMode,
-      setTheme: (newTheme: Theme) => {
-        if (typeof window !== 'undefined') {
-          localStorage.setItem(storageKey, newTheme);
-        }
-        setThemeState(newTheme);
-      },
+      setTheme,
     }),
-    [theme, resolvedMode, storageKey],
+    [theme, resolvedMode, setTheme],
   );
 
   return (

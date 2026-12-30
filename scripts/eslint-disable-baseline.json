@@ -1,5 +1,5 @@
 {
-  "total": 388,
+  "total": 386,
   "files": {
     "src/components/admin/CloudflareDashboard.tsx": {
       "react-hooks/set-state-in-effect": 1
@@ -475,9 +475,6 @@
     "src/hooks/__tests__/useTargetGroups.test.tsx": {
       "@ts-expect-error": 1
     },
-    "src/hooks/use-mobile.tsx": {
-      "react-hooks/set-state-in-effect": 1
-    },
     "src/hooks/useAccessibility.tsx": {
       "react-refresh/only-export-components": 1
     },
@@ -637,9 +634,6 @@
     },
     "src/hooks/useSOS.tsx": {
       "react-hooks/refs": 1
-    },
-    "src/hooks/useSavedSearches.tsx": {
-      "react-hooks/set-state-in-effect": 1
     },
     "src/hooks/useSearchRecommendations.tsx": {
       "react-hooks/set-state-in-effect": 1

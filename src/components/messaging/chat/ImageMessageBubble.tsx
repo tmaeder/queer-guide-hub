@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useAuth } from '@/hooks/useAuth';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { useChatImageSrc, type ChatImageAttachment } from '@/components/messaging/chat/chatImage';
@@ -18,9 +19,26 @@ interface Props {
  */
 export const ImageMessageBubble = ({ image, caption, isOwn, sending, highlighted }: Props) => {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const src = useChatImageSrc(image);
   const hasCaption = !!caption?.trim();
+
+  const [backgrounded, setBackgrounded] = useState(() => document.visibilityState !== 'visible');
+  useEffect(() => {
+    const onVisibility = () => setBackgrounded(document.visibilityState !== 'visible');
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
+  if (!src) {
+    return (
+      <div
+        className="min-h-32 rounded-container bg-muted"
+        aria-label={t('chat.image.loading', { defaultValue: 'Authorizing photo' })}
+      />
+    );
+  }
 
   return (
     <div
@@ -34,7 +52,7 @@ export const ImageMessageBubble = ({ image, caption, isOwn, sending, highlighted
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="block w-full"
+        className="relative block w-full"
         aria-label={t('chat.image.view', { defaultValue: 'View photo' })}
       >
         <img
@@ -44,12 +62,19 @@ export const ImageMessageBubble = ({ image, caption, isOwn, sending, highlighted
           loading="lazy"
           alt={caption?.trim() || t('chat.image.alt', { defaultValue: 'Photo' })}
           className="block h-auto w-full max-w-full object-cover"
+          draggable={false}
           style={{
             maxHeight: 360,
             aspectRatio:
               image.width && image.height ? `${image.width} / ${image.height}` : undefined,
+            filter: backgrounded ? 'blur(20px)' : undefined,
           }}
         />
+        {user?.id && (
+          <span className="pointer-events-none absolute bottom-2 right-2 rounded-badge bg-background/80 px-2 py-1 text-3xs text-foreground">
+            {user.id.slice(0, 8)}
+          </span>
+        )}
       </button>
 
       {hasCaption && (
@@ -73,8 +98,16 @@ export const ImageMessageBubble = ({ image, caption, isOwn, sending, highlighted
           <img
             src={src}
             alt={caption?.trim() || t('chat.image.alt', { defaultValue: 'Photo' })}
-            className="mx-auto max-h-[85vh] w-auto max-w-full rounded-container object-contain"
+            className="mx-auto max-h-[85vh] w-auto max-w-full rounded-container object-contain transition-[filter]"
+            style={{ filter: backgrounded ? 'blur(20px)' : undefined }}
+            draggable={false}
           />
+          <p className="mt-2 rounded-element bg-background px-4 py-2 text-center text-xs text-muted-foreground">
+            {t('chat.image.captureRisk', {
+              defaultValue:
+                'Browsers cannot prevent screenshots. Share sensitive media only with people you trust.',
+            })}
+          </p>
         </DialogContent>
       </Dialog>
     </div>

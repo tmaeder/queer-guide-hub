@@ -51,7 +51,8 @@ export function useTripChat(tripId: string | undefined) {
         .select('*, sender:profiles!sender_id(display_name, avatar_url)')
         .eq('trip_id', tripId)
         .order('created_at', { ascending: true })
-        .limit(200);
+        .limit(200)
+        .overrideTypes<TripMessage[], { merge: false }>();
       if (error) throw error;
       return (data ?? []) as TripMessage[];
     },

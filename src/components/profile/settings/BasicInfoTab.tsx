@@ -229,7 +229,13 @@ export function BasicInfoTab({
 
       {/* Social Links */}
       <SocialLinksManager
-        initialSocialLinks={profile?.social_links || {}}
+        initialSocialLinks={
+          profile?.social_links &&
+          typeof profile.social_links === 'object' &&
+          !Array.isArray(profile.social_links)
+            ? profile.social_links
+            : {}
+        }
         initialSocialAccounts={(profile as { social_accounts?: unknown })?.social_accounts}
         onUpdate={() => {
           // Deliberately empty, and NOT a missing persist. SocialLinksManager

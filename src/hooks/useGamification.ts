@@ -78,14 +78,11 @@ export function useGamification() {
     setLoading(true);
     (async () => {
       const [g, a, c] = await Promise.all([
-        untypedFrom('user_gamification')
-          .select('*')
-          .eq('user_id', user.id)
-          .maybeSingle(),
+        untypedFrom('user_gamification').select('*').eq('user_id', user.id).maybeSingle(),
         untypedFrom('user_achievements')
           .select('achievement_slug, earned_at')
           .eq('user_id', user.id),
-        untypedFrom('achievements')
+        untypedFrom<AchievementCatalogEntry>('achievements')
           .select('*')
           .order('sort_order', { ascending: true }),
       ]);

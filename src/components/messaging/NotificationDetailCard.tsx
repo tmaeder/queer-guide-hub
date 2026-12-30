@@ -1,3 +1,5 @@
+import { LocalizedLink } from '@/components/routing/LocalizedLink';
+import type { TFunction } from 'i18next';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
@@ -28,7 +30,7 @@ function notifIcon(subtype: string, meta?: SubmissionNotifMeta | null) {
   return null;
 }
 
-function actionLabel(subtype: string, t: (k: string, o: object) => string) {
+function actionLabel(subtype: string, t: TFunction) {
   if (subtype === 'trip_nudge')
     return t('inbox.notification.openTrip', { defaultValue: 'Open trip' });
   if (subtype === 'event_reminder')
@@ -72,7 +74,7 @@ export function NotificationDetailCard({
       )}
       {hasAction && (
         <Button asChild>
-          <a href={item.open_target}>{actionLabel(item.subtype, t)}</a>
+          <LocalizedLink to={item.open_target}>{actionLabel(item.subtype, t)}</LocalizedLink>
         </Button>
       )}
       {shareable && (
@@ -95,9 +97,9 @@ export function NotificationDetailCard({
       )}
       {item.subtype === 'submission_update' && item.open_target !== '/me/contributions' && (
         <Button variant="outline" asChild>
-          <a href="/me/contributions">
+          <LocalizedLink to="/me/contributions">
             {t('inbox.notification.allSubmissions', { defaultValue: 'All my submissions' })}
-          </a>
+          </LocalizedLink>
         </Button>
       )}
       {onDelete && canDeleteAlert(item) && (

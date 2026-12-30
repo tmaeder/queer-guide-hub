@@ -38,7 +38,7 @@ export function useSelectionFlyer({
       return;
     }
     if (selectedId === lastSelectedRef.current) return;
-    const f = pointsGeoJSON.features.find((ft) => ft.properties.id === selectedId);
+    const f = pointsGeoJSON.features.find((ft) => ft.properties?.id === selectedId);
     if (!f) return;
     lastSelectedRef.current = selectedId;
     const coords = (f.geometry as GeoJSON.Point).coordinates as [number, number];

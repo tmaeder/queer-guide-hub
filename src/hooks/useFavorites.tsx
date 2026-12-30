@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { mirrorActivity } from '@/hooks/blueskyActivity';
 import { useAuth } from '@/hooks/useAuth';
-import { supabase } from '@/integrations/supabase/client';
+import { untypedFrom } from '@/integrations/supabase/untyped';
 import { useToast } from '@/hooks/use-toast';
 import { useTrackEvent } from '@/hooks/useTrackEvent';
 
@@ -48,14 +48,12 @@ function fetchFavoritesOnce(
   if (cached) return cached;
 
   const promise = (async () => {
-    const { data, error } = await supabase
-      .from(config.table as 'venues')
+    const { data, error } = await untypedFrom(config.table)
       .select(config.idColumn)
-      .eq('user_id', userId);
+      .eq('user_id', userId)
+      .overrideTypes<Record<string, string>[], { merge: false }>();
     if (error || !data) return new Set<string>();
-    return new Set<string>(
-      data.map((row: Record<string, unknown>) => row[config.idColumn] as string),
-    );
+    return new Set<string>(data.map((row) => row[config.idColumn] as string));
   })().catch(() => new Set<string>());
 
   FAVORITES_CACHE.set(key, promise);
@@ -128,8 +126,7 @@ export function useFavorites(type: FavoriteType) {
       });
 
       if (currentlyFavorited) {
-        const { error } = await supabase
-          .from(config.table as 'venues')
+        const { error } = await untypedFrom(config.table)
           .delete()
           .eq('user_id', user.id)
           .eq(config.idColumn, itemId);
@@ -142,9 +139,10 @@ export function useFavorites(type: FavoriteType) {
           mirrorSave(type, itemId, true);
         }
       } else {
-        const { error } = await supabase
-          .from(config.table as 'venues')
-          .insert({ user_id: user.id, [config.idColumn]: itemId } as Record<string, unknown>);
+        const { error } = await untypedFrom(config.table).insert({
+          user_id: user.id,
+          [config.idColumn]: itemId,
+        } as Record<string, unknown>);
 
         if (error) {
           setFavoriteIds((prev) => {

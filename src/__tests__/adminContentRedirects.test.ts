@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { contentTypeRegistry } from '@/config/contentTypes';
+import { getContentType } from '@/config/contentTypes';
 
 /**
  * Every `/admin/content/<id>` a route redirects to must exist in the registry.
@@ -40,7 +40,7 @@ describe('admin content redirects', () => {
   it('every redirect target is a registered content type', () => {
     for (const { from, to } of redirects()) {
       expect(
-        contentTypeRegistry[to],
+        getContentType(to),
         `/admin/${from} redirects to /admin/content/${to}, which is not in the registry`,
       ).toBeDefined();
     }

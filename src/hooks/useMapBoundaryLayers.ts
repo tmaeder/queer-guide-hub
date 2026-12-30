@@ -14,6 +14,7 @@ import { enrichBoundaryFeatures } from '@/utils/boundaryUtils';
 import { ink, paper } from '@/lib/mapTokens';
 import { MAP_FONT_BOLD } from '@/config/mapStyle';
 import type { MatchMode } from '@/utils/boundaryUtils';
+import { durationMs, imperativeDurationMs } from '@/lib/animation';
 
 /**
  * Per-entity boundary styling.
@@ -180,7 +181,9 @@ export function useMapBoundaryLayers({
           paint.fillOpacity[1],
           paint.fillOpacity[0],
         ],
-        'fill-opacity-transition': { duration: 250 },
+        'fill-opacity-transition': {
+          duration: imperativeDurationMs(durationMs.normal),
+        },
       },
     });
 
@@ -207,8 +210,8 @@ export function useMapBoundaryLayers({
           paint.lineOpacity[1],
           paint.lineOpacity[0],
         ],
-        'line-width-transition': { duration: 200 },
-        'line-opacity-transition': { duration: 200 },
+        'line-width-transition': { duration: imperativeDurationMs(durationMs.fast) },
+        'line-opacity-transition': { duration: imperativeDurationMs(durationMs.fast) },
       },
     });
 

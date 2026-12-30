@@ -7,9 +7,8 @@ import type { CityRelation } from './types';
 
 export interface CityOverviewTabProps {
   city: CityRelation;
-  /** False when the masthead lead already rendered `city.description` — the
-   *  fallback on the 96.5% of cities without an `editorial_hook`. Rendering it
-   *  here too printed the same paragraph twice on essentially every page. */
+  /** False when the masthead already carries the complete description.
+   * Long descriptions and descriptions behind an editorial hook remain here. */
   showDescription?: boolean;
 }
 

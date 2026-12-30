@@ -140,7 +140,8 @@ export const eventFields: FieldConfig[] = [
     group: 'location',
     resolverType: 'address',
     clearCoordinatesOnAddressChange: true,
-    helpText: 'Changing the address clears the previous map pin until the new address is validated.',
+    helpText:
+      'Changing the address clears the previous map pin until the new address is validated.',
     relatedFields: {
       city: 'city',
       state: 'state',
@@ -358,6 +359,7 @@ export const eventFields: FieldConfig[] = [
     readOnly: true,
     filterable: true,
     listColumn: true,
+    essentialInList: true,
   },
   // Hidden FKs
   { name: 'venue_id', label: 'Venue Reference', type: 'text', group: 'external', hidden: true },

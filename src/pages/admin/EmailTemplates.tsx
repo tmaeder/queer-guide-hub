@@ -48,7 +48,7 @@ interface EmailTemplate {
   id: string;
   template_key: string;
   name: string;
-  description?: string;
+  description?: string | null;
   subject: string;
   html_content: string;
   text_content?: string;

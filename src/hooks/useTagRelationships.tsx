@@ -48,7 +48,7 @@ export function useSimilarTags(tagId: string | null, limit: number = 10) {
         p_tag_id: tagId,
         p_limit: limit,
         p_min_score: 0.7,
-      } as Record<string, unknown>);
+      });
 
       if (error) {
         console.error('Error fetching similar tags:', error);
@@ -86,13 +86,10 @@ export function useTagGraph(minScore: number = 0.8, categoryFilter: string | nul
   return useQuery({
     queryKey: ['tag-graph', minScore, categoryFilter],
     queryFn: async (): Promise<GraphData> => {
-      const params: Record<string, unknown> = { p_min_score: minScore };
+      const params: { p_min_score: number; p_category_filter?: string } = { p_min_score: minScore };
       if (categoryFilter) params.p_category_filter = categoryFilter;
 
-      const { data, error } = await supabase.rpc(
-        'get_tag_graph_data',
-        params as Record<string, unknown>,
-      );
+      const { data, error } = await supabase.rpc('get_tag_graph_data', params);
 
       if (error) {
         throw error;

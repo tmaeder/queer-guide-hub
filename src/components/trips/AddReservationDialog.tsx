@@ -129,7 +129,12 @@ export function AddReservationDialog({
 
     try {
       if (isEdit && existing) {
-        const { _trip_id, _place_id, _attachment_urls, ...updatePayload } = payload;
+        const {
+          trip_id: _trip_id,
+          place_id: _place_id,
+          attachment_urls: _attachment_urls,
+          ...updatePayload
+        } = payload;
         await updateReservation.mutateAsync({ id: existing.id, ...updatePayload });
         toast({ title: 'Reservation updated' });
       } else {

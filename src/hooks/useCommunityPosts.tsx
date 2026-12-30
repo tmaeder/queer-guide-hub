@@ -1,3 +1,4 @@
+import { jsonValue } from '@/lib/jsonValue';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
@@ -180,7 +181,7 @@ export const useCommunityPosts = (userId?: string) => {
           link_url: postData.link_url,
           link_title: postData.link_title,
           link_description: postData.link_description,
-          poll_options: postData.poll_options,
+          poll_options: jsonValue(postData.poll_options),
           mentions: postData.mentions || [],
           tags: postData.tags || [],
           labels: postData.labels || [],

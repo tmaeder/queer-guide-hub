@@ -467,8 +467,8 @@ export function FeedbackDetailDrawer({
           isSpam={item.is_spam}
           isForwarded={isForwarded}
           isForwarding={isForwarding}
-          githubIssueUrl={item.github_issue_url}
-          githubIssueNumber={item.github_issue_number}
+          githubIssueUrl={item.github_issue_url ?? null}
+          githubIssueNumber={item.github_issue_number ?? null}
           notifySubmitter={item.notify_submitter ?? true}
           hasContactEmail={!!item.data.contact_email}
           onToggleSpam={onToggleSpam}

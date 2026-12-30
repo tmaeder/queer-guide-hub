@@ -1,9 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { untypedFrom } from '@/integrations/supabase/untyped';
-import type { UnifiedMediaItem, EntityLink, MediaDetailData } from '@/components/cms/MediaLibrary/types';
+import type {
+  UnifiedMediaItem,
+  EntityLink,
+  MediaDetailData,
+} from '@/components/cms/MediaLibrary/types';
 
 async function fetchMediaDetail(id: string): Promise<MediaDetailData> {
-  const { data: item, error } = await untypedFrom('admin_media_unified')
+  const { data: item, error } = await untypedFrom<UnifiedMediaItem>('admin_media_unified')
     .select('*')
     .eq('id', id)
     .single();
@@ -24,10 +28,16 @@ async function fetchMediaDetail(id: string): Promise<MediaDetailData> {
   } else {
     const { data: contentLinks } = await untypedFrom('cms_content_media')
       .select('content_id, cms_content(title)')
-      .eq('media_id', id);
+      .eq('media_id', id)
+      .overrideTypes<
+        Array<{ content_id: string; cms_content: { title: string } | null }>,
+        { merge: false }
+      >();
 
     if (contentLinks) {
-      entityLinks = (contentLinks as Array<{ content_id: string; cms_content: { title: string } | null }>).map(l => ({
+      entityLinks = (
+        contentLinks as Array<{ content_id: string; cms_content: { title: string } | null }>
+      ).map((l) => ({
         entity_type: 'cms_content',
         entity_id: l.content_id,
         role: 'content',
@@ -41,7 +51,14 @@ async function fetchMediaDetail(id: string): Promise<MediaDetailData> {
       .eq('media_id', id);
 
     if (attachLinks) {
-      const mapped = (attachLinks as Array<{ source_table: string; source_id: string; media_role: string; sort_order: number | null }>).map(l => ({
+      const mapped = (
+        attachLinks as Array<{
+          source_table: string;
+          source_id: string;
+          media_role: string;
+          sort_order: number | null;
+        }>
+      ).map((l) => ({
         entity_type: l.source_table,
         entity_id: l.source_id,
         role: l.media_role,
@@ -83,10 +100,11 @@ async function resolveEntityNames(links: EntityLink[]): Promise<EntityLink[]> {
       continue;
     }
 
-    const ids = group.map(l => l.entity_id);
+    const ids = group.map((l) => l.entity_id);
     const { data } = await untypedFrom(config.table)
       .select(`id, ${config.nameCol}`)
-      .in('id', ids);
+      .in('id', ids)
+      .overrideTypes<Record<string, unknown>[], { merge: false }>();
 
     const nameMap = new Map<string, string>();
     if (data) {

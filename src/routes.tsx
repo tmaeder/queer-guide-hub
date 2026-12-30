@@ -55,6 +55,8 @@ const MarketplaceBrand = lazyRetry(() => import('./pages/MarketplaceBrand'));
 const MarketplaceBrands = lazyRetry(() => import('./pages/MarketplaceBrands'));
 const Organizations = lazyRetry(() => import('./pages/Organizations'));
 const HistoryTimeline = lazyRetry(() => import('./pages/HistoryTimeline'));
+const VisualCulture = lazyRetry(() => import('./pages/VisualCulture'));
+const CulturalNodeDetail = lazyRetry(() => import('./pages/CulturalNodeDetail'));
 const MarketplaceShare = lazyRetry(() => import('./pages/MarketplaceShare'));
 const MarketplaceCollection = lazyRetry(() => import('./pages/MarketplaceCollection'));
 const Wishlist = lazyRetry(() => import('./pages/Wishlist'));
@@ -153,6 +155,7 @@ const Festivals = lazyRetry(() => import('./pages/Festivals'));
 const FestivalDetail = lazyRetry(() => import('./pages/FestivalDetail'));
 
 // New admin pages
+const CulturalGraphAdmin = lazyRetry(() => import('./pages/admin/CulturalGraphAdmin'));
 const AdminGeography = lazyRetry(() => import('./pages/admin/AdminGeography'));
 const AdminPlacesEditorial = lazyRetry(() => import('./pages/admin/AdminPlacesEditorial'));
 const AdminGovernance = lazyRetry(() => import('./pages/admin/AdminGovernance'));
@@ -625,6 +628,7 @@ export const AppRoutes = () => {
             path="villages"
             element={<Navigate to="/admin/content/queer_villages" replace />}
           />
+          <Route path="cultural-graph" element={<CulturalGraphAdmin />} />
           <Route path="geography" element={<AdminGeography />} />
 
           {/* System section */}
@@ -800,6 +804,8 @@ export const AppRoutes = () => {
           <Route path="events/:slug" element={<EventDetail />} />
           <Route path="days" element={<Observances />} />
           <Route path="culture" element={<CultureSymbols />} />
+          <Route path="culture/visual" element={<VisualCulture />} />
+          <Route path="culture/:slug" element={<CulturalNodeDetail />} />
           <Route path="days/:slug" element={<ObservanceDetail />} />
           <Route path="pride" element={<PridePage />} />
           <Route path="pride/:year" element={<PridePage />} />
@@ -1017,6 +1023,7 @@ export const AppRoutes = () => {
           <Route path="tags/rights-by-country/sources" element={<RightsSources />} />
           <Route path="tags/rights-by-country/methodology" element={<RightsMethodology />} />
           <Route path="tags/rights-by-country/trans" element={<TransRights />} />
+          <Route path="tags/travel" element={<LocalizedRedirect to="/travel" />} />
           <Route path="tags/interactions" element={<SubstanceInteractionsPage />} />
           <Route path="tags/sti-guide" element={<StiGuidePage />} />
           <Route path="tags/health" element={<HealthPage />} />

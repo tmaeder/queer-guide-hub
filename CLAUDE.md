@@ -1,22 +1,30 @@
 # Queer Guide
 
-LGBTQ+ travel & community platform at queer.guide
+LGBTQ+ travel and community platform at queer.guide. Work from this repository
+root; the parent directory is a local workspace containing other checkouts.
 
 ## Commands
 
+Use npm and the committed package-lock.json. Each package under workers/,
+scraper/, extension/, and tools/ owns its installation and checks.
+
 | Task | Command |
-|------|---------|
-| Install | `npm install` |
-| Dev | `npm run dev` (port 8080) |
-| Build | `npm run build` |
-| Test | `npm test` |
+| --- | --- |
+| Install reproducibly | `npm ci` |
+| Develop (port 8080) | `npm run dev` |
+| Production build | `npm run build` |
+| Build and bundle gate | `npm run build:check` |
+| Frontend and Pages unit tests | `npm test` |
+| Deno edge-function tests | `npm run test:functions` |
 | Lint | `npm run lint` |
-| Typecheck | `npm run typecheck` |
-| Format | `npm run format` |
+| Frontend typecheck ratchet | `npm run typecheck` |
+| Pages Functions typecheck | `npm run typecheck:functions` |
+| Worktree inventory (read-only) | `npm run workspace:audit` |
 
-**Typecheck is a baseline ratchet.** `npm run typecheck` runs `scripts/typecheck-ratchet.mjs` → real `tsc -p tsconfig.app.json --noEmit`, compared against `scripts/typecheck-baseline.json`; it fails only on errors NEW per (file, TS-code). ~1.4k pre-existing errors are recorded there (a large share are Supabase client type-inference `SelectQueryError` unions, not live bugs). Fix errors rather than re-baselining; after fixing, run `npm run typecheck:baseline` to lock the improvement in. `npm run typecheck:functions` is a separate **zero-tolerance** gate (`tsconfig.functions.json`) covering `functions/` — the Cloudflare Pages edge middleware, which `tsconfig.app.json` (`"include": ["src"]`) never saw; it starts and must stay at 0 errors. Until 2026-07-29 `typecheck` was bare `tsc --noEmit` against the solution-style root tsconfig (`"files": []` + `references`) — with no `-b` that compiles **zero** files and always exits 0, so the CI gate was vacuously green for its whole life. Never "fix" errors by loosening `tsconfig.app.json`.
-
-The scraper has its own `package.json` under `scraper/` — `cd scraper && npm install`, then `npm test` etc. there. Workers each from their own directory: `wrangler dev` / `wrangler deploy`.
+The frontend typecheck compares real tsc results with an existing baseline.
+Fix errors rather than loosening compiler settings or adding baseline debt.
+Pages Functions use a separate zero-tolerance check. Read vite.config.ts and
+package-specific configs to establish which runner covers a changed file.
 
 ## Architecture
 
@@ -750,23 +758,31 @@ Guarded by `src/lib/__tests__/sexologyGlossaryPass.test.ts` (28 assertions, muta
   - **Legacy:** PostgreSQL FTS `universal_search()` and `algolia-sync` are REMOVED (dropped via migration `20260618150000`; `venue_amenities`/`attributes` fell with it)
 - **Dedup:** `find_duplicate_clusters(content_type)` groups near-duplicate live entities. **It was NOT "date-aware for events/festivals" — this line claimed that until 2026-10-22 and the live function contained the string `start_date` ZERO times and `series` ZERO times.** It clustered on (normalized title, city) alone, so every recurring series was exactly one cluster with one member per date: measured on prod, **180 clusters / 580 events / 3,550 member pairs, 180 of 180 spanning more than one instant, 13 holding a `series_key`**, and the largest held 75 members. Merging a cluster sets `duplicate_of_id`, which removes the date from the feed and 301s its slug away — the opposite of the grouped-never-merged rule the events feed is built on. `99991792753139` adds the rule the dedup sweep already applies: two event rows may share a cluster only if they share an **identical `start_date`**, and a row carrying a `series_key` is not clustered at all. **The sweep was never blind here, only the finder was** — replaying `run_dedup_truth_sweep`'s own showtime veto (same source, different source entity, different `start_date`) over the pairs the finder offered refuses **3,549 of 3,550**, and across every series-bearing cluster the vetoed count EQUALS the pair count. The sweep's third auto arm, `despace_same_venue_48h`, is deliberately **not** reproduced: on this corpus it selects RECURRENCES, and all three such pairs on offer were read by hand (three consecutive nights of one Zürich show, all carrying a `series_key`; two days of a sauna's opening hours; two sessions of one workshop). Result: 180 clusters → **1**, 400 one-click merges → **1**, and the survivor is a same-instant **venue-conflict** pair (two "Sauna/cruising" rows in Seville at 09:00 at two different named venues) which the sweep also routes to review rather than merging — it survives so a human can look at it, because a change returning zero clusters would satisfy "no bad clusters" and is the vacuous pass this file keeps recording. Every other `entity_type` is byte-identical (`nd` is the literal `''` off the event branch, verified equal on all 15 in one transaction). **`/admin/duplicates` no longer exists** — `AdminDuplicates.tsx` and `useVenueDuplicates.ts`, whose `mergeMutation` looped `merge_entities` once per non-keep member and so performed N−1 merges per click, were deleted 2026-10-19 by `eda36941f` as unreachable modules; the route redirects to the governance review workspace and `find_duplicate_clusters` now has **zero callers in `src/`**. Venue merges stay soft and reversible via `merge_venues`/`unmerge_venues` (sets `duplicate_of_id`, reparents children, slug redirect via `venue_slug_redirects`, audited in `venue_merge_audit`). **THE 1,650 MERGES WERE REVERSED on the owner's instruction (2026-10-23), and the scope was NOT the number the audit reported.** That audit said 1,231 merges by one admin account over three days; re-measured before touching anything, the account holds **1,655 open event merges over FIVE days (2026-09-20 → 10-15)**, and the 1,231 was merges whose DROPPED ROW still carried a `series_key` — which is not a stable selector, because merging a series destroys the series, which clears the `series_key`, which makes the damage invisible to the very column used to count it (measured: 1,164 by that key on the day, against 1,231 three days earlier). **The stable selector is the DIFFERENT-INSTANT test** — the rule this change shipped — giving **1,650 reversed and 5 deliberately kept**: those 5 (2026-10-06 and 10-15) are the account's only SAME-INSTANT merges, i.e. the one shape the engine itself auto-merges, so reversing them would have undone correct work. All 1,655 carry `details.schema = 1`, so `unmerge_entities` replayed the reparenting rather than only clearing `duplicate_of_id`; the whole set ran in ONE transaction (80 s) that aborts on any failure, because a half-restored series is worse than none. Result: live events 65,931 → **67,581**, and `run_event_series_recompute` re-grouped them into **116 series / 1,285 rows / 116 representatives / 1,169 dates behind “+N more dates”**, converging on the second pass (`updated: 0`) — so the dates are GROUPED again rather than merely un-hidden, which is the half a bare `unmerge` would have left undone. **The restoration figure needs distinct rows on BOTH sides:** the audits record **2,461** `event_sources` claims over only **2,448 distinct rows**, because 13 rows were each recorded as moved by TWO audits — one claim of each pair is unsatisfiable by construction, since a source row sits on one event. Restored 2,448 of 2,448 (100%), 0 stranded on a keep row, 0 rows deleted; comparing the 2,461 claims against the 2,448 rows manufactures “13 missing”. **The sweep's own showtime veto is what protects the restored dates** — after the reversal `run_dedup_truth_sweep('event','dry_run')` reports `would_merge 1 / would_queue 1 / skipped 248`, and both pairs were read: the merge is *Qyouth* at AHA Berlin, **same instant, same city**, two spellings of one venue (a genuine cross-source duplicate, deliberately left for the engine), and the queue row is *Doggy Days* vs its *Howl O Ween Costume Contest*, the sub-event shape `title_containment_same_instant` routes to review by design. **Three pairs were pre-rejected in `dedup_review_queue` as a precaution and are measurably INERT** — `skipped` stayed 248 across the insert, so those pairs were never candidates; they are future-proofing, and claiming they prevented a merge would be false. **Still not the engine's defect and still not fixed: `arm_venue_id` has no series veto of its own**, so a same-venue series 24h apart matches an auto arm at 0.97 and is saved only by the showtime veto landing first.
 
-## Environment
+## Migrations
 
-- Frontend (root): see `.env.example` — Supabase URL + anon key, Mapbox token, feature flags
-- Scraper (`scraper/`): `DATABASE_URL`, source-specific API keys (see `scraper/.env.example`)
-- Workers: each has `.dev.vars` for local dev
+Generate versions with `node scripts/next-migration-version.mjs`; never invent
+versions or reuse one. Check collisions against the merge target. Never rename
+an applied migration or squash migration history. Migrations run in transactions,
+so CONCURRENTLY is unavailable. Recover drift from schema_migrations.statements;
+never use a blind db pull as a repair. Verify the applied migration name and
+resulting data, not only the presence of its version.
 
-## Deployment
+## Design and copy
 
-- **Frontend:** push to `main` → Cloudflare Pages auto-deploys
-- **Edge functions:** `supabase functions deploy <function-name>`
-- **Workers:** `wrangler deploy` from each worker directory
-- **Scraper:** GitHub Actions — daily full refresh (03:15 UTC) + hourly events
-- **DB migrations:** merged to `main` auto-apply via CI `db push` (history drift repaired 2026-06-10; remote `schema_migrations` == repo files). If applying early via MCP `apply_migration` (records history), commit the file with the SAME version — CI then skips it. Raw Management-API SQL does NOT record history → drift returns.
+Read [DESIGN.md](DESIGN.md), [PRODUCT.md](PRODUCT.md), and the
+[design system](docs/design-system/README.md) before frontend design changes.
+Use existing tokens and shared components; preserve accessibility and consent
+boundaries. Content should be factual and inclusive. Avoid marketing filler
+such as discover, explore, unlock, curated, vibrant, and hidden gems.
+Use scripts/check-copy-vocabulary.mjs for the maintained vocabulary rules.
 
-### SPA routing on Cloudflare Pages (2026-08-01)
+## Detailed operational history
 
-**Three things here are load-bearing and `scripts/check-pages-routing.mjs` fails the build if any of them changes: no SPA catch-all in `public/_redirects`, no `public/404.html`, and `public/_routes.json` present.** With no `404.html` in the output, Pages' built-in fallback serves `index.html` (200) for any unmatched path and leaves static assets alone. That is the only shape that works; every alternative was measured against the real rule engine (`wrangler pages dev`) and fails:
+The previous 686 KB context file is preserved byte-for-byte in
+[agent history](docs/reference/agent-history-2026-11-29.md). Its paths are relative
+to this repository root. It contains dated incident reports and superseded
+instructions, so compare dates and current source rather than treating every
+historical claim as current behavior.
 
 - `/*  /index.html  200` — **silently dropped.** Pages strips `.html`/`/index` from rewrite targets, so the rule re-enters itself and the parser discards it as an infinite loop. Everything then fell through to `404.html`: `/help`, `/city/:slug` and every sitemap 404'd site-wide. Wrangler printed the warning on *every* deploy for months and nobody read it.
 - `/*  /  200` — parses, but **200-rewrites outrank static-asset serving**, so `/robots.txt`, `/build-id.txt` and every hashed `/assets/**.{js,css}` are served the SPA HTML. The homepage rendered completely unstyled. (#2469, reverted in #2473.)

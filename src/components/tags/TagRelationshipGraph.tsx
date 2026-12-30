@@ -106,7 +106,7 @@ export default function TagRelationshipGraph({
   const isMobile = useIsMobile();
   const navigate = useLocalizedNavigate();
   const palette = useCanvasPalette();
-  const graphRef = useRef<ForceGraphMethods | undefined>();
+  const graphRef = useRef<ForceGraphMethods | undefined | undefined>(undefined);
   const observerRef = useRef<ResizeObserver | null>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   const [minScore, setMinScore] = useState(0.8);

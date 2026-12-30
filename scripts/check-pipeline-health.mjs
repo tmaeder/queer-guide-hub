@@ -317,6 +317,67 @@ if (missingWeekly.length > 0) {
 }
 }
 
+// 4a. Foursquare free-data health. The API budget is a hard zero-spend guard;
+// OS snapshot/delta state is reported separately so a bulk sync can fail
+// without being mistaken for a healthy but empty dataset.
+{
+  const res = await fetch(`${BASE}/rest/v1/rpc/foursquare_data_health`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: '{}',
+  })
+  if (!res.ok) {
+    console.warn(`⚠ foursquare_data_health → HTTP ${res.status} (RPC missing? migration 20261001035336)`)
+    console.warn('  This check measured NOTHING — it did not pass.')
+  } else {
+    const sig = (await res.json()) ?? {}
+    const budget = sig.api_budget ?? {}
+    const limit = Number(budget.call_limit ?? -1)
+    const margin = Number(budget.safety_margin ?? -1)
+    const spent = Number(budget.calls_used ?? -1)
+    const remaining = Number(budget.remaining ?? -1)
+    if ([limit, margin, spent, remaining].some((value) => value < 0)) {
+      console.error('✗ foursquare_data_health returned an invalid API budget — the probe is broken')
+      FAILED = true
+    } else if (spent > Math.max(limit - margin, 0)) {
+      console.error(`✗ Foursquare API free-tier guard breached: ${spent}/${limit} calls, margin ${margin}`)
+      FAILED = true
+    } else {
+      console.log(`✓ Foursquare API free budget: ${remaining} calls remain (${spent}/${limit}, margin ${margin})`)
+    }
+
+    const streams = Array.isArray(sig.sync_streams) ? sig.sync_streams : []
+    const failedStreams = streams.filter((stream) => stream.status === 'failed')
+    if (failedStreams.length > 0) {
+      console.error(`✗ Foursquare OS stream failure(s): ${failedStreams.map((stream) => stream.stream_key).join(', ')}`)
+      FAILED = true
+    } else if (streams.length === 0) {
+      console.warn('⚠ Foursquare OS has no recorded category/snapshot/delta sync yet')
+    } else {
+      console.log(`✓ Foursquare OS sync state: ${streams.map((stream) => `${stream.stream_key}=${stream.status}`).join(', ')}`)
+      const stale = streams.filter((stream) => {
+        const success = Date.parse(stream.last_success_at ?? '')
+        return !Number.isFinite(success) || Date.now() - success > 45 * 86400_000
+      })
+      if (stale.length > 0) {
+        console.error(`✗ Foursquare OS stale stream(s) (>45d): ${stale.map((stream) => stream.stream_key).join(', ')}`)
+        FAILED = true
+      }
+    }
+
+    const unsafePublished = Number(sig.unsafe_published_discoveries ?? -1)
+    if (unsafePublished < 0) {
+      console.error('✗ Foursquare health is missing unsafe_published_discoveries — closeout migration not applied')
+      FAILED = true
+    } else if (unsafePublished > 0) {
+      console.error(`✗ ${unsafePublished} Foursquare-only discoveries are published without independent review`)
+      FAILED = true
+    } else {
+      console.log(`✓ Foursquare publication gate: 0 unsafe provider-only discoveries`)
+    }
+  }
+}
+
 // 5. Cron + staging hygiene (P0 simplification guards, 2026-07-26)
 const hygieneRes = await fetch(`${BASE}/rest/v1/rpc/pipeline_hygiene_stats`, {
   method: 'POST',
@@ -2383,12 +2444,6 @@ substanceFreshness: {
         'successor endpoint. Cron unscheduled, registry row disabled, and the events DAG node is a ' +
         'no-op skip via the RETIRED flag. Nothing calls it now, so this row should fall out of the ' +
         '24h window on its own; if it does NOT, something is still invoking source-eventbrite.',
-      foursquare:
-        'Legacy api.foursquare.com is sunset; a port to places-api.foursquare.com plus a paid ' +
-        'service key is a product decision, not a repair. No cron — the callers are the ' +
-        'venue-ingestion-unified (03:00) and hotel-ingestion-pipeline (04:00) DAG nodes. Since ' +
-        '2026-08-30 a rejected credential is an InvalidCredentialsError raised OUTSIDE the breaker ' +
-        'and records a SUCCESS, so this row should self-clear on the next venue DAG run.',
       awin:
         'RETIRED FROM THE DAG 2026-09-20 (99991789915000). AWIN_FEED_URL is set but the feed ' +
         'does not answer 2xx, so mp_fill_awin remains correctly auto-paused. The duplicate ' +
@@ -3219,6 +3274,53 @@ const CITY_SCALAR_DENSITY_REPORTED = 33 // measured 2026-09-08, post-repair. Con
     }
 
     if (sectionOk) console.log('✓ glossary link vocabulary clean (no dead, adult, gated or definitionless terms)')
+  }
+}
+
+// ---------------------------------------------------------------------------
+// §  Glossary publication roles
+// ---------------------------------------------------------------------------
+//
+// These are zero-tolerance publication invariants, separate from the editorial
+// backlog. A large review queue is work; a utility facet published as an
+// article or an indexable article with no canonical summary is a regression.
+{
+  const res = await fetch(`${BASE}/rest/v1/rpc/tag_publication_signals`, {
+    method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{}',
+  })
+  if (!res.ok) {
+    console.warn(`⚠ tag_publication_signals → HTTP ${res.status} (99991789916000 not applied?) — this check measured NOTHING`)
+  } else {
+    const sig = await res.json()
+    let sectionOk = true
+    const zeroInvariants = [
+      ['active_without_role', 'active tag(s) have no publication role'],
+      ['utility_indexable', 'utility tag(s) are indexable as glossary articles'],
+      ['redirect_indexable', 'entity redirect tag(s) compete with canonical entity pages'],
+      ['redirect_missing_canonical_target', 'entity redirect tag(s) have no reviewed canonical target'],
+      ['entity_kind_published_as_article', 'person/place tag(s) are published as glossary articles'],
+      ['restoration_candidate_indexable', 'restoration candidate tag(s) are indexable before review'],
+      ['restoration_candidate_in_public_search', 'restoration candidate tag(s) leaked into public search'],
+      ['article_indexable_without_canonical_description', 'indexable article(s) have no canonical description'],
+      ['article_indexable_without_prose_review', 'indexable article(s) have no recorded prose review'],
+      ['article_indexable_without_source_review', 'indexable high-risk article(s) lack an authoritative source decision'],
+      ['article_indexable_without_ontology_decision', 'indexable article(s) have no ontology decision'],
+      ['article_indexable_without_localisation_decision', 'indexable article(s) have no localisation decision'],
+      ['article_without_primary_category', 'article-role tag(s) have no primary category'],
+    ]
+    for (const [key, why] of zeroInvariants) {
+      if (!(key in (sig ?? {}))) {
+        console.warn(`⚠ tag_publication_signals has no '${key}' key — that check measured NOTHING`)
+        sectionOk = false
+        continue
+      }
+      const n = Number(sig[key] ?? 0)
+      if (n > 0) {
+        console.error(`✗ ${n} ${why}`)
+        FAILED = true; sectionOk = false
+      }
+    }
+    if (sectionOk) console.log('✓ glossary publication roles and article gates are clean')
   }
 }
 

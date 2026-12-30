@@ -1,0 +1,2775 @@
+{
+  "checked_date": "2026-10-23",
+  "project_id": "xqeacpakadqfxjxjcewc",
+  "outcome": "Already remediated in the live database; verified, without additional schema mutations.",
+  "existing_migration": "20261021174528_isolate_security_definer_rpc_implementations",
+  "original_exposure_notices": 644,
+  "original_distinct_routines": 541,
+  "original_routine_status_counts": {
+    "invoker_entry_point": 524,
+    "backend_only": 17
+  },
+  "remaining_function_exposure_warnings": 0,
+  "public_client_callable_security_definer_count": 0,
+  "public_private_signature_default_return_volatility_and_acl_pairs_checked": 533,
+  "contract_mismatches": 0,
+  "private_implementations_with_public_execute": 0,
+  "sensitive_backend_helpers_with_client_execute": 0,
+  "sql_authorization_test": "supabase/tests/security_definer_rpc_isolation.sql passed",
+  "sql_wrapper_contract_test": "supabase/tests/rpc_wrapper_contracts.sql passed",
+  "http_checks": [
+    {
+      "check": "public_stats",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "anonymous_admin_check_returns_false",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "public_workbook_missing_id_returns_empty",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "check": "private_schema_is_not_exposed",
+      "status": 406,
+      "code": "PGRST106",
+      "passed": true
+    },
+    {
+      "check": "encryption_helper_rejects_anonymous",
+      "status": 401,
+      "code": "42501",
+      "passed": true
+    },
+    {
+      "check": "digest_helper_rejects_anonymous",
+      "status": 401,
+      "code": "42501",
+      "passed": true
+    },
+    {
+      "check": "staff_api_rejects_anonymous",
+      "status": 401,
+      "code": "42501",
+      "passed": true
+    }
+  ],
+  "limitations": "These checks cover RPC contracts and representative authorization/API paths. They are not a full browser regression test or a complete audit of every underlying function body. Moving a definer implementation does not replace its input and ownership checks.",
+  "other_security_notices": [
+    {
+      "name": "rls_enabled_no_policy",
+      "count": 16
+    }
+  ],
+  "original_routines": [
+    {
+      "name": "accept_group_invite",
+      "args": "p_token text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "accept_story_suggestion",
+      "args": "p_suggestion_id uuid, p_override_title text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "add_story_members",
+      "args": "p_story_id uuid, p_submission_ids uuid[]",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_anonymize_user",
+      "args": "p_user_id uuid, p_reason text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_automation_dry_run",
+      "args": "p_slug text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_automation_dry_run_all",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_automation_maintenance_state",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_automation_pause_all",
+      "args": "p_enabled boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_automation_run",
+      "args": "p_slug text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_automation_set_enabled",
+      "args": "p_slug text, p_enabled boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_automation_set_maintenance",
+      "args": "p_active boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_bulk_review_action",
+      "args": "p_action text, p_user_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_change_username",
+      "args": "p_user_id uuid, p_new_username text, p_with_redirect boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_content_graph",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_delete_marketplace_merchant",
+      "args": "p_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_delete_tag",
+      "args": "p_tag_id uuid, p_reason text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_delete_user",
+      "args": "p_user_id uuid, p_reason text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_enqueue_workflow",
+      "args": "p_workflow_name text, p_payload jsonb",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_entity_neighbors",
+      "args": "p_type text, p_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_import_amazon_conversions",
+      "args": "p_rows jsonb",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_merchant_overview",
+      "args": "p_days integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_news_author_articles",
+      "args": "p_author text, p_offset integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_news_author_change",
+      "args": "p_source text, p_target text, p_merge boolean, p_expected_count bigint",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_news_authors",
+      "args": "p_search text, p_offset integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_news_source_articles",
+      "args": "p_source_id uuid, p_offset integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_news_source_create_publisher",
+      "args": "p_name text, p_website text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_news_source_delete",
+      "args": "p_id uuid, p_expected_updated_at timestamp with time zone, p_expected_article_count bigint",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_news_source_publishers",
+      "args": "p_search text, p_url text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_news_source_resume",
+      "args": "p_id uuid, p_expected_updated_at timestamp with time zone",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_news_source_save",
+      "args": "p_id uuid, p_data jsonb, p_expected_updated_at timestamp with time zone",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_news_sources_browse",
+      "args": "p_search text, p_state text, p_organization_id uuid, p_unlinked boolean, p_offset integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_release_gates",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_resolve_user_by_email",
+      "args": "p_email text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_review_action",
+      "args": "p_queue_type text, p_item_id uuid, p_action text, p_notes text, p_confirm boolean, p_payload jsonb",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_review_bulk",
+      "args": "p_queue_type text, p_item_ids uuid[], p_action text, p_notes text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_upsert_marketplace_merchant",
+      "args": "p jsonb",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_user_detail",
+      "args": "p_user_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_user_stats",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "admin_users_list",
+      "args": "p_search text, p_is_online boolean, p_moderation_status text, p_user_mode text, p_sort text, p_sort_asc boolean, p_page integer, p_per_page integer, p_ids uuid[]",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "affiliate_click_summary",
+      "args": "p_days integer, p_vertical text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "affiliate_funnel_summary",
+      "args": "p_days integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "affiliate_revenue_summary",
+      "args": "p_days integer, p_network text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "affiliate_revenue_trend",
+      "args": "p_days integer, p_bucket text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "anonymize_location_data",
+      "args": "p_days_old integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "approve_city_review",
+      "args": "p_id uuid, p_note text, p_confirm boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "approve_dedup_review",
+      "args": "p_id uuid, p_keep_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "approve_dedup_review_batch",
+      "args": "p_min_confidence numeric, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "approve_editorial_draft",
+      "args": "p_draft_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "approve_entity_review",
+      "args": "p_id uuid, p_note text, p_confirm boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "approve_entity_review_batch",
+      "args": "p_entity_type text, p_min_confidence numeric, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "approve_group_join_request",
+      "args": "request_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "approve_marketplace_brand",
+      "args": "p_brand_id uuid, p_tags text[], p_confirm boolean, p_note text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "approve_marketplace_review",
+      "args": "p_id uuid, p_note text, p_confirm boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "approve_milestone_link_proposal",
+      "args": "p_id uuid, p_role text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "approve_milestone_review",
+      "args": "p_id uuid, p_note text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "approve_personality_review",
+      "args": "p_id uuid, p_note text, p_confirm boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "approve_story_for_claude",
+      "args": "p_story_id uuid, p_note text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "approve_tag_merge",
+      "args": "p_review_id uuid, p_actor text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "approve_tag_suggestions",
+      "args": "p_suggestion_ids uuid[], p_reviewer_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "approve_venue_review",
+      "args": "p_id uuid, p_note text, p_confirm boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "approve_village_review",
+      "args": "p_id uuid, p_note text, p_confirm boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "archive_city_as_nonplace",
+      "args": "p_id uuid, p_reason text, p_signals jsonb",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "archive_entity",
+      "args": "p_type text, p_id uuid, p_reason text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "archive_story",
+      "args": "p_story_id uuid, p_reason text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "are_friends",
+      "args": "viewer uuid, owner uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "assert_search_hybrid_contract",
+      "args": "",
+      "status": "backend_only"
+    },
+    {
+      "name": "assign_days_to_destination",
+      "args": "p_destination_id uuid, p_arrive date, p_depart date",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "assign_user_role",
+      "args": "user_id uuid, role_name text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "atproto_did_for_subdomain",
+      "args": "p_sub text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "audit_admin_sensitive_access",
+      "args": "p_admin_id uuid, p_target_user_id uuid, p_data_type text, p_justification text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "auto_assign_usernames",
+      "args": "p_batch integer",
+      "status": "backend_only"
+    },
+    {
+      "name": "auto_dispatch_story",
+      "args": "p_story_id uuid, p_prompt text, p_prompt_hash text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "auto_enqueue_retests",
+      "args": "p_run_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "batch_approve_cited_city_ratings",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "batch_approve_safe_city_reviews",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "batch_approve_safe_existence",
+      "args": "p_entity_type text, p_limit integer, p_dry_run boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "batch_approve_safe_news",
+      "args": "p_min_relevance numeric, p_min_quality integer, p_min_content integer, p_limit integer, p_dry_run boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "batch_approve_safe_venue_reviews",
+      "args": "p_min_conf numeric",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "batch_find_duplicates",
+      "args": "p_target_table text, p_batch_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "bluesky_activity_subject",
+      "args": "p_entity_type text, p_entity_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "bluesky_feed_skeleton",
+      "args": "p_cursor text, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "bluesky_mentions_for",
+      "args": "p_entity_type text, p_entity_id uuid, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "branding_preset_apply",
+      "args": "p_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "branding_preset_delete",
+      "args": "p_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "branding_preset_save",
+      "args": "p_name text, p_doc jsonb",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "branding_publish",
+      "args": "p_note text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "branding_revert",
+      "args": "p_version integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "branding_save_draft",
+      "args": "p_doc jsonb, p_expected_updated_at timestamp with time zone",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "branding_schedule_cancel",
+      "args": "p_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "branding_schedule_create",
+      "args": "p_preset_id uuid, p_starts_at timestamp with time zone, p_ends_at timestamp with time zone",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "branding_set_enabled",
+      "args": "p_enabled boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "business_brand_quality_findings",
+      "args": "p_entity_type text, p_state text, p_dimension text, p_resolution text, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "business_brand_quality_stats",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "calculate_secure_venue_distance",
+      "args": "venue_id uuid, user_lat double precision, user_lng double precision",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "can_edit_trip",
+      "args": "p_trip_id uuid, p_user_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "can_view_trip",
+      "args": "p_trip_id uuid, p_user_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "can_view_user_activity",
+      "args": "p_owner uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "cancel_routine_run",
+      "args": "p_run_id uuid, p_reason text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "cascade_story_to_members",
+      "args": "p_story_id uuid, p_status text, p_priority smallint, p_assignee_id uuid, p_resolution text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "category_coverage_health",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "change_username",
+      "args": "new_username text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "check_financial_data_access",
+      "args": "p_user_id uuid, p_admin_user_id uuid, p_justification text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "check_mailbox_availability",
+      "args": "p_address text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "check_rate_limit_enhanced",
+      "args": "identifier text, max_attempts integer, time_window_minutes integer, action_type text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "cities_directory",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "cities_due_for_refresh",
+      "args": "p_limit integer, p_scope text",
+      "status": "backend_only"
+    },
+    {
+      "name": "city_capital_gaps",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "city_geo_conflicts",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "city_markable_totals",
+      "args": "p_city_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "city_quality_scorecard",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "clear_tag_adult_false_positive",
+      "args": "p_tag_id uuid, p_reason text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "cms_can_edit",
+      "args": "p_content_type text, p_content_id uuid, p_user_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "cms_organisation_read",
+      "args": "p_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "cms_organisation_save",
+      "args": "p_id uuid, p_data jsonb, p_locations jsonb, p_expected_updated_at timestamp with time zone",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "cms_venue_organisation",
+      "args": "p_venue_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "collapse_entity_dup_chains",
+      "args": "p_type text",
+      "status": "backend_only"
+    },
+    {
+      "name": "collapse_venue_dup_chains",
+      "args": "",
+      "status": "backend_only"
+    },
+    {
+      "name": "competition_grid",
+      "args": "p_edition_slug text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "competition_history_for_personality",
+      "args": "p_personality_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "competition_overview",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "competition_roster",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "compute_chemistry",
+      "args": "p_viewer uuid, p_candidate uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "compute_compatibility",
+      "args": "p_viewer uuid, p_candidate uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "compute_personality_completeness",
+      "args": "p_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "compute_tag_similarities",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "compute_village_completeness",
+      "args": "p_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "content_revision_revert_fields",
+      "args": "p_revision_id uuid, p_fields text[]",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "content_revision_signals",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "count_marketplace_subcategory",
+      "args": "p_slug text, p_include_adult boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "country_quality_health",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "create_group_invite",
+      "args": "p_group_id uuid, p_invited_user_id uuid, p_email text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "create_story",
+      "args": "p_title text, p_submission_ids uuid[], p_summary text, p_origin text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "cruising_mode_eligible",
+      "args": "p_uid uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "cruising_presence_areas",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "cruising_presence_set",
+      "args": "p_enabled boolean, p_city_id uuid, p_duration_minutes integer, p_safety_acknowledged boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "cruising_spots_search",
+      "args": "p_search text, p_west double precision, p_south double precision, p_east double precision, p_north double precision, p_mapped_only boolean, p_limit integer, p_offset integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "decide_event_quality_issue",
+      "args": "p_issue_id uuid, p_decision text, p_note text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "decide_milestone_duplicate_candidate",
+      "args": "p_id uuid, p_decision text, p_note text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "decide_org_adoption",
+      "args": "p_id uuid, p_approve boolean, p_org_id uuid, p_note text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "decide_venue_category",
+      "args": "p_venue_id uuid, p_accept boolean, p_category text, p_note text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "decide_venue_nonvenue",
+      "args": "p_venue_id uuid, p_confirm boolean, p_note text, p_force boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "decrement_comment_likes",
+      "args": "comment_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "decrement_post_likes",
+      "args": "post_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "delete_entity",
+      "args": "p_type text, p_id uuid, p_reason text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "delete_my_account",
+      "args": "p_user_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "delete_news_search",
+      "args": "p_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "derive_travel_intent",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "detect_trip_gaps",
+      "args": "p_trip_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "dm_send_blocked",
+      "args": "p_conversation_id uuid, p_sender uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "donor_wall_rows",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "engagement_cohort_retention",
+      "args": "p_weeks integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "entities_along_route",
+      "args": "p_route_geojson text, p_buffer_m integer, p_entity_types text[], p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "entities_due_for_queer_image",
+      "args": "p_entity_type text, p_limit integer",
+      "status": "backend_only"
+    },
+    {
+      "name": "entities_in_polygon",
+      "args": "p_polygon_geojson text, p_entity_type text, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "entity_audit_timeline",
+      "args": "p_entity_type text, p_entity_id uuid, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "event_attendee_counts",
+      "args": "event_ids uuid[]",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "event_favorite_counts",
+      "args": "event_ids uuid[]",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "event_field_coverage",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "event_quality_issue_page",
+      "args": "p_severity text, p_query text, p_offset integer, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "event_quality_snapshot",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "events_due_for_existence_check",
+      "args": "p_limit integer",
+      "status": "backend_only"
+    },
+    {
+      "name": "events_in_window",
+      "args": "p_start timestamp with time zone, p_end timestamp with time zone, p_city text, p_country text, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "existence_approve_archive",
+      "args": "p_audit_id bigint",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "existence_blind_spots",
+      "args": "p_entity_type text, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "existence_overview",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "existence_recent_archives",
+      "args": "p_entity_type text, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "existence_reject_archive",
+      "args": "p_audit_id bigint, p_reason text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "existence_reopen",
+      "args": "p_entity_type text, p_entity_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "existence_review_queue",
+      "args": "p_entity_type text, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "expand_tag_slugs_with_narrower",
+      "args": "p_slugs text[]",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "export_my_data",
+      "args": "p_user_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "external_correction_stats",
+      "args": "p_days integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "find_duplicate_clusters",
+      "args": "p_content_type text, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "find_duplicates",
+      "args": "p_content_type text, p_title text, p_embedding extensions.vector, p_exclude_id uuid, p_title_threshold real, p_vec_threshold real, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "find_event_fuzzy_duplicate_clusters",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "find_event_venue_candidates",
+      "args": "p_limit integer, p_active_only boolean",
+      "status": "backend_only"
+    },
+    {
+      "name": "find_exact_duplicates",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "find_fuzzy_duplicate_clusters",
+      "args": "p_limit integer, p_min_name_sim numeric",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "find_hotel_duplicate_clusters",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "find_invalid_coordinates",
+      "args": "p_entity_type text, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "find_marketplace_fuzzy_duplicate_clusters",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "find_org_adoption_candidates",
+      "args": "p_entity_type text, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "find_org_merchant_domain_matches",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "find_polygon_for_point",
+      "args": "p_lat numeric, p_lng numeric",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "find_semantic_duplicate_candidates",
+      "args": "p_entity_type text, p_query_vec extensions.vector, p_min_cosine numeric, p_limit integer, p_lat numeric, p_lng numeric, p_exclude_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "find_visual_duplicates",
+      "args": "p_hamming_threshold integer, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "flag_venue_safety_signal",
+      "args": "p_signal_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "fold_silo_terms",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "footprint_public_stats",
+      "args": "p_user_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "footprint_return_nudge_self",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "footprint_stats_self",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "fork_public_trip",
+      "args": "p_source_trip_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "freigabe_personality",
+      "args": "p_id uuid, p_confirm boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "friends_birthdays",
+      "args": "p_from date, p_to date",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "gated_count_for_location",
+      "args": "p_country_id uuid, p_city_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "gated_entity_exists",
+      "args": "p_entity_type text, p_slug text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "gated_tag_count",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "geo_address_gap_counts",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "geo_address_queue_parked",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "geo_cms_browse",
+      "args": "p_parent_id uuid, p_search text, p_type text, p_offset integer, p_continent_id uuid, p_region_id uuid, p_status text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "geo_cms_move",
+      "args": "p_id uuid, p_new_parent_id uuid, p_expected_updated_at timestamp with time zone",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "geo_cms_record",
+      "args": "p_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "geo_cms_record_evidence",
+      "args": "p_id uuid, p_fingerprint text, p_checks jsonb, p_sources jsonb",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "geo_cms_rows",
+      "args": "p_parent_id uuid, p_search text, p_type text, p_offset integer, p_continent_id uuid, p_region_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "geo_cms_verify",
+      "args": "p_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "geo_hygiene_stats",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "geo_move_node",
+      "args": "p_id uuid, p_new_parent_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "geo_resolve_place_qualifier",
+      "args": "p_segment text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "geo_split_place_name",
+      "args": "p_name text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_admin_counts",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_admin_platform_stats",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_admin_review_item",
+      "args": "p_queue_type text, p_item_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_admin_review_queue",
+      "args": "p_queue_types text[], p_content_types text[], p_search text, p_sort text, p_page integer, p_per_page integer, p_scope text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_admin_review_summary",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_chat_submission_status",
+      "args": "p_message_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_entity_detail",
+      "args": "p_type text, p_id uuid, p_slug text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_event_social_signals",
+      "args": "p_event_ids uuid[], p_viewer_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_followed_tags_feed",
+      "args": "p_limit integer, p_cursor timestamp with time zone",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_homepage_stats",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_import_statistics",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_inbox_feed",
+      "args": "p_user uuid, p_cursor timestamp with time zone, p_cursor_id text, p_filter text, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_inbox_unread_count",
+      "args": "p_user uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_marketplace_attribute_facets",
+      "args": "p_department text, p_subcategory_group text, p_include_adult boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_marketplace_brand",
+      "args": "p_slug text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_marketplace_department_counts",
+      "args": "p_include_adult boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_marketplace_facets",
+      "args": "p_category text, p_subcategory text, p_business_type text, p_category_id uuid, p_include_adult boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_marketplace_spotlight_brands",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_marketplace_subcategory_counts",
+      "args": "p_include_adult boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_marketplace_subcategory_fine_counts",
+      "args": "p_department text, p_subcategory_group text, p_include_adult boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_marketplace_subcategory_group_counts",
+      "args": "p_department text, p_include_adult boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_marketplace_tag_facets",
+      "args": "p_department text, p_subcategory_group text, p_include_adult boolean, p_in_stock boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_milestone",
+      "args": "p_slug text, p_lang text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_my_agenda",
+      "args": "p_from timestamp with time zone, p_to timestamp with time zone",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_my_pending_group_invites",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_my_profile",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_news_front",
+      "args": "p_limit integer, p_country_ids uuid[], p_city_ids uuid[], p_window_days integer, p_personalized_only boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_or_create_direct_conversation",
+      "args": "user1_id uuid, user2_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_organization",
+      "args": "p_slug text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_personality_graph_data",
+      "args": "p_personality_id uuid, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_personality_profession_facets",
+      "args": "lim integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_personalized_marketplace_listings",
+      "args": "p_user_id uuid, p_limit integer, p_include_adult boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_public_profile_safe",
+      "args": "target_user_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_recommendations",
+      "args": "p_bias_vec extensions.vector, p_content_types text[], p_city text, p_lat double precision, p_lng double precision, p_radius_km double precision, p_exclude_ids uuid[], p_now timestamp with time zone, p_limit integer, p_include_gated boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_secure_venue_checkins",
+      "args": "venue_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_shared_trip",
+      "args": "p_token text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_similar_tags",
+      "args": "p_tag_id uuid, p_limit integer, p_min_score double precision",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_similar_trip_suggestions",
+      "args": "p_trip_id uuid, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_staging_page",
+      "args": "p_target_table text, p_review_status text, p_dedup_status text, p_search text, p_page integer, p_per_page integer, p_sort_field text, p_sort_dir text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_substance_interaction_pair",
+      "args": "p_a uuid, p_b uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_substance_interactions",
+      "args": "p_tag_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_tag_graph_data",
+      "args": "p_min_score double precision, p_category_filter uuid, p_max_edges_per_node integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_tag_medical_codes",
+      "args": "p_tag_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_tag_myth_facts",
+      "args": "p_tag_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_tag_ontology",
+      "args": "p_tag_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_tag_ontology_network",
+      "args": "p_tag_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_tag_reference_links",
+      "args": "p_tag_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_tag_sti_profile",
+      "args": "p_tag_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_tag_workbook_by_slug",
+      "args": "p_slug text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_tag_workbooks",
+      "args": "p_tag_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_trending_entities",
+      "args": "p_types text[], p_city text, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_unified_triage_queue",
+      "args": "p_queue_types text[], p_content_types text[], p_search text, p_sort text, p_page integer, p_per_page integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_user_groups",
+      "args": "p_user_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_venue_safety_questions",
+      "args": "p_venue_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_venue_safety_score",
+      "args": "p_venue_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_venue_social_signals",
+      "args": "p_venue_ids uuid[], p_viewer_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_venues_by_tag",
+      "args": "tag_values text[], max_results integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_wishlist_by_slug",
+      "args": "p_slug text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "get_wishlist_save_counts",
+      "args": "p_listing_ids uuid[]",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "glossary_link_signals",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "governance_remediation_summary",
+      "args": "p_run uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "growth_funnel_summary",
+      "args": "p_days integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "guide_reading_streak",
+      "args": "p_user_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "guides_recommend",
+      "args": "p_user_id uuid, p_limit integer, p_format text, p_category text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "has_any_role_jwt",
+      "args": "required_roles public.app_role[]",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "has_role",
+      "args": "_user_id uuid, _role public.app_role",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "has_role_jwt",
+      "args": "required_role public.app_role",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "has_tier",
+      "args": "p_user uuid, p_min text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "hide_bluesky_mention",
+      "args": "p_at_uri text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "history_key_figures",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "hotels_top_cities",
+      "args": "result_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "increment_article_views",
+      "args": "article_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "increment_comment_likes",
+      "args": "comment_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "increment_listing_views",
+      "args": "listing_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "increment_personality_views",
+      "args": "personality_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "increment_post_comments",
+      "args": "post_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "increment_post_likes",
+      "args": "post_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "intimate_discover",
+      "args": "p_city_id uuid, p_roles text[], p_kink_item_slugs text[], p_age_bands text[], p_body_types text[], p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "intimate_get_my_text",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "intimate_is_blocked",
+      "args": "p_a uuid, p_b uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "intimate_my_consent_side",
+      "args": "p_conversation_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "intimate_set_my_photo_unlock",
+      "args": "p_conversation_id uuid, p_unlocked boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "intimate_set_text",
+      "args": "p_about text, p_looking text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "intimate_share_my_location",
+      "args": "p_conversation_id uuid, p_minutes integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "invite_friends_to_group",
+      "args": "p_group_id uuid, p_friend_ids uuid[]",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "is_admin",
+      "args": "user_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "is_blocked",
+      "args": "p_a uuid, p_b uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "is_conversation_participant",
+      "args": "p_conversation_id uuid, p_user_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "is_group_admin_or_mod",
+      "args": "p_group_id uuid, p_user_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "is_intimate_eligible",
+      "args": "p_uid uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "is_trip_member",
+      "args": "p_trip_id uuid, p_user_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "is_venue_open_at",
+      "args": "p_venue_id uuid, p_at timestamp with time zone",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "kink_access_rank",
+      "args": "p_viewer uuid, p_owner uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "kink_compare",
+      "args": "p_other uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "kink_compare_status",
+      "args": "p_other uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "kink_compare_summary",
+      "args": "p_other uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "kink_get_visible",
+      "args": "p_owner uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "kink_grant_set",
+      "args": "p_other uuid, p_kind text, p_active boolean, p_conversation_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "kink_share_create",
+      "args": "p_ttl interval",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "kink_share_revoke",
+      "args": "p_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "kink_share_view",
+      "args": "p_code text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "latest_governance_remediation_summary",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "link_event_venues",
+      "args": "p_limit integer, p_active_only boolean, p_dry_run boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "link_org_merchant_domain_matches",
+      "args": "p_dry_run boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "link_organization_entity",
+      "args": "p_org_id uuid, p_entity_type text, p_entity_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "list_milestone_duplicate_candidates",
+      "args": "p_status text, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "list_milestone_link_proposals",
+      "args": "p_status text, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "list_milestone_reviews",
+      "args": "p_status text, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "list_my_storage_objects",
+      "args": "p_user_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "list_news_saved_searches",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "list_organizations",
+      "args": "p_role text, p_q text, p_country_id uuid, p_limit integer, p_offset integer, p_country_code text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "list_testing_sites",
+      "args": "p_country_code text, p_city_id uuid, p_lat double precision, p_lng double precision, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "local_supporter_score",
+      "args": "p_user_id uuid, p_city_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "location_closure_timeline",
+      "args": "p_entity_type text, p_entity_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "log_security_event",
+      "args": "p_event_type text, p_user_id uuid, p_metadata jsonb, p_severity text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "log_sensitive_data_access",
+      "args": "p_user_id uuid, p_target_user_id uuid, p_data_type text, p_access_method text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "mark_all_alerts_read",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "mark_inbox_alert_read",
+      "args": "p_item text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "mark_story_needs_followup",
+      "args": "p_story_id uuid, p_reason text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "mark_trip_inbox_item_read",
+      "args": "p_item uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "marketplace_brands_pending",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "marketplace_browse_page",
+      "args": "p_tag_groups jsonb, p_filters jsonb, p_sort text, p_page integer, p_page_size integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "marketplace_due_for_existence_check",
+      "args": "p_limit integer",
+      "status": "backend_only"
+    },
+    {
+      "name": "marketplace_prune_stats",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "marketplace_quality_stats",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "marketplace_rollback_quality_events",
+      "args": "p_event_ids bigint[]",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "meet_member_count_for_location",
+      "args": "p_country_id uuid, p_city_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "merge_cities",
+      "args": "p_keep_id uuid, p_drop_id uuid, p_confirm_cross_country boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "merge_entities",
+      "args": "p_entity_type text, p_keep_id uuid, p_remove_id uuid, p_merged_data jsonb",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "merge_entities",
+      "args": "p_type text, p_keep_id uuid, p_drop_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "merge_tag_concept",
+      "args": "p_canonical_id uuid, p_duplicate_id uuid, p_actor text, p_source text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "merge_unified_tag",
+      "args": "p_canonical_id uuid, p_duplicate_id uuid, p_actor text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "merge_venues",
+      "args": "p_keep_id uuid, p_drop_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "merge_vocab_term",
+      "args": "p_vocab text, p_keep_id uuid, p_drop_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "milestone_quality_dashboard",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "milestones_anniversaries",
+      "args": "p_from date, p_to date, p_lang text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "milestones_for_city",
+      "args": "p_city_id uuid, p_limit integer, p_lang text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "milestones_for_country",
+      "args": "p_country_id uuid, p_limit integer, p_lang text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "milestones_for_entity",
+      "args": "p_entity_type text, p_entity_id uuid, p_limit integer, p_lang text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "milestones_on_this_day",
+      "args": "p_today date, p_limit integer, p_lang text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "milestones_timeline",
+      "args": "p_from date, p_to date, p_country uuid, p_category text, p_impact text, p_significance_min integer, p_limit integer, p_offset integer, p_lang text, p_country_label text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "milestones_year_counts",
+      "args": "p_country_label text, p_category text, p_impact text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "my_missions",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "my_streak_shield_status",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "news_authors_with_articles",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "news_cities_with_articles",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "news_countries_with_articles",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "news_image_signals",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "news_languages_with_articles",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "news_reading_streak",
+      "args": "p_user uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "news_source_starvation_stats",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "news_thin_for_refetch",
+      "args": "p_limit integer",
+      "status": "backend_only"
+    },
+    {
+      "name": "open_web_posts",
+      "args": "p_handle text, p_tag text, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "org_spine_drift_counts",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "organization_articles",
+      "args": "p_org_id uuid, p_limit integer, p_offset integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "organization_products",
+      "args": "p_org_id uuid, p_limit integer, p_offset integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "organization_venues",
+      "args": "p_org_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "people_discovery",
+      "args": "p_viewer uuid, p_mode text, p_city_id uuid, p_event_id uuid, p_trip_id uuid, p_limit integer, p_radius_m integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "personalities_adult_consent_candidates",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "personalities_anniversaries",
+      "args": "p_from date, p_to date",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "personalities_freigabe_queue",
+      "args": "p_stage text, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "personalities_on_this_day",
+      "args": "p_today date, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "personalities_promotable",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "personality_freigabe_funnel",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "personality_quality_dashboard",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "post_like_counts",
+      "args": "post_ids uuid[]",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "presence_clear",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "presence_upsert",
+      "args": "p_lat double precision, p_lng double precision, p_source text, p_visibility text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "preview_merge_gap_fill",
+      "args": "p_type text, p_keep_id uuid, p_drop_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "promote_entity_to_organization",
+      "args": "p_entity_type text, p_entity_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "promote_submission_to_roadmap",
+      "args": "p_submission_ids uuid[]",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "publish_personality_with_consent",
+      "args": "p_id uuid, p_confirm boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "quest_create_recap_stub",
+      "args": "p_quest_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "quest_progress",
+      "args": "p_quest_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "quest_public_contributors",
+      "args": "p_quest_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "recommend_groups",
+      "args": "p_user_id uuid, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "record_event_admin_feedback",
+      "args": "p_event_id uuid, p_value numeric, p_clear_attention boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "record_merge",
+      "args": "p_run_id uuid, p_merge_sha text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "record_search_audit",
+      "args": "p_action text, p_resource_type text, p_resource_id text, p_before_state jsonb, p_after_state jsonb, p_metadata jsonb",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "recount_all_tag_usage",
+      "args": "p_batch integer",
+      "status": "backend_only"
+    },
+    {
+      "name": "redirect_current_owner",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "refresh_my_community_score",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "refresh_tag_merge_candidates",
+      "args": "p_min_similarity numeric",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "reject_city_review",
+      "args": "p_id uuid, p_note text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "reject_dedup_review",
+      "args": "p_id uuid, p_note text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "reject_editorial_draft",
+      "args": "p_draft_id uuid, p_note text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "reject_entity_review",
+      "args": "p_id uuid, p_note text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "reject_group_join_request",
+      "args": "request_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "reject_marketplace_brand",
+      "args": "p_brand_id uuid, p_note text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "reject_marketplace_review",
+      "args": "p_id uuid, p_note text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "reject_milestone_link_proposal",
+      "args": "p_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "reject_milestone_review",
+      "args": "p_id uuid, p_note text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "reject_personality_capture",
+      "args": "p_id uuid, p_reason text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "reject_personality_review",
+      "args": "p_id uuid, p_note text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "reject_tag_merge",
+      "args": "p_review_id uuid, p_add_exclusion boolean, p_actor text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "reject_venue_review",
+      "args": "p_id uuid, p_note text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "reject_village_review",
+      "args": "p_id uuid, p_note text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "related_by_tags",
+      "args": "p_entity_type text, p_entity_id uuid, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "related_entities",
+      "args": "p_entity_type text, p_entity_id uuid, p_content_types text[], p_same_type_only boolean, p_limit integer, p_now timestamp with time zone, p_include_gated boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "remove_story_members",
+      "args": "p_story_id uuid, p_submission_ids uuid[]",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "report_content",
+      "args": "p_content_type text, p_content_id uuid, p_reason text, p_details text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "reset_city_enrichment_state",
+      "args": "p_keys text[], p_city_ids uuid[], p_batch integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "resolve_business_brand_quality_findings",
+      "args": "p_ids bigint[], p_action text, p_note text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "resolve_city_and_country",
+      "args": "p_city_name text, p_country_name text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "resolve_country_from_text",
+      "args": "p_country text, p_city text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "resolve_group_invite",
+      "args": "p_token text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "resolve_handle",
+      "args": "p_handle text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "resolve_story",
+      "args": "p_story_id uuid, p_close_items boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "restore_deleted_entity",
+      "args": "p_audit_id bigint",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "restore_deprecated_tag",
+      "args": "p_tag_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "restore_entity",
+      "args": "p_type text, p_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "restore_tag_adult_flag",
+      "args": "p_tag_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "restore_venue_from_nonvenue",
+      "args": "p_venue_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "revert_marketplace_catalog_prune",
+      "args": "p_reason text, p_batch integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "review_automation_status",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "review_queue_cohorts",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "review_tag_description",
+      "args": "p_tag_id uuid, p_description text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "review_tag_entity_candidate",
+      "args": "p_tag_id uuid, p_candidate_type text, p_candidate_id uuid, p_is_same_entity boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "review_tag_ontology",
+      "args": "p_tag_id uuid, p_decision text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "review_tag_restoration",
+      "args": "p_tag_id uuid, p_decision text, p_description text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "review_tag_translation",
+      "args": "p_tag_id uuid, p_locale text, p_translation text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "revoke_group_invite",
+      "args": "p_invite_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "routine_runs_ready_to_merge",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "rpc_venue_leaderboard",
+      "args": "p_city_id uuid, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "rpc_venues_ranked",
+      "args": "p_user_id uuid, p_lat numeric, p_lng numeric, p_filters jsonb, p_sort text, p_limit integer, p_offset integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_backfill_orgs_from_affiliate_partners",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_backfill_orgs_from_hotels",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_backfill_orgs_from_merchants",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_backfill_orgs_from_venues",
+      "args": "p_limit integer, p_min_quality integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_city_cost_of_living_backfill",
+      "args": "p_batch integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_city_timezone_backfill",
+      "args": "p_batch integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_dedup_truth_sweep",
+      "args": "p_type text, p_mode text, p_merge_cap integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_dedup_truth_sweep_all",
+      "args": "p_mode text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_event_date_lifecycle",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_event_dedup_sweep",
+      "args": "p_dry_run boolean, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_event_quality_repairs",
+      "args": "p_batch integer, p_dry_run boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_event_quality_scan",
+      "args": "p_batch integer, p_scope text, p_dry_run boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_event_tag_link",
+      "args": "p_batch integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_existence_decision",
+      "args": "p_entity_type text, p_dry_run boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_existence_signals_purge",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_hotel_safety_backfill",
+      "args": "p_batch integer, p_hotel_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_marketplace_ownership_apply",
+      "args": "p_batch integer, p_force boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_org_spine_backfill",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_queue_brand_org_suggestions",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_tag_auto_merge",
+      "args": "p_min_similarity numeric, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_tag_cooccurrence_relations",
+      "args": "p_min_support integer, p_min_jaccard numeric, p_top_k integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_tag_image_provenance_sync",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_tag_medical_codes_sync",
+      "args": "p_chunk integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_tag_ontology_recompute",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_tag_plural_merge",
+      "args": "p_limit integer, p_dry_run boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_tag_thin_page_reindex",
+      "args": "p_batch integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_tag_wikidata_hierarchy",
+      "args": "p_chunk integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_venue_closure_decision",
+      "args": "p_dry_run boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "run_venue_event_demisfile",
+      "args": "p_batch integer, p_confirm boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "save_news_search",
+      "args": "p_name text, p_query text, p_filters jsonb, p_alert_enabled boolean, p_alert_frequency text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "scan_table_duplicates",
+      "args": "p_entity_type text, p_threshold numeric, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "scan_table_duplicates",
+      "args": "p_entity_type text, p_threshold numeric, p_limit integer, p_offset integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "search_autocomplete",
+      "args": "p_prefix text, p_content_types text[], p_limit integer, p_now timestamp with time zone, p_include_gated boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "search_facets",
+      "args": "p_query text, p_content_types text[], p_filters jsonb, p_lat double precision, p_lng double precision, p_radius_km double precision, p_now timestamp with time zone, p_query_vec extensions.vector",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "search_facets_parity_failures",
+      "args": "",
+      "status": "backend_only"
+    },
+    {
+      "name": "search_facets_parity_probe_failures",
+      "args": "p_probe text",
+      "status": "backend_only"
+    },
+    {
+      "name": "search_hybrid",
+      "args": "p_query text, p_query_vec extensions.vector, p_content_types text[], p_filters jsonb, p_lat double precision, p_lng double precision, p_radius_km double precision, p_now timestamp with time zone, p_limit integer, p_offset integer, p_date_from timestamp with time zone, p_date_to timestamp with time zone, p_price_min numeric, p_price_max numeric, p_sort text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "search_inbox",
+      "args": "p_user uuid, p_query text, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "select_auto_dispatch_stories",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "send_sos",
+      "args": "p_lat double precision, p_lng double precision, p_accuracy double precision, p_message text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "set_conversation_availability",
+      "args": "p_conversation_id uuid, p_minutes integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "set_roadmap_stage",
+      "args": "p_id uuid, p_stage text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "set_story_narrative",
+      "args": "p_story_id uuid, p_brief_title text, p_narrative text, p_mark_edited boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "set_template_status",
+      "args": "p_source text, p_id uuid, p_status text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "set_travel_inbox_item_status",
+      "args": "p_item uuid, p_status text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "silo_concept_coverage",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "start_retest",
+      "args": "p_run_id uuid, p_kind text, p_runner text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "sti_protection_matrix",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "sti_transmission_matrix",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "styleguide_activate_version",
+      "args": "p_version text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "styleguide_preview",
+      "args": "p_scope text, p_profile text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "styleguide_publish",
+      "args": "p_bump text, p_note text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "styleguide_signals",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "submit_venue_safety_signal",
+      "args": "p_venue_id uuid, p_question_id uuid, p_answer boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "substance_interaction_matrix",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "suggest_message_recipients",
+      "args": "p_user uuid, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "suggest_story_from_ids",
+      "args": "p_submission_ids uuid[]",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "tag_category_mirror_want",
+      "args": "p_tag_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "tag_coverage_radar",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "tag_editorial_queue",
+      "args": "p_limit integer, p_offset integer, p_issue_code text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "tag_entity_audit_queue",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "tag_hygiene_stats",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "tag_merge_graph_signals",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "tag_merge_queue",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "tag_merge_recent",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "tag_ontology_health",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "tag_quality_scorecard",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "tag_quality_scorecard_entity_base",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "tag_quality_scorecard_role_base",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "tag_quality_scorecard_v2",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "tag_restoration_review_queue",
+      "args": "p_limit integer, p_offset integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "tag_vocabulary_health",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "tags_adult_review_candidates",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "tags_due_for_content",
+      "args": "p_limit integer",
+      "status": "backend_only"
+    },
+    {
+      "name": "toggle_news_search_alert",
+      "args": "p_id uuid, p_enabled boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "track_share_view",
+      "args": "p_token text, p_referer_host text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "triage_action",
+      "args": "p_item_id uuid, p_queue_type text, p_action text, p_user_id uuid, p_notes text, p_canned_slug text, p_notify boolean, p_confirm boolean, p_payload jsonb",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "triage_bulk_approve_high_conf",
+      "args": "p_min_confidence numeric, p_content_types text[], p_user_id uuid, p_dry_run boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "unarchive_city",
+      "args": "p_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "unarchive_story",
+      "args": "p_story_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "unbatch_approve_safe_news",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "unfold_silo_terms",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "unfreigabe_personality",
+      "args": "p_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "unlink_organization_entity",
+      "args": "p_org_id uuid, p_entity_type text, p_entity_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "unmerge_entities",
+      "args": "p_audit_id uuid, p_force boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "unmerge_tag_concept",
+      "args": "p_audit_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "unmerge_venues",
+      "args": "p_audit_id uuid, p_force boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "unmerge_vocab_term",
+      "args": "p_audit_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "update_roadmap_item",
+      "args": "p_id uuid, p_patch jsonb",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "update_staging_review_fields",
+      "args": "p_item_id uuid, p_changes jsonb",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "user_id_for_username",
+      "args": "p_text text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "user_local_supporter_cities",
+      "args": "p_user_id uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "username_available",
+      "args": "candidate text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "validate_import_data",
+      "args": "data json",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "venue_nonvenue_hygiene",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "venue_quality_dashboard",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "venue_quality_priority_cohort",
+      "args": "p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "venue_review_candidates",
+      "args": "p_kind text, p_limit integer, p_offset integer, p_city text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "venue_review_counts",
+      "args": "",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "venues_due_for_amenity_backfill",
+      "args": "p_limit integer, p_only_fillable boolean",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "venues_due_for_description",
+      "args": "p_limit integer",
+      "status": "backend_only"
+    },
+    {
+      "name": "venues_due_for_existence_check",
+      "args": "p_limit integer",
+      "status": "backend_only"
+    },
+    {
+      "name": "venues_open_now",
+      "args": "p_city_id uuid, p_limit integer",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "verify_story",
+      "args": "p_story_id uuid, p_outcome text, p_note text",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "villages_due_for_refresh",
+      "args": "p_limit integer",
+      "status": "backend_only"
+    },
+    {
+      "name": "workbook_compare",
+      "args": "p_workbook_id uuid, p_other uuid",
+      "status": "invoker_entry_point"
+    },
+    {
+      "name": "workbook_compare_status",
+      "args": "p_other uuid",
+      "status": "invoker_entry_point"
+    }
+  ]
+}

@@ -1,53 +1,74 @@
-import { afterEach, describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { useIsMobile } from '../use-mobile';
+import { createMediaQueryMock } from '@/test/mediaQueryMock';
 
-const initialWidth = window.innerWidth;
-
+const QUERY = '(max-width: 767px)';
+const originalWidth = Object.getOwnPropertyDescriptor(window, 'innerWidth')!;
+let media: ReturnType<typeof createMediaQueryMock>;
+function viewport(mobile: boolean) {
+  Object.defineProperty(window, 'innerWidth', {
+    configurable: true,
+    writable: true,
+    value: mobile ? 390 : 1024,
+  });
+  media.setMatches(QUERY, mobile);
+}
+beforeEach(() => {
+  media = createMediaQueryMock();
+  vi.spyOn(window, 'matchMedia').mockImplementation(media.matchMedia);
+  viewport(false);
+});
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
-  setWidth(initialWidth);
+  Object.defineProperty(window, 'innerWidth', originalWidth);
 });
 
-function setWidth(width: number) {
-  Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: width });
-}
-
 describe('useIsMobile', () => {
-  it.each([320, 412, 767])('uses mobile on the very first render at %ipx', (width) => {
-    setWidth(width);
-    const renders: boolean[] = [];
-    renderHook(() => {
-      const mobile = useIsMobile();
-      renders.push(mobile);
-    });
-    expect(renders[0]).toBe(true);
-    expect(renders).not.toContain(false);
-  });
-
-  it.each([768, 1024, 1440])('uses desktop on the first render at %ipx', (width) => {
-    setWidth(width);
+  it('returns false for a desktop viewport', () => {
     const { result } = renderHook(() => useIsMobile());
     expect(result.current).toBe(false);
   });
 
-  it('updates when the media query changes and unsubscribes on unmount', () => {
-    setWidth(412);
-    let notify: (() => void) | undefined;
-    const remove = vi.fn();
-    vi.spyOn(window, 'matchMedia').mockReturnValue({
-      addEventListener: (_type: string, listener: () => void) => {
-        notify = listener;
-      },
-      removeEventListener: remove,
-    } as unknown as MediaQueryList);
-    const { result, unmount } = renderHook(() => useIsMobile());
-    expect(result.current).toBe(true);
-    setWidth(1024);
-    act(() => notify?.());
-    expect(result.current).toBe(false);
-    unmount();
-    expect(remove).toHaveBeenCalledWith('change', notify);
+  it('reads a mobile viewport on the first client render', () => {
+    viewport(true);
+    const snapshots: boolean[] = [];
+    renderHook(() => {
+      const value = useIsMobile();
+      snapshots.push(value);
+      return value;
+    });
+    expect(snapshots[0]).toBe(true);
+    expect(snapshots).toEqual([true]);
+  });
+
+  it('shares one native listener, updates remaining consumers, and cleans up on final unmount', () => {
+    const first = renderHook(() => useIsMobile());
+    const second = renderHook(() => useIsMobile());
+    const third = renderHook(() => useIsMobile());
+    expect(media.matchMedia).toHaveBeenCalledOnce();
+    expect(media.listenerCount).toBe(1);
+    first.unmount();
+    expect(media.listenerCount).toBe(1);
+    act(() => viewport(true));
+    expect(second.result.current).toBe(true);
+    expect(third.result.current).toBe(true);
+    act(() => viewport(false));
+    expect(second.result.current).toBe(false);
+    second.unmount();
+    expect(media.listenerCount).toBe(1);
+    third.unmount();
+    expect(media.listenerCount).toBe(0);
+  });
+
+  it('keeps the server snapshot desktop without reading the browser', () => {
+    viewport(true);
+    function Probe() {
+      return <span>{useIsMobile() ? 'mobile' : 'desktop'}</span>;
+    }
+    expect(renderToString(<Probe />)).toBe('<span>desktop</span>');
+    expect(media.matchMedia).not.toHaveBeenCalled();
   });
 });

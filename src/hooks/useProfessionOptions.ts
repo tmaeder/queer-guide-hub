@@ -22,10 +22,12 @@ export function useProfessionOptions() {
     const run = async () => {
       setLoading(true);
       try {
-        const { data, error } = await untypedFrom('professions')
-          .select('slug, name, category' as never)
-          .eq('is_active' as never, true as never)
-          .order('sort_order' as never, { ascending: true });
+        const { data, error } = await untypedFrom<
+          ProfessionOption & { is_active: boolean; sort_order: number }
+        >('professions')
+          .select('slug, name, category')
+          .eq('is_active', true)
+          .order('sort_order', { ascending: true });
         if (error) throw error;
         setOptions(
           (data as { slug: string; name: string; category: string | null }[]).map((r) => ({

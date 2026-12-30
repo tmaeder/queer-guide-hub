@@ -76,8 +76,8 @@ export function MergeDialog({
             entityType={entityType}
             leftData={entityA}
             rightData={entityB}
-            leftLabel={entityA[nameField] || 'Record A'}
-            rightLabel={entityB[nameField] || 'Record B'}
+            leftLabel={String(entityA[nameField] || 'Record A')}
+            rightLabel={String(entityB[nameField] || 'Record B')}
             leftId={entityAId}
             rightId={entityBId}
             onMerge={handleMerge}

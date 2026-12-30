@@ -3,7 +3,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { RouteStrip, type RouteStation } from '@/components/transit/RouteStrip';
 import { PAGE_BLEED, STICKY_UNDER_HEADER } from '@/components/layout/PageContainer';
 
@@ -98,6 +98,24 @@ describe('RouteStrip', () => {
   it('names the nav landmark', () => {
     render(<RouteStrip stations={STATIONS} activeId="types" label="Sections of this policy" />);
     expect(screen.getByRole('navigation', { name: 'Sections of this policy' })).toBeInTheDocument();
+  });
+
+  it('uses instant scrolling when the reader prefers reduced motion', () => {
+    const target = document.createElement('section');
+    target.id = 'types';
+    target.scrollIntoView = vi.fn();
+    document.body.appendChild(target);
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+
+    render(<RouteStrip stations={STATIONS} activeId="what-are-cookies" />);
+    fireEvent.click(screen.getByRole('link', { name: /Types of Cookies/ }));
+
+    expect(target.scrollIntoView).toHaveBeenCalledWith({
+      behavior: 'auto',
+      block: 'start',
+    });
+    target.remove();
+    window.history.replaceState(window.history.state, '', window.location.pathname);
   });
 });
 

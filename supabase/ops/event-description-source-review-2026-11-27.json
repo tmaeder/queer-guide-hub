@@ -1,0 +1,784 @@
+{
+  "reviewed_on": "2026-11-27",
+  "description_policy": "Canonical English; source-verified descriptions replace stale edition-specific copy. Dates are unchanged; discrepancies are recorded in event_quality_issues.",
+  "events": [
+    {
+      "id": "5416bbda-7c01-405b-95e6-7bc59eeb46a0",
+      "title": "Vienna Gay Pride — Regenbogenparade 2027",
+      "description": "Vienna Pride brings together Vienna's LGBTIQ community for celebration and advocacy. The Regenbogenparade is its central demonstration for acceptance, respect and equal rights, alongside community and cultural events. Programme updates are published by the organiser.",
+      "source_url": "https://viennapride.at/",
+      "edition_verified": false
+    },
+    {
+      "id": "6ba6d31b-cb06-46fc-83e8-96a4f712a5f3",
+      "title": "DC Black Pride 2027",
+      "description": "DC Black Pride returns to Washington, DC, from 28 to 31 May 2027. A programme of the Center for Black Equity, it celebrates Black LGBTQIA+ culture and community, with roots in health, creativity and community organising. The Westin Washington, DC Downtown is confirmed as the host hotel.",
+      "source_url": "https://dcblackpride.org/",
+      "edition_verified": true
+    },
+    {
+      "id": "76bdce6d-0dc1-4373-8c51-8f8e3a33d624",
+      "title": "Denver Pride 2027",
+      "description": "Denver Pride brings LGBTQ+ community celebrations to venues and spaces across Denver. Produced by The Center on Colfax, the events support the centre's year-round services while bringing people together for celebration, connection and community support.",
+      "source_url": "https://denverpride.org/",
+      "edition_verified": false
+    },
+    {
+      "id": "83a1c641-7148-4358-9acc-a0d53d7fa81e",
+      "title": "Birmingham Pride 2027",
+      "description": "Birmingham Pride celebrates its 30th anniversary in 2027, bringing together the city's LGBTQ+ community for a festival weekend and Pride parade. The event supports LGBTQ+ community groups and equality work in Birmingham and the West Midlands. Tickets are available through the organiser.",
+      "source_url": "https://birminghampride.com/",
+      "additional_sources": [
+        "https://birminghampride.com/about-birmingham-pride/"
+      ],
+      "edition_verified": true,
+      "calendar_review": {
+        "issue": "Official festival dates differ from the stored calendar dates.",
+        "expected_start_date": "2027-05-28",
+        "expected_end_date": "2027-05-30"
+      }
+    },
+    {
+      "id": "86734fde-b1bd-4d06-bd24-2ee0e6e3280f",
+      "title": "Hamburg Pride — CSD 2027",
+      "description": "Hamburg Pride's Christopher Street Day demonstration is planned for 7 August 2027. Organised by Hamburg Pride e.V., it calls for LGBTQ+ visibility, equal rights and social acceptance. Updates on the demonstration and Pride Week are published by the organiser.",
+      "source_url": "https://www.hamburg-pride.de/",
+      "edition_verified": true,
+      "calendar_review": {
+        "issue": "The demonstration date is confirmed as 7 August; the full stored festival range of 5–8 August has not been verified."
+      }
+    },
+    {
+      "id": "8a7c78f5-9e37-4d82-bccb-8a8d797da63e",
+      "title": "Helsinki Pride 2027",
+      "description": "Helsinki Pride is an LGBTQIA+ community celebration organised by Helsinki Pride Community. Pride Week includes the Helsinki Pride Parade and Park Festival, alongside the organisation's year-round community work.",
+      "source_url": "https://pride.fi/",
+      "additional_sources": [
+        "https://pride.fi/en/"
+      ],
+      "edition_verified": true,
+      "calendar_review": {
+        "issue": "Both official language versions list Pride Week as 28 June–4 July 2027, which differs from the stored 21–27 June. The Finnish and English pages disagree on the parade day, so no parade date is asserted in the description.",
+        "expected_start_date": "2027-06-28",
+        "expected_end_date": "2027-07-04"
+      }
+    },
+    {
+      "id": "a21f0e27-8a8b-4b88-9a02-5cea54b20026",
+      "title": "NYC Pride 2027 - Heritage of Pride",
+      "description": "NYC Pride is New York City's official LGBTQIA+ Pride celebration, produced by the nonprofit Heritage of Pride. Its events commemorate the Stonewall Uprising and bring the community together for visibility and advocacy. Programme announcements and event details are published by the organiser.",
+      "source_url": "https://nycpride.org/",
+      "edition_verified": false
+    },
+    {
+      "id": "d0b58bd5-fe6b-4ee5-b2a9-5b1ae7741a32",
+      "title": "Prague Pride Festival 2027",
+      "description": "Prague Pride is a human-rights and LGBTQ+ cultural festival in Prague. Its programme brings together discussions, film screenings, theatre, dance, sports, community gatherings and the Pride parade. Each edition's timetable and programme are published on the official festival website.",
+      "source_url": "https://www.praguepride.com/festival-prague-pride/",
+      "edition_verified": false
+    },
+    {
+      "id": "d164809e-c990-4b8d-8961-df02f7215c06",
+      "title": "Munich Pride (CSD München) 2027",
+      "description": "Munich's CSD PrideWeeks run from 10 to 27 June 2027. The event combines LGBTQ+ political demonstration and community celebration. Programme announcements and participation information are published by CSD München.",
+      "source_url": "https://www.csdmuenchen.de/de/",
+      "edition_verified": true
+    },
+    {
+      "id": "db54693d-dd5a-4afd-983b-c9fa9fb3b8b9",
+      "title": "Midsumma Pride Festival 2027: dates, parade, events",
+      "description": "Midsumma Festival celebrates LGBTQIA+ arts and culture across Victoria from 17 January to 7 February 2027. Its programme spans performance, music, visual arts, film and community events. Major events include Midsumma Carnival on 17 January, the Pride March in St Kilda on 31 January, and Victoria's Pride Street Party on 7 February.",
+      "source_url": "https://www.midsumma.org.au/info/midsumma-festival-dates/",
+      "additional_sources": [
+        "https://www.midsumma.org.au/",
+        "https://www.midsumma.org.au/whats-on/events/midsumma-pride-march/"
+      ],
+      "edition_verified": true
+    },
+    {
+      "id": "ecb6ae13-5ac3-4445-94a9-ff9d118b07d3",
+      "title": "Dublin Gay Pride 2027",
+      "description": "Dublin Pride brings together Ireland's LGBTQ+ community for its festival and March and Parade. The 2027 March and Parade takes place on Saturday, 26 June, with participant registration open through Dublin LGBTQ Pride.",
+      "source_url": "https://dublinpride.ie/",
+      "edition_verified": true,
+      "calendar_review": {
+        "issue": "The organiser lists the festival as 23–27 June; the stored start date is 24 June.",
+        "expected_start_date": "2027-06-23",
+        "expected_end_date": "2027-06-27"
+      }
+    },
+    {
+      "id": "ebed2485-afb4-4f97-a71a-5f6a6f472a23",
+      "description": "A queer pop party at maison25 in Zurich on Friday, 29 January 2027, from 23:00. The DJ playlist features songs by Charli XCX, Slayyyter, Adéla, Kim Petras, Tinashe, PinkPantheress, Sophie, Kesha, Billie Eilish, Rebecca Black, Ikkimel, Lorde, Zara Larsson, Cobrah and Lady Gaga. Y2K fashion, crop tops, glitter, low-rise jeans and sunglasses are encouraged.\n\nOrganised by maison25 Zürich and Fandom Night. Minimum age: 18+.",
+      "source_url": "https://www.eventbrite.de/e/bratty-w-charli-xcx-other-brat-coded-artists-zurich-tickets-2004775937797",
+      "edition_verified": true,
+      "stored_start_date": "2027-01-29T22:00:00+00:00",
+      "stored_end_date": null,
+      "additional_sources": [],
+      "title": "bratty • w/ charli xcx & other brat coded artists • zürich"
+    },
+    {
+      "id": "e45b7f7d-1432-4511-b180-64d80ffa6fd4",
+      "description": "New Hope Celebrates' annual PrideFest connects New Hope, Pennsylvania, and Lambertville, New Jersey. The celebration brings together LGBTQ+ people and allies for community events, educational activities and live entertainment, with a Pride parade crossing the Delaware River and a vendor fair.",
+      "source_url": "https://www.newhopecelebrates.com/pridefest/",
+      "edition_verified": false,
+      "calendar_review": {
+        "issue": "The organiser currently publishes the 2026 programme; the stored 2027 dates and programme are unverified."
+      },
+      "stored_start_date": "2027-05-08T00:00:00+00:00",
+      "stored_end_date": "2027-05-16T00:00:00+00:00",
+      "additional_sources": [],
+      "title": "New Hope Gay PrideFest 2027 — New Hope Celebrates (NHC)"
+    },
+    {
+      "id": "e75031cc-908a-4461-a52b-ec69b9792977",
+      "description": "The New Hope Celebrates Pride Pageant showcases drag performers through presentation, talent, formal wear and an onstage question-and-answer round. Titleholders represent New Hope Celebrates at community events, including PrideFest.",
+      "source_url": "https://www.newhopecelebrates.com/pride-pageant/",
+      "edition_verified": false,
+      "calendar_review": {
+        "issue": "The organiser page describes the 2025 pageant. The stored 2027 date, venue and future programme remain unverified."
+      },
+      "stored_start_date": "2027-04-04T00:00:00+00:00",
+      "stored_end_date": "2027-04-04T00:00:00+00:00",
+      "additional_sources": [],
+      "title": "Pride Pageant New Hope 2027"
+    },
+    {
+      "id": "0ac39392-6749-45a4-923f-8366ad790dd0",
+      "description": "Philadelphia's Pride March and Festival brings the LGBTQIA+ community and allies together for visibility, celebration and civic participation. It is presented by Philly Pride 365, whose year-round work supports LGBTQIA+ equity, cultural life and community connections across Philadelphia and the region.",
+      "source_url": "https://www.phillypride365.org/",
+      "edition_verified": false,
+      "calendar_review": {
+        "issue": "The stored 2027 date, route and festival site are not confirmed by the current official page. Previous copy incorrectly assumed the Gayborhood festival location."
+      },
+      "stored_start_date": "2027-06-06T00:00:00+00:00",
+      "stored_end_date": "2027-06-06T00:00:00+00:00",
+      "additional_sources": [],
+      "title": "Philadelphia Pride 2027"
+    },
+    {
+      "id": "6ba85ffe-0a4a-4935-bf6a-a720be78d4cf",
+      "description": "The Pride Winnipeg Festival takes place from 4 to 6 June 2027. It brings together 2SLGBTQ+ people and allies as part of Winnipeg's Pride season.\n\nThe annual celebration includes a flag raising, vigil, rally, parade and festival at The Forks, with stage entertainment, artisans, vendors and activities for young people.",
+      "source_url": "https://www.pridewinnipeg.com/pride-season/",
+      "edition_verified": true,
+      "stored_start_date": "2027-06-04T00:00:00+00:00",
+      "stored_end_date": "2027-06-06T00:00:00+00:00",
+      "additional_sources": [],
+      "title": "Pride Winnipeg 2027"
+    },
+    {
+      "id": "a522544f-0496-4d6c-9f2f-e78e69079147",
+      "description": "CSD Osnabrück brings LGBTQ+ people and supporters together for visibility and equal rights in Osnabrück. The community event is organised by CSD Osnabrück e.V.; programme and participation updates are published on its official website.",
+      "source_url": "https://csd-osnabrueck.de/",
+      "edition_verified": false,
+      "calendar_review": {
+        "issue": "The current organiser site provides the 2026 edition, while this record is scheduled for 25 May 2027. The 2027 date and programme require verification."
+      },
+      "stored_start_date": "2027-05-25T00:00:00+00:00",
+      "stored_end_date": "2027-05-25T00:00:00+00:00",
+      "additional_sources": [],
+      "title": "CSD Osnabrück"
+    },
+    {
+      "id": "59c71fb7-2be6-42b0-959d-feacf65095ec",
+      "description": "Vallarta Pride celebrates LGBTQ+ community and culture in Puerto Vallarta, Jalisco. Its annual programme includes a Pride parade and block party. Event announcements and participation information are published through Vallarta Pride's official channels.",
+      "source_url": "https://vallartapride.org/",
+      "edition_verified": false,
+      "calendar_review": {
+        "issue": "The official site currently describes the 2026 edition. The stored 23–31 May 2027 range and future venue/performer claims are unverified."
+      },
+      "stored_start_date": "2027-05-23T00:00:00+00:00",
+      "stored_end_date": "2027-05-31T00:00:00+00:00",
+      "additional_sources": [],
+      "title": "Puerto Vallarta Pride 2027"
+    },
+    {
+      "id": "88e68ae2-3b35-4b77-a607-63bceaee6387",
+      "description": "CSD Hannover combines a demonstration for queer equality and self-determination with a community street festival. The annual event brings together music, speeches, information stands and community groups. It is a project of Andersraum e.V.",
+      "source_url": "https://www.hannovercsd.de/",
+      "edition_verified": false,
+      "calendar_review": {
+        "issue": "The official site currently lists 23–24 May 2026. The stored 16 May 2027 date and future programme are unverified."
+      },
+      "stored_start_date": "2027-05-16T00:00:00+00:00",
+      "stored_end_date": "2027-05-16T00:00:00+00:00",
+      "additional_sources": [],
+      "title": "Hannover Christopher Street Day (CSD) 2027"
+    },
+    {
+      "id": "5aba797c-e65f-4432-84e2-70db1393fac3",
+      "description": "Delhi Queer Pride's November 2026 march has been postponed. The organising collective cited concerns for participants' safety and remains committed to holding the march when it can do so safely. Follow the collective's announcements for a replacement date.",
+      "source_url": "https://theprint.in/feature/no-pride-march-delhi-november-organisers-safety-community-cop-out/3102403/?noamp=mobile",
+      "edition_verified": false,
+      "calendar_review": {
+        "issue": "The collective announced postponement on 18 November 2026. The stored 29 November 2026 date and active listing require correction after calendar/status review."
+      },
+      "stored_start_date": "2026-11-29T00:00:00+00:00",
+      "stored_end_date": "2026-11-29T00:00:00+00:00",
+      "additional_sources": [],
+      "title": "Delhi Queer Pride 2026"
+    },
+    {
+      "id": "68a47e78-1926-49b4-bb18-53db9bee3368",
+      "description": "Roma Pride brings LGBTQIA+ people and supporters onto the streets of Rome to call for equal rights, celebrate queer lives and demand a more inclusive future. The annual Pride parade is accompanied by community events, with programme announcements published by the organiser.",
+      "source_url": "https://www.romapride.it/",
+      "edition_verified": false,
+      "calendar_review": {
+        "issue": "The current organiser page advertises 20 June 2026. The stored 1–7 June 2027 dates and future route are unverified."
+      },
+      "stored_start_date": "2027-06-01T00:00:00+00:00",
+      "stored_end_date": "2027-06-07T00:00:00+00:00",
+      "additional_sources": [],
+      "title": "Roma Pride"
+    },
+    {
+      "id": "60f20ecd-1ee7-4ad2-8ada-b26e01afdb9e",
+      "description": "Bordeaux's Marche des Fiertés brings LGBTQIAP+ people and allies together for visibility and equal rights. The march is coordinated by Le Girofard, Bordeaux's LGBTQIAP+ community centre.",
+      "source_url": "https://le-girofard.org/",
+      "edition_verified": false,
+      "calendar_review": {
+        "issue": "The stored 29 May 2027 date and future route/programme are unverified. Organiser attribution corrected to Le Girofard."
+      },
+      "stored_start_date": "2027-05-29T00:00:00+00:00",
+      "stored_end_date": "2027-05-29T00:00:00+00:00",
+      "additional_sources": [
+        "https://www.helloasso.com/documents/documents_associations/cgv__statuts%20girofard%20verifies%202023%202%20-441ada607a10440899a6d283ad58c46e.pdf"
+      ],
+      "title": "Bordeaux Pride — Marche des Fiertés 2027"
+    },
+    {
+      "id": "32e964ca-8713-4274-badd-6c04a2ec5a70",
+      "description": "Reykjavík Pride celebrates queer people and calls for a fairer, more inclusive society. Its Pride parade is the central community gathering, alongside a programme of cultural and community events.",
+      "source_url": "https://hinsegindagar.is/en/",
+      "edition_verified": false,
+      "calendar_review": {
+        "issue": "The official page lists 4–9 August 2026. This record is scheduled for 4–10 August 2027; both edition and date range require verification."
+      },
+      "stored_start_date": "2027-08-04T00:00:00+00:00",
+      "stored_end_date": "2027-08-10T00:00:00+00:00",
+      "additional_sources": [],
+      "title": "Reykjavik Pride"
+    },
+    {
+      "id": "38440e9c-7e4d-4b1b-9fbb-8941d33a3185",
+      "description": "The National Queer Arts Festival is paused during 2026–2027 and is scheduled to return in 2028. Queer Cultural Center is using the pause to strengthen its programme structures, financial systems, governance and community relationships.\n\nThe festival is QCC's multidisciplinary public platform for queer performance, visual art, music, theatre and film.",
+      "source_url": "https://queerculturalcenter.org/",
+      "edition_verified": false,
+      "calendar_review": {
+        "issue": "The organiser explicitly pauses the festival in 2026–2027 and announces its return in 2028. The active June 2027 listing requires calendar/status review."
+      },
+      "stored_start_date": "2027-06-01T00:00:00+00:00",
+      "stored_end_date": "2027-06-30T00:00:00+00:00",
+      "additional_sources": [],
+      "title": "National Queer Arts Festival 2027"
+    }
+  ],
+  "manual_series_templates": [
+    {
+      "id": "00de919e-852c-4683-9be6-a3e35f5f77f9",
+      "title": "Spiele-Treff",
+      "description": "A social games meetup for queer people, with board games, card games and pen-and-paper role-playing games at the Regenbogenhaus. Meets on the 4th Sunday of each month from 15 to approximately 18h, and additionally on the 3rd Saturday of each month from 18h.\n\nPlease sign up to help with planning; your real or full name is not required: https://nuudel.digitalcourage.de/f681jY4h5H7np6SK\n\nAdd any games you plan to bring to this list, which also shows what is still needed: https://nuudel.digitalcourage.de/azXyEQv5LCBsdF5A\n\nAn offering from HAZ Queer Zürich. Questions: spiele@haz.ch.",
+      "source": "Stored organiser-supplied description; reviewed against both language versions where available."
+    },
+    {
+      "id": "00fa349c-22d3-4b74-8cbf-643f4f53fe1f",
+      "title": "Regenbogenhaus & Bibliothek geöffnet",
+      "description": "The Regenbogenhaus and library welcome queer people, allies and other interested visitors during regular opening hours. Volunteers wearing pink lanyards welcome visitors and show them around.\n\nVisitors can chat, rest, browse and borrow books, browse the flyer rack, take magazines and brochures, and ask questions. Games and puzzles are available, with occasional activities listed in the event calendar. Visitors can also change clothes and apply make-up in the toilet. It can be quiet or busy and noisy. Snacks and drinks are free.\n\nEvery Wednesday from 15:00–19:00 (3:00–7:00 p.m.), Reto offers free, professional and confidential social counselling on health, mental health, work, finances, housing, insurance and other topics. Drop-ins are welcome; no appointment is needed.\n\nVisitors must follow the code of conduct. Travel and accessibility information and the code of conduct are currently available in German. The library is a service provided by HAZ Queer Zürich. Questions: info@dasregenbogenhaus.ch.",
+      "source": "Stored organiser-supplied description; reviewed against both language versions where available."
+    },
+    {
+      "id": "01cc2f9c-5047-4d69-88e9-34a80e79ade5",
+      "title": "Walk-In Transberatung & STI-Testing",
+      "description": "NTBB Walk-In is run by and for trans, non-binary and questioning people on the 1st Tuesday of each month. Individual counselling is also available to professionals and family members.\n\nThis session is on Tuesday, 1 December 2026, from 18:00–21:00 (6.00–9.00 pm) at Opferhilfe beider Basel, Steinengraben 5, 4051 Basel. It offers individual counselling, STI testing for 60 CHF and legal advice by TGNS. The Share&Care group will be offered at the Walk-In for the last time; register at beratung@ntbb.ch by 29.11 (29 November).\n\nDetailed service information is available on the NTBB website. Questions and suggestions can be sent by email or direct message. Supported by Basel-Stadt's LGBTIQ equality funding, the LGBTI Youth Fund, Aids-Hilfe beider Basel and rooms provided by Opferhilfe beider Basel.",
+      "source": "Stored organiser-supplied description; reviewed against both language versions where available."
+    },
+    {
+      "id": "03f60e14-450a-452d-be73-74e7d1563fb8",
+      "title": "20gi-queertreff",
+      "description": "20gi-queertreff is an open meetup for queer young people and allies from the 1st year of secondary school up to age 21. Meet other queer people, exchange experiences, discuss things on your mind or spend a relaxed evening together.\n\nLGBTQIA+ people, those questioning their identity and allies are welcome. Participants shape the meetings around their interests, with openness, respect and appreciation for one another at the centre.",
+      "source": "Stored organiser-supplied description; reviewed against both language versions where available."
+    },
+    {
+      "id": "04cbaf5b-95ff-4e76-97fc-f7514f1298b0",
+      "title": "Milchbar Baden",
+      "description": "Milchbar is a weekly bar evening for young queer people at WERKK Kulturlokal in Baden, every Tuesday from 19h.",
+      "source": "Stored organiser-supplied description; reviewed against both language versions where available."
+    },
+    {
+      "id": "268cc5c9-4054-4a14-8fde-59a32556565e",
+      "title": "Regenbogenhaus & Bibliothek geöffnet",
+      "description": "The Regenbogenhaus and library welcome queer people, allies and other interested visitors during regular opening hours. Volunteers wearing pink lanyards welcome visitors and show them around.\n\nVisitors can chat, rest, browse and borrow books, browse the flyer rack, take magazines and brochures, and ask questions. Games and puzzles are available, with occasional activities listed in the event calendar. Visitors can also change clothes and apply make-up in the toilet. It can be quiet or busy and noisy. Snacks and drinks are free.\n\nVisitors must follow the code of conduct. Travel and accessibility information and the code of conduct are currently available in German. The library is a service provided by HAZ Queer Zürich. Questions: info@dasregenbogenhaus.ch.",
+      "source": "Stored organiser-supplied description; reviewed against both language versions where available."
+    }
+  ],
+  "manual_reviewed_translations": [
+    {
+      "id": "0ac42eab-98fa-4d0f-85dc-34502c3546bc",
+      "title": "Cagoule",
+      "description": "Cagoule is an anonymous cruising night for men, with hoods provided at entry and a dark setting focused on encounters between men.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "211da1e0-5ca6-4591-bea0-86a9c84066b5",
+      "title": "Theater: „Linie 1”",
+      "description": "Linie 1 is the Berlin musical that became a queer-subversive cult classic in 1986. It features a gay couple and the iconic Wilmersdorfer Witwen, whose roles are played by men.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "493eb7d1-79ae-462f-813c-19c551960c74",
+      "title": "Süß & Leiwand",
+      "description": "Süß & Leiwand is a talk show at BKA Theater hosted by Jacky-Oh Weinhaus and Miss Ivanka T. It mixes comedy and conversation with guests from politics, film, music and social media.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "b8d1155e-63e1-46b2-8274-c02c1596906a",
+      "title": "Tomboy – Céline Sciamma Reihe",
+      "description": "A screening of Céline Sciamma's film Tomboy, about a girl who moves to a new neighbourhood during the summer and presents herself as a boy. The film explores gender identity and self-discovery in childhood. Part of the Sciamma film series at Rex.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "f233942c-3e3f-406f-87fe-6228a65b41fb",
+      "title": "Morphine Folies",
+      "description": "Morphine Folies presents UTOPIES, a sensory cabaret experience in a post-apocalyptic setting.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "f79bba3a-3313-4a7c-95cd-c1f5b101d39f",
+      "title": "Karaoké",
+      "description": "A karaoke evening open to everyone, with free entry and low-priced drinks and snacks available on site.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "417a41da-fca1-4dc1-b283-88b59c6ff76f",
+      "title": "Bingo mit Margot Schlönzke",
+      "description": "Margot Schlönzke hosts a bar evening with drag bingo at Segunda Casa in Berlin-Schöneberg on 10 February. Starts at 20h.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "90b02bed-c6c5-4438-8ab5-c45c4236610c",
+      "title": "Yin & Yang Yoga mit Myofascial",
+      "description": "Yin and Yang yoga with a myofascial focus for LGBTIQ people at Zentrum Yoga & Stimme, Paul-Lincke-Ufer 30, Berlin. The 17 December class starts at 20:15.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "e83a3aa4-8826-48f7-8e97-73936289892b",
+      "title": "Café Doppelherz",
+      "description": "Café Doppelherz is a weekly neighbourhood meetup for gay men aged 50 and over around Nollendorfplatz. The 15 December meeting starts at 17h at Mann-O-Meter.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "ef076541-c2dc-4422-8410-7c0ea8e7c3b9",
+      "title": "Lichtergang 2026 des CSD Kiel e. V. am 01.12.2026",
+      "description": "Lichtergang marks World AIDS Day 2026 on 01 December with Aidshilfe Kiel. The gathering invites participants to pause, reflect and show solidarity with people living with HIV.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "81896954-3d28-4bc6-8147-62ad8ae81587",
+      "title": "Dark Station",
+      "description": "Sunday afternoon cruising at the Bunker in the basement of Pink Beach. Towels are left at the entrance; the rest of the sauna is open from midday.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "68ff387c-d8b7-4213-a0c2-0e99caf494d1",
+      "title": "Meeting Point @Zischbar",
+      "description": "The monthly Habs Meeting Point at Zischbar has a reserved table for people who do not want to visit the bar alone. Join from 19 to 21h to meet new people and chat.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "7698a288-caed-4671-9438-f3c697b7812a",
+      "title": "Jungschwuppen Late Night",
+      "description": "A meetup for gay teenagers and young adults aged 14–27 at Mann-O-Meter, Bülowstraße 106, Berlin. The 4 December meeting starts at 20h, with activities varying between sessions.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "2691c1fd-5da4-49ea-b587-d392cfdf0cfc",
+      "title": "Jungschwuppen Late Night",
+      "description": "A meetup for gay teenagers and young adults aged 14–27 at Mann-O-Meter, Bülowstraße 106, Berlin. The 18 December meeting starts at 20h, with activities varying between sessions.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "b598513f-03df-4b34-86b2-da3e14a62c7e",
+      "title": "Jungschwuppen Late Night",
+      "description": "A meetup for gay teenagers and young adults aged 14–27 at Mann-O-Meter, Bülowstraße 106, Berlin. The 11 December meeting starts at 20h, with activities varying between sessions.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "2621db1d-e249-4cfa-9e0d-23e59d548089",
+      "title": "Sauna/cruising",
+      "description": "Sauna and cruising at Aquari'Hom, 20 rue d'Harscamp in Liège. The published programme lists a Friday session from 13h until midnight, with admission at €22. Check the source page for upcoming dates and changes.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "73d16aac-c835-447c-8634-247a997e9a22",
+      "title": "Naked Blackout – Bains de l’Est",
+      "description": "A naked, lights-out cruising evening at Bains de l'Est in Geneva, starting at 23h. The event brings together men from the Lake Geneva area and neighbouring parts of France.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "2c036c1b-c8c2-41e5-93a9-260818b28378",
+      "title": "Sonntagscafé",
+      "description": "Coffee, cake and company at AHA every Sunday from 15h. Fresh cake and a varied selection of drinks are available, and the games collection often leads to spontaneous games. Open to everyone.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "77c8a935-cd32-4955-baf2-6cf71482f48e",
+      "title": "Sonntagscafé",
+      "description": "Coffee, cake and company at AHA every Sunday from 15h. Fresh cake and a varied selection of drinks are available, and the games collection often leads to spontaneous games. Open to everyone.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "9a04d5ce-3748-4a2c-bf41-959e05cd4c6e",
+      "title": "Sonntagscafé",
+      "description": "Coffee, cake and company at AHA every Sunday from 15h. Fresh cake and a varied selection of drinks are available, and the games collection often leads to spontaneous games. Open to everyone.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "acd12d86-ef62-4f9f-b40e-7efee4f2044a",
+      "title": "Sonntagscafé",
+      "description": "Coffee, cake and company at AHA every Sunday from 15h. Fresh cake and a varied selection of drinks are available, and the games collection often leads to spontaneous games. Open to everyone.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "f464fe96-62e7-4905-a5ab-2fa29d8a1430",
+      "title": "Sonntagscafé",
+      "description": "Coffee, cake and company at AHA every Sunday from 15h. Fresh cake and a varied selection of drinks are available, and the games collection often leads to spontaneous games. Open to everyone.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "05c90db1-2e91-47fa-a84a-544a835f1b63",
+      "title": "Trans-Treff",
+      "description": "A discussion group for trans people, offering a protected space to talk about problems, fears and worries. Run by HAZ and TGNS; newcomers are welcome.\n\nTrans describes people whose gender identity differs from the gender they were assigned at birth.\n\nContact: trans-gruppe at haz.ch — Benjamin, Laura, Amélie and JD.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "a3d821d1-959b-4c67-8d5f-8e1a638a1f0e",
+      "title": "TanzBar",
+      "description": "An afternoon of dancing in a queer feminist space, beginning with 2 hours of standard and Latin partner dances, followed by a disco from 16.00. Open to the LGBTIQA+ community and others who enjoy sharing that space.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "9423daf6-857a-44c2-9d0a-7883d73b59c9",
+      "title": "Queer Dance History Festival an der EPFL",
+      "description": "Planqueer and Dancesquare present a mini-festival at EPFL exploring the history of dances practised by queer people of colour, from the drag balls of the 1860s to today.\n\nThe programme includes an exhibition, stalls and dance workshops for all levels: nightclub dancers, heels burlesque, vogue fem with Legendary Swiss Mother Bruna Revlon, and Lindy Hop-Switch, until 17h30. A party with drag shows, performances and battles follows from 19h until 21h30. Workshops require registration; pricing is pay-what-you-want.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "a679f34e-7ddd-4a0a-8743-b10b0fbd00f7",
+      "title": "Kerzenziehen für Mädchen, MINTA* Welcome",
+      "description": "Candle-making for girls from secondary school age, with MINTA* welcome. On Thursday 10.12., the session runs from 18–20h; registration is required. The GZ Buchegg youth club also holds its girls' meetup that evening from 16:30–20:00.\n\nOJA Nord girls' group: register with Liv on WhatsApp at 078 210 70 19. OJA Mitte: register with Michela on WhatsApp at 076 380 65 48. JA GZ Buchegg: use the registration form on the website.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "8b7e87b5-3c3b-49a2-bee2-e59d63971d6e",
+      "title": "Konliki #38",
+      "description": "Konliki returns to Helsinki near Hardbrücke station in early December, from 22h until the early morning. A night of flirting, dancing and drinks for lesbians, gay people and the wider queer community, with music by The.Last.Zebra and Yel Jordan. Tickets are available at the door.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "b7bd754b-1f3a-4868-971e-031abe0ff3da",
+      "title": "Queerer Weihnachtsmarkt Lausanne (Merry QueerSmas)",
+      "description": "The fourth Merry QueerSmas market offers a queer, local alternative to traditional Christmas markets in Lausanne. More than 40 artists take part, alongside association stalls and the Bar de No-iel, with drinks and light food available throughout the event.\n\nOpen to everyone until 21h, with pay-what-you-want entry. Reduced capacity under fire-safety rules may mean a wait at the entrance.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "8d768944-e563-4519-b516-bdb960925663",
+      "title": "Mayhem Renaissance Ball",
+      "description": "A party for fans of Lady Gaga and Beyoncé, with DJ Angulo from Munich mixing music from both artists' catalogues alongside current hits. Sasha Glam performs a themed drag show at 01:30.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "e1925131-b76e-4331-bdce-f4c6e395b649",
+      "title": "No limit naked party",
+      "description": "A naked party for adult men in the 150 m² naturist bar and cruising area at Eros Cruise. The listing emphasises respect and consent.\n\nPublished Sunday rates: €5 for under-26s, €10 for under-35s, and €15 for those aged 35 and over.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "db519230-a92f-42af-815e-f81d921b15dd",
+      "title": "„COWARD“ Vorpremiere mit Lukas Dhont",
+      "description": "Lukas Dhont, director of Girl and Close, presents Coward in person at Arthouse Le Paris in Zürich on Tuesday, 1 December, at 20h, followed by a Q&A. The First World War drama follows two young soldiers who grow close at the Belgian front; its two lead performers shared the Cannes Best Actor award.\n\nShown in the original version with German subtitles. Tickets via arthouse.ch. Presented in collaboration with Filmcoopi and DISPLAY.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "26a8fb3e-b205-48b1-957b-dcdd5513d346",
+      "title": "Tango queer double rôle",
+      "description": "Queer tango with both leading and following roles, open to all identities. Each dancer learns both roles and can switch during the dance, without assigning roles by gender or placing one above the other. A 1-month free trial is available.\n\nContact Pierre-François: 06.14.86.04.11.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "082b13a1-3e40-49ea-b6b2-34f85d8cf193",
+      "title": "Drag Brunch by Frigo",
+      "description": "Hive opens Frigo, its middle dance floor, for a monthly Saturday drag brunch with a show and brunch buffet included. The 28 November event is the Fuck Them Holidays Edition, hosted by Apolo D'Vino with guest queens.\n\nBrunch starts at 11h30 and the show at 12h30.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "cc58f2cb-0773-45a8-9291-ad70d64b5621",
+      "title": "Walking Tour „Queere Held*innen”",
+      "description": "A walking tour exploring queer history through early public coming-out and gay activism, sexology, gender-affirming surgery and the nightlife of the Golden 20s. The programme includes a visit advertised as the world's second-oldest still-operating queer bar.\n\nStories feature Magnus Hirschfeld, Anita Augspurg, Christopher Isherwood, Claire Waldoff, Audre Lorde, Jürgen Baldiga, Dora Richter, Hilde Radusch and Albrecht von Krosigk. The route varies slightly each time.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "bf9a0ba7-c62b-4fa8-af50-b80d66660699",
+      "title": "Shakesqueer: God Save the Queens",
+      "description": "A Pink Grimm show with Andi Buletten and Rottscha, mixing Shakespearean tragedy with drag, comedy, pop and court intrigue. Performing in hoop skirts and armour, the pair explore costume, loyalty, desire and the struggle for the crown in a darkly glamorous theatrical adventure.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "86c1eb78-84d3-4149-aae9-92069c2f5942",
+      "title": "Drag Brunch by Frigo",
+      "description": "Hive opens Frigo, its middle dance floor, for a monthly Saturday drag brunch with a show and brunch buffet included. The 12 December event is the Nice or Naughty (Santa's Coming) Edition, hosted by Apolo D'Vino with guest queens.\n\nBrunch starts at 11h30 and the show at 12h30.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "2fe13c39-5beb-4448-8a1a-7cf575fa803b",
+      "title": "Offene Milchbüechli Sitzung",
+      "description": "An open Milchbüechli meeting for queer and questioning people aged 14–30 who enjoy writing, poetry, drawing or other creative work. No experience is needed; visitors can join without commitment or help with editing and illustration. The meeting includes introductions, collecting content ideas and sharing out writing tasks.\n\nIf you would prefer not to arrive alone, meet Kathrin (she/her), holding a cuddly toy, at Migrolino in Olten station from 19.00. The group leaves at 19.10 for the meeting room at Martin-Distelistrasse 2, Olten.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "ae389f79-1615-485e-b271-ee488de29cbe",
+      "title": "Mi madre y el dinero",
+      "description": "Anacarsis Ramos and his mother share the stage in a humorous, tender account of their relationship, work, poverty and the pressure to adapt. The story follows Ramos leaving Campeche in southern Mexico to study theatre and live more freely as a gay man, alongside his mother's experience of around forty jobs.\n\nPerformed in Spanish with subtitles: Wednesday and Thursday at 19h30, Friday at 20h30, and Saturday at 18h. Information and tickets: vidy.ch.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "4c1ea401-ec54-4e1e-b30c-a83dad56deb2",
+      "title": "Coward – Arthouse Le Paris",
+      "description": "DISPLAY presents an advance preview of Coward at Arthouse Le Paris, with director Lukas Dhont attending in person. After the film, Dhont answers audience questions from 22.10, with DISPLAY moderating.\n\nSet in 1916 during the First World War, the film follows young soldiers Pierre and Francis, who find closeness amid military drill and trench warfare. A small theatre troupe offers brief escapes from the war. Lead performers Emmanuel Macchia and Valentin Campagne shared the Cannes Best Actor award.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "de653152-2e27-4894-a509-32764c1292e0",
+      "title": "Queer Balkan Night",
+      "description": "A party label that began 17 years ago at T&M, Queer Balkan Night now takes place at Heaven Club. DJ Nesho plays current music from across the Balkans, alongside Middle Eastern sounds. Queer and straight guests, with or without Balkan roots, are welcome.\n\nThe party starts at 21h, followed by the Heaven programme from 1h. During the Christmas season, mulled wine is available upstairs at the club entrance.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "f1b87f35-c9c5-4bc1-8467-02e0cc01bc4c",
+      "title": "FLINTA-Treff",
+      "description": "A HAZ Queer Zürich meetup for lesbians, bisexual women, trans women, other queer women and non-binary queer people of any age. Meet others, discuss questions and exchange information about queer events. Newcomers are welcome and no registration is required.\n\nUsually held on Fridays, around once a month, from 18:00–19:30 at Regenbogenhaus Zürich, Zollstrasse 117, 8005 Zürich. When Regenbogenznacht takes place the same day, the group joins it from 19h. Register separately for dinner if you want to eat; others can simply join the table.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "9f26665f-5613-449d-b308-9bb67b14f74a",
+      "title": "Entrenous Tanztee",
+      "description": "Entrenous Tanztee is a social dance event for queer lovers of standard and Latin dancing. Beginners and competitive dancers are welcome, whether attending alone or with a partner. Enjoy dancing, conversation, sparkling wine and cake, with music by Lena and bar service from Valentin and Hermann.\n\nThe event takes place seven times a year, on the second Sunday of each month from October through April.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "e9266075-8ecc-429c-af7d-d93a883fd011",
+      "title": "Queere Tiere – ein ungehöriger Liederabend",
+      "description": "Queere Tiere combines drag show and musical storytelling with Daniel Hellmann as Soya the Cow and Coco Schwarz as Piano Prince. The performance explores sexualities, relationships and ways of living in the animal world through real animals, myths and fairy tales, with transformation running throughout. Its stories and stage depictions include gay sheep, lesbian albatrosses, two-sexed snails and transgender clownfish.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "4114bfe9-3956-4a32-8e28-9a0e17c0d4de",
+      "title": "Rencontre des familles arc-en-ciel",
+      "description": "A gathering for rainbow families and queer people considering parenthood at APEMS des Diablerets in Lausanne on Sunday, 13 December 2026. Children of all ages can use the indoor and outdoor play areas.\n\nOptional brunch runs from 11h30–14h00, followed by the gathering from 14h00–17h00. Brunch is free for association members; otherwise it costs CHF 20 per adult and CHF 10 per child. Pay on site with cash or TWINT. Brunch registration is required by Thursday, 10 December 2026; registration is also recommended for meeting-only participants.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "2cb6d092-d35a-4e0e-aaea-24d0aeca992a",
+      "title": "Bi-Gruppe",
+      "description": "A lightly moderated group for adults in the bi+ spectrum who experience or develop feelings for more than one gender. Participants suggest topics and decide together where to start.\n\n19:00–19:30: meet at the reserved table with a small rainbow flag at Kulturbar Gleis, Zollhaus House A, 1st floor, with access from Gleisterrasse. Gleis is accessible by lift via Zollstrasse 121. Venue information: www.dasgleis.ch.\n\n19:30–21.30: the group moves to Regenbogenhaus, Zollhaus House B, 1st floor, accessed from Gleisterrasse.\n\nPlease register by emailing bi-gruppe@haz.ch; your first name is enough. An offering from HAZ Queer Zürich.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "3775fcc2-e833-42e9-b3f0-2a99d8dfdde0",
+      "title": "Bi-Gruppe",
+      "description": "A lightly moderated group for adults in the bi+ spectrum who experience or develop feelings for more than one gender. Participants suggest topics and decide together where to start.\n\n19:00–19:30: meet at the reserved table with a small rainbow flag at Kulturbar Gleis, Zollhaus House A, 1st floor, with access from Gleisterrasse. Gleis is accessible by lift via Zollstrasse 121. Venue information: www.dasgleis.ch.\n\n19:30–21.30: the group moves to Regenbogenhaus, Zollhaus House B, 1st floor, accessed from Gleisterrasse.\n\nPlease register by emailing bi-gruppe@haz.ch; your first name is enough. An offering from HAZ Queer Zürich.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "4d12d458-5216-4bd9-b442-2ed184ee346b",
+      "title": "Bi-Gruppe",
+      "description": "A lightly moderated group for adults in the bi+ spectrum who experience or develop feelings for more than one gender. Participants suggest topics and decide together where to start.\n\n19:00–19:30: meet at the reserved table with a small rainbow flag at Kulturbar Gleis, Zollhaus House A, 1st floor, with access from Gleisterrasse. Gleis is accessible by lift via Zollstrasse 121. Venue information: www.dasgleis.ch.\n\n19:30–21.30: the group moves to Regenbogenhaus, Zollhaus House B, 1st floor, accessed from Gleisterrasse.\n\nPlease register by emailing bi-gruppe@haz.ch; your first name is enough. An offering from HAZ Queer Zürich.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "5c103ccb-e054-45ec-a007-eb953f6a7d55",
+      "title": "Bi-Gruppe",
+      "description": "A lightly moderated group for adults in the bi+ spectrum who experience or develop feelings for more than one gender. Participants suggest topics and decide together where to start.\n\n19:00–19:30: meet at the reserved table with a small rainbow flag at Kulturbar Gleis, Zollhaus House A, 1st floor, with access from Gleisterrasse. Gleis is accessible by lift via Zollstrasse 121. Venue information: www.dasgleis.ch.\n\n19:30–21.30: the group moves to Regenbogenhaus, Zollhaus House B, 1st floor, accessed from Gleisterrasse.\n\nPlease register by emailing bi-gruppe@haz.ch; your first name is enough. An offering from HAZ Queer Zürich.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "330d1296-571b-488c-8a05-4d28d197cccf",
+      "title": "Zwei Herren von Real Madrid – Premiere",
+      "description": "Leo Meier's comedy Zwei Herren von Real Madrid follows two gay professional footballers who fall in love, exploring tenderness and traditional expectations of masculinity in football. Fabiano Bernardi and Morris Weckherlin star in the production at Millers Theater in Zurich, with performances from 28 February.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "3b71b3cb-6125-46ac-9030-913f6949d080",
+      "title": "Beyond the Binary",
+      "description": "A regular meetup for trans, non-binary and intersex people, and anyone who does not feel represented by binary gender norms. Participants share experiences, discuss coming out, language and transition, and plan activities to strengthen community connections and visibility.\n\nUsually every two months on the 4th Thursday from 19:00 (7 pm), at HOUSE OF BOOKS in the Regenbogenhaus. Organised by HAZ – Queer Zürich.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "3f67a2d8-013a-4666-9724-64855ca308ee",
+      "title": "Massage-X-Change für GBTQ Männer",
+      "description": "A nude massage exchange for GBTQ men, centred on mutual touch and active participation. Participants take turns giving and receiving massage in flowing rounds, without pressure to perform.\n\nClear consent agreements guide the exchange, with respect for everyone's comfort and boundaries. Professional massage skills are not required, but some experience with touch and consent is a prerequisite.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "4d2fb8d6-4a0b-4112-b585-e190c6ffa4ae",
+      "title": "Queerbeatzz 10 Jahre - Das XXL Jubiläum",
+      "description": "Queerbeatzz celebrates its 10th anniversary at Gleis 9, Am Kulturgleis 9, 44787 Bochum, on Saturday 12.12.26 from 23 h. Ages 18+; no dress code.\n\nThe main floor features house and pop with DJ Bambi Mercury (Berlin) and Nicole Scherzfinger (Münster). On the 2nd floor, Djane Mo (Bochum/Cologne) plays Black music and dancehall. Nicole Scherzfinger also presents the anniversary show. All areas are open, including 4 bars and a heated, covered outdoor area. There are anniversary drink specials including the Turners Standard signature drink, free flirt wristbands, a free glitter station, a photo station and confetti.\n\nAdvance sales start Wednesday 21.10. at 20 h, with the first 30 tickets priced at €9. Door tickets are available; advance tickets cost less. Partner hotel Stayery.com offers 10% off rooms with code Queerbeatzz10.\n\nTickets: https://queerbeatzz-bochum.stgdts.com/events/queerbeatzz-10-jahre-das-xxl-jubilaum-gleis-9-20261212-cjXlx/checkout/products",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "516e8b25-72d1-406d-a9de-dfc301348d33",
+      "title": "kweercare soirée #5: Podiumsdiskussion – Zum Welt-Aids-Tag «Erinnern als Praxis»",
+      "description": "The fifth kweercare soirée marks World AIDS Day with Erinnern als Praxis, a panel on remembrance as care, the lives affected by the AIDS crisis and whose stories are preserved. Andreas Lehner, director of Aids-Hilfe Schweiz, joins Markus Näf, founding member of Aids-Hilfe beider Basel, and Lukas Ottiger, its director. A listening session follows, with conductor and pianist Thomas Wise performing live on the grand piano.\n\nThursday, 3 December 2026, 19:00–21:00, at Literaturhaus Basel, Barfüssergasse 3, 4051 Basel. The panel is in German. The venue is wheelchair accessible. Admission is free; donations are welcome. Registration: https://kweercare.ch/soiree\n\nOpen to queer people, allies, care, social-service and healthcare professionals, and anyone interested in care as a social responsibility. Presented with Aids-Hilfe beider Basel, with support from the Presidential Department of the Canton of Basel-Stadt.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "54aca466-c98c-4224-bf9f-e1010e3891c9",
+      "title": "Viola's Story Time",
+      "description": "Vio la Cornuta brings her solo show to Zurich, combining storytelling, music and cabaret. The show follows a typical drag weekend, from her day job as a gardener through her transformation into drag and her return home on Sunday morning.\n\nA singer, host, comedian and lip-sync performer, Vio la Cornuta uses humour and conversation to encourage understanding and acceptance of the community.\n\nDoors and bar open at 19:30; the show starts at 20:30. Seating is unreserved. House rules apply.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "74d85572-89ab-447c-be91-f376363be3c5",
+      "title": "Queer Navigation 05.12.26 w/ UGOBOY, House of Blaenks uvm.,",
+      "description": "Queer Navigation brings a queer pop night for the community and allies to Gazelle Münster, formerly GoGo Roseclub, on 05.12.2026. This edition takes place at the venue for one night only.\n\nUGOBOY, HOUSE OF BLÆNKS and MARY SÁNCHEZ feature across 2 floors. The main floor plays 2000s and 2010s pop and club tracks alongside current hits; the second floor's programme is a surprise. Welcome shots and drink specials are planned.\n\nDoors open at 23:00 at Gazelle Münster, Wolbecker Str. 1. Advance tickets cost €12; a limited number of door tickets are available for €15. Tickets cannot be exchanged or refunded.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "7ce18272-a9ed-4174-bc36-3dd753c07db7",
+      "title": "Disney Der Glöckner von Notre Dame",
+      "description": "Disney's Der Glöckner von Notre Dame returns to Theater 11 in Zurich from 19 to 31 January 2027, with more than 70 performers and live orchestration. The musical features music by Alan Menken and follows Quasimodo, who lives hidden above the rooftops of Paris and longs to experience the world outside.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "8c8c4edf-0af2-4c3e-9cc1-650cd28c7a2e",
+      "title": "GAYKISS CLUBBING – XMAS EDITION 2026",
+      "description": "A Christmas party for the LGBTQIA+ community and friends at Shagall Klub Bremen on Friday, 25 December 2026 (25.12.2026). DJ CEED plays gay house and pop; DJ DENNY D. plays old and new pop. Expect Christmas decorations and welcome shots from the Grinch and a Christmas elf.\n\nDoors open at 23:00. Admission is €12 before 00:00 and €15 after 00:00. Discounted early-bird tickets are available in advance. Ages 18+.\n\nVenue: Shagall Klub, Rembertiring 4, 28195 Bremen. Photographs will be taken; tell the photographer on site if you do not want to be photographed.\n\nTickets: https://www.lokale-momente.de/bremen/events/gaykiss-clubbing-xmas-edition-2026-6474a",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "b476d5c5-cccc-431b-9a64-efbd9cb4a277",
+      "title": "Permanence en non mixité non-binaire",
+      "description": "A peer gathering for non-binary people and anyone questioning whether their gender falls outside the male/female binary, including agender, neutral, bigender, genderfluid, xenogender, demigender and genderqueer people.\n\nShare experiences of living in a binary world, coping with enbyphobia and finding gender euphoria. The gathering also offers a chance to exchange information about social, medical, administrative and personal ways of affirming a non-binary gender, and to organise for non-binary rights.\n\nPeople of any age and situation are welcome, whether questioning or already living openly, visible or not, androgynous or not, and whether or not they identify as trans.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "b7c683bd-5063-43bd-bdd3-2f676e5906ff",
+      "title": "Mummenschanz – Adieu",
+      "description": "After 55 years, Swiss mask-theatre company MUMMENSCHANZ says farewell with Adieu! Since 1972, the company has performed without words, music or scenery. Floriana Frassetto's programme combines familiar characters and objects from more than five decades with new images, in a performance for all generations.\n\nThe farewell tour starts in Zurich on 3 December 2026 and visits 25 theatres across Switzerland through the end of 2027. More information: www.mummenschanz.com.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "b9e48745-8d32-432d-9e0c-1dbf53184832",
+      "title": "Tea - Queer Day Dance",
+      "description": "TEA dance returns to Amboss Rampe in Zurich. Inspired by Fire Island's tea dances, this queer daytime party combines music and dancing with flirting, snacks and conversation. Guests are encouraged to put their phones aside and meet one another.\n\nThird Eye Kylie hosts, with DJs Margalicious and Hausvrau. The event ends at 22:00. Discounted tickets are available for FLINTA* people. There is no dress code; crop tops, fans and drag are encouraged.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "1f4c29dc-a81d-472f-b885-0abd5bb13163",
+      "title": "SCHWUGO Tour 2026",
+      "description": "Milanski's first full-length comedy programme follows his life from coming out to coming of age, touching on working-class life, RTL2 and Britney Spears. SCHWUGO received nominations for Best Solo and the audience award at the Swiss Comedy Awards 2025.\n\nMilan also hosts the Stubä Comedy open mic and works as an outside reporter for Stefan Büsser's Late Night Switzerland. This tour performance takes place on 16 December at Grabenhalle in St. Gallen.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    },
+    {
+      "id": "840593d5-42d4-4cc4-9737-8ec1b8c26dcc",
+      "title": "SILVESTER 2026 IM HEAVEN",
+      "description": "Celebrate New Year's Eve at Heaven with DJ Nox playing party classics and current tracks, plus a drag host presenting a show and walking act.\n\nAdvance tickets include quicker entry and unlimited prosecco, including a 0,0% option, from 22:00 to 00:15. Entry is temporarily paused from 23:45 to 00:15. Door tickets are available on 31.12.2026 from 22:00, subject to capacity.\n\nThe combination ticket is valid from 31.12.2026 at 22:00 until 03.01.2027 at 05:00. Tickets are refundable only if the event or events are cancelled. House rules and entry bans apply.",
+      "source": "Stored organiser-supplied description; individually reviewed translation."
+    }
+  ],
+  "manual_exceptions": [
+    {
+      "event": "Morphine Folies",
+      "reason": "Removed non-factual 100% promotional wording; not cached."
+    },
+    {
+      "event": "Candle-making workshop",
+      "reason": "Removed <3 heart emoticon; not cached."
+    },
+    {
+      "event": "Tango",
+      "reason": "Collapsed duplicate phone-number presentations, preserving the published phone number; not cached."
+    },
+    {
+      "event_id": "7ce18272-a9ed-4174-bc36-3dd753c07db7",
+      "reason": "Removed 1 x 2 ticket-giveaway widget and incomplete contest sentence; retained performance dates and cast-size details. Not cached."
+    },
+    {
+      "event_id": "330d1296-571b-488c-8a05-4d28d197cccf",
+      "reason": "Removed 2 x 2 ticket-giveaway widget and truncated director credit; retained known actors and premiere date. Not cached."
+    },
+    {
+      "event_id": "74d85572-89ab-447c-be91-f376363be3c5",
+      "reason": "Collapsed duplicate short/full dates, retaining full 05.12.2026 date, times and ticket conditions. Not cached."
+    },
+    {
+      "event_id": "8c8c4edf-0af2-4c3e-9cc1-650cd28c7a2e",
+      "reason": "Translated 1. Weihnachtstag as Christmas Day; retained numeric and written dates, times, prices and photo policy. Not cached."
+    },
+    {
+      "event_id": "1f4c29dc-a81d-472f-b885-0abd5bb13163",
+      "reason": "2025 award nominations are historical context for a 2026 tour; individually reviewed."
+    },
+    {
+      "event_id": "840593d5-42d4-4cc4-9737-8ec1b8c26dcc",
+      "reason": "2026 New Year's Eve combination ticket valid into January 2027; both dates and entry/refund restrictions retained."
+    }
+  ],
+  "verification": {
+    "edge_function_version": 12,
+    "regression_tests_passed": 65,
+    "database_integration": "Passed, rollback-only; service role and anonymous privileges tested.",
+    "typecheck": "Passed ratchet: 755 existing errors, none new (baseline 794).",
+    "preserved_links": "HTML anchor and Markdown destinations retained; one historical refund-policy description restored from snapshot.",
+    "budget": "Normal daily limit restored to 1000 units after one-off backfill; exhausted work defers without consuming retries."
+  },
+  "queue_snapshot": {
+    "states": [
+      {
+        "count": 10034,
+        "state": "done",
+        "priority": 10
+      },
+      {
+        "count": 36,
+        "state": "review",
+        "priority": 10
+      },
+      {
+        "count": 28489,
+        "state": "done",
+        "priority": 0
+      },
+      {
+        "count": 8693,
+        "state": "editorial",
+        "priority": 0
+      },
+      {
+        "count": 20994,
+        "state": "pending",
+        "priority": 0
+      },
+      {
+        "count": 311,
+        "state": "review",
+        "priority": 0
+      },
+      {
+        "count": 2967,
+        "state": "working",
+        "priority": 0
+      }
+    ],
+    "working": [
+      {
+        "max": "2026-11-27T08:18:47.886891+00:00",
+        "min": "2026-11-27T07:31:05.214942+00:00",
+        "count": 2967,
+        "stage": "pending"
+      }
+    ],
+    "descriptions_changed": 24877,
+    "source_review_issues": 15,
+    "as_of": "2026-11-27T09:12:00Z"
+  }
+}

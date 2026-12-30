@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { SubmissionTypeConfig } from '@/config/submissionRegistry';
 import type { FieldConfig } from '@/types/cms';
 
-const contentTypeRegistryMock = vi.hoisted(() => ({} as Record<string, { fields: FieldConfig[] }>));
+const contentTypeRegistryMock = vi.hoisted(() => ({}) as Record<string, { fields: FieldConfig[] }>);
 
 vi.mock('@/config/contentTypeRegistry', () => ({
   contentTypeRegistry: contentTypeRegistryMock,
@@ -11,8 +11,11 @@ vi.mock('@/config/contentTypeRegistry', () => ({
 
 import { buildSubmissionSchema } from '../submission/buildSubmissionSchema';
 
-function makeConfig(steps: Array<{ id: string; label: string; fields: string[] }>): SubmissionTypeConfig {
+function makeConfig(
+  steps: Array<{ id: string; label: string; fields: string[] }>,
+): SubmissionTypeConfig {
   return {
+    group: 'primary',
     id: 'test',
     contentType: 'venues',
     targetTable: 'venues',

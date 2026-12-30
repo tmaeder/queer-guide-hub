@@ -130,17 +130,20 @@ describe('check-data-quality-gates.mjs — every gate RPC gets the retry', () =>
   // and failed the PR. The retry must cover every RPC this script calls.
   const CODE = stripComments(read('scripts/check-data-quality-gates.mjs'));
 
-  it.each(['release_gate_checks', 'personality_quality_gate_checks', 'event_quality_gate_checks'])(
-    '%s is called through callWithRetry',
-    (rpc) => {
-      expect(CODE).toMatch(new RegExp(`await callWithRetry\\('${rpc}'`));
-    },
-  );
+  it.each([
+    'release_gate_checks',
+    'personality_quality_gate_checks',
+    'event_quality_gate_checks',
+    'country_quality_gate_checks',
+    'milestone_quality_gate_checks',
+  ])('%s is called through callWithRetry', (rpc) => {
+    expect(CODE).toMatch(new RegExp(`await callWithRetry\\('${rpc}'`));
+  });
 
   it('calls no gate RPC outside the helper', () => {
     const rpcs = CODE.match(/rest\/v1\/rpc\/(\w+)/g) ?? [];
-    expect(rpcs.length).toBe(3);
-    expect(CODE.match(/await callWithRetry\(/g) ?? []).toHaveLength(3);
+    expect(rpcs.length).toBe(5);
+    expect(CODE.match(/await callWithRetry\(/g) ?? []).toHaveLength(5);
   });
 });
 

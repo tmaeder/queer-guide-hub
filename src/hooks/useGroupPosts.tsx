@@ -1,3 +1,4 @@
+import { jsonValue } from '@/lib/jsonValue';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
@@ -50,6 +51,23 @@ export interface GroupComment {
   replies?: GroupComment[];
 }
 
+function parsePollData(value: unknown): GroupPost['poll_data'] {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const poll = value as Record<string, unknown>;
+  if (
+    typeof poll.question !== 'string' ||
+    !Array.isArray(poll.options) ||
+    !poll.options.every((option) => typeof option === 'string')
+  )
+    return null;
+  return {
+    question: poll.question,
+    options: poll.options,
+    multiple_choice: typeof poll.multiple_choice === 'boolean' ? poll.multiple_choice : undefined,
+    expires_at: typeof poll.expires_at === 'string' ? poll.expires_at : undefined,
+  };
+}
+
 export const useGroupPosts = (groupId: string) => {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -84,10 +102,7 @@ export const useGroupPosts = (groupId: string) => {
       const votes = votesResult.data;
 
       return (data || []).map((post) => {
-        const profile = (post as Record<string, unknown>).profiles as Record<
-          string,
-          unknown
-        > | null;
+        const profile = post.profiles;
         return {
           ...post,
           post_type: post.post_type as 'text' | 'announcement' | 'poll',
@@ -99,7 +114,7 @@ export const useGroupPosts = (groupId: string) => {
             : { display_name: 'Unknown User', avatar_url: '' },
           user_liked: likes?.some((like) => like.post_id === post.id) || false,
           user_vote: votes?.find((vote) => vote.post_id === post.id)?.option_index || null,
-          poll_data: post.poll_data as Record<string, unknown> | null,
+          poll_data: parsePollData(post.poll_data),
           mentions: (post.mentions as Array<{ user_id: string; username: string }>) || [],
         };
       });
@@ -141,10 +156,7 @@ export const useGroupPosts = (groupId: string) => {
 
       return (
         memberships?.map((membership) => {
-          const profile = (membership as Record<string, unknown>).profiles as Record<
-            string,
-            unknown
-          > | null;
+          const profile = membership.profiles;
           return {
             user_id: membership.user_id,
             role: membership.role,
@@ -186,7 +198,7 @@ export const useGroupPosts = (groupId: string) => {
           content,
           post_type: postType,
           is_pinned: isPinned,
-          poll_data: pollData,
+          poll_data: jsonValue(pollData),
           mentions: mentions,
         })
         .select()

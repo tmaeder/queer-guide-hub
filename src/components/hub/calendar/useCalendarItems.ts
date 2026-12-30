@@ -134,7 +134,17 @@ export function useCalendarItems(from: Date, to: Date, enabledLayers: Set<Calend
       }
     }
 
-    out.sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+    const layerPriority: Record<CalendarLayerId, number> = {
+      trips: 0,
+      events: 1,
+      birthdays: 2,
+      history: 3,
+      news: 4,
+    };
+    out.sort(
+      (a, b) =>
+        layerPriority[a.layer] - layerPriority[b.layer] || a.starts_at.localeCompare(b.starts_at),
+    );
 
     // Per-day index; multi-day items repeat on each covered day in-window.
     const byDay = new Map<string, CalendarItem[]>();

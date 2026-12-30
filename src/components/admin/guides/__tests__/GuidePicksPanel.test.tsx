@@ -31,7 +31,9 @@ vi.mock('@/integrations/supabase/untyped', () => ({
             : [],
         error: null,
       }),
-      in: async () => ({ data: [{ id: 'v1', name: 'A venue' }], error: null }),
+      in: () => ({
+        overrideTypes: async () => ({ data: [{ id: 'v1', name: 'A venue' }], error: null }),
+      }),
       update: (patch: unknown) => {
         update(patch);
         return { eq: async () => ({ error: null }) };

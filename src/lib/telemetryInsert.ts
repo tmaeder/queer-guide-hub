@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { withSentry } from '@/lib/sentryClient';
 
 /**
  * Fire-and-forget telemetry insert that cannot fail silently.
@@ -27,15 +28,14 @@ import { supabase } from '@/integrations/supabase/client';
 type TelemetryRow = Record<string, unknown>;
 
 /** Reported so a rejection is visible without importing Sentry eagerly. */
-async function report(table: string, code: string | undefined, message: string): Promise<void> {
+function report(table: string, code: string | undefined, message: string): void {
   console.error(`[telemetry] insert into ${table} rejected: ${code ?? '?'} ${message}`);
   try {
-    // Dynamic import: this module is pulled into route chunks that do not
-    // otherwise need the Sentry SDK, and telemetry must not enlarge them.
-    const Sentry = await import('@sentry/react');
-    Sentry.captureMessage('telemetry_insert_rejected', {
-      level: 'warning',
-      extra: { table, code, message },
+    withSentry((Sentry) => {
+      Sentry.captureMessage('telemetry_insert_rejected', {
+        level: 'warning',
+        extra: { table, code, message },
+      });
     });
   } catch {
     // Sentry absent or not consented — the console line above still stands.

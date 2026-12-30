@@ -1,5 +1,5 @@
+import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router';
 import { useMyIntimateProfile, useIntimateDiscovery } from '@/hooks/useIntimateProfile';
 import { hasSeeking, seekingToFilters } from '@/lib/intimate/seeking';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -55,7 +55,7 @@ export default function IntimateDiscovery({
     isLoading: loadingSettings,
     error: settingsError,
   } = useDatingMatchingSettings();
-  const navigate = useNavigate();
+  const navigate = useLocalizedNavigate();
   const { toast } = useToast();
   // Queer-joy burst on the mutual-match reveal itself — the same monochrome
   // confetti toolkit /messages uses for a match's first message, one step

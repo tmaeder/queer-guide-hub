@@ -104,6 +104,8 @@ Deno.serve(withErrorReporting('source-rest-countries', async (req) => {
     const rawItems = await restCountriesAdapter.fetch(config)
     if (config.dryRun) return jsonResponse({ success: true, items: rawItems.length, dry_run: true }, 200, req)
     const written = await writeToStaging(supabase, restCountriesAdapter, rawItems, { ...config, targetTable: 'countries' })
+    const { error: regionError } = await supabase.rpc('apply_country_subregions_from_staging')
+    if (regionError) throw new Error(`country subregion mapping: ${regionError.message}`)
     return jsonResponse({ success: true, items: written, items_total: rawItems.length, items_processed: written, items_succeeded: written, items_failed: 0 }, 200, req)
   } catch (error) {
     return errorResponse((error as Error).message, 500, req)

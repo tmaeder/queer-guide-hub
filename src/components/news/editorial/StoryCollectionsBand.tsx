@@ -10,7 +10,8 @@ type Story = {
   hero_article_id?: string | null;
 };
 
-type HeroArticle = Record<string, unknown>;
+import type { NewsStoryArticle } from '@/hooks/useNewsStories';
+type HeroArticle = NewsStoryArticle;
 
 interface StoryCollectionsBandProps {
   stories: Story[];

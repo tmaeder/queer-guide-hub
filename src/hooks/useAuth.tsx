@@ -1,3 +1,4 @@
+import { nullableRpc } from '@/integrations/supabase/nullable-rpc';
 import { QueryClientContext } from '@tanstack/react-query';
 import { qk } from '@/lib/queryKeys';
 import { createContext, lazy, Suspense, useContext, useEffect, useRef, useState } from 'react';
@@ -375,7 +376,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // detection belongs at the GoTrue rate limiter, which sees the real
         // identifier without persisting it here.
         try {
-          await supabase.rpc('log_security_event', {
+          await nullableRpc('log_security_event', {
             p_event_type: 'FAILED_SIGNIN_ATTEMPT',
             p_user_id: null,
             p_metadata: {

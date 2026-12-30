@@ -35,8 +35,8 @@ interface ImportConfig {
   locations: string[];
   searchTerms: string[];
   categories: string[];
-  limit: number;
-  radius: number;
+  limit?: number;
+  radius?: number;
   includeImages: boolean;
   includeReviews: boolean;
   isReimport: boolean;

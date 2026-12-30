@@ -239,7 +239,7 @@ export function usePipelineBuilder(pipelineId?: string) {
           .select('id')
           .single();
         if (error) throw error;
-        if (data?.id) setCurrentPipelineId(data.id);
+        if (typeof data?.id === 'string') setCurrentPipelineId(data.id);
         setPipelineSlug(slug);
       }
     },

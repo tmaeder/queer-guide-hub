@@ -30,6 +30,7 @@ vi.mock('react-i18next', () => ({
     i18n: { language: 'en' },
   }),
 }));
+vi.mock('@/components/cultural/PublicHankySignals', () => ({ PublicHankySignals: () => null }));
 vi.mock('@/hooks/useMeta', () => ({ useMeta: () => {} }));
 vi.mock('@/hooks/useProfilePage', () => ({
   useProfilePage: () => ({ data: null }),

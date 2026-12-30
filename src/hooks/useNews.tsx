@@ -5,8 +5,46 @@ import { supabase } from '@/integrations/supabase/client';
 import { useLoadingTimedOut } from '@/hooks/useLoadingTimedOut';
 import { untypedFrom, untypedRpc, untypedSupabase } from '@/integrations/supabase/untyped';
 
-type NewsArticle = Record<string, unknown>;
-type NewsSource = Record<string, unknown>;
+import type { Tables } from '@/integrations/supabase/types';
+
+export type NewsArticle = Pick<
+  Tables<'news_articles'>,
+  | 'id'
+  | 'slug'
+  | 'title'
+  | 'title_i18n'
+  | 'content_language'
+  | 'excerpt'
+  | 'url'
+  | 'image_url'
+  | 'author'
+  | 'published_at'
+  | 'source_id'
+  | 'views_count'
+  | 'is_featured'
+  | 'is_premium'
+  | 'country_ids'
+  | 'city_ids'
+  | 'tags'
+  | 'category'
+  | 'category_canonical'
+  | 'publisher_name'
+  | 'media_type'
+  | 'audio_url'
+  | 'duration_seconds'
+> &
+  Partial<Pick<Tables<'news_articles'>, 'content' | 'trust_score' | 'sentiment'>>;
+export type NewsSource = Pick<
+  Tables<'news_sources'>,
+  'id' | 'name' | 'url' | 'category' | 'feed_type' | 'is_active' | 'is_aggregator'
+> & {
+  slug: string | null;
+  description: string | null;
+  website_url: string | null;
+  artwork_url: string | null;
+  organization_id: string | null;
+  episode_count: number | null;
+};
 
 export interface NewsCategory {
   id: string;
@@ -341,15 +379,17 @@ export function useNewsCategories() {
 }
 
 /** The visibility rule shared by every count below (mirrors fetchNewsArticles). */
-function applyNewsCountFilters<T extends ReturnType<typeof supabase.from>>(q: T): T {
-  return (q as unknown as ReturnType<typeof supabase.from>)
+function applyNewsCountFilters() {
+  return supabase
+    .from('news_articles')
+    .select('*', { count: 'exact', head: true })
     .not('published_at', 'is', null)
     .not('content', 'is', null)
     .neq('content', '')
     .or(
       'quality_status.eq.passed,and(quality_status.is.null,or(quality_score.is.null,quality_score.gte.50))',
     )
-    .is('duplicate_of_id', null) as unknown as T;
+    .is('duplicate_of_id', null);
 }
 
 /**
@@ -360,15 +400,13 @@ function applyNewsCountFilters<T extends ReturnType<typeof supabase.from>>(q: T)
  * source of statement timeouts on 2026-10-31).
  */
 async function perTabCounts(slugs: string[]) {
-  const total = await applyNewsCountFilters(
-    supabase.from('news_articles').select('*', { count: 'exact', head: true }),
-  );
+  const total = await applyNewsCountFilters();
   const pairs = await Promise.all(
     slugs.map(async (raw) => {
       const slug = raw.replace(/[(),]/g, '');
-      const res = await applyNewsCountFilters(
-        supabase.from('news_articles').select('*', { count: 'exact', head: true }),
-      ).or(`category_canonical.eq.${slug},category.eq.${slug}`);
+      const res = await applyNewsCountFilters().or(
+        `category_canonical.eq.${slug},category.eq.${slug}`,
+      );
       return [raw, res.count ?? 0] as const;
     }),
   );

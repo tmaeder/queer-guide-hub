@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
+import { createLocalStorageStore } from '@/lib/localStorageStore';
 
 const STORAGE_KEY = 'qg.marketplace.savedSearches';
+const MAX_SEARCHES = 20;
 
 export interface SavedSearch {
   id: string;
@@ -12,53 +14,52 @@ export interface SavedSearch {
 function load(): SavedSearch[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((s) => s.id && s.name && s.query) : [];
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (s): s is SavedSearch =>
+          s !== null &&
+          typeof s === 'object' &&
+          typeof s.id === 'string' &&
+          !!s.id &&
+          typeof s.name === 'string' &&
+          !!s.name &&
+          typeof s.query === 'string' &&
+          !!s.query,
+      )
+      .slice(0, MAX_SEARCHES);
   } catch {
     return [];
   }
 }
 
-function persist(searches: SavedSearch[]) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(searches));
-  } catch {
-    /* quota / unavailable — silently ignore */
-  }
+const store = createLocalStorageStore(STORAGE_KEY, load, [] as SavedSearch[]);
+
+function save(name: string, query: string): SavedSearch {
+  const now = Date.now();
+  const next = {
+    id: `${now}-${Math.random().toString(36).slice(2, 7)}`,
+    name: name.trim() || 'Untitled',
+    query,
+    createdAt: now,
+  };
+  store.set([next, ...store.getSnapshot()].slice(0, MAX_SEARCHES));
+  return next;
 }
 
+function remove(id: string) {
+  const previous = store.getSnapshot();
+  const next = previous.filter((s) => s.id !== id);
+  if (next.length !== previous.length) store.set(next);
+}
+
+/** One shared snapshot for the header menu and marketplace button. */
 export function useSavedSearches() {
-  const [searches, setSearches] = useState<SavedSearch[]>([]);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- effect synchronizes state with external props/data; React Compiler can't infer the sync direction. Documented exemption from the eslint.config.js staged-ratchet plan.
-    setSearches(load());
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY) setSearches(load());
-    };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, []);
-
-  const save = useCallback((name: string, query: string) => {
-    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    const next: SavedSearch = { id, name: name.trim() || 'Untitled', query, createdAt: Date.now() };
-    setSearches((prev) => {
-      const merged = [next, ...prev].slice(0, 20);
-      persist(merged);
-      return merged;
-    });
-    return next;
-  }, []);
-
-  const remove = useCallback((id: string) => {
-    setSearches((prev) => {
-      const next = prev.filter((s) => s.id !== id);
-      persist(next);
-      return next;
-    });
-  }, []);
-
+  const searches = useSyncExternalStore(
+    store.subscribe,
+    store.getSnapshot,
+    store.getServerSnapshot,
+  );
   return { searches, save, remove };
 }

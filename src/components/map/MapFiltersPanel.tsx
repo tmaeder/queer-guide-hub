@@ -16,6 +16,9 @@ import { useTranslation } from 'react-i18next';
 import type { MapFilterKey, MapShellFilters } from './MapShell.types';
 import { useVenueCategoryOptions } from '@/lib/venueCategories';
 import { TransitIcon } from '@/components/transit/TransitIcon';
+import { useCulturalNodes } from '@/hooks/useCulturalGraph';
+import { useSafeMode } from '@/providers/SafeModeProvider';
+import { useAgeAffirmation } from '@/hooks/useAgeAffirmation';
 
 // Venue categories that carry real data. `other` is still excluded — filtering to a
 // catch-all is meaningless — but the rest now come from the shared vocabulary rather
@@ -83,8 +86,15 @@ export const MapFiltersPanel = ({
   const { toast } = useToast();
   const { t } = useTranslation();
   const [locating, setLocating] = useState(false);
+  const { affirmed: adultAffirmed, affirm: affirmAdultAccess } = useAgeAffirmation();
+  const safeMode = useSafeMode();
+  const showCulture = availableFilters.includes('culture');
+  const { data: culturalNodes = [] } = useCulturalNodes({
+    includeAdult: !safeMode.enabled && adultAffirmed,
+  });
 
   const selectedTags = filters.tags ?? [];
+  const selectedCulturalNodes = filters.culturalNodeIds ?? [];
 
   const setCategory = (value: string) => {
     hapticTrigger('nudge');
@@ -102,6 +112,22 @@ export const MapFiltersPanel = ({
     if (tags.length) next.tags = tags;
     else delete next.tags;
     onFiltersChange(next);
+  };
+
+  const toggleCulturalNode = (value: string) => {
+    hapticTrigger('nudge');
+    const has = selectedCulturalNodes.includes(value);
+    const culturalNodeIds = has
+      ? selectedCulturalNodes.filter((id) => id !== value)
+      : [...selectedCulturalNodes, value];
+    const next = { ...filters };
+    if (culturalNodeIds.length) next.culturalNodeIds = culturalNodeIds;
+    else delete next.culturalNodeIds;
+    onFiltersChange(next);
+  };
+
+  const affirmAdultMap = async () => {
+    await affirmAdultAccess();
   };
 
   const toggleNearMe = () => {
@@ -230,6 +256,67 @@ export const MapFiltersPanel = ({
               </CommandGroup>
             </CommandList>
           </Command>
+        </div>
+      )}
+      {showCulture && (
+        <div className="flex flex-col gap-2">
+          <SectionLabel count={selectedCulturalNodes.length}>Visual culture</SectionLabel>
+          <p className="text-xs text-muted-foreground">
+            Approved flag and historic-symbol links only. Profiles and live personal locations are
+            never shown.
+          </p>
+          <Command className="rounded-container bg-card shadow-soft">
+            <CommandInput placeholder="Search flags and symbols…" className="h-9" />
+            <CommandList className="max-h-52">
+              <CommandEmpty>No published cultural signals found.</CommandEmpty>
+              <CommandGroup>
+                {culturalNodes
+                  .filter((node) => node.artifact_kind !== 'wayfinding_concept')
+                  .map((node) => {
+                    const active = selectedCulturalNodes.includes(node.id);
+                    return (
+                      <CommandItem
+                        key={node.id}
+                        value={`${node.name} ${node.artifact_kind ?? ''}`}
+                        onSelect={() => toggleCulturalNode(node.id)}
+                        className="flex cursor-pointer items-center gap-2"
+                      >
+                        <Check
+                          size={14}
+                          className={cn('shrink-0', active ? 'opacity-100' : 'opacity-0')}
+                        />
+                        <span className="text-sm">{node.name}</span>
+                        {node.era_label && (
+                          <span className="ml-auto text-2xs text-muted-foreground">
+                            {node.era_label}
+                          </span>
+                        )}
+                      </CommandItem>
+                    );
+                  })}
+              </CommandGroup>
+            </CommandList>
+          </Command>
+          {safeMode.enabled && (
+            <p className="text-2xs text-muted-foreground">
+              Safe Mode is on, so adult Hanky signals are excluded.
+            </p>
+          )}
+          {!safeMode.enabled && !adultAffirmed && (
+            <button
+              type="button"
+              onClick={affirmAdultMap}
+              className={cn(chip, chipOff, 'self-start')}
+            >
+              I am 18+ — enable isolated Hanky filters
+            </button>
+          )}
+          {adultAffirmed && (
+            <p className="text-2xs text-muted-foreground">
+              18+ mode shows organizer-approved venue and event associations only—never people or
+              live locations.
+            </p>
+          )}
         </div>
       )}
     </div>

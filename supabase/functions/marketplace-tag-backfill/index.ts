@@ -149,7 +149,8 @@ Deno.serve(async (req: Request) => {
   const { data: deptRows } = await supabase.from('marketplace_listings').select('id, department').in('id', ids)
   const departmentById = new Map<string, string | null>((deptRows ?? []).map((r) => [r.id, r.department]))
 
-  let retyped = 0, attrsAdded = 0, gated = 0, relevanceUpdated = 0
+  let retyped = 0, attrsAdded = 0, gated = 0
+  const relevanceUpdated = 0 // Keep the result shape for callers.
   let queued = 0, queueSkipped = 0, queueRejected = 0, queueErrors = 0, ratingLookupFailed = 0
   const results: Array<Record<string, unknown>> = []
 
@@ -205,7 +206,7 @@ Deno.serve(async (req: Request) => {
       const merchantLabel = merchantTypeByListing.get(l.id) ?? null
       const tier1 = classifyMerchantType(merchantLabel)
 
-      // --- Tier 2: text extract (department fallback + attributes + relevance) ---
+      // --- Tier 2: text extract (department fallback + attributes) ---
       const ex = normalizeMarketplaceProduct(
         { title: l.title, description: l.description, brand: l.brand, subcategory: l.subcategory, communityOwnedTags: l.community_owned_tags },
         vocab,
@@ -289,9 +290,8 @@ Deno.serve(async (req: Request) => {
         }
       }
 
-      // Per-item relevance (replaces flat per-source defaults).
-      const newRelevance = ex.relevance
-      const relevanceChanged = Math.abs((l.lgbti_relevance_score ?? 0) - newRelevance) >= 0.05
+      // Relevance is owned by the shared-policy classifiers. Tag extraction must
+      // not overwrite it with the legacy 0.6 + ownership/keyword heuristic.
 
       if (!dryRun) {
         // tagged_at is the tag engine's own resume marker — classified_at belongs to
@@ -313,7 +313,6 @@ Deno.serve(async (req: Request) => {
             })
           } else update.subcategory = nextSubcategory
         }
-        if (relevanceChanged) update.lgbti_relevance_score = newRelevance
         // An ignored error here reported the product as tagged while nothing was written.
         const { error: uErr } = await supabase.from('marketplace_listings').update(update).eq('id', l.id)
         if (uErr) throw new Error(`listing update: ${uErr.message}`)
@@ -368,7 +367,6 @@ Deno.serve(async (req: Request) => {
       status = 'done'
       if (nextSubcategory) retyped++
       if (gatedProposals.length) gated++
-      if (relevanceChanged) relevanceUpdated++
       results.push({
         id: l.id, title: l.title.slice(0, 60), merchant_label: merchantLabel,
         dept: nextSubcategory ? (hasLabel ? `(kept, rating floor ${RATINGS[raiseTo - 1]})` : nextSubcategory) : '(kept)', dept_source: deptSource,

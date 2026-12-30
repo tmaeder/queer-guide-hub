@@ -2,6 +2,11 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
 export type EditorialEntityType = 'country' | 'city' | 'village';
+export interface EditorialCitation {
+  label: string;
+  url: string;
+  role?: string;
+}
 
 export interface EditorialDraft {
   id: string;
@@ -12,6 +17,7 @@ export interface EditorialDraft {
   status: 'pending' | 'approved' | 'rejected' | 'published';
   generated_at: string;
   model: string | null;
+  citations: EditorialCitation[];
 }
 
 export interface EditorialCoverRow {

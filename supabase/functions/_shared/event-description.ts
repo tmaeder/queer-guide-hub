@@ -155,7 +155,7 @@ export function eventDescriptionIssues(text: string, title = '', contentLanguage
   return issues;
 }
 
-function hasEventEditionConflict(text: string, title: string): boolean {
+export function hasEventEditionConflict(text: string, title: string): boolean {
   const years = new Set<string>();
   for (const match of title.matchAll(/\b(20\d{2})(?:[–—/-](20\d{2}|\d{2}))?\b/g)) {
     years.add(match[1]);

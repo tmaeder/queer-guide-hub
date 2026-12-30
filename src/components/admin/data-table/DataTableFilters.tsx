@@ -276,7 +276,7 @@ function DateRangeFilter({ config, value, onChange }: DateRangeFilterProps) {
                   mode="single"
                   selected={from}
                   onSelect={(d) => update({ from: d, to })}
-                  initialFocus
+                  autoFocus
                 />
               </div>
               <div>

@@ -167,6 +167,7 @@ jobs:
       # and only NEW ones fail. Until 2026-07-29 this step was bare `tsc --noEmit`
       # against the solution-style root tsconfig ("files": [] + references), which
       # without `-b` compiles zero files and always exits 0 — vacuously green.
+      - run: npm run test:tooling
       - run: npm run typecheck
       # Cloudflare Pages Functions were covered by NO tsconfig until 2026-08-01
       # (tsconfig.app.json is "include": ["src"]), so a type error in the edge

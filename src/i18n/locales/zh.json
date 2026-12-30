@@ -6608,6 +6608,7 @@
     }
   },
   "country": {
+    "overview": "概览",
     "loading": "正在加载国家…",
     "planTrip": "规划前往{{country}}的行程",
     "similar": "更多目的地",
@@ -6644,6 +6645,7 @@
       "cities": "城市"
     },
     "section": {
+      "about": "关于{{country}}",
       "rights": "权利与安全",
       "cities": "城市",
       "venues": "场所",
@@ -6655,8 +6657,7 @@
       "news": "新闻",
       "map": "地图",
       "history": "[ZH] Legal record",
-      "historyNote": "[ZH] What changed and when. Safety information without a date is not safety information.",
-      "about": "关于{{country}}"
+      "historyNote": "[ZH] What changed and when. Safety information without a date is not safety information."
     },
     "practical": {
       "languages": "语言",
@@ -6764,7 +6765,6 @@
       "body": "[ZH] Every country page carries the same legal breakdown, from the same sources, with the date it was checked.",
       "rights": "[ZH] Rights across the world"
     },
-    "overview": "概览",
     "gallery": {
       "allTypes": "所有类型",
       "verifiedOnly": "仅已验证场所",
@@ -7459,6 +7459,10 @@
       "messageName": "给 {{name}} 发消息",
       "message": "消息",
       "allFriends": "所有好友"
+    },
+    "nav": {
+      "connect": "建立联系",
+      "label": "用户栏目"
     }
   },
   "hub": {
@@ -7536,7 +7540,9 @@
       "tripsDrawer": {
         "title": "你的行程"
       },
-      "yearsAgo": "{{count}} 年前"
+      "yearsAgo": "{{count}} 年前",
+      "context": "酷儿历史和收藏的新闻",
+      "contextCount": "背景 · {{count}}"
     },
     "contacts": {
       "title": "联系人",
@@ -7591,14 +7597,25 @@
       "nextTrip": "下一次旅行",
       "allTrips": "所有旅行",
       "nothingNeedsYou": "目前没有需要处理的事项。",
-      "meet": "结识"
+      "meet": "结识",
+      "allCaughtUpDescription": "新消息、请求和近期计划会显示在这里。",
+      "continueTrip": "继续规划",
+      "description": "需要关注的消息、计划和请求。"
     },
     "messages": {
       "chats": "聊天",
-      "people": "用户"
+      "people": "用户",
+      "description": "集中查看对话、邮件和提醒。",
+      "inboxDescription": "你的对话、邮件和动态。"
     },
     "plans": {
-      "trips": "你的行程"
+      "trips": "你的行程",
+      "description": "你的日程、酷儿日历和旅行。",
+      "sections": {
+        "calendar": "日历",
+        "label": "计划视图",
+        "trips": "旅行"
+      }
     },
     "progress": {
       "description": "任务、等级、连续记录和认可。仅你可见。"
@@ -7610,6 +7627,33 @@
       "progressEmpty": "没有进行中的任务。",
       "nextMission": "下一个任务",
       "post": "发布"
+    },
+    "saved": {
+      "alertFailed": "无法更新提醒",
+      "all": "全部",
+      "browseEvents": "浏览活动",
+      "browsePlaces": "浏览地点",
+      "count": "已收藏 {{count}} 项",
+      "deleteFailed": "无法删除搜索",
+      "deleteSearch": "删除已保存的搜索",
+      "description": "你收藏的地点、活动、商品、故事和搜索。",
+      "disableAlert": "关闭提醒",
+      "emptyDescription": "收藏地点、活动、商品和故事，即可在这里找到。",
+      "emptyTitle": "暂无收藏",
+      "enableAlert": "开启提醒",
+      "events": "活动",
+      "filter": "收藏类型",
+      "filteredNews": "筛选后的新闻",
+      "gridView": "网格视图",
+      "listView": "列表视图",
+      "loading": "正在加载收藏…",
+      "noSearches": "暂无保存的搜索",
+      "noSearchesDescription": "在新闻中保存搜索，方便在这里查看。",
+      "places": "地点",
+      "searchCount": "已保存 {{count}} 个搜索",
+      "searches": "搜索",
+      "shop": "商店",
+      "stories": "故事"
     }
   },
   "city": {
@@ -7702,7 +7746,11 @@
       "law-criminalization": "刑事化",
       "depathologization": "去病理化",
       "persecution-destruction": "迫害 / 破坏",
-      "other": "其他"
+      "other": "其他",
+      "culture-media": "Culture / Media",
+      "politics-representation": "Politics / Representation",
+      "health-aids": "Health / AIDS",
+      "community-institution": "Community / Institution"
     },
     "impact": {
       "positive": "进步",
@@ -9079,7 +9127,11 @@
     "safety": {
       "short": "在双方同意下见面，了解当地法律，并准备好脱身方案。",
       "guideShort": "巡游指南",
-      "healthShort": "性健康"
+      "healthShort": "性健康",
+      "body": "必须双方同意。请尊重其他使用公共场所的人。了解当地法律，保护隐私，提前想好如何离开。",
+      "guide": "阅读巡游指南",
+      "health": "性健康指南",
+      "healthLead": "或查看"
     },
     "tabs": {
       "label": "寻欢 结果",

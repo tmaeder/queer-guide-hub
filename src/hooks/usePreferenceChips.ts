@@ -1,3 +1,4 @@
+import { jsonValue } from '@/lib/jsonValue';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { needLabel, slugsForNeed } from '@/lib/accessibilityNeeds';
@@ -105,7 +106,7 @@ export async function saveTravelPreference(patch: Partial<TravelPrefs>): Promise
   }
   const { error } = await supabase
     .from('profiles')
-    .update({ travel_preferences: next, updated_at: new Date().toISOString() })
+    .update({ travel_preferences: jsonValue(next), updated_at: new Date().toISOString() })
     .eq('user_id', current.userId);
   if (error) throw error;
   window.dispatchEvent(new Event(PREFS_EVENT));

@@ -1,3 +1,4 @@
+import { newsTextIssues } from '../_shared/news-quality/text-cleanup.ts'
 import { RSS_EXACT_REVIEW_CANDIDATE } from '../_shared/rss-news-identity.ts'
 import { preserveSourceWording } from '../_shared/news-quality/source-wording.ts'
 import { boundedInt, getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
@@ -286,7 +287,7 @@ Deno.serve(withErrorReporting('pipeline-quality-enhance', async (req) => {
           criticalPaywall: sani.criticalPaywall,
           truncated: sani.truncated,
           codeResidue: sani.codeResidue,
-    textIssues: sani.textIssues,
+    textIssues: [...sani.textIssues, ...newsTextIssues(decision.cleanedBody ?? '')],
           hasEntityReviewItems: allReviewItems.length > 0,
           imageProbeOk: effectiveImageOk,
           stagingRelaxations: true,

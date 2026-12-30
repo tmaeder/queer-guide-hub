@@ -38,13 +38,16 @@ export const useAmenityQualitySummary = createQualitySummaryHook({
   queryKey: 'amenity-quality-summary',
   metrics: {
     total: { kind: 'count', build: () => live() },
-    withAmenities: { kind: 'count', build: () => live().neq('amenities', '{}') },
-    withAccessibility: { kind: 'count', build: () => live().neq('accessibility_attributes', '{}') },
+    withAmenities: { kind: 'count', build: () => live().neq('amenities', []) },
+    withAccessibility: { kind: 'count', build: () => live().neq('accessibility_attributes', []) },
     needsAttention: { kind: 'count', build: () => live().eq('needs_attention', true) },
     reviewOpen: {
       kind: 'count',
       build: () =>
-        supabase.from('venue_review_queue').select('id', { count: 'exact', head: true }).eq('status', 'open'),
+        supabase
+          .from('venue_review_queue')
+          .select('id', { count: 'exact', head: true })
+          .eq('status', 'open'),
     },
     gaps: {
       kind: 'rows',

@@ -34,6 +34,7 @@ const config = {
     f({ name: 'amenities', type: 'tags' }),
     f({ name: 'starts_at', type: 'datetime' }),
     f({ name: 'price_range', type: 'number' }),
+    f({ name: 'needs_attention', type: 'boolean', essentialInList: true }),
     f({ name: 'notes', type: 'textarea' }),
     // Computed: displayable but never filterable/sortable, whatever its type.
     f({
@@ -47,7 +48,18 @@ const config = {
 
 describe('buildDefaultSpec', () => {
   it('seeds columns from the type’s existing listColumn curation', () => {
-    expect(buildDefaultSpec(config).columns).toEqual(['name', 'category']);
+    expect(buildDefaultSpec(config).columns).toEqual(['needs_attention', 'name', 'category']);
+  });
+
+  it('restores essential properties to an older saved view', () => {
+    expect(normalizeSpec({ columns: ['category'] }, config).columns).toEqual([
+      'needs_attention',
+      'category',
+    ]);
+  });
+
+  it('keeps essential properties when a saved view hides every optional property', () => {
+    expect(normalizeSpec({ columns: [] }, config).columns).toEqual(['needs_attention']);
   });
 
   it('honours defaultSort', () => {
@@ -70,7 +82,7 @@ describe('buildDefaultSpec', () => {
 describe('normalizeSpec is the injection guard', () => {
   it('drops a column naming a field that does not exist', () => {
     const spec = normalizeSpec({ columns: ['name', 'nope'] } as Partial<ViewSpec>, config);
-    expect(spec.columns).toEqual(['name']);
+    expect(spec.columns).toEqual(['needs_attention', 'name']);
   });
 
   it('drops an entire hostile spec rather than passing SQL through', () => {
@@ -92,7 +104,7 @@ describe('normalizeSpec is the injection guard', () => {
     } as unknown as Partial<ViewSpec>;
 
     const spec = normalizeSpec(hostile, config);
-    expect(spec.columns).toEqual(['name']);
+    expect(spec.columns).toEqual(['needs_attention', 'name']);
     expect(spec.filters.map((x) => x.field)).toEqual(['category']);
     expect(spec.sorts).toEqual([{ field: 'name', dir: 'asc' }]);
     expect(spec.groupBy).toBeNull();
@@ -129,7 +141,7 @@ describe('normalizeSpec is the injection guard', () => {
   it('still lets a virtual field be displayed', () => {
     expect(
       normalizeSpec({ columns: ['country_name'] } as Partial<ViewSpec>, config).columns,
-    ).toEqual(['country_name']);
+    ).toEqual(['needs_attention', 'country_name']);
   });
 
   it('rejects a groupBy that is real but not groupable', () => {
@@ -143,7 +155,7 @@ describe('normalizeSpec is the injection guard', () => {
   it('de-duplicates columns', () => {
     expect(
       normalizeSpec({ columns: ['name', 'name', 'category'] } as Partial<ViewSpec>, config).columns,
-    ).toEqual(['name', 'category']);
+    ).toEqual(['needs_attention', 'name', 'category']);
   });
 
   it('falls back to the default spec for junk input', () => {

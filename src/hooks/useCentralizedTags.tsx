@@ -1,3 +1,4 @@
+import type { Tables, Json } from '@/integrations/supabase/types';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { untypedRpc } from '@/integrations/supabase/untyped';
@@ -19,7 +20,7 @@ export interface CategoryTreeNode {
   slug: string;
   level: number;
   sort_order: number;
-  description?: string;
+  description?: string | null;
   color?: string;
   tag_count: number;
   total_tag_count: number;
@@ -32,7 +33,7 @@ export interface CategoryTreeChild {
   slug: string;
   level: number;
   sort_order: number;
-  description?: string;
+  description?: string | null;
   color?: string;
   parent_id: string;
   tag_count: number;
@@ -49,12 +50,14 @@ export interface CategoryTreeChild {
  * to required, and do not read one of the excluded fields off `allTags`.
  */
 export interface CentralizedTag {
+  canonical_entity_path?: string | null;
   id: string;
   name: string;
   slug: string;
-  category?: string;
+  category?: string | null;
+  color?: string | null;
   categories?: TagCategoryInfo[];
-  description?: string;
+  description?: string | null;
   short_description?: string | null;
   /** `concept` | `practice` | `aesthetic` | `descriptor` | `label` | `person`. */
   entity_kind?: string | null;
@@ -90,9 +93,9 @@ export interface CentralizedTag {
   /** External knowledge links surfaced as "Learn more" / facts. */
   wikipedia_url?: string | null;
   wikidata_id?: string | null;
-  scientific_data?: Record<string, unknown> | null;
+  scientific_data?: Json;
   seo_indexable?: boolean;
-  is_sensitive?: boolean;
+  is_sensitive?: boolean | null;
   is_adult?: boolean;
   updated_at?: string;
 }
@@ -202,7 +205,24 @@ function fetchAllAssignments(): Promise<AssignmentRow[]> {
   );
 }
 
-function fetchAllActiveTags(): Promise<Record<string, unknown>[]> {
+function fetchAllActiveTags(): Promise<
+  Pick<
+    Tables<'unified_tags'>,
+    | 'id'
+    | 'name'
+    | 'slug'
+    | 'category'
+    | 'description'
+    | 'short_description'
+    | 'usage_count'
+    | 'created_at'
+    | 'entity_kind'
+    | 'publication_role'
+    | 'status'
+    | 'restoration_review_required'
+    | 'deprecation_reason'
+  >[]
+> {
   return fetchAllPages('unified_tags', (from, to) =>
     supabase
       .from('unified_tags')
@@ -211,7 +231,24 @@ function fetchAllActiveTags(): Promise<Record<string, unknown>[]> {
       .order('usage_count', { ascending: false })
       .order('id', { ascending: true })
       .range(from, to),
-  ) as Promise<Record<string, unknown>[]>;
+  ) as Promise<
+    Pick<
+      Tables<'unified_tags'>,
+      | 'id'
+      | 'name'
+      | 'slug'
+      | 'category'
+      | 'description'
+      | 'short_description'
+      | 'usage_count'
+      | 'created_at'
+      | 'entity_kind'
+      | 'publication_role'
+      | 'status'
+      | 'restoration_review_required'
+      | 'deprecation_reason'
+    >[]
+  >;
 }
 
 async function fetchAllTagsWithCategories(): Promise<CentralizedTagsData> {
@@ -269,6 +306,7 @@ async function fetchAllTagsWithCategories(): Promise<CentralizedTagsData> {
   // Enrich tags with categories array
   const enrichedTags: CentralizedTag[] = data.map((tag) => ({
     ...tag,
+    usage_count: tag.usage_count ?? 0,
     categories: tagCatsMap.get(tag.id) || [],
   }));
 
@@ -394,7 +432,7 @@ export const useCentralizedTags = () => {
         .limit(20);
 
       if (error) throw error;
-      return data || [];
+      return (data || []).map((tag) => ({ ...tag, usage_count: tag.usage_count ?? 0 }));
     } catch (err) {
       console.error('Error searching tags:', err);
       return [];
@@ -468,7 +506,7 @@ export const useCentralizedTags = () => {
 
       if (error) throw error;
       refreshTags();
-      return data;
+      return { ...data, usage_count: data.usage_count ?? 0 };
     } catch (err) {
       console.error('Error creating tag:', err);
       throw err;
@@ -477,10 +515,11 @@ export const useCentralizedTags = () => {
 
   const updateTag = async (id: string, updates: Partial<CentralizedTag>): Promise<void> => {
     try {
+      const { categories: _categories, color: _color, ...rowUpdates } = updates;
       const finalUpdates =
         typeof updates.name === 'string'
-          ? { ...updates, name: normalizeTagName(updates.name) }
-          : updates;
+          ? { ...rowUpdates, name: normalizeTagName(updates.name) }
+          : rowUpdates;
       const { error } = await supabase.from('unified_tags').update(finalUpdates).eq('id', id);
 
       if (error) throw error;
@@ -580,7 +619,7 @@ export function useTagUsageCounts() {
           'tag_usage_summary',
           (from, to) =>
             supabase
-              .from('tag_usage_summary' as 'venues')
+              .from('tag_usage_summary')
               .select(
                 'id, name, usage_count, venue_count, event_count, group_count, news_count, post_count, marketplace_count, content_count',
                 { count: 'exact' },

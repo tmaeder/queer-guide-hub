@@ -468,7 +468,7 @@ export const useMessaging = () => {
       const trimmed = content.trim();
       // Image/file messages may carry an empty caption, so allow send when
       // attachments are present even without text.
-      if (!user || (!trimmed && !(attachments && attachments.length))) return;
+      if (!user || (!trimmed && !(attachments && attachments.length))) return undefined;
 
       const tempId = `temp-${Date.now()}`;
       const tempMessage: Message = {
@@ -575,6 +575,7 @@ export const useMessaging = () => {
       } finally {
         setSendingMessage(false);
       }
+      return undefined;
     },
     [user, toast],
   );
@@ -582,7 +583,7 @@ export const useMessaging = () => {
   // Start a new conversation
   const startConversation = useCallback(
     async (userId: string) => {
-      if (!user) return;
+      if (!user) return undefined;
 
       try {
         const { data, error } = await supabase.rpc('get_or_create_direct_conversation', {
@@ -604,6 +605,7 @@ export const useMessaging = () => {
           variant: 'destructive',
         });
       }
+      return undefined;
     },
     [user, fetchConversations, toast],
   );

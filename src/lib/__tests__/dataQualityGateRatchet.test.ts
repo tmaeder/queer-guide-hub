@@ -8,6 +8,15 @@ const baseline = JSON.parse(
 ) as Record<string, unknown>;
 
 describe('critical data-quality backlog ratchet', () => {
+  it.each(['country', 'milestone'])('pairs %s gate snapshots with their live RPC', (scope) => {
+    const rpc = scope + '_quality_gate_checks';
+    const start = script.indexOf('const ' + scope + 'Res = await callWithRetry(');
+    expect(start).toBeGreaterThan(-1);
+    const call = script.slice(start, script.indexOf(';', start));
+    expect(call).toContain("callWithRetry('" + rpc + "'");
+    expect(call).toContain('/rpc/' + rpc);
+  });
+
   it('keeps zero tolerance by default and only exempts an explicit shrinking ceiling', () => {
     expect(script).toContain('criticalCeilings[r.gate] ?? 0');
     expect(script).toContain('n > ceiling');

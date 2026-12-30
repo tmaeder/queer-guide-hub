@@ -102,7 +102,7 @@ export function TimelineToolbar({
                 setPickerOpen(false);
               }
             }}
-            initialFocus
+            autoFocus
             className="p-4"
           />
         </PopoverContent>

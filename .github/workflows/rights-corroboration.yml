@@ -22,9 +22,9 @@ on:
   workflow_dispatch:
     inputs:
       year:
-        description: 'Report year (State Dept publishes annually)'
+        description: 'Optional report year; blank selects newest available with descending fallback'
         required: false
-        default: '2023'
+        default: ''
 
 # Least privilege. This job reads the repo, fetches public government pages and writes to
 # Supabase with its own service key — it never touches the GitHub API, so GITHUB_TOKEN gets
@@ -52,7 +52,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          SD_REPORT_YEAR: ${{ github.event.inputs.year || '2023' }}
+          SD_REPORT_YEAR: ${{ github.event.inputs.year || '' }}
         run: node scripts/data-quality/corroborate-criminalisation.mjs
 
       # Disagreements are REPORTED, never merged. A mismatch is a prompt for a human to

@@ -2,11 +2,12 @@ import { useTranslation } from 'react-i18next';
 import { LivePresenceControl } from '@/components/people/LivePresenceControl';
 import { useNearMe } from '@/hooks/useNearMe';
 import { useLocation } from 'react-router';
-import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { NearbyMap } from './NearbyMap';
 import { PeopleModeView } from './PeopleModeView';
+import { useAuth } from '@/hooks/useAuth';
+import { PeopleSignInNotice } from '@/components/people/PeopleDiscoveryState';
 
 /**
  * Nearby = the one live map plus the list of people near you.
@@ -20,7 +21,7 @@ import { PeopleModeView } from './PeopleModeView';
 export function NearbyView() {
   const { t } = useTranslation();
   const { supported, liveStatus } = useNearMe();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { pathname, search } = useLocation();
 
   // Going live writes a member presence. Signed out, the control would still ask
@@ -45,6 +46,9 @@ export function NearbyView() {
       </div>
     );
   }
+
+  if (authLoading) return <p role="status">{t('meet.discovery.loading', 'Loading people')}</p>;
+  if (!user) return <PeopleSignInNotice />;
 
   if (!supported) {
     return (

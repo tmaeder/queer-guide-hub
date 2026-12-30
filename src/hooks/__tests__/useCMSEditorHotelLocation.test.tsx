@@ -62,7 +62,10 @@ vi.mock('@/lib/cms/organisationLocations', () => ({
   unsavedLocationEdit: vi.fn(),
 }));
 vi.mock('@/config/contentTypeRegistry', () => ({ getContentType: () => fixture.config }));
-vi.mock('@/integrations/supabase/untyped', () => ({ untypedRpc: vi.fn(), untypedFrom: vi.fn() }));
+vi.mock('@/integrations/supabase/untyped', async () => ({
+  untypedRpc: vi.fn(),
+  untypedFrom: (await import('@/integrations/supabase/client')).supabase.from,
+}));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: (table: string) => {

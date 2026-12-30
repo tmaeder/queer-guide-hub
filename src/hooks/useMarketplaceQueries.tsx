@@ -1,3 +1,4 @@
+import { nullableRpc } from '@/integrations/supabase/nullable-rpc';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { resolveMarketplaceOccasionSlug, SFW_RATINGS } from '@/hooks/useMarketplace';
@@ -228,7 +229,7 @@ export function useMarketplaceTagFacets(
   return useAsync<MarketplaceTagFacet[]>(
     [department, group, includeAdult, inStock],
     async () => {
-      const { data, error } = await supabase.rpc('get_marketplace_tag_facets', {
+      const { data, error } = await nullableRpc('get_marketplace_tag_facets', {
         p_department: department ?? null,
         p_subcategory_group: group ?? null,
         p_include_adult: includeAdult,
@@ -532,7 +533,7 @@ export function useMarketplaceFacets(opts: {
   return useAsync<FacetCounts>(
     [opts.category, opts.subcategory, opts.businessType, opts.categoryId, opts.includeAdult],
     async () => {
-      const { data, error } = await supabase.rpc('get_marketplace_facets', {
+      const { data, error } = await nullableRpc('get_marketplace_facets', {
         p_category: opts.category ?? null,
         p_subcategory: opts.subcategory ?? null,
         p_business_type: opts.businessType ?? null,

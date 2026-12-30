@@ -26,7 +26,7 @@ function dayKey(d: Date): string {
 export function SearchCalendarView({ results, query, onActivate }: SearchCalendarViewProps) {
   const { t } = useTranslation();
   const agendaRef = useRef<HTMLDivElement>(null);
-  const dayRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const dayRefs = useRef<Record<string, HTMLElement | null>>({});
 
   const { byDay, dayKeys, undated } = useMemo(() => {
     const map = new Map<string, SearchResult[]>();

@@ -6,6 +6,11 @@ function makeTrip(overrides: Partial<TripWithDetails> = {}): TripWithDetails {
   return {
     id: 'trip-1',
     owner_id: 'user-1',
+    primary_city_id: null,
+    primary_country_id: null,
+    primary_city_name: null,
+    primary_country_code: null,
+    timezone: null,
     title: 'Test',
     description: null,
     cover_image_url: null,
@@ -34,9 +39,7 @@ describe('computeTripProgress', () => {
       end_date: '2026-05-07',
     });
     expect(computeTripProgress(trip).percent).toBe(25);
-    expect(computeTripProgress(trip).steps.find((s) => s.key === 'dates')?.done).toBe(
-      true,
-    );
+    expect(computeTripProgress(trip).steps.find((s) => s.key === 'dates')?.done).toBe(true);
   });
 
   it('trip with places and days scores 50%', () => {
@@ -53,9 +56,7 @@ describe('computeTripProgress', () => {
       end_date: '2026-05-07',
       trip_places: [{ id: 'p1' } as unknown as TripWithDetails['trip_places'][number]],
       trip_days: [{ id: 'd1' } as unknown as TripWithDetails['trip_days'][number]],
-      trip_members: [
-        { id: 'm1' } as unknown as TripWithDetails['trip_members'][number],
-      ],
+      trip_members: [{ id: 'm1' } as unknown as TripWithDetails['trip_members'][number]],
     });
     expect(computeTripProgress(trip).percent).toBe(75);
   });
@@ -75,8 +76,11 @@ describe('computeTripProgress', () => {
   });
 
   it('returns the step keys in a stable order', () => {
-    expect(
-      computeTripProgress(makeTrip()).steps.map((s) => s.key),
-    ).toEqual(['dates', 'places', 'days', 'companions']);
+    expect(computeTripProgress(makeTrip()).steps.map((s) => s.key)).toEqual([
+      'dates',
+      'places',
+      'days',
+      'companions',
+    ]);
   });
 });

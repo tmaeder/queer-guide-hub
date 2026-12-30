@@ -284,13 +284,15 @@ export function hasDeathPenalty(crim: Record<string, unknown> | null | undefined
 }
 
 /** Get protection status string for a specific dimension */
-export function getProtectionStatus(protection: Record<string, unknown> | null | undefined): {
+export function getProtectionStatus(input: unknown): {
   so: string;
   gi: string;
   ge: string;
   sc: string;
 } {
-  if (!protection) return { so: 'No data', gi: 'No data', ge: 'No data', sc: 'No data' };
+  if (!input || typeof input !== 'object')
+    return { so: 'No data', gi: 'No data', ge: 'No data', sc: 'No data' };
+  const protection = input as Record<string, unknown>;
   return {
     so: String(protection.so || 'No data'),
     gi: String(protection.gi || 'No data'),

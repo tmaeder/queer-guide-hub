@@ -24,6 +24,7 @@ export interface SearchPopoverDesktopProps {
   onSelectIndex: (s: SearchSuggestion, i: number) => void;
   resultsFocused: number | null;
   setResultsFocused: (i: number | null) => void;
+  onRetry: () => void;
   onSearchAll: () => void;
   clearRecents: () => void;
   onSelectRecent: (term: string) => void;
@@ -50,6 +51,7 @@ export function SearchPopoverDesktop(props: SearchPopoverDesktopProps) {
     onSelectIndex,
     resultsFocused,
     setResultsFocused,
+    onRetry,
     onSearchAll,
     clearRecents,
     onSelectRecent,
@@ -93,6 +95,7 @@ export function SearchPopoverDesktop(props: SearchPopoverDesktopProps) {
             onSelect={onSelectIndex}
             onHover={(i) => setResultsFocused(i)}
             onPrefetch={onPrefetch}
+            onRetry={onRetry}
             onSearchAll={onSearchAll}
             onClearScope={() => setScope(null)}
             onAsk={onAsk}

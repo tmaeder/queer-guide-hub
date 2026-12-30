@@ -161,13 +161,29 @@ describe('useIntimateDiscovery', () => {
     });
   });
 
-  it('skips filters when their arrays are empty', async () => {
+  it('sends empty filters without a fallback query', async () => {
     withResults({ data: [], error: null });
     renderHook(() => useIntimateDiscovery({ roles: [] }), { wrapper });
     await waitFor(() => expect(state.calls).toHaveLength(1));
 
-    const overlaps = state.calls[0].chain.find((s) => s.method === 'overlaps');
-    expect(overlaps).toBeUndefined();
+    expect(state.calls[0].rpc).toBe('dating_discovery');
+    expect(state.calls[0].chain[0].args[1]).toEqual({ p_filters: { roles: [] }, p_limit: 200 });
+  });
+});
+
+describe('strict discovery failures', () => {
+  it('does not query when signed out', () => {
+    useAuthMock.mockReturnValue({ user: null });
+    renderHook(() => useIntimateDiscovery({}), { wrapper });
+    expect(state.calls).toHaveLength(0);
+  });
+  it('fails closed when the matching RPC fails', async () => {
+    withResults({ data: null, error: { message: 'Matching unavailable' } });
+    const { result } = renderHook(() => useIntimateDiscovery({}), { wrapper });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.data).toBeUndefined();
+    expect(state.calls).toHaveLength(1);
+    expect(state.calls[0].rpc).toBe('dating_discovery');
   });
 
   it('uses the visibility-aware discovery RPC for full-taxonomy kink filters', async () => {
@@ -305,19 +321,16 @@ describe('useReportIntimateProfile', () => {
     ).rejects.toThrow('not signed in');
   });
 
-  it('inserts an intimate_reports row with reporter + target + reason', async () => {
-    withResults({ data: null, error: null });
+  it('submits reports through the auth-id RPC', async () => {
+    withResults({ data: { ok: true, data: { report_id: 'r1' }, error: null }, error: null });
     const { result } = renderHook(() => useReportIntimateProfile(), { wrapper });
     await result.current.mutateAsync({ targetId: 'u2', reason: 'spam', details: 'lots of bots' });
 
-    const call = state.calls[0];
-    expect(call.table).toBe('intimate_reports');
-    const insert = call.chain.find((s) => s.method === 'insert');
-    expect(insert?.args[0]).toEqual({
-      reporter_id: 'u1',
-      target_id: 'u2',
-      reason: 'spam',
-      details: 'lots of bots',
+    expect(state.calls[0].rpc).toBe('intimate_report');
+    expect(state.calls[0].chain[0].args[1]).toMatchObject({
+      p_target_user_id: 'u2',
+      p_reason: 'spam',
+      p_details: 'lots of bots',
     });
   });
 });

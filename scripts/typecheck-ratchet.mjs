@@ -19,15 +19,22 @@
  * `/*.json`, so a root-level baseline file would be silently untracked.
  */
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BASELINE_PATH = join(root, 'scripts', 'typecheck-baseline.json');
 const PROJECT = process.env.TYPECHECK_PROJECT ?? 'tsconfig.app.json';
 const write = process.argv.includes('--write');
+const incremental = process.argv.includes('--incremental');
+
+if (write && incremental) {
+  console.error('Baseline updates require a full check; omit --incremental.');
+  process.exit(1);
+}
 
 // Resolve, don't hardcode: in a git worktree node_modules often lives in the
 // parent checkout, and hardcoding ./node_modules made this script report a
@@ -40,17 +47,38 @@ try {
   process.exit(1);
 }
 
-// The default heap OOMed on CI runners (3 of 5 runs, 2026-12-08).
-const res = spawnSync(process.execPath, ['--max-old-space-size=6144', tsc, '-p', PROJECT, '--noEmit', '--pretty', 'false'], {
+const compilerArgs = ['--max-old-space-size=6144', tsc, '-p', PROJECT, '--noEmit', '--pretty', 'false'];
+if (incremental) {
+  // Opt-in for local iteration. CI and baseline updates still do a full check.
+  // Isolate caches by project and installed compiler/dependencies; separate
+  // worktrees keep their own .tmp even when they share node_modules.
+  const key = createHash('sha256')
+    .update(resolve(root, PROJECT))
+    .update(readFileSync(tsc))
+    .update(readFileSync(createRequire(import.meta.url).resolve('typescript/package.json')))
+    .update(readFileSync(join(root, 'package-lock.json')))
+    .digest('hex')
+    .slice(0, 16);
+  const cacheDir = join(root, '.tmp', 'typecheck');
+  mkdirSync(cacheDir, { recursive: true });
+  compilerArgs.push('--incremental', '--tsBuildInfoFile', join(cacheDir, `${key}.tsbuildinfo`));
+}
+
+const started = performance.now();
+const res = spawnSync(process.execPath, compilerArgs, {
   cwd: root,
   encoding: 'utf8',
   maxBuffer: 256 * 1024 * 1024,
 });
 
-if (res.error) {
-  console.error(`Failed to run tsc: ${res.error.message}`);
+if (res.error || res.signal) {
+  console.error(`Failed to run tsc: ${res.error?.message ?? `terminated by ${res.signal}`}`);
   process.exit(1);
 }
+
+console.log(
+  `TypeScript ${incremental ? 'incremental' : 'full'} check: ${((performance.now() - started) / 1000).toFixed(1)}s.`,
+);
 
 /** file -> { [TSxxxx]: count }; errors with no file position land under "". */
 const counts = {};
@@ -69,18 +97,30 @@ for (const line of `${res.stdout}${res.stderr}`.split('\n')) {
 // A non-zero exit with nothing parsed means tsc itself blew up (bad config,
 // crash, OOM) — never treat that as a clean run.
 if (res.status !== 0 && total === 0) {
-  console.error(`tsc exited ${res.status} without reportable diagnostics:\n${res.stdout}${res.stderr}`);
+  console.error(
+    `tsc exited ${res.status} without reportable diagnostics:\n${res.stdout}${res.stderr}`,
+  );
   process.exit(1);
 }
 
 const sorted = Object.fromEntries(
   Object.keys(counts)
     .sort()
-    .map((f) => [f, Object.fromEntries(Object.keys(counts[f]).sort().map((c) => [c, counts[f][c]]))]),
+    .map((f) => [
+      f,
+      Object.fromEntries(
+        Object.keys(counts[f])
+          .sort()
+          .map((c) => [c, counts[f][c]]),
+      ),
+    ]),
 );
 
 if (write) {
-  writeFileSync(BASELINE_PATH, `${JSON.stringify({ project: PROJECT, total, files: sorted }, null, 2)}\n`);
+  writeFileSync(
+    BASELINE_PATH,
+    `${JSON.stringify({ project: PROJECT, total, files: sorted }, null, 2)}\n`,
+  );
   console.log(`Wrote baseline: ${total} errors across ${Object.keys(sorted).length} files.`);
   process.exit(0);
 }

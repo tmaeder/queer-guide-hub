@@ -1,0 +1,7 @@
+# Venue and organisation description cleanup
+
+Approved by the user's “continue” on 2026-11-27 following the proposed event-style cleanup. Use canonical English, preserve proper names and substantive source facts, remove repeated translations, navigation, markup and promotional filler. Preserve originals privately before edits. Uncertain changes enter the existing general review inbox.
+
+Cover venue descriptions and organisation descriptions, editorial long text and hooks (the organisation profile prefers editorial long text). A service-only leased queue receives changed source fields from all database writers and is seeded with existing canonical nonarchived content. Mechanical cleanup is separate from English editorial rewriting, which requires a second strong-model verification and numeric/contact preservation. Do not invent accessibility, identity, ownership, certification, safety or service claims. Retain historical dates as historical; do not present dated offers as current.
+
+Use bounded transactions, compare-before-write snapshots and lease tokens so concurrent editors and workers cannot overwrite newer content. Reuse only exact verified name/field/source/policy matches. Budget deferrals do not consume provider retries. Register recurring processing in the existing automation registry with its kill switch and run ledger. Respect existing translation invalidation triggers. Validate on real text, run targeted regression and rollback-only SQL integration checks, then deploy and report measured progress separately from queued editorial work.

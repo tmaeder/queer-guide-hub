@@ -4,7 +4,16 @@ import { HotelFilters } from '../HotelFilters';
 
 describe('HotelFilters', () => {
   it('should render filter controls', () => {
-    renderWithProviders(<HotelFilters filters={{}} onFilterChange={vi.fn()} />);
+    renderWithProviders(
+      <HotelFilters
+        search=""
+        onSearchChange={vi.fn()}
+        hotelType="all"
+        onTypeChange={vi.fn()}
+        priceRange="all"
+        onPriceChange={vi.fn()}
+      />,
+    );
     expect(document.body).toBeTruthy();
   });
 });

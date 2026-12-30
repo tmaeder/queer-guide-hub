@@ -53,6 +53,8 @@ export interface ExploreMapFilters {
   nearMe?: { lat: number; lng: number; radiusKm: number };
   /** Keep only open-now venues / happening-now events (the `live` flag). */
   openNow?: boolean;
+  /** Approved cultural assignments. Personal/profile assignments are never map inputs. */
+  culturalNodeIds?: string[];
 }
 
 // ── Layer colours ──────────────────────────────────────────────────────────────
@@ -133,6 +135,25 @@ interface UseExploreMapDataOptions {
 }
 
 export function useExploreMapData({ enabledLayers, viewport, filters }: UseExploreMapDataOptions) {
+  const culturalNodeKey = filters?.culturalNodeIds?.slice().sort().join(',') ?? '';
+  const { data: culturalAssignments = [], isFetching: culturalFetching } = useQuery({
+    queryKey: ['cultural-map-assignments', culturalNodeKey],
+    enabled: culturalNodeKey.length > 0,
+    queryFn: async () => {
+      const response = await fetch('/api/culture/map-assignments', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ nodeIds: culturalNodeKey.split(',') }),
+      });
+      if (!response.ok) throw new Error(`Cultural map filter unavailable (${response.status})`);
+      const payload = (await response.json()) as {
+        assignments?: Array<{ node_id: string; entity_type: string; entity_id: string }>;
+      };
+      return payload.assignments ?? [];
+    },
+    staleTime: 5 * 60_000,
+  });
   // ── Calculate viewport bounds for geographic filtering ────────────────────
   // At zoom level 5+, restrict queries to visible map bounds
   // Below zoom 5, fetch globally to show broader context
@@ -175,7 +196,7 @@ export function useExploreMapData({ enabledLayers, viewport, filters }: UseExplo
 
   const venueMarkers = useMemo<MapMarker[]>(() => {
     if (!venuesEnabled) return [];
-    return (rawVenues as Record<string, unknown>[])
+    return rawVenues
       .filter((v) => typeof v?.latitude === 'number' && typeof v?.longitude === 'number')
       .map((v) => ({
         id: `venue-${v.id}`,
@@ -212,7 +233,7 @@ export function useExploreMapData({ enabledLayers, viewport, filters }: UseExplo
 
   const eventMarkers = useMemo<MapMarker[]>(() => {
     if (!eventsEnabled) return [];
-    return (rawEvents as unknown as Record<string, unknown>[])
+    return rawEvents
       .map((e) => {
         // Try event's own coords, then venue's coords, then city coords
         let lat: number | null = null;
@@ -262,7 +283,7 @@ export function useExploreMapData({ enabledLayers, viewport, filters }: UseExplo
 
   const cityMarkers = useMemo<MapMarker[]>(() => {
     if (!citiesEnabled) return [];
-    return (rawCities as Record<string, unknown>[])
+    return rawCities
       .filter((c) => typeof c?.latitude === 'number' && typeof c?.longitude === 'number')
       .map((c) => ({
         id: `city-${c.id}`,
@@ -270,13 +291,11 @@ export function useExploreMapData({ enabledLayers, viewport, filters }: UseExplo
         lat: Number(c.latitude),
         lng: Number(c.longitude),
         name: c.name ?? 'City',
-        subtitle: c.country_name ?? undefined,
         color: LAYER_COLORS.cities,
         scale: 0.85,
         linkTo: `/city/${c.slug}`,
         meta: {
           population: c.population,
-          countryName: c.country_name,
           isCapital: c.is_capital,
         },
       }));
@@ -293,7 +312,7 @@ export function useExploreMapData({ enabledLayers, viewport, filters }: UseExplo
 
   const countryMarkers = useMemo<MapMarker[]>(() => {
     if (!countriesEnabled) return [];
-    return (rawCountries as Record<string, unknown>[])
+    return rawCountries
       .filter((c) => typeof c?.latitude === 'number' && typeof c?.longitude === 'number')
       .map((c) => ({
         id: `country-${c.id}`,
@@ -309,7 +328,6 @@ export function useExploreMapData({ enabledLayers, viewport, filters }: UseExplo
           capital: c.capital,
           code: c.code,
           population: c.population,
-          continent: c.continent,
         },
       }));
   }, [rawCountries, countriesEnabled]);
@@ -389,11 +407,8 @@ export function useExploreMapData({ enabledLayers, viewport, filters }: UseExplo
   const neighbourhoodMarkers = useMemo<MapMarker[]>(() => {
     if (!neighbourhoodsEnabled) return [];
     return rawVillages
-      .filter(
-        (v: Record<string, unknown>) =>
-          typeof v?.latitude === 'number' && typeof v?.longitude === 'number',
-      )
-      .map((v: Record<string, unknown>) => ({
+      .filter((v) => typeof v?.latitude === 'number' && typeof v?.longitude === 'number')
+      .map((v) => ({
         id: `neighbourhood-${v.id}`,
         type: 'neighbourhoods' as const,
         lat: Number(v.latitude),
@@ -408,8 +423,8 @@ export function useExploreMapData({ enabledLayers, viewport, filters }: UseExplo
   }, [rawVillages, neighbourhoodsEnabled]);
 
   // ── Merged output ─────────────────────────────────────────────────────────
-  const allMarkers = useMemo<MapMarker[]>(
-    () => [
+  const allMarkers = useMemo<MapMarker[]>(() => {
+    const markers = [
       ...venueMarkers,
       ...eventMarkers,
       ...cityMarkers,
@@ -417,17 +432,36 @@ export function useExploreMapData({ enabledLayers, viewport, filters }: UseExplo
       ...restroomMarkers,
       ...hotelMarkers,
       ...neighbourhoodMarkers,
-    ],
-    [
-      venueMarkers,
-      eventMarkers,
-      cityMarkers,
-      countryMarkers,
-      restroomMarkers,
-      hotelMarkers,
-      neighbourhoodMarkers,
-    ],
-  );
+    ];
+    if (!culturalNodeKey) return markers;
+    const allowed = new Set(
+      culturalAssignments.map((row) => `${row.entity_type}-${row.entity_id}`),
+    );
+    return markers.filter((marker) => {
+      const entityType =
+        marker.type === 'venues'
+          ? 'venue'
+          : marker.type === 'events'
+            ? 'event'
+            : marker.type === 'cities'
+              ? 'city'
+              : marker.type === 'countries'
+                ? 'country'
+                : null;
+      if (!entityType) return false;
+      return allowed.has(`${entityType}-${marker.id.replace(/^[^-]+-/, '')}`);
+    });
+  }, [
+    venueMarkers,
+    eventMarkers,
+    cityMarkers,
+    countryMarkers,
+    restroomMarkers,
+    hotelMarkers,
+    neighbourhoodMarkers,
+    culturalNodeKey,
+    culturalAssignments,
+  ]);
 
   const isFetching =
     venuesFetching ||
@@ -449,5 +483,5 @@ export function useExploreMapData({ enabledLayers, viewport, filters }: UseExplo
     organizations: 0,
   };
 
-  return { markers: allMarkers, isFetching, layerCounts };
+  return { markers: allMarkers, isFetching: isFetching || culturalFetching, layerCounts };
 }

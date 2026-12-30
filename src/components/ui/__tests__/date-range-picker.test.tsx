@@ -7,7 +7,7 @@ import { DatePickerWithRange } from '../date-range-picker';
 
 describe('DatePickerWithRange', () => {
   it('renders', () => {
-    const { container } = render(<DatePickerWithRange date={undefined} onDateChange={vi.fn()} />);
+    const { container } = render(<DatePickerWithRange date={undefined} onSelect={vi.fn()} />);
     expect(container).toBeTruthy();
   });
 });

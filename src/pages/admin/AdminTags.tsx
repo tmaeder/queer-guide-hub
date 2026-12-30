@@ -1,3 +1,12 @@
+import { ExportExcelButton } from '@/components/admin/ExportExcelButton';
+import {
+  exportToExcel,
+  fetchAllRows,
+  generateFilename,
+  type ExportColumnDef,
+} from '@/utils/excelExport';
+import { exportToCsv } from '@/utils/csvExport';
+import { formatDateTime } from '@/lib/format';
 import { TaxonomyDirectory } from '@/components/admin/TaxonomyDirectory';
 import { lazy, Suspense } from 'react';
 import { Link, useSearchParams } from 'react-router';
@@ -7,6 +16,30 @@ import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHe
 import { AdminTableSkeleton } from '@/components/admin/primitives/AdminLoading';
 import { useGranularRoles } from '@/hooks/useGranularRoles';
 import { roleAtLeast } from '@/config/adminRoles';
+
+interface TagRow {
+  id: string;
+  name: string;
+  slug: string;
+  category: string;
+  publication_role: string;
+  description: string | null;
+  usage_count: number;
+  status: string;
+  deprecation_reason: string | null;
+  created_at: string;
+}
+
+const TAG_EXPORT_COLUMNS: ExportColumnDef<TagRow>[] = [
+  { header: 'Name', accessor: (r) => r.name },
+  { header: 'Slug', accessor: (r) => r.slug },
+  { header: 'Category', accessor: (r) => r.category },
+  { header: 'Status', accessor: (r) => r.status },
+  { header: 'Description', accessor: (r) => r.description },
+  { header: 'Usage Count', accessor: (r) => r.usage_count },
+  { header: 'Deprecation Reason', accessor: (r) => r.deprecation_reason },
+  { header: 'Created At', accessor: (r) => formatDateTime(r.created_at) },
+];
 
 const TagCollectionTools = lazy(() => import('@/components/admin/TagCollectionTools'));
 
@@ -54,6 +87,31 @@ export default function AdminTags() {
           </Button>
         )}
       </nav>
+      {canManage && section === 'tags' && (
+        <div className="flex gap-1">
+          {(['Excel', 'CSV'] as const).map((format) => (
+            <ExportExcelButton
+              key={format}
+              format={format}
+              onExport={async () => {
+                const allData = await fetchAllRows<TagRow>('unified_tags', '*', {
+                  column: 'name',
+                  ascending: true,
+                });
+                if (format === 'CSV') {
+                  exportToCsv(
+                    allData,
+                    TAG_EXPORT_COLUMNS,
+                    generateFilename('tags').replace(/\.xlsx$/, '.csv'),
+                  );
+                } else {
+                  await exportToExcel(allData, TAG_EXPORT_COLUMNS, generateFilename('tags'));
+                }
+              }}
+            />
+          ))}
+        </div>
+      )}
       {section === 'tags' && <ContentListPanel contentTypeId="unified_tags" />}
       {section === 'tools' && (
         <>

@@ -36,6 +36,7 @@ export function SaveButton({
       return () => clearTimeout(t);
     }
     prevSaving.current = isSaving;
+    return undefined;
   }, [isSaving, hasError]);
 
   useEffect(() => {

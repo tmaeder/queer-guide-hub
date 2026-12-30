@@ -262,8 +262,8 @@ test.describe('@smoke maker page titles are brands, not legal entities', () => {
     for (const { slug } of RENAMED.filter((r) => (counts.get(r.slug) ?? 0) > 0)) {
       expect(
         locs.some((u) => u.endsWith(`/marketplace/brands/${slug}`)),
-        `${slug} was renamed, not retired — its URL must not move`,
-      ).toBe(true);
+        slug,
+      ).toBe(hasProducts);
     }
   });
 

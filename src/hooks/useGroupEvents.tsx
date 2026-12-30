@@ -5,41 +5,9 @@ import { useAuth } from './useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { DISCOVERY_EVENT_WINDOW_MS } from '@/lib/discoveryEvent';
 
-export interface GroupEvent {
-  id: string;
-  title: string;
-  description?: string;
-  start_date: string;
-  end_date?: string;
-  venue_name?: string;
-  address?: string;
-  city: string;
-  state?: string;
-  country: string;
-  latitude?: number;
-  longitude?: number;
-  event_type: string;
-  is_free: boolean;
-  price_min?: number;
-  price_max?: number;
-  currency?: string;
-  max_attendees?: number;
-  ticket_url?: string;
-  website?: string;
-  images?: string[];
-  status: string;
-  featured: boolean;
-  age_restriction?: string;
-  organizer_name?: string;
-  organizer_contact?: string;
-  created_by?: string;
-  group_id?: string;
-  created_at: string;
-  updated_at: string;
-  // Computed fields
-  attendee_count?: number;
-  user_attending?: boolean;
-}
+import type { Tables } from '@/integrations/supabase/types';
+
+export type GroupEvent = Tables<'events'> & { attendee_count?: number; user_attending?: boolean };
 
 export interface CreateGroupEventData {
   title: string;
@@ -107,7 +75,12 @@ export const useGroupEvents = (groupId: string) => {
   const eventsKey = ['group-events', groupId, user?.id ?? null] as const;
 
   // Fetch group events
-  const { data: events = [], isLoading, isError, refetch } = useQuery({
+  const {
+    data: events = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: eventsKey,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -156,12 +129,14 @@ export const useGroupEvents = (groupId: string) => {
   // Create event mutation
   const createEventMutation = useMutation({
     mutationFn: async (eventData: CreateGroupEventData) => {
+      if (!user) throw new Error('Login required to create an event');
       const { data, error } = await supabase
         .from('events')
         .insert({
           ...eventData,
           group_id: groupId,
-          created_by: user?.id,
+          created_by: user.id,
+          slug: '',
           country: 'US', // Default country
         })
         .select()
@@ -191,9 +166,10 @@ export const useGroupEvents = (groupId: string) => {
   // Join event mutation
   const joinEventMutation = useMutation({
     mutationFn: async (eventId: string) => {
+      if (!user) throw new Error('Login required to manage attendance');
       const { data, error } = await supabase.from('event_attendees').insert({
         event_id: eventId,
-        user_id: user?.id,
+        user_id: user.id,
         status: 'going',
       });
 
@@ -221,11 +197,12 @@ export const useGroupEvents = (groupId: string) => {
   // Leave event mutation
   const leaveEventMutation = useMutation({
     mutationFn: async (eventId: string) => {
+      if (!user) throw new Error('Login required to manage attendance');
       const { error } = await supabase
         .from('event_attendees')
         .delete()
         .eq('event_id', eventId)
-        .eq('user_id', user?.id);
+        .eq('user_id', user.id);
 
       if (error) throw error;
       mirrorRsvp(eventId, 'not_going');
@@ -250,6 +227,7 @@ export const useGroupEvents = (groupId: string) => {
   // Delete event mutation
   const deleteEventMutation = useMutation({
     mutationFn: async (eventId: string) => {
+      if (!user) throw new Error('Login required to manage attendance');
       const { error } = await supabase
         .from('events')
         .delete()

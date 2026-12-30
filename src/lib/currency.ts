@@ -1,3 +1,5 @@
+import { getNumberFormatter } from './numberFormat';
+
 /**
  * Centralized currency formatting using Intl.NumberFormat.
  * Replaces all hardcoded $ formatting across the codebase.
@@ -73,7 +75,7 @@ export function getCurrencySymbol(currency: string): string {
   // avoid loading Intl's locale data inside that synchronous provider update.
   if (COMMON_SYMBOLS[upper]) return COMMON_SYMBOLS[upper];
   try {
-    const parts = new Intl.NumberFormat('en-US', {
+    const parts = getNumberFormatter('en-US', {
       style: 'currency',
       currency: upper,
     }).formatToParts(0);

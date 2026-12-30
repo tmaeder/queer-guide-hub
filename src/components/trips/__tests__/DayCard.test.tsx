@@ -13,8 +13,7 @@ vi.mock('@/hooks/useTripSuggestions', () => ({
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (k: string, d?: string | Record<string, unknown>) =>
-      typeof d === 'string' ? d : k,
+    t: (k: string, d?: string | Record<string, unknown>) => (typeof d === 'string' ? d : k),
   }),
 }));
 
@@ -68,6 +67,8 @@ function place(overrides: Partial<TripPlace> = {}): TripPlace {
     id: 'p1',
     trip_id: 't1',
     day_id: 'd1',
+    booking_status: 'intent',
+    reservation_id: null,
     venue_id: null,
     event_id: null,
     hotel_id: null,
@@ -131,15 +132,11 @@ describe('autoTheme', () => {
   });
 
   it('labels first day as Arrival', () => {
-    expect(autoTheme({ isFirst: true, isLast: false, places: [] })).toBe(
-      'Arrival day',
-    );
+    expect(autoTheme({ isFirst: true, isLast: false, places: [] })).toBe('Arrival day');
   });
 
   it('labels last day as Departure', () => {
-    expect(autoTheme({ isFirst: false, isLast: true, places: [] })).toBe(
-      'Departure day',
-    );
+    expect(autoTheme({ isFirst: false, isLast: true, places: [] })).toBe('Departure day');
   });
 
   it('returns null when nothing distinctive', () => {

@@ -7,10 +7,10 @@ export interface UnifiedTag {
   id: string;
   name: string;
   slug: string;
-  description?: string;
-  image_url?: string;
-  usage_count: number;
-  category?: string;
+  description?: string | null;
+  image_url?: string | null;
+  usage_count: number | null;
+  category?: string | null;
   created_at: string;
   updated_at: string;
 }

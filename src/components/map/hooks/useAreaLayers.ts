@@ -174,21 +174,21 @@ export function useAreaLayers({
           for (const [k, v] of Object.entries(props)) {
             if (k.startsWith('meta_')) {
               try {
-                meta[k.slice(5)] = JSON.parse(v);
+                meta[k.slice(5)] = typeof v === 'string' ? JSON.parse(v) : v;
               } catch {
                 meta[k.slice(5)] = v;
               }
             }
           }
           onPopup(map, e.lngLat, {
-            id: props.id,
+            id: String(props.id),
             type: props.markerType as LayerType,
             lat: (feat.geometry as GeoJSON.Point).coordinates[1],
             lng: (feat.geometry as GeoJSON.Point).coordinates[0],
-            name: props.name,
-            subtitle: props.subtitle || undefined,
-            color: props.color,
-            linkTo: props.linkTo || undefined,
+            name: typeof props.name === 'string' ? props.name : '',
+            subtitle: typeof props.subtitle === 'string' ? props.subtitle : undefined,
+            color: typeof props.color === 'string' ? props.color : '',
+            linkTo: typeof props.linkTo === 'string' ? props.linkTo : undefined,
             meta,
           });
         });

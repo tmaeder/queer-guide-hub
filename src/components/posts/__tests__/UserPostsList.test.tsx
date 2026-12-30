@@ -32,7 +32,7 @@ const w = ({ children }: { children: ReactNode }) => {
 };
 describe('UserPostsList', () => {
   it('should render without crashing', () => {
-    render(<UserPostsList userId="u-1" />, { wrapper: w });
+    render(<UserPostsList userId="u-1" isOwnProfile={false} />, { wrapper: w });
     expect(document.body).toBeTruthy();
   });
 });

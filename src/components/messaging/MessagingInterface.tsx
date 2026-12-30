@@ -413,7 +413,11 @@ export const MessagingInterface = ({
                   key={item.id}
                   item={item}
                   active={selected?.id === item.id}
-                  onSelect={handleSelect}
+                  onSelect={(item) => {
+                    handleSelect(item);
+                    if (item.kind === 'chat' && item.unread)
+                      void railActions.markRead(item.id.replace('conv_', ''));
+                  }}
                   online={item.other_user_id ? onlineUsers.has(item.other_user_id) : false}
                   actions={railActions}
                   onDeleteAlert={handleDeleteAlert}

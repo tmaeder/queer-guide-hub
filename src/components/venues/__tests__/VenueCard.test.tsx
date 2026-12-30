@@ -2,8 +2,8 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { render, screen } from '@testing-library/react';
 
 vi.mock('@/hooks/useEntityTripStatus', () => ({ useEntityTripStatus: () => ({ data: null }) }));
 vi.mock('@/hooks/useVisitedPlaceLookup', () => ({
@@ -21,7 +21,7 @@ vi.mock('@/hooks/useActiveTrip', () => ({
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 vi.mock('@/components/trips/QuietAddToTripButton', () => ({ QuietAddToTripButton: () => null }));
 
-import { expectNoNestedInteractive } from '@/test/test-utils';
+import { expectNoNestedInteractive, renderWithProviders } from '@/test/test-utils';
 import { VenueCard } from '../VenueCard';
 
 // The card orders tags through React Query (kink filter terms); this suite
@@ -43,28 +43,16 @@ const VENUE = {
 
 describe('VenueCard', () => {
   it('renders loading state', () => {
-    const { container } = render(
-      <MemoryRouter>
-        <VenueCard loading />
-      </MemoryRouter>,
-    );
+    const { container } = renderWithProviders(<VenueCard loading />);
     expect(container).toBeTruthy();
   });
   it('renders venue', () => {
-    const { container } = render(
-      <MemoryRouter>
-        <VenueCard venue={VENUE} />
-      </MemoryRouter>,
-    );
+    const { container } = renderWithProviders(<VenueCard venue={VENUE} />);
     expect(container).toBeTruthy();
   });
 
   it('exposes exactly one link, pointing at the venue detail page', () => {
-    render(
-      <MemoryRouter>
-        <VenueCard venue={VENUE} />
-      </MemoryRouter>,
-    );
+    renderWithProviders(<VenueCard venue={VENUE} />);
     const links = screen.getAllByRole('link');
     expect(links).toHaveLength(1);
     expect(links[0]).toHaveAttribute('href', '/venues/bar');
@@ -72,11 +60,7 @@ describe('VenueCard', () => {
   });
 
   it('nests no interactive element inside the card link', () => {
-    const { container } = render(
-      <MemoryRouter>
-        <VenueCard venue={VENUE} />
-      </MemoryRouter>,
-    );
+    const { container } = renderWithProviders(<VenueCard venue={VENUE} />);
     expectNoNestedInteractive(container);
   });
 

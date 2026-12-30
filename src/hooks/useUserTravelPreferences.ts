@@ -1,3 +1,4 @@
+import { jsonValue } from '@/lib/jsonValue';
 import { MATCHING_QUERY_KEYS } from '@/lib/intimate/matching';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -45,7 +46,10 @@ export function useUpdateUserTravelPreferences() {
       if (!user) throw new Error('not authenticated');
       const { data, error } = await supabase
         .from('user_travel_preferences')
-        .upsert({ user_id: user.id, ...patch }, { onConflict: 'user_id' })
+        .upsert(
+          { user_id: user.id, ...patch, travel_style: jsonValue(patch.travel_style) },
+          { onConflict: 'user_id' },
+        )
         .select()
         .single();
       if (error) throw error;

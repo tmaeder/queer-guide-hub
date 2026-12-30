@@ -191,7 +191,6 @@ const VenuePersonalization = () => {
                     onClick={() => {
                       setCityChoice(m);
                       setCity(m.name);
-                      setCityMatches([]);
                     }}
                   >
                     {m.name}
@@ -215,12 +214,12 @@ const VenuePersonalization = () => {
         <Button
           variant="outline"
           disabled={step === 0}
-          onClick={() => setStep((s) => Math.max(0, (s - 1) as Step))}
+          onClick={() => setStep((s) => Math.max(0, s - 1) as Step)}
         >
           {t('common.back', 'Back')}
         </Button>
         {step < 3 ? (
-          <Button onClick={() => setStep((s) => Math.min(3, (s + 1) as Step))}>
+          <Button onClick={() => setStep((s) => Math.min(3, s + 1) as Step)}>
             {t('common.next', 'Next')}
           </Button>
         ) : (

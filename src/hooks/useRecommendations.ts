@@ -40,7 +40,14 @@ export function useRecommendations({
           .order('score', { ascending: false })
           .limit(limit);
 
-        if (!error && data && data.length > 0) return data;
+        if (!error && data && data.length > 0)
+          return data.map((row) => ({
+            ...row,
+            metadata:
+              row.metadata && typeof row.metadata === 'object' && !Array.isArray(row.metadata)
+                ? row.metadata
+                : {},
+          }));
       }
 
       // Fall back to session-based for anonymous
@@ -54,7 +61,14 @@ export function useRecommendations({
           .order('score', { ascending: false })
           .limit(limit);
 
-        if (!error && data) return data;
+        if (!error && data)
+          return data.map((row) => ({
+            ...row,
+            metadata:
+              row.metadata && typeof row.metadata === 'object' && !Array.isArray(row.metadata)
+                ? row.metadata
+                : {},
+          }));
       }
 
       return [];

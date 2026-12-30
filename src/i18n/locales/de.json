@@ -6608,6 +6608,7 @@
     }
   },
   "country": {
+    "overview": "Überblick",
     "loading": "Land wird geladen…",
     "planTrip": "Reise nach {{country}} planen",
     "similar": "Weitere Reiseziele",
@@ -6644,6 +6645,7 @@
       "cities": "Städte"
     },
     "section": {
+      "about": "Über {{country}}",
       "rights": "Rechte & Sicherheit",
       "cities": "Städte",
       "venues": "Locations",
@@ -6655,8 +6657,7 @@
       "news": "News",
       "map": "Karte",
       "history": "[DE] Legal record",
-      "historyNote": "[DE] What changed and when. Safety information without a date is not safety information.",
-      "about": "Über {{country}}"
+      "historyNote": "[DE] What changed and when. Safety information without a date is not safety information."
     },
     "practical": {
       "languages": "Sprachen",
@@ -6764,7 +6765,6 @@
       "body": "[DE] Every country page carries the same legal breakdown, from the same sources, with the date it was checked.",
       "rights": "[DE] Rights across the world"
     },
-    "overview": "Überblick",
     "gallery": {
       "allTypes": "Alle Kategorien",
       "verifiedOnly": "Nur verifizierte Orte",
@@ -7459,6 +7459,10 @@
       "messageName": "{{name}} schreiben",
       "message": "Nachricht",
       "allFriends": "Alle Freunde"
+    },
+    "nav": {
+      "connect": "Vernetzen",
+      "label": "Bereiche für Personen"
     }
   },
   "hub": {
@@ -7536,7 +7540,9 @@
       "tripsDrawer": {
         "title": "Deine Reisen"
       },
-      "yearsAgo": "vor {{count}} Jahren"
+      "yearsAgo": "vor {{count}} Jahren",
+      "context": "Queere Geschichte und gespeicherte Nachrichten",
+      "contextCount": "Kontext · {{count}}"
     },
     "contacts": {
       "title": "Kontakte",
@@ -7591,14 +7597,25 @@
       "nextTrip": "Nächste Reise",
       "allTrips": "Alle Reisen",
       "nothingNeedsYou": "Gerade braucht dich nichts.",
-      "meet": "Treffen"
+      "meet": "Treffen",
+      "allCaughtUpDescription": "Neue Nachrichten, Anfragen und Pläne erscheinen hier.",
+      "continueTrip": "Weiterplanen",
+      "description": "Wichtige Nachrichten, Pläne und Anfragen."
     },
     "messages": {
       "chats": "Chats",
-      "people": "Leute"
+      "people": "Leute",
+      "inboxDescription": "Deine Unterhaltungen, E-Mails und Neuigkeiten.",
+      "description": "Chats, Post und Hinweise an einem Ort."
     },
     "plans": {
-      "trips": "Deine Reisen"
+      "trips": "Deine Reisen",
+      "description": "Deine Termine, dein queerer Kalender und deine Reisen.",
+      "sections": {
+        "calendar": "Kalender",
+        "label": "Planansicht",
+        "trips": "Reisen"
+      }
     },
     "progress": {
       "description": "Missionen, Level, Serien und Anerkennung. Nur für dich sichtbar."
@@ -7610,6 +7627,33 @@
       "progressEmpty": "Keine offenen Missionen.",
       "nextMission": "Nächste Mission",
       "post": "Posten"
+    },
+    "saved": {
+      "alertFailed": "Hinweis konnte nicht aktualisiert werden",
+      "all": "Alle",
+      "browseEvents": "Events entdecken",
+      "browsePlaces": "Orte entdecken",
+      "count": "{{count}} gespeicherte Einträge",
+      "deleteFailed": "Suche konnte nicht gelöscht werden",
+      "deleteSearch": "Gespeicherte Suche löschen",
+      "description": "Deine gespeicherten Orte, Events, Produkte, Beiträge und Suchen.",
+      "disableAlert": "Hinweis deaktivieren",
+      "emptyDescription": "Speichere Orte, Events, Produkte und Beiträge, um sie hier zu finden.",
+      "emptyTitle": "Noch nichts gespeichert",
+      "enableAlert": "Hinweis aktivieren",
+      "events": "Events",
+      "filter": "Art des Eintrags",
+      "filteredNews": "Gefilterte Nachrichten",
+      "gridView": "Raster",
+      "listView": "Liste",
+      "loading": "Gespeicherte Einträge werden geladen…",
+      "noSearches": "Keine gespeicherten Suchen",
+      "noSearchesDescription": "Speichere eine Suche in den Nachrichten, um sie hier wiederzufinden.",
+      "places": "Orte",
+      "searchCount": "{{count}} gespeicherte Suchen",
+      "searches": "Suchen",
+      "shop": "Shop",
+      "stories": "Beiträge"
     }
   },
   "city": {
@@ -7702,7 +7746,11 @@
       "law-criminalization": "Kriminalisierung",
       "depathologization": "Entpathologisierung",
       "persecution-destruction": "Verfolgung / Zerstörung",
-      "other": "Sonstiges"
+      "other": "Sonstiges",
+      "culture-media": "Culture / Media",
+      "politics-representation": "Politics / Representation",
+      "health-aids": "Health / AIDS",
+      "community-institution": "Community / Institution"
     },
     "impact": {
       "positive": "Fortschritt",
@@ -9079,7 +9127,11 @@
     "safety": {
       "short": "Triff dich nur einvernehmlich, prüfe die lokalen Gesetze und plane einen Ausweg.",
       "guideShort": "Cruising-Guide",
-      "healthShort": "Sexuelle Gesundheit"
+      "healthShort": "Sexuelle Gesundheit",
+      "body": "Einvernehmen ist Pflicht. Respektiere auch Unbeteiligte. Prüfe örtliche Gesetze, schütze deine Privatsphäre und plane einen Rückweg.",
+      "guide": "Cruising-Guide lesen",
+      "health": "Leitfaden zur sexuellen Gesundheit",
+      "healthLead": "oder lies den"
     },
     "tabs": {
       "spots": "Alle Spots",

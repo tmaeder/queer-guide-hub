@@ -33,6 +33,8 @@ import { PRIDE_FLAGS, flagById } from '@/lib/flags';
 import { FlagSwatch } from '@/components/tags/FlagSwatch';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import type { ProfileFormData, ComingOutStatus } from '@/types/profileForm';
+import { HankySignalSettings } from '@/components/cultural/HankySignalSettings';
+import { MyLinesSettings } from '@/components/cultural/MyLinesSettings';
 
 const MAX_IDENTITY_FLAGS = 8;
 
@@ -436,6 +438,22 @@ export function IdentityTab({
       </Card>
       {!essentials && (
         <>
+          <Card>
+            <CardHeader>
+              <CardTitle>Adult scene signals</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <HankySignalSettings />
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Visual culture preferences</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <MyLinesSettings />
+            </CardContent>
+          </Card>
           <Card>
             <CardHeader>
               <CardTitle icon={DoorOpen}>

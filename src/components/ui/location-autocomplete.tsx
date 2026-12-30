@@ -168,12 +168,12 @@ export function LocationAutocomplete({
   const extractComponents = (suggestion: LocationSuggestion): AddressComponents => {
     const props = suggestion.properties || {};
     const components: AddressComponents = {};
-    if (props.city) components.city = props.city;
-    if (props.state) components.state = props.state;
-    if (props.country) components.country = props.country;
-    if (props.postcode) components.postcode = props.postcode;
-    if (props.street) components.street = props.street;
-    if (props.housenumber) components.housenumber = props.housenumber;
+    if (typeof props.city === 'string') components.city = props.city;
+    if (typeof props.state === 'string') components.state = props.state;
+    if (typeof props.country === 'string') components.country = props.country;
+    if (typeof props.postcode === 'string') components.postcode = props.postcode;
+    if (typeof props.street === 'string') components.street = props.street;
+    if (typeof props.housenumber === 'string') components.housenumber = props.housenumber;
     // Fallback: extract from context array if properties are missing
     // Mapbox context IDs have format "place.12345", "region.67890", etc.
     if (!components.city || !components.country) {

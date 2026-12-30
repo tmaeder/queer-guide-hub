@@ -32,7 +32,7 @@ export function useTripJournal(tripId: string | undefined) {
     enabled: !!tripId,
     staleTime: 60 * 1000,
     queryFn: async (): Promise<JournalEntry[]> => {
-      const { data, error } = await untypedFrom('trip_journal_entries')
+      const { data, error } = await untypedFrom<JournalEntry>('trip_journal_entries')
         .select('*')
         .eq('trip_id', tripId!)
         .order('created_at', { ascending: false })
@@ -106,7 +106,9 @@ export function useTripJournalMutations(tripId: string | undefined) {
         // Storage objects first — a failed row delete keeps paths referenced.
         await Promise.all(entry.photo_paths.map((path) => deletePrivateImage('trip-photos', path)));
       }
-      const { error } = await untypedFrom('trip_journal_entries').delete().eq('id', entry.id);
+      const { error } = await untypedFrom<JournalEntry>('trip_journal_entries')
+        .delete()
+        .eq('id', entry.id);
       if (error) throw error;
     },
     onSuccess: invalidate,

@@ -4,6 +4,14 @@ import { ENTRY, STATIONS, STOP } from './data';
 
 export const consentFlowMeta: InfographicMeta = {
   id: 'consent-flow',
+  visualType: 'diagram',
+  componentKey: 'tag-infographic/consent-flow',
+  provenance: {
+    authoredBy: 'Queer Guide editorial team',
+    license: 'CC BY 4.0',
+    reviewedOn: '2026-09-20',
+    reviewedBy: 'Queer Guide editorial team',
+  },
   archetype: 'loop-line',
   // Stopping is an instruction, not a hazard rating, so this figure no longer
   // takes the trip-safety palette: one track colour, the loop's.

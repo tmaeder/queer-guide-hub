@@ -1,3 +1,4 @@
+import { jsonValue } from '@/lib/jsonValue';
 import { useEffect, useState } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { useNavigate } from 'react-router';
@@ -42,7 +43,7 @@ export default function ClaimUsername() {
     setError(null);
     const { error: updateError } = await updateProfile({
       username: pendingUsername,
-      avatar_config: pendingAvatar,
+      avatar_config: jsonValue(pendingAvatar),
       avatar_url: null,
       avatar_type: 'builder',
     } as Partial<Profile>);

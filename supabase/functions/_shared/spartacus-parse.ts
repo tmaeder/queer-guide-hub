@@ -207,6 +207,9 @@ const CATEGORY_MAP: Record<string, string> = {
   sauna: 'sauna', saunas: 'sauna',
   cruising: 'cruising', cruisingareas: 'cruising', cruisingclubs: 'cruising', darkrooms: 'cruising',
   shop: 'shop', shops: 'shop', sexshops: 'shop', shopping: 'shop', fetish: 'shop', bookshops: 'shop',
+  sexshopsbluemovies: 'shop', leatherfetishshops: 'shop', fashionshops: 'shop', lifestyleshops: 'shop',
+  condomshops: 'shop', bodybeautyshops: 'shop',
+  mensclubs: 'cruising', massage: 'other', tattoopiercing: 'salon', guesthousesresorts: 'hotel',
   groups: 'community_center',
   organisations: 'organization', organizations: 'organization', health: 'organization',
   beach: 'outdoor', beaches: 'outdoor', parks: 'outdoor', outdoor: 'outdoor',
@@ -218,7 +221,8 @@ const CATEGORY_MAP: Record<string, string> = {
 }
 
 export function mapCategory(opts: { marker?: string | null; label?: string | null; vertical?: string | null }): string {
-  for (const raw of [opts.marker, opts.label]) {
+  // Detail headings distinguish cafés and dance clubs that share the bar icon.
+  for (const raw of [opts.label, opts.marker]) {
     if (!raw) continue
     const k = String(raw).toLowerCase().replace(/[^a-z]/g, '')
     if (CATEGORY_MAP[k]) return CATEGORY_MAP[k]

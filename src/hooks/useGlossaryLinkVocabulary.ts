@@ -1,4 +1,13 @@
-import { createContext, createElement, useContext, type ReactNode } from 'react';
+import {
+  createContext,
+  createElement,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { GlossaryLinkTerm, GlossaryMatchMode } from '@/lib/glossaryLinks';
@@ -116,37 +125,51 @@ export async function fetchGlossaryLinkVocabulary(): Promise<GlossaryLinkTerm[]>
  */
 const EMPTY_VOCABULARY: GlossaryLinkTerm[] = [];
 
-const GlossaryVocabularyContext = createContext<GlossaryLinkTerm[]>(EMPTY_VOCABULARY);
+interface VocabularyContextValue {
+  terms: GlossaryLinkTerm[];
+  requestVocabulary: () => void;
+}
+
+const GlossaryVocabularyContext = createContext<VocabularyContextValue>({
+  terms: EMPTY_VOCABULARY,
+  requestVocabulary: () => {},
+});
 
 /**
- * Fetches the vocabulary once and publishes it to every prose renderer below.
- * Mounted near the app root. Absent — in a unit test, or in any subtree
+ * Fetches once a prose renderer needs it, then shares the result for the session.
+ * Mounting the app shell alone does not download the full vocabulary.
+ * Absent — in a unit test, or in any subtree
  * rendered outside it — consumers see an empty vocabulary and render plain
  * prose, which is the intended degradation rather than an error.
  */
 export function GlossaryVocabularyProvider({ children }: { children: ReactNode }) {
+  const [requested, setRequested] = useState(false);
+  const requestVocabulary = useCallback(() => setRequested(true), []);
   const { data } = useQuery({
     queryKey: ['glossary-link-vocabulary'],
     queryFn: fetchGlossaryLinkVocabulary,
-    // See GLOSSARY_LINK_FETCH_ENABLED: off until the view exists on prod, so no
-    // request is made and no 404 is logged. A test seeded via setQueryData still
-    // resolves, which is what keeps the render path covered while this is off.
-    enabled: GLOSSARY_LINK_FETCH_ENABLED,
+    // Retain the rollout gate, and avoid fetching for routes without linked
+    // prose. Fresh query-cache data remains available before activation.
+    enabled: GLOSSARY_LINK_FETCH_ENABLED && requested,
     staleTime: STALE_TIME,
     gcTime: STALE_TIME,
     retry: 1,
   });
-  return createElement(
-    GlossaryVocabularyContext.Provider,
-    { value: data ?? EMPTY_VOCABULARY },
-    children,
+  const value = useMemo(
+    () => ({ terms: data ?? EMPTY_VOCABULARY, requestVocabulary }),
+    [data, requestVocabulary],
   );
+  return createElement(GlossaryVocabularyContext.Provider, { value }, children);
 }
 
 /**
- * The vocabulary for the current tree, or an empty one. Never throws and never
- * fetches: a failed or absent provider means prose renders without links.
+ * Request the shared vocabulary when a renderer has prose to link. A failed or
+ * absent provider still degrades to plain prose; cached terms are synchronous.
  */
-export function useGlossaryLinkVocabulary(): GlossaryLinkTerm[] {
-  return useContext(GlossaryVocabularyContext);
+export function useGlossaryLinkVocabulary(needed = true): GlossaryLinkTerm[] {
+  const { terms, requestVocabulary } = useContext(GlossaryVocabularyContext);
+  useEffect(() => {
+    if (needed) requestVocabulary();
+  }, [needed, requestVocabulary]);
+  return terms;
 }

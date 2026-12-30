@@ -169,7 +169,7 @@ export function useCMSWorkflow(
         }
 
         // Upsert cms_content_metadata
-        const { error: metaError } = await supabase.from('cms_content_metadata' as 'venues').upsert(
+        const { error: metaError } = await supabase.from('cms_content_metadata').upsert(
           {
             source_table: sourceTable,
             source_id: sourceId,
@@ -237,7 +237,7 @@ export function useCMSWorkflow(
                 ? 'change_request'
                 : 'comment';
 
-          await supabase.from('cms_review_comments' as 'venues').insert({
+          await supabase.from('cms_review_comments').insert({
             source_table: sourceTable,
             source_id: sourceId,
             body: comment.trim(),
@@ -247,7 +247,7 @@ export function useCMSWorkflow(
         }
 
         // Write audit log
-        await supabase.from('cms_audit_log' as 'venues').insert({
+        await supabase.from('cms_audit_log').insert({
           source_table: sourceTable,
           source_id: sourceId,
           action: `workflow_${currentState}_to_${toState}`,

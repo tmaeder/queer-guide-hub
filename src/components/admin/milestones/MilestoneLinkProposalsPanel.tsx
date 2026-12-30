@@ -11,6 +11,10 @@ interface Proposal {
   milestone_slug: string;
   personality_name: string | null;
   personality_slug: string | null;
+  entity_type: 'personality' | 'event' | 'venue' | 'news' | 'organization';
+  entity_name: string | null;
+  entity_slug: string | null;
+  proposed_role_kind: string | null;
   matched_name: string | null;
   matched_field: 'title' | 'description' | null;
   confidence: 'high' | 'medium' | 'low';
@@ -65,7 +69,7 @@ export function MilestoneLinkProposalsPanel() {
         <h2 className="text-15 font-semibold">Link proposals</h2>
         <Badge variant="outline">{proposals.length} pending</Badge>
         <span className="text-13 text-muted-foreground">
-          Name-matched personalities awaiting review before they join a milestone.
+          Named entities awaiting review before they join a milestone.
         </span>
       </div>
 
@@ -74,7 +78,7 @@ export function MilestoneLinkProposalsPanel() {
           <li key={p.id} className="flex items-center gap-2 py-2">
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">
-                {p.personality_name ?? p.matched_name ?? p.id}
+                {p.entity_name ?? p.personality_name ?? p.matched_name ?? p.id}
                 <Badge
                   variant={p.confidence === 'low' ? 'secondary' : 'outline'}
                   className="ml-2 align-middle"
@@ -99,7 +103,7 @@ export function MilestoneLinkProposalsPanel() {
               size="sm"
               disabled={decide.isPending}
               onClick={() => decide.mutate({ id: p.id, approve: true })}
-              aria-label={`Approve link to ${p.personality_name ?? p.matched_name}`}
+              aria-label={`Approve link to ${p.entity_name ?? p.personality_name ?? p.matched_name}`}
             >
               <Check size={14} className="mr-1" aria-hidden />
               Approve
@@ -109,7 +113,7 @@ export function MilestoneLinkProposalsPanel() {
               size="sm"
               disabled={decide.isPending}
               onClick={() => decide.mutate({ id: p.id, approve: false })}
-              aria-label={`Reject link to ${p.personality_name ?? p.matched_name}`}
+              aria-label={`Reject link to ${p.entity_name ?? p.personality_name ?? p.matched_name}`}
             >
               <X size={14} aria-hidden />
             </Button>

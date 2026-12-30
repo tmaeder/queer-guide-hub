@@ -221,7 +221,7 @@ export function useEventFilters() {
       if (wasActive === 'pride') setEventTypes([]);
       if (wasActive === 'free') setIsFree(false);
       if (wasActive === 'featured') setFeaturedOnly(false);
-      if (wasActive === 'this-weekend' || wasActive === 'this-month' || wasActive === 'pride') {
+      if (wasActive === 'this-weekend' || wasActive === 'pride') {
         setStartDate(undefined);
         setEndDate(undefined);
       }

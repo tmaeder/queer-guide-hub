@@ -1,5 +1,5 @@
+import { captureException } from '@/lib/sentryClient';
 import { useQuery } from '@tanstack/react-query';
-import * as Sentry from '@/lib/sentryClient';
 import { supabase } from '@/integrations/supabase/client';
 
 export interface ConsolidatedStats {
@@ -37,9 +37,20 @@ const NULL_STATS: ConsolidatedStats = {
   cms: null,
 };
 
-const STAT_KEYS: (keyof ConsolidatedStats)[] = [
-  'venues', 'profiles', 'cities', 'countries', 'events', 'events_upcoming', 'posts',
-  'personalities', 'groups', 'tags', 'marketplace', 'news', 'cms',
+const STAT_KEYS: Exclude<keyof ConsolidatedStats, 'generated_at'>[] = [
+  'venues',
+  'profiles',
+  'cities',
+  'countries',
+  'events',
+  'events_upcoming',
+  'posts',
+  'personalities',
+  'groups',
+  'tags',
+  'marketplace',
+  'news',
+  'cms',
 ];
 
 function coerceStats(raw: unknown): ConsolidatedStats {
@@ -70,9 +81,8 @@ export function useConsolidatedStats() {
   });
 
   if (query.error) {
-     
     console.error('[homepage-stats] aggregation failed', query.error);
-    Sentry.captureException(query.error, { tags: { area: 'homepage-stats' } });
+    captureException(query.error, { tags: { area: 'homepage-stats' } });
   }
 
   return {

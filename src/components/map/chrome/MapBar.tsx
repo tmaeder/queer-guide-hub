@@ -50,6 +50,7 @@ function activeCount(filters: MapShellFilters, savedOnly: boolean): number {
   if (filters.accessible) n++;
   if (filters.queerOwned) n++;
   if (filters.era) n++;
+  if (filters.culturalNodeIds?.length) n++;
   if (savedOnly) n++;
   return n;
 }

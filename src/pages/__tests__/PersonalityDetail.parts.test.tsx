@@ -124,7 +124,7 @@ describe('PersonalityDetail.parts', () => {
   it('sidebar omits the Nationality and Profession rows (shown in the hero instead)', () => {
     render(
       <MemoryRouter>
-        <PersonalitySidebar personality={makePersonality()} onTagClick={() => {}} />
+        <PersonalitySidebar personality={makePersonality()} />
       </MemoryRouter>,
     );
     expect(screen.queryByText('Nationality')).toBeNull();
@@ -137,7 +137,7 @@ describe('PersonalityDetail.parts', () => {
   it('does not repeat the country on the birth place when it matches nationality', () => {
     render(
       <MemoryRouter>
-        <PersonalitySidebar personality={makePersonality()} onTagClick={() => {}} />
+        <PersonalitySidebar personality={makePersonality()} />
       </MemoryRouter>,
     );
     // "Halifax" shown, but not re-suffixed with ", Canada" (Canada is the nationality).
@@ -148,10 +148,7 @@ describe('PersonalityDetail.parts', () => {
   it('keeps the birth-place country when it differs from nationality', () => {
     render(
       <MemoryRouter>
-        <PersonalitySidebar
-          personality={makePersonality({ nationality: 'American' })}
-          onTagClick={() => {}}
-        />
+        <PersonalitySidebar personality={makePersonality({ nationality: 'American' })} />
       </MemoryRouter>,
     );
     expect(screen.getByText(/Halifax,\s*Canada/)).toBeTruthy();

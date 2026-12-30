@@ -1,4 +1,5 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { createMediaQueryMock } from '@/test/mediaQueryMock';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { useState } from 'react';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 
@@ -53,13 +54,21 @@ function Harness({ onToggleTag }: { onToggleTag: (v: string) => void }) {
   return <AdvancedFiltersPanel {...props} />;
 }
 
+const media = createMediaQueryMock();
 function setWidth(w: number) {
+  media.setMatches('(max-width: 767px)', w < 768);
   Object.defineProperty(window, 'innerWidth', { configurable: true, value: w });
 }
 
 describe('AdvancedFiltersPanel', () => {
   const original = window.innerWidth;
-  afterEach(() => setWidth(original));
+  beforeEach(() => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(media.matchMedia);
+  });
+  afterEach(() => {
+    setWidth(original);
+    vi.restoreAllMocks();
+  });
 
   it('desktop: renders the inline panel only — no modal overlay', async () => {
     setWidth(1440);

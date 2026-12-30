@@ -1,3 +1,5 @@
+import { useCulturalContext } from '@/hooks/useCulturalGraph';
+import { CulturalContextRail } from '@/components/cultural/CulturalContextRail';
 import { TravelMeetLink } from '@/components/travel-meet/TravelMeetLink';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useParams } from 'react-router';
@@ -115,6 +117,7 @@ export default function EventDetail() {
   }, [redirectEventSlug, navigate]);
 
   const { data: tripStatus } = useEntityTripStatus('event', event?.id);
+  const { data: culturalContext = [] } = useCulturalContext('event', event?.id);
   useTrackView({
     type: 'event',
     slug: event?.slug,
@@ -670,6 +673,7 @@ export default function EventDetail() {
               className={`grid items-start gap-6 ${sections.length > 1 ? 'lg:grid-cols-2' : ''} [&>#programme]:lg:col-span-2 [&>#itinerary]:lg:col-span-2`}
             >
               <SingleSectionList sections={sections} />
+              <CulturalContextRail context={culturalContext} />
             </div>
           </>
         }

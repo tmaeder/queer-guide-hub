@@ -269,6 +269,9 @@ export default tseslint.config(
       // this data module; components take them as props. Same class of
       // exception as the OAuth brand SVGs.
       'src/lib/flags/**',
+      // Historic marks and derived cultural themes: exact colors are factual
+      // inputs, kept in one audited module rather than page components.
+      'src/lib/cultural/**',
       // Deterministic avatar SVG fallback — monochrome dark-gray steps; concrete
       // hex is required by the SVG data-URI (CSS vars don't resolve there).
       'src/lib/avatar.ts',
@@ -564,6 +567,7 @@ export default tseslint.config(
       'src/lib/stiRisk.ts',
       // Pride-flag + hanky-code data — see the note in the block above.
       'src/lib/flags/**',
+      'src/lib/cultural/**',
       'src/config/mapStyle.ts',
       'src/config/contentTypeRegistry.ts',
       'src/config/submissionRegistry.ts',

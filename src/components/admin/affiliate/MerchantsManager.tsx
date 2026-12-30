@@ -126,7 +126,8 @@ export function MerchantsManager({
       .select('api_key_env, config')
       .eq('id', m.merchant_id)
       .single()
-      .then(({ data }: { data: { api_key_env: string | null; config: unknown } | null }) => {
+      .overrideTypes<{ api_key_env: string | null; config: unknown }, { merge: false }>()
+      .then(({ data }) => {
         setForm({
           provider: m.provider,
           slug: m.slug,

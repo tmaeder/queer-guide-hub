@@ -12,11 +12,14 @@
  * Update the limits intentionally — bumping them silently defeats the check.
  */
 
+import { gzipSync } from 'node:zlib';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { brotliCompressSync } from 'node:zlib';
 
-const dist = 'dist/assets/js';
+// Optional output directory lets local comparisons use isolated builds.
+const buildDir = process.argv[2] || 'dist';
+const dist = join(buildDir, 'assets/js');
 const files = readdirSync(dist);
 
 const PUBLIC_ROUTE_LIMITS = {
@@ -151,9 +154,11 @@ const closure = staticClosure([
 ]);
 
 let closureKb = 0;
+let closureGzipKb = 0;
 for (const f of closure) {
   try {
     closureKb += statSync(join(dist, f)).size / 1024;
+    closureGzipKb += gzipSync(readFileSync(join(dist, f))).length / 1024;
   } catch {
     /* removed between listing and stat — ignore */
   }
@@ -349,7 +354,7 @@ const MAX_CITIES_PER_CHUNK = 30;
 // — with no failed request, no console error and a green deploy. That shipped
 // undetected for two days. src/config/maplibreWorker.ts bundles it explicitly;
 // this asserts the bundling actually happened.
-const allAssets = readdirSync('dist/assets', { recursive: true }).map(String);
+const allAssets = readdirSync(join(buildDir, 'assets'), { recursive: true }).map(String);
 const workerAssets = allAssets.filter((f) => /maplibre-gl-worker/.test(f) && f.endsWith('.js'));
 
 if (workerAssets.length === 0) {
@@ -362,7 +367,7 @@ if (workerAssets.length === 0) {
     // The upstream worker imports ./maplibre-gl-shared.mjs (~478 KB) as a
     // sibling. If that survives as a bare specifier the worker is not
     // self-contained and the import 404s at runtime — same blank map.
-    const contents = readFileSync(join('dist/assets', f), 'utf8');
+    const contents = readFileSync(join(buildDir, 'assets', f), 'utf8');
     if (/["']\.\/maplibre-gl-shared\.mjs["']/.test(contents)) {
       console.error(
         `::error::MapLibre worker ${f} still imports "./maplibre-gl-shared.mjs" — the sibling was not bundled in and will 404 at runtime.`,
@@ -404,5 +409,5 @@ if (failed) {
 }
 
 console.log(
-  `Bundle shape OK (${files.filter((f) => f.endsWith('.js')).length} JS chunks scanned; entry closure ${closure.size} chunks / ${closureKb.toFixed(0)}KB raw).`,
+  `Bundle shape OK (${files.filter((f) => f.endsWith('.js')).length} JS chunks scanned; entry closure ${closure.size} chunks / ${closureKb.toFixed(0)}KB raw / ${closureGzipKb.toFixed(0)}KB gzip).`,
 );

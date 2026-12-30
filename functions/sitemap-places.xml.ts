@@ -20,7 +20,16 @@ export const onRequest: PagesFunction<Env> = withEdgeCache(async ({ env }) => {
     'slug=not.is.null&seo_indexable=eq.true&duplicate_of_id=is.null&shell_status=not.in.(ghost,merged)';
   const [cities, countries] = await Promise.all([
     fetchRows(env, 'cities', 'slug,updated_at', geoFilter),
-    fetchRows(env, 'countries', 'slug,updated_at', geoFilter),
+    // The view is the database-owned publication predicate. Keeping country
+    // eligibility out of a duplicated query string prevents sitemap drift.
+    fetchRows(
+      env,
+      'country_sitemap_entries',
+      'slug,updated_at',
+      'slug=not.is.null',
+      undefined,
+      'slug.asc',
+    ),
   ]);
   const entries: SitemapEntry[] = [];
 

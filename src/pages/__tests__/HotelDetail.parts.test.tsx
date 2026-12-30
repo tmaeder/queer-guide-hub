@@ -1,3 +1,8 @@
+import i18next from 'i18next';
+
+const testI18n = i18next.createInstance();
+void testI18n.init({ lng: 'en', resources: { en: { translation: {} } }, initAsync: false });
+const testT = testI18n.getFixedT('en');
 /**
  * @vitest-environment jsdom
  */
@@ -54,11 +59,11 @@ describe('HotelDetail.parts', () => {
     expect(container).toBeTruthy();
   });
   it('HotelOverview renders', () => {
-    const { container } = render(<HotelOverview hotel={hotel} t={(_k, d) => d ?? _k} />);
+    const { container } = render(<HotelOverview hotel={hotel} t={testT} />);
     expect(container).toBeTruthy();
   });
   it('HotelSidebar renders', () => {
-    const { container } = render(<HotelSidebar hotel={hotel} t={(_k, d) => d ?? _k} />);
+    const { container } = render(<HotelSidebar hotel={hotel} t={testT} />);
     expect(container).toBeTruthy();
   });
   it('HotelPhotos renders', () => {

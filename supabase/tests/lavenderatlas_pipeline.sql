@@ -1,0 +1,45 @@
+BEGIN;
+DO $$
+DECLARE p uuid; r uuid; s public.ingestion_staging%rowtype; payload jsonb; result jsonb; fake text:='00000000-0000-4000-8000-000000009991'; new_id uuid; state jsonb; n text;
+BEGIN
+ SELECT id INTO p FROM public.pipeline_definitions WHERE name='lavenderatlas-weekly-sync';
+ r:=public.start_lavenderatlas_pipeline(p,'{"dry_run":true,"triggered_by":"transaction-test"}');
+ IF public.start_lavenderatlas_pipeline(p,'{"dry_run":true}')<>r THEN RAISE EXCEPTION 'overlapping run'; END IF;
+ SELECT * INTO s FROM public.ingestion_staging WHERE source_name='lavenderatlas' AND target_table='venues' AND disposition IN ('inserted','updated') AND target_record_id IS NOT NULL LIMIT 1;
+ payload:=jsonb_build_object('table',s.target_table,'raw',s.raw_data,'normalized',s.normalized_data,'needs_review',false);
+ result:=public.stage_lavenderatlas_batch(r,jsonb_build_array(payload));
+ IF (result->>'unchanged')::integer<>1 THEN RAISE EXCEPTION 'unchanged row reopened: %',result; END IF;
+ payload:=jsonb_set(payload,'{normalized,sourceId}',to_jsonb(fake));
+ payload:=jsonb_set(payload,'{raw,id}',to_jsonb(fake));
+ result:=public.stage_lavenderatlas_batch(r,jsonb_build_array(payload));
+ IF (result->>'inserted')::integer<>1 THEN RAISE EXCEPTION 'new insert failed: %',result; END IF;
+ result:=public.stage_lavenderatlas_batch(r,jsonb_build_array(payload));
+ IF (result->>'unchanged')::integer<>1 THEN RAISE EXCEPTION 'idempotence failed: %',result; END IF;
+ SELECT id INTO new_id FROM public.ingestion_staging WHERE source_name='lavenderatlas' AND source_entity_id=fake;
+ UPDATE public.ingestion_staging SET ai_validation_status='approved',ai_confidence_score=.99,review_status='auto' WHERE id=new_id;
+ PERFORM public.record_lavenderatlas_dedup(r,new_id,jsonb_build_object('decision','duplicate','matchId',s.target_record_id,'matchType','name_proximity','score',1,'action','merge'));
+ IF public.gate_lavenderatlas_batch(r,'venues',10)<>1 THEN RAISE EXCEPTION 'review gate failed'; END IF;
+ result:=public.commit_lavenderatlas_batch(r,'venues',10);
+ IF (result->>'items_processed')::integer<>1 OR (result->>'items_failed')::integer<>0 THEN RAISE EXCEPTION 'scoped commit failed: %',result; END IF;
+ result:=public.commit_lavenderatlas_batch(r,'venues',10);
+ IF (result->>'items_processed')::integer<>0 THEN RAISE EXCEPTION 'commit replay duplicated'; END IF;
+ UPDATE public.ingestion_staging SET reviewed_at=now() WHERE id=new_id;
+ payload:=jsonb_set(payload,'{raw,name}','"Changed upstream name"');
+ result:=public.stage_lavenderatlas_batch(r,jsonb_build_array(payload));
+ IF (result->>'proposed')::integer<>1 OR EXISTS(SELECT 1 FROM public.ingestion_staging WHERE id=new_id AND raw_data->>'name'='Changed upstream name') THEN RAISE EXCEPTION 'manual decision overwritten'; END IF;
+ result:=public.stage_lavenderatlas_batch(r,jsonb_build_array(payload));
+ IF (result->>'unchanged')::integer<>1 THEN RAISE EXCEPTION 'repeat proposal not idempotent: %',result; END IF;
+ state:=public.claim_resumable_pipeline_node(r,'source',0);
+ IF state IS NULL OR public.claim_resumable_pipeline_node(r,'source',0) IS NOT NULL THEN RAISE EXCEPTION 'batch lease failed'; END IF;
+ IF NOT public.checkpoint_resumable_pipeline_node(r,'source',0,'{"offset":1}',true,0) THEN RAISE EXCEPTION 'checkpoint rejected'; END IF;
+ IF public.checkpoint_resumable_pipeline_node(r,'source',0,'{"offset":2}',false,0) THEN RAISE EXCEPTION 'stale checkpoint accepted'; END IF;
+ IF public.claim_resumable_pipeline_node(r,'source',1) IS NULL THEN RAISE EXCEPTION 'lease not released'; END IF;
+ IF NOT public.checkpoint_resumable_pipeline_node(r,'source',1,'{"offset":2}',false,0) THEN RAISE EXCEPTION 'completion rejected'; END IF;
+ FOREACH n IN ARRAY ARRAY['venues-validate','venues-deduplicate','venues-review','venues-commit','events-validate','events-deduplicate','events-review','events-commit'] LOOP
+  IF public.claim_resumable_pipeline_node(r,n,0) IS NULL THEN RAISE EXCEPTION 'downstream not ready: %',n; END IF;
+  PERFORM public.checkpoint_resumable_pipeline_node(r,n,0,'{}',false,0);
+ END LOOP;
+ IF NOT EXISTS(SELECT 1 FROM public.pipeline_runs WHERE id=r AND status='completed') THEN RAISE EXCEPTION 'run incomplete'; END IF;
+END $$;
+ROLLBACK;
+SELECT 'PASS: idempotence, preserved corrections, proposal dedup, leases, revision fencing and downstream completion' AS result;

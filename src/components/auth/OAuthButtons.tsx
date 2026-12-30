@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { useState } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Button } from '@/components/ui/button';
@@ -40,8 +41,13 @@ export function OAuthButtons({ onError }: Props) {
     const { error } = await signInWithOAuth('apple');
     if (error) {
       setLoading(false);
-      onError?.(error.message ?? t('auth.errors.oauthFailed', 'Sign-in failed. Please try again.'));
-      emit('step_validation_error', { provider: 'apple', metadata: { error: error.message } });
+      onError?.(
+        errorMessage(error) ?? t('auth.errors.oauthFailed', 'Sign-in failed. Please try again.'),
+      );
+      emit('step_validation_error', {
+        provider: 'apple',
+        metadata: { error: errorMessage(error) },
+      });
     }
     // success → browser redirects to provider; no further action here
   };

@@ -451,7 +451,7 @@ export function validateCMSContent(data: Record<string, unknown>): ValidationRes
 export function validateImportRow(
   row: Record<string, string>,
   rowIndex: number,
-  contentType: string,
+  _contentType: string,
   requiredFields: string[] = [],
 ): ValidationError[] {
   const errors: ValidationError[] = [];

@@ -31,7 +31,8 @@ export function AssetVersionSidebar({ detail }: { detail: MediaDetailData }) {
       const { data, error } = await untypedFrom(table)
         .select(cols)
         .or(`version_group_id.eq.${groupId},id.eq.${detail.id}`)
-        .order('version', { ascending: false });
+        .order('version', { ascending: false })
+        .overrideTypes<VersionRow[], { merge: false }>();
       if (error) throw error;
       const rows = (data as VersionRow[]) ?? [];
       // De-dup (an asset can match both predicates) and guarantee the current row is present.

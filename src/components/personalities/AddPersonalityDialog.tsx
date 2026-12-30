@@ -1,3 +1,4 @@
+import type { Candidate } from './PersonalitySelectionDialog';
 import { useState, useCallback, useRef } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Button } from '@/components/ui/button';
@@ -115,9 +116,7 @@ export function AddPersonalityDialog({ onSuccess }: AddPersonalityDialogProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [lookupLoading, setLookupLoading] = useState(false);
   const [selectionDialogOpen, setSelectionDialogOpen] = useState(false);
-  const [candidates, setCandidates] = useState<
-    Array<{ id: string; name: string; description?: string }>
-  >([]);
+  const [candidates, setCandidates] = useState<Candidate[]>([]);
 
   // Per-field validation errors. Keyed by field name; empty/undefined ⇒ no error.
   const [fieldErrors, setFieldErrors] = useState<{
@@ -306,11 +305,7 @@ export function AddPersonalityDialog({ onSuccess }: AddPersonalityDialogProps) {
     }
   };
 
-  const handleCandidateSelection = async (candidate: {
-    id: string;
-    name: string;
-    description?: string;
-  }) => {
+  const handleCandidateSelection = async (candidate: Candidate) => {
     setLookupLoading(true);
 
     try {
@@ -342,21 +337,56 @@ export function AddPersonalityDialog({ onSuccess }: AddPersonalityDialogProps) {
   const prefillFormData = (personalityData: Record<string, unknown>) => {
     setFormData((prev) => ({
       ...prev,
-      name: personalityData.name || prev.name,
-      description: personalityData.description || prev.description,
-      bio: personalityData.bio || prev.bio,
-      birth_date: personalityData.birth_date || prev.birth_date,
-      death_date: personalityData.death_date || prev.death_date,
-      death_place: personalityData.death_place || prev.death_place,
+      name:
+        typeof personalityData.name === 'string' && personalityData.name
+          ? personalityData.name
+          : prev.name,
+      description:
+        typeof personalityData.description === 'string' && personalityData.description
+          ? personalityData.description
+          : prev.description,
+      bio:
+        typeof personalityData.bio === 'string' && personalityData.bio
+          ? personalityData.bio
+          : prev.bio,
+      birth_date:
+        typeof personalityData.birth_date === 'string' && personalityData.birth_date
+          ? personalityData.birth_date
+          : prev.birth_date,
+      death_date:
+        typeof personalityData.death_date === 'string' && personalityData.death_date
+          ? personalityData.death_date
+          : prev.death_date,
+      death_place:
+        typeof personalityData.death_place === 'string' && personalityData.death_place
+          ? personalityData.death_place
+          : prev.death_place,
       is_living:
-        personalityData.is_living !== undefined ? personalityData.is_living : prev.is_living,
-      profession: personalityData.profession || prev.profession,
-      nationality: personalityData.nationality || prev.nationality,
-      birth_place: personalityData.birth_place || prev.birth_place,
-      image_url: personalityData.image_url || prev.image_url,
-      website_url: personalityData.website_url || prev.website_url,
+        typeof personalityData.is_living === 'boolean' ? personalityData.is_living : prev.is_living,
+      profession:
+        typeof personalityData.profession === 'string' && personalityData.profession
+          ? personalityData.profession
+          : prev.profession,
+      nationality:
+        typeof personalityData.nationality === 'string' && personalityData.nationality
+          ? personalityData.nationality
+          : prev.nationality,
+      birth_place:
+        typeof personalityData.birth_place === 'string' && personalityData.birth_place
+          ? personalityData.birth_place
+          : prev.birth_place,
+      image_url:
+        typeof personalityData.image_url === 'string' && personalityData.image_url
+          ? personalityData.image_url
+          : prev.image_url,
+      website_url:
+        typeof personalityData.website_url === 'string' && personalityData.website_url
+          ? personalityData.website_url
+          : prev.website_url,
       fields:
-        personalityData.fields && personalityData.fields.length > 0
+        Array.isArray(personalityData.fields) &&
+        personalityData.fields.every((field) => typeof field === 'string') &&
+        personalityData.fields.length > 0
           ? personalityData.fields
           : prev.fields,
     }));
@@ -367,10 +397,10 @@ export function AddPersonalityDialog({ onSuccess }: AddPersonalityDialogProps) {
     });
 
     // Auto-resolve nationality and birth_place from prefilled data
-    if (personalityData.nationality) {
+    if (typeof personalityData.nationality === 'string') {
       handleNationalityChange(personalityData.nationality);
     }
-    if (personalityData.birth_place) {
+    if (typeof personalityData.birth_place === 'string') {
       handleBirthPlaceChange(personalityData.birth_place);
     }
   };
@@ -419,7 +449,11 @@ export function AddPersonalityDialog({ onSuccess }: AddPersonalityDialogProps) {
     setLoading(true);
 
     try {
-      const personalityData: Record<string, unknown> = {
+      const personalityData: typeof formData & {
+        social_links: Record<string, never>;
+        country_id?: string;
+        city_id?: string;
+      } = {
         ...formData,
         social_links: {},
       };

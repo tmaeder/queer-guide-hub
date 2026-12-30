@@ -233,7 +233,7 @@ describe('STATIC_ROUTE_BODY', () => {
   // A crawler body exists to give the bot somewhere to go next. Sending it to a
   // page that resolves to DEFAULT_META wastes the link and puts another
   // homepage-titled URL in the index. This caught 7 at introduction, including
-  // all three /community/* targets of the /people body — the /people SEO fix
+  // all three community targets of the /people body — the /people SEO fix
   // had moved the same defect one hop down without anyone noticing.
   const bodyLinks = Object.entries(STATIC_ROUTE_BODY).flatMap(([key, body]) =>
     (body.links ?? []).map((l) => ({ from: key, href: trimTrailingSlashes(l.href.split('?')[0]) })),

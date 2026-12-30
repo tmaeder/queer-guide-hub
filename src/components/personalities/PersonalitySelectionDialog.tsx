@@ -6,7 +6,7 @@ import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/ca
 import { Badge } from '@/components/ui/badge';
 import { User, Calendar, Briefcase, MapPin } from '@/components/icons';
 
-interface Candidate {
+export interface Candidate {
   id: string;
   title: string;
   description: string;

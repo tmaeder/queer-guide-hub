@@ -80,7 +80,7 @@ async function extractPdf(file: File): Promise<ExtractedContent> {
     const page = await pdf.getPage(i);
     const content = await page.getTextContent();
     const pageText = content.items
-      .map((item: { str?: string }) => item.str || '')
+      .map((item) => ('str' in item ? item.str : ''))
       .join(' ')
       .trim();
     if (pageText) textParts.push(pageText);
@@ -114,7 +114,7 @@ async function renderPdfPage(page: PDFPageProxy): Promise<Blob> {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw unreadable('Canvas 2D context unavailable');
 
-  await page.render({ canvasContext: ctx, viewport: scaledViewport }).promise;
+  await page.render({ canvas, canvasContext: ctx, viewport: scaledViewport }).promise;
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(

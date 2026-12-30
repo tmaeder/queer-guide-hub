@@ -27,9 +27,9 @@ describe('FieldDiffView', () => {
     expect(screen.getByText('31')).toBeInTheDocument();
   });
 
-  it('formats null/undefined as em-dash', () => {
-    render(<FieldDiffView diffs={[{ field: 'x', oldValue: 'a', newValue: null }]} />);
-    expect(screen.getByText('—')).toBeInTheDocument();
+  it.each([null, undefined])('labels a missing proposed value (%s)', (newValue) => {
+    render(<FieldDiffView diffs={[{ field: 'x', oldValue: 'a', newValue }]} />);
+    expect(screen.getByLabelText('Not provided')).toBeInTheDocument();
   });
 });
 

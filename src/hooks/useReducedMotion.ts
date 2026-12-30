@@ -1,22 +1,21 @@
 import { useSyncExternalStore } from 'react';
 
-const QUERY = '(prefers-reduced-motion: reduce)';
+import { createMediaQueryStore } from '@/lib/mediaQueryStore';
+
+const motion = createMediaQueryStore('(prefers-reduced-motion: reduce)');
 
 function subscribe(onChange: () => void) {
-  const mql = window.matchMedia(QUERY);
-  mql.addEventListener('change', onChange);
+  const unsubscribe = motion.subscribe(onChange);
   const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   return () => {
-    mql.removeEventListener('change', onChange);
+    unsubscribe();
     observer.disconnect();
   };
 }
 
 function getSnapshot(): boolean {
-  return (
-    document.documentElement.classList.contains('reduce-motion') || window.matchMedia(QUERY).matches
-  );
+  return document.documentElement.classList.contains('reduce-motion') || motion.getSnapshot();
 }
 
 /**
@@ -25,5 +24,5 @@ function getSnapshot(): boolean {
  * framer import chained ~97 KB onto the entry chunk.
  */
 export function useReducedMotion(): boolean {
-  return useSyncExternalStore(subscribe, getSnapshot, () => false);
+  return useSyncExternalStore(subscribe, getSnapshot, motion.getServerSnapshot);
 }

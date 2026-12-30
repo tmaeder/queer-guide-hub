@@ -121,6 +121,44 @@ function cfRocketLoaderBypass(): Plugin {
   };
 }
 
+// Enforce boundaries using module IDs before chunks are minified or source maps
+// are uploaded/deleted. Chunk names alone miss code merged into the app entry.
+const DEFERRED_STARTUP_MODULES = [
+  '/src/components/trips/AddToTripDialog.tsx',
+  '/src/components/trips/CreateTripDialog.tsx',
+  '/src/components/trips/create/CityCountryAutocomplete.tsx',
+  '/src/hooks/usePageFetchers.ts',
+  '/src/components/notifications/SignalPanel.tsx',
+  '/src/components/audio/AudioMiniBar.tsx',
+];
+
+function enforceStartupBoundaries(): Plugin {
+  return {
+    name: 'startup-boundaries',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const queue = Object.values(bundle)
+        .filter((chunk) => chunk.type === 'chunk' && chunk.isEntry)
+        .map((chunk) => chunk.fileName);
+      const visited = new Set<string>();
+      while (queue.length) {
+        const name = queue.pop()!;
+        if (visited.has(name)) continue;
+        visited.add(name);
+        const chunk = bundle[name];
+        if (!chunk || chunk.type !== 'chunk') continue;
+        queue.push(...chunk.imports);
+        for (const id of Object.keys(chunk.modules)) {
+          const modulePath = id.replaceAll('\\', '/');
+          if (DEFERRED_STARTUP_MODULES.some((suffix) => modulePath.endsWith(suffix))) {
+            this.error(`Startup boundary violated: ${id} is statically reachable from ${name}`);
+          }
+        }
+      }
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   test: {
@@ -217,6 +255,7 @@ export default defineConfig(({ mode }) => ({
     react(),
     tailwindcss(),
     cfRocketLoaderBypass(),
+    enforceStartupBoundaries(),
     emitBuildIdFile(),
     injectBuildIdMeta(),
     inlineEntryCss(),
@@ -297,22 +336,18 @@ export default defineConfig(({ mode }) => ({
   // below — the maplibre worker emitted at 615 KB of tab-indented source until
   // this was set. Check the emitted size, not the config, after a vite bump.
   worker: {
-    rollupOptions: {
+    rolldownOptions: {
       output: { minify: mode === 'production' },
     },
   },
-  esbuild:
-    mode === 'production'
-      ? {
-          drop: ['console', 'debugger'],
-          legalComments: 'none',
-        }
-      : {},
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        // Vendor chunking via rolldown's native `advancedChunks` (replaces the
-        // old `manualChunks` callback). We MUST use advancedChunks (not
+        minify:
+          mode === 'production' ? { compress: { dropConsole: true, dropDebugger: true } } : false,
+        comments: mode === 'production' ? { legal: false } : undefined,
+        // Vendor chunking via rolldown's native `codeSplitting` (replaces the
+        // old `manualChunks` callback). We MUST use codeSplitting (not
         // manualChunks) because the Vite/rolldown `__vitePreload` runtime helper
         // is a virtual module (`\0vite/preload-helper.js`) emitted natively by
         // rolldown — it does NOT pass through `manualChunks`. Left to itself
@@ -327,7 +362,7 @@ export default defineConfig(({ mode }) => ({
         // former manualChunks if-chain (e.g. d3-* → `graph` before `recharts`).
         // minSize/minShareCount floors force every matched module into its group
         // regardless of size or how many entries use it (manualChunks semantics).
-        advancedChunks: {
+        codeSplitting: {
           minSize: 0,
           minModuleSize: 0,
           minShareCount: 1,
@@ -440,7 +475,7 @@ export default defineConfig(({ mode }) => ({
       },
     },
     cssCodeSplit: true,
-    minify: mode === 'production' ? 'esbuild' : false,
+    minify: mode === 'production' ? 'oxc' : false,
     // Strip heavy route-only chunks from the entry's modulepreload list.
     // These get loaded lazily by the routes that need them; preloading on
     // every page wastes ~600 KB on first paint.

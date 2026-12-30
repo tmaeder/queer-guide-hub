@@ -226,6 +226,7 @@ export const personalityFields: FieldConfig[] = [
     readOnly: true,
     filterable: true,
     listColumn: true,
+    essentialInList: true,
   },
   // Hidden FKs
   { name: 'city_id', label: 'City Reference', type: 'text', group: 'external', hidden: true },

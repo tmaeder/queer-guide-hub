@@ -198,6 +198,9 @@ export const MapShell = ({
     if (config.filters.includes('accessibility') && f.accessible) out.accessible = f.accessible;
     if (config.filters.includes('queer-owned') && f.queerOwned) out.queerOwned = f.queerOwned;
     if (config.filters.includes('era') && f.era) out.era = f.era;
+    if (config.filters.includes('culture') && f.culturalNodeIds?.length) {
+      out.culturalNodeIds = f.culturalNodeIds;
+    }
     if (f.search) out.search = f.search;
     // Quick filters are available on every command-bar surface, independent of
     // the preset's filter list, so pass them through unconditionally.

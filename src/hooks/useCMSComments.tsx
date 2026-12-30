@@ -40,7 +40,7 @@ export function useCMSComments(): UseCMSCommentsReturn {
 
     try {
       const { data, error: fetchError } = await supabase
-        .from('cms_review_comments' as 'venues')
+        .from('cms_review_comments')
         .select('*')
         .eq('source_table', sourceTable)
         .eq('source_id', sourceId)
@@ -49,22 +49,30 @@ export function useCMSComments(): UseCMSCommentsReturn {
       if (fetchError) throw fetchError;
 
       // Resolve author info
-      const actorIds = [...new Set((data || []).filter((c: Record<string, unknown>) => c.created_by).map((c: Record<string, unknown>) => c.created_by as string))];
+      const actorIds = [
+        ...new Set((data || []).filter((c) => c.created_by).map((c) => c.created_by as string)),
+      ];
       let profileMap = new Map<string, { display_name?: string; email?: string }>();
 
       if (actorIds.length > 0) {
         const { data: profiles } = await supabase
-          .from('profiles' as 'venues')
+          .from('profiles')
           .select('user_id, display_name, email')
           .in('user_id', actorIds);
 
         profileMap = new Map(
-          (profiles || []).map((p: Record<string, unknown>) => [p.user_id as string, { display_name: p.display_name as string | undefined, email: p.email as string | undefined }])
+          (profiles || []).map((p) => [
+            p.user_id as string,
+            {
+              display_name: p.display_name as string | undefined,
+              email: p.email as string | undefined,
+            },
+          ]),
         );
       }
 
       // Build threaded structure
-      const allComments = (data || []).map((c: Record<string, unknown>) => ({
+      const allComments = (data || []).map((c) => ({
         ...c,
         author: c.created_by ? profileMap.get(c.created_by) : undefined,
         replies: [],
@@ -73,9 +81,9 @@ export function useCMSComments(): UseCMSCommentsReturn {
       // Organize into tree
       const topLevel: CMSReviewComment[] = [];
       const byId = new Map<string, CMSReviewComment>();
-      allComments.forEach(c => byId.set(c.id, c));
+      allComments.forEach((c) => byId.set(c.id, c));
 
-      allComments.forEach(c => {
+      allComments.forEach((c) => {
         if (c.parent_comment_id && byId.has(c.parent_comment_id)) {
           const parent = byId.get(c.parent_comment_id)!;
           if (!parent.replies) parent.replies = [];
@@ -94,19 +102,18 @@ export function useCMSComments(): UseCMSCommentsReturn {
     }
   }, []);
 
-  const addComment = useCallback(async (
-    sourceTable: string,
-    sourceId: string,
-    body: string,
-    type: CommentType = 'comment',
-    parentId?: string,
-  ): Promise<boolean> => {
-    if (!user || !body.trim()) return false;
+  const addComment = useCallback(
+    async (
+      sourceTable: string,
+      sourceId: string,
+      body: string,
+      type: CommentType = 'comment',
+      parentId?: string,
+    ): Promise<boolean> => {
+      if (!user || !body.trim()) return false;
 
-    try {
-      const { error: insertError } = await supabase
-        .from('cms_review_comments' as 'venues')
-        .insert({
+      try {
+        const { error: insertError } = await supabase.from('cms_review_comments').insert({
           source_table: sourceTable,
           source_id: sourceId,
           body: body.trim(),
@@ -115,45 +122,50 @@ export function useCMSComments(): UseCMSCommentsReturn {
           created_by: user.id,
         });
 
-      if (insertError) throw insertError;
+        if (insertError) throw insertError;
 
-      // Reload comments
-      await loadComments(sourceTable, sourceId);
-      return true;
-    } catch (err) {
-      console.error('Error adding comment:', err);
-      setError((err as Error).message);
-      return false;
-    }
-  }, [user, loadComments]);
+        // Reload comments
+        await loadComments(sourceTable, sourceId);
+        return true;
+      } catch (err) {
+        console.error('Error adding comment:', err);
+        setError((err as Error).message);
+        return false;
+      }
+    },
+    [user, loadComments],
+  );
 
-  const resolveComment = useCallback(async (commentId: string): Promise<boolean> => {
-    if (!user) return false;
+  const resolveComment = useCallback(
+    async (commentId: string): Promise<boolean> => {
+      if (!user) return false;
 
-    try {
-      const { error: updateError } = await supabase
-        .from('cms_review_comments' as 'venues')
-        .update({
-          resolved: true,
-          resolved_by: user.id,
-          resolved_at: new Date().toISOString(),
-        })
-        .eq('id', commentId);
+      try {
+        const { error: updateError } = await supabase
+          .from('cms_review_comments')
+          .update({
+            resolved: true,
+            resolved_by: user.id,
+            resolved_at: new Date().toISOString(),
+          })
+          .eq('id', commentId);
 
-      if (updateError) throw updateError;
+        if (updateError) throw updateError;
 
-      setComments(prev => updateCommentResolved(prev, commentId, true, user.id));
-      return true;
-    } catch (err) {
-      console.error('Error resolving comment:', err);
-      return false;
-    }
-  }, [user]);
+        setComments((prev) => updateCommentResolved(prev, commentId, true, user.id));
+        return true;
+      } catch (err) {
+        console.error('Error resolving comment:', err);
+        return false;
+      }
+    },
+    [user],
+  );
 
   const unresolveComment = useCallback(async (commentId: string): Promise<boolean> => {
     try {
       const { error: updateError } = await supabase
-        .from('cms_review_comments' as 'venues')
+        .from('cms_review_comments')
         .update({
           resolved: false,
           resolved_by: null,
@@ -163,7 +175,7 @@ export function useCMSComments(): UseCMSCommentsReturn {
 
       if (updateError) throw updateError;
 
-      setComments(prev => updateCommentResolved(prev, commentId, false, null));
+      setComments((prev) => updateCommentResolved(prev, commentId, false, null));
       return true;
     } catch (err) {
       console.error('Error unresolving comment:', err);
@@ -189,9 +201,14 @@ function updateCommentResolved(
   resolved: boolean,
   resolvedBy: string | null,
 ): CMSReviewComment[] {
-  return comments.map(c => {
+  return comments.map((c) => {
     if (c.id === id) {
-      return { ...c, resolved, resolved_by: resolvedBy, resolved_at: resolved ? new Date().toISOString() : undefined };
+      return {
+        ...c,
+        resolved,
+        resolved_by: resolvedBy ?? undefined,
+        resolved_at: resolved ? new Date().toISOString() : undefined,
+      };
     }
     if (c.replies?.length) {
       return { ...c, replies: updateCommentResolved(c.replies, id, resolved, resolvedBy) };

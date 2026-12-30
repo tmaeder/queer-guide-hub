@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { nullableRpc } from '@/integrations/supabase/nullable-rpc';
 import { updateRowsBy } from '@/hooks/usePageFetchers';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -62,7 +62,7 @@ export function UserModerationActions({
 
       if (error) throw error;
 
-      await supabase.rpc('log_security_event', {
+      await nullableRpc('log_security_event', {
         p_event_type: `USER_${pendingAction.toUpperCase()}`,
         p_user_id: null,
         p_metadata: {

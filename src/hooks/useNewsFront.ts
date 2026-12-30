@@ -47,7 +47,7 @@ interface FrontParams {
 
 async function callNewsFront(params: FrontParams): Promise<NewsFrontArticle[]> {
   // get_news_front isn't in the generated types.ts — bridge via untypedRpc.
-  const { data, error } = await untypedRpc<NewsFrontArticle[]>('get_news_front', params);
+  const { data, error } = await untypedRpc<NewsFrontArticle[]>('get_news_front', { ...params });
   if (error) throw error;
   return data ?? [];
 }

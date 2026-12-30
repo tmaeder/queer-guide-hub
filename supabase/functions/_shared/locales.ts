@@ -25,9 +25,9 @@
  */
 
 /** Every locale the site serves, English included. Mirrors SUPPORTED_LOCALES. */
-export const SUPPORTED_LOCALES = [
-  'en', 'es', 'fr', 'de', 'pt', 'it', 'ru', 'zh', 'ja', 'ko', 'ar',
-] as const
+import { SHIPPED_LOCALES, TRANSLATION_TARGET_LOCALES } from './supported-locales.ts'
+
+export const SUPPORTED_LOCALES = SHIPPED_LOCALES
 
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number]
 
@@ -38,9 +38,7 @@ export const DEFAULT_LOCALE: SupportedLocale = 'en'
  * Valid targets for the translation pipeline: every supported locale except
  * the source. Derived, never retyped — the two lists cannot disagree.
  */
-export const TRANSLATION_LOCALES: readonly string[] = SUPPORTED_LOCALES.filter(
-  (l) => l !== DEFAULT_LOCALE,
-)
+export const TRANSLATION_LOCALES: readonly string[] = TRANSLATION_TARGET_LOCALES
 
 /** True for a locale the pipeline may write into a `*_i18n` column. */
 export function isTranslationLocale(value: string): boolean {

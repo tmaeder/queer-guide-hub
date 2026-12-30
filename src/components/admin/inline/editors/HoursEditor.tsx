@@ -77,7 +77,7 @@ function fromInitial(value: unknown): HoursMap {
  *  metadata the admin didn't touch. */
 function toPersisted(map: HoursMap, original: unknown): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  const dayKeys = new Set(DAYS.map((d) => d.key));
+  const dayKeys = new Set<string>(DAYS.map((d) => d.key));
   if (original && typeof original === 'object') {
     for (const [k, v] of Object.entries(original as Record<string, unknown>)) {
       // Strip the per-day keys (we rewrite them below) and `regular` (the

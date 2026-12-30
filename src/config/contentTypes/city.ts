@@ -168,6 +168,7 @@ export const cityFields: FieldConfig[] = [
     hidden: true,
     virtual: true,
     listColumn: true,
+    essentialInList: true,
     listRender: (row) => {
       const c = row.countries as { name?: string } | null | undefined;
       return c?.name ?? null;
@@ -181,6 +182,7 @@ export const cityFields: FieldConfig[] = [
     hidden: true,
     virtual: true,
     listColumn: true,
+    essentialInList: true,
     listRender: (row) => {
       const c = row.countries as { equality_score?: number } | null | undefined;
       return c?.equality_score != null ? String(c.equality_score) : null;

@@ -332,7 +332,12 @@ export async function fetchVenueWithReviews<TVenue, TReview>(
   // latency to normal loads. (`venue_slug_redirects` isn't in the generated
   // types yet — cast, per the project's convention for new tables/RPCs.)
   const [primary, redirect] = await Promise.all([
-    supabase.from('venues').select(selectFields).eq('slug', slug).single(),
+    supabase
+      .from('venues')
+      .select(selectFields)
+      .eq('slug', slug)
+      .single()
+      .overrideTypes<TVenue & { id: string }, { merge: false }>(),
     untypedFrom('venue_slug_redirects').select('venue_id').eq('old_slug', slug).maybeSingle(),
   ]);
   const redirectVenueId = (redirect?.data as { venue_id?: string } | null)?.venue_id;
@@ -348,7 +353,12 @@ export async function fetchVenueWithReviews<TVenue, TReview>(
   }
   let { data: venueData, error: venueError } = primary;
   if (venueError && /uuid|invalid|no rows/i.test(venueError.message || '')) {
-    const fb = await supabase.from('venues').select(selectFields).eq('id', slug).single();
+    const fb = await supabase
+      .from('venues')
+      .select(selectFields)
+      .eq('id', slug)
+      .single()
+      .overrideTypes<TVenue & { id: string }, { merge: false }>();
     venueData = fb.data;
     venueError = fb.error;
   }
@@ -452,6 +462,7 @@ export async function fetchTagWithCategories(name: string) {
     .select('*')
     .eq('slug', name.toLowerCase())
     .eq('status', 'active')
+    .eq('restoration_review_required', false)
     .limit(1)
     .maybeSingle();
   let data = bySlug.data as Record<string, unknown> | null;
@@ -461,6 +472,7 @@ export async function fetchTagWithCategories(name: string) {
       .select('*')
       .ilike('name', name)
       .eq('status', 'active')
+      .eq('restoration_review_required', false)
       .limit(1)
       .maybeSingle();
     data = byName.data as Record<string, unknown> | null;
@@ -489,6 +501,7 @@ export async function fetchTagWithCategories(name: string) {
         .select('*')
         .eq('slug', canonicalSlug)
         .eq('status', 'active')
+        .eq('restoration_review_required', false)
         .limit(1)
         .maybeSingle();
       data = byRedirect.data as Record<string, unknown> | null;
@@ -513,8 +526,8 @@ export async function fetchTagWithCategories(name: string) {
     is_primary: boolean;
   };
   const cats: Cat[] = (catAssignments ?? [])
-    .map((a) => {
-      const c = (a as { tag_categories?: Cat | null }).tag_categories;
+    .map((a): Cat | null => {
+      const c = a.tag_categories;
       return c
         ? {
             id: c.id,
@@ -749,7 +762,7 @@ export async function fetchMarketplaceListingBundle<TListing, TReview>(
     throw error;
   }
   if (!listing) return null;
-  const typed = listing as TListing & { id: string };
+  const typed = listing as unknown as TListing & { id: string };
   const { data: reviews, error: reviewsError } = await supabase
     .from('marketplace_reviews')
     .select(`*, profiles:user_id (display_name, avatar_url)`)
@@ -915,7 +928,7 @@ export async function fetchUserPostInteractions<TLike, TComment>(
     .order('created_at', { ascending: false })
     .limit(20);
   const comments: TComment[] = (commentsData ?? []).map(
-    (c: Record<string, unknown> & { profiles?: { display_name?: string; avatar_url?: string } }) =>
+    (c) =>
       ({
         id: c.id,
         post_id: c.post_id,
@@ -1171,7 +1184,7 @@ export async function fetchAllUserFavorites(userId: string) {
   let articleIds: string[] = [];
 
   const savedView = await supabase
-    .from('saved_items' as 'venues')
+    .from('saved_items')
     .select('entity_type, entity_id')
     .eq('user_id', userId);
 
@@ -1208,10 +1221,10 @@ export async function fetchAllUserFavorites(userId: string) {
           // outside the current bbox — and this fetcher selected id columns
           // only, so there were no coordinates to map either way.
           .select(
-            'id, slug, name, description, image_url, location, rating, category, latitude, longitude',
+            'id, slug, name, description, images, location:city, rating:star_rating, category, latitude, longitude',
           )
           .in('id', venueIds)
-      : Promise.resolve({ data: [] as unknown[] }),
+      : Promise.resolve({ data: [] }),
     eventIds.length
       ? supabase
           .from('events')
@@ -1224,26 +1237,26 @@ export async function fetchAllUserFavorites(userId: string) {
             'id, slug, title, description, images, city, state, country, start_date, price_min, event_type, latitude, longitude, venues(latitude, longitude)',
           )
           .in('id', eventIds)
-      : Promise.resolve({ data: [] as unknown[] }),
+      : Promise.resolve({ data: [] }),
     listingIds.length
       ? supabase
           .from('marketplace_listings')
           .select('id, slug, title, description, images, location, price, category, business_name')
           .in('id', listingIds)
-      : Promise.resolve({ data: [] as unknown[] }),
+      : Promise.resolve({ data: [] }),
     articleIds.length
       ? supabase
           .from('news_articles')
           .select('id, slug, title, excerpt, image_url, category, published_at, views_count')
           .in('id', articleIds)
-      : Promise.resolve({ data: [] as unknown[] }),
+      : Promise.resolve({ data: [] }),
   ]);
 
   return {
-    venues: (venueData.data ?? []) as Array<Record<string, unknown>>,
-    events: (eventData.data ?? []) as Array<Record<string, unknown>>,
-    marketplace: (marketplaceData.data ?? []) as Array<Record<string, unknown>>,
-    news: (newsData.data ?? []) as Array<Record<string, unknown>>,
+    venues: (venueData.data ?? []).map((venue) => ({ ...venue, image_url: venue.images?.[0] })),
+    events: eventData.data ?? [],
+    marketplace: marketplaceData.data ?? [],
+    news: newsData.data ?? [],
   };
 }
 
@@ -1282,7 +1295,7 @@ export async function updateRowsBy(
 ): Promise<{ error: { message: string } | null }> {
   const { error } = await untypedFrom(table)
     .update(update as never)
-    .eq(match.col, match.val);
+    .filter(match.col, 'eq', match.val);
   return { error: error ? { message: error.message } : null };
 }
 

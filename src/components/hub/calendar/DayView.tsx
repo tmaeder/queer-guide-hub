@@ -11,8 +11,8 @@ import type { CalendarItem } from './types';
 export function DayView({ date, byDay }: { date: Date; byDay: Map<string, CalendarItem[]> }) {
   const { t } = useTranslation();
   const items = byDay.get(localDayKey(date)) ?? [];
-  const history = items.filter((i) => i.kind === 'history');
-  const rest = items.filter((i) => i.kind !== 'history');
+  const context = items.filter((i) => i.kind === 'history' || i.kind === 'news');
+  const rest = items.filter((i) => i.kind !== 'history' && i.kind !== 'news');
 
   if (items.length === 0) {
     return (
@@ -32,12 +32,12 @@ export function DayView({ date, byDay }: { date: Date; byDay: Map<string, Calend
         </div>
       )}
 
-      {history.length > 0 && (
+      {context.length > 0 && (
         <section className="flex flex-col gap-2">
           <h3 className="text-13 font-semibold uppercase tracking-wider text-muted-foreground">
-            {t('hub.calendar.onThisDay', { defaultValue: 'On this day in queer history' })}
+            {t('hub.calendar.context', { defaultValue: 'Queer history and saved news' })}
           </h3>
-          {history.map((item) => (
+          {context.map((item) => (
             <AgendaRow key={item.id} item={item} />
           ))}
         </section>

@@ -11,7 +11,9 @@ vi.mock('@/integrations/supabase/client', () => ({
 import { useCityImages } from '../useCityImages';
 
 describe('useCityImages', () => {
-  beforeEach(() => { vi.clearAllMocks(); });
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
 
   it('should start not loading with no error', () => {
     const { result } = renderHook(() => useCityImages());
@@ -32,7 +34,10 @@ describe('useCityImages', () => {
   });
 
   it('preserves curated imagery and permits an explicit refresh of quarantined imagery', async () => {
-    mockInvoke.mockResolvedValue({ data: { success: true, image_url: 'https://img.test/cleves.jpg' }, error: null });
+    mockInvoke.mockResolvedValue({
+      data: { success: true, image_url: 'https://img.test/cleves.jpg' },
+      error: null,
+    });
     const { result } = renderHook(() => useCityImages());
     await act(async () => {
       const curated = await result.current.fetchCityImage('city-1', 'Cleves', 'Germany', {
@@ -43,12 +48,16 @@ describe('useCityImages', () => {
     expect(mockInvoke).not.toHaveBeenCalled();
     await act(async () => {
       await result.current.fetchCityImage('city-1', 'Cleves', 'Germany', {
-        refresh: true, existing: { image_flagged: true },
+        refresh: true,
+        existing: { image_flagged: true },
       });
     });
-    expect(mockInvoke).toHaveBeenCalledWith('fetch-images', expect.objectContaining({
-      body: expect.objectContaining({ forceUpdate: true }),
-    }));
+    expect(mockInvoke).toHaveBeenCalledWith(
+      'fetch-images',
+      expect.objectContaining({
+        body: expect.objectContaining({ forceUpdate: true }),
+      }),
+    );
   });
 
   it('should fetch city image successfully', async () => {
@@ -57,7 +66,7 @@ describe('useCityImages', () => {
       error: null,
     });
     const { result } = renderHook(() => useCityImages());
-    let res: unknown;
+    let res: Awaited<ReturnType<ReturnType<typeof useCityImages>['fetchCityImage']>> | undefined;
     await act(async () => {
       res = await result.current.fetchCityImage('city-1', 'Zurich', 'Switzerland');
     });

@@ -1,0 +1,9 @@
+{
+  "items": [
+    { "id": "scene-harness", "title": "Leather body harness", "description": "A body harness designed for leather fetish parties.", "brand": "Example", "source_category": "harnesses" },
+    { "id": "generic-lube", "title": "Water-based personal lubricant", "description": "Unscented intimate lubricant for use with sex toys.", "source_category": "lubes" },
+    { "id": "generic-scissors", "title": "Safety scissors", "description": "Ordinary scissors for cutting packaging. Stocked by a queer retailer.", "brand": "Example", "source_category": "accessories" },
+    { "id": "pride-book", "title": "Queer community history", "description": "A nonfiction book about LGBTQ+ community organizing and pride history.", "source_category": "books" },
+    { "id": "ambiguous-product", "title": "Model X", "description": "New edition. Details unavailable.", "source_category": "other" }
+  ]
+}

@@ -19,7 +19,8 @@ export type MapFilterKey =
   | 'queer-owned'
   | 'price'
   | 'safety'
-  | 'era';
+  | 'era'
+  | 'culture';
 
 export interface MapShellFilters extends ExploreMapFilters {
   queerOwned?: boolean;

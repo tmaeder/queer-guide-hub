@@ -32,6 +32,14 @@ export function PropertyManager({ fields, columns, onChange }: Props) {
   const byName = new Map(available.map((f) => [f.name, f]));
   const shown = columns.filter((n) => byName.has(n));
   const hidden = available.filter((f) => !shown.includes(f.name)).map((f) => f.name);
+  const essential = new Set(available.filter((f) => f.essentialInList).map((f) => f.name));
+
+  const emit = (next: string[]) => {
+    const required = available
+      .filter((field) => essential.has(field.name))
+      .map((field) => field.name);
+    onChange([...required, ...next.filter((name) => !essential.has(name))]);
+  };
 
   const matches = (name: string) => {
     if (!query.trim()) return true;
@@ -44,7 +52,7 @@ export function PropertyManager({ fields, columns, onChange }: Props) {
     const next = [...shown];
     const [item] = next.splice(from, 1);
     next.splice(to, 0, item);
-    onChange(next);
+    emit(next);
   };
 
   const label = (name: string) => byName.get(name)?.label ?? name;
@@ -67,8 +75,8 @@ export function PropertyManager({ fields, columns, onChange }: Props) {
           variant="ghost"
           size="sm"
           className="h-7"
-          onClick={() => onChange([])}
-          disabled={shown.length === 0}
+          onClick={() => emit([])}
+          disabled={shown.every((name) => essential.has(name))}
         >
           Hide all
         </Button>
@@ -77,7 +85,7 @@ export function PropertyManager({ fields, columns, onChange }: Props) {
       {shown.length === 0 ? (
         <p className="text-sm text-muted-foreground py-1">No properties shown.</p>
       ) : (
-        <DragReorderList ids={shown} onReorder={onChange}>
+        <DragReorderList ids={shown} onReorder={emit}>
           {shown.map((name, i) =>
             matches(name) ? (
               <div key={name} className="py-1">
@@ -85,9 +93,13 @@ export function PropertyManager({ fields, columns, onChange }: Props) {
                   <Switch
                     checked
                     aria-label={`Hide ${label(name)}`}
-                    onCheckedChange={() => onChange(shown.filter((n) => n !== name))}
+                    disabled={essential.has(name)}
+                    onCheckedChange={() => emit(shown.filter((n) => n !== name))}
                   />
                   <span className="text-sm flex-1 min-w-0 truncate">{label(name)}</span>
+                  {essential.has(name) && (
+                    <span className="text-2xs text-muted-foreground">Always shown</span>
+                  )}
                   <Button
                     variant="ghost"
                     size="sm"
@@ -123,7 +135,7 @@ export function PropertyManager({ fields, columns, onChange }: Props) {
           variant="ghost"
           size="sm"
           className="h-7"
-          onClick={() => onChange(available.map((f) => f.name))}
+          onClick={() => emit(available.map((f) => f.name))}
           disabled={hidden.length === 0}
         >
           Show all
@@ -142,7 +154,7 @@ export function PropertyManager({ fields, columns, onChange }: Props) {
                   aria-label={`Show ${label(name)}`}
                   // Turning a property on appends it, so the newly shown column
                   // appears where the user is looking rather than mid-table.
-                  onCheckedChange={() => onChange([...shown, name])}
+                  onCheckedChange={() => emit([...shown, name])}
                 />
                 <span className="text-sm flex-1 min-w-0 truncate text-muted-foreground">
                   {label(name)}

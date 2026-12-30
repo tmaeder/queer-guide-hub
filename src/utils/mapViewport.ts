@@ -112,12 +112,13 @@ export function bboxKey(bbox: Bbox): string {
  * Produce a deterministic string key from an arbitrary filters object.
  * Keys are sorted to ensure stable hashing.
  */
-export function filtersHash(filters: Record<string, unknown>): string {
-  const sorted = Object.keys(filters)
-    .filter((k) => filters[k] !== undefined && filters[k] !== null && filters[k] !== '')
+export function filtersHash(filters: object): string {
+  const entries: Record<string, unknown> = Object.fromEntries(Object.entries(filters));
+  const sorted = Object.keys(entries)
+    .filter((k) => entries[k] !== undefined && entries[k] !== null && entries[k] !== '')
     .sort();
   if (sorted.length === 0) return '_';
-  return sorted.map((k) => `${k}:${JSON.stringify(filters[k])}`).join('|');
+  return sorted.map((k) => `${k}:${JSON.stringify(entries[k])}`).join('|');
 }
 
 // ── LRU Cache ─────────────────────────────────────────────────────────────────

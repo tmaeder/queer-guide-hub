@@ -82,8 +82,7 @@ export function useDiscoverableTrips(cityFilter?: string) {
       // (is_staff_pick / fork_count / save_count) hasn't been applied yet.
       const BASE_COLS =
         'id, title, description, start_date, end_date, cover_image_url, owner_id, created_at, primary_city_id, primary_country_id';
-      const SIGNAL_COLS =
-        'is_staff_pick, fork_count, save_count, traveler_type, vibe_tags';
+      const SIGNAL_COLS = 'is_staff_pick, fork_count, save_count, traveler_type, vibe_tags';
       const NESTED =
         'trip_places(cities(name), countries(name, equality_score)), primary_city:primary_city(name, latitude, longitude), primary_country:primary_country(code)';
 
@@ -93,7 +92,8 @@ export function useDiscoverableTrips(cityFilter?: string) {
           .select(cols)
           .eq('is_public', true)
           .order('created_at', { ascending: false })
-          .limit(60);
+          .limit(60)
+          .overrideTypes<RawTrip[], { merge: false }>();
 
       const withOwner = await runQuery(
         `${BASE_COLS}, ${SIGNAL_COLS}, ${NESTED}, owner:profiles!owner_id(display_name, avatar_url)`,
@@ -137,8 +137,7 @@ export function useDiscoverableTrips(cityFilter?: string) {
               ? Math.max(
                   0,
                   Math.round(
-                    (new Date(t.end_date).getTime() -
-                      new Date(t.start_date).getTime()) /
+                    (new Date(t.end_date).getTime() - new Date(t.start_date).getTime()) /
                       (24 * 60 * 60 * 1000),
                   ) + 1,
                 )

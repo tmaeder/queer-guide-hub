@@ -2,6 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { formatPersonDate, formatPersonDateRange, isoDateAttr } from '../personDate';
 
 describe('formatPersonDate', () => {
+  it('uses the selected page language rather than the browser default', () => {
+    expect(formatPersonDate('1951-07-02', 'de-CH')).toContain('Juli');
+    expect(formatPersonDate('1951-07-02', 'en')).toContain('July');
+    expect(formatPersonDateRange('1868-05-14', '1935-05-14', 'fr').birth).toContain('mai');
+  });
   it('spells the month out (no slashes)', () => {
     const out = formatPersonDate('1951-07-02');
     expect(out).not.toBeNull();

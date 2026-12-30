@@ -11,7 +11,7 @@ import type { WorkflowState } from '@/types/cms';
 
 describe('workflowTransitions definition', () => {
   it('includes the expected published-flow transitions', () => {
-    const pairs = workflowTransitions.map(t => `${t.from}→${t.to}`);
+    const pairs = workflowTransitions.map((t) => `${t.from}→${t.to}`);
     expect(pairs).toEqual(
       expect.arrayContaining([
         'draft→review',
@@ -26,17 +26,21 @@ describe('workflowTransitions definition', () => {
   });
 
   it('flags review→draft as requiring a comment', () => {
-    const t = workflowTransitions.find(
-      x => x.from === 'review' && x.to === 'draft',
-    );
+    const t = workflowTransitions.find((x) => x.from === 'review' && x.to === 'draft');
     expect(t?.requiresComment).toBe(true);
   });
 
   it("stamps published_at when transitioning to 'published'", () => {
-    const t = workflowTransitions.find(
-      x => x.from === 'review' && x.to === 'published',
-    );
-    const patch = t!.onTransition!();
+    const t = workflowTransitions.find((x) => x.from === 'review' && x.to === 'published');
+    const patch = t!.onTransition!({
+      id: 'm1',
+      source_table: 'venues',
+      source_id: 'v1',
+      workflow_state: 'review',
+      visibility_level: 'public',
+      created_at: '2026-01-01',
+      updated_at: '2026-01-01',
+    });
     expect(patch.published_at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   });
 });
@@ -44,12 +48,12 @@ describe('workflowTransitions definition', () => {
 describe('getAvailableTransitions', () => {
   it('admin sees both review and publish from draft', () => {
     const r = getAvailableTransitions('draft', ['admin']);
-    expect(r.map(t => t.to).sort()).toEqual(['published', 'review']);
+    expect(r.map((t) => t.to).sort()).toEqual(['published', 'review']);
   });
 
   it('editor only sees submit-for-review from draft', () => {
     const r = getAvailableTransitions('draft', ['editor']);
-    expect(r.map(t => t.to)).toEqual(['review']);
+    expect(r.map((t) => t.to)).toEqual(['review']);
   });
 
   it('returns empty for unknown role', () => {

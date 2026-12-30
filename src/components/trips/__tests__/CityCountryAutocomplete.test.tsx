@@ -1,11 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  act,
-  fireEvent,
-  renderWithProviders,
-  screen,
-  waitFor,
-} from '@/test/test-utils';
+import { act, fireEvent, renderWithProviders, screen, waitFor } from '@/test/test-utils';
 
 type CityRow = {
   id: string;
@@ -17,10 +11,10 @@ type CityRow = {
 };
 
 const { mockRpc, getLastQuery } = vi.hoisted(() => {
-  const mockRpc = vi.fn<
-    [string, Record<string, unknown>?],
-    Promise<{ data: CityRow[]; error: null }>
-  >();
+  const mockRpc =
+    vi.fn<
+      (name: string, args?: Record<string, unknown>) => Promise<{ data: CityRow[]; error: null }>
+    >();
   const getLastQuery = (): string => {
     const calls = mockRpc.mock.calls;
     if (calls.length === 0) return '';
@@ -85,12 +79,7 @@ describe('CityCountryAutocomplete', () => {
 
   it('filters on the first keystroke after autofocus', async () => {
     renderWithProviders(
-      <CityCountryAutocomplete
-        value={null}
-        onChange={vi.fn()}
-        label="city"
-        autoFocus
-      />,
+      <CityCountryAutocomplete value={null} onChange={vi.fn()} label="city" autoFocus />,
     );
     const input = screen.getByLabelText('city') as HTMLInputElement;
     expect(input).toHaveFocus();
@@ -104,9 +93,7 @@ describe('CityCountryAutocomplete', () => {
 
   it('fires onChange with a GeoSelection when an option is picked', async () => {
     const onChange = vi.fn();
-    renderWithProviders(
-      <CityCountryAutocomplete value={null} onChange={onChange} label="city" />,
-    );
+    renderWithProviders(<CityCountryAutocomplete value={null} onChange={onChange} label="city" />);
     const input = screen.getByLabelText('city') as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'Ber' } });
 
@@ -126,9 +113,7 @@ describe('CityCountryAutocomplete', () => {
 
   it('queries supabase with the typed text (accent-folding handled by the DB)', async () => {
     mockRpc.mockResolvedValue({ data: [zurich], error: null });
-    renderWithProviders(
-      <CityCountryAutocomplete value={null} onChange={vi.fn()} label="city" />,
-    );
+    renderWithProviders(<CityCountryAutocomplete value={null} onChange={vi.fn()} label="city" />);
     const input = screen.getByLabelText('city') as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'Zurich' } });
 
@@ -139,9 +124,7 @@ describe('CityCountryAutocomplete', () => {
 
   it('also queries for the accented form', async () => {
     mockRpc.mockResolvedValue({ data: [zurich], error: null });
-    renderWithProviders(
-      <CityCountryAutocomplete value={null} onChange={vi.fn()} label="city" />,
-    );
+    renderWithProviders(<CityCountryAutocomplete value={null} onChange={vi.fn()} label="city" />);
     const input = screen.getByLabelText('city') as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'Zürich' } });
 
@@ -151,9 +134,7 @@ describe('CityCountryAutocomplete', () => {
   });
 
   it('closes the listbox on Escape', async () => {
-    renderWithProviders(
-      <CityCountryAutocomplete value={null} onChange={vi.fn()} label="city" />,
-    );
+    renderWithProviders(<CityCountryAutocomplete value={null} onChange={vi.fn()} label="city" />);
     const input = screen.getByLabelText('city') as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'Ber' } });
     await screen.findByText('Berlin', {}, { timeout: 3000 });
@@ -175,21 +156,15 @@ describe('CityCountryAutocomplete', () => {
     await screen.findByText('Berlin', {}, { timeout: 3000 });
 
     act(() => {
-      document.body.dispatchEvent(
-        new MouseEvent('mousedown', { bubbles: true }),
-      );
+      document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
     });
 
-    await waitFor(() =>
-      expect(screen.queryByText('Berlin')).not.toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.queryByText('Berlin')).not.toBeInTheDocument());
   });
 
   it('supports keyboard-only selection', async () => {
     const onChange = vi.fn();
-    renderWithProviders(
-      <CityCountryAutocomplete value={null} onChange={onChange} label="city" />,
-    );
+    renderWithProviders(<CityCountryAutocomplete value={null} onChange={onChange} label="city" />);
     const input = screen.getByLabelText('city') as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'Be' } });
     await screen.findByText('Berlin', {}, { timeout: 3000 });
@@ -197,15 +172,11 @@ describe('CityCountryAutocomplete', () => {
     fireEvent.keyDown(input, { key: 'ArrowDown' });
     fireEvent.keyDown(input, { key: 'Enter' });
 
-    expect(onChange).toHaveBeenCalledWith(
-      expect.objectContaining({ cityId: 'city-bern' }),
-    );
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ cityId: 'city-bern' }));
   });
 
   it('does not search when normalized query is shorter than 2 characters', async () => {
-    renderWithProviders(
-      <CityCountryAutocomplete value={null} onChange={vi.fn()} label="city" />,
-    );
+    renderWithProviders(<CityCountryAutocomplete value={null} onChange={vi.fn()} label="city" />);
     const input = screen.getByLabelText('city') as HTMLInputElement;
     fireEvent.change(input, { target: { value: '  B  ' } });
     await new Promise((r) => setTimeout(r, 400));

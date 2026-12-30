@@ -120,7 +120,8 @@ export function useRecentlyViewedImages(
           if (!cfg) return;
           const { data: rows, error } = await untypedFrom(cfg.table)
             .select(cfg.cols)
-            .in('slug', slugs);
+            .in('slug', slugs)
+            .overrideTypes<Row[], { merge: false }>();
           if (error || !rows) return;
           for (const row of rows as Row[]) {
             const slug = typeof row.slug === 'string' ? row.slug : null;

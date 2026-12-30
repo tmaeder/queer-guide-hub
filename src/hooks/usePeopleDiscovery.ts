@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { untypedRpc } from '@/integrations/supabase/untyped';
 import { useAuth } from '@/hooks/useAuth';
 
 /**
@@ -14,6 +15,7 @@ import { useAuth } from '@/hooks/useAuth';
 export type PeopleMode = 'locals' | 'dating' | 'friends' | 'travel' | 'nearby';
 
 export interface PeopleMatchShared {
+  requirements_met?: boolean;
   shared_events?: number;
   mutual_groups?: number;
   mutual_friends?: number;
@@ -22,7 +24,9 @@ export interface PeopleMatchShared {
 }
 
 export interface PeopleMatch {
+  kind: 'person' | 'couple';
   userId: string;
+  partnerUserId?: string;
   score: number;
   shared: PeopleMatchShared;
 }
@@ -37,18 +41,60 @@ export interface PeopleDiscoveryParams {
   radiusM?: number;
   /** Defaults to true; pass false to hold the query (e.g. presence not opted in). */
   enabled?: boolean;
+  /** Opt in to consent-verified couple cards. Existing scalar callers stay unchanged. */
+  includeCouples?: boolean;
 }
 
 /** Ranked people for the signed-in viewer in a mode + optional place context. */
 export function usePeopleDiscovery(params: PeopleDiscoveryParams) {
-  const { mode, cityId, eventId, tripId, limit = 60, radiusM, enabled = true } = params;
+  const {
+    mode,
+    cityId,
+    eventId,
+    tripId,
+    limit = 60,
+    radiusM,
+    enabled = true,
+    includeCouples = false,
+  } = params;
   const { user } = useAuth();
 
   return useQuery({
-    queryKey: ['people-discovery', mode, user?.id, cityId, eventId, tripId, limit, radiusM],
+    queryKey: [
+      'people-discovery',
+      mode,
+      user?.id,
+      cityId,
+      eventId,
+      tripId,
+      limit,
+      radiusM,
+      includeCouples,
+    ],
     enabled: !!user && enabled,
     queryFn: async (): Promise<PeopleMatch[]> => {
       if (!user) return [];
+      if (includeCouples && mode === 'dating') {
+        const { data, error } = await untypedRpc('people_discovery_cards', {
+          p_limit: limit,
+        });
+        if (error) throw error;
+        return (
+          (data as Array<{
+            result_kind: 'person' | 'couple';
+            user_id: string;
+            partner_user_id: string | null;
+            score: number;
+            shared: PeopleMatchShared | null;
+          }>) ?? []
+        ).map((r) => ({
+          kind: r.result_kind,
+          userId: r.user_id,
+          partnerUserId: r.partner_user_id ?? undefined,
+          score: r.score,
+          shared: r.shared ?? {},
+        }));
+      }
       const { data, error } = await supabase.rpc('people_discovery', {
         p_viewer: user.id,
         p_mode: mode,
@@ -59,9 +105,14 @@ export function usePeopleDiscovery(params: PeopleDiscoveryParams) {
         p_radius_m: radiusM ?? undefined,
       });
       if (error) throw error;
-      return ((data as { user_id: string; score: number; shared: PeopleMatchShared | null }[]) ?? []).map(
-        (r) => ({ userId: r.user_id, score: r.score, shared: r.shared ?? {} }),
-      );
+      return (
+        (data as { user_id: string; score: number; shared: PeopleMatchShared | null }[]) ?? []
+      ).map((r) => ({
+        kind: 'person' as const,
+        userId: r.user_id,
+        score: r.score,
+        shared: r.shared ?? {},
+      }));
     },
   });
 }

@@ -1,3 +1,5 @@
+import { jsonValue } from '@/lib/jsonValue';
+import { nullableRpc } from '@/integrations/supabase/nullable-rpc';
 import { useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -44,7 +46,12 @@ export function useStories() {
 
       return ((stories as unknown as FeedbackStory[]) ?? []).map((s) => {
         const c = counts[s.id] ?? { feedback: 0, error: 0 };
-        return { ...s, feedback_count: c.feedback, error_count: c.error, member_count: c.feedback + c.error };
+        return {
+          ...s,
+          feedback_count: c.feedback,
+          error_count: c.error,
+          member_count: c.feedback + c.error,
+        };
       });
     },
     staleTime: 30_000,
@@ -130,7 +137,7 @@ export function useCreateStory() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (args: { title: string; submissionIds: string[]; summary?: string }) => {
-      const { data, error } = await supabase.rpc('create_story', {
+      const { data, error } = await nullableRpc('create_story', {
         p_title: args.title,
         p_submission_ids: args.submissionIds,
         p_summary: args.summary ?? null,
@@ -205,7 +212,7 @@ export function useUpdateStory() {
     mutationFn: async (args: { storyId: string; patch: Partial<Omit<FeedbackStory, 'id'>> }) => {
       const { error } = await supabase
         .from('feedback_stories')
-        .update(args.patch)
+        .update({ ...args.patch, handoffs: jsonValue(args.patch.handoffs) })
         .eq('id', args.storyId);
       if (error) throw error;
     },
@@ -240,7 +247,7 @@ export function useAcceptStorySuggestion() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (args: { suggestionId: string; overrideTitle?: string }) => {
-      const { data, error } = await supabase.rpc('accept_story_suggestion', {
+      const { data, error } = await nullableRpc('accept_story_suggestion', {
         p_suggestion_id: args.suggestionId,
         p_override_title: args.overrideTitle ?? null,
       });
@@ -261,8 +268,7 @@ export function useDismissStorySuggestion() {
         .eq('id', suggestionId);
       if (error) throw error;
     },
-    onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ['admin-feedback-story-suggestions'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-feedback-story-suggestions'] }),
   });
 }
 
@@ -281,7 +287,7 @@ export function useCascadeStoryToMembers() {
       assigneeId?: string | null;
       resolution?: string;
     }) => {
-      const { data, error } = await supabase.rpc('cascade_story_to_members', {
+      const { data, error } = await nullableRpc('cascade_story_to_members', {
         p_story_id: args.storyId,
         p_status: args.status ?? null,
         p_priority: args.priority ?? null,
@@ -333,7 +339,7 @@ export function useSetStoryNarrative() {
       briefTitle?: string | null;
       narrative?: string | null;
     }) => {
-      const { error } = await supabase.rpc('set_story_narrative', {
+      const { error } = await nullableRpc('set_story_narrative', {
         p_story_id: args.storyId,
         p_brief_title: args.briefTitle ?? null,
         p_narrative: args.narrative ?? null,

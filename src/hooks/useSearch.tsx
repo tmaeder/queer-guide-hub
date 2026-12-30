@@ -160,6 +160,7 @@ function hasBrowseFilters(f: SearchFilters): boolean {
     f.types?.length ||
     f.tags?.length ||
     f.categories?.length ||
+    f.cluster_ids?.length ||
     f.target_groups?.length ||
     f.location ||
     f.priceRange ||

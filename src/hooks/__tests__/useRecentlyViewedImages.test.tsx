@@ -39,10 +39,11 @@ vi.mock('@/integrations/supabase/untyped', () => ({
     select: () => ({
       in: (_col: string, slugs: string[]) => {
         inSpy(table, slugs);
-        return Promise.resolve({
+        const result = Promise.resolve({
           data: (TABLES[table] ?? []).filter((r) => slugs.includes(r.slug as string)),
           error: null,
         });
+        return Object.assign(result, { overrideTypes: () => result });
       },
     }),
   }),

@@ -21,10 +21,11 @@ export interface WatchedUrl {
   created_at: string;
 }
 
-const SELECT = 'id,url,frequency_minutes,is_active,last_checked_at,last_imported_at,imported_count,created_at';
+const SELECT =
+  'id,url,frequency_minutes,is_active,last_checked_at,last_imported_at,imported_count,created_at';
 
 // `as 'venues'` mirrors useSubmission — watched_urls isn't in the generated types.
-const table = () => supabase.from('watched_urls' as 'venues');
+const table = () => supabase.from('watched_urls');
 
 export function useWatchedUrls() {
   const { user } = useAuth();
@@ -46,7 +47,13 @@ export function useWatchedUrls() {
   const invalidate = useCallback(() => qc.invalidateQueries({ queryKey: key }), [qc, key]);
 
   const addWatch = useMutation({
-    mutationFn: async ({ url, frequency_minutes = 1440 }: { url: string; frequency_minutes?: number }) => {
+    mutationFn: async ({
+      url,
+      frequency_minutes = 1440,
+    }: {
+      url: string;
+      frequency_minutes?: number;
+    }) => {
       if (!user) throw new Error('sign in required');
       const { error } = await table().insert({
         url,
@@ -60,7 +67,9 @@ export function useWatchedUrls() {
 
   const toggleWatch = useMutation({
     mutationFn: async ({ id, is_active }: { id: string; is_active: boolean }) => {
-      const { error } = await table().update({ is_active } as never).eq('id', id);
+      const { error } = await table()
+        .update({ is_active } as never)
+        .eq('id', id);
       if (error) throw error;
     },
     onSuccess: invalidate,

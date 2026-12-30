@@ -178,7 +178,7 @@ export function useIntentLocation(
         const { data } = countryRow
           ? await supabase
               .from('cities')
-              .select('id, name, slug, countries:country_id(id, code)')
+              .select('id, name, slug, latitude, longitude, countries:country_id(id, code)')
               .is('duplicate_of_id', null)
               .eq('country_id', countryRow.id as string)
               .ilike('name', cityName)

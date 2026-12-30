@@ -330,7 +330,7 @@ export function HotelOverview({
   onContentUpdated,
 }: {
   hotel: HotelWithRelations;
-  t: (k: string, d?: string) => string;
+  t: TFunction;
   onContentUpdated?: () => void;
 }) {
   const hasMap = typeof hotel.latitude === 'number' && typeof hotel.longitude === 'number';
@@ -439,7 +439,7 @@ export function HotelSidebar({
   visibleTags = [],
 }: {
   hotel: HotelWithRelations;
-  t: (k: string, d?: string) => string;
+  t: TFunction;
   /**
    * Glossary-resolved tags, passed in by the page (see useHotelVisibleTags).
    *

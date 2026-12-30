@@ -7,7 +7,7 @@ import { ParallaxHero } from '../ParallaxHero';
 
 describe('ParallaxHero', () => {
   it('renders', () => {
-    const { container } = render(<ParallaxHero imageUrl="https://x/img.jpg">body</ParallaxHero>);
+    const { container } = render(<ParallaxHero>body</ParallaxHero>);
     expect(container).toBeTruthy();
   });
 });

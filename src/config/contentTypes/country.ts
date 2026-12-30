@@ -141,6 +141,8 @@ export const countryFields: FieldConfig[] = [
     group: 'lgbtq',
     min: 0,
     max: 100,
+    listColumn: true,
+    essentialInList: true,
   },
   { name: 'lgbti_same_sex_unions', label: 'Same-Sex Unions', type: 'text', group: 'lgbtq' },
   { name: 'lgbti_adoption_rights', label: 'Adoption Rights', type: 'text', group: 'lgbtq' },

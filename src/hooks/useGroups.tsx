@@ -5,6 +5,7 @@ import { useToast } from '@/hooks/use-toast';
 import { invalidateGroupQueries } from '@/lib/socialInteractionCache';
 
 export interface Group {
+  archived_at?: string | null;
   id: string;
   name: string;
   description: string | null;
@@ -48,7 +49,7 @@ export const useGroups = () => {
   // get public + private (via RLS) annotated with membership + pending-request.
   const { data: groups = [], isLoading } = useQuery({
     queryKey: ['groups', user?.id ?? null],
-    queryFn: async () => {
+    queryFn: async (): Promise<Group[]> => {
       if (!user?.id) {
         const { data: rows, error } = await supabase
           .from('community_groups')
@@ -104,7 +105,7 @@ export const useGroups = () => {
   // Fetch user's groups
   const { data: userGroups = [], isLoading: isLoadingUserGroups } = useQuery({
     queryKey: ['user-groups', user?.id],
-    queryFn: async () => {
+    queryFn: async (): Promise<Group[]> => {
       if (!user?.id) return [];
 
       const { data, error } = await supabase
@@ -141,7 +142,7 @@ export const useGroups = () => {
       isPrivate?: boolean;
       imageUrl?: string;
       rules?: string;
-      tags?: string[];
+      tags?: string[] | null;
     }) => {
       if (!user?.id) throw new Error('User not authenticated');
 

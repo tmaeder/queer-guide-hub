@@ -5,19 +5,15 @@ import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
 
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
-vi.mock(
-  '@/hooks/useComments',
-  () => ({
-    useComments: () => ({
-      comments: [],
-      loading: false,
-      addComment: vi.fn(),
-      likeComment: vi.fn(),
-      unlikeComment: vi.fn(),
-    }),
+vi.mock('@/hooks/useComments', () => ({
+  useComments: () => ({
+    comments: [],
+    loading: false,
+    addComment: vi.fn(),
+    likeComment: vi.fn(),
+    unlikeComment: vi.fn(),
   }),
-  { virtual: true } as never,
-);
+}));
 vi.mock('@/hooks/useCommunityPosts', () => ({
   useCommunityPosts: () => ({
     comments: [],

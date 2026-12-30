@@ -1,3 +1,4 @@
+import type { Tables } from '@/integrations/supabase/types';
 import { useQuery } from '@tanstack/react-query';
 import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
 import { listFrom, countRows } from '@/hooks/usePageFetchers';
@@ -32,7 +33,12 @@ export function SecurityMonitoringDashboard() {
   const { data: auditLogs = [] } = useQuery({
     queryKey: ['audit-logs'],
     queryFn: () =>
-      listFrom<unknown>(
+      listFrom<
+        Pick<
+          Tables<'user_role_audit_log'>,
+          'id' | 'admin_user_id' | 'target_user_id' | 'action_type' | 'role_changed' | 'timestamp'
+        >
+      >(
         'user_role_audit_log',
         // The table's columns are action_type / role_changed; aliased to the names
         // the render below uses. Selecting `action` was a 42703 on every load.
@@ -57,7 +63,12 @@ export function SecurityMonitoringDashboard() {
   const { data: recentFailedLogins = [] } = useQuery({
     queryKey: ['recent-failed-logins'],
     queryFn: () =>
-      listFrom<unknown>('failed_login_attempts', '*', { col: 'created_at', ascending: false }, 10),
+      listFrom<Tables<'failed_login_attempts'>>(
+        'failed_login_attempts',
+        '*',
+        { col: 'created_at', ascending: false },
+        10,
+      ),
   });
 
   const getSeverityColor = (severity: string): 'destructive' | 'secondary' | 'default' => {

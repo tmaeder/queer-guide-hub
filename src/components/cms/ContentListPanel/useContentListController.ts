@@ -143,7 +143,7 @@ export function useContentListController({
   /** Same reasoning as `archivedView`: a momentary task, never persisted. */
   const [mergedView, setMergedView] = useState<MergedView>('unmerged');
 
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const allListColumns: FieldConfig[] = useMemo(
     () => (config?.fields ?? []).filter((f) => f.listColumn),

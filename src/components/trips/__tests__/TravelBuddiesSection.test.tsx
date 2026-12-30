@@ -12,7 +12,11 @@ vi.mock('react-i18next', () => ({
 }));
 vi.mock('@/hooks/useTripSafety', () => ({ useTripSafety: useTripSafetyMock }));
 vi.mock('@/components/people/PeopleHereRail', () => ({
-  PeopleHereRail: ({ title }: { title: string }) => <div data-testid="rail">{title}</div>,
+  PeopleHereRail: ({ title, seeAllHref }: { title: string; seeAllHref: string }) => (
+    <a data-testid="rail" href={seeAllHref}>
+      {title}
+    </a>
+  ),
 }));
 
 import { TravelBuddiesSection } from '../TravelBuddiesSection';
@@ -39,7 +43,7 @@ describe('TravelBuddiesSection', () => {
   it('renders the travel rail for a safe destination', () => {
     useTripSafetyMock.mockReturnValue(report());
     render(<TravelBuddiesSection trip={trip} />);
-    expect(screen.getByTestId('rail')).toBeInTheDocument();
+    expect(screen.getByTestId('rail')).toHaveAttribute('href', '/meet/travel?tripId=t1');
   });
 
   it('suppresses the rail for a criminalizing destination', () => {

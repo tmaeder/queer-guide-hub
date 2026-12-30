@@ -218,4 +218,12 @@ describe('useAgeAffirmation', () => {
     expect(localStorage.getItem(KEY)).toBeNull();
     expect(localStorage.getItem(LEGACY_MARKETPLACE_KEY)).toBeNull();
   });
+
+  it('still migrates legacy consent when the canonical entry is malformed', () => {
+    localStorage.setItem(KEY, 'not json');
+    localStorage.setItem(LEGACY_MARKETPLACE_KEY, new Date().toISOString());
+    const { result } = renderHook(() => useAgeAffirmation());
+    expect(result.current.affirmed).toBe(true);
+    expect(JSON.parse(localStorage.getItem(KEY) ?? '{}').affirmedAt).toEqual(expect.any(Number));
+  });
 });

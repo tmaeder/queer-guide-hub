@@ -1,3 +1,5 @@
+import { nullableRpc } from '@/integrations/supabase/nullable-rpc';
+import { jsonValue } from '@/lib/jsonValue';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -72,7 +74,7 @@ export function useStagingItems(
   return useQuery({
     queryKey: ['staging-items', filters, page, perPage, sort],
     queryFn: async (): Promise<StagingPageResult> => {
-      const { data, error } = await supabase.rpc('get_staging_page', {
+      const { data, error } = await nullableRpc('get_staging_page', {
         p_target_table: filters.target_table || null,
         p_review_status: filters.review_status || null,
         p_dedup_status: filters.dedup_status || null,
@@ -81,7 +83,7 @@ export function useStagingItems(
         p_per_page: perPage,
         p_sort_field: sort.field,
         p_sort_dir: sort.dir,
-      } as Record<string, unknown>);
+      });
 
       if (error) {
         console.error('Failed to fetch staging page:', error);
@@ -240,10 +242,10 @@ export function useBatchFindDuplicates() {
 
   return useMutation({
     mutationFn: async (params: { targetTable?: string; batchLimit?: number }) => {
-      const { data, error } = await supabase.rpc('batch_find_duplicates', {
+      const { data, error } = await nullableRpc('batch_find_duplicates', {
         p_target_table: params.targetTable || null,
         p_batch_limit: params.batchLimit || 100,
-      } as Record<string, unknown>);
+      });
       if (error) throw error;
       return data as unknown as BatchDedupResult;
     },
@@ -270,7 +272,7 @@ export function useScanTableDuplicates() {
         p_entity_type: params.entityType,
         p_threshold: params.threshold || 0.7,
         p_limit: params.limit || 200,
-      } as Record<string, unknown>);
+      });
       if (error) throw error;
       return data as unknown as ScanDedupResult;
     },
@@ -302,8 +304,8 @@ export function useMergeEntities() {
         p_entity_type: params.entityType,
         p_keep_id: params.keepId,
         p_remove_id: params.removeId,
-        p_merged_data: params.mergedData || null,
-      } as Record<string, unknown>);
+        p_merged_data: jsonValue(params.mergedData || null),
+      });
       if (error) throw error;
       const result = data as unknown as MergeResult;
       if (result.error) throw new Error(result.error);
@@ -370,9 +372,12 @@ export function useStagingAction() {
       queryClient.invalidateQueries({ queryKey: ['staging-items'] });
       queryClient.invalidateQueries({ queryKey: ['import-statistics'] });
       const count = variables.stagingIds?.length || 1;
-      const action = variables.action === 'merge'
-        ? 'merged'
-        : variables.action.includes('approve') ? 'approved' : 'rejected';
+      const action =
+        variables.action === 'merge'
+          ? 'merged'
+          : variables.action.includes('approve')
+            ? 'approved'
+            : 'rejected';
       toast({
         title: `${count} item${count > 1 ? 's' : ''} ${action}`,
       });

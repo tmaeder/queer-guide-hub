@@ -16,7 +16,7 @@ export interface TripInboxItem {
   trip_id: string;
   raw_subject: string | null;
   raw_from: string | null;
-  parse_status: 'pending' | 'parsed' | 'failed' | 'slotted' | 'dismissed';
+  parse_status: 'pending' | 'parsed' | 'failed' | 'slotted' | 'dismissed' | 'staged';
   parse_confidence: number | null;
   parsed_type: string | null;
   parsed_vendor: string | null;

@@ -68,7 +68,7 @@ async function fetchMergedEvents(
 
   // 1) Same-city trending (strongest local signal)
   for (const it of trending) {
-    const id = str(it.entity_id) ?? it.id;
+    const id = str(it.entity_id) ?? ('id' in it ? it.id : undefined);
     if (!id) continue;
     push({
       id,

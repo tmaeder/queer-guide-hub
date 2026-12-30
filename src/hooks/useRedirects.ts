@@ -1,3 +1,4 @@
+import type { TablesUpdate } from '@/integrations/supabase/types';
 import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -78,105 +79,106 @@ export function useRedirects() {
   const [total, setTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchRedirects = useCallback(async (
-    filters: RedirectFilters = {},
-    page = 0,
-    pageSize = 25,
-    sortField = 'updated_at',
-    sortDir: 'asc' | 'desc' = 'desc',
-  ) => {
-    setLoading(true);
-    setError(null);
-    try {
-      let query = supabase
-        .from('redirects' as 'venues')
-        .select('*', { count: 'exact' });
+  const fetchRedirects = useCallback(
+    async (
+      filters: RedirectFilters = {},
+      page = 0,
+      pageSize = 25,
+      sortField = 'updated_at',
+      sortDir: 'asc' | 'desc' = 'desc',
+    ) => {
+      setLoading(true);
+      setError(null);
+      try {
+        let query = supabase.from('redirects').select('*', { count: 'exact' });
 
-      if (filters.type) {
-        query = query.eq('type', filters.type);
+        if (filters.type) {
+          query = query.eq('type', filters.type);
+        }
+        if (filters.is_enabled !== null && filters.is_enabled !== undefined) {
+          query = query.eq('is_enabled', filters.is_enabled);
+        }
+        if (filters.status_code) {
+          query = query.eq('status_code', filters.status_code);
+        }
+        if (filters.search) {
+          // Search across slug, source_path, target, and notes
+          query = query.or(
+            `slug.ilike.%${filters.search}%,source_path.ilike.%${filters.search}%,target.ilike.%${filters.search}%,notes.ilike.%${filters.search}%`,
+          );
+        }
+
+        query = query
+          .order(sortField, { ascending: sortDir === 'asc' })
+          .range(page * pageSize, (page + 1) * pageSize - 1);
+
+        const { data, error: fetchError, count } = await query;
+
+        if (fetchError) throw fetchError;
+        setRedirects((data || []) as unknown as Redirect[]);
+        setTotal(count || 0);
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : 'Failed to fetch redirects');
+      } finally {
+        setLoading(false);
       }
-      if (filters.is_enabled !== null && filters.is_enabled !== undefined) {
-        query = query.eq('is_enabled', filters.is_enabled);
+    },
+    [],
+  );
+
+  const createRedirect = useCallback(
+    async (formData: RedirectFormData): Promise<Redirect | null> => {
+      setError(null);
+      try {
+        const { data, error: insertError } = await supabase
+          .from('redirects')
+          .insert({
+            ...formData,
+            preserve_query: formData.query_mode === 'PRESERVE',
+            created_by: user?.id || null,
+          })
+          .select()
+          .single();
+
+        if (insertError) throw insertError;
+        return data as unknown as Redirect;
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : 'Failed to create redirect');
+        return null;
       }
-      if (filters.status_code) {
-        query = query.eq('status_code', filters.status_code);
+    },
+    [user],
+  );
+
+  const updateRedirect = useCallback(
+    async (id: string, formData: Partial<RedirectFormData>): Promise<Redirect | null> => {
+      setError(null);
+      try {
+        const updatePayload: TablesUpdate<'redirects'> = { ...formData };
+        if (formData.query_mode !== undefined) {
+          updatePayload.preserve_query = formData.query_mode === 'PRESERVE';
+        }
+        const { data, error: updateError } = await supabase
+          .from('redirects')
+          .update(updatePayload)
+          .eq('id', id)
+          .select()
+          .single();
+
+        if (updateError) throw updateError;
+        return data as unknown as Redirect;
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : 'Failed to update redirect');
+        return null;
       }
-      if (filters.search) {
-        // Search across slug, source_path, target, and notes
-        query = query.or(
-          `slug.ilike.%${filters.search}%,source_path.ilike.%${filters.search}%,target.ilike.%${filters.search}%,notes.ilike.%${filters.search}%`
-        );
-      }
-
-      query = query
-        .order(sortField, { ascending: sortDir === 'asc' })
-        .range(page * pageSize, (page + 1) * pageSize - 1);
-
-      const { data, error: fetchError, count } = await query;
-
-      if (fetchError) throw fetchError;
-      setRedirects((data || []) as unknown as Redirect[]);
-      setTotal(count || 0);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch redirects');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  const createRedirect = useCallback(async (formData: RedirectFormData): Promise<Redirect | null> => {
-    setError(null);
-    try {
-      const { data, error: insertError } = await supabase
-        .from('redirects' as 'venues')
-        .insert({
-          ...formData,
-          preserve_query: formData.query_mode === 'PRESERVE',
-          created_by: user?.id || null,
-        } as Record<string, unknown>)
-        .select()
-        .single();
-
-      if (insertError) throw insertError;
-      return data as unknown as Redirect;
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to create redirect');
-      return null;
-    }
-  }, [user]);
-
-  const updateRedirect = useCallback(async (
-    id: string,
-    formData: Partial<RedirectFormData>,
-  ): Promise<Redirect | null> => {
-    setError(null);
-    try {
-      const updatePayload: Record<string, unknown> = { ...formData };
-      if (formData.query_mode !== undefined) {
-        updatePayload.preserve_query = formData.query_mode === 'PRESERVE';
-      }
-      const { data, error: updateError } = await supabase
-        .from('redirects' as 'venues')
-        .update(updatePayload)
-        .eq('id', id)
-        .select()
-        .single();
-
-      if (updateError) throw updateError;
-      return data as unknown as Redirect;
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to update redirect');
-      return null;
-    }
-  }, []);
+    },
+    [],
+  );
 
   const deleteRedirect = useCallback(async (id: string): Promise<boolean> => {
     setError(null);
     try {
-      const { error: deleteError } = await supabase
-        .from('redirects' as 'venues')
-        .delete()
-        .eq('id', id);
+      const { error: deleteError } = await supabase.from('redirects').delete().eq('id', id);
 
       if (deleteError) throw deleteError;
       return true;
@@ -190,8 +192,8 @@ export function useRedirects() {
     setError(null);
     try {
       const { error: updateError } = await supabase
-        .from('redirects' as 'venues')
-        .update({ is_enabled } as Record<string, unknown>)
+        .from('redirects')
+        .update({ is_enabled })
         .eq('id', id);
 
       if (updateError) throw updateError;
@@ -202,46 +204,45 @@ export function useRedirects() {
     }
   }, []);
 
-  const fetchEvents = useCallback(async (
-    redirectId: string,
-    limit = 20,
-  ): Promise<RedirectEvent[]> => {
-    try {
-      const { data, error: fetchError } = await supabase
-        .from('redirect_events' as 'venues')
-        .select('*')
-        .eq('redirect_id', redirectId)
-        .order('ts', { ascending: false })
-        .limit(limit);
+  const fetchEvents = useCallback(
+    async (redirectId: string, limit = 20): Promise<RedirectEvent[]> => {
+      try {
+        const { data, error: fetchError } = await supabase
+          .from('redirect_events')
+          .select('*')
+          .eq('redirect_id', redirectId)
+          .order('ts', { ascending: false })
+          .limit(limit);
 
-      if (fetchError) throw fetchError;
-      return (data || []) as unknown as RedirectEvent[];
-    } catch {
-      return [];
-    }
-  }, []);
+        if (fetchError) throw fetchError;
+        return (data || []) as unknown as RedirectEvent[];
+      } catch {
+        return [];
+      }
+    },
+    [],
+  );
 
   // Bulk import from CSV-like array of objects
-  const bulkImport = useCallback(async (
-    items: Array<{
-      slug?: string;
-      source_path?: string;
-      target: string;
-      status_code?: number;
-      is_enabled?: boolean;
-      type?: RedirectType;
-    }>,
-  ): Promise<{ success: number; errors: string[] }> => {
-    const errors: string[] = [];
-    let success = 0;
+  const bulkImport = useCallback(
+    async (
+      items: Array<{
+        slug?: string;
+        source_path?: string;
+        target: string;
+        status_code?: number;
+        is_enabled?: boolean;
+        type?: RedirectType;
+      }>,
+    ): Promise<{ success: number; errors: string[] }> => {
+      const errors: string[] = [];
+      let success = 0;
 
-    for (let i = 0; i < items.length; i++) {
-      const item = items[i];
-      try {
-        const type: RedirectType = item.type || (item.slug ? 'SHORT' : 'PATH');
-        const { error: insertError } = await supabase
-          .from('redirects' as 'venues')
-          .insert({
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        try {
+          const type: RedirectType = item.type || (item.slug ? 'SHORT' : 'PATH');
+          const { error: insertError } = await supabase.from('redirects').insert({
             type,
             slug: type === 'SHORT' ? item.slug?.toLowerCase().trim() : null,
             source_path: type === 'PATH' ? item.source_path?.trim() : null,
@@ -252,25 +253,27 @@ export function useRedirects() {
             query_mode: 'PRESERVE',
             preserve_query: true,
             created_by: user?.id || null,
-          } as Record<string, unknown>);
+          });
 
-        if (insertError) {
-          errors.push(`Row ${i + 1}: ${insertError.message}`);
-        } else {
-          success++;
+          if (insertError) {
+            errors.push(`Row ${i + 1}: ${insertError.message}`);
+          } else {
+            success++;
+          }
+        } catch (err: unknown) {
+          errors.push(`Row ${i + 1}: ${err instanceof Error ? err.message : 'Unknown error'}`);
         }
-      } catch (err: unknown) {
-        errors.push(`Row ${i + 1}: ${err instanceof Error ? err.message : 'Unknown error'}`);
       }
-    }
 
-    return { success, errors };
-  }, [user]);
+      return { success, errors };
+    },
+    [user],
+  );
 
   // Export all redirects as CSV-ready objects
   const exportAll = useCallback(async (): Promise<Redirect[]> => {
     const { data, error: fetchError } = await supabase
-      .from('redirects' as 'venues')
+      .from('redirects')
       .select('*')
       .order('updated_at', { ascending: false });
 

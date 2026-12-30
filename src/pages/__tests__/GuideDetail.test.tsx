@@ -11,6 +11,7 @@ vi.mock('@/hooks/useGuides', async (orig) => {
   const actual = await orig<typeof import('../../hooks/useGuides')>();
   return { ...actual, useGuide: useGuideMock };
 });
+vi.mock('@/hooks/useCulturalGraph', () => ({ useCulturalContext: () => ({ data: [] }) }));
 vi.mock('@/hooks/useGuideReadTracker', () => ({ useGuideReadTracker: () => {} }));
 vi.mock('@/hooks/useLocalizedNavigate', () => ({ useLocalizedNavigate: () => vi.fn() }));
 vi.mock('@/components/share/ShareMenu', () => ({ ShareMenu: () => null }));

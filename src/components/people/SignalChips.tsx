@@ -21,6 +21,11 @@ export function SignalChips({
 
   if (!shared) return null;
   const chips: { icon: LucideIcon; label: string }[] = [];
+  if (shared.requirements_met)
+    chips.push({
+      icon: Users,
+      label: t('people.signals.requirementsMet', 'Meets mutual requirements'),
+    });
   if (shared.chemistry_band === 'high')
     chips.push({ icon: Flame, label: t('people.signals.chemistryHigh', 'High chemistry') });
   else if (shared.chemistry_band === 'medium')

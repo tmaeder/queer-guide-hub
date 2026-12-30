@@ -9,6 +9,7 @@ export const SourceName = z.enum([
   'misterbnb',
   'wikipedia',
   'gaycities',
+  'agendaq',
 ]);
 export type SourceName = z.infer<typeof SourceName>;
 
@@ -113,7 +114,7 @@ export const StaySchema = z.object({
 export type Stay = z.infer<typeof StaySchema>;
 
 // ─── Source Raw Entity (intermediate) ───────────────────────────
-const SourceRawEntitySchema = z.object({
+export const SourceRawEntitySchema = z.object({
   source_name: SourceName,
   source_id: z.string(),
   entity_type: EntityType,

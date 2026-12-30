@@ -36,14 +36,18 @@
 
 const BASE = process.env.SUPABASE_URL
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY
-// Validated at the boundary: YEAR is interpolated into the report URL, and the workflow
-// exposes it as a workflow_dispatch input. Dispatch already requires write access, but a
-// value that reaches a URL should be shaped here rather than trusted from the caller.
-const YEAR = process.env.SD_REPORT_YEAR || '2023'
-if (!/^\d{4}$/.test(YEAR)) {
-  console.error(`SD_REPORT_YEAR must be a 4-digit year, got: ${JSON.stringify(YEAR)}`)
+// With no override, try the newest plausible annual report and fall back only
+// on a definitive absence. A transient failure never silently downgrades the
+// observation to an older report.
+const REQUESTED_YEAR = process.env.SD_REPORT_YEAR?.trim() || null
+if (REQUESTED_YEAR && !/^\d{4}$/.test(REQUESTED_YEAR)) {
+  console.error(`SD_REPORT_YEAR must be blank or a 4-digit year, got: ${JSON.stringify(REQUESTED_YEAR)}`)
   process.exit(1)
 }
+const latestPlausibleYear = new Date().getUTCFullYear() - 1
+const REPORT_YEARS = REQUESTED_YEAR
+  ? [REQUESTED_YEAR]
+  : Array.from({ length: Math.max(1, latestPlausibleYear - 2022) }, (_, i) => String(latestPlausibleYear - i))
 const LIMIT = Number((process.argv.find(a => a.startsWith('--limit=')) || '').split('=')[1] || 0)
 const DRY = process.argv.includes('--dry-run')
 
@@ -220,14 +224,22 @@ async function fetchReport(url, attempt = 0) {
 
 async function classify(name) {
   const slug = slugFor(name)
-  const url = `https://www.state.gov/reports/${YEAR}-country-reports-on-human-rights-practices/${slug}/`
-  const got = await fetchReport(url)
-  if (got.kind === 'error') return { verdict: 'error', reason: got.reason, url }
-  if (got.kind === 'absent') return { verdict: 'unknown', reason: got.reason, url }
+  let got
+  let url = ''
+  let sourceYear = REPORT_YEARS[0]
+  for (const year of REPORT_YEARS) {
+    url = `https://www.state.gov/reports/${year}-country-reports-on-human-rights-practices/${slug}/`
+    got = await fetchReport(url)
+    if (got.kind === 'error') return { verdict: 'error', reason: got.reason, url, source_year: year }
+    if (got.kind === 'ok') { sourceYear = year; break }
+  }
+  if (!got || got.kind === 'absent') {
+    return { verdict: 'unknown', reason: 'no annual report found', url, source_year: sourceYear }
+  }
   const res = got.res
 
   const para = crimParagraph(plain(await res.text()))
-  if (!para) return { verdict: 'unknown', reason: 'no Criminalization: anchor', url }
+  if (!para) return { verdict: 'unknown', reason: 'no Criminalization: anchor', url, source_year: sourceYear }
 
   const head = lead(para)
 
@@ -275,7 +287,7 @@ async function classify(name) {
     if (!affirmativeLeads) {
       return {
         verdict: 'legal',
-        url,
+        url, source_year: sourceYear,
         criminalized: false,
         death_penalty: false,
         evidence: para.slice(0, 900),
@@ -298,7 +310,7 @@ async function classify(name) {
   const verdict = no && yes ? 'ambiguous' : no ? 'legal' : yes ? 'criminalized' : 'unknown'
   return {
     verdict,
-    url,
+    url, source_year: sourceYear,
     criminalized: verdict === 'criminalized' ? true : verdict === 'legal' ? false : null,
     death_penalty: verdict === 'criminalized' ? DEATH.test(para) : verdict === 'legal' ? false : null,
     evidence: para.slice(0, 900),
@@ -386,7 +398,7 @@ await pooled(countries, async (c) => {
     code: c.code,
     source: 'us_state_dept_hrp',
     source_url: out.url,
-    source_year: YEAR,
+    source_year: out.source_year,
     criminalized: out.criminalized ?? null,
     death_penalty: out.death_penalty ?? null,
     verdict: out.verdict,
@@ -404,7 +416,7 @@ await pooled(countries, async (c) => {
         country_id: c.id,
         source: 'us_state_dept_hrp',
         source_url: out.url,
-        source_year: YEAR,
+        source_year: out.source_year,
         criminalized: out.criminalized ?? null,
         death_penalty: out.death_penalty ?? null,
         verdict: out.verdict,

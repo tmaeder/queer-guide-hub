@@ -18,10 +18,10 @@ describe('searchRoutes.detailHref', () => {
     expect(detailHref({ type: 'hotel', slug: 'axel-berlin' })).toBe('/hotels/axel-berlin');
     expect(detailHref({ type: 'festival', slug: 'midsumma' })).toBe('/festivals/midsumma');
     expect(detailHref({ type: 'cultural_node', slug: 'freedom-rings' })).toBe(
-      '/culture#freedom-rings',
+      '/culture/freedom-rings',
     );
     expect(detailHref({ type: 'cultural_node', slug: 'rainbow-pride' })).toBe(
-      '/culture#rainbow-pride',
+      '/culture/rainbow-pride',
     );
   });
 

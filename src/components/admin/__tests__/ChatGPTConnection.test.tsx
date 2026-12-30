@@ -11,8 +11,13 @@ vi.mock('@/hooks/useChatGPTConnection', () => ({ useChatGPTConnection: useConnMo
 import { ChatGPTConnection } from '../ChatGPTConnection';
 
 const baseHook = {
-  status: null, loading: false, testing: false,
-  connect: vi.fn(), disconnect: vi.fn(), testConnection: vi.fn(), refresh: vi.fn(),
+  status: null,
+  loading: false,
+  testing: false,
+  connect: vi.fn(),
+  disconnect: vi.fn(),
+  testConnection: vi.fn(),
+  refresh: vi.fn(),
 };
 
 beforeEach(() => useConnMock.mockReset());
@@ -21,7 +26,7 @@ describe('ChatGPTConnection', () => {
   it('shows loading state', () => {
     useConnMock.mockReturnValue({ ...baseHook, loading: true });
     render(<ChatGPTConnection />);
-    expect(screen.getByText(/Loading connection status/)).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Loading connection status' })).toBeInTheDocument();
   });
 
   it('shows Not Connected when no status', () => {
@@ -42,7 +47,10 @@ describe('ChatGPTConnection', () => {
   });
 
   it('shows fallback warning when using_fallback', () => {
-    useConnMock.mockReturnValue({ ...baseHook, status: { connected: false, using_fallback: true } });
+    useConnMock.mockReturnValue({
+      ...baseHook,
+      status: { connected: false, using_fallback: true },
+    });
     render(<ChatGPTConnection />);
     expect(screen.getByText(/API Key Fallback/i)).toBeInTheDocument();
   });

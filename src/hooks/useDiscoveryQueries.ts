@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { fetchSimilar, fetchTrending, type SearchHit } from '@/lib/searchClient';
+import { fetchSimilar, fetchTrending, type TrendingHit, type SearchHit } from '@/lib/searchClient';
 
 // Keys use joined type lists so a new array identity with the same types
 // does not refetch. `select` runs once per fetch, not per render.
@@ -8,7 +8,7 @@ export function useTrendingQuery<T>(
   types: string[],
   city: string | undefined,
   limit: number,
-  select: (hits: SearchHit[]) => T[],
+  select: (hits: TrendingHit[]) => T[],
 ) {
   const typesKey = types.join(',');
   return useQuery({

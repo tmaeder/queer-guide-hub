@@ -39,7 +39,7 @@ export default function ExternalImageSearch({
   const [activeTab, setActiveTab] = useState<SourceTab>('stock');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const doSearch = useCallback(
     (q: string, p: number, tab: SourceTab) => {

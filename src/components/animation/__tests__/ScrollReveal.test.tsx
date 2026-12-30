@@ -1,3 +1,4 @@
+import type { ComponentProps, ElementType } from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 vi.mock('motion/react', () => ({
@@ -6,8 +7,8 @@ vi.mock('motion/react', () => ({
     {
       get:
         (_t, tag: string) =>
-        ({ children, className }: Record<string, unknown>) => {
-          const Tag = tag as unknown as keyof JSX.IntrinsicElements;
+        ({ children, className }: ComponentProps<'button'>) => {
+          const Tag = tag as ElementType;
           return <Tag className={className}>{children}</Tag>;
         },
     },

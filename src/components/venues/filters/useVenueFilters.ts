@@ -174,7 +174,7 @@ export function useVenueFilters({
   );
 
   // Auto-apply debounce for advanced filter changes
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const autoApply = useCallback(
     (overrides?: Parameters<typeof buildFilters>[0]) => {
       clearTimeout(debounceRef.current);
@@ -186,7 +186,7 @@ export function useVenueFilters({
   );
 
   // Debounced search-as-you-type (250ms after last keystroke).
-  const searchDebounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const handleSearch = useCallback(() => {
     clearTimeout(debounceRef.current);

@@ -1,3 +1,4 @@
+import { nullableRpc } from '@/integrations/supabase/nullable-rpc';
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -23,7 +24,7 @@ export function useSecureRoleManagement() {
 
       // Log successful role assignment
       try {
-        await supabase.rpc('log_security_event', {
+        await nullableRpc('log_security_event', {
           p_event_type: 'ROLE_ASSIGNMENT_SUCCESS',
           p_user_id: null,
           p_metadata: {
@@ -49,7 +50,7 @@ export function useSecureRoleManagement() {
 
       // Log failed role assignment attempt
       try {
-        await supabase.rpc('log_security_event', {
+        await nullableRpc('log_security_event', {
           p_event_type: 'ROLE_ASSIGNMENT_FAILED',
           p_user_id: null,
           p_metadata: {

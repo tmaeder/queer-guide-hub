@@ -1,0 +1,6837 @@
+{
+  "project_id": "xqeacpakadqfxjxjcewc",
+  "source_reports": [
+    "acf95c80-9621-4d32-8f79-5b8fc5d26e99",
+    "25756864-cb16-4e40-ac5b-44e074c4f202"
+  ],
+  "reported_counts": {
+    "unindexed_foreign_keys": 451,
+    "no_primary_key": 3,
+    "unused_index": 244,
+    "rls_enabled_no_policy": 36
+  },
+  "applied_migrations": [
+    "20261021050417_advisor_backend_policies_and_backup_keys",
+    "20261021050459_advisor_foreign_key_coverage",
+    "20261021050600_advisor_internal_backend_policy_and_redundant_index"
+  ],
+  "fixes": {
+    "indexed_foreign_keys": 451,
+    "new_indexes": 450,
+    "index_storage_bytes": 39911424,
+    "backup_primary_keys": 3,
+    "backend_policies": 36,
+    "redundant_unused_indexes_removed": 6
+  },
+  "verification": {
+    "foreign_keys_in_scope": 843,
+    "missing_foreign_key_indexes": 0,
+    "invalid_concurrent_indexes": 0,
+    "backend_tables_still_block_browser_roles": 36,
+    "browser_roles_checked": [
+      "anon",
+      "authenticated"
+    ],
+    "regression_sql": "passed",
+    "previous_security_hardening_regression_sql": "passed",
+    "backup_row_counts_unchanged": {
+      "milestones_backup_20260721": 187,
+      "person_gate_demoted_20260721": 332,
+      "unified_tag_assignments_backup_20260916": 44073
+    },
+    "query_plans": [
+      {
+        "index": "idx_fk_ingestion_events_city_id_d29d6b23",
+        "scan": "Index Only Scan",
+        "execution_ms": 0.422,
+        "scope": "Absent UUID lookup, default planner settings; availability check, not a production benchmark."
+      },
+      {
+        "index": "idx_fk_marketplace_listings_created_by_6c41ec93",
+        "scan": "Index Only Scan",
+        "execution_ms": 0.891,
+        "scope": "Absent UUID lookup, default planner settings; availability check, not a production benchmark."
+      },
+      {
+        "index": "idx_fk_image_asset_links_added_by_accc238e",
+        "scan": "Index Only Scan",
+        "execution_ms": 0.145,
+        "scope": "Absent UUID lookup, default planner settings; availability check, not a production benchmark."
+      }
+    ]
+  },
+  "remaining_advisors": {
+    "performance": [
+      {
+        "name": "unused_index",
+        "count": 677
+      }
+    ],
+    "security": [
+      {
+        "name": "anon_security_definer_function_executable",
+        "count": 103
+      },
+      {
+        "name": "authenticated_security_definer_function_executable",
+        "count": 541
+      }
+    ]
+  },
+  "unused_index_decision": "No blanket drops and no artificial index scans were performed to clear notices. New FK indexes naturally start with zero scans. Other retained indexes lack a proven safe replacement; observe representative application traffic before deciding to remove them. Counts are time-dependent as real queries use indexes.",
+  "server_notice": {
+    "collation_version": {
+      "actual": "153.121",
+      "recorded": "153.120"
+    },
+    "action": "Existing database collation mismatch was not changed. Reindex affected objects before refreshing metadata; a metadata-only refresh would conceal stale collation ordering."
+  },
+  "references": [
+    "https://supabase.com/docs/guides/observability/advisors?queryGroups=lint&lint=0001_unindexed_foreign_keys",
+    "https://github.com/supabase/splinter/blob/main/docs/0005_unused_index.md",
+    "https://www.postgresql.org/docs/17/sql-createindex.html#SQL-CREATEINDEX-CONCURRENTLY"
+  ],
+  "removed_indexes": [
+    {
+      "schema": "public",
+      "table": "personality_affiliations",
+      "index": "personality_affiliations_person_idx",
+      "definition": "CREATE INDEX personality_affiliations_person_idx ON public.personality_affiliations USING btree (personality_id)",
+      "replacement": "personality_affiliations_personality_id_affiliation_type_na_key",
+      "replacement_definition": "CREATE UNIQUE INDEX personality_affiliations_personality_id_affiliation_type_na_key ON public.personality_affiliations USING btree (personality_id, affiliation_type, name)"
+    },
+    {
+      "schema": "public",
+      "table": "user_role_permissions",
+      "index": "idx_user_role_permissions_user",
+      "definition": "CREATE INDEX idx_user_role_permissions_user ON public.user_role_permissions USING btree (user_id)",
+      "replacement": "user_role_permissions_user_id_content_type_key",
+      "replacement_definition": "CREATE UNIQUE INDEX user_role_permissions_user_id_content_type_key ON public.user_role_permissions USING btree (user_id, content_type)"
+    },
+    {
+      "schema": "public",
+      "table": "venue_sources",
+      "index": "idx_venue_sources_slug",
+      "definition": "CREATE INDEX idx_venue_sources_slug ON public.venue_sources USING btree (source_slug)",
+      "replacement": "venue_sources_slug_entity_uk",
+      "replacement_definition": "CREATE UNIQUE INDEX venue_sources_slug_entity_uk ON public.venue_sources USING btree (source_slug, source_entity_id)"
+    },
+    {
+      "schema": "public",
+      "table": "user_trust_events",
+      "index": "user_trust_events_user_kind_idx",
+      "definition": "CREATE INDEX user_trust_events_user_kind_idx ON public.user_trust_events USING btree (user_id, kind)",
+      "replacement": "user_trust_events_user_id_kind_ref_table_ref_id_key",
+      "replacement_definition": "CREATE UNIQUE INDEX user_trust_events_user_id_kind_ref_table_ref_id_key ON public.user_trust_events USING btree (user_id, kind, ref_table, ref_id)"
+    },
+    {
+      "schema": "public",
+      "table": "trip_days",
+      "index": "idx_trip_days_trip_date",
+      "definition": "CREATE INDEX idx_trip_days_trip_date ON public.trip_days USING btree (trip_id, date)",
+      "replacement": "trip_days_trip_id_date_key",
+      "replacement_definition": "CREATE UNIQUE INDEX trip_days_trip_id_date_key ON public.trip_days USING btree (trip_id, date)"
+    },
+    {
+      "schema": "umami",
+      "table": "session",
+      "index": "session_website_id_idx",
+      "definition": "CREATE INDEX session_website_id_idx ON umami.session USING btree (website_id)",
+      "replacement": "session_website_distinct_created_idx",
+      "replacement_definition": "CREATE INDEX session_website_distinct_created_idx ON umami.session USING btree (website_id, distinct_id, created_at DESC)"
+    }
+  ],
+  "foreign_key_indexes": [
+    {
+      "schema": "public",
+      "table": "admin_api_keys",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_admin_api_keys_created_by_6d3491ef",
+      "constraints": [
+        "admin_api_keys_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "admin_edit_log",
+      "columns": [
+        "editor_id"
+      ],
+      "index": "idx_fk_admin_edit_log_editor_id_09bf9fde",
+      "constraints": [
+        "admin_edit_log_editor_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "affiliate_conversions",
+      "columns": [
+        "listing_id"
+      ],
+      "index": "idx_fk_affiliate_conversions_listing_id_9444ff7f",
+      "constraints": [
+        "affiliate_conversions_listing_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "affiliate_conversions",
+      "columns": [
+        "matched_click_id"
+      ],
+      "index": "idx_fk_affiliate_conversions_matched_click_id_22f59da2",
+      "constraints": [
+        "affiliate_conversions_matched_click_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "affiliate_conversions",
+      "columns": [
+        "merchant_id"
+      ],
+      "index": "idx_fk_affiliate_conversions_merchant_id_a7df09f9",
+      "constraints": [
+        "affiliate_conversions_merchant_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "audio_files",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_audio_files_created_by_bf13d3c6",
+      "constraints": [
+        "audio_files_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "audio_processing_jobs",
+      "columns": [
+        "audio_id"
+      ],
+      "index": "idx_fk_audio_processing_jobs_audio_id_31ff1ef9",
+      "constraints": [
+        "audio_processing_jobs_audio_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "audio_renditions",
+      "columns": [
+        "audio_id"
+      ],
+      "index": "idx_fk_audio_renditions_audio_id_967701cc",
+      "constraints": [
+        "audio_renditions_audio_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "automation_run_log",
+      "columns": [
+        "module_id"
+      ],
+      "index": "idx_fk_automation_run_log_module_id_b9c48390",
+      "constraints": [
+        "automation_run_log_module_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "automation_run_log",
+      "columns": [
+        "workflow_run_id"
+      ],
+      "index": "idx_fk_automation_run_log_workflow_run_id_c37a155d",
+      "constraints": [
+        "automation_run_log_workflow_run_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "captcha_verifications",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_captcha_verifications_user_id_2c83d1b4",
+      "constraints": [
+        "captcha_verifications_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "chatgpt_oauth_tokens",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_chatgpt_oauth_tokens_created_by_eb3991d2",
+      "constraints": [
+        "chatgpt_oauth_tokens_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_content",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_cms_content_created_by_3e82e76d",
+      "constraints": [
+        "cms_content_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_content",
+      "columns": [
+        "deleted_by"
+      ],
+      "index": "idx_fk_cms_content_deleted_by_7cfe5626",
+      "constraints": [
+        "cms_content_deleted_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_content",
+      "columns": [
+        "published_by"
+      ],
+      "index": "idx_fk_cms_content_published_by_d8e6a77f",
+      "constraints": [
+        "cms_content_published_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_content",
+      "columns": [
+        "updated_by"
+      ],
+      "index": "idx_fk_cms_content_updated_by_1399e7c8",
+      "constraints": [
+        "cms_content_updated_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_content_media",
+      "columns": [
+        "media_id"
+      ],
+      "index": "idx_fk_cms_content_media_media_id_dc6d6af4",
+      "constraints": [
+        "cms_content_media_media_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_content_relationships",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_cms_content_relationships_created_by_2c925615",
+      "constraints": [
+        "cms_content_relationships_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_content_relationships",
+      "columns": [
+        "to_content_id"
+      ],
+      "index": "idx_fk_cms_content_relationships_to_content_id_4712a97a",
+      "constraints": [
+        "cms_content_relationships_to_content_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_content_revisions",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_cms_content_revisions_created_by_5d1345fa",
+      "constraints": [
+        "cms_content_revisions_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_duplicate_candidates",
+      "columns": [
+        "content_id_2"
+      ],
+      "index": "idx_fk_cms_duplicate_candidates_content_id_2_4c0428b0",
+      "constraints": [
+        "cms_duplicate_candidates_content_id_2_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_duplicate_candidates",
+      "columns": [
+        "reviewed_by"
+      ],
+      "index": "idx_fk_cms_duplicate_candidates_reviewed_by_76864db1",
+      "constraints": [
+        "cms_duplicate_candidates_reviewed_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_media",
+      "columns": [
+        "uploaded_by"
+      ],
+      "index": "idx_fk_cms_media_uploaded_by_eb61fb8a",
+      "constraints": [
+        "cms_media_uploaded_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_media_attachments",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_cms_media_attachments_created_by_8963570d",
+      "constraints": [
+        "cms_media_attachments_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_media_attachments",
+      "columns": [
+        "media_id"
+      ],
+      "index": "idx_fk_cms_media_attachments_media_id_4dbf595d",
+      "constraints": [
+        "cms_media_attachments_media_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_review_queue",
+      "columns": [
+        "assigned_to"
+      ],
+      "index": "idx_fk_cms_review_queue_assigned_to_70a496ce",
+      "constraints": [
+        "cms_review_queue_assigned_to_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_review_queue",
+      "columns": [
+        "resolved_by"
+      ],
+      "index": "idx_fk_cms_review_queue_resolved_by_d9c4dd76",
+      "constraints": [
+        "cms_review_queue_resolved_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_scheduled_publish",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_cms_scheduled_publish_created_by_4a5cddaf",
+      "constraints": [
+        "cms_scheduled_publish_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_sync_jobs",
+      "columns": [
+        "connector_id"
+      ],
+      "index": "idx_fk_cms_sync_jobs_connector_id_ab937adf",
+      "constraints": [
+        "cms_sync_jobs_connector_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "comment_likes",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_comment_likes_user_id_d1cfff4f",
+      "constraints": [
+        "comment_likes_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "content_changes",
+      "columns": [
+        "reviewed_by"
+      ],
+      "index": "idx_fk_content_changes_reviewed_by_f062444c",
+      "constraints": [
+        "content_changes_reviewed_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "content_changes",
+      "columns": [
+        "rule_id"
+      ],
+      "index": "idx_fk_content_changes_rule_id_c3d60481",
+      "constraints": [
+        "content_changes_rule_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "content_changes",
+      "columns": [
+        "workflow_run_id"
+      ],
+      "index": "idx_fk_content_changes_workflow_run_id_4631821a",
+      "constraints": [
+        "content_changes_workflow_run_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "content_metadata",
+      "columns": [
+        "last_edited_by"
+      ],
+      "index": "idx_fk_content_metadata_last_edited_by_d0ad3591",
+      "constraints": [
+        "content_metadata_last_edited_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "content_metadata",
+      "columns": [
+        "locked_by"
+      ],
+      "index": "idx_fk_content_metadata_locked_by_bc599d7d",
+      "constraints": [
+        "content_metadata_locked_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "content_metadata",
+      "columns": [
+        "published_by"
+      ],
+      "index": "idx_fk_content_metadata_published_by_90a2ce4f",
+      "constraints": [
+        "content_metadata_published_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "content_threads",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_content_threads_created_by_6e62dcf9",
+      "constraints": [
+        "content_threads_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "content_threads",
+      "columns": [
+        "parent_comment_id"
+      ],
+      "index": "idx_fk_content_threads_parent_comment_id_2f5744e1",
+      "constraints": [
+        "content_threads_parent_comment_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "content_threads",
+      "columns": [
+        "resolved_by"
+      ],
+      "index": "idx_fk_content_threads_resolved_by_2d83c317",
+      "constraints": [
+        "content_threads_resolved_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cultural_assignments",
+      "columns": [
+        "variant_id"
+      ],
+      "index": "idx_fk_cultural_assignments_variant_id_d8c21eca",
+      "constraints": [
+        "cultural_assignments_variant_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cultural_edges",
+      "columns": [
+        "source_id"
+      ],
+      "index": "idx_fk_cultural_edges_source_id_843e2df8",
+      "constraints": [
+        "cultural_edges_source_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "dedup_decisions_feedback",
+      "columns": [
+        "candidate_venue_id"
+      ],
+      "index": "idx_fk_dedup_decisions_feedback_candidate_venue_id_a5c1ebc9",
+      "constraints": [
+        "dedup_decisions_feedback_candidate_venue_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "dedup_decisions_feedback",
+      "columns": [
+        "decided_by"
+      ],
+      "index": "idx_fk_dedup_decisions_feedback_decided_by_e6f24322",
+      "constraints": [
+        "dedup_decisions_feedback_decided_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "dedup_decisions_feedback",
+      "columns": [
+        "staging_id"
+      ],
+      "index": "idx_fk_dedup_decisions_feedback_staging_id_41d4d601",
+      "constraints": [
+        "dedup_decisions_feedback_staging_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "event_personality_links",
+      "columns": [
+        "reviewed_by"
+      ],
+      "index": "idx_fk_event_personality_links_reviewed_by_63a0634e",
+      "constraints": [
+        "event_personality_links_reviewed_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "feedback",
+      "columns": [
+        "reviewed_by"
+      ],
+      "index": "idx_fk_feedback_reviewed_by_20deb810",
+      "constraints": [
+        "feedback_reviewed_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "feedback",
+      "columns": [
+        "submitted_by"
+      ],
+      "index": "idx_fk_feedback_submitted_by_6aafdee6",
+      "constraints": [
+        "feedback_submitted_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "group_comment_likes",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_group_comment_likes_user_id_3aea87ab",
+      "constraints": [
+        "group_comment_likes_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "group_poll_votes",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_group_poll_votes_user_id_e4f828ba",
+      "constraints": [
+        "group_poll_votes_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "group_post_comments",
+      "columns": [
+        "parent_comment_id"
+      ],
+      "index": "idx_fk_group_post_comments_parent_comment_id_440d08db",
+      "constraints": [
+        "group_post_comments_parent_comment_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "group_post_comments",
+      "columns": [
+        "post_id"
+      ],
+      "index": "idx_fk_group_post_comments_post_id_b8efb68f",
+      "constraints": [
+        "group_post_comments_post_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "group_post_comments",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_group_post_comments_user_id_eab53b24",
+      "constraints": [
+        "group_post_comments_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "guide_contributions",
+      "columns": [
+        "submission_id"
+      ],
+      "index": "idx_fk_guide_contributions_submission_id_b0a3f26c",
+      "constraints": [
+        "guide_contributions_submission_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "guide_contributions",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_guide_contributions_user_id_8862f821",
+      "constraints": [
+        "guide_contributions_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "guide_slug_redirects",
+      "columns": [
+        "guide_id"
+      ],
+      "index": "idx_fk_guide_slug_redirects_guide_id_def5604c",
+      "constraints": [
+        "guide_slug_redirects_guide_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "hotline_reports",
+      "columns": [
+        "resolved_by"
+      ],
+      "index": "idx_fk_hotline_reports_resolved_by_dbb6e7f9",
+      "constraints": [
+        "hotline_reports_resolved_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "import_validation_results",
+      "columns": [
+        "import_job_id"
+      ],
+      "index": "idx_fk_import_validation_results_import_job_id_011e7997",
+      "constraints": [
+        "import_validation_results_import_job_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "ingestion_dlq",
+      "columns": [
+        "staging_id"
+      ],
+      "index": "idx_fk_ingestion_dlq_staging_id_9dcadd5d",
+      "constraints": [
+        "ingestion_dlq_staging_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "intimate_likes",
+      "columns": [
+        "target_id"
+      ],
+      "index": "idx_fk_intimate_likes_target_id_cd7a8059",
+      "constraints": [
+        "intimate_likes_target_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "intimate_reports",
+      "columns": [
+        "reporter_id"
+      ],
+      "index": "idx_fk_intimate_reports_reporter_id_72584b32",
+      "constraints": [
+        "intimate_reports_reporter_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "marketplace_reviews",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_marketplace_reviews_user_id_63cc5d84",
+      "constraints": [
+        "marketplace_reviews_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "moderation_flags",
+      "columns": [
+        "reporter_user_id"
+      ],
+      "index": "idx_fk_moderation_flags_reporter_user_id_090f8693",
+      "constraints": [
+        "moderation_flags_reporter_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "moderation_flags",
+      "columns": [
+        "resolved_by"
+      ],
+      "index": "idx_fk_moderation_flags_resolved_by_91b782e0",
+      "constraints": [
+        "moderation_flags_resolved_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "packing_suggestion_cache",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_packing_suggestion_cache_user_id_a32ece98",
+      "constraints": [
+        "packing_suggestion_cache_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "personality_attachments",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_personality_attachments_created_by_e0249127",
+      "constraints": [
+        "personality_attachments_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "personality_attachments",
+      "columns": [
+        "personality_id"
+      ],
+      "index": "idx_fk_personality_attachments_personality_id_4d7de733",
+      "constraints": [
+        "personality_attachments_personality_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "personality_review_queue_legacy",
+      "columns": [
+        "reviewer_id"
+      ],
+      "index": "idx_fk_personality_review_queue_legacy_reviewer_id_b8716da4",
+      "constraints": [
+        "personality_review_queue_reviewer_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "pipeline_node_templates",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_pipeline_node_templates_created_by_6ea4d8d1",
+      "constraints": [
+        "pipeline_node_templates_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "pipeline_permissions",
+      "columns": [
+        "granted_by"
+      ],
+      "index": "idx_fk_pipeline_permissions_granted_by_2fc0352e",
+      "constraints": [
+        "pipeline_permissions_granted_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "pipeline_permissions",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_pipeline_permissions_user_id_5d911094",
+      "constraints": [
+        "pipeline_permissions_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "placeholder_images",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_placeholder_images_created_by_ddfff3dc",
+      "constraints": [
+        "placeholder_images_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "post_comments",
+      "columns": [
+        "parent_comment_id"
+      ],
+      "index": "idx_fk_post_comments_parent_comment_id_381b466f",
+      "constraints": [
+        "post_comments_parent_comment_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "post_comments",
+      "columns": [
+        "post_id"
+      ],
+      "index": "idx_fk_post_comments_post_id_80699fa3",
+      "constraints": [
+        "post_comments_post_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "post_comments",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_post_comments_user_id_b2293ac8",
+      "constraints": [
+        "post_comments_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "post_likes",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_post_likes_user_id_fe5feaf8",
+      "constraints": [
+        "post_likes_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "rag_conversations",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_rag_conversations_user_id_0559a848",
+      "constraints": [
+        "rag_conversations_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_access_mail",
+      "columns": [
+        "workspace_id",
+        "request_id"
+      ],
+      "index": "idx_fk_redirect_access_mail_workspace_id_request_id_21ee818d",
+      "constraints": [
+        "redirect_access_mail_request_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_access_mail",
+      "columns": [
+        "workspace_id"
+      ],
+      "index": "idx_fk_redirect_access_mail_workspace_id_f6bf30da",
+      "constraints": [
+        "redirect_access_mail_workspace_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_access_requests",
+      "columns": [
+        "workspace_id",
+        "folder_id"
+      ],
+      "index": "idx_fk_redirect_access_requests_workspace_id_folder_i_791bf3d9",
+      "constraints": [
+        "redirect_access_requests_folder_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_access_requests",
+      "columns": [
+        "workspace_id",
+        "member_id"
+      ],
+      "index": "idx_fk_redirect_access_requests_workspace_id_member_i_4d4010c3",
+      "constraints": [
+        "redirect_access_requests_member_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_api_tokens",
+      "columns": [
+        "workspace_id",
+        "member_id"
+      ],
+      "index": "idx_fk_redirect_api_tokens_workspace_id_member_id_a66fe5a3",
+      "constraints": [
+        "redirect_api_tokens_member_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_domain_connect_operations",
+      "columns": [
+        "actor_id"
+      ],
+      "index": "idx_fk_redirect_domain_connect_operations_actor_id_a1619736",
+      "constraints": [
+        "redirect_domain_connect_operations_actor_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_domain_connect_operations",
+      "columns": [
+        "workspace_id",
+        "domain_id"
+      ],
+      "index": "idx_fk_redirect_domain_connect_operations_workspace_i_0f08eb0e",
+      "constraints": [
+        "redirect_domain_connect_operations_domain_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_domain_connect_operations",
+      "columns": [
+        "workspace_id"
+      ],
+      "index": "idx_fk_redirect_domain_connect_operations_workspace_i_628ac1a2",
+      "constraints": [
+        "redirect_domain_connect_operations_workspace_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_domain_instruction_mail",
+      "columns": [
+        "workspace_id",
+        "domain_id"
+      ],
+      "index": "idx_fk_redirect_domain_instruction_mail_workspace_id__ff18fe43",
+      "constraints": [
+        "redirect_domain_instruction_mail_domain_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_domain_instruction_mail",
+      "columns": [
+        "workspace_id"
+      ],
+      "index": "idx_fk_redirect_domain_instruction_mail_workspace_id_ea44e62f",
+      "constraints": [
+        "redirect_domain_instruction_mail_workspace_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_domain_jobs",
+      "columns": [
+        "workspace_id",
+        "domain_id"
+      ],
+      "index": "idx_fk_redirect_domain_jobs_workspace_id_domain_id_6329863d",
+      "constraints": [
+        "redirect_domain_jobs_domain_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_domain_jobs",
+      "columns": [
+        "requested_by"
+      ],
+      "index": "idx_fk_redirect_domain_jobs_requested_by_910e0e3a",
+      "constraints": [
+        "redirect_domain_jobs_requested_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_domain_jobs",
+      "columns": [
+        "workspace_id"
+      ],
+      "index": "idx_fk_redirect_domain_jobs_workspace_id_268bf7a5",
+      "constraints": [
+        "redirect_domain_jobs_workspace_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_domains",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_redirect_domains_created_by_ba10ee26",
+      "constraints": [
+        "redirect_domains_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_events",
+      "columns": [
+        "workspace_id",
+        "redirect_id"
+      ],
+      "index": "idx_fk_redirect_events_workspace_id_redirect_id_a88df6eb",
+      "constraints": [
+        "redirect_events_redirect_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_folder_members",
+      "columns": [
+        "workspace_id",
+        "folder_id"
+      ],
+      "index": "idx_fk_redirect_folder_members_workspace_id_folder_id_4b94c9e8",
+      "constraints": [
+        "redirect_folder_members_folder_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_folder_members",
+      "columns": [
+        "workspace_id",
+        "member_id"
+      ],
+      "index": "idx_fk_redirect_folder_members_workspace_id_member_id_46d8af46",
+      "constraints": [
+        "redirect_folder_members_member_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_folder_members",
+      "columns": [
+        "workspace_id"
+      ],
+      "index": "idx_fk_redirect_folder_members_workspace_id_815ed3c0",
+      "constraints": [
+        "redirect_folder_members_workspace_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_link_conversions",
+      "columns": [
+        "workspace_id",
+        "click_id"
+      ],
+      "index": "idx_fk_redirect_link_conversions_workspace_id_click_i_cef8e752",
+      "constraints": [
+        "redirect_link_conversions_click_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_link_customers",
+      "columns": [
+        "workspace_id",
+        "click_id"
+      ],
+      "index": "idx_fk_redirect_link_customers_workspace_id_click_id_687dc362",
+      "constraints": [
+        "redirect_link_customers_click_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_link_metadata",
+      "columns": [
+        "workspace_id",
+        "folder_id"
+      ],
+      "index": "idx_fk_redirect_link_metadata_workspace_id_folder_id_25418f5e",
+      "constraints": [
+        "redirect_link_metadata_folder_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_link_policies",
+      "columns": [
+        "workspace_id",
+        "redirect_id"
+      ],
+      "index": "idx_fk_redirect_link_policies_workspace_id_redirect_i_576f664f",
+      "constraints": [
+        "redirect_link_policies_redirect_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_link_policies",
+      "columns": [
+        "workspace_id"
+      ],
+      "index": "idx_fk_redirect_link_policies_workspace_id_86bdbe13",
+      "constraints": [
+        "redirect_link_policies_workspace_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_link_tag_assignments",
+      "columns": [
+        "workspace_id",
+        "redirect_key"
+      ],
+      "index": "idx_fk_redirect_link_tag_assignments_workspace_id_red_7fc961ba",
+      "constraints": [
+        "redirect_link_tag_assignments_redirect_key_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_link_tag_assignments",
+      "columns": [
+        "workspace_id",
+        "tag_id"
+      ],
+      "index": "idx_fk_redirect_link_tag_assignments_workspace_id_tag_0e10124a",
+      "constraints": [
+        "redirect_link_tag_assignments_tag_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_link_tag_assignments",
+      "columns": [
+        "workspace_id"
+      ],
+      "index": "idx_fk_redirect_link_tag_assignments_workspace_id_9fe2bcb2",
+      "constraints": [
+        "redirect_link_tag_assignments_workspace_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_native_apps",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_redirect_native_apps_created_by_9e687c91",
+      "constraints": [
+        "redirect_native_apps_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_native_apps",
+      "columns": [
+        "workspace_id",
+        "domain_id"
+      ],
+      "index": "idx_fk_redirect_native_apps_workspace_id_domain_id_26e92602",
+      "constraints": [
+        "redirect_native_apps_domain_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_native_handoff_receipts",
+      "columns": [
+        "workspace_id",
+        "app_binding"
+      ],
+      "index": "idx_fk_redirect_native_handoff_receipts_workspace_id__1f810c85",
+      "constraints": [
+        "redirect_native_handoff_receipts_app_binding_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_native_handoff_receipts",
+      "columns": [
+        "workspace_id",
+        "click_id"
+      ],
+      "index": "idx_fk_redirect_native_handoff_receipts_workspace_id__1a306240",
+      "constraints": [
+        "redirect_native_handoff_receipts_click_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_native_handoff_receipts",
+      "columns": [
+        "workspace_id",
+        "redirect_id"
+      ],
+      "index": "idx_fk_redirect_native_handoff_receipts_workspace_id__08425450",
+      "constraints": [
+        "redirect_native_handoff_receipts_redirect_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_native_handoff_receipts",
+      "columns": [
+        "workspace_id"
+      ],
+      "index": "idx_fk_redirect_native_handoff_receipts_workspace_id_14c446ec",
+      "constraints": [
+        "redirect_native_handoff_receipts_workspace_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_password_attempts",
+      "columns": [
+        "workspace_id",
+        "redirect_id"
+      ],
+      "index": "idx_fk_redirect_password_attempts_workspace_id_redire_ed32e052",
+      "constraints": [
+        "redirect_password_attempts_redirect_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_password_attempts",
+      "columns": [
+        "workspace_id"
+      ],
+      "index": "idx_fk_redirect_password_attempts_workspace_id_3cfaf36e",
+      "constraints": [
+        "redirect_password_attempts_workspace_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_password_branding",
+      "columns": [
+        "workspace_id",
+        "link_id"
+      ],
+      "index": "idx_fk_redirect_password_branding_workspace_id_link_i_c10e34ad",
+      "constraints": [
+        "redirect_password_branding_link_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_password_branding",
+      "columns": [
+        "workspace_id",
+        "logo_asset_id"
+      ],
+      "index": "idx_fk_redirect_password_branding_workspace_id_logo_a_083ee035",
+      "constraints": [
+        "redirect_password_branding_logo_asset_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_password_branding",
+      "columns": [
+        "workspace_id"
+      ],
+      "index": "idx_fk_redirect_password_branding_workspace_id_84137e05",
+      "constraints": [
+        "redirect_password_branding_workspace_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_policy_password_limits",
+      "columns": [
+        "workspace_id"
+      ],
+      "index": "idx_fk_redirect_policy_password_limits_workspace_id_42362549",
+      "constraints": [
+        "redirect_policy_password_limits_workspace_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_preview_requests",
+      "columns": [
+        "workspace_id"
+      ],
+      "index": "idx_fk_redirect_preview_requests_workspace_id_41f2d86d",
+      "constraints": [
+        "redirect_preview_requests_workspace_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_assets",
+      "columns": [
+        "workspace_id",
+        "domain_id"
+      ],
+      "index": "idx_fk_redirect_qr_assets_workspace_id_domain_id_a8f9e539",
+      "constraints": [
+        "redirect_qr_assets_domain_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_assets",
+      "columns": [
+        "workspace_id",
+        "password_link_id"
+      ],
+      "index": "idx_fk_redirect_qr_assets_workspace_id_password_link__bf197b0d",
+      "constraints": [
+        "redirect_qr_assets_password_link_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_assets",
+      "columns": [
+        "workspace_id",
+        "qr_image_id"
+      ],
+      "index": "idx_fk_redirect_qr_assets_workspace_id_qr_image_id_dca7ec62",
+      "constraints": [
+        "redirect_qr_assets_qr_image_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_image_creation_log",
+      "columns": [
+        "workspace_id"
+      ],
+      "index": "idx_fk_redirect_qr_image_creation_log_workspace_id_d1ae317c",
+      "constraints": [
+        "redirect_qr_image_creation_log_workspace_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_image_links",
+      "columns": [
+        "workspace_id",
+        "creator_key_id"
+      ],
+      "index": "idx_fk_redirect_qr_image_links_workspace_id_creator_k_b36f2753",
+      "constraints": [
+        "redirect_qr_image_links_creator_key_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_image_links",
+      "columns": [
+        "workspace_id",
+        "creator_member_id"
+      ],
+      "index": "idx_fk_redirect_qr_image_links_workspace_id_creator_m_fbb3c1b0",
+      "constraints": [
+        "redirect_qr_image_links_creator_member_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_image_links",
+      "columns": [
+        "workspace_id",
+        "link_id"
+      ],
+      "index": "idx_fk_redirect_qr_image_links_workspace_id_link_id_45953a79",
+      "constraints": [
+        "redirect_qr_image_links_link_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_image_links",
+      "columns": [
+        "workspace_id",
+        "logo_asset_id"
+      ],
+      "index": "idx_fk_redirect_qr_image_links_workspace_id_logo_asse_db213f79",
+      "constraints": [
+        "redirect_qr_image_links_logo_asset_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_styles",
+      "columns": [
+        "workspace_id",
+        "domain_id"
+      ],
+      "index": "idx_fk_redirect_qr_styles_workspace_id_domain_id_def5f908",
+      "constraints": [
+        "redirect_qr_styles_domain_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_styles",
+      "columns": [
+        "workspace_id",
+        "logo_asset_id"
+      ],
+      "index": "idx_fk_redirect_qr_styles_workspace_id_logo_asset_id_afa84114",
+      "constraints": [
+        "redirect_qr_styles_logo_asset_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_report_budgets",
+      "columns": [
+        "workspace_id"
+      ],
+      "index": "idx_fk_redirect_report_budgets_workspace_id_c888ccb1",
+      "constraints": [
+        "redirect_report_budgets_workspace_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_report_shares",
+      "columns": [
+        "workspace_id",
+        "report_id"
+      ],
+      "index": "idx_fk_redirect_report_shares_workspace_id_report_id_339af6b1",
+      "constraints": [
+        "redirect_report_shares_report_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_report_shares",
+      "columns": [
+        "workspace_id"
+      ],
+      "index": "idx_fk_redirect_report_shares_workspace_id_1a99320b",
+      "constraints": [
+        "redirect_report_shares_workspace_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_webhook_attempts",
+      "columns": [
+        "workspace_id",
+        "delivery_id"
+      ],
+      "index": "idx_fk_redirect_webhook_attempts_workspace_id_deliver_c20df254",
+      "constraints": [
+        "redirect_webhook_attempts_delivery_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_webhook_attempts",
+      "columns": [
+        "workspace_id"
+      ],
+      "index": "idx_fk_redirect_webhook_attempts_workspace_id_72e52240",
+      "constraints": [
+        "redirect_webhook_attempts_workspace_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_webhook_budgets",
+      "columns": [
+        "workspace_id"
+      ],
+      "index": "idx_fk_redirect_webhook_budgets_workspace_id_29733656",
+      "constraints": [
+        "redirect_webhook_budgets_workspace_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_webhook_deliveries",
+      "columns": [
+        "workspace_id",
+        "event_id"
+      ],
+      "index": "idx_fk_redirect_webhook_deliveries_workspace_id_event_7158a26a",
+      "constraints": [
+        "redirect_webhook_deliveries_event_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_webhook_deliveries",
+      "columns": [
+        "workspace_id",
+        "webhook_id"
+      ],
+      "index": "idx_fk_redirect_webhook_deliveries_workspace_id_webho_47bcbe3d",
+      "constraints": [
+        "redirect_webhook_deliveries_webhook_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_webhooks",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_redirect_webhooks_created_by_ad8e0891",
+      "constraints": [
+        "redirect_webhooks_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_workspace_invitations",
+      "columns": [
+        "accepted_by"
+      ],
+      "index": "idx_fk_redirect_workspace_invitations_accepted_by_2249165a",
+      "constraints": [
+        "redirect_workspace_invitations_accepted_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_workspace_invitations",
+      "columns": [
+        "workspace_id",
+        "member_id"
+      ],
+      "index": "idx_fk_redirect_workspace_invitations_workspace_id_me_6146e2ba",
+      "constraints": [
+        "redirect_workspace_invitations_member_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_workspace_invitations",
+      "columns": [
+        "workspace_id"
+      ],
+      "index": "idx_fk_redirect_workspace_invitations_workspace_id_1abd6d4c",
+      "constraints": [
+        "redirect_workspace_invitations_workspace_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_workspace_members",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_redirect_workspace_members_user_id_9bec2007",
+      "constraints": [
+        "redirect_workspace_members_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "roadmap_items",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_roadmap_items_created_by_9394f041",
+      "constraints": [
+        "roadmap_items_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "site_branding_presets",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_site_branding_presets_created_by_59a41d30",
+      "constraints": [
+        "site_branding_presets_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "site_branding_schedules",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_site_branding_schedules_created_by_e9725246",
+      "constraints": [
+        "site_branding_schedules_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "site_branding_schedules",
+      "columns": [
+        "preset_id"
+      ],
+      "index": "idx_fk_site_branding_schedules_preset_id_71f9f40f",
+      "constraints": [
+        "site_branding_schedules_preset_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "tag_workbook_answers",
+      "columns": [
+        "step_id"
+      ],
+      "index": "idx_fk_tag_workbook_answers_step_id_dac008bf",
+      "constraints": [
+        "tag_workbook_answers_step_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "tag_workbook_progress",
+      "columns": [
+        "last_step_id"
+      ],
+      "index": "idx_fk_tag_workbook_progress_last_step_id_45d876c6",
+      "constraints": [
+        "tag_workbook_progress_last_step_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "tag_workbook_progress",
+      "columns": [
+        "workbook_id"
+      ],
+      "index": "idx_fk_tag_workbook_progress_workbook_id_77db3999",
+      "constraints": [
+        "tag_workbook_progress_workbook_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "topic_cluster_tags",
+      "columns": [
+        "added_by"
+      ],
+      "index": "idx_fk_topic_cluster_tags_added_by_6da453b8",
+      "constraints": [
+        "topic_cluster_tags_added_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "topic_cluster_tags",
+      "columns": [
+        "tag_id"
+      ],
+      "index": "idx_fk_topic_cluster_tags_tag_id_42024676",
+      "constraints": [
+        "topic_cluster_tags_tag_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "topic_clusters",
+      "columns": [
+        "curator_user_id"
+      ],
+      "index": "idx_fk_topic_clusters_curator_user_id_3b372c13",
+      "constraints": [
+        "topic_clusters_curator_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "topic_clusters",
+      "columns": [
+        "parent_cluster_id"
+      ],
+      "index": "idx_fk_topic_clusters_parent_cluster_id_7ee6ab04",
+      "constraints": [
+        "topic_clusters_parent_cluster_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_booking_clicks",
+      "columns": [
+        "trip_id"
+      ],
+      "index": "idx_fk_trip_booking_clicks_trip_id_fd0f71ac",
+      "constraints": [
+        "trip_booking_clicks_trip_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_booking_clicks",
+      "columns": [
+        "trip_place_id"
+      ],
+      "index": "idx_fk_trip_booking_clicks_trip_place_id_6bf80920",
+      "constraints": [
+        "trip_booking_clicks_trip_place_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_booking_clicks",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_trip_booking_clicks_user_id_ee856ae8",
+      "constraints": [
+        "trip_booking_clicks_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_budget_items",
+      "columns": [
+        "paid_by"
+      ],
+      "index": "idx_fk_trip_budget_items_paid_by_3537a398",
+      "constraints": [
+        "trip_budget_items_paid_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_budget_items",
+      "columns": [
+        "place_id"
+      ],
+      "index": "idx_fk_trip_budget_items_place_id_27a3acbf",
+      "constraints": [
+        "trip_budget_items_place_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_budget_items",
+      "columns": [
+        "trip_id"
+      ],
+      "index": "idx_fk_trip_budget_items_trip_id_786ddecb",
+      "constraints": [
+        "trip_budget_items_trip_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_collection_items",
+      "columns": [
+        "trip_id"
+      ],
+      "index": "idx_fk_trip_collection_items_trip_id_4e3012c6",
+      "constraints": [
+        "trip_collection_items_trip_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_concierge_messages",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_trip_concierge_messages_created_by_f6406c08",
+      "constraints": [
+        "trip_concierge_messages_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_concierge_messages",
+      "columns": [
+        "trip_id"
+      ],
+      "index": "idx_fk_trip_concierge_messages_trip_id_258a3bc5",
+      "constraints": [
+        "trip_concierge_messages_trip_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_documents",
+      "columns": [
+        "country_id"
+      ],
+      "index": "idx_fk_trip_documents_country_id_003af278",
+      "constraints": [
+        "trip_documents_country_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_documents",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_trip_documents_user_id_d4a5c19b",
+      "constraints": [
+        "trip_documents_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_group_links",
+      "columns": [
+        "group_id"
+      ],
+      "index": "idx_fk_trip_group_links_group_id_c36cd656",
+      "constraints": [
+        "trip_group_links_group_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_inbox_items",
+      "columns": [
+        "slotted_reservation_id"
+      ],
+      "index": "idx_fk_trip_inbox_items_slotted_reservation_id_ada5d7fd",
+      "constraints": [
+        "trip_inbox_items_slotted_reservation_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_inbox_messages",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_trip_inbox_messages_created_by_e8f93f93",
+      "constraints": [
+        "trip_inbox_messages_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_inbox_messages",
+      "columns": [
+        "item_id"
+      ],
+      "index": "idx_fk_trip_inbox_messages_item_id_2d8703f8",
+      "constraints": [
+        "trip_inbox_messages_item_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_inbox_messages",
+      "columns": [
+        "trip_id"
+      ],
+      "index": "idx_fk_trip_inbox_messages_trip_id_6f4d75c0",
+      "constraints": [
+        "trip_inbox_messages_trip_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_messages",
+      "columns": [
+        "reply_to"
+      ],
+      "index": "idx_fk_trip_messages_reply_to_8155e554",
+      "constraints": [
+        "trip_messages_reply_to_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_notes",
+      "columns": [
+        "author_id"
+      ],
+      "index": "idx_fk_trip_notes_author_id_e893c1e0",
+      "constraints": [
+        "trip_notes_author_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_notes",
+      "columns": [
+        "trip_id"
+      ],
+      "index": "idx_fk_trip_notes_trip_id_231cd640",
+      "constraints": [
+        "trip_notes_trip_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_polls",
+      "columns": [
+        "author_id"
+      ],
+      "index": "idx_fk_trip_polls_author_id_b9e9f447",
+      "constraints": [
+        "trip_polls_author_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_recaps",
+      "columns": [
+        "generated_by"
+      ],
+      "index": "idx_fk_trip_recaps_generated_by_f707cb13",
+      "constraints": [
+        "trip_recaps_generated_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_share_comments",
+      "columns": [
+        "place_id"
+      ],
+      "index": "idx_fk_trip_share_comments_place_id_f6ffca63",
+      "constraints": [
+        "trip_share_comments_place_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_share_comments",
+      "columns": [
+        "viewer_id"
+      ],
+      "index": "idx_fk_trip_share_comments_viewer_id_4f3539f8",
+      "constraints": [
+        "trip_share_comments_viewer_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_share_reactions",
+      "columns": [
+        "viewer_id"
+      ],
+      "index": "idx_fk_trip_share_reactions_viewer_id_8b846f0a",
+      "constraints": [
+        "trip_share_reactions_viewer_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_share_views",
+      "columns": [
+        "share_id"
+      ],
+      "index": "idx_fk_trip_share_views_share_id_a4dd7b4b",
+      "constraints": [
+        "trip_share_views_share_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_shares",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_trip_shares_created_by_73685030",
+      "constraints": [
+        "trip_shares_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "user_endorsements",
+      "columns": [
+        "endorsee_id"
+      ],
+      "index": "idx_fk_user_endorsements_endorsee_id_7a2c3378",
+      "constraints": [
+        "user_endorsements_endorsee_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "user_follows",
+      "columns": [
+        "following_id"
+      ],
+      "index": "idx_fk_user_follows_following_id_364c194b",
+      "constraints": [
+        "user_follows_following_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "user_hanky_consent_events",
+      "columns": [
+        "signal_id"
+      ],
+      "index": "idx_fk_user_hanky_consent_events_signal_id_da323216",
+      "constraints": [
+        "user_hanky_consent_events_signal_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "user_hanky_signals",
+      "columns": [
+        "variant_id"
+      ],
+      "index": "idx_fk_user_hanky_signals_variant_id_46d0d804",
+      "constraints": [
+        "user_hanky_signals_variant_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "user_mutes",
+      "columns": [
+        "muted_id"
+      ],
+      "index": "idx_fk_user_mutes_muted_id_4db75413",
+      "constraints": [
+        "user_mutes_muted_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "user_trust_overrides",
+      "columns": [
+        "set_by"
+      ],
+      "index": "idx_fk_user_trust_overrides_set_by_a5931d78",
+      "constraints": [
+        "user_trust_overrides_set_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "video_processing_jobs",
+      "columns": [
+        "video_id"
+      ],
+      "index": "idx_fk_video_processing_jobs_video_id_b8a18c39",
+      "constraints": [
+        "video_processing_jobs_video_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "video_renditions",
+      "columns": [
+        "video_id"
+      ],
+      "index": "idx_fk_video_renditions_video_id_98429702",
+      "constraints": [
+        "video_renditions_video_id_fkey"
+      ]
+    },
+    {
+      "schema": "redirect_internal",
+      "table": "workspace_owners",
+      "columns": [
+        "granted_by"
+      ],
+      "index": "idx_fk_workspace_owners_granted_by_6f442910",
+      "constraints": [
+        "workspace_owners_granted_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "admin_messages",
+      "columns": [
+        "personality_id"
+      ],
+      "index": "idx_fk_admin_messages_personality_id_99fad590",
+      "constraints": [
+        "admin_messages_personality_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "affiliate_clicks",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_affiliate_clicks_user_id_80b4cf34",
+      "constraints": [
+        "affiliate_clicks_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "alert_integrations",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_alert_integrations_created_by_b9bdc64c",
+      "constraints": [
+        "alert_integrations_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "business_brand_quality_events",
+      "columns": [
+        "actor_id"
+      ],
+      "index": "idx_fk_business_brand_quality_events_actor_id_4d340cc1",
+      "constraints": [
+        "business_brand_quality_events_actor_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "business_brand_quality_events",
+      "columns": [
+        "rollback_of"
+      ],
+      "index": "idx_fk_business_brand_quality_events_rollback_of_783d30fa",
+      "constraints": [
+        "business_brand_quality_events_rollback_of_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_audit_log",
+      "columns": [
+        "actor_id"
+      ],
+      "index": "idx_fk_cms_audit_log_actor_id_6aa9b4ab",
+      "constraints": [
+        "cms_audit_log_actor_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_audit_log",
+      "columns": [
+        "content_id"
+      ],
+      "index": "idx_fk_cms_audit_log_content_id_ccd0c297",
+      "constraints": [
+        "cms_audit_log_content_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_review_comments",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_cms_review_comments_created_by_cba1de83",
+      "constraints": [
+        "cms_review_comments_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_review_comments",
+      "columns": [
+        "parent_comment_id"
+      ],
+      "index": "idx_fk_cms_review_comments_parent_comment_id_8ed1a60b",
+      "constraints": [
+        "cms_review_comments_parent_comment_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_review_comments",
+      "columns": [
+        "resolved_by"
+      ],
+      "index": "idx_fk_cms_review_comments_resolved_by_dd50794d",
+      "constraints": [
+        "cms_review_comments_resolved_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_review_comments",
+      "columns": [
+        "revision_id"
+      ],
+      "index": "idx_fk_cms_review_comments_revision_id_247a1bd6",
+      "constraints": [
+        "cms_review_comments_revision_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "community_posts",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_community_posts_user_id_7b3bdc88",
+      "constraints": [
+        "community_posts_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "conversation_availability",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_conversation_availability_user_id_c544ba82",
+      "constraints": [
+        "conversation_availability_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "conversations",
+      "columns": [
+        "last_message_id"
+      ],
+      "index": "idx_fk_conversations_last_message_id_e176ce58",
+      "constraints": [
+        "conversations_last_message_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "country_slug_redirects",
+      "columns": [
+        "country_id"
+      ],
+      "index": "idx_fk_country_slug_redirects_country_id_8cb00fe4",
+      "constraints": [
+        "country_slug_redirects_country_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cultural_claims",
+      "columns": [
+        "source_id"
+      ],
+      "index": "idx_fk_cultural_claims_source_id_9109e8bd",
+      "constraints": [
+        "cultural_claims_source_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "dm_push_queue",
+      "columns": [
+        "recipient_id"
+      ],
+      "index": "idx_fk_dm_push_queue_recipient_id_da07442d",
+      "constraints": [
+        "dm_push_queue_recipient_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "donations",
+      "columns": [
+        "redirect_click_id"
+      ],
+      "index": "idx_fk_donations_redirect_click_id_0d225796",
+      "constraints": [
+        "donations_redirect_click_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "donations",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_donations_user_id_76e896de",
+      "constraints": [
+        "donations_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "feedback_retest_runs",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_feedback_retest_runs_created_by_723ed8b8",
+      "constraints": [
+        "feedback_retest_runs_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "feedback_retest_runs",
+      "columns": [
+        "routine_run_id"
+      ],
+      "index": "idx_fk_feedback_retest_runs_routine_run_id_3fb3152e",
+      "constraints": [
+        "feedback_retest_runs_routine_run_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "feedback_votes",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_feedback_votes_user_id_412974b4",
+      "constraints": [
+        "feedback_votes_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "festivals",
+      "columns": [
+        "city_id"
+      ],
+      "index": "idx_fk_festivals_city_id_159a6d58",
+      "constraints": [
+        "festivals_city_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "festivals",
+      "columns": [
+        "country_id"
+      ],
+      "index": "idx_fk_festivals_country_id_e11043ed",
+      "constraints": [
+        "festivals_country_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "festivals",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_festivals_created_by_a253a4fb",
+      "constraints": [
+        "festivals_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "festivals",
+      "columns": [
+        "updated_by"
+      ],
+      "index": "idx_fk_festivals_updated_by_0ea3ec9e",
+      "constraints": [
+        "festivals_updated_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "festivals",
+      "columns": [
+        "venue_id"
+      ],
+      "index": "idx_fk_festivals_venue_id_84e49c22",
+      "constraints": [
+        "festivals_venue_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "geo_boundary_region_map",
+      "columns": [
+        "region_code"
+      ],
+      "index": "idx_fk_geo_boundary_region_map_region_code_0de38e54",
+      "constraints": [
+        "geo_boundary_region_map_region_code_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "geo_landmark_profiles",
+      "columns": [
+        "closure_status"
+      ],
+      "index": "idx_fk_geo_landmark_profiles_closure_status_a87c5b8b",
+      "constraints": [
+        "geo_landmark_profiles_closure_status_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "geo_landmark_profiles",
+      "columns": [
+        "place_id",
+        "place_type"
+      ],
+      "index": "idx_fk_geo_landmark_profiles_place_id_place_type_db0b4d4e",
+      "constraints": [
+        "geo_landmark_profiles_place_fk"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "group_invites",
+      "columns": [
+        "accepted_by"
+      ],
+      "index": "idx_fk_group_invites_accepted_by_756893e1",
+      "constraints": [
+        "group_invites_accepted_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "group_invites",
+      "columns": [
+        "invited_by"
+      ],
+      "index": "idx_fk_group_invites_invited_by_01003eb7",
+      "constraints": [
+        "group_invites_invited_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "group_join_requests",
+      "columns": [
+        "decided_by"
+      ],
+      "index": "idx_fk_group_join_requests_decided_by_7ffed5d9",
+      "constraints": [
+        "group_join_requests_decided_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "group_notifications",
+      "columns": [
+        "group_id"
+      ],
+      "index": "idx_fk_group_notifications_group_id_53afc5d9",
+      "constraints": [
+        "group_notifications_group_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "group_notifications",
+      "columns": [
+        "related_comment_id"
+      ],
+      "index": "idx_fk_group_notifications_related_comment_id_d77f1d2f",
+      "constraints": [
+        "group_notifications_related_comment_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "group_notifications",
+      "columns": [
+        "related_post_id"
+      ],
+      "index": "idx_fk_group_notifications_related_post_id_633f6336",
+      "constraints": [
+        "group_notifications_related_post_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "group_notifications",
+      "columns": [
+        "triggered_by_user_id"
+      ],
+      "index": "idx_fk_group_notifications_triggered_by_user_id_bd929179",
+      "constraints": [
+        "group_notifications_triggered_by_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "group_notifications",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_group_notifications_user_id_750b9c39",
+      "constraints": [
+        "group_notifications_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "group_post_likes",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_group_post_likes_user_id_906d7bfc",
+      "constraints": [
+        "group_post_likes_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "group_posts",
+      "columns": [
+        "group_id"
+      ],
+      "index": "idx_fk_group_posts_group_id_90c6f280",
+      "constraints": [
+        "group_posts_group_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "group_posts",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_group_posts_user_id_c1366e6e",
+      "constraints": [
+        "group_posts_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "guide_reads",
+      "columns": [
+        "guide_id"
+      ],
+      "index": "idx_fk_guide_reads_guide_id_b63e2436",
+      "constraints": [
+        "guide_reads_guide_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "hotel_slug_redirects",
+      "columns": [
+        "hotel_id"
+      ],
+      "index": "idx_fk_hotel_slug_redirects_hotel_id_e622df7c",
+      "constraints": [
+        "hotel_slug_redirects_hotel_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "intimate_profiles",
+      "columns": [
+        "discovery_city_id"
+      ],
+      "index": "idx_fk_intimate_profiles_discovery_city_id_02dd400c",
+      "constraints": [
+        "intimate_profiles_discovery_city_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "kink_category_visibility",
+      "columns": [
+        "category_id"
+      ],
+      "index": "idx_fk_kink_category_visibility_category_id_33f6d3fd",
+      "constraints": [
+        "kink_category_visibility_category_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "kink_grants",
+      "columns": [
+        "conversation_id"
+      ],
+      "index": "idx_fk_kink_grants_conversation_id_b9d33452",
+      "constraints": [
+        "kink_grants_conversation_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "kink_ratings",
+      "columns": [
+        "item_id"
+      ],
+      "index": "idx_fk_kink_ratings_item_id_f5adc96b",
+      "constraints": [
+        "kink_ratings_item_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "mailbox_emails",
+      "columns": [
+        "in_reply_to_email_id"
+      ],
+      "index": "idx_fk_mailbox_emails_in_reply_to_email_id_ce0904e1",
+      "constraints": [
+        "mailbox_emails_in_reply_to_email_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "marketplace_brand_slug_redirects",
+      "columns": [
+        "brand_id"
+      ],
+      "index": "idx_fk_marketplace_brand_slug_redirects_brand_id_8d182ce2",
+      "constraints": [
+        "marketplace_brand_slug_redirects_brand_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "marketplace_categories",
+      "columns": [
+        "parent_id"
+      ],
+      "index": "idx_fk_marketplace_categories_parent_id_7f489c7c",
+      "constraints": [
+        "marketplace_categories_parent_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "marketplace_collection_items",
+      "columns": [
+        "listing_id"
+      ],
+      "index": "idx_fk_marketplace_collection_items_listing_id_ae1cf3c5",
+      "constraints": [
+        "marketplace_collection_items_listing_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "marketplace_favorites",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_marketplace_favorites_user_id_1a105b68",
+      "constraints": [
+        "marketplace_favorites_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "messages",
+      "columns": [
+        "reply_to_id"
+      ],
+      "index": "idx_fk_messages_reply_to_id_4f494bec",
+      "constraints": [
+        "messages_reply_to_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "messages",
+      "columns": [
+        "sender_id"
+      ],
+      "index": "idx_fk_messages_sender_id_02c8e3fb",
+      "constraints": [
+        "messages_sender_id_fkey",
+        "messages_sender_id_profiles_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "milestone_slug_redirects",
+      "columns": [
+        "milestone_id"
+      ],
+      "index": "idx_fk_milestone_slug_redirects_milestone_id_3deca59c",
+      "constraints": [
+        "milestone_slug_redirects_milestone_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "news_article_entities",
+      "columns": [
+        "link_review_id"
+      ],
+      "index": "idx_fk_news_article_entities_link_review_id_f5f5b6a3",
+      "constraints": [
+        "news_article_entities_link_review_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "news_quality_settings",
+      "columns": [
+        "updated_by"
+      ],
+      "index": "idx_fk_news_quality_settings_updated_by_6561a5f8",
+      "constraints": [
+        "news_quality_settings_updated_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "passkey_challenges",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_passkey_challenges_user_id_e7e36dee",
+      "constraints": [
+        "passkey_challenges_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "personality_internal_notes",
+      "columns": [
+        "updated_by"
+      ],
+      "index": "idx_fk_personality_internal_notes_updated_by_a0e807f3",
+      "constraints": [
+        "personality_internal_notes_updated_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "personality_profession_tags",
+      "columns": [
+        "tag_id"
+      ],
+      "index": "idx_fk_personality_profession_tags_tag_id_117fcb43",
+      "constraints": [
+        "personality_profession_tags_tag_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "personality_slug_redirects",
+      "columns": [
+        "personality_id"
+      ],
+      "index": "idx_fk_personality_slug_redirects_personality_id_523dcb90",
+      "constraints": [
+        "personality_slug_redirects_personality_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_domain_preferences",
+      "columns": [
+        "workspace_id",
+        "domain_id"
+      ],
+      "index": "idx_fk_redirect_domain_preferences_workspace_id_domai_5a293d6f",
+      "constraints": [
+        "redirect_domain_preferences_domain_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirect_workspaces",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_redirect_workspaces_created_by_85fb1d6d",
+      "constraints": [
+        "redirect_workspaces_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirects",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_redirects_created_by_4a5a6ca3",
+      "constraints": [
+        "redirects_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "redirects",
+      "columns": [
+        "workspace_id",
+        "domain_id"
+      ],
+      "index": "idx_fk_redirects_workspace_id_domain_id_48b88c6c",
+      "constraints": [
+        "redirects_domain_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "regions",
+      "columns": [
+        "continent_id"
+      ],
+      "index": "idx_fk_regions_continent_id_69a0a40b",
+      "constraints": [
+        "regions_continent_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "reservations",
+      "columns": [
+        "city_id"
+      ],
+      "index": "idx_fk_reservations_city_id_09818e4a",
+      "constraints": [
+        "reservations_city_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "reservations",
+      "columns": [
+        "country_id"
+      ],
+      "index": "idx_fk_reservations_country_id_925fad67",
+      "constraints": [
+        "reservations_country_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "reservations",
+      "columns": [
+        "trip_day_id"
+      ],
+      "index": "idx_fk_reservations_trip_day_id_49755e91",
+      "constraints": [
+        "reservations_trip_day_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "search_reindex_jobs",
+      "columns": [
+        "triggered_by"
+      ],
+      "index": "idx_fk_search_reindex_jobs_triggered_by_6dc3fdfc",
+      "constraints": [
+        "search_reindex_jobs_triggered_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "search_settings_versions",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_search_settings_versions_created_by_b6e4e1e8",
+      "constraints": [
+        "search_settings_versions_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "site_branding",
+      "columns": [
+        "updated_by"
+      ],
+      "index": "idx_fk_site_branding_updated_by_2ea75c20",
+      "constraints": [
+        "site_branding_updated_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "site_branding_versions",
+      "columns": [
+        "published_by"
+      ],
+      "index": "idx_fk_site_branding_versions_published_by_c7b5393d",
+      "constraints": [
+        "site_branding_versions_published_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "sos_trusted_contacts",
+      "columns": [
+        "contact_id"
+      ],
+      "index": "idx_fk_sos_trusted_contacts_contact_id_b61907b7",
+      "constraints": [
+        "sos_trusted_contacts_contact_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "sti_protection_links",
+      "columns": [
+        "method_slug"
+      ],
+      "index": "idx_fk_sti_protection_links_method_slug_fbf2bc0b",
+      "constraints": [
+        "sti_protection_links_method_slug_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "sti_transmission_risks",
+      "columns": [
+        "practice_slug"
+      ],
+      "index": "idx_fk_sti_transmission_risks_practice_slug_08b9a079",
+      "constraints": [
+        "sti_transmission_risks_practice_slug_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "styleguide_examples",
+      "columns": [
+        "updated_by"
+      ],
+      "index": "idx_fk_styleguide_examples_updated_by_bf8809f8",
+      "constraints": [
+        "styleguide_examples_updated_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "styleguide_versions",
+      "columns": [
+        "published_by"
+      ],
+      "index": "idx_fk_styleguide_versions_published_by_007bd2a1",
+      "constraints": [
+        "styleguide_versions_published_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "tag_follows",
+      "columns": [
+        "tag_id"
+      ],
+      "index": "idx_fk_tag_follows_tag_id_84fa9297",
+      "constraints": [
+        "tag_follows_tag_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "travel_inbox_items",
+      "columns": [
+        "message_id"
+      ],
+      "index": "idx_fk_travel_inbox_items_message_id_fe744101",
+      "constraints": [
+        "travel_inbox_items_message_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "travel_inbox_items",
+      "columns": [
+        "slotted_reservation_id"
+      ],
+      "index": "idx_fk_travel_inbox_items_slotted_reservation_id_40a90448",
+      "constraints": [
+        "travel_inbox_items_slotted_reservation_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_days",
+      "columns": [
+        "destination_id"
+      ],
+      "index": "idx_fk_trip_days_destination_id_587c0b89",
+      "constraints": [
+        "trip_days_destination_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_destinations",
+      "columns": [
+        "city_id"
+      ],
+      "index": "idx_fk_trip_destinations_city_id_514b64d8",
+      "constraints": [
+        "trip_destinations_city_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_destinations",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_trip_destinations_created_by_393aa77b",
+      "constraints": [
+        "trip_destinations_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_geo_review_queue",
+      "columns": [
+        "resolved_by"
+      ],
+      "index": "idx_fk_trip_geo_review_queue_resolved_by_efb4f9f6",
+      "constraints": [
+        "trip_geo_review_queue_resolved_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_geo_review_queue",
+      "columns": [
+        "resolved_city_id"
+      ],
+      "index": "idx_fk_trip_geo_review_queue_resolved_city_id_177f3414",
+      "constraints": [
+        "trip_geo_review_queue_resolved_city_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_geo_review_queue",
+      "columns": [
+        "resolved_country_id"
+      ],
+      "index": "idx_fk_trip_geo_review_queue_resolved_country_id_d9066349",
+      "constraints": [
+        "trip_geo_review_queue_resolved_country_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_inboxes",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_trip_inboxes_created_by_90d78c3c",
+      "constraints": [
+        "trip_inboxes_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_journal_entries",
+      "columns": [
+        "day_id"
+      ],
+      "index": "idx_fk_trip_journal_entries_day_id_cf42b796",
+      "constraints": [
+        "trip_journal_entries_day_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_packing_items",
+      "columns": [
+        "marketplace_listing_id"
+      ],
+      "index": "idx_fk_trip_packing_items_marketplace_listing_id_b04c6c0c",
+      "constraints": [
+        "trip_packing_items_marketplace_listing_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_packing_items",
+      "columns": [
+        "trip_id"
+      ],
+      "index": "idx_fk_trip_packing_items_trip_id_702192e9",
+      "constraints": [
+        "trip_packing_items_trip_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_packing_items",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_trip_packing_items_user_id_3e32c801",
+      "constraints": [
+        "trip_packing_items_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_places",
+      "columns": [
+        "city_id"
+      ],
+      "index": "idx_fk_trip_places_city_id_abd5572d",
+      "constraints": [
+        "trip_places_city_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_places",
+      "columns": [
+        "country_id"
+      ],
+      "index": "idx_fk_trip_places_country_id_bbbcd052",
+      "constraints": [
+        "trip_places_country_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_places",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_trip_places_created_by_97004d8c",
+      "constraints": [
+        "trip_places_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_places",
+      "columns": [
+        "day_id"
+      ],
+      "index": "idx_fk_trip_places_day_id_56192482",
+      "constraints": [
+        "trip_places_day_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_places",
+      "columns": [
+        "destination_id"
+      ],
+      "index": "idx_fk_trip_places_destination_id_d88ebc98",
+      "constraints": [
+        "trip_places_destination_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_places",
+      "columns": [
+        "event_id"
+      ],
+      "index": "idx_fk_trip_places_event_id_67dec450",
+      "constraints": [
+        "trip_places_event_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_places",
+      "columns": [
+        "hotel_id"
+      ],
+      "index": "idx_fk_trip_places_hotel_id_5c552422",
+      "constraints": [
+        "trip_places_hotel_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_places",
+      "columns": [
+        "reservation_id"
+      ],
+      "index": "idx_fk_trip_places_reservation_id_f7439516",
+      "constraints": [
+        "trip_places_reservation_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_places",
+      "columns": [
+        "trip_id"
+      ],
+      "index": "idx_fk_trip_places_trip_id_96d91091",
+      "constraints": [
+        "trip_places_trip_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_places",
+      "columns": [
+        "venue_id"
+      ],
+      "index": "idx_fk_trip_places_venue_id_1e4246d1",
+      "constraints": [
+        "trip_places_venue_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_suggestion_impressions",
+      "columns": [
+        "listing_id"
+      ],
+      "index": "idx_fk_trip_suggestion_impressions_listing_id_adbebd7f",
+      "constraints": [
+        "trip_suggestion_impressions_listing_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_suggestion_impressions",
+      "columns": [
+        "partner_id"
+      ],
+      "index": "idx_fk_trip_suggestion_impressions_partner_id_370e4a61",
+      "constraints": [
+        "trip_suggestion_impressions_partner_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_suggestion_impressions",
+      "columns": [
+        "trip_id"
+      ],
+      "index": "idx_fk_trip_suggestion_impressions_trip_id_8cdb65b0",
+      "constraints": [
+        "trip_suggestion_impressions_trip_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trip_suggestion_impressions",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_trip_suggestion_impressions_user_id_0c5e1534",
+      "constraints": [
+        "trip_suggestion_impressions_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trips",
+      "columns": [
+        "primary_city_id"
+      ],
+      "index": "idx_fk_trips_primary_city_id_a318ed48",
+      "constraints": [
+        "trips_primary_city_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "trips",
+      "columns": [
+        "primary_country_id"
+      ],
+      "index": "idx_fk_trips_primary_country_id_b3e950bd",
+      "constraints": [
+        "trips_primary_country_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "user_achievements",
+      "columns": [
+        "achievement_slug"
+      ],
+      "index": "idx_fk_user_achievements_achievement_slug_ef9ad32b",
+      "constraints": [
+        "user_achievements_achievement_slug_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "user_news_reads",
+      "columns": [
+        "article_id"
+      ],
+      "index": "idx_fk_user_news_reads_article_id_d689fcd9",
+      "constraints": [
+        "user_news_reads_article_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "user_passkeys",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_user_passkeys_user_id_58167c54",
+      "constraints": [
+        "user_passkeys_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "user_place_marks",
+      "columns": [
+        "city_id"
+      ],
+      "index": "idx_fk_user_place_marks_city_id_a60654e7",
+      "constraints": [
+        "user_place_marks_city_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "user_place_marks",
+      "columns": [
+        "trip_id"
+      ],
+      "index": "idx_fk_user_place_marks_trip_id_b1eec48b",
+      "constraints": [
+        "user_place_marks_trip_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "user_presence_location",
+      "columns": [
+        "city_id"
+      ],
+      "index": "idx_fk_user_presence_location_city_id_28fcc7ac",
+      "constraints": [
+        "user_presence_location_city_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "user_presence_location",
+      "columns": [
+        "country_id"
+      ],
+      "index": "idx_fk_user_presence_location_country_id_9e9b3321",
+      "constraints": [
+        "user_presence_location_country_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "user_relationships",
+      "columns": [
+        "target_user_id"
+      ],
+      "index": "idx_fk_user_relationships_target_user_id_5c9f18b2",
+      "constraints": [
+        "user_relationships_target_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "user_travel_preferences",
+      "columns": [
+        "home_city_id"
+      ],
+      "index": "idx_fk_user_travel_preferences_home_city_id_a8fa5f5a",
+      "constraints": [
+        "user_travel_preferences_home_city_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "user_travel_preferences",
+      "columns": [
+        "home_country_id"
+      ],
+      "index": "idx_fk_user_travel_preferences_home_country_id_dab98497",
+      "constraints": [
+        "user_travel_preferences_home_country_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "venue_checkins",
+      "columns": [
+        "venue_id"
+      ],
+      "index": "idx_fk_venue_checkins_venue_id_0418f181",
+      "constraints": [
+        "venue_checkins_venue_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "venue_history",
+      "columns": [
+        "changed_by"
+      ],
+      "index": "idx_fk_venue_history_changed_by_8c61c568",
+      "constraints": [
+        "venue_history_changed_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "venue_reviews",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_venue_reviews_user_id_57d5de28",
+      "constraints": [
+        "venue_reviews_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "venue_safety_signals",
+      "columns": [
+        "question_id"
+      ],
+      "index": "idx_fk_venue_safety_signals_question_id_96604628",
+      "constraints": [
+        "venue_safety_signals_question_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "village_slug_redirects",
+      "columns": [
+        "village_id"
+      ],
+      "index": "idx_fk_village_slug_redirects_village_id_e4e26290",
+      "constraints": [
+        "village_slug_redirects_village_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "wishlist_items",
+      "columns": [
+        "listing_id"
+      ],
+      "index": "idx_fk_wishlist_items_listing_id_63e7b928",
+      "constraints": [
+        "wishlist_items_listing_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "wishlists",
+      "columns": [
+        "cover_listing_id"
+      ],
+      "index": "idx_fk_wishlists_cover_listing_id_f240a2fc",
+      "constraints": [
+        "wishlists_cover_listing_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "automation_modules",
+      "columns": [
+        "workflow_definition_id"
+      ],
+      "index": "idx_fk_automation_modules_workflow_definition_id_93d1a67a",
+      "constraints": [
+        "automation_modules_workflow_definition_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "community_groups",
+      "columns": [
+        "duplicate_of_id"
+      ],
+      "index": "idx_fk_community_groups_duplicate_of_id_d5372667",
+      "constraints": [
+        "community_groups_duplicate_of_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cultural_variants",
+      "columns": [
+        "source_id"
+      ],
+      "index": "idx_fk_cultural_variants_source_id_4beae76a",
+      "constraints": [
+        "cultural_variants_source_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "email_templates",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_email_templates_created_by_d4a85f50",
+      "constraints": [
+        "email_templates_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "email_templates",
+      "columns": [
+        "updated_by"
+      ],
+      "index": "idx_fk_email_templates_updated_by_8978e059",
+      "constraints": [
+        "email_templates_updated_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "knowledge_base",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_knowledge_base_created_by_bfeec6c0",
+      "constraints": [
+        "knowledge_base_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "marketplace_taxonomy_validation_corpus",
+      "columns": [
+        "listing_id"
+      ],
+      "index": "idx_fk_marketplace_taxonomy_validation_corpus_listing_b3cf5640",
+      "constraints": [
+        "marketplace_taxonomy_validation_corpus_listing_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "news_categories",
+      "columns": [
+        "parent_category_id"
+      ],
+      "index": "idx_fk_news_categories_parent_category_id_5879d92b",
+      "constraints": [
+        "news_categories_parent_category_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "tag_workbook_steps",
+      "columns": [
+        "kink_category_slug"
+      ],
+      "index": "idx_fk_tag_workbook_steps_kink_category_slug_fa4b3f99",
+      "constraints": [
+        "tag_workbook_steps_kink_category_slug_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "venue_field_conflicts",
+      "columns": [
+        "venue_id"
+      ],
+      "index": "idx_fk_venue_field_conflicts_venue_id_6305defd",
+      "constraints": [
+        "venue_field_conflicts_venue_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "village_review_queue_legacy",
+      "columns": [
+        "reviewer_id"
+      ],
+      "index": "idx_fk_village_review_queue_legacy_reviewer_id_f84b0be0",
+      "constraints": [
+        "village_review_queue_reviewer_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "guides",
+      "columns": [
+        "author_id"
+      ],
+      "index": "idx_fk_guides_author_id_851c830c",
+      "constraints": [
+        "guides_author_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "guides",
+      "columns": [
+        "recap_article_id"
+      ],
+      "index": "idx_fk_guides_recap_article_id_32fc2275",
+      "constraints": [
+        "guides_recap_article_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "tag_categories",
+      "columns": [
+        "parent_id"
+      ],
+      "index": "idx_fk_tag_categories_parent_id_899ecd71",
+      "constraints": [
+        "tag_categories_parent_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "tag_relationship_exclusions",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_tag_relationship_exclusions_created_by_fbf7fcfb",
+      "constraints": [
+        "tag_relationship_exclusions_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "tag_relationship_exclusions",
+      "columns": [
+        "tag2_id"
+      ],
+      "index": "idx_fk_tag_relationship_exclusions_tag2_id_21179943",
+      "constraints": [
+        "tag_relationship_exclusions_tag2_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_pages",
+      "columns": [
+        "author_id"
+      ],
+      "index": "idx_fk_cms_pages_author_id_b833accb",
+      "constraints": [
+        "cms_pages_author_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_pages",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_cms_pages_created_by_80ee124e",
+      "constraints": [
+        "cms_pages_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_pages",
+      "columns": [
+        "published_by"
+      ],
+      "index": "idx_fk_cms_pages_published_by_b768af24",
+      "constraints": [
+        "cms_pages_published_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_pages",
+      "columns": [
+        "updated_by"
+      ],
+      "index": "idx_fk_cms_pages_updated_by_c8e8a157",
+      "constraints": [
+        "cms_pages_updated_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "milestone_duplicate_candidates",
+      "columns": [
+        "milestone_id_2"
+      ],
+      "index": "idx_fk_milestone_duplicate_candidates_milestone_id_2_bbbd8bce",
+      "constraints": [
+        "milestone_duplicate_candidates_milestone_id_2_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "milestone_duplicate_candidates",
+      "columns": [
+        "reviewed_by"
+      ],
+      "index": "idx_fk_milestone_duplicate_candidates_reviewed_by_bc40f288",
+      "constraints": [
+        "milestone_duplicate_candidates_reviewed_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "styleguide_rules",
+      "columns": [
+        "updated_by"
+      ],
+      "index": "idx_fk_styleguide_rules_updated_by_ad7f4fc0",
+      "constraints": [
+        "styleguide_rules_updated_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "styleguide_terms",
+      "columns": [
+        "updated_by"
+      ],
+      "index": "idx_fk_styleguide_terms_updated_by_d73f2ab4",
+      "constraints": [
+        "styleguide_terms_updated_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_revisions",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_cms_revisions_created_by_01167200",
+      "constraints": [
+        "cms_revisions_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "feedback_duplicate_suggestions",
+      "columns": [
+        "dismissed_by"
+      ],
+      "index": "idx_fk_feedback_duplicate_suggestions_dismissed_by_4df5c636",
+      "constraints": [
+        "feedback_duplicate_suggestions_dismissed_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "kink_items",
+      "columns": [
+        "category_id"
+      ],
+      "index": "idx_fk_kink_items_category_id_c55d6f3c",
+      "constraints": [
+        "kink_items_category_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "kink_items",
+      "columns": [
+        "replaced_by_id"
+      ],
+      "index": "idx_fk_kink_items_replaced_by_id_c9dd8774",
+      "constraints": [
+        "kink_items_replaced_by_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "source_coverage_targets",
+      "columns": [
+        "city_id"
+      ],
+      "index": "idx_fk_source_coverage_targets_city_id_11a8cc8c",
+      "constraints": [
+        "source_coverage_targets_city_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "tag_merge_review",
+      "columns": [
+        "canonical_id"
+      ],
+      "index": "idx_fk_tag_merge_review_canonical_id_e77db1e6",
+      "constraints": [
+        "tag_merge_review_canonical_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "tag_merge_review",
+      "columns": [
+        "duplicate_id"
+      ],
+      "index": "idx_fk_tag_merge_review_duplicate_id_47c2f77b",
+      "constraints": [
+        "tag_merge_review_duplicate_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "feedback_story_events",
+      "columns": [
+        "actor_id"
+      ],
+      "index": "idx_fk_feedback_story_events_actor_id_2472a63e",
+      "constraints": [
+        "feedback_story_events_actor_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "feedback_story_events",
+      "columns": [
+        "retest_run_id"
+      ],
+      "index": "idx_fk_feedback_story_events_retest_run_id_2c33778a",
+      "constraints": [
+        "feedback_story_events_retest_run_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "feedback_story_events",
+      "columns": [
+        "routine_run_id"
+      ],
+      "index": "idx_fk_feedback_story_events_routine_run_id_d5af04c3",
+      "constraints": [
+        "feedback_story_events_routine_run_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "feedback_story_suggestions",
+      "columns": [
+        "dismissed_by"
+      ],
+      "index": "idx_fk_feedback_story_suggestions_dismissed_by_9632080a",
+      "constraints": [
+        "feedback_story_suggestions_dismissed_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "import_audit_log",
+      "columns": [
+        "import_job_id"
+      ],
+      "index": "idx_fk_import_audit_log_import_job_id_370fe0bf",
+      "constraints": [
+        "import_audit_log_import_job_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "personality_affiliations",
+      "columns": [
+        "source_id"
+      ],
+      "index": "idx_fk_personality_affiliations_source_id_a570fac5",
+      "constraints": [
+        "personality_affiliations_source_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "scrape_runs",
+      "columns": [
+        "job_id"
+      ],
+      "index": "idx_fk_scrape_runs_job_id_ccb848ac",
+      "constraints": [
+        "scrape_runs_job_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "scrape_runs",
+      "columns": [
+        "source_id"
+      ],
+      "index": "idx_fk_scrape_runs_source_id_bbfab0d0",
+      "constraints": [
+        "scrape_runs_source_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "tag_slug_redirects",
+      "columns": [
+        "tag_id"
+      ],
+      "index": "idx_fk_tag_slug_redirects_tag_id_f1d0665c",
+      "constraints": [
+        "tag_slug_redirects_tag_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "glossary_link_terms",
+      "columns": [
+        "reviewed_by"
+      ],
+      "index": "idx_fk_glossary_link_terms_reviewed_by_8a476852",
+      "constraints": [
+        "glossary_link_terms_reviewed_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "org_link_suggestions",
+      "columns": [
+        "organization_id"
+      ],
+      "index": "idx_fk_org_link_suggestions_organization_id_bcea3198",
+      "constraints": [
+        "org_link_suggestions_organization_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "content_translations",
+      "columns": [
+        "translated_by"
+      ],
+      "index": "idx_fk_content_translations_translated_by_94710960",
+      "constraints": [
+        "content_translations_translated_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "marketplace_merchants",
+      "columns": [
+        "affiliate_partner_id"
+      ],
+      "index": "idx_fk_marketplace_merchants_affiliate_partner_id_2696dd9d",
+      "constraints": [
+        "marketplace_merchants_affiliate_partner_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "org_slug_redirects",
+      "columns": [
+        "organization_id"
+      ],
+      "index": "idx_fk_org_slug_redirects_organization_id_6d9b80af",
+      "constraints": [
+        "org_slug_redirects_organization_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "data_ops_alerts",
+      "columns": [
+        "acked_by"
+      ],
+      "index": "idx_fk_data_ops_alerts_acked_by_2146859d",
+      "constraints": [
+        "data_ops_alerts_acked_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "feedback_stories",
+      "columns": [
+        "approved_by"
+      ],
+      "index": "idx_fk_feedback_stories_approved_by_9f152314",
+      "constraints": [
+        "feedback_stories_approved_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "feedback_stories",
+      "columns": [
+        "archived_by"
+      ],
+      "index": "idx_fk_feedback_stories_archived_by_4e41454b",
+      "constraints": [
+        "feedback_stories_archived_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "feedback_stories",
+      "columns": [
+        "assignee_id"
+      ],
+      "index": "idx_fk_feedback_stories_assignee_id_5cd5ae2c",
+      "constraints": [
+        "feedback_stories_assignee_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "feedback_stories",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_feedback_stories_created_by_b77f7093",
+      "constraints": [
+        "feedback_stories_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "flyer_scans",
+      "columns": [
+        "duplicate_event_id"
+      ],
+      "index": "idx_fk_flyer_scans_duplicate_event_id_96bc93fb",
+      "constraints": [
+        "flyer_scans_duplicate_event_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "flyer_scans",
+      "columns": [
+        "matched_city_id"
+      ],
+      "index": "idx_fk_flyer_scans_matched_city_id_b1973db1",
+      "constraints": [
+        "flyer_scans_matched_city_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "flyer_scans",
+      "columns": [
+        "matched_country_id"
+      ],
+      "index": "idx_fk_flyer_scans_matched_country_id_dd9936e6",
+      "constraints": [
+        "flyer_scans_matched_country_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "flyer_scans",
+      "columns": [
+        "matched_venue_id"
+      ],
+      "index": "idx_fk_flyer_scans_matched_venue_id_52bb926d",
+      "constraints": [
+        "flyer_scans_matched_venue_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "flyer_scans",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_flyer_scans_user_id_e55286d6",
+      "constraints": [
+        "flyer_scans_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "social_profiles",
+      "columns": [
+        "avatar_asset_id"
+      ],
+      "index": "idx_fk_social_profiles_avatar_asset_id_3802e7ac",
+      "constraints": [
+        "social_profiles_avatar_asset_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "import_jobs_enhanced",
+      "columns": [
+        "source_id"
+      ],
+      "index": "idx_fk_import_jobs_enhanced_source_id_1a8acdca",
+      "constraints": [
+        "import_jobs_enhanced_source_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "feedback_routine_runs",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_feedback_routine_runs_created_by_2fd23275",
+      "constraints": [
+        "feedback_routine_runs_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "venue_closed_audit",
+      "columns": [
+        "reverted_by"
+      ],
+      "index": "idx_fk_venue_closed_audit_reverted_by_e63d1c6d",
+      "constraints": [
+        "venue_closed_audit_reverted_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "venue_closed_audit",
+      "columns": [
+        "venue_id"
+      ],
+      "index": "idx_fk_venue_closed_audit_venue_id_40f0a8b1",
+      "constraints": [
+        "venue_closed_audit_venue_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "pipeline_definition_versions",
+      "columns": [
+        "saved_by"
+      ],
+      "index": "idx_fk_pipeline_definition_versions_saved_by_c15fcae7",
+      "constraints": [
+        "pipeline_definition_versions_saved_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "pipeline_definitions",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_pipeline_definitions_created_by_8becaa71",
+      "constraints": [
+        "pipeline_definitions_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "competition_editions",
+      "columns": [
+        "duplicate_of_id"
+      ],
+      "index": "idx_fk_competition_editions_duplicate_of_id_e1ad2fbe",
+      "constraints": [
+        "competition_editions_duplicate_of_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "competition_editions",
+      "columns": [
+        "host_country_id"
+      ],
+      "index": "idx_fk_competition_editions_host_country_id_234392a2",
+      "constraints": [
+        "competition_editions_host_country_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "content_flags",
+      "columns": [
+        "reviewed_by"
+      ],
+      "index": "idx_fk_content_flags_reviewed_by_0c2cf2ce",
+      "constraints": [
+        "content_flags_reviewed_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "pipeline_health_alerts",
+      "columns": [
+        "escalated_submission_id"
+      ],
+      "index": "idx_fk_pipeline_health_alerts_escalated_submission_id_93e72c0e",
+      "constraints": [
+        "pipeline_health_alerts_escalated_submission_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "tag_relations",
+      "columns": [
+        "target_tag_id"
+      ],
+      "index": "idx_fk_tag_relations_target_tag_id_5435165c",
+      "constraints": [
+        "tag_relations_target_tag_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "personality_tag_review_queue",
+      "columns": [
+        "canonical_tag_id"
+      ],
+      "index": "idx_fk_personality_tag_review_queue_canonical_tag_id_8fcee9fb",
+      "constraints": [
+        "personality_tag_review_queue_canonical_tag_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "city_resolve_queue",
+      "columns": [
+        "country_hint_id"
+      ],
+      "index": "idx_fk_city_resolve_queue_country_hint_id_f4ad94ce",
+      "constraints": [
+        "city_resolve_queue_country_hint_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "city_resolve_queue",
+      "columns": [
+        "personality_id"
+      ],
+      "index": "idx_fk_city_resolve_queue_personality_id_2907ec7c",
+      "constraints": [
+        "city_resolve_queue_personality_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "personality_claim_sources",
+      "columns": [
+        "source_id"
+      ],
+      "index": "idx_fk_personality_claim_sources_source_id_2f1ff66d",
+      "constraints": [
+        "personality_claim_sources_source_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "geo_village_profiles",
+      "columns": [
+        "place_id",
+        "place_type"
+      ],
+      "index": "idx_fk_geo_village_profiles_place_id_place_type_027c273e",
+      "constraints": [
+        "geo_village_profiles_place_fk"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "venue_slug_redirects",
+      "columns": [
+        "venue_id"
+      ],
+      "index": "idx_fk_venue_slug_redirects_venue_id_902a9a2e",
+      "constraints": [
+        "venue_slug_redirects_venue_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "marketplace_slug_redirects",
+      "columns": [
+        "listing_id"
+      ],
+      "index": "idx_fk_marketplace_slug_redirects_listing_id_e10ad907",
+      "constraints": [
+        "marketplace_slug_redirects_listing_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "venue_review_queue_legacy",
+      "columns": [
+        "reviewer_id"
+      ],
+      "index": "idx_fk_venue_review_queue_legacy_reviewer_id_22455c5b",
+      "constraints": [
+        "venue_review_queue_reviewer_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "news_slug_redirects",
+      "columns": [
+        "article_id"
+      ],
+      "index": "idx_fk_news_slug_redirects_article_id_ba8409e5",
+      "constraints": [
+        "news_slug_redirects_article_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "city_review_queue_legacy",
+      "columns": [
+        "reviewer_id"
+      ],
+      "index": "idx_fk_city_review_queue_legacy_reviewer_id_b215d807",
+      "constraints": [
+        "city_review_queue_reviewer_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "editorial_drafts",
+      "columns": [
+        "reviewer_id"
+      ],
+      "index": "idx_fk_editorial_drafts_reviewer_id_b75b96e3",
+      "constraints": [
+        "editorial_drafts_reviewer_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "feedback_story_members",
+      "columns": [
+        "added_by"
+      ],
+      "index": "idx_fk_feedback_story_members_added_by_4257a9fd",
+      "constraints": [
+        "feedback_story_members_added_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "competition_entrants",
+      "columns": [
+        "returning_from_edition_id"
+      ],
+      "index": "idx_fk_competition_entrants_returning_from_edition_id_cdd4a3a9",
+      "constraints": [
+        "competition_entrants_returning_from_edition_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "entity_link_review",
+      "columns": [
+        "article_id"
+      ],
+      "index": "idx_fk_entity_link_review_article_id_2828d465",
+      "constraints": [
+        "entity_link_review_article_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "entity_link_review",
+      "columns": [
+        "resolved_by"
+      ],
+      "index": "idx_fk_entity_link_review_resolved_by_79aa124d",
+      "constraints": [
+        "entity_link_review_resolved_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "queer_villages",
+      "columns": [
+        "closure_status"
+      ],
+      "index": "idx_fk_queer_villages_closure_status_baeb68ca",
+      "constraints": [
+        "queer_villages_closure_status_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "queer_villages",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_queer_villages_created_by_1554115a",
+      "constraints": [
+        "queer_villages_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "queer_villages",
+      "columns": [
+        "updated_by"
+      ],
+      "index": "idx_fk_queer_villages_updated_by_607c366b",
+      "constraints": [
+        "queer_villages_updated_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "signup_funnel_events",
+      "columns": [
+        "user_id"
+      ],
+      "index": "idx_fk_signup_funnel_events_user_id_d3140176",
+      "constraints": [
+        "signup_funnel_events_user_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "event_slug_redirects",
+      "columns": [
+        "event_id"
+      ],
+      "index": "idx_fk_event_slug_redirects_event_id_20f65100",
+      "constraints": [
+        "event_slug_redirects_event_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "community_submissions_audit",
+      "columns": [
+        "actor_id"
+      ],
+      "index": "idx_fk_community_submissions_audit_actor_id_96bc0716",
+      "constraints": [
+        "community_submissions_audit_actor_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "milestone_review_queue",
+      "columns": [
+        "reviewer_id"
+      ],
+      "index": "idx_fk_milestone_review_queue_reviewer_id_81024a36",
+      "constraints": [
+        "milestone_review_queue_reviewer_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "marketplace_review_queue_legacy",
+      "columns": [
+        "reviewer_id"
+      ],
+      "index": "idx_fk_marketplace_review_queue_legacy_reviewer_id_d7e96cc7",
+      "constraints": [
+        "marketplace_review_queue_reviewer_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "geo_country_profiles",
+      "columns": [
+        "place_id",
+        "place_type"
+      ],
+      "index": "idx_fk_geo_country_profiles_place_id_place_type_432734bc",
+      "constraints": [
+        "geo_country_profiles_place_fk"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "hotels",
+      "columns": [
+        "closure_status"
+      ],
+      "index": "idx_fk_hotels_closure_status_0031a731",
+      "constraints": [
+        "hotels_closure_status_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "hotels",
+      "columns": [
+        "country_id"
+      ],
+      "index": "idx_fk_hotels_country_id_f31c8ce7",
+      "constraints": [
+        "hotels_country_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "hotels",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_hotels_created_by_44ef6fe9",
+      "constraints": [
+        "hotels_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "hotels",
+      "columns": [
+        "updated_by"
+      ],
+      "index": "idx_fk_hotels_updated_by_94e6cafc",
+      "constraints": [
+        "hotels_updated_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "news_article_cities",
+      "columns": [
+        "city_id"
+      ],
+      "index": "idx_fk_news_article_cities_city_id_82b9e809",
+      "constraints": [
+        "news_article_cities_city_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "entity_existence_audit",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_entity_existence_audit_created_by_bebffa20",
+      "constraints": [
+        "entity_existence_audit_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "entity_existence_audit",
+      "columns": [
+        "reverted_by"
+      ],
+      "index": "idx_fk_entity_existence_audit_reverted_by_5c9665d9",
+      "constraints": [
+        "entity_existence_audit_reverted_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "geo_subdivisions",
+      "columns": [
+        "parent_code"
+      ],
+      "index": "idx_fk_geo_subdivisions_parent_code_aab90578",
+      "constraints": [
+        "geo_subdivisions_parent_fk"
+      ]
+    },
+    {
+      "schema": "private",
+      "table": "personality_remediation_audit",
+      "columns": [
+        "personality_id"
+      ],
+      "index": "idx_fk_personality_remediation_audit_personality_id_f172fac2",
+      "constraints": [
+        "personality_remediation_audit_personality_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "geo_sources",
+      "columns": [
+        "city_id"
+      ],
+      "index": "idx_fk_geo_sources_city_id_23fa0349",
+      "constraints": [
+        "geo_sources_city_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "geo_sources",
+      "columns": [
+        "country_id"
+      ],
+      "index": "idx_fk_geo_sources_country_id_0443259e",
+      "constraints": [
+        "geo_sources_country_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "venue_tag_assignments",
+      "columns": [
+        "tag_id"
+      ],
+      "index": "idx_fk_venue_tag_assignments_tag_id_78f5d693",
+      "constraints": [
+        "venue_tag_assignments_tag_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "news_dedup_audit",
+      "columns": [
+        "matched_article_id"
+      ],
+      "index": "idx_fk_news_dedup_audit_matched_article_id_a766b413",
+      "constraints": [
+        "news_dedup_audit_matched_article_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "news_dedup_audit",
+      "columns": [
+        "pipeline_run_id"
+      ],
+      "index": "idx_fk_news_dedup_audit_pipeline_run_id_4bc756f8",
+      "constraints": [
+        "news_dedup_audit_pipeline_run_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "news_dedup_audit",
+      "columns": [
+        "source_id"
+      ],
+      "index": "idx_fk_news_dedup_audit_source_id_3076a4d7",
+      "constraints": [
+        "news_dedup_audit_source_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "search_synonyms",
+      "columns": [
+        "approved_by"
+      ],
+      "index": "idx_fk_search_synonyms_approved_by_946951c6",
+      "constraints": [
+        "search_synonyms_approved_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "search_synonyms",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_search_synonyms_created_by_eb7049ed",
+      "constraints": [
+        "search_synonyms_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "marketplace_quality_events",
+      "columns": [
+        "rollback_of"
+      ],
+      "index": "idx_fk_marketplace_quality_events_rollback_of_bc4ffa47",
+      "constraints": [
+        "marketplace_quality_events_rollback_of_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "personality_adult_attributes",
+      "columns": [
+        "source_id"
+      ],
+      "index": "idx_fk_personality_adult_attributes_source_id_e044e826",
+      "constraints": [
+        "personality_adult_attributes_source_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "entity_review_queue",
+      "columns": [
+        "reviewer_id"
+      ],
+      "index": "idx_fk_entity_review_queue_reviewer_id_2a1d8add",
+      "constraints": [
+        "entity_review_queue_reviewer_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "personality_relationships",
+      "columns": [
+        "target_personality_id"
+      ],
+      "index": "idx_fk_personality_relationships_target_personality_i_250be832",
+      "constraints": [
+        "personality_relationships_target_personality_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "personality_sources",
+      "columns": [
+        "personality_id"
+      ],
+      "index": "idx_fk_personality_sources_personality_id_43609c53",
+      "constraints": [
+        "personality_sources_personality_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "community_submissions",
+      "columns": [
+        "assignee_id"
+      ],
+      "index": "idx_fk_community_submissions_assignee_id_a7e69b8a",
+      "constraints": [
+        "community_submissions_assignee_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "community_submissions",
+      "columns": [
+        "duplicate_of"
+      ],
+      "index": "idx_fk_community_submissions_duplicate_of_f37ad396",
+      "constraints": [
+        "community_submissions_duplicate_of_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "community_submissions",
+      "columns": [
+        "flyer_scan_id"
+      ],
+      "index": "idx_fk_community_submissions_flyer_scan_id_940f4db9",
+      "constraints": [
+        "community_submissions_flyer_scan_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "community_submissions",
+      "columns": [
+        "guide_id"
+      ],
+      "index": "idx_fk_community_submissions_guide_id_f63297f9",
+      "constraints": [
+        "community_submissions_guide_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "community_submissions",
+      "columns": [
+        "reviewed_by"
+      ],
+      "index": "idx_fk_community_submissions_reviewed_by_175ea70c",
+      "constraints": [
+        "community_submissions_reviewed_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_content_metadata",
+      "columns": [
+        "last_edited_by"
+      ],
+      "index": "idx_fk_cms_content_metadata_last_edited_by_a9ff9687",
+      "constraints": [
+        "cms_content_metadata_last_edited_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_content_metadata",
+      "columns": [
+        "locked_by"
+      ],
+      "index": "idx_fk_cms_content_metadata_locked_by_58ebbadb",
+      "constraints": [
+        "cms_content_metadata_locked_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "cms_content_metadata",
+      "columns": [
+        "published_by"
+      ],
+      "index": "idx_fk_cms_content_metadata_published_by_3d16a015",
+      "constraints": [
+        "cms_content_metadata_published_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "tag_suggestions",
+      "columns": [
+        "tag_id"
+      ],
+      "index": "idx_fk_tag_suggestions_tag_id_40f3d6a2",
+      "constraints": [
+        "tag_suggestions_tag_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "milestones",
+      "columns": [
+        "duplicate_of_id"
+      ],
+      "index": "idx_fk_milestones_duplicate_of_id_dabf8d0e",
+      "constraints": [
+        "milestones_duplicate_of_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "geo_places",
+      "columns": [
+        "country_id"
+      ],
+      "index": "idx_fk_geo_places_country_id_21c26320",
+      "constraints": [
+        "geo_places_country_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "geo_places",
+      "columns": [
+        "parent_id",
+        "parent_type"
+      ],
+      "index": "idx_fk_geo_places_parent_id_parent_type_81b32c6f",
+      "constraints": [
+        "geo_places_parent_type_fk"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "news_stories",
+      "columns": [
+        "hero_article_id"
+      ],
+      "index": "idx_fk_news_stories_hero_article_id_7f2666b2",
+      "constraints": [
+        "news_stories_hero_article_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "review_queue",
+      "columns": [
+        "resolved_by"
+      ],
+      "index": "idx_fk_review_queue_resolved_by_a38c90c0",
+      "constraints": [
+        "review_queue_resolved_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "geo_city_profiles",
+      "columns": [
+        "place_id",
+        "place_type"
+      ],
+      "index": "idx_fk_geo_city_profiles_place_id_place_type_ae2ed6f7",
+      "constraints": [
+        "geo_city_profiles_place_fk"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "marketplace_brands",
+      "columns": [
+        "reviewer_id"
+      ],
+      "index": "idx_fk_marketplace_brands_reviewer_id_120ca57f",
+      "constraints": [
+        "marketplace_brands_reviewer_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "unified_tags",
+      "columns": [
+        "category_id"
+      ],
+      "index": "idx_fk_unified_tags_category_id_eeadffc6",
+      "constraints": [
+        "unified_tags_category_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "image_asset_links",
+      "columns": [
+        "added_by"
+      ],
+      "index": "idx_fk_image_asset_links_added_by_accc238e",
+      "constraints": [
+        "image_asset_links_added_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "enrichment_audit",
+      "columns": [
+        "pipeline_run_id"
+      ],
+      "index": "idx_fk_enrichment_audit_pipeline_run_id_9dc1a339",
+      "constraints": [
+        "enrichment_audit_pipeline_run_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "workflow_runs",
+      "columns": [
+        "definition_id"
+      ],
+      "index": "idx_fk_workflow_runs_definition_id_dfe19d23",
+      "constraints": [
+        "workflow_runs_definition_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "scraper_dedupe_decisions",
+      "columns": [
+        "pipeline_run_id"
+      ],
+      "index": "idx_fk_scraper_dedupe_decisions_pipeline_run_id_ad64f2cc",
+      "constraints": [
+        "scraper_dedupe_decisions_pipeline_run_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "news_articles",
+      "columns": [
+        "ingestion_run_id"
+      ],
+      "index": "idx_fk_news_articles_ingestion_run_id_78d2c4ad",
+      "constraints": [
+        "news_articles_ingestion_run_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "ingestion_events",
+      "columns": [
+        "city_id"
+      ],
+      "index": "idx_fk_ingestion_events_city_id_d29d6b23",
+      "constraints": [
+        "ingestion_events_city_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "ingestion_events",
+      "columns": [
+        "country_id"
+      ],
+      "index": "idx_fk_ingestion_events_country_id_72a7afb0",
+      "constraints": [
+        "ingestion_events_country_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "marketplace_listings",
+      "columns": [
+        "category_id"
+      ],
+      "index": "idx_fk_marketplace_listings_category_id_b6748601",
+      "constraints": [
+        "marketplace_listings_category_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "marketplace_listings",
+      "columns": [
+        "created_by"
+      ],
+      "index": "idx_fk_marketplace_listings_created_by_6c41ec93",
+      "constraints": [
+        "marketplace_listings_created_by_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "ai_suggestions",
+      "columns": [
+        "reviewer_id"
+      ],
+      "index": "idx_fk_ai_suggestions_reviewer_id_2e159ec9",
+      "constraints": [
+        "ai_suggestions_reviewer_id_fkey"
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "entity_quality_findings",
+      "columns": [
+        "waived_by"
+      ],
+      "index": "idx_fk_entity_quality_findings_waived_by_d505df8a",
+      "constraints": [
+        "entity_quality_findings_waived_by_fkey"
+      ]
+    }
+  ],
+  "reviewed_original_unused_indexes": [
+    {
+      "schema": "public",
+      "table": "personalities",
+      "index": "idx_personalities_created_by",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "message_reactions",
+      "index": "idx_message_reactions_user_id",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "trip_messages",
+      "index": "idx_trip_messages_trip_id",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "trip_messages",
+      "index": "idx_trip_messages_sender_id",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "trip_polls",
+      "index": "idx_trip_polls_trip_id",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "trip_share_views",
+      "index": "idx_trip_share_views_trip_id",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "trip_share_views",
+      "index": "idx_trip_share_views_viewer_user_id",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "trip_share_reactions",
+      "index": "idx_trip_share_reactions_trip_id",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "trip_share_comments",
+      "index": "idx_trip_share_comments_trip_id",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "trip_shares",
+      "index": "idx_trip_shares_trip_id",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "feedback_routine_runs",
+      "index": "idx_routine_runs_status",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "search_documents",
+      "index": "search_documents_geog_gix",
+      "action": "retained",
+      "reason": "Retained: spatial/text/search index; zero scans do not establish that the query path is retired."
+    },
+    {
+      "schema": "public",
+      "table": "trip_saves",
+      "index": "trip_saves_user_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "data_ops_alerts",
+      "index": "idx_alerts_open",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "social_profiles",
+      "index": "idx_social_profiles_refresh",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "community_submissions",
+      "index": "idx_community_submissions_submitted_by",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_native_handoff_receipts",
+      "index": "redirect_native_handoff_expiry",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "unified_tags",
+      "index": "idx_unified_tags_entity_kind",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "intimate_reports",
+      "index": "intimate_reports_target_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_report_shares",
+      "index": "redirect_report_shares_report_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "nonplace_city_deletion_audit",
+      "index": "idx_nonplace_city_deletion_audit_city",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_report_shares",
+      "index": "redirect_report_shares_owner_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "venue_coord_fixes",
+      "index": "venue_coord_fixes_venue_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "milestone_link_proposals",
+      "index": "idx_milestone_link_proposals_entity",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "kink_grants",
+      "index": "kink_grants_grantee_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "kink_share_links",
+      "index": "kink_share_links_owner_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "trip_days",
+      "index": "idx_trip_days_trip_date",
+      "action": "removed",
+      "reason": "Removed: identical leading B-tree keys are covered by a retained index."
+    },
+    {
+      "schema": "public",
+      "table": "marketplace_listings",
+      "index": "marketplace_listings_link_work_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "image_assets",
+      "index": "idx_image_assets_version_group",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "marketplace_link_check_claims",
+      "index": "marketplace_link_check_claims_expiry_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "marketplace_quality_events",
+      "index": "marketplace_quality_events_listing_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "trip_inboxes",
+      "index": "trip_inboxes_trip_id_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "group_join_requests",
+      "index": "idx_group_join_requests_user_id",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "venue_sources",
+      "index": "idx_venue_sources_slug",
+      "action": "removed",
+      "reason": "Removed: identical leading B-tree keys are covered by a retained index."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_report_budgets",
+      "index": "redirect_report_budget_age",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "cities",
+      "index": "idx_cities_needs_attention",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "group_invites",
+      "index": "group_invites_invited_user_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "events",
+      "index": "idx_events_organizer_id",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "queer_villages",
+      "index": "idx_villages_completeness",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "venue_quality_signals",
+      "index": "idx_venue_quality_signals_venue",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "queer_villages",
+      "index": "idx_villages_last_verified",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "queer_villages",
+      "index": "idx_villages_shell_status",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "city_review_queue_legacy",
+      "index": "idx_city_review_queue_open",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "milestones",
+      "index": "idx_milestones_impact",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "personalities",
+      "index": "idx_personalities_review_status",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "milestones",
+      "index": "idx_milestones_safety_gated",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "city_consensus_audit",
+      "index": "idx_city_consensus_audit_city",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "trip_documents",
+      "index": "idx_trip_documents_trip_id",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_domains",
+      "index": "redirect_domains_archive_page",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "venues",
+      "index": "idx_venues_accommodation_type",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_saved_reports",
+      "index": "redirect_reports_team_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "countries",
+      "index": "idx_countries_editorial_null",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "topic_hubs",
+      "index": "topic_hubs_sort_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "personality_coverage_gaps",
+      "index": "idx_personality_coverage_gaps_status",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "trip_journal_entries",
+      "index": "trip_journal_entries_trip_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "trip_journal_entries",
+      "index": "trip_journal_entries_user_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "scraper_venues",
+      "index": "idx_scraper_venues_city_lower",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "scraper_events",
+      "index": "idx_scraper_events_city_lower",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "ingestion_staging",
+      "index": "ingestion_staging_news_target_record_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "scraper_places",
+      "index": "idx_scraper_places_city_lower",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "village_coverage_gaps",
+      "index": "idx_village_coverage_gaps_rank",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "user_news_reads",
+      "index": "idx_user_news_reads_user_read_at",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "marketplace_listings",
+      "index": "marketplace_listings_link_checked_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "hotels",
+      "index": "idx_hotels_safety_gated",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "intimate_cruising_mode",
+      "index": "idx_intimate_cruising_mode_city_id",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "intimate_passes",
+      "index": "idx_intimate_passes_target_id",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "intimate_thread_consent",
+      "index": "idx_intimate_thread_consent_ended_by",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "group_collection_items",
+      "index": "idx_group_collection_items_added_by",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "group_collections",
+      "index": "idx_group_collections_created_by",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "trip_group_links",
+      "index": "idx_trip_group_links_created_by",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "styleguide_audit",
+      "index": "styleguide_audit_at_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "styleguide_audit",
+      "index": "styleguide_audit_row_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "n8n",
+      "table": "executions",
+      "index": "executions_workflow_id_idx",
+      "action": "retained",
+      "reason": "Retained: service-specific lookup/FK index; no redundant replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "competitions",
+      "index": "idx_competitions_parent",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "n8n",
+      "table": "workflow_statistics",
+      "index": "workflow_statistics_workflow_id_idx",
+      "action": "retained",
+      "reason": "Retained: service-specific lookup/FK index; no redundant replacement established."
+    },
+    {
+      "schema": "n8n",
+      "table": "workflow_tags",
+      "index": "workflow_tags_tag_id_idx",
+      "action": "retained",
+      "reason": "Retained: service-specific lookup/FK index; no redundant replacement established."
+    },
+    {
+      "schema": "umami",
+      "table": "session",
+      "index": "session_website_id_idx",
+      "action": "removed",
+      "reason": "Removed: identical leading B-tree keys are covered by a retained index."
+    },
+    {
+      "schema": "umami",
+      "table": "website",
+      "index": "website_user_id_idx",
+      "action": "retained",
+      "reason": "Retained: service-specific lookup/FK index; no redundant replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "countries",
+      "index": "idx_countries_rights_verdict_general",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "user_role_permissions",
+      "index": "idx_user_role_permissions_user",
+      "action": "removed",
+      "reason": "Removed: identical leading B-tree keys are covered by a retained index."
+    },
+    {
+      "schema": "public",
+      "table": "user_community_score",
+      "index": "user_community_score_total_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "marketplace_listings",
+      "index": "marketplace_listings_taxonomy_v4_due_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "cities",
+      "index": "idx_cities_missing_region",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "competition_editions",
+      "index": "idx_competition_editions_first_aired",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "events",
+      "index": "idx_events_liveness_status",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "entity_link_review",
+      "index": "idx_entity_link_review_triage",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "news_feedback_events",
+      "index": "idx_news_feedback_article",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "competition_entrants",
+      "index": "idx_competition_entrants_city",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "news_stories",
+      "index": "idx_news_stories_corroboration",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "city_aliases",
+      "index": "idx_city_aliases_alias",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "foursquare_categories",
+      "index": "foursquare_categories_venue_category_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_domain_jobs",
+      "index": "redirect_domain_jobs_due",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_domain_connect_operations",
+      "index": "redirect_domain_connect_domain_created",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_domain_connect_operations",
+      "index": "redirect_domain_connect_expiry",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "foursquare_place_redirects",
+      "index": "foursquare_place_redirects_new_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "tag_medical_codes",
+      "index": "idx_tag_medical_codes_system",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "search_synonyms",
+      "index": "search_synonyms_tag_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "search_settings_versions",
+      "index": "search_settings_versions_index_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "search_audit_log",
+      "index": "search_audit_log_created_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "search_audit_log",
+      "index": "search_audit_log_actor_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "search_reindex_jobs",
+      "index": "search_reindex_jobs_status_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "user_presence_location",
+      "index": "user_presence_geog_gist",
+      "action": "retained",
+      "reason": "Retained: spatial/text/search index; zero scans do not establish that the query path is retired."
+    },
+    {
+      "schema": "public",
+      "table": "hotels",
+      "index": "hotels_duplicate_of_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "personalities",
+      "index": "idx_personalities_needs_attention",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "marketplace_listings",
+      "index": "idx_marketplace_listings_archived_reason",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "marketplace_listings",
+      "index": "idx_marketplace_listings_merchant",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "sos_alerts",
+      "index": "sos_alerts_sender_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "news_article_countries",
+      "index": "idx_news_article_countries_country",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "event_occurrences",
+      "index": "event_occurrences_active_window_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "admin_automation_state_events",
+      "index": "admin_automation_state_events_automation_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "admin_automation_state_events",
+      "index": "admin_automation_state_events_actor_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "geo_places",
+      "index": "idx_geo_places_dup",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "tag_workbook_steps",
+      "index": "tag_workbook_steps_workbook_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "village_city_merge_audit",
+      "index": "idx_village_city_merge_audit_village",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "vocab_merge_audit",
+      "index": "vocab_merge_audit_open_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "events",
+      "index": "events_image_quality_candidates_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "event_quality_current",
+      "index": "idx_event_quality_current_tier_score",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "events",
+      "index": "events_recurrence_rule_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "wishlists",
+      "index": "wishlists_user_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "wishlists",
+      "index": "wishlists_visibility_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "wishlist_items",
+      "index": "wishlist_items_wishlist_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "event_quality_current",
+      "index": "idx_event_quality_current_stale",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "event_quality_current",
+      "index": "idx_event_quality_current_issues",
+      "action": "retained",
+      "reason": "Retained: spatial/text/search index; zero scans do not establish that the query path is retired."
+    },
+    {
+      "schema": "public",
+      "table": "venue_merge_audit",
+      "index": "venue_merge_audit_drop_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_domain_instruction_mail",
+      "index": "redirect_domain_instruction_mail_due",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_domain_instruction_mail",
+      "index": "redirect_domain_instruction_mail_owner_page",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_domain_instruction_mail",
+      "index": "redirect_domain_instruction_mail_domain_recent",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "venue_consensus_audit",
+      "index": "idx_vca_venue",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "mailbox_emails",
+      "index": "idx_mailbox_owner_inbox",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "user_trust_events",
+      "index": "user_trust_events_user_kind_idx",
+      "action": "removed",
+      "reason": "Removed: identical leading B-tree keys are covered by a retained index."
+    },
+    {
+      "schema": "public",
+      "table": "affiliate_clicks",
+      "index": "idx_affiliate_clicks_partner_time",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "affiliate_clicks",
+      "index": "idx_affiliate_clicks_entity",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "glossary_link_terms",
+      "index": "glossary_link_terms_status_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "event_quality_issues",
+      "index": "idx_event_quality_issues_reviewer",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "marketplace_collections",
+      "index": "marketplace_collections_status_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "venue_safety_signals",
+      "index": "idx_venue_safety_signals_user_day",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "image_assets",
+      "index": "image_assets_phash_notnull_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "trip_destinations",
+      "index": "idx_trip_destinations_trip",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "user_place_marks",
+      "index": "user_place_marks_user_kind_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "user_place_marks",
+      "index": "user_place_marks_public_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "trip_destinations",
+      "index": "idx_trip_destinations_country",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "trip_destinations",
+      "index": "idx_trip_destinations_village",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "organizations",
+      "index": "idx_organizations_logo_unfetched",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "tag_relationships",
+      "index": "idx_tag_relationships_verify_cursor",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "hotels",
+      "index": "idx_hotels_archived_at",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "news_articles",
+      "index": "idx_news_articles_archived_at",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "community_groups",
+      "index": "idx_community_groups_archived_at",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "itinerary_draft_cache",
+      "index": "idx_itinerary_draft_cache_trip",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "event_quality_rollout",
+      "index": "idx_event_quality_rollout_enabled_by",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "username_redirects",
+      "index": "username_redirects_user_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "travel_inbox_items",
+      "index": "travel_inbox_items_user_status_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "venue_history",
+      "index": "venue_history_venue_id_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_assets",
+      "index": "redirect_qr_assets_cleanup_due",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_assets",
+      "index": "redirect_qr_assets_upload_budget",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_assets",
+      "index": "redirect_qr_assets_recent_uploads",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_assets",
+      "index": "redirect_qr_assets_pending_scope",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_styles",
+      "index": "redirect_qr_styles_logo_reference",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "venues",
+      "index": "venues_unlinked_organisation_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_image_links",
+      "index": "redirect_qr_image_principal_budget",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "country_rights_corroboration",
+      "index": "idx_crc_disagrees",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "cities",
+      "index": "idx_cities_region_name_lower",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "external_correction_audit",
+      "index": "idx_eca_batch",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "external_correction_audit",
+      "index": "idx_eca_entity",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "external_correction_audit",
+      "index": "idx_eca_created",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "external_correction_audit",
+      "index": "idx_eca_source_created",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "events",
+      "index": "idx_events_quality_description_fingerprint",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_image_links",
+      "index": "redirect_qr_image_key_reference",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_image_links",
+      "index": "redirect_qr_image_link_reference",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_image_links",
+      "index": "redirect_qr_image_global_budget",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_image_links",
+      "index": "redirect_qr_image_active_principal",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_image_links",
+      "index": "redirect_qr_image_user_reference",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_image_links",
+      "index": "redirect_qr_image_member_reference",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "guides",
+      "index": "guides_status_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "guides",
+      "index": "guides_format_status_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "guides",
+      "index": "guides_city_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "guide_contributions",
+      "index": "guide_contributions_guide_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_image_creation_log",
+      "index": "redirect_qr_image_creation_principal",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_image_creation_log",
+      "index": "redirect_qr_image_creation_time",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_image_links",
+      "index": "redirect_qr_image_retention",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "redirect_internal",
+      "table": "workspace_owners",
+      "index": "workspace_owners_account",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_image_links",
+      "index": "redirect_qr_image_artwork_reference",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_image_links",
+      "index": "redirect_qr_image_draft_retention",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_assets",
+      "index": "redirect_qr_asset_image_reference",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_assets",
+      "index": "redirect_qr_asset_principal_budget",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "ingestion_staging",
+      "index": "ingestion_staging_target_record_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "city_slug_redirects",
+      "index": "idx_city_slug_redirects_city",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "admin_automation_maintenance_snapshot",
+      "index": "admin_automation_maintenance_snapshot_automation_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_webhooks",
+      "index": "redirect_webhooks_active_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_webhook_deliveries",
+      "index": "redirect_webhook_due_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_webhook_deliveries",
+      "index": "redirect_webhook_leases_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_webhook_deliveries",
+      "index": "redirect_webhook_history_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_webhook_deliveries",
+      "index": "redirect_webhook_retention_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_webhook_events",
+      "index": "redirect_webhook_event_retention_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "cultural_nodes",
+      "index": "cultural_nodes_public_kind_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "governance_remediation_items",
+      "index": "governance_remediation_items_open_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "governance_remediation_items",
+      "index": "governance_remediation_items_entity_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "cultural_variants",
+      "index": "cultural_variants_node_status_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "venue_merge_audit",
+      "index": "venue_merge_audit_keep_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_password_branding",
+      "index": "redirect_password_branding_asset_reference",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "pipeline_explanations",
+      "index": "pipeline_explanations_producer_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "cultural_edges",
+      "index": "cultural_edges_source_status_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "cultural_edges",
+      "index": "cultural_edges_target_status_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_qr_assets",
+      "index": "redirect_asset_password_link",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "marketplace_governance_resolutions",
+      "index": "marketplace_governance_resolutions_listing_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "admin_automations",
+      "index": "admin_automations_created_by_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "cultural_assignments",
+      "index": "cultural_assignments_entity_status_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "cultural_link_proposals",
+      "index": "cultural_link_proposals_queue_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_link_metadata",
+      "index": "redirect_link_metadata_folder_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_link_metadata",
+      "index": "redirect_link_metadata_archived_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "user_hanky_signals",
+      "index": "user_hanky_signals_owner_active_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "user_hanky_consent_events",
+      "index": "user_hanky_consent_events_owner_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "venue_quality_snapshots",
+      "index": "idx_venue_quality_snapshots_tier_score",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "venue_quality_snapshots",
+      "index": "idx_venue_quality_snapshots_stale",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "venue_quality_snapshots",
+      "index": "idx_venue_quality_snapshots_blockers",
+      "action": "retained",
+      "reason": "Retained: spatial/text/search index; zero scans do not establish that the query path is retired."
+    },
+    {
+      "schema": "public",
+      "table": "venue_quality_tier_history",
+      "index": "idx_venue_quality_tier_history_venue_changed",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "venue_quality_tier_history",
+      "index": "idx_venue_quality_tier_history_changed",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "venue_quality_recompute_queue",
+      "index": "idx_venue_quality_recompute_queue_order",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "venue_quality_public",
+      "index": "idx_venue_quality_public_tier_score",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_workspace_invitations",
+      "index": "redirect_invitation_time",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_workspace_invitations",
+      "index": "redirect_invitation_creator_time",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "business_brand_quality_events",
+      "index": "business_brand_quality_events_entity_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "events",
+      "index": "idx_events_unlinked_country_city_normalized",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "venues",
+      "index": "idx_venues_unlinked_country_city_normalized",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_link_tag_assignments",
+      "index": "redirect_link_tag_assignments_tag_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_events",
+      "index": "redirect_events_variant_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "personality_claim_sources",
+      "index": "personality_claim_sources_person_field_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_link_conversions",
+      "index": "redirect_link_conversions_click_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "personality_affiliations",
+      "index": "personality_affiliations_person_idx",
+      "action": "removed",
+      "reason": "Removed: identical leading B-tree keys are covered by a retained index."
+    },
+    {
+      "schema": "public",
+      "table": "personality_tag_review_queue",
+      "index": "personality_tag_review_open_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "event_personality_links",
+      "index": "event_personality_links_person_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_link_conversions",
+      "index": "redirect_conversions_customer_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_events",
+      "index": "redirect_events_received_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_link_conversions",
+      "index": "redirect_conversions_received_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_password_attempts",
+      "index": "redirect_password_attempts_age",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_folder_members",
+      "index": "redirect_folder_members_member_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_api_tokens",
+      "index": "redirect_tokens_member_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_workspace_invitations",
+      "index": "redirect_invitation_recipient_pending",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_access_requests",
+      "index": "redirect_access_folder_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_access_requests",
+      "index": "redirect_access_member_idx",
+      "action": "retained",
+      "reason": "Retained: no proven redundant replacement; zero scan count alone is insufficient to remove it."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_access_mail",
+      "index": "redirect_access_mail_recipient_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_access_mail",
+      "index": "redirect_access_mail_due_idx",
+      "action": "retained",
+      "reason": "Retained: partial index for a filtered application/workflow query; no equivalent replacement established."
+    },
+    {
+      "schema": "public",
+      "table": "redirect_saved_reports",
+      "index": "redirect_reports_owner_idx",
+      "action": "retained",
+      "reason": "Retained: supplies leading-column foreign-key coverage."
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { useState } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Button } from '@/components/ui/button';
@@ -123,7 +124,7 @@ export const BulkCreatePersonalities = () => {
       } catch (invokeError) {
         console.error('Network error calling edge function:', invokeError);
         throw new Error(
-          `Network error: ${invokeError.message || 'Failed to send request to the Edge Function'}`,
+          `Network error: ${errorMessage(invokeError) || 'Failed to send request to the Edge Function'}`,
           { cause: invokeError },
         );
       }

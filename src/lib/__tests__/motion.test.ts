@@ -72,7 +72,7 @@ describe('variants', () => {
 
   it('slideUpLarge should use larger distance than fadeUp', () => {
     expect((slideUpLarge.hidden as Record<string, unknown>).y).toBeGreaterThan(
-      (fadeUp.hidden as Record<string, unknown>).y,
+      Number((fadeUp.hidden as Record<string, unknown>).y),
     );
   });
 
@@ -86,13 +86,13 @@ describe('variants', () => {
 describe('staggerContainerVariants', () => {
   it('should return variants with staggerChildren', () => {
     const variants = staggerContainerVariants(0.1);
-    const visible = variants.visible as Record<string, unknown>;
+    const visible = variants.visible;
     expect(visible.transition.staggerChildren).toBe(0.1);
   });
 
   it('should accept delayChildren', () => {
     const variants = staggerContainerVariants(0.1, 0.5);
-    const visible = variants.visible as Record<string, unknown>;
+    const visible = variants.visible;
     expect(visible.transition.delayChildren).toBe(0.5);
   });
 });

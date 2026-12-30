@@ -17,7 +17,10 @@ const captureMessage = vi.fn();
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { from: () => ({ insert }) },
 }));
-vi.mock('@sentry/react', () => ({ captureMessage }));
+vi.mock('@/lib/sentryClient', () => ({
+  withSentry: (report: (sdk: { captureMessage: typeof captureMessage }) => void) =>
+    report({ captureMessage }),
+}));
 
 const { insertTelemetry } = await import('../telemetryInsert');
 
@@ -43,7 +46,7 @@ describe('insertTelemetry', () => {
 
     expect(ok).toBe(false);
     expect(console.error).toHaveBeenCalledTimes(1);
-    // The dynamic import of Sentry resolves on a microtask.
+    // Production reporting waits for the shared diagnostics loader.
     await vi.waitFor(() => expect(captureMessage).toHaveBeenCalledTimes(1));
     expect(captureMessage.mock.calls[0][0]).toBe('telemetry_insert_rejected');
     expect(captureMessage.mock.calls[0][1].extra).toMatchObject({

@@ -1,3 +1,4 @@
+import { jsonValue } from '@/lib/jsonValue';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -38,14 +39,12 @@ export function useRecordHandoff() {
       if (!row) throw new Error('Submission not found');
 
       const data = (row.data ?? {}) as Record<string, unknown>;
-      const handoffs = (Array.isArray(data.handoffs)
-        ? (data.handoffs as FeedbackHandoff[])
-        : []) as FeedbackHandoff[];
+      const handoffs = (
+        Array.isArray(data.handoffs) ? (data.handoffs as FeedbackHandoff[]) : []
+      ) as FeedbackHandoff[];
 
       const displayName =
-        (user?.user_metadata?.display_name as string | undefined) ||
-        user?.email ||
-        'Admin';
+        (user?.user_metadata?.display_name as string | undefined) || user?.email || 'Admin';
 
       const entry: FeedbackHandoff = {
         id: crypto.randomUUID(),
@@ -61,7 +60,7 @@ export function useRecordHandoff() {
       const next = { ...data, handoffs: [...handoffs, entry] };
       const { error: updErr } = await supabase
         .from('community_submissions')
-        .update({ data: next })
+        .update({ data: jsonValue(next) })
         .eq('id', submissionId);
       if (updErr) throw updErr;
 
@@ -91,9 +90,9 @@ export function useUpdateHandoff() {
       if (!row) throw new Error('Submission not found');
 
       const data = (row.data ?? {}) as Record<string, unknown>;
-      const handoffs = (Array.isArray(data.handoffs)
-        ? (data.handoffs as FeedbackHandoff[])
-        : []) as FeedbackHandoff[];
+      const handoffs = (
+        Array.isArray(data.handoffs) ? (data.handoffs as FeedbackHandoff[]) : []
+      ) as FeedbackHandoff[];
       const at = new Date().toISOString();
 
       const next = handoffs.map((h) =>
@@ -108,7 +107,7 @@ export function useUpdateHandoff() {
 
       const { error: updErr } = await supabase
         .from('community_submissions')
-        .update({ data: { ...data, handoffs: next } })
+        .update({ data: jsonValue({ ...data, handoffs: next }) })
         .eq('id', submissionId);
       if (updErr) throw updErr;
     },

@@ -33,7 +33,7 @@ export function useFocusRing({
 
     let coords: [number, number] | null = null;
     if (focusId) {
-      const f = pointsGeoJSON.features.find((ft) => ft.properties.id === focusId);
+      const f = pointsGeoJSON.features.find((ft) => ft.properties?.id === focusId);
       if (f) coords = (f.geometry as GeoJSON.Point).coordinates as [number, number];
     }
 

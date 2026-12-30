@@ -32,7 +32,7 @@ export function useTagUsageBreakdown(tagId: string | undefined) {
     staleTime: 15 * 60 * 1000,
     queryFn: async (): Promise<TagUsageBreakdown | null> => {
       const { data, error } = await supabase
-        .from('tag_usage_summary' as 'venues')
+        .from('tag_usage_summary')
         .select(
           'usage_count, venue_count, event_count, news_count, post_count, group_count, marketplace_count, content_count',
         )

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatDate, formatDateTime } from '../format';
+import { formatDate, formatDateTime, formatPeople, formatPeopleExact } from '../format';
 
 describe('formatDate', () => {
   it('should format ISO date string to yyyy-MM-dd', () => {
@@ -31,5 +31,16 @@ describe('formatDateTime', () => {
 
   it('should return raw string for invalid date', () => {
     expect(formatDateTime('nope')).toBe('nope');
+  });
+});
+
+describe('people formatting', () => {
+  it('keeps compact and exact formats distinct while switching locales', () => {
+    for (let i = 0; i < 3; i++) {
+      expect(formatPeople(3_400_000_000, 'en')).toBe('3.4B');
+      expect(formatPeople(3_400_000_000, 'de')).toMatch(/3,4.*Mrd/);
+      expect(formatPeopleExact(1_234_567, 'en')).toBe('1,234,567');
+      expect(formatPeopleExact(1_234_567, 'de')).toBe('1.234.567');
+    }
   });
 });

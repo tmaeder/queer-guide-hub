@@ -10,8 +10,8 @@
 //                   the text, mapped to a controlled vocab loaded from unified_tags.
 //                   Default-reject everything else (keeps the 2,020-distinct-value mess
 //                   that polluted venues from leaking in here).
-//   relevance    -> a real per-item lgbti_relevance_score from ownership + queer markers,
-//                   replacing the flat per-source defaults (0.60 / 0.80).
+//   relevance    -> legacy keyword/ownership diagnostic; never persist it.
+//                   Authoritative relevance uses marketplace-relevance-policy.ts.
 //
 // Department keyword precedence mirrors marketplace_content_rating() so the two never
 // disagree on adult signals — that SQL fn stays the single source of truth for ratings;
@@ -235,7 +235,7 @@ function extractAttribute(
   return [...found].sort()
 }
 
-/** Per-item relevance from real signals (replaces flat per-source defaults). */
+/** @deprecated Legacy diagnostic only. Do not persist this score; use the shared relevance policy classifiers. */
 export function scoreRelevance(input: NormalizeInput): number {
   const txt = `${input.title ?? ''} ${input.description ?? ''} ${input.brand ?? ''}`
   let s = 0.6

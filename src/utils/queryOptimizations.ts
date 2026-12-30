@@ -1,5 +1,5 @@
+import { captureException } from '@/lib/sentryClient';
 import { QueryClient } from '@tanstack/react-query';
-import * as Sentry from '@/lib/sentryClient';
 
 type RequestError = Error & { status?: number; code?: string };
 
@@ -53,7 +53,7 @@ export const createOptimizedQueryClient = () => {
           !isNonRetryableError(error) && failureCount < 2,
         retryDelay: 1500,
         networkMode: 'online',
-        onError: (error) => Sentry.captureException(error),
+        onError: (error) => captureException(error),
       },
     },
   });

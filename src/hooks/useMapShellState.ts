@@ -177,6 +177,8 @@ export function useMapShellState(config: MapShellConfig): UseMapShellStateResult
     if (cat) next.category = cat;
     const tags = searchParams.get('tags');
     if (tags) next.tags = tags.split(',').filter(Boolean);
+    const culture = searchParams.get('culture');
+    if (culture) next.culturalNodeIds = culture.split(',').filter(Boolean);
     const nearMe = searchParams.get('near');
     if (nearMe) {
       const [lat, lng, radius] = nearMe.split(',').map(Number);
@@ -250,6 +252,8 @@ export function useMapShellState(config: MapShellConfig): UseMapShellStateResult
           else sp.delete('category');
           if (next.tags?.length) sp.set('tags', next.tags.join(','));
           else sp.delete('tags');
+          if (next.culturalNodeIds?.length) sp.set('culture', next.culturalNodeIds.join(','));
+          else sp.delete('culture');
           if (next.nearMe) {
             sp.set(
               'near',

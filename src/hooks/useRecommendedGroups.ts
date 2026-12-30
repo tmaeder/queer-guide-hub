@@ -32,9 +32,7 @@ export function useRecommendedGroups(limit = 12) {
   });
 
   const byId = new Map(groups.map((g) => [g.id, g]));
-  const hydrated: Group[] = recs
-    .map((r) => byId.get(r.id))
-    .filter((g): g is Group => !!g);
+  const hydrated: Group[] = recs.map((r) => byId.get(r.id)).filter((g) => g !== undefined);
 
   return {
     groups: hydrated,

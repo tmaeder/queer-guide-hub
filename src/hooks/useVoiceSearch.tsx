@@ -1,8 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+interface SpeechRecognition {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  continuous: boolean;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onend: (() => void) | null;
+  onerror: (() => void) | null;
+  start(): void;
+  stop(): void;
+}
+type SpeechRecognitionConstructor = new () => SpeechRecognition;
+
 type AnyWindow = Window & {
-  SpeechRecognition?: typeof SpeechRecognition;
-  webkitSpeechRecognition?: typeof SpeechRecognition;
+  SpeechRecognition?: SpeechRecognitionConstructor;
+  webkitSpeechRecognition?: SpeechRecognitionConstructor;
 };
 
 /**
@@ -18,8 +31,7 @@ export function useVoiceSearch(lang = 'en-US') {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const Ctor =
-      (window as AnyWindow).SpeechRecognition ||
-      (window as AnyWindow).webkitSpeechRecognition;
+      (window as AnyWindow).SpeechRecognition || (window as AnyWindow).webkitSpeechRecognition;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- effect synchronizes state with external props/data; React Compiler can't infer the sync direction. Documented exemption from the eslint.config.js staged-ratchet plan.
     setSupported(!!Ctor);
   }, []);
@@ -27,8 +39,7 @@ export function useVoiceSearch(lang = 'en-US') {
   const start = useCallback(() => {
     if (typeof window === 'undefined') return;
     const Ctor =
-      (window as AnyWindow).SpeechRecognition ||
-      (window as AnyWindow).webkitSpeechRecognition;
+      (window as AnyWindow).SpeechRecognition || (window as AnyWindow).webkitSpeechRecognition;
     if (!Ctor) return;
     const rec = new Ctor();
     rec.lang = lang;

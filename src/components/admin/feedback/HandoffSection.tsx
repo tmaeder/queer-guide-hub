@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ComponentType } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -38,7 +38,10 @@ const STATUS_META: Record<HandoffStatus, { label: string; color: string; icon: t
   failed: { label: 'Failed', color: 'hsl(var(--destructive))', icon: X },
 };
 
-const TARGET_META: Record<HandoffTarget, { label: string; icon: typeof Bot }> = {
+const TARGET_META: Record<
+  HandoffTarget,
+  { label: string; icon: ComponentType<{ size?: number; className?: string }> }
+> = {
   'claude-code': { label: 'Claude Code', icon: Bot },
   'claude-chat': { label: 'Claude (chat)', icon: MessageSquare },
   github: { label: 'GitHub', icon: GithubIcon },

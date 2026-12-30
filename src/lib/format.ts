@@ -1,4 +1,5 @@
 import { format } from 'date-fns';
+import { getNumberFormatter } from './numberFormat';
 
 export function formatDate(dateStr: string | null | undefined): string {
   if (!dateStr) return '';
@@ -26,7 +27,7 @@ export function formatDateTime(dateStr: string | null | undefined): string {
  * the number, and some screen readers pronounce a bare "B" as a letter.
  */
 export function formatPeople(n: number, locale: string): string {
-  return new Intl.NumberFormat(locale, {
+  return getNumberFormatter(locale, {
     notation: 'compact',
     maximumFractionDigits: 2,
   }).format(n);
@@ -34,7 +35,7 @@ export function formatPeople(n: number, locale: string): string {
 
 /** Full digits, grouped for the locale. For aria-label and title text. */
 export function formatPeopleExact(n: number, locale: string): string {
-  return new Intl.NumberFormat(locale).format(n);
+  return getNumberFormatter(locale).format(n);
 }
 
 /** Integer percent of a whole. A zero whole is 0, never NaN or Infinity. */

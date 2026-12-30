@@ -1,3 +1,4 @@
+import { jsonValue } from '@/lib/jsonValue';
 import { useState } from 'react';
 import { Spotify, Youtube } from '@/components/icons/brand';
 import {
@@ -102,13 +103,17 @@ function toRenderableStrings(value: unknown): string[] {
 }
 
 export function transformPersonality(data: Record<string, unknown>): PersonalityWithBirthCity {
+  const socialLinks = jsonValue(data.social_links);
   const birthCity = (data.birth_city ?? null) as PersonalityBirthCity | null;
   const deathCity = (data.death_city ?? null) as PersonalityDeathCity | null;
   return {
     ...(data as unknown as Personality),
     fields: toRenderableStrings(data.fields),
     achievements: toRenderableStrings(data.achievements),
-    social_links: (data.social_links as Record<string, unknown>) || {},
+    social_links:
+      socialLinks && typeof socialLinks === 'object' && !Array.isArray(socialLinks)
+        ? socialLinks
+        : {},
     tags: (data.tags as string[]) || [],
     verification_status:
       (data.verification_status as 'pending' | 'verified' | 'disputed') || 'pending',

@@ -237,6 +237,8 @@ export const marketplaceFields: FieldConfig[] = [
     type: 'datetime',
     group: 'settings',
     readOnly: true,
+    listColumn: true,
+    essentialInList: true,
   },
   {
     name: 'lgbti_relevance_score',

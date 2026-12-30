@@ -7,7 +7,13 @@ import { render, screen } from '@testing-library/react';
 vi.mock('motion/react', () => ({
   AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   motion: {
-    div: ({ initial: _i, animate: _a, exit: _e, transition: _t, ...p }: Record<string, unknown>) => (
+    div: ({
+      initial: _i,
+      animate: _a,
+      exit: _e,
+      transition: _t,
+      ...p
+    }: Record<string, unknown>) => (
       // Mark the animated wrapper so the reduced-motion test can assert it is gone.
       <div data-animated="true" {...(p as React.HTMLAttributes<HTMLDivElement>)} />
     ),
@@ -16,7 +22,7 @@ vi.mock('motion/react', () => ({
 
 let mockReduced = false;
 vi.mock('@/lib/motion', () => ({
-  useMotionTokens: () => ({ reduced: mockReduced }),
+  useMotionTokens: () => ({ reduced: mockReduced, tweens: { fast: {}, normal: {} } }),
 }));
 
 import { SkeletonCrossfade } from '../SkeletonCrossfade';
@@ -27,13 +33,21 @@ beforeEach(() => {
 
 describe('SkeletonCrossfade', () => {
   it('renders skeleton while loading', () => {
-    render(<SkeletonCrossfade loading skeleton={<div>SK</div>}><div>C</div></SkeletonCrossfade>);
+    render(
+      <SkeletonCrossfade loading skeleton={<div>SK</div>}>
+        <div>C</div>
+      </SkeletonCrossfade>,
+    );
     expect(screen.getByText('SK')).toBeInTheDocument();
     expect(screen.queryByText('C')).toBeNull();
   });
 
   it('renders children when not loading', () => {
-    render(<SkeletonCrossfade loading={false} skeleton={<div>SK</div>}><div>C</div></SkeletonCrossfade>);
+    render(
+      <SkeletonCrossfade loading={false} skeleton={<div>SK</div>}>
+        <div>C</div>
+      </SkeletonCrossfade>,
+    );
     expect(screen.getByText('C')).toBeInTheDocument();
     expect(screen.queryByText('SK')).toBeNull();
   });
@@ -47,7 +61,9 @@ describe('SkeletonCrossfade', () => {
     it('skips the animated wrapper entirely', () => {
       mockReduced = true;
       const { container } = render(
-        <SkeletonCrossfade loading={false} skeleton={<div>SK</div>}><div>C</div></SkeletonCrossfade>,
+        <SkeletonCrossfade loading={false} skeleton={<div>SK</div>}>
+          <div>C</div>
+        </SkeletonCrossfade>,
       );
       expect(screen.getByText('C')).toBeInTheDocument();
       expect(container.querySelectorAll('[data-animated="true"]').length).toBe(0);
@@ -56,12 +72,18 @@ describe('SkeletonCrossfade', () => {
     it('still swaps skeleton and content', () => {
       mockReduced = true;
       const { rerender } = render(
-        <SkeletonCrossfade loading skeleton={<div>SK</div>}><div>C</div></SkeletonCrossfade>,
+        <SkeletonCrossfade loading skeleton={<div>SK</div>}>
+          <div>C</div>
+        </SkeletonCrossfade>,
       );
       expect(screen.getByText('SK')).toBeInTheDocument();
       expect(screen.queryByText('C')).toBeNull();
 
-      rerender(<SkeletonCrossfade loading={false} skeleton={<div>SK</div>}><div>C</div></SkeletonCrossfade>);
+      rerender(
+        <SkeletonCrossfade loading={false} skeleton={<div>SK</div>}>
+          <div>C</div>
+        </SkeletonCrossfade>,
+      );
       expect(screen.getByText('C')).toBeInTheDocument();
       expect(screen.queryByText('SK')).toBeNull();
     });
@@ -69,7 +91,9 @@ describe('SkeletonCrossfade', () => {
 
   it('uses the animated wrapper when motion is allowed', () => {
     const { container } = render(
-      <SkeletonCrossfade loading={false} skeleton={<div>SK</div>}><div>C</div></SkeletonCrossfade>,
+      <SkeletonCrossfade loading={false} skeleton={<div>SK</div>}>
+        <div>C</div>
+      </SkeletonCrossfade>,
     );
     expect(container.querySelectorAll('[data-animated="true"]').length).toBe(1);
   });

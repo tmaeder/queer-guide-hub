@@ -113,7 +113,8 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
       // refetch.
       if (user) {
         const cached = queryClient.getQueryData<Profile | null>(profileQueryKey(user.id));
-        const prefs = (cached?.preferences as Record<string, unknown> | null) ?? {};
+        const stored = cached?.preferences;
+        const prefs = stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
         const nextPrefs = { ...prefs, currency: upper };
         supabase
           .from('profiles')
@@ -121,10 +122,9 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
           .eq('user_id', user.id)
           .then(() => {
             if (cached) {
-              queryClient.setQueryData<Profile | null>(profileQueryKey(user.id), {
-                ...cached,
-                preferences: nextPrefs,
-              });
+              queryClient.setQueryData<Profile | null>(profileQueryKey(user.id), (current) =>
+                current ? { ...current, preferences: nextPrefs } : current,
+              );
             }
           });
       }

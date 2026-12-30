@@ -112,7 +112,7 @@ export function toListItem(row: Record<string, unknown>, ct: ContentTypeConfig):
 /** Get the status/workflow field value from raw row data. */
 export function extractStatus(
   row: Record<string, unknown>,
-  _ct: ContentTypeConfig,
+  _ct?: ContentTypeConfig,
 ): string | undefined {
   if ('workflow_state' in row && typeof row.workflow_state === 'string') return row.workflow_state;
   if ('status' in row && typeof row.status === 'string') return row.status;

@@ -140,6 +140,7 @@ export const newsArticleFields: FieldConfig[] = [
     sortable: true,
     filterable: true,
     listColumn: true,
+    essentialInList: true,
     min: 0,
     max: 1,
   },

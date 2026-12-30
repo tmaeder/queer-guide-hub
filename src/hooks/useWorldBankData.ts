@@ -17,6 +17,7 @@ export interface WorldBankIndicators {
 }
 
 export interface WorldBankData {
+  currency?: string | null;
   // From direct DB columns
   gdp_usd?: number | null;
   gdp_per_capita_usd?: number | null;
@@ -45,7 +46,11 @@ export function useWorldBankData(country: Record<string, unknown> | null): World
       return { indicators: {}, hasData: false };
     }
 
-    const indicators: WorldBankIndicators = country.wb_indicators || {};
+    const raw = country.wb_indicators;
+    const indicators: WorldBankIndicators =
+      raw && typeof raw === 'object' && !Array.isArray(raw)
+        ? Object.fromEntries(Object.entries(raw).filter(([, value]) => typeof value === 'number'))
+        : {};
 
     const hasData = !!(
       country.wb_last_synced_at ||
@@ -56,16 +61,22 @@ export function useWorldBankData(country: Record<string, unknown> | null): World
     );
 
     return {
-      gdp_usd: country.gdp_usd,
-      gdp_per_capita_usd: country.gdp_per_capita_usd,
-      population: country.population,
-      life_expectancy: country.life_expectancy,
-      literacy_rate: country.literacy_rate,
-      human_development_index: country.human_development_index,
-      wb_income_level: country.wb_income_level,
-      wb_lending_type: country.wb_lending_type,
-      wb_region: country.wb_region,
-      wb_last_synced_at: country.wb_last_synced_at,
+      currency: typeof country.currency === 'string' ? country.currency : null,
+      gdp_usd: typeof country.gdp_usd === 'number' ? country.gdp_usd : null,
+      gdp_per_capita_usd:
+        typeof country.gdp_per_capita_usd === 'number' ? country.gdp_per_capita_usd : null,
+      population: typeof country.population === 'number' ? country.population : null,
+      life_expectancy: typeof country.life_expectancy === 'number' ? country.life_expectancy : null,
+      literacy_rate: typeof country.literacy_rate === 'number' ? country.literacy_rate : null,
+      human_development_index:
+        typeof country.human_development_index === 'number'
+          ? country.human_development_index
+          : null,
+      wb_income_level: typeof country.wb_income_level === 'string' ? country.wb_income_level : null,
+      wb_lending_type: typeof country.wb_lending_type === 'string' ? country.wb_lending_type : null,
+      wb_region: typeof country.wb_region === 'string' ? country.wb_region : null,
+      wb_last_synced_at:
+        typeof country.wb_last_synced_at === 'string' ? country.wb_last_synced_at : null,
       indicators,
       hasData,
     };

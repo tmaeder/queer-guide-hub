@@ -361,8 +361,13 @@ function MergeHistorySection() {
             <AdminEmpty noun="merges" description="Merges you perform appear here." />
           ) : (
             <div className="flex flex-col gap-2">
-              {history.map((entry: Record<string, unknown>) => {
-                const details = entry.details || {};
+              {history.map((entry) => {
+                const details =
+                  entry.details &&
+                  typeof entry.details === 'object' &&
+                  !Array.isArray(entry.details)
+                    ? entry.details
+                    : {};
                 return (
                   <div
                     key={entry.id}
@@ -371,15 +376,17 @@ function MergeHistorySection() {
                     <Merge size={14} className="text-muted-foreground shrink-0" />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium">
-                        {details.entity_type || 'unknown'}: Kept "{details.keep_name || '?'}",
-                        removed "{details.remove_name || '?'}"
+                        {typeof details.entity_type === 'string' ? details.entity_type : 'unknown'}:
+                        Kept "{typeof details.keep_name === 'string' ? details.keep_name : '?'}",
+                        removed "
+                        {typeof details.remove_name === 'string' ? details.remove_name : '?'}"
                       </p>
                       <span className="text-xs text-muted-foreground">
-                        {details.fk_updates || 0} references updated
+                        {Number(details.fk_updates ?? 0)} references updated
                       </span>
                     </div>
                     <span className="text-xs text-muted-foreground flex-shrink-0">
-                      {new Date(entry.created_at).toLocaleString()}
+                      {new Date(entry.created_at ?? '').toLocaleString()}
                     </span>
                   </div>
                 );

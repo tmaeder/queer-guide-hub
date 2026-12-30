@@ -37,7 +37,7 @@ interface CreatePostDialogProps {
     content: string;
     postType: 'text' | 'announcement' | 'poll';
     isPinned?: boolean;
-    pollData?: { question: string; options: string[] };
+    pollData?: { question: string; options: string[]; multiple_choice?: boolean };
     mentions?: Array<{ user_id: string; username: string }>;
   }) => void;
   isCreating: boolean;
@@ -83,7 +83,7 @@ export const GroupPostDialog = ({
     )
       return;
 
-    const postData: Record<string, unknown> = {
+    const postData: Parameters<CreatePostDialogProps['onCreatePost']>[0] = {
       content: postType === 'poll' ? pollQuestion : content,
       postType,
       mentions,

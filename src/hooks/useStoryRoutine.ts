@@ -1,3 +1,4 @@
+import { nullableRpc } from '@/integrations/supabase/nullable-rpc';
 // Hooks for the feedback → Claude routine → retest → archive loop.
 // All mutations call SECURITY DEFINER RPCs that re-check admin role server-side.
 
@@ -128,7 +129,7 @@ export function useApproveStoryForClaude() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (args: { storyId: string; note?: string }) => {
-      const { error } = await supabase.rpc('approve_story_for_claude', {
+      const { error } = await nullableRpc('approve_story_for_claude', {
         p_story_id: args.storyId,
         p_note: args.note ?? null,
       });
@@ -180,7 +181,7 @@ export function useCancelRoutineRun() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (args: { runId: string; storyId: string; reason?: string }) => {
-      const { error } = await supabase.rpc('cancel_routine_run', {
+      const { error } = await nullableRpc('cancel_routine_run', {
         p_run_id: args.runId,
         p_reason: args.reason ?? null,
       });
@@ -229,7 +230,7 @@ export function useVerifyStory() {
       outcome: 'resolved' | 'reopen' | 'needs_followup';
       note?: string;
     }) => {
-      const { error } = await supabase.rpc('verify_story', {
+      const { error } = await nullableRpc('verify_story', {
         p_story_id: args.storyId,
         p_outcome: args.outcome,
         p_note: args.note ?? null,
@@ -244,7 +245,7 @@ export function useArchiveStory() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (args: { storyId: string; reason?: string }) => {
-      const { error } = await supabase.rpc('archive_story', {
+      const { error } = await nullableRpc('archive_story', {
         p_story_id: args.storyId,
         p_reason: args.reason ?? null,
       });

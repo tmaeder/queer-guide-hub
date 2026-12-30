@@ -24,17 +24,23 @@ vi.mock('@/integrations/supabase/client', () => ({
     from(table: string) {
       const record = { table, chain: [] as Array<{ method: string; args: unknown[] }> };
       state.calls.push(record);
-      const builder: unknown = new Proxy({}, {
-        get(_t, prop: string) {
-          if (prop === 'then') {
-            return (onFulfilled: (v: MockResult) => unknown) => {
-              const next = state.results.shift() ?? { data: null, error: null };
-              return Promise.resolve(next).then(onFulfilled);
+      const builder: unknown = new Proxy(
+        {},
+        {
+          get(_t, prop: string) {
+            if (prop === 'then') {
+              return (onFulfilled: (v: MockResult) => unknown) => {
+                const next = state.results.shift() ?? { data: null, error: null };
+                return Promise.resolve(next).then(onFulfilled);
+              };
+            }
+            return (...args: unknown[]) => {
+              record.chain.push({ method: prop, args });
+              return builder;
             };
-          }
-          return (...args: unknown[]) => { record.chain.push({ method: prop, args }); return builder; };
+          },
         },
-      });
+      );
       return builder;
     },
   },
@@ -55,10 +61,13 @@ vi.mock('@/config/contentTypeRegistry', () => ({
 
 import { useSubmission } from '../useSubmission';
 
-function withResults(...r: MockResult[]) { state.results.push(...r); }
+function withResults(...r: MockResult[]) {
+  state.results.push(...r);
+}
 
 function makeConfig(): SubmissionTypeConfig {
   return {
+    group: 'primary',
     id: 'venue',
     contentType: 'venues',
     targetTable: 'venues',
@@ -108,7 +117,9 @@ describe('useSubmission — navigation + validation', () => {
   it('nextStep advances when valid', async () => {
     const { result } = renderHook(() => useSubmission(makeConfig()));
     act(() => result.current.setField('name', 'Berghain'));
-    await act(async () => { await result.current.nextStep(); });
+    await act(async () => {
+      await result.current.nextStep();
+    });
     expect(result.current.currentStep).toBe(1);
   });
 
@@ -121,10 +132,14 @@ describe('useSubmission — navigation + validation', () => {
   it('goToStep allows backward navigation freely; gates forward on validation', async () => {
     const { result } = renderHook(() => useSubmission(makeConfig()));
     act(() => result.current.setField('name', 'X'));
-    await act(async () => { await result.current.goToStep(1); });
+    await act(async () => {
+      await result.current.goToStep(1);
+    });
     expect(result.current.currentStep).toBe(1);
 
-    await act(async () => { await result.current.goToStep(0); });
+    await act(async () => {
+      await result.current.goToStep(0);
+    });
     expect(result.current.currentStep).toBe(0);
   });
 });
@@ -135,10 +150,12 @@ describe('useSubmission — submit', () => {
     const { result } = renderHook(() => useSubmission(makeConfig()));
     act(() => result.current.setField('name', 'Berghain'));
 
-    await act(async () => { await result.current.submit(); });
+    await act(async () => {
+      await result.current.submit();
+    });
 
     expect(state.calls[0].table).toBe('community_submissions');
-    const insert = state.calls[0].chain.find(s => s.method === 'insert');
+    const insert = state.calls[0].chain.find((s) => s.method === 'insert');
     expect((insert?.args[0] as Record<string, unknown>).submitted_by).toBe('u1');
     expect(result.current.isSubmitted).toBe(true);
   });
@@ -147,7 +164,9 @@ describe('useSubmission — submit', () => {
     const { result } = renderHook(() => useSubmission(makeConfig()));
     act(() => result.current.setField('name', 'Berghain'));
     act(() => result.current.setHoneypot('spam'));
-    await act(async () => { await result.current.submit(); });
+    await act(async () => {
+      await result.current.submit();
+    });
 
     expect(state.calls).toHaveLength(0);
     expect(result.current.isSubmitted).toBe(false);
@@ -155,7 +174,9 @@ describe('useSubmission — submit', () => {
 
   it('toasts + bails when validation fails on any step', async () => {
     const { result } = renderHook(() => useSubmission(makeConfig()));
-    await act(async () => { await result.current.submit(); });
+    await act(async () => {
+      await result.current.submit();
+    });
 
     expect(toastFn).toHaveBeenCalledWith(
       expect.objectContaining({ title: 'Please fix form errors', variant: 'destructive' }),
@@ -168,11 +189,11 @@ describe('useSubmission — submit', () => {
     const { result } = renderHook(() => useSubmission(makeConfig()));
     act(() => result.current.setField('name', 'Berghain'));
 
-    await act(async () => { await result.current.submit(); });
+    await act(async () => {
+      await result.current.submit();
+    });
 
-    expect(toastFn).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Sign in required' }),
-    );
+    expect(toastFn).toHaveBeenCalledWith(expect.objectContaining({ title: 'Sign in required' }));
     expect(state.calls).toHaveLength(0);
   });
 
@@ -181,7 +202,9 @@ describe('useSubmission — submit', () => {
     const { result } = renderHook(() => useSubmission(makeConfig()));
     act(() => result.current.setField('name', 'Berghain'));
 
-    await act(async () => { await result.current.submit(); });
+    await act(async () => {
+      await result.current.submit();
+    });
 
     expect(toastFn).toHaveBeenCalledWith(
       expect.objectContaining({ title: 'Submission failed', variant: 'destructive' }),
@@ -195,7 +218,9 @@ describe('useSubmission — reset', () => {
     withResults({ data: null, error: null });
     const { result } = renderHook(() => useSubmission(makeConfig()));
     act(() => result.current.setField('name', 'Berghain'));
-    await act(async () => { await result.current.submit(); });
+    await act(async () => {
+      await result.current.submit();
+    });
     expect(result.current.isSubmitted).toBe(true);
 
     act(() => result.current.reset());

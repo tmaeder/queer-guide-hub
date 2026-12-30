@@ -8,7 +8,7 @@ import { CardHoverEffect } from '../CardHoverEffect';
 
 describe('CardHoverEffect', () => {
   it('renders empty', () => {
-    const { container } = render(<CardHoverEffect items={[]} />);
+    const { container } = render(<CardHoverEffect>{null}</CardHoverEffect>);
     expect(container).toBeTruthy();
   });
 

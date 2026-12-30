@@ -72,6 +72,9 @@ export interface FilterOption {
 
 /** Shape emitted by VenueFilters' onFiltersChange callback. */
 export interface VenueFilterValues {
+  openNow?: boolean;
+  radiusKm?: number;
+  priceLevel?: number;
   search?: string;
   city?: string;
   category?: string;
