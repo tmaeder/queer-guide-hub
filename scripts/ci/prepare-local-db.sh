@@ -206,6 +206,46 @@ SQL
       esac
       continue ;;
   esac
+  # The recovered social migration also schedules an external research queue.
+  # Keep the original SQL and pause only its exact jobs before transaction commit.
+  if [ "$v" = 99991798623010 ]; then
+    node --input-type=module -e '
+      const url = new URL(process.argv[1]);
+      if (!(["postgres:", "postgresql:"].includes(url.protocol) &&
+            ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) &&
+            [...url.searchParams.keys()].every(key => key === "sslmode"))) {
+        throw new Error("CI directory social replay requires a loopback database URL");
+      }
+    ' -- "$DB_URL"
+    if [ "$(openssl dgst -sha256 "$f" | awk '{print $NF}')" != e5e30ec758776a21b54a7093fea54082a5a4b65d32362273ea7560dc83368fcf ]; then
+      echo '::error::Historical directory social migration bytes changed; local replay needs review.'
+      exit 1
+    fi
+    social_guard=scripts/ci/isolate-directory-social-cron.sql
+    psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -v directory_social_phase=pre \
+      -f "$social_guard" -f "$f" -c '\set directory_social_phase post' -f "$social_guard"
+    continue
+  fi
+  # The recovered stale-handle repair can recreate two image scheduler jobs.
+  # Preserve the original no-op on missing cron rows and pause both before commit.
+  if [ "$v" = 20261230113007 ]; then
+    node --input-type=module -e '
+      const url = new URL(process.argv[1]);
+      if (!(["postgres:", "postgresql:"].includes(url.protocol) &&
+            ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) &&
+            [...url.searchParams.keys()].every(key => key === "sslmode"))) {
+        throw new Error("CI directory restore replay requires a loopback database URL");
+      }
+    ' -- "$DB_URL"
+    if [ "$(openssl dgst -sha256 "$f" | awk '{print $NF}')" != a8f581bef02b1fe5040ac43b135759d4a82507628921bf6ffc9af313a3e4d1e2 ]; then
+      echo '::error::Historical directory scheduler restore bytes changed; local replay needs review.'
+      exit 1
+    fi
+    restore_guard=scripts/ci/isolate-directory-restored-cron.sql
+    psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -v directory_restore_phase=pre \
+      -f "$restore_guard" -f "$f" -c '\set directory_restore_phase post' -f "$restore_guard"
+    continue
+  fi
   # These single-statement concurrent indexes require autocommit, as on prod.
   case "$v" in
     99991796193556|99991796194555|99991796195266|99991796195405|99991796593840|99991796599607|99991796599608|99991796599609|99991797459653|99991797500747|99991797500748)
