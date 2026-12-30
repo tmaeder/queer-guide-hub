@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   addDays,
@@ -1539,7 +1540,7 @@ export function PersonalisedTripPackages() {
                   'The best matches for your choices. Pick one to see the package.',
                 )}
               />
-              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div ref={packPhotoGrid} className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {ranked.slice(0, 6).map((template) => (
                   <button
                     key={template.id}

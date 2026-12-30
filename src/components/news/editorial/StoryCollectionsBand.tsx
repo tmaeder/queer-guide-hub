@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { StoryCard } from '@/components/news/StoryCard';
 import { useEntityImageAssets } from '@/hooks/useEntityImageAssets';
@@ -45,7 +46,7 @@ export function StoryCollectionsBand({ stories, heroes, limit = 3 }: StoryCollec
           All collections →
         </LocalizedLink>
       </div>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div ref={packPhotoGrid} className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {visible.map((s, index) => (
           <StoryCard
             key={s.id}
