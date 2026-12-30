@@ -106,14 +106,12 @@ export function MarketplaceGallery({ listingId, images, title }: MarketplaceGall
         <Image
           src={current.full}
           alt={current.alt || title}
-          aspect="square"
-          fit="contain"
+          aspect="portrait"
           imageRole="hero"
           widths={[480, 800, 1280]}
           sizes={HERO_SIZES}
           priority
-          frameClassName="bg-card lg:max-h-[calc(100svh-var(--header-pinned-bottom)-10rem)]"
-          className="p-0"
+          className="lg:max-h-[calc(100svh-var(--header-pinned-bottom)-10rem)]"
           fallbackArtwork={<NoImage label={`No image for ${title}`} />}
         />
       ) : (
@@ -134,7 +132,7 @@ export function MarketplaceGallery({ listingId, images, title }: MarketplaceGall
               aria-label={`Show image ${i + 1} of ${gallery.length}`}
               aria-current={i === safeActive}
               className={cn(
-                'h-16 w-16 flex-shrink-0 snap-start overflow-hidden rounded-element bg-muted transition-colors md:h-20 md:w-20',
+                'h-16 w-16 flex-shrink-0 snap-start overflow-hidden rounded-element transition-colors md:h-20 md:w-20',
                 // Selection uses tone, inset and opacity. No thumbnail needs a
                 // permanent perimeter; aria-current carries the semantic state.
                 i === safeActive

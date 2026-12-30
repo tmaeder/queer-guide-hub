@@ -51,7 +51,7 @@ export function ReviewThumb({
 }
 
 /**
- * Evidence image: a fixed 4:3 thumbnail labelled with its source; click opens it full size.
+ * Evidence image: a natural-size thumbnail labelled with its source; click opens it full size.
  * Replaces the tall grey letterboxed previews whose height varied with the file.
  */
 export function ReviewImage({ src, label }: { src: string; label: string }) {
@@ -69,7 +69,7 @@ export function ReviewImage({ src, label }: { src: string; label: string }) {
     <figure className="w-full max-w-40 space-y-1">
       <button
         type="button"
-        className="block aspect-[4/3] w-full overflow-hidden rounded-element bg-muted"
+        className="block w-full overflow-hidden rounded-element"
         title="Open full size"
         onClick={() => setOpen(true)}
       >
@@ -77,7 +77,7 @@ export function ReviewImage({ src, label }: { src: string; label: string }) {
           src={src}
           alt={label}
           loading="lazy"
-          className="size-full object-contain"
+          className="h-auto max-h-64 w-full object-contain"
           onError={() => setBroken(true)}
         />
       </button>

@@ -79,7 +79,7 @@ export function ImagesField({ field, value, onChange, error, disabled }: FieldPr
           {images.map((url, index) => (
             <div
               key={`${url}-${index}`}
-              className="relative group rounded-element border border-input overflow-hidden bg-muted/30"
+              className="relative group self-center rounded-element overflow-hidden"
             >
               {failedImages.has(url) ? (
                 <div className="w-full h-24 flex items-center justify-center text-muted-foreground">
@@ -90,7 +90,7 @@ export function ImagesField({ field, value, onChange, error, disabled }: FieldPr
                   src={url}
                   alt={`${field.label} ${index + 1}`}
                   role="presentation"
-                  className="w-full h-24 object-contain"
+                  className="mx-auto h-auto max-h-48 max-w-full object-contain"
                   onError={() => handleImageError(url)}
                 />
               )}

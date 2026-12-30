@@ -25,7 +25,8 @@ export function KnowledgePhoto({
         src={`/images/knowledge/${photo.file}.webp`}
         alt={photo.alt}
         aspect="auto"
-        frameClassName={photo.portrait ? 'aspect-[2/3] max-w-sm mx-auto' : 'aspect-[3/2]'}
+        className="h-auto"
+        frameClassName={photo.portrait ? 'max-w-sm mx-auto' : undefined}
         rounded="container"
         imageRole={priority ? 'hero' : 'cover'}
         objectPosition={photo.position}
@@ -82,13 +83,7 @@ export function KnowledgeCover({
             alt={cover.alt}
             aspect="auto"
             className="h-auto"
-            frameClassName={
-              portrait
-                ? 'aspect-[2/3]'
-                : cover.file.startsWith('articles/')
-                  ? 'bg-transparent'
-                  : 'aspect-[3/2]'
-            }
+
             rounded="container"
             imageRole="hero"
             priority
