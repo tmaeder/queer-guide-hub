@@ -123,7 +123,11 @@ function EmptyState({
           </h6>
           {config?.canCreate !== false && (
             <p className="text-sm text-muted-foreground mb-6 max-w-[360px]">
-              {config
+              {config?.id === 'cultural_edges'
+                ? 'Link two cultural records and describe how they relate. Only add documented relationships.'
+                : config?.id === 'cultural_assignments'
+                ? 'Choose a cultural record and where it appears, then explain why it belongs there.'
+                : config
                 ? `Create your first ${config.label.singular.toLowerCase()} to get started.`
                 : 'Content you create will appear here.'}
             </p>
