@@ -94,7 +94,7 @@ export function ContentListGallery({
                   alt=""
                   imageRole="thumb"
                   frameClassName="h-full aspect-auto"
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-contain"
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center">
