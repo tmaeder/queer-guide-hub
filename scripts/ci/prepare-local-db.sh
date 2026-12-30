@@ -118,6 +118,22 @@ fi
 for f in $(ls /tmp/migrations/*.sql | sort); do
   v=$(basename "$f" | cut -d_ -f1)
   grep -qx "$v" snapshot/versions.txt && continue
+  # Anonymous snapshots omit private rule state. Seed only the missing, halted
+  # dependency and let both migrations validate their predecessor as usual.
+  if [ "$v" = 99991798620543 ] || [ "$v" = 99991798623001 ]; then
+    DB_URL="$DB_URL" node --input-type=module -e '
+      import { assertLocalDatabase } from "./scripts/ci/snapshot-fixtures.mjs";
+      assertLocalDatabase(process.env.DB_URL);
+    '
+    psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 -v version="$v" <<'SQL'
+insert into public.content_rule_guards(slug, command, mode)
+values ('venue_premises_dedup', case when :'version' = '99991798620543'
+  then 'select public.run_venue_premises_dedup(false, 30)'
+  else 'select api_private.place_identity_sweep(false,30-(r->>''merged'')::int) from public.run_venue_premises_dedup(false,30) r where not (r ? ''skipped'')'
+end, 'halted')
+on conflict (slug) do nothing;
+SQL
+  fi
   # This guard was relabelled in the live ledger without changing its SQL.
   # Older snapshots already executed it under the original recorded version.
   if [ "$v" = 99991797361409 ] && grep -qx 20261215190428 snapshot/versions.txt; then
