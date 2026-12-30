@@ -1,3 +1,4 @@
+import { HELD_KNOWLEDGE_COVERS } from '../src/config/heldKnowledgeCovers';
 import { publicPagePhoto } from '../src/lib/publicPagePhotos';
 import { translatedDetailHead, translatedRouteHead } from './_lib/translatedRoutes';
 import { publicDocumentDelivery } from './_lib/publicDocumentDelivery';
@@ -82,6 +83,10 @@ import { trimTrailingSlashes } from '../src/lib/trimTrailingSlashes';
 import { rendersVenuesHero, venuesHeroHead } from './_lib/venuesHeroPreload';
 import { homeHeroPreload, regionHintMeta, rendersHomeHero } from './_lib/homeHeroPreload';
 
+const heldKnowledgePaths = new Set<string>(
+  HELD_KNOWLEDGE_COVERS.map((slug) => `/images/knowledge/articles/${slug}.webp`),
+);
+
 // Prefixes that look like static assets. If the SPA catch-all in
 // _redirects falls through and we'd otherwise serve index.html for one
 // of these, return a real 404 instead — module loaders reject text/html
@@ -109,7 +114,7 @@ const ASSET_SUFFIXES = [
 //
 // NOTE (2026-08-01): the asset branch below is mostly DEAD IN PRODUCTION now,
 // and that is deliberate. public/_routes.json excludes /assets/, /fonts/,
-// /icons/, /images/, /og/, /locales/ and the loose static files, so Pages
+// /icons/, most /images/ except Knowledge article photos, /og/, /locales/ and the loose static files, so Pages
 // serves them without invoking this Function at all.
 //
 // Why: Pages Functions ARE Workers and bill against the same request quota,
@@ -298,6 +303,8 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   // If the SPA catch-all in _redirects has rewritten the response to
   // index.html (text/html), convert it into a real 404 — see F2.
   if (isAssetLikePath) {
+    // Pages can return an older static copy even after a URL purge.
+    if (heldKnowledgePaths.has(pathname)) return notFoundAssetResponse(pathname, cspNonce);
     const assetResponse = await next();
     const assetCt = (assetResponse.headers.get('content-type') ?? '').toLowerCase();
     if (assetCt.includes('text/html')) {
