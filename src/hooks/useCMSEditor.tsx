@@ -52,6 +52,7 @@ interface UseCMSEditorOptions {
 }
 
 interface UseCMSEditorReturn {
+  retryLoad: () => void;
   state: EditorState;
   /** Update a single field */
   setField: (name: string, value: unknown) => void;
