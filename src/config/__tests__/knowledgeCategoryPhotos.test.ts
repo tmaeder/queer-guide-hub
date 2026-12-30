@@ -195,6 +195,20 @@ const approvedAdditions = {
   'key-jewellery': '469b11b638d4cf12a147e05ba8736c5e2903f0911c2e0b7af98c70b8979b9bd9',
   'aftercare-room': '7285a360d5d8d44b65d546877c5d550acbce8d3d86dcf781f1ba8ac78fd39322',
   'wet-room': '5fdb2d194550d92dcca5597b75ef3447f5506bad6871e7a589a0f1951be56486',
+
+  female: '9f9af1cd2233e1da917f84716bef8cc8cac3e7cd444e84bad5faeaed262f0ed0',
+  male: '61a940af27af474ec176aa9b89ff3f019625e67cd501e4275c47b260557b2dcc',
+  'gender-stereotypes': '72d5c2c7cd119f27386a0038e2af13769bb345e9f70b476109501ba02a40e96e',
+  intimate: '28f88f5a796128c06e31f5fe247fc23beebd0507e98d184666183aeabecb7dc2',
+  'sexual-identity': '13eb81d0ce0feb665699bc42f96bbcf8230babd491bb3783bed07c632e09bbc2',
+  'family-acceptance': '50af7b8f2095cd153b325126a3f74ec481c1112d511d3b0aea871b9bf512e171',
+  boyfriend: 'bdd91c97f5587ace6ffdbed66cf07a6f1bcdcea1ada1ea8345673693aa37c261',
+  'healthy-relationship': '15939293e01fd844771b8c6983500c509ffe2bfa0de735ae36bc860bbc65f193',
+  cilice: '5ac64b70f06fd9f0137b80e0709eb8a1e7e4576eac59b0093720ba1fa5034581',
+  'missing-stair': 'b3136557b9b6ea660c569d90c19d4fd1118333aa8d5a372c24871bc525e1d6cd',
+  'homosexuality-in-ancient-greece':
+    '815534e70efe559dc9ec17de879695ccd2a09147d604cb43f657aedf0f4cf96e',
+  secobarbital: '215899d5d5bda93653c895d95e1438b1938bee47110c00e30563c358ef4a454c',
 };
 
 describe('Knowledge article photos', () => {
