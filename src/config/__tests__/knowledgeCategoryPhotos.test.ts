@@ -5,6 +5,7 @@ import { KNOWLEDGE_CATEGORY_PHOTOS } from '../knowledgeCategoryPhotos';
 import { KNOWLEDGE_PHOTOS_BY_SECTION } from '../knowledgeEditorial';
 import { ARTICLE_PHOTOS, OBSERVANCE_PHOTOS } from '../knowledgeArticlePhotos';
 import { KNOWLEDGE_TOPIC_MEDIA } from '../knowledgeTopicMedia';
+import { HELD_KNOWLEDGE_COVERS } from '../../../scripts/vite/knowledge-cover-release-hold';
 
 const pendingRights = [
   'ableism',
@@ -41,7 +42,8 @@ const pendingRights = [
   'violence',
 ] as const;
 
-const approvedAdditions = {
+// Original exact rendition pins, including held candidates (not publication approval).
+const candidateDigests = {
   exclusive: '027c8fda5d9dbce032ae14fa9911056b540c51bf550e6ad06a94997ae2d36b80',
   romantic: '19124e33215d0fc895dbc8005f9d2ae2689c0432da304637375a278036d738ff',
   soulmate: '5f9d6bd8edd95ac0be21c910a3f2fe9bff5b3514b5eaa3a8f43026ae5f2cd3fc',
@@ -309,7 +311,79 @@ const approvedAdditions = {
   xylophilia: '4401c40caa0e6561546e4a899ab95d1aa27f7945c2042b86b4ed4b2fa69b2459',
 };
 
+// Exact source-tree removal authorized separately from the website release hold.
+const removedEnvato = [
+  'ablutophilia',
+  'aftercare-room',
+  'aquaphilia',
+  'balloon-fetish',
+  'board-member',
+  'boot-fetish',
+  'boss',
+  'cat',
+  'coulrophilia',
+  'devil',
+  'doctor',
+  'fear-of-intimacy',
+  'flirt',
+  'fox',
+  'human-trafficking',
+  'hypno-bottom',
+  'infidelity',
+  'key-jewellery',
+  'maid',
+  'menorrhagia-heavy-periods',
+  'miscarriage',
+  'misgendering',
+  'neoprene-clothing',
+  'neurodivergence',
+  'pirate',
+  'prince',
+  'princess',
+  'professor',
+  'queen',
+  'queerbaiting',
+  'retreat',
+  'safety-shears',
+  'sailor',
+  'substance-use-disorder',
+  'taskmaster',
+  'testicle',
+  'trauma',
+  'uterus',
+  'wax-top',
+  'wet-room',
+  'whistleblower-protection',
+  'workplace-discrimination',
+] as const;
+
+const held = new Set<string>(HELD_KNOWLEDGE_COVERS);
+const activeAdditions = Object.entries(candidateDigests).filter(([slug]) => !held.has(slug));
+
 describe('Knowledge article photos', () => {
+  it('excludes the exact release-held entries from every public cover registry', () => {
+    expect(held.size).toBe(72);
+    for (const slug of held) {
+      expect(candidateDigests[slug as keyof typeof candidateDigests], slug).toBeDefined();
+      expect(ARTICLE_PHOTOS[slug], slug).toBeUndefined();
+      expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
+      expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
+    }
+    expect(activeAdditions).toHaveLength(39 + 74 + 67);
+  });
+  it('removes only the 42 Envato source files from the current public tree', () => {
+    const removed = new Set<string>(removedEnvato);
+    expect(removed.size).toBe(42);
+    for (const slug of removed) {
+      expect(held.has(slug), slug).toBe(true);
+      expect(existsSync(`public/images/knowledge/articles/${slug}.webp`), slug).toBe(false);
+    }
+    for (const slug of held) {
+      if (!removed.has(slug)) {
+        expect(existsSync(`public/images/knowledge/articles/${slug}.webp`), slug).toBe(true);
+      }
+    }
+  });
   it('keeps unverified assets out of the public cover registry and candidate tree', () => {
     for (const slug of pendingRights) {
       expect(ARTICLE_PHOTOS[slug], slug).toBeUndefined();
@@ -318,11 +392,40 @@ describe('Knowledge article photos', () => {
       expect(existsSync(`public/images/knowledge/articles/${slug}.webp`), slug).toBe(false);
     }
     expect(Object.keys(ARTICLE_PHOTOS).length + Object.keys(OBSERVANCE_PHOTOS).length).toBe(
-      25 + Object.keys(approvedAdditions).length,
+      25 + activeAdditions.length,
     );
   });
+  it('lists only the 17 newly licensed Envato photos', () => {
+    const stock = [...Object.values(ARTICLE_PHOTOS), ...Object.values(OBSERVANCE_PHOTOS)]
+      .filter((photo) => new URL(photo.source).hostname === 'app.envato.com')
+      .map((photo) => [photo.file, photo.source]);
+    expect(Object.fromEntries(stock)).toEqual({
+      'articles/ghosting': 'https://app.envato.com/photos/38137d2e-9fb4-4f82-8750-7d9f3842abdf',
+      'articles/tiger': 'https://app.envato.com/photos/22c22c52-f580-4a1f-be3a-4fd4ca68c592',
+      'articles/deadnaming': 'https://app.envato.com/photos/6433eb2e-b969-455a-a675-ff7f8f309e53',
+      'articles/heterosexuality':
+        'https://app.envato.com/photos/edb20031-01be-42b9-bfb1-2ce74e252008',
+      'articles/testosterone-replacement-therapy':
+        'https://app.envato.com/photos/83a087e8-45f3-442f-b886-d67907e0ba54',
+      'articles/femininity': 'https://app.envato.com/photos/8ff686c4-c07f-4690-b0ec-f03fdd7e8c79',
+      'articles/don-t-ask-don-t-tell':
+        'https://app.envato.com/photos/1885f6f5-f2f3-4527-a7ec-f7a34ed6ce7e',
+      'articles/gatekeeping': 'https://app.envato.com/photos/df8e2379-40e3-493c-a281-b0f12f78e28b',
+      'articles/gaslighting': 'https://app.envato.com/photos/d3525136-9a10-4fdf-8f6a-18ef3c6054a7',
+      'articles/red-flag-green-flag':
+        'https://app.envato.com/photos/7b977883-4ad2-403a-9289-8234821cd541',
+      'articles/panic-disorder':
+        'https://app.envato.com/photos/30e89789-68b3-4833-8657-445913b748a3',
+      'articles/clown': 'https://app.envato.com/photos/026baddb-d50b-4fd4-b69d-4180ab5c2e76',
+      'articles/gentleman': 'https://app.envato.com/photos/ac68da26-9ac9-44ed-bbc4-2307d302ee77',
+      'articles/chew-toy': 'https://app.envato.com/photos/46e0ba43-b064-4055-8e79-59bbd2558334',
+      'articles/dungeon': 'https://app.envato.com/photos/03c17259-65bd-45ca-be93-0ec67793bdc2',
+      'articles/fidget-toy': 'https://app.envato.com/photos/a0642a0c-0228-4f23-ab7b-957d45b51062',
+      'articles/plushie': 'https://app.envato.com/photos/b1cbfd54-f478-469a-91e1-739c55cb65fb',
+    });
+  });
   it('serves the exact approved WebP for each additional article', () => {
-    for (const [slug, digest] of Object.entries(approvedAdditions)) {
+    for (const [slug, digest] of activeAdditions) {
       expect(ARTICLE_PHOTOS[slug]?.file).toBe('articles/' + slug);
       const bytes = readFileSync(`public/images/knowledge/articles/${slug}.webp`);
       expect(createHash('sha256').update(bytes).digest('hex'), slug).toBe(digest);
