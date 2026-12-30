@@ -112,6 +112,17 @@ it('runs the original rejected venue pin test only in a disposable synthetic dat
       from public.venues v where entity_id=v.id;
     `);
     await db.exec(read('src/lib/__tests__/fixtures/guard_repeated_pins_missing_postcode.sql'));
+    await db.exec(migration('20261230171518_preserve_corrected_venue_points'));
+    await db.exec(read('src/lib/__tests__/fixtures/preserve_corrected_venue_points.sql'));
+    expect(
+      (
+        await db.query(
+          `select md5(prosrc) as body,md5(pg_get_functiondef(oid)) as definition from pg_proc where oid=to_regprocedure('api_private.prevent_repeated_bad_pin()')`,
+        )
+      ).rows,
+    ).toEqual([
+      { body: 'b7b0d13eeaaba7501d73f90ff29ce0a5', definition: '865c8564e21f1498ea1a638b05e6fe98' },
+    ]);
   });
 }, 60_000);
 

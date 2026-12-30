@@ -316,7 +316,7 @@ export function PhotoGallery({
                             <img
                               src={previewUrl}
                               alt={t('settings.photos.previewAlt', { defaultValue: 'Preview' })}
-                              className="w-full h-48 object-contain rounded-element"
+                              className="w-full h-48 object-cover rounded-element"
                             />
                           )}
                         </div>
@@ -478,7 +478,7 @@ export function PhotoGallery({
                         photo.caption ||
                         t('settings.photos.photoAlt', { defaultValue: 'User photo' })
                       }
-                      className="w-full h-full object-contain"
+                      className="w-full h-full object-cover transition-transform group-hover:scale-105"
                       fallback={
                         <span className="flex h-full w-full items-center justify-center p-2 text-center text-xs text-muted-foreground">
                           {t('settings.photos.hiddenByFilter', {
