@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -149,6 +149,7 @@ export function CompetitionSeasonTable({ competitions }: { competitions: Competi
   const [search, setSearch] = useState('');
   const [kind, setKind] = useState<string>(ALL);
   const [sort, setSort] = useState<{ key: SortKey; dir: SortDir } | null>(null);
+  const [expanding, expand] = useTransition();
   const [showAll, setShowAll] = useState(false);
   // Spoiler control: results can be hidden before anyone reads a winner.
   const [showResults, setShowResults] = useState(true);
@@ -459,7 +460,11 @@ export function CompetitionSeasonTable({ competitions }: { competitions: Competi
 
       {!showAll && sorted.length > WINDOW ? (
         <div className="mt-4">
-          <Button variant="outline" onClick={() => setShowAll(true)}>
+          <Button
+            variant="outline"
+            loading={expanding}
+            onClick={() => expand(() => setShowAll(true))}
+          >
             {t('competitions.table.showAll', 'Show all {{n}} seasons', { n: sorted.length })}
           </Button>
         </div>
