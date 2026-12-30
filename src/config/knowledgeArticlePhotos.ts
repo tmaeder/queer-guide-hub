@@ -237,6 +237,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'melpaul199 · Envato Elements',
     source: 'https://app.envato.com/photos/f73e2c0d-6f77-47cb-b4b6-cb6348e0b452',
   },
+  'aftercare-room': {
+    file: 'articles/aftercare-room',
+    alt: 'Glass of water beside a bed with soft pillows and a reading lamp',
+    position: '50% 57%',
+    credit: 'africaimages · Envato Elements',
+    source: 'https://app.envato.com/photos/1f3e98a6-6fcb-4b15-a6b4-119792d26f1c',
+  },
   agender: {
     file: 'articles/agender',
     alt: 'Seattle Trans Pride attendee wearing an agender flag pin in 2018',
@@ -876,6 +883,15 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://commons.wikimedia.org/wiki/File:Red-Hanky-Handkerchief-Code.jpg',
     license: 'CC0',
     licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+  },
+  flinta: {
+    file: 'articles/flinta',
+    alt: 'Poster calling for a feminist strike on 8 March in Vienna’s Margareten district',
+    position: '50% 54%',
+    credit: 'Herzi Pinki',
+    source: 'https://commons.wikimedia.org/wiki/File:Ramperstorffergasse_72,_Vienna_02.jpg',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
   },
   flirt: {
     file: 'articles/flirt',
@@ -1715,6 +1731,16 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Towfiqu barbhuiya · Unsplash',
     source: 'https://unsplash.com/photos/bwOAixLG0uc',
   },
+  'pride-history': {
+    file: 'articles/pride-history',
+    alt: 'Original 1970 flyer for the gathering after San Francisco’s first Pride parade',
+    position: '50% 47%',
+    credit: 'Charles Thorpe Papers · GLBT Historical Society',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Christopher_Street_Liberation_Day_Gay-In_offset_flyer,_1970.jpg',
+    license: 'Public domain',
+    licenseUrl: 'https://creativecommons.org/publicdomain/mark/1.0/',
+  },
   prince: {
     file: 'articles/prince',
     alt: 'Golden crown resting on a tasseled red velvet cushion',
@@ -1753,6 +1779,15 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     position: '50% 50%',
     credit: 'Rillke',
     source: 'https://commons.wikimedia.org/wiki/File:Procaine-HCl_substance_photo.jpg',
+    license: 'CC BY-SA 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
+  },
+  proctitis: {
+    file: 'articles/proctitis',
+    alt: 'Microscope view of inflamed rectal tissue in diversion proctitis',
+    position: '50% 51%',
+    credit: 'Nephron',
+    source: 'https://commons.wikimedia.org/wiki/File:Diversion_proctitis_-_intermed_mag.jpg',
     license: 'CC BY-SA 3.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
   },
@@ -1983,6 +2018,15 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://commons.wikimedia.org/wiki/File:Section28-cropped.jpg',
     license: 'CC BY-SA 3.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
+  },
+  'section-377-india': {
+    file: 'articles/section-377-india',
+    alt: 'Marchers carrying a bilingual Delhi Queer Pride banner in 2010',
+    position: '50% 48%',
+    credit: 'Ramesh Lalwani',
+    source: 'https://commons.wikimedia.org/wiki/File:Delhi_Queer_Pride_parade.jpg',
+    license: 'CC BY 2.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/2.0',
   },
   'self-efficacy': {
     file: 'articles/self-efficacy',
@@ -2373,6 +2417,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     position: '50% 43%',
     credit: 'Chatham172 · Envato Elements',
     source: 'https://app.envato.com/photos/60bfeb45-bbae-44ba-bc21-39eb3d7e7782',
+  },
+  'wet-room': {
+    file: 'articles/wet-room',
+    alt: 'Empty white-tiled shower space with a floor drain',
+    position: '50% 68%',
+    credit: 'High-Fliers · Envato Elements',
+    source: 'https://app.envato.com/photos/ae3e4554-3415-4c3e-8910-ad46071292f1',
   },
   whip: {
     file: 'articles/whip',
