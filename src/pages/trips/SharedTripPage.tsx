@@ -299,21 +299,18 @@ function SharedTripPage() {
   return (
     <div className="pb-6">
       {/* Branded cover band */}
-      <div
-        className="relative mx-2 mt-2 mb-4 flex min-h-[180px] items-end overflow-hidden rounded-container bg-contain bg-no-repeat bg-center md:min-h-[220px]"
-        style={{
-          background: hasCover ? undefined : fallbackGradient,
-          backgroundImage: hasCover ? `url(${toR2ImageUrl(trip.cover_image_url)})` : undefined,
-        }}
-      >
+      <div className="mx-2 mt-2 mb-4 overflow-hidden rounded-container">
+        {hasCover && (
+          <img
+            src={toR2ImageUrl(trip.cover_image_url) ?? undefined}
+            alt=""
+            className="block h-auto max-h-[70svh] w-full object-contain"
+          />
+        )}
         <div
-          aria-hidden
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background: 'linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.7) 100%)',
-          }}
-        />
-        <div className="relative z-[1] w-full px-[1.25rem] md:px-4 py-[1.25rem] md:py-4">
+          className="w-full px-[1.25rem] md:px-4 py-[1.25rem] md:py-4 bg-track-ring"
+          style={hasCover ? undefined : { background: fallbackGradient }}
+        >
           <div
             className="inline-flex items-center gap-0.5 px-[0.625rem] rounded-full text-white text-xs2 font-bold uppercase tracking-label mb-[0.3125rem]"
             style={{ backgroundColor: 'rgba(255,255,255,0.18)', padding: '1px 10px' }}

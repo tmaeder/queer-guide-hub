@@ -1,3 +1,4 @@
+import { packPhotoGrid, fitPhotoStrip } from '@/components/ui/photoGrid';
 import { useMarketplaceTaxonomy } from '@/hooks/useMarketplaceTaxonomy';
 import { useMemo } from 'react';
 import { useMeta } from '@/hooks/useMeta';
@@ -142,7 +143,10 @@ export default function MarketplaceCategories() {
 
       <PageContainer>
         {loading ? (
-          <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 md:grid-cols-3 lg:grid-cols-5">
+          <ul
+            ref={packPhotoGrid}
+            className="m-0 grid list-none grid-cols-2 gap-4 p-0 md:grid-cols-3 lg:grid-cols-5"
+          >
             {Array.from({ length: 10 }).map((_, i) => (
               <li key={i} aria-hidden="true" className="overflow-hidden rounded-container bg-card">
                 <div className="aspect-[16/10] animate-pulse bg-muted" />
@@ -183,7 +187,10 @@ export default function MarketplaceCategories() {
                   </LocalizedLink>
                 </div>
 
-                <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 md:grid-cols-3 lg:grid-cols-5">
+                <ul
+                  ref={packPhotoGrid}
+                  className="m-0 grid list-none grid-cols-2 gap-4 p-0 md:grid-cols-3 lg:grid-cols-5"
+                >
                   {section.stops.map((stop, i) => {
                     const meta = toyGroupMeta(stop.slug);
                     return (
@@ -212,7 +219,10 @@ export default function MarketplaceCategories() {
                     More departments
                   </h2>
                 </div>
-                <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 md:grid-cols-3 lg:grid-cols-5">
+                <ul
+                  ref={packPhotoGrid}
+                  className="m-0 grid list-none grid-cols-2 gap-4 p-0 md:grid-cols-3 lg:grid-cols-5"
+                >
                   {singles.map((section) => {
                     const stop = section.stops[0];
                     return (
@@ -246,7 +256,10 @@ export default function MarketplaceCategories() {
                     More
                   </h2>
                 </div>
-                <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 md:grid-cols-3 lg:grid-cols-5">
+                <ul
+                  ref={packPhotoGrid}
+                  className="m-0 grid list-none grid-cols-2 gap-4 p-0 md:grid-cols-3 lg:grid-cols-5"
+                >
                   {orphans.map((stop, i) => (
                     <li key={stop.slug}>
                       <CategoryPlateTile
@@ -307,7 +320,8 @@ function CategoryPlateTile({
       {(photos?.length ?? 0) >= 3 ? (
         <div
           aria-hidden="true"
-          className="grid aspect-[16/10] grid-cols-3 gap-0.5 overflow-hidden border-b border-border-hairline bg-muted"
+          onLoadCapture={fitPhotoStrip}
+          className="flex items-start gap-0.5 overflow-hidden"
         >
           {photos!.map((src) => (
             <img
@@ -317,7 +331,7 @@ function CategoryPlateTile({
               loading="lazy"
               decoding="async"
               referrerPolicy="no-referrer"
-              className="h-full w-full object-contain"
+              className="min-w-0 flex-1 h-auto object-contain"
             />
           ))}
         </div>

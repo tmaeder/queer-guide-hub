@@ -81,13 +81,13 @@ describe('ExternalImg without a fallback', () => {
 });
 
 describe('ExternalImg loading', () => {
-  it('selects a responsive width and uses measured size only for lazy images', () => {
+  it('keeps intrinsic sizing for lazy and eager photos', () => {
     const { container, rerender } = render(
       <ExternalImg src={RAW} cfWidth={1200} sizes="50vw" alt="" />,
     );
     const img = container.querySelector('img')!;
     expect(img.getAttribute('srcset')).toContain('320w');
-    expect(img).toHaveAttribute('sizes', 'auto, 50vw');
+    expect(img).toHaveAttribute('sizes', '50vw');
     rerender(<ExternalImg src={RAW} cfWidth={1200} sizes="50vw" loading="eager" alt="" />);
     expect(img).toHaveAttribute('sizes', '50vw');
     fail(container);

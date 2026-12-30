@@ -12,7 +12,7 @@ import { BoardRows, BoardRowsSkeleton } from '@/components/home/subway/BoardRows
 import { WhenChips } from '@/components/intent/WhenChips';
 import { useWhen, whenRange } from '@/lib/whenSelection';
 
-const ROWS = 4;
+const ROWS = 8;
 /** Fetched window, so a type filter still has rows to show. */
 const POOL = 24;
 

@@ -43,7 +43,7 @@ export const ImageMessageBubble = ({ image, caption, isOwn, sending, highlighted
           height={image.height}
           loading="lazy"
           alt={caption?.trim() || t('chat.image.alt', { defaultValue: 'Photo' })}
-          className="block h-auto w-full max-w-full object-contain"
+          className="block h-auto w-full max-w-full object-cover"
           style={{
             maxHeight: 360,
             aspectRatio:

@@ -188,7 +188,8 @@ describe('HomeCityFeature: city picker and photo slider', () => {
 describe('HomeCityFeature: nothing moves when the city lands', () => {
   it('reserves the plate and the link rows while the city is pending', () => {
     const { container } = renderWithProviders(<HomeCityFeature />);
-    const plate = container.querySelector('[role="group"] > div.bottom-2')!;
+    const plate = container.querySelector('[data-slot="city-caption"]')!;
+    expect(plate.className).not.toMatch(/\babsolute\b/);
     // Same plate shape as the city plate: a name-sized slot plus the compact picker.
     expect(plate.querySelector('.font-display.text-headline')).not.toBeNull();
     expect(screen.getByRole('button', { name: /Change city/i })).toBeInTheDocument();
@@ -207,7 +208,7 @@ describe('HomeCityFeature: nothing moves when the city lands', () => {
     expect(container.querySelector('ul')).not.toBeNull();
   });
 
-  it('keeps the photo credit out of the bottom-anchored plate', () => {
+  it('keeps the photo credit separate from the city caption', () => {
     state.loading = false;
     state.citySlug = 'zuerich';
     state.city = {
@@ -217,8 +218,9 @@ describe('HomeCityFeature: nothing moves when the city lands', () => {
     };
     const { container } = renderWithProviders(<HomeCityFeature />);
     const credit = screen.getByText(/Uwe Aranas/);
-    const plate = container.querySelector('[role="group"] > div.bottom-2')!;
+    const plate = container.querySelector('[data-slot="city-caption"]')!;
+    expect(plate.className).not.toMatch(/\babsolute\b/);
     expect(plate.contains(credit)).toBe(false);
-    expect(credit.className).toMatch(/\babsolute\b/);
+    expect(credit.className).not.toMatch(/\babsolute\b/);
   });
 });
