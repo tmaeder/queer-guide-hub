@@ -72,7 +72,7 @@ describe('a11y browser jobs run against the local snapshot database', () => {
 
 describe('one preparation script for both workflows', () => {
   it('e2e-pr and the composite action both run scripts/ci/prepare-local-db.sh', () => {
-    const prepare = e2ePr.jobs.critical.steps.find((s) => s.name === 'Prepare the database');
+    const prepare = e2ePr.jobs.specs.steps.find((s) => s.name === 'Prepare the database');
     expect(prepare?.run).toBe('scripts/ci/prepare-local-db.sh');
     const actionPrepare = action.runs.steps.find((s) => s.name === 'Prepare the database');
     expect(actionPrepare?.run).toBe('scripts/ci/prepare-local-db.sh');
@@ -80,6 +80,27 @@ describe('one preparation script for both workflows', () => {
       expect(prepare?.env?.[key]).toBeDefined();
       expect(actionPrepare?.env?.[key]).toBeDefined();
     }
+  });
+
+  it.each(['specs', 'taxonomy'])('%s requires local endpoints in parallel mode', (job) => {
+    const steps = e2ePr.jobs[job].steps;
+    const prepare = steps.find((s) => s.id === 'db');
+    expect(prepare?.run).toBe('scripts/ci/prepare-local-db.sh');
+    expect(prepare?.env?.KEY).toBe('${{ secrets.DB_SNAPSHOT_KEY }}');
+    expect(prepare?.env?.HIT).toContain('steps.snap_exact.outputs.cache-matched-key');
+    if (job === 'taxonomy') {
+      expect(prepare?.env?.PROD_DB_URL).toBeUndefined();
+      expect(prepare?.env?.REBUILD).toBe('false');
+    } else {
+      expect(prepare?.env?.PROD_DB_URL).toContain("needs.plan.outputs.mode == 'legacy'");
+    }
+    const guard = steps.find(
+      (s) => s.name === 'Refuse shared or production backend for parallel suites',
+    );
+    expect(guard?.if).toBe("needs.plan.outputs.mode == 'parallel'");
+    expect(guard?.run).toContain('test "$MODE" = local');
+    expect(guard?.run).toContain('VITE_SUPABASE_URL');
+    expect(guard?.run).toContain('E2E_TAXONOMY_DB_URL');
   });
 
   it('the script reports its mode and exports the local login and API', () => {
