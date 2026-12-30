@@ -65,7 +65,7 @@ import { bootGuardTag } from './_lib/boot-guard';
 import { placeTagEdgeLocation } from './_lib/placeTagRedirect';
 import { legacyPathEdgeLocation } from './_lib/legacyPathRedirect';
 import { applySecurityHeaders, generateCspNonce } from './_lib/securityHeaders';
-import { pageLoadDevice, recordPageLoad } from './_lib/serverPageLoads';
+import { pageLabel, pageLoadDevice, recordPageLoad } from './_lib/serverPageLoads';
 import type { Env } from './_lib/sitemap';
 import {
   preferredContent,
@@ -353,9 +353,18 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     const response = markdownResponse(document?.markdown ?? pageMarkdown(publicPage!));
     return request.method === 'HEAD' ? new Response(null, response) : response;
   }
-  function deliverDocument(response: Response) {
+  function deliverDocument(response: Response, publicDetail = false) {
     const device = pageLoadDevice(request, cleanPath, response);
-    if (device) context.waitUntil(recordPageLoad(env, device, request.cf?.country));
+    if (device)
+      context.waitUntil(
+        recordPageLoad(
+          env,
+          device,
+          request.cf?.country,
+          pageLabel(cleanPath, publicDetail),
+          request.headers,
+        ),
+      );
     return response;
   }
 
@@ -886,7 +895,10 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   if (basePath.startsWith('/share/redirect-report/') || basePath === '/share/media-folder') {
     setRedirectReportHeaders(rewritten.headers, indexable);
   }
-  return deliverDocument(publicDocumentDelivery(request, basePath, rewritten));
+  return deliverDocument(
+    publicDocumentDelivery(request, basePath, rewritten),
+    Boolean(detail && indexable && isDetailPath(cleanPath)),
+  );
 };
 
 type NotFoundKind = {
