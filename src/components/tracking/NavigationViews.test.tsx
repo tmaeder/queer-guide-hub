@@ -51,6 +51,43 @@ it('counts each internal page once, including history traversal, without sending
   expect(send).toHaveBeenCalledTimes(3);
 });
 
+it.each(['1', '0'])(
+  'counts link, Back and Forward once each only when eligible (DNT %s)',
+  async (dnt) => {
+    vi.stubGlobal('doNotTrack', dnt);
+    const send = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('fetch', send);
+    let go: NavigateFunction;
+    function Routes() {
+      go = useNavigate();
+      return <NavigationViews />;
+    }
+    render(
+      <StrictMode>
+        <MemoryRouter initialEntries={['/about']}>
+          <Routes />
+        </MemoryRouter>
+      </StrictMode>,
+    );
+    expect(send).not.toHaveBeenCalled();
+    await act(async () => {
+      await go('/privacy');
+    });
+    await act(async () => {
+      await go(-1);
+    });
+    await act(async () => {
+      await go(1);
+    });
+    await act(async () => {
+      await go('/privacy#your-rights');
+    });
+    expect(send.mock.calls.map(([, opts]) => opts.headers['X-QG-Page'])).toEqual(
+      dnt === '1' ? [] : ['/privacy', '/about', '/privacy'],
+    );
+  },
+);
+
 it('waits for the first page view before reading the route list', async () => {
   const readPaths = vi.fn(() => ['/events', '/events/:slug', '/about']);
   vi.resetModules();
