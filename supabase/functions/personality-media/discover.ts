@@ -275,14 +275,27 @@ const distributors = new Set([
   'StudiocanalUK',
 ])
 
-export async function trailer(film: Film, read: Read): Promise<PickedMedia | null> {
-  if (norm(film.title).length < 3) return null
-  const html = await read(
-    'https://www.youtube.com/results?search_query=' +
-      encodeURIComponent(film.title + ' ' + film.year + ' official trailer'),
+function matchesTrailer(title: string, film: Film) {
+  if (!title || /series|season|concept|reaction|parody/i.test(title)) return false
+  const match = title.match(
+    /^(.+?)\s+(?:[|:–—-]\s*)?(?:\(((?:19|20)\d{2})\)|((?:19|20)\d{2}))\s*(?:[|:–—-]\s*)?(?:official\s+|teaser\s+|main\s+|final\s+|international\s+|theatrical\s+|us\s+|uk\s+)*trailer(?:\s+#\d+)?\s*$/i,
   )
+  return !!match && same(match[1], film.title) && Number(match[2] ?? match[3]) === film.year
+}
+
+async function searchTrailer(film: Film, read: Read): Promise<PickedMedia | null> {
+  const query = film.title + ' ' + film.year + ' official trailer'
+  const tree = youtubeData(
+    await read('https://www.youtube.com/results?search_query=' + encodeURIComponent(query)),
+  )
+  if (!tree.contents) throw new Error('Missing YouTube results')
+  let failed = false
   let checks = 0
-  for (const item of youtubeItems(youtubeData(html), 'videoRenderer')) {
+  for (const item of youtubeItems(tree, 'videoRenderer')) {
+    if (!item) continue
+    const label = item.title as { simpleText?: string; runs?: { text: string }[] }
+    const preview = label?.simpleText ?? label?.runs?.map((run) => run.text).join('')
+    if (preview && !matchesTrailer(preview, film)) continue
     if (
       !/^[\w-]{11}$/.test(String(item.videoId)) ||
       !JSON.stringify(item.ownerBadges ?? []).includes('BADGE_STYLE_TYPE_VERIFIED')
@@ -298,25 +311,32 @@ export async function trailer(film: Film, read: Read): Promise<PickedMedia | nul
     if (!channel || !distributors.has(channel) || !channelId || !youtubeChannelId.test(channelId)) continue
     if (++checks > 4) break
     const url = 'https://www.youtube.com/watch?v=' + item.videoId
-    const { title, author_name, author_url } = await metadata('www.youtube.com', url, read)
+    const details = await metadata('www.youtube.com', url, read).catch(() => null)
+    if (!details) {
+      failed = true
+      continue
+    }
+    const { title, author_name, author_url } = details
     if (
       author_name !== channel ||
       !sameYoutubeChannel(
         author_url,
         channelId,
         owner?.navigationEndpoint?.browseEndpoint?.canonicalBaseUrl,
-      ) || !title ||
-      /series|season|concept|reaction|parody/i.test(title)
+      ) || !matchesTrailer(title, film)
     ) continue
-    // Require the release year directly after the exact film title, not an
-    // upload age or a matching number anywhere in a restoration/reissue label.
-    const match = title.match(
-      /^(.+?)\s+(?:[|:–—-]\s*)?(?:\(((?:19|20)\d{2})\)|((?:19|20)\d{2}))\s*(?:[|:–—-]\s*)?(?:official\s+|teaser\s+|main\s+|final\s+|international\s+|theatrical\s+|us\s+|uk\s+)*trailer(?:\s+#\d+)?\s*$/i,
-    )
-    if (!match || !same(match[1], film.title) || Number(match[2] ?? match[3]) !== film.year) continue
     return { kind: 'trailer', url, title: film.title }
   }
+  if (failed) throw new Error('YouTube video metadata unavailable')
   return null
+}
+
+export async function trailer(film: Film, read: Read): Promise<PickedMedia | null> {
+  if (norm(film.title).length < 3) return null
+  // Do not query a third-party movie catalog when primary discovery fails.
+  // Keep that failure retryable until the catalog and canonical publishers
+  // have independently verified permission and identity mappings.
+  return await searchTrailer(film, read)
 }
 
 export async function discover(p: Profile, read: Read) {
@@ -336,16 +356,16 @@ export async function discover(p: Profile, read: Read) {
     )
     for (const item of results) if (item) found.push(item)
   }
-  for (const film of films) {
+  for (const film of hasMarkedTrailer(p.social_links ?? {}) ? [] : films) {
     try {
       const video = await trailer(film, read)
       if (video) {
+        failures.delete('trailer')
         found.push(video)
         break
       }
     } catch {
       failures.add('trailer')
-      break
     }
   }
   return { found, failures: [...failures] }

@@ -2,6 +2,31 @@ import { deepStrictEqual as assertEquals, rejects as assertRejects } from 'node:
 import { appendMediaUrl, replaceMediaUrl } from '../_shared/personality-media.ts'
 import { additions, credits, discover, playlist, type Profile, trailer } from './discover.ts'
 
+const isWikidataQuery = (value: string) => {
+  if (!URL.canParse(value)) return false
+  const url = new URL(value)
+  return url.protocol === 'https:' && url.hostname === 'query.wikidata.org' &&
+    !url.username && !url.password && !url.port && url.pathname === '/sparql'
+}
+
+Deno.test('Wikidata mock accepts only the exact HTTPS query endpoint', () => {
+  assertEquals(isWikidataQuery('https://query.wikidata.org/sparql?format=json'), true)
+  for (const url of [
+    'https://query.wikidata.org.example.test/sparql',
+    'https://evilwikidata.org/sparql',
+    'https://example.test/wikidata.org/sparql',
+    'https://example.test/sparql?host=query.wikidata.org',
+    'https://query.wikidata.org@example.test/sparql',
+    'https://example.test@query.wikidata.org/sparql',
+    'https://query.wikidata.org:444/sparql',
+    'http://query.wikidata.org/sparql',
+    'https://query.wikidata.org/not-sparql',
+    'not a URL',
+  ]) {
+    assertEquals(isWikidataQuery(url), false, url)
+  }
+})
+
 const mockRead = (respond: (url: string) => string) => (url: string) =>
   Promise.resolve().then(() => respond(url))
 const profile: Profile = { name: 'Jamie Example', wikidata_qid: 'Q123', social_links: {} }
@@ -43,7 +68,7 @@ Deno.test('direct artist, band membership and film credits can all contribute', 
   const { found, failures } = await discover(
     profile,
     mockRead((url) => {
-      if (url.includes('wikidata.org')) return responses.shift()!
+      if (isWikidataQuery(url)) return responses.shift()!
       if (url.includes('apple.com')) {
         return 'https://music.apple.com/us/playlist/example-essentials/pl.wrong https://music.apple.com/us/playlist/jamie-example-essentials/pl.correct'
       }
@@ -155,7 +180,7 @@ Deno.test('provider failures keep verified matches available for saving', async 
   const result = await discover(
     profile,
     mockRead((url) => {
-      if (url.includes('wikidata')) return responses.shift()!
+      if (isWikidataQuery(url)) return responses.shift()!
       if (
         url.includes('spotify.com/artist')
       ) return '<a href="/playlist/37i9dQZF12345678901234">This Is Example Band</a>'
@@ -468,4 +493,87 @@ Deno.test('accept a handle only when YouTube binds it to the expected channel ID
     )
     assertEquals(!!result, expected)
   }
+})
+
+const film = { title: 'Example', year: 2022, rank: 1, imdb: 'tt1234567' }
+const trailerMetadata = JSON.stringify({
+  title: 'Example (2022) Official Trailer',
+  author_name: 'Netflix',
+  author_url: channelUrl(distributorChannel),
+})
+
+Deno.test('skips unrelated results and continues after unavailable video metadata', async () => {
+  let checks = 0
+  const clip = await trailer(
+    film,
+    mockRead((url) => {
+      if (url.includes('/results')) {
+        return youtube([
+          { videoRenderer: { ...verified.videoRenderer, title: { simpleText: 'Wrong (2022) Trailer' } } },
+          { videoRenderer: { ...verified.videoRenderer, videoId: 'xxxxxxxxxxx' } },
+          verified,
+        ])
+      }
+      checks++
+      if (url.endsWith('xxxxxxxxxxx')) throw new Error('timeout')
+      return trailerMetadata
+    }),
+  )
+  assertEquals(checks, 2)
+  assertEquals(clip?.kind, 'trailer')
+})
+
+Deno.test('unresolved failures retry unless another credited film has a verified trailer', async () => {
+  for (const available of [true, false]) {
+    const rows = [
+      results({ artist: 'Q123', name: profile.name, role: 'Q33999' }),
+      results(),
+      results(
+        { film: 'Q456', title: 'Missing', year: '2020', rank: '10', imdb: 'tt1234567' },
+        { film: 'Q789', title: 'Example', year: '2022', rank: '5' },
+      ),
+    ]
+    const result = await discover(
+      profile,
+      mockRead((url) => {
+        if (isWikidataQuery(url)) return rows.shift()!
+        if (available && url.includes('Example')) return youtube([verified])
+        if (url.includes('oembed')) return trailerMetadata
+        throw new Error('unavailable')
+      }),
+    )
+    assertEquals(result.failures, available ? [] : ['trailer'])
+    assertEquals(result.found.length, available ? 1 : 0)
+  }
+})
+
+Deno.test('primary discovery failure remains retryable even with a valid IMDb identifier', async () => {
+  const calls: string[] = []
+  await assertRejects(trailer(film, mockRead((url) => {
+    calls.push(url)
+    throw new Error('primary lookup unavailable')
+  })))
+  assertEquals(calls.length, 1)
+  assertEquals(new URL(calls[0]).hostname, 'www.youtube.com')
+})
+
+Deno.test('unavailable primary metadata does not query a third-party catalog or clear retry', async () => {
+  const calls: string[] = []
+  await assertRejects(trailer(film, mockRead((url) => {
+    calls.push(url)
+    if (url.includes('/results')) return youtube([verified])
+    throw new Error('metadata unavailable')
+  })))
+  assertEquals(calls.length, 2)
+  assertEquals(calls.every((url) => new URL(url).hostname === 'www.youtube.com'), true)
+})
+
+Deno.test('confirmed primary no-match completes without querying a catalog', async () => {
+  const calls: string[] = []
+  assertEquals(await trailer(film, mockRead((url) => {
+    calls.push(url)
+    return youtube([])
+  })), null)
+  assertEquals(calls.length, 1)
+  assertEquals(new URL(calls[0]).hostname, 'www.youtube.com')
 })
