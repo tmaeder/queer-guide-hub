@@ -881,6 +881,7 @@ export default function SearchPage() {
                   >
                     <VirtualizedGrid
                       items={results}
+                      packPhotos={view === 'grid'}
                       columns={view === 'grid' ? gridColumns : 1}
                       rowClassName={
                         view === 'grid'
