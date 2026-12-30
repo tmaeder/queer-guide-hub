@@ -49,11 +49,8 @@ function PlacePhoto({
       <Image
         src={photo.url}
         alt={metadata?.alt || place.name}
-        aspect="auto"
-        frameClassName={
-          lead ? 'aspect-[16/7] xl:aspect-auto xl:min-h-40 xl:flex-1' : 'aspect-[16/7]'
-        }
-        className={lead ? 'xl:absolute xl:inset-0' : undefined}
+        aspect="card"
+        className={lead ? 'max-h-96' : 'max-h-64'}
         rounded="none"
         collapseWhenMissing
         referrerPolicy="no-referrer"

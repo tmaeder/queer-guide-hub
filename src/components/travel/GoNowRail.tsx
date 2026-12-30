@@ -65,11 +65,9 @@ export function GoNowRail() {
                     <Image
                       src={img ?? fallback}
                       alt={d.name}
-                      aspect="auto"
-                      backdrop
+                      aspect="card"
                       rounded="none"
                       sizes="240px"
-                      frameClassName="aspect-[3/2]"
                     />
                   )}
                   <div className="p-4">

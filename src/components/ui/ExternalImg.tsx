@@ -77,7 +77,7 @@ export const ExternalImg = ({
       {...rest}
       ref={imgRef}
       srcSet={srcSet}
-      sizes={srcSet ? (loading === 'lazy' ? `auto, ${displaySize}` : displaySize) : undefined}
+      sizes={srcSet ? displaySize : undefined}
       className={cn('img-lazy-fade', loadedSrc === resolved && 'loaded', className)}
       onLoad={(event) => {
         setLoadedSrc(resolved);

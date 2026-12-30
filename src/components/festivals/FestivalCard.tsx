@@ -90,7 +90,6 @@ export const FestivalCard = memo(function FestivalCard({
     <CardHoverEffect className="h-full">
       <Card hoverable="group" className="flex h-full flex-col overflow-hidden">
         <Image
-          backdrop
           src={image}
           alt=""
           aspect="card"

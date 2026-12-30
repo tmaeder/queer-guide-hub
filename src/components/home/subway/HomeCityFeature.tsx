@@ -136,7 +136,7 @@ export function HomeCityFeature() {
       <div
         role="group"
         aria-label={t('home.cityFeature.photos', 'Photos')}
-        className="relative overflow-hidden rounded-panel bg-surface-container"
+        className="relative overflow-hidden rounded-panel bg-card"
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}
         onFocus={() => setFocused(true)}
@@ -146,12 +146,11 @@ export function HomeCityFeature() {
       >
         {current ? (
           <Image
-            backdrop
             key={current.url}
             src={current.url}
             alt={current.alt}
             aspect="card"
-            frameClassName={slides.length > 1 ? 'min-h-72' : undefined}
+            className="max-h-[30rem]"
             rounded="none"
             priority
             sizes={HOME_HERO_SIZES}
@@ -164,96 +163,96 @@ export function HomeCityFeature() {
             </Suspense>
           </div>
         )}
-        {/* The credit sits in its own corner rather than in the bottom plate:
-            the plate is anchored to the bottom, so a credit wrapping onto a
-            second line there pushed the city name up after the photo arrived. */}
         {current && (current.attribution || current.license) && (
           <ImageCredit
             attribution={current.attribution ?? undefined}
             license={current.license ?? undefined}
-            className="absolute start-2 top-2 block max-w-[45%] truncate rounded-badge bg-black/60 px-1.5 py-0.5 text-white backdrop-blur-sm sm:start-4 sm:top-4"
+            className="block truncate px-4 pt-2 text-2xs text-muted-foreground"
           />
         )}
-        <div className="absolute inset-x-2 top-2 flex flex-wrap items-start justify-end gap-2 sm:inset-x-4 sm:top-4">
-          {slides.length > 1 && (
-            <div className="flex shrink-0 items-center gap-0.5 rounded-element bg-card p-0.5">
-              <button
-                type="button"
-                onClick={() => step(-1)}
-                aria-label={t('home.cityFeature.previousPhoto', 'Previous photo')}
-                className="grid size-11 place-items-center rounded-element hover:bg-foreground hover:text-background"
-              >
-                <ChevronLeft size={18} className="rtl:rotate-180" />
-              </button>
-              <span
-                className="min-w-8 text-center text-13 font-bold tabular-nums"
-                aria-live={autoplay ? 'off' : 'polite'}
-              >
-                {(slideIndex % slides.length) + 1}/{slides.length}
-              </span>
-              <button
-                type="button"
-                onClick={() => step(1)}
-                aria-label={t('home.cityFeature.nextPhoto', 'Next photo')}
-                className="grid size-11 place-items-center rounded-element hover:bg-foreground hover:text-background"
-              >
-                <ChevronRight size={18} className="rtl:rotate-180" />
-              </button>
-              {!reducedMotion && (
+        <div className="flex flex-wrap items-center justify-between gap-2 p-2">
+          {' '}
+          <div data-slot="city-caption" className="min-w-0">
+            {/* One plate: the city guide link and the control that changes the
+              city. Before a city is known it is just the picker. */}
+            {cityReady ? (
+              <div className="inline-flex items-center rounded-element bg-card pe-1">
+                <h2 id="home-city-feature-title" className="text-headline leading-none">
+                  <LocalizedLink
+                    to={`/city/${city?.slug ?? slug}`}
+                    aria-label={t('home.cityFeature.exploreCity', '{{city}} city guide', {
+                      city: cityName,
+                    })}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-element px-4 py-2 font-display text-foreground underline-offset-4 hover:underline rtl:font-sans rtl:font-bold"
+                  >
+                    {cityName}
+                    <TransitIcon name="arrow-right" size={20} className="rtl:rotate-180" />
+                  </LocalizedLink>
+                </h2>
+                <span aria-hidden className="h-6 w-px bg-border" />
+                <RegionChip region={region} align="start" compact />
+              </div>
+            ) : cityPending ? (
+              // Same shape as the city plate (an h2 line box around the link), so the
+              // name lands without a shift.
+              <div className="inline-flex items-center rounded-element bg-card pe-1">
+                <div
+                  aria-hidden="true"
+                  // leading-[1.1] is what the h2 renders: the unlayered
+                  // `h2 { line-height: 1.1 }` in index.css outranks its leading-none.
+                  className="font-display text-headline leading-[1.1]"
+                >
+                  <span className="inline-flex min-h-11 w-24 items-center px-4 py-2 font-display">
+                    &nbsp;
+                  </span>
+                </div>
+                <span aria-hidden className="h-6 w-px bg-border" />
+                <RegionChip region={region} align="start" compact />
+              </div>
+            ) : (
+              <RegionChip region={region} align="start" />
+            )}
+          </div>
+          <div className="ms-auto empty:hidden">
+            {slides.length > 1 && (
+              <div className="flex shrink-0 items-center gap-0.5 rounded-element bg-card p-0.5">
                 <button
                   type="button"
-                  onClick={() => setPaused((p) => !p)}
-                  aria-pressed={paused}
-                  aria-label={t('home.cityFeature.pausePhotos', 'Pause slideshow')}
+                  onClick={() => step(-1)}
+                  aria-label={t('home.cityFeature.previousPhoto', 'Previous photo')}
                   className="grid size-11 place-items-center rounded-element hover:bg-foreground hover:text-background"
                 >
-                  {paused ? <Play size={16} /> : <Pause size={16} />}
+                  <ChevronLeft size={18} className="rtl:rotate-180" />
                 </button>
-              )}
-            </div>
-          )}
-        </div>
-        <div className="absolute inset-x-2 bottom-2 flex flex-wrap items-end justify-between gap-x-2 gap-y-1 sm:inset-x-4 sm:bottom-4">
-          {/* One plate: the city guide link and the control that changes the
-              city. Before a city is known it is just the picker. */}
-          {cityReady ? (
-            <div className="inline-flex items-center rounded-element bg-card pe-1">
-              <h2 id="home-city-feature-title" className="text-headline leading-none">
-                <LocalizedLink
-                  to={`/city/${city?.slug ?? slug}`}
-                  aria-label={t('home.cityFeature.exploreCity', '{{city}} city guide', {
-                    city: cityName,
-                  })}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-element px-4 py-2 font-display text-foreground underline-offset-4 hover:underline rtl:font-sans rtl:font-bold"
+                <span
+                  className="min-w-8 text-center text-13 font-bold tabular-nums"
+                  aria-live={autoplay ? 'off' : 'polite'}
                 >
-                  {cityName}
-                  <TransitIcon name="arrow-right" size={20} className="rtl:rotate-180" />
-                </LocalizedLink>
-              </h2>
-              <span aria-hidden className="h-6 w-px bg-border" />
-              <RegionChip region={region} align="start" compact />
-            </div>
-          ) : cityPending ? (
-            // Same shape as the city plate (an h2 line box around the link), so the
-            // name lands without a shift.
-            <div className="inline-flex items-center rounded-element bg-card pe-1">
-              <div
-                aria-hidden="true"
-                // leading-[1.1] is what the h2 renders: the unlayered
-                // `h2 { line-height: 1.1 }` in index.css outranks its leading-none.
-                className="font-display text-headline leading-[1.1]"
-              >
-                <span className="inline-flex min-h-11 w-24 items-center px-4 py-2 font-display">
-                  &nbsp;
+                  {(slideIndex % slides.length) + 1}/{slides.length}
                 </span>
+                <button
+                  type="button"
+                  onClick={() => step(1)}
+                  aria-label={t('home.cityFeature.nextPhoto', 'Next photo')}
+                  className="grid size-11 place-items-center rounded-element hover:bg-foreground hover:text-background"
+                >
+                  <ChevronRight size={18} className="rtl:rotate-180" />
+                </button>
+                {!reducedMotion && (
+                  <button
+                    type="button"
+                    onClick={() => setPaused((p) => !p)}
+                    aria-pressed={paused}
+                    aria-label={t('home.cityFeature.pausePhotos', 'Pause slideshow')}
+                    className="grid size-11 place-items-center rounded-element hover:bg-foreground hover:text-background"
+                  >
+                    {paused ? <Play size={16} /> : <Pause size={16} />}
+                  </button>
+                )}
               </div>
-              <span aria-hidden className="h-6 w-px bg-border" />
-              <RegionChip region={region} align="start" compact />
-            </div>
-          ) : (
-            <RegionChip region={region} align="start" />
-          )}
-        </div>
+            )}
+          </div>
+        </div>{' '}
       </div>
 
       {cityPending && (

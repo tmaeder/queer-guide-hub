@@ -122,11 +122,7 @@ export const GuideCard = memo(function GuideCard({
     >
       <LocalizedLink
         to={detailUrl}
-        className={
-          isHero
-            ? 'col-span-12 md:col-span-7 relative block aspect-[16/10] md:aspect-auto bg-muted'
-            : 'relative block aspect-[16/9] overflow-hidden bg-muted'
-        }
+        className={`relative block overflow-hidden ${isHero ? 'col-span-12 md:col-span-7 self-center' : ''} ${hasHero ? '' : 'aspect-[16/9] w-full bg-muted'}`}
         aria-label={`${t('guides.card.open', 'Open guide:')} ${guide.title}`}
       >
         {hasHero ? (
@@ -148,7 +144,7 @@ export const GuideCard = memo(function GuideCard({
             // didn't. Same failure `BrandMark` hit with mirrored logos: the
             // fallback has to be armed on `onError`, not just on a null field.
             onError={() => setHeroFailed(true)}
-            className="absolute inset-0 size-full object-contain"
+            className="block aspect-[auto_16/9] h-auto max-h-[32rem] w-full object-contain"
           />
         ) : (
           // Drawn, not captioned. This branch is the common case, not the edge:

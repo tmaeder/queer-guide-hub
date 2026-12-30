@@ -28,36 +28,27 @@ export function DestinationTiles({ cities }: DestinationTilesProps) {
           <LocalizedLink
             key={c.city_id}
             to={href}
-            className="relative block group overflow-hidden rounded-container aspect-[4/3] no-underline"
+            className="relative block group overflow-hidden rounded-container self-start bg-card no-underline"
             style={{ color: 'inherit' }}
           >
             {showNetwork ? (
-              <div className="absolute inset-0 flex items-center justify-center rounded-container bg-background p-4 pb-12">
+              <div className="aspect-[4/3] flex items-center justify-center bg-background p-4">
                 <CityNetwork slug={c.slug} variant="thumb" className="h-full" />
               </div>
             ) : (
-              <>
-                <ExternalImg
-                  src={img}
-                  cfWidth={720}
-                  sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
-                  fallbackSrc={fallback}
-                  alt=""
-                  className="absolute inset-0 w-full h-full object-contain"
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
-              </>
+              <ExternalImg
+                src={img}
+                cfWidth={720}
+                sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+                fallbackSrc={fallback}
+                alt=""
+                className="block w-full h-auto max-h-96 object-contain"
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+              />
             )}
-            <div
-              className={
-                showNetwork
-                  ? 'absolute bottom-0 left-0 right-0 p-4 text-foreground'
-                  : 'absolute bottom-0 left-0 right-0 p-4 text-white'
-              }
-            >
+            <div className="p-4 text-foreground">
               <p className="font-semibold text-base leading-tight">{c.name}</p>
               <p className="text-xs opacity-90 mt-0.5">
                 {c.hotel_count} {c.hotel_count === 1 ? 'hotel' : 'hotels'}
