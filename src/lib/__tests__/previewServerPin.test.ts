@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parse } from 'yaml';
 
 /**
  * The a11y workflow serves `dist` on :4173. It once fetched its static server
@@ -10,13 +11,10 @@ import { join } from 'node:path';
  *
  * The server is now `vite preview` (the same one e2e-pr.yml uses). It replaced
  * the `serve` devDependency, whose serve-handler pins a vulnerable minimatch 3
- * with no patched release. The two jobs that run `npm install` use
- * `./node_modules/.bin/vite`, which cannot touch the network. The lighthouse
- * job deliberately does not run `npm install` (a full install across 13
- * matrix routes), so it installs vite globally — at the SAME version the
- * lockfile resolves, so all three jobs serve the build identically.
- *
- * That second copy of the version is the drift this test exists to prevent.
+ * with no patched release. Every local browser job now builds against its own
+ * isolated backend. Each installs the exact lockfile with npm ci and serves
+ * that build using ./node_modules/.bin/vite: no npx or global Vite fallback,
+ * including the 13-route Lighthouse matrix.
  */
 
 const ROOT = process.cwd();
@@ -36,6 +34,91 @@ const commands = workflow
   .filter((l) => !/^\s*#/.test(l))
   .join('\n');
 
+type Step = {
+  uses?: string;
+  name?: string;
+  run?: string;
+  if?: string;
+  'continue-on-error'?: boolean | string;
+};
+type Job = { steps: Step[] };
+type Workflow = { jobs: Record<string, Job> };
+const browserJobs = ['axe-playwright', 'axe-route-sweep', 'lighthouse'];
+const localBuildJobs = ['build', ...browserJobs];
+const readWorkflow = () => parse(workflow) as Workflow;
+
+function assertPinnedLocalPreview(parsed: Workflow) {
+  for (const jobName of localBuildJobs) {
+    const job = parsed.jobs[jobName];
+    if (!job) throw new Error(`${jobName}: local build job missing`);
+    const { steps } = job;
+    const checkout = steps.findIndex((s) => /^actions\/checkout@/.test(s.uses ?? ''));
+    const setupNode = steps.findIndex((s) => /^actions\/setup-node@/.test(s.uses ?? ''));
+    const install = steps.findIndex((s) => s.run?.trim() === 'npm ci');
+    const localdb = steps.findIndex((s) => s.uses === './.github/actions/local-snapshot-db');
+    const build = steps.findIndex((s) =>
+      s.run?.split('\n').some((line) => line.trim() === 'npm run build'),
+    );
+    if (!(
+      checkout >= 0 &&
+      checkout < setupNode &&
+      setupNode < install &&
+      install < localdb &&
+      localdb < build
+    )) {
+      throw new Error(
+        `${jobName}: checkout, pinned npm ci, local snapshot and build must run in order`,
+      );
+    }
+    const applicable =
+      jobName === 'axe-playwright' ? "needs.changes.outputs.relevant == 'true'" : undefined;
+    if (
+      steps[install].if !== applicable ||
+      (steps[install]['continue-on-error'] !== undefined &&
+        steps[install]['continue-on-error'] !== false)
+    ) {
+      throw new Error(`${jobName}: npm ci must remain mandatory`);
+    }
+    if (
+      steps.some((s) =>
+        /(^|\n)\s*npm\s+(?:install|i)\b(?![^\n]*\s(?:-g|--global)(?:\s|$))/.test(s.run ?? ''),
+      )
+    ) {
+      throw new Error(`${jobName}: mutable dependency install`);
+    }
+    if (!browserJobs.includes(jobName)) continue;
+    const serve = steps.findIndex((s) => s.name === 'Serve dist on :4173');
+    if (
+      serve <= build ||
+      !steps[serve].run
+        ?.split('\n')
+        .some((line) =>
+          /^\s*\.\/node_modules\/\.bin\/vite\s+preview\s+--host\s+127\.0\.0\.1\s+--port\s+4173\s+--strictPort\s*>\s*serve\.log\s+2>&1\s*&\s*$/.test(
+            line,
+          ),
+        )
+    ) {
+      throw new Error(`${jobName}: serve the current local dist from pinned Vite on loopback`);
+    }
+  }
+  const allCommands = Object.values(parsed.jobs)
+    .flatMap((job) => job.steps.map((step) => step.run ?? '').join('\n'))
+    .join('\n');
+  // Global Lighthouse itself remains as before; only Vite/serve are forbidden.
+  if (
+    allCommands
+      .split('\n')
+      .some(
+        (line) =>
+          /\bnpm\b/.test(line) &&
+          /(?:^|\s)(?:-g|--global)(?:\s|$)/.test(line) &&
+          /(?:^|\s)(?:vite|serve)(?:@|\s|$)/.test(line),
+      )
+  ) {
+    throw new Error('Global Vite/serve install is forbidden');
+  }
+}
+
 describe('the a11y preview server is pinned, not fetched at job runtime', () => {
   const locked: string | undefined = lock.packages?.['node_modules/vite']?.version;
 
@@ -54,16 +137,38 @@ describe('the a11y preview server is pinned, not fetched at job runtime', () => 
     expect(commands).not.toMatch(/npx\s+-y\s+(serve|vite)/);
   });
 
-  it('runs vite preview from node_modules in every job that installs dependencies', () => {
-    const local = [...commands.matchAll(/\.\/node_modules\/\.bin\/vite\s+preview\s+--port\s+4173\b/g)];
-    expect(local.length, 'expected the two npm-installing jobs to use the local binary').toBe(2);
+  it('uses pinned npm ci and loopback node_modules Vite in every local build/browser job', () => {
+    expect(() => assertPinnedLocalPreview(readWorkflow())).not.toThrow();
   });
 
-  it('pins the global vite install to the version the lockfile resolves', () => {
-    // The lighthouse matrix cannot use the devDependency; it must not drift.
-    const globals = [...commands.matchAll(/npm\s+i\s+-g[^\n]*\bvite@([^\s]+)/g)].map((m) => m[1]);
-    expect(globals.length, 'expected exactly one global vite install').toBe(1);
-    expect(globals[0], `global vite@${globals[0]} != lockfile ${locked}`).toBe(locked);
-    expect(commands).toMatch(/\bvite\s+preview\s+-c\s+"\$RUNNER_TEMP\/preview\.config\.mjs"[^\n]*--port\s+4173/);
+  it('never installs a global Vite or serve binary', () => {
+    expect(commands).not.toMatch(
+      /npm\s+(?:i|install)\s+(?:-g|--global)[^\n]*\b(?:vite|serve)(?:@|\s|$)/,
+    );
+    expect(commands).not.toMatch(/\bnpx\s+(?:-y\s+)?(?:vite|serve)(?:@|\s|$)/);
+    expect(commands).not.toMatch(/\bnpm\s+exec\s+(?:--\s+)?(?:vite|serve)(?:@|\s|$)/);
+  });
+
+  it.each([
+    'mutable-install',
+    'global-vite',
+    'npx-preview',
+    'remote-listener',
+    'serve-before-build',
+  ] as const)('rejects %s in one runner', (mutation) => {
+    const parsed = readWorkflow();
+    const steps = parsed.jobs.lighthouse.steps;
+    const install = steps.findIndex((s) => s.run?.trim() === 'npm ci');
+    const serve = steps.findIndex((s) => s.name === 'Serve dist on :4173');
+    const build = steps.findIndex((s) => s.name === 'Build against the local database');
+    if (mutation === 'mutable-install') steps[install].run = 'npm install';
+    if (mutation === 'global-vite') steps.push({ run: `npm i -g vite@${locked}` });
+    if (mutation === 'npx-preview')
+      steps[serve].run = steps[serve].run?.replace('./node_modules/.bin/vite', 'npx vite');
+    if (mutation === 'remote-listener')
+      steps[serve].run = steps[serve].run?.replace('--host 127.0.0.1', '--host 0.0.0.0');
+    if (mutation === 'serve-before-build')
+      [steps[serve], steps[build]] = [steps[build], steps[serve]];
+    expect(() => assertPinnedLocalPreview(parsed)).toThrow();
   });
 });

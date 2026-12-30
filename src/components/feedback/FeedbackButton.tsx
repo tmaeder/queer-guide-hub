@@ -68,6 +68,7 @@ export function FeedbackButton({ inline = false }: { inline?: boolean } = {}) {
   const trigger = (
     <button
       type="button"
+      data-clear-consent=""
       aria-label={label}
       onClick={() => void handleOpen()}
       disabled={capturing}

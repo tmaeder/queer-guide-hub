@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { CompetitionSeasonTable } from '../CompetitionSeasonTable';
 
@@ -184,4 +184,18 @@ describe('CompetitionSeasonTable date columns', () => {
     const { headers, cells } = columnCounts();
     expect(cells).toBe(headers);
   });
+});
+
+it('expands the full season list and resets the window when searching', async () => {
+  const series = competition('series', 'drag_series', edition());
+  const editions = Array.from({ length: 30 }, (_, i) =>
+    edition({ slug: 'e' + i, title: 'Season ' + i }),
+  );
+  render(<CompetitionSeasonTable competitions={[{ ...series, editions }]} />);
+  expect(screen.queryByText('Season 29')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: /Show all .* seasons/ }));
+  expect(await screen.findByText('Season 29')).toBeInTheDocument();
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Season' } });
+  expect(screen.queryByText('Season 29')).toBeNull();
+  expect(screen.getByRole('button', { name: /Show all .* seasons/ })).toBeEnabled();
 });
