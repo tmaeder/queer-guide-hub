@@ -103,6 +103,15 @@ it('runs the original rejected venue pin test only in a disposable synthetic dat
       ).rows,
     ).toEqual([{ latitude: null, longitude: null, geocode_attempted: true }]);
     await db.exec('reset role');
+    await db.exec(migration('20261230165920_guard_repeated_pins_missing_postcode'));
+    await db.exec(`
+      update public.venues set postal_code=null;
+      update public.review_queue set details=jsonb_build_object(
+        'previous_latitude',35,'previous_longitude',-100,'rejected_pin',
+        md5(jsonb_build_array(v.name,v.address,v.city_id,v.country_id,v.state,v.postal_code,35::float8,-100::float8)::text))
+      from public.venues v where entity_id=v.id;
+    `);
+    await db.exec(read('src/lib/__tests__/fixtures/guard_repeated_pins_missing_postcode.sql'));
   });
 }, 60_000);
 
