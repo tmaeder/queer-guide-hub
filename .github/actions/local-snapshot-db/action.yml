@@ -44,6 +44,7 @@ runs:
         SNAPSHOT_CHANGED: ${{ inputs.snapshot-changed }}
       run: |
         node --test scripts/ci/local-test-backend.test.mjs
+        node --test scripts/ci/local-cron-container.test.mjs
         scripts/ci/prepare-local-db.sh
     - name: Require local backend and start deterministic worker fixtures
       shell: bash

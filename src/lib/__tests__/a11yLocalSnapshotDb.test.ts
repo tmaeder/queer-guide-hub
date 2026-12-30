@@ -112,6 +112,7 @@ describe('one fail-closed local preparation action', () => {
     expect(Object.keys(action.inputs).sort()).toEqual(['snapshot-changed', 'snapshot-key']);
     const actionPrepare = action.runs.steps.find((s) => s.name === 'Prepare the database');
     expect(actionPrepare?.run).toContain('scripts/ci/prepare-local-db.sh');
+    expect(actionPrepare?.run).toContain('node --test scripts/ci/local-cron-container.test.mjs');
     expect(Object.keys(actionPrepare?.env ?? {}).sort()).toEqual([
       'HIT',
       'KEY',
@@ -139,10 +140,17 @@ describe('one fail-closed local preparation action', () => {
     const validated = script.indexOf('node scripts/ci/local-test-backend.mjs status');
     expect(validated).toBeGreaterThan(-1);
     expect(script.indexOf('db-snapshot.sh load')).toBeGreaterThan(validated);
-    const launcher = script.indexOf('scripts/ci/disable-local-cron-launcher.sql');
+    const before = script.indexOf('node scripts/ci/local-cron-container.mjs before-start');
+    expect(before).toBeGreaterThan(-1);
+    expect(script.indexOf('supabase-retry.sh start')).toBeGreaterThan(before);
+    const launcher = script.indexOf('node scripts/ci/local-cron-container.mjs disable');
     expect(launcher).toBeGreaterThan(validated);
     expect(script.indexOf('db-snapshot.sh load')).toBeGreaterThan(launcher);
     expect(script).toContain('cron_isolated ||');
+    expect(script).toContain('node scripts/ci/local-cron-container.mjs verify');
+    expect(script).not.toContain(
+      'psql "$DB_URL" -X -qAt -v ON_ERROR_STOP=1 -c "select current_setting',
+    );
     expect(read('scripts/ci/disable-local-cron-launcher.sql')).toContain(
       "alter system set cron.launch_active_jobs='off'",
     );
