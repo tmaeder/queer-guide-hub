@@ -52,7 +52,7 @@ function RegionalContent() {
         <ObservanceBand />
       </HomeSection>
       <HomeSection section="home-map">
-        <DeferredSection rootMargin="0px" afterInteraction fallback={mapLoading}>
+        <DeferredSection rootMargin="850px 0px" afterInteraction fallback={mapLoading}>
           <Suspense fallback={mapLoading}>
             <HomeMap />
           </Suspense>
@@ -65,7 +65,7 @@ function RegionalContent() {
           seeAllHref="/travel"
           seeAllLabel={t('home.discovery.allDestinations', 'Travel')}
         >
-          <DeferredSection rootMargin="160px 0px" fallback={cityCardsLoading}>
+          <DeferredSection rootMargin="800px 0px" fallback={cityCardsLoading}>
             <Suspense fallback={cityCardsLoading}>
               <CityCards />
             </Suspense>
@@ -82,7 +82,7 @@ function RegionalContent() {
               reservation, which shrank the band 16px and moved the footer. */}
           <div className="flow-root min-h-72">
             <HomeSection section="your-lines">
-              <DeferredSection rootMargin="160px 0px" fallback={recommendationsLoading}>
+              <DeferredSection rootMargin="800px 0px" fallback={recommendationsLoading}>
                 <Suspense fallback={recommendationsLoading}>
                   <YourLines recent={recent} />
                 </Suspense>
