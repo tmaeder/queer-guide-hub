@@ -95,6 +95,7 @@ function MainGridSection({
       {/* Calm uniform grid — editorial rhythm beats the old mosaic jigsaw.
           pb-* on virtual rows preserves the inter-row gap. */}
       <VirtualizedGrid
+        packPhotos={viewMode === 'grid'}
         items={visible}
         columns={viewMode === 'grid' ? gridColumns : 1}
         rowClassName={

@@ -3836,6 +3836,13 @@ label a:hover {
 
 .knowledge-personality-overview > :first-child,
 .knowledge-personality-name,
+.knowledge-personality-portrait:has(img),
+.knowledge-personality-portrait img {
+  align-self: start;
+  height: auto;
+  aspect-ratio: auto;
+}
+
 .knowledge-personality-meta,
 .knowledge-personality-summary,
 .knowledge-personality-fields {
@@ -4827,4 +4834,15 @@ label a:hover {
   white-space: normal;
   overflow-wrap: anywhere;
   padding-block: 0.75rem;
+}
+
+[data-photo-grid] {
+  grid-auto-rows: 4px;
+  row-gap: 0;
+  align-items: start;
+}
+
+[data-photo-grid] > * {
+  height: auto;
+  min-width: 0;
 }
