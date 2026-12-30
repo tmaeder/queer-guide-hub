@@ -72,7 +72,7 @@ it('shows scope, exact rolling window and measured duration', async () => {
   expect(await screen.findByText('614')).toBeTruthy();
   expect(screen.getByText(/excluding admin pages/)).toBeTruthy();
   expect(screen.getByText(/2026-12-22 10:30 – 2026-12-29 10:30 UTC/)).toBeTruthy();
-  expect(screen.getByText('Server page loads')).toBeTruthy();
+  expect(screen.getByText('Server page views')).toBeTruthy();
   expect(screen.getByText('958')).toBeTruthy();
   expect(screen.getByText('Partial data since 2026-12-27 07:30 UTC')).toBeTruthy();
   expect(screen.getByText('Browser page views')).toBeTruthy();
@@ -162,12 +162,12 @@ it('switches geography between anonymous loads and consented sessions without mi
   });
   expect(await screen.findByText('Canada')).toBeTruthy();
   expect(screen.getByText('Not collected')).toBeTruthy();
-  expect(screen.getAllByText('50% of page loads')).toHaveLength(2);
+  expect(screen.getAllByText('50% of page views')).toHaveLength(2);
   expect(screen.queryByText('Japan')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: /Browser sessions/ }));
   expect(await screen.findByText('Japan')).toBeTruthy();
   expect(screen.queryByText('Canada')).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: /Server page loads/ }));
+  fireEvent.click(screen.getByRole('button', { name: /Server page views/ }));
   expect(await screen.findByText('Canada')).toBeTruthy();
 });
 
@@ -197,7 +197,7 @@ it('shows measured server rankings beside consented data and keeps historical lo
   await open('Pages');
   expect(await screen.findByText('/city/berlin')).toBeTruthy();
   expect(screen.getByText('/travel')).toBeTruthy();
-  expect(screen.getByText(/10 measured page loads since 2026-12-28 07:15 UTC/)).toBeTruthy();
+  expect(screen.getByText(/10 measured page views since 2026-12-28 07:15 UTC/)).toBeTruthy();
   expect(screen.getByText('50%')).toBeTruthy();
   await open('Traffic Sources');
   expect(await screen.findByText('example.com')).toBeTruthy();
