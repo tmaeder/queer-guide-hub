@@ -17,7 +17,7 @@ interface CountryData {
 interface UmamiMapProps {
   countryData: CountryData[];
   loading?: boolean;
-  unit?: 'page loads' | 'sessions';
+  unit?: 'page views' | 'sessions';
 }
 
 export const UmamiMap = ({ countryData, loading = false, unit = 'sessions' }: UmamiMapProps) => {
