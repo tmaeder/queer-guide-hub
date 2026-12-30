@@ -263,7 +263,7 @@ const NewsCardImpl = ({
                 role="presentation"
                 width={1200}
                 height={675}
-                className={`absolute inset-0 h-full w-full ${isPodcast ? 'object-contain' : 'object-cover'}`}
+                className="absolute inset-0 h-full w-full object-contain"
                 onError={() => setImgFailed(true)}
               />
             </div>
@@ -320,7 +320,7 @@ const NewsCardImpl = ({
               alt={safeTitle}
               width={800}
               height={320}
-              style={{ width: '100%', height: 320, objectFit: 'cover' }}
+              style={{ width: '100%', height: 320, objectFit: 'contain' }}
               className="block"
               onError={() => setImgFailed(true)}
             />
@@ -385,7 +385,7 @@ const NewsCardImpl = ({
             width={160}
             height={120}
             className="rounded-element shrink-0"
-            style={{ width: 160, height: 120, objectFit: 'cover' }}
+            style={{ width: 160, height: 120, objectFit: 'contain' }}
             onError={() => setImgFailed(true)}
           />
         ) : (
@@ -452,11 +452,10 @@ const NewsCardImpl = ({
                 alt={safeTitle}
                 width={400}
                 height={density === 'compact' ? 140 : 192}
-                className="transition-transform duration-slow group-hover:scale-[1.025] motion-reduce:scale-100 motion-reduce:transform-none"
                 style={{
                   width: '100%',
                   height: density === 'compact' ? 140 : 192,
-                  objectFit: 'cover',
+                  objectFit: 'contain',
                   display: 'block',
                 }}
                 onError={() => setImgFailed(true)}

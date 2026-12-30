@@ -128,7 +128,7 @@ function PersonalityCardImpl({
             draggable={false}
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
-            className="personality-card-image absolute inset-0 h-full w-full object-cover object-top"
+            className="personality-card-image absolute inset-0 h-full w-full object-contain"
           />
         ) : (
           // No portrait: the station plate with the profession's mark, the

@@ -224,7 +224,7 @@ function MarketplaceCardImpl({
                 loading="lazy"
                 decoding="async"
                 onError={(event) => event.currentTarget.removeAttribute('srcset')}
-                className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-normal group-hover:opacity-100"
+                className="absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-normal group-hover:opacity-100"
               />
             )}
           </div>

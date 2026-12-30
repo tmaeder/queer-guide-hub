@@ -11,14 +11,14 @@ describe('getVenueVisual', () => {
   it('falls back to the first review photo, covered, when there is no logo', () => {
     expect(getVenueVisual({ logo_url: null, images: ['https://photo/1.jpg'] })).toEqual({
       src: 'https://photo/1.jpg',
-      fit: 'cover',
+      fit: 'photo',
       isLogo: false,
       plate: null,
     });
   });
 
   it('returns a null src (surface fallback) when neither exists', () => {
-    const none = { src: null, fit: 'cover', isLogo: false, plate: null };
+    const none = { src: null, fit: 'photo', isLogo: false, plate: null };
     expect(getVenueVisual({ logo_url: null, images: [] })).toEqual(none);
     expect(getVenueVisual({})).toEqual(none);
     expect(getVenueVisual(null)).toEqual(none);
