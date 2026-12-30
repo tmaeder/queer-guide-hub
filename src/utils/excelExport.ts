@@ -7,10 +7,6 @@ import { format } from 'date-fns';
 export interface ExportColumnDef<T> {
   header: string;
   accessor: (row: T) => string | number | boolean | null | undefined;
-  /** Excel "Text" format, so edits such as +49… or 01067 are kept as typed.
-   * Honoured by streamingExcelBlob only, like `width`. */
-  text?: boolean;
-  width?: number;
 }
 
 // ---------- Core export function (lazy-loads exceljs) ----------
@@ -102,7 +98,7 @@ async function downloadWorkbook(
   downloadExcelBlob(blob, filename);
 }
 
-export function downloadExcelBlob(blob: Blob, filename: string): void {
+function downloadExcelBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
