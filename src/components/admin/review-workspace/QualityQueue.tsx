@@ -1,3 +1,4 @@
+import { useRelevance } from '@/components/cms/Relevance';
 import { QualityCaseLinks } from '@/components/cms/editor/QualityCaseLinks';
 import type { ReviewItem } from '@/hooks/useAdminReview';
 import { reviewEntityTable } from './reviewEvidence';
@@ -27,6 +28,7 @@ export function QualityQueue() {
   const [params, setParams] = useSearchParams();
   const page = Math.min(1000000, Math.max(0, Math.floor(Number(params.get('qualityPage')) || 0)));
   const filter = params.get('qualityStatus') ?? '';
+  const byRelevance = filter.startsWith('relevance-');
   const type = params.get('qualityType') ?? '';
   const text = params.get('qualitySearch') ?? '';
   const search = useDebounce(text.trim(), 300);
@@ -47,15 +49,23 @@ export function QualityQueue() {
     queryKey: ['cms-quality', 'queue', page, filter, search, type],
     refetchInterval: 15000,
     queryFn: async () => {
-      const query = untypedFrom('cms_quality_inbox').select(qualityFields, { count: 'exact' });
+      const query = untypedFrom(byRelevance ? 'cms_relevance_inbox' : 'cms_quality_inbox').select(
+        qualityFields,
+        { count: 'exact' },
+      );
       if (search) query.ilike('record_label', '%' + search.replace(/[\\%_]/g, '\\$&') + '%');
       if (type) query.eq('source_table', type);
-      if (filter === 'linked') query.eq('has_cases', true);
+      if (filter === 'relevance-weak') query.lt('score', 40);
+      else if (filter === 'relevance-review') query.gte('score', 40).lt('score', 80);
+      else if (filter === 'relevance-strong') query.gte('score', 80);
+      else if (filter === 'relevance-pending') query.is('score', null);
+      else if (filter === 'linked') query.eq('has_cases', true);
       else if (filter) query.eq('state', filter);
       else query.or('has_cases.eq.true,state.in.(' + openQualityStates.join(',') + ')');
       const { data, error, count } = await query
         .order('updated_at')
-        .order('version')
+        .order('source_table')
+        .order('source_id')
         .range(page * pageSize, (page + 1) * pageSize - 1);
       if (error) throw error;
       return {
@@ -64,6 +74,13 @@ export function QualityQueue() {
       };
     },
   });
+  const relevance = useRelevance(
+    (data?.rows ?? []).map((r) => ({
+      contentType: r.source_table,
+      id: r.source_id,
+      updatedAt: r.version,
+    })),
+  );
   return (
     <section className="min-h-0 flex-1 overflow-auto p-4 md:p-6" aria-label="Quality checks">
       <div className="flex flex-wrap items-center gap-4">
@@ -98,6 +115,10 @@ export function QualityQueue() {
           }}
         >
           <option value="">All open work</option>
+          <option value="relevance-weak">Relevance · Weak (0–39)</option>
+          <option value="relevance-review">Relevance · Review (40–79)</option>
+          <option value="relevance-strong">Relevance · Strong (80–100)</option>
+          <option value="relevance-pending">Relevance · Pending</option>
           <option value="linked">Open review tasks</option>
           {Object.keys(qualityLabels).map((s) => (
             <option key={s} value={s}>
@@ -117,7 +138,10 @@ export function QualityQueue() {
       {isFetching && !data && <p>Loading checks…</p>}
       {data?.rows.length === 0 && <p>No checks on this page.</p>}
       {data?.rows.map((row) => (
-        <div key={row.version} className="space-y-2 border-b border-border py-4">
+        <div
+          key={row.source_table + '/' + row.source_id}
+          className="space-y-2 border-b border-border py-4"
+        >
           <button
             type="button"
             className="flex w-full flex-wrap items-center justify-between gap-4 text-left hover:bg-muted"
@@ -130,9 +154,11 @@ export function QualityQueue() {
               </span>
             </span>
             <span>
-              {qualityLabels[row.state]} {row.output && row.output.quality_score + '/100'}
+              {qualityLabels[row.state] ?? 'Quality not assessed'}{' '}
+              {row.output && row.output.quality_score + '/100'}
             </span>
           </button>
+          {relevance(row.source_table, row.source_id)}
           <QualityCaseLinks row={row} />
         </div>
       ))}
@@ -156,6 +182,7 @@ export function QualityQueue() {
 const contentFields: Record<string, string> = {
   venues: 'review_status',
   events: 'status,is_public',
+  festivals: 'listed',
   cities: 'shell_status,seo_indexable',
   organizations: 'status',
   personalities: 'visibility,review_status',
@@ -219,6 +246,7 @@ export function ReviewQualityStatus({ item }: { item: ReviewItem }) {
       return contentStatus(data as unknown as Record<string, unknown>) ?? null;
     },
   });
+  const relevance = useRelevance([{ contentType: table ?? '', id: id ?? '' }]);
   if (!enabled || !table || !id) return null;
   const row = quality.data;
   const issues = row?.output?.issues ?? [];
@@ -247,6 +275,7 @@ export function ReviewQualityStatus({ item }: { item: ReviewItem }) {
           )}
           {quality.isError && ' · Quality unavailable'}
         </summary>
+        {relevance(table, id)}
         <div className="flex flex-wrap items-center gap-2 pb-2">
           <strong>
             Quality · {state} {row?.output && row.output.quality_score + '/100'}
