@@ -20,6 +20,8 @@ const { state } = vi.hoisted(() => ({
   },
 }));
 
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'member' } }) }));
+
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from(table: string) {
