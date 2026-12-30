@@ -145,3 +145,41 @@ it('waits for the deployed homepage and keeps persistent mismatches visible', ()
   expect(run(2)).toBe(entry('new'));
   expect(run(10)).toBe(entry('old'));
 });
+
+it('checks both smoke suites against fresh build IDs and rejects persistent mismatches', () => {
+  const workflow = read('.github/workflows/deploy-pages.yml');
+  for (const suite of ['smoke', 'services']) {
+    for (const phase of ['before', 'after']) {
+      expect(workflow).toContain(`bash scripts/ci/verify-pages-build.sh ${suite} ${phase}`);
+    }
+  }
+  const verify = (fresh: boolean) =>
+    execFileSync(
+      'bash',
+      [
+        '-c',
+        `
+      sleep() { :; }
+      curl() {
+        echo "$*" >&2
+        case "$*" in
+          *'?smoke=12-1-before-2') echo ${fresh ? 'new' : 'old'} ;;
+          *) echo old ;;
+        esac
+      }
+      source scripts/ci/verify-pages-build.sh smoke before
+    `,
+      ],
+      {
+        env: {
+          E2E_BASE_URL: site,
+          GITHUB_RUN_ID: '12',
+          GITHUB_RUN_ATTEMPT: '1',
+          GITHUB_SHA: 'new',
+        },
+        stdio: 'pipe',
+      },
+    );
+  expect(() => verify(true)).not.toThrow();
+  expect(() => verify(false)).toThrow();
+});
