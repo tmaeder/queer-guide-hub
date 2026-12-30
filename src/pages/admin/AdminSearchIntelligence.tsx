@@ -31,14 +31,15 @@ export default function AdminSearchIntelligence() {
         its own context string. AdminArchetypeHeader DERIVES the equivalent
         route line from the registry, so the two cannot disagree — which is the
         whole reason the line is derived rather than passed. */}
-      <AdminArchetypeHeader title="Search Intelligence" />
+      <AdminArchetypeHeader title="Search Intelligence" actions={
+        <Button asChild variant="outline"><Link to="/admin?family=enrichment">Review enrichment suggestions</Link></Button>
+      } />
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
           <TabsTrigger value="synonyms">Synonyms</TabsTrigger>
           <TabsTrigger value="setup">Setup</TabsTrigger>
           <TabsTrigger value="quality">Ingestion Quality</TabsTrigger>
-          <TabsTrigger value="suggestions">Suggestions</TabsTrigger>
           <TabsTrigger value="audit">Audit</TabsTrigger>
         </TabsList>
         <div className="mt-6">
@@ -53,14 +54,6 @@ export default function AdminSearchIntelligence() {
           </TabsContent>
           <TabsContent value="quality">
             <IngestionQualityTab />
-          </TabsContent>
-          <TabsContent value="suggestions">
-            <p className="mb-4 text-sm text-muted-foreground">
-              Review all enrichment suggestions in the shared Review queue.
-            </p>
-            <Button asChild>
-              <Link to="/admin?family=enrichment">Open enrichment reviews</Link>
-            </Button>
           </TabsContent>
           <TabsContent value="audit">
             <AuditTab />

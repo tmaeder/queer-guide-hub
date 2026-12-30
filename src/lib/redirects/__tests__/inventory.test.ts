@@ -24,6 +24,17 @@ it('loads manual links without resolving the automatic alias inventory', async (
 });
 
 describe('complete redirect inventory', () => {
+  it('resolves venue aliases in one embedded read and preserves missing targets', async () => {
+    const read = vi.fn().mockResolvedValue([
+      { old_slug: 'one', venue: { slug: 'new' } },
+      { old_slug: 'two', venue: null },
+    ]);
+    const result = await loadDatabaseInventory(read, 'venue_slug_redirects');
+    expect(read).toHaveBeenCalledExactlyOnceWith('venue_slug_redirects', 'old_slug,created_at,venue:venues(slug)', 'old_slug');
+    expect(result.rows[0].target).toBe('/venues/new');
+    expect(result.rows[1].state).toBe('Missing target');
+  });
+
   it('lists a managed root by its branded homepage rather than its internal slug', () => {
     const row = manualRedirect({
       id: 'root',
@@ -89,7 +100,7 @@ describe('complete redirect inventory', () => {
 
   it('includes automatic and legacy redirects when the manual table is empty, and names failed sources', async () => {
     const result = await loadDatabaseInventory(async (table) => {
-      if (table === 'venue_slug_redirects') return [{ old_slug: 'old', venue_id: '1' }];
+      if (table === 'venue_slug_redirects') return [{ old_slug: 'old', venue: {slug: 'new'} }];
       if (table === 'venues') return [{ id: '1', slug: 'new' }];
       if (table === 'venue_redirects')
         return [{ id: 'legacy', slug_from: 'legacy', slug_to: 'new' }];
