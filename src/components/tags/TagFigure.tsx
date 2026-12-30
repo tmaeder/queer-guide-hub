@@ -55,10 +55,11 @@ export function TagFigure({
             imageUrl={imageUrl}
             alt={alt}
             aspect="auto"
-            frameClassName="absolute inset-0 -z-20"
+            frameClassName="bg-transparent"
+            className="h-auto max-h-[28rem]"
             sizes="100vw"
             priority
-            rounded="none"
+            rounded="container"
             imageRole="hero"
             fallbackEntityType="default"
             fallbackKey={slug}

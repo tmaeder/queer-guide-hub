@@ -2,7 +2,7 @@ import { isValidTimezone } from '@/utils/timezone';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, MapPin } from '@/components/icons';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
-import { CardImage } from '@/components/ui/card';
+import { Image } from '@/components/ui/Image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUpcomingPrideEvents } from '@/hooks/useUpcomingPrideEvents';
 
@@ -54,9 +54,10 @@ export function PrideScroller() {
                 key={event.id}
                 className="card-lift relative w-[260px] shrink-0 snap-start overflow-hidden rounded-container bg-card shadow-soft"
               >
-                <CardImage src={event.images?.[0]} alt="" height={140}>
+                <Image backdrop src={event.images?.[0]} alt="" aspect="card" />
+                <div className="p-4">
                   {start && (
-                    <span className="absolute left-4 top-4 grid min-w-12 place-items-center rounded-element bg-card px-2 py-1 text-center leading-none shadow-soft">
+                    <span className="float-left me-4 grid min-w-12 place-items-center rounded-element bg-muted px-2 py-1 text-center leading-none shadow-soft">
                       <span className="text-2xs font-bold uppercase tracking-wide text-muted-foreground">
                         {start.toLocaleDateString(i18n?.language, { month: 'short', timeZone })}
                       </span>
@@ -65,8 +66,7 @@ export function PrideScroller() {
                       </span>
                     </span>
                   )}
-                </CardImage>
-                <div className="p-4">
+
                   <h3 className="line-clamp-2 font-bold leading-snug">{event.title}</h3>
                   <div className="mt-2 flex flex-col gap-1 text-xs text-muted-foreground">
                     {range && event.start_date && (

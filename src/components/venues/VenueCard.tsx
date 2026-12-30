@@ -81,6 +81,7 @@ function VenueCardImpl({
         <CardHoverEffect>
           <Card hoverable="group" className="overflow-hidden">
             <Image
+              backdrop
               src={visual.src}
               fit={visual.fit}
               plate={visual.plate ?? undefined}
