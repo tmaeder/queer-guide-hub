@@ -80,3 +80,8 @@ describe('Knowledge landing and existing bookmarks', () => {
     expect(screen.getByText('Topic search results')).toBeInTheDocument();
   });
 });
+
+it('opens the index from a format link without requiring a search query', () => {
+  show('/tags?format=glossary');
+  expect(screen.getByText('Topic search results')).toBeInTheDocument();
+});

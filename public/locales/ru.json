@@ -1,5 +1,12 @@
 {
   "knowledge": {
+    "usageOnly": "Только употребление термина · FetLife 18+",
+    "formats": {
+      "all": "Все",
+      "article": "Статьи",
+      "glossary": "Глоссарий",
+      "reference": "Справочник"
+    },
     "directory": {
       "personal": "Личная жизнь",
       "culture": "Культура и история",
