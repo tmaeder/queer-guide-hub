@@ -1,6 +1,7 @@
 import { isDoNotTrackEnabled } from '@/lib/analyticsConsent';
 import { useWebsiteStats, type TrafficRow } from './useWebsiteStats';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -21,7 +22,6 @@ import {
   Clock,
   Smartphone,
   TrendingUp,
-  Filter,
   Download,
 } from '@/components/icons';
 import {
@@ -89,9 +89,73 @@ function TrafficRanking({
   );
 }
 
+const reports = ['overview', 'pages', 'sources', 'audience', 'geography', 'technology', 'realtime'];
+
+function TrafficComparison({
+  days,
+}: {
+  days: { date: string; views: number; sessions: number; visitors: number }[];
+}) {
+  // The rolling range includes partial days at both ends.
+  const complete = days.slice(1, -1);
+  const size = complete.length >= 14 ? 7 : 3;
+  if (complete.length < size * 2) return null;
+  const recent = complete.slice(-size);
+  const previous = complete.slice(-size * 2, -size);
+  return (
+    <section className="rounded-element bg-card shadow-soft p-4 space-y-4">
+      <div>
+        <h3 className="font-semibold">Browser traffic · Last {size} complete days</h3>
+        <p className="text-sm text-muted-foreground">
+          {recent[0].date} – {recent[size - 1].date} vs {previous[0].date} –{' '}
+          {previous[size - 1].date} UTC
+        </p>
+      </div>
+      <dl className="grid gap-4 sm:grid-cols-3">
+        {(
+          [
+            ['views', 'Page views'],
+            ['sessions', 'Sessions'],
+            ['visitors', 'Visitor days'],
+          ] as const
+        ).map(([key, label]) => {
+          const current = recent.reduce((sum, day) => sum + day[key], 0);
+          const prior = previous.reduce((sum, day) => sum + day[key], 0);
+          const change = prior
+            ? ((current - prior) / prior).toLocaleString(undefined, {
+                style: 'percent',
+                signDisplay: 'exceptZero',
+                maximumFractionDigits: 1,
+              })
+            : null;
+          return (
+            <div key={key} className="flex items-baseline justify-between sm:block">
+              <dt className="text-sm text-muted-foreground">{label}</dt>
+              <dd className="flex flex-wrap items-baseline gap-2 tabular-nums">
+                <strong className="text-xl">{current.toLocaleString()}</strong>
+                <span className="text-sm">
+                  {change && `${change} · `}vs {prior.toLocaleString()}
+                </span>
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+    </section>
+  );
+}
+
 export const UmamiAnalyticsDashboard = () => {
-  const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d'>('7d');
-  const [deviceFilter, setDeviceFilter] = useState<'all' | 'desktop' | 'mobile' | 'tablet'>('all');
+  const [params, setParams] = useSearchParams();
+  const dateRange = ['7d', '30d', '90d'].find((value) => value === params.get('range')) ?? '7d';
+  const deviceFilter =
+    ['desktop', 'mobile', 'tablet'].find((value) => value === params.get('device')) ?? 'all';
+  const report = reports.find((value) => value === params.get('report')) ?? 'overview';
+  function updateFilter(key: string, value: string) {
+    const next = new URLSearchParams(params);
+    next.set(key, value);
+    setParams(next);
+  }
   const [serverGeography, setServerGeography] = useState(true);
   const [autoRefresh, setAutoRefresh] = useState(true);
   const {
@@ -104,9 +168,9 @@ export const UmamiAnalyticsDashboard = () => {
   const handleRefresh = () => void refetch();
 
   const handleExport = () => {
-    const report = { dateRange, deviceFilter, ...stats };
+    const exportData = { dateRange, deviceFilter, ...stats };
     const url = URL.createObjectURL(
-      new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }),
+      new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' }),
     );
     const a = document.createElement('a');
     a.href = url;
@@ -132,7 +196,7 @@ export const UmamiAnalyticsDashboard = () => {
     );
   }
 
-  if (isError || !stats) {
+  if (!stats) {
     return (
       <div className="flex flex-col gap-6">
         <Card>
@@ -189,6 +253,7 @@ export const UmamiAnalyticsDashboard = () => {
 
   return (
     <div className="flex flex-col gap-6">
+      {isError && <p role="alert">Refresh failed. Showing last successful report.</p>}
       <div className="flex flex-wrap gap-4 items-center justify-between">
         <div>
           <h2 className="font-semibold">Website traffic excluding admin pages</h2>
@@ -208,7 +273,7 @@ export const UmamiAnalyticsDashboard = () => {
             {new Date(stats.windowEnd).toISOString().slice(0, 16).replace('T', ' ')} UTC
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Badge variant="outline">
             <span
               className="rounded-full"
@@ -218,7 +283,8 @@ export const UmamiAnalyticsDashboard = () => {
                 backgroundColor: 'green',
               }}
             />
-            {stats.liveVisitors} browser visitors in last 5 min
+            {stats.liveVisitors} browser {stats.liveVisitors === 1 ? 'visitor' : 'visitors'} in last
+            5 min
           </Badge>
           <Button variant="outline" size="sm" onClick={handleRefresh} loading={refreshing}>
             Refresh
@@ -230,77 +296,40 @@ export const UmamiAnalyticsDashboard = () => {
         </div>
       </div>
 
-      {/* Filters */}
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <Filter size={16} />
-            Filters & Controls
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-2">
-              <label htmlFor="umami-date-range" className="text-sm font-medium">
-                Date Range:
-              </label>
-              <Select
-                value={dateRange}
-                onValueChange={(value: '7d' | '30d' | '90d') => setDateRange(value)}
-              >
-                <SelectTrigger id="umami-date-range">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="7d">Last 7 days</SelectItem>
-                  <SelectItem value="30d">Last 30 days</SelectItem>
-                  <SelectItem value="90d">Last 90 days</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <label htmlFor="umami-device" className="text-sm font-medium">
-                Device:
-              </label>
-              <Select
-                value={deviceFilter}
-                onValueChange={(value: 'all' | 'desktop' | 'mobile' | 'tablet') =>
-                  setDeviceFilter(value)
-                }
-              >
-                <SelectTrigger id="umami-device">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Devices</SelectItem>
-                  <SelectItem value="desktop">Desktop</SelectItem>
-                  <SelectItem value="mobile">Mobile</SelectItem>
-                  <SelectItem value="tablet">Tablet</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span id="umami-autorefresh-label" className="text-sm font-medium">
-                Auto Refresh:
-              </span>
-              <Button
-                variant={autoRefresh ? 'default' : 'outline'}
-                size="sm"
-                aria-labelledby="umami-autorefresh-label"
-                aria-pressed={autoRefresh}
-                onClick={() => setAutoRefresh(!autoRefresh)}
-              >
-                {autoRefresh ? 'ON' : 'OFF'}
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="flex flex-wrap gap-4 items-center">
+        <Select value={dateRange} onValueChange={(value) => updateFilter('range', value)}>
+          <SelectTrigger aria-label="Date range" className="w-full sm:w-44">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="7d">Last 7 days</SelectItem>
+            <SelectItem value="30d">Last 30 days</SelectItem>
+            <SelectItem value="90d">Last 90 days</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={deviceFilter} onValueChange={(value) => updateFilter('device', value)}>
+          <SelectTrigger aria-label="Device" className="w-full sm:w-44">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All devices</SelectItem>
+            <SelectItem value="desktop">Desktop</SelectItem>
+            <SelectItem value="mobile">Mobile</SelectItem>
+            <SelectItem value="tablet">Tablet</SelectItem>
+          </SelectContent>
+        </Select>
+        <Button
+          variant={autoRefresh ? 'default' : 'outline'}
+          size="sm"
+          aria-pressed={autoRefresh}
+          onClick={() => setAutoRefresh(!autoRefresh)}
+        >
+          Auto-refresh {autoRefresh ? 'every 5 min' : 'off'}
+        </Button>
+      </div>
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         <Card>
           <CardHeader>
             <CardTitle>Server page views</CardTitle>
@@ -388,8 +417,12 @@ export const UmamiAnalyticsDashboard = () => {
       </div>
 
       {/* Charts and Analytics */}
-      <Tabs defaultValue="overview">
-        <TabsList>
+      <Tabs
+        value={report}
+        onValueChange={(value) => updateFilter('report', value)}
+        className="min-w-0"
+      >
+        <TabsList aria-label="Website reports">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="pages">Pages</TabsTrigger>
           <TabsTrigger value="sources">Traffic Sources</TabsTrigger>
@@ -399,7 +432,8 @@ export const UmamiAnalyticsDashboard = () => {
           <TabsTrigger value="realtime">Real-time</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="overview">
+        <TabsContent value="overview" className="space-y-4">
+          <TrafficComparison days={stats.dailyData} />
           {/* Traffic Chart */}
           <Card>
             <CardHeader>
@@ -410,7 +444,7 @@ export const UmamiAnalyticsDashboard = () => {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <ResponsiveContainer width="100%" height={400}>
+              <ResponsiveContainer width="100%" height={320}>
                 <AreaChart data={daily}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="date" />
