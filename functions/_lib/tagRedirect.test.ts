@@ -22,7 +22,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { resolveSlugRedirect } from './detail';
 
-const env = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'k' } as never;
+const env = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_ANON_KEY: 'k' } as never;
 
 type Row = Record<string, unknown>;
 

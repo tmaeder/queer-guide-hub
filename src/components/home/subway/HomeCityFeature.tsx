@@ -146,6 +146,7 @@ export function HomeCityFeature() {
       >
         {current ? (
           <Image
+            backdrop
             key={current.url}
             src={current.url}
             alt={current.alt}

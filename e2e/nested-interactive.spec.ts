@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { matchesSearchWorker } from './support/searchWorker';
 import { REDUCED_MOTION } from './support/reducedMotion';
 
 /**
@@ -112,7 +113,7 @@ test.describe('No nested interactive elements', () => {
   for (const route of CARD_ROUTES) {
     test(`${route} has no interactive element nested inside an <a>`, async ({ page }) => {
       if (route.startsWith('/search?')) {
-        await page.route(/^https:\/\/search\.queer\.guide\//, (request) =>
+        await page.route(matchesSearchWorker, (request) =>
           request.fulfill({
             status: 200,
             contentType: 'application/json',

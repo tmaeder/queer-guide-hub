@@ -53,6 +53,22 @@ describe('Image', () => {
     expect(getByRole('img')).toHaveClass('object-contain', 'p-4');
   });
 
+  it('extends only loaded, trusted photos and skips logos and third-party sources', () => {
+    stubLoadState({ complete: true, naturalWidth: 800 });
+    const src = 'https://img.queer.guide/landscape.jpg';
+    const { container, rerender } = render(<Image backdrop src={src} alt="Town" priority />);
+    const backdrop = () => container.querySelector<HTMLElement>('span[aria-hidden]');
+    expect(backdrop()?.style.backgroundImage).toContain(src);
+    expect(container.querySelector('img')).toHaveClass('object-contain');
+    rerender(<Image backdrop src={src} fit="contain" alt="Logo" />);
+    expect(backdrop()).toBeNull();
+    rerender(<Image backdrop src={REAL} alt="External" />);
+    expect(backdrop()).toBeNull();
+    stubLoadState({ complete: false, naturalWidth: 0 });
+    rerender(<Image backdrop src="https://img.queer.guide/next.jpg" alt="Next" />);
+    expect(backdrop()).toBeNull();
+  });
+
   it('uses measured lazy-image sizes while keeping priority images eager', () => {
     stubLoadState({ complete: false, naturalWidth: 0 });
     const { container, rerender } = render(<Image src={REAL} alt="venue" sizes="40vw" />);

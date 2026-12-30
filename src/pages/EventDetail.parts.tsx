@@ -2,7 +2,7 @@ import {
   withIndexedOccurrence,
   type IndexedOccurrence,
 } from '../../supabase/functions/_shared/event-occurrence-timing';
-import { untypedFrom } from '@/integrations/supabase/untyped';
+import { untypedFrom, untypedRpc } from '@/integrations/supabase/untyped';
 import { useEffect, useState, type ReactNode, type RefObject } from 'react';
 import { DescriptionText } from '@/components/content/DescriptionText';
 import { isCityCentroid } from '@/lib/eventCoordinates';
@@ -187,6 +187,16 @@ export async function fetchEvent(
 ): Promise<EventWithRelations | null> {
   const event = await fetchEventBySlugOrId<EventWithRelations>(slug, EVENT_SELECT_FIELDS, userId);
   if (!event) return null;
+  if (!event.venues && event.venue_id && !event.safety_gated && !event.gated_location_private) {
+    const { data: place } = await untypedRpc<{ name: string; address: string | null }>(
+      'directory_event_place',
+      { p_event: event.id },
+    );
+    if (place) {
+      event.venue_name = place.name;
+      event.address ||= place.address;
+    }
+  }
   if (!isAgendaqIndexedSchedule(event)) return event;
   const now = new Date().toISOString();
   const { data, error } = await untypedFrom('event_dates')

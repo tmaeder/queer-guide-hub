@@ -87,7 +87,7 @@ export function EditorialHero({
             )}
             {children && <div className="mt-2">{children}</div>}
           </div>
-          <div className="relative bg-muted min-h-[240px] md:min-h-[400px] order-1 md:order-2">
+          <div className="relative self-center order-1 md:order-2 md:pe-8">
             {}
             <img
               crossOrigin={imageCrossOrigin(src)}
@@ -97,7 +97,7 @@ export function EditorialHero({
               fetchPriority="high"
               decoding="async"
               onError={handleError}
-              className="absolute inset-0 h-full w-full object-contain"
+              className="h-auto w-full rounded-container object-contain"
             />
             {decoration === 'grid' && <GridDecor side />}
             {!errored && <CreditTag credit={image.credit} />}
