@@ -1,18 +1,44 @@
 import { getServiceClient, requireInternalOrAdmin, errorResponse, jsonResponse } from '../_shared/supabase-client.ts'
 import { llmChatCompletion } from '../_shared/llm-client.ts'
-import { firecrawlScrape } from '../_shared/firecrawl.ts'
+import { firecrawlScrape, firecrawlPage, firecrawlCreditUsage } from '../_shared/firecrawl.ts'
 import { type Candidate, officialSource, verdict } from './assess.ts'
+
+// Search results help moderators establish identity. A snippet never authorizes publication.
+async function findSource(item: Candidate, key: string) {
+  if (!item.city || !item.name) return { verdict: 'review', basis: 'missing_public_source' }
+  const query = [item.name, item.city].map(s => s.replace(/[^\p{L}\p{N} .-]/gu, ' ').slice(0, 90)).join(' ')
+  const response = await fetch('https://api.firecrawl.dev/v2/search', {
+    method: 'POST', signal: AbortSignal.timeout(15000), redirect: 'error',
+    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: query + ' LGBTQ queer', limit: 3, sources: ['web'] }),
+  })
+  if (!response.ok) throw new Error('Source lookup unavailable')
+  const hits = (await response.json()).data?.web
+  if (!Array.isArray(hits)) throw new Error('Invalid results')
+  for (const hit of hits) {
+    const source = officialSource(hit.url)
+    const quote = [hit.title, hit.description].join(' ').slice(0, 500)
+    if (source && quote.toLowerCase().includes(item.name.toLowerCase()) &&
+        quote.toLowerCase().includes(item.city.toLowerCase())) {
+      return { verdict: 'review', basis: 'possible_match', source, quote }
+    }
+  }
+  return { verdict: 'review', basis: 'missing_public_source' }
+}
 
 async function assess(item: Candidate, key: string) {
   const url = officialSource(item.website)
-  if (!url) return { verdict: 'review', basis: 'missing_public_source' }
+  if (!url) return findSource(item, key)
   const response = await firecrawlScrape(key, {
     url, formats: ['markdown'], onlyMainContent: true, timeout: 14000, maxAge: 86400000,
   }, { signal: AbortSignal.timeout(18000), redirect: 'error' })
   if (!response.ok) throw new Error('Source unavailable')
-  const result = await response.json()
-  if (typeof result.data?.markdown !== 'string' || !result.data.markdown.trim()) throw new Error('Empty source')
-  const page = result.data.markdown.slice(0, 10000)
+  const result = firecrawlPage(await response.json())
+  if (!result.success || (result.statusCode ?? 200) >= 400 || !result.markdown?.trim()) throw new Error('Empty source')
+  if (result.url && new URL(result.url).hostname !== new URL(url).hostname) {
+    return { verdict: 'review', basis: 'redirect', source: url }
+  }
+  const page = result.markdown.slice(0, 10000)
   const completion = await llmChatCompletion({
     callerFn: 'directory-evidence', temperature: 0, max_tokens: 350,
     timeoutMs: 20000, response_format: { type: 'json_object' },
@@ -33,6 +59,9 @@ Deno.serve(async req => {
   if (!key || Deno.env.get('AI_DISABLED') === '1') return errorResponse('Research disabled', 503, req)
   const { data, error } = await db.rpc('directory_research_batch')
   if (error) return errorResponse(error.message, 500, req)
+  if (!data?.length) return jsonResponse({ decisions: [] }, 200, req)
+  const credits = await firecrawlCreditUsage(key).catch(() => null)
+  if (!credits || credits.remainingCredits < 32) return errorResponse('Insufficient research credits', 503, req)
   const decisions = await Promise.all((data as Candidate[]).map(async item => {
     const result = await assess(item, key).catch(() => ({ verdict: 'unchecked', basis: 'retry' }))
     const saved = await db.rpc('directory_research_save', { snapshot: item, result })
