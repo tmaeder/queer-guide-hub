@@ -397,6 +397,7 @@ describe('Knowledge article photos', () => {
   });
   it('lists only the 17 newly licensed Envato photos', () => {
     const stock = [...Object.values(ARTICLE_PHOTOS), ...Object.values(OBSERVANCE_PHOTOS)]
+      .filter((photo) => photo !== undefined)
       .filter((photo) => new URL(photo.source).hostname === 'app.envato.com')
       .map((photo) => [photo.file, photo.source]);
     expect(Object.fromEntries(stock)).toEqual({
