@@ -100,8 +100,8 @@ export function TravelCoverStory() {
         data-testid="travel-cover-placeholder"
         className="min-w-0 overflow-hidden rounded-panel bg-card shadow-soft"
       >
-        <Skeleton variant="rectangular" className="aspect-[21/9] rounded-none" />
-        <div className="h-32" />
+        <Skeleton variant="rectangular" className="aspect-[3/2] rounded-none" />
+        <div className="h-44" />
       </div>
     );
   }
@@ -129,9 +129,11 @@ export function TravelCoverStory() {
       >
         {isValidImageUrl(slide.image) ? (
           <Image
+            backdrop
             src={slide.image}
             alt=""
-            aspect="hero"
+            aspect="auto"
+            frameClassName="aspect-[3/2]"
             rounded="none"
             priority
             sizes="(min-width: 1024px) 52vw, 92vw"
@@ -144,7 +146,7 @@ export function TravelCoverStory() {
             />
           </Image>
         ) : slide.network ? (
-          <div className="aspect-[21/9]">{slide.network}</div>
+          <div className="aspect-[3/2]">{slide.network}</div>
         ) : null}
         <div className="flex items-center gap-4 px-4 py-4 sm:px-6">
           <div className="min-w-0 flex-1">
@@ -162,7 +164,7 @@ export function TravelCoverStory() {
       </LocalizedLink>
 
       {count > 1 && (
-        <div className="absolute end-2 top-2 flex items-center gap-1 rounded-element bg-card/90 p-1 shadow-soft backdrop-blur-sm">
+        <div className="flex items-center justify-center gap-1 border-t border-border-hairline p-1">
           <button
             type="button"
             onClick={() => go(-1)}

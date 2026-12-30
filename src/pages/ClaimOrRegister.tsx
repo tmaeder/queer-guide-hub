@@ -41,7 +41,7 @@ function RoutePhoto({ kind }: { kind: keyof typeof photos }) {
         alt={t(`claimOrRegister.photos.${kind}`, photo.alt)}
         loading="eager"
         decoding="async"
-        className={`aspect-[2/1] w-full object-cover ${photo.position}`}
+        className={`h-auto w-full object-contain ${photo.position}`}
       />
       <figcaption className="px-6 pt-2 text-2xs text-muted-foreground sm:px-8">
         <a

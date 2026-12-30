@@ -80,12 +80,13 @@ export function DiscoveryPhotoCard({
     >
       <div className="relative overflow-hidden rounded-element">
         <Image
+          backdrop
           src={item.image}
           alt=""
           aspect="card"
           imageRole="cover"
           rounded="element"
-          fit={item.isLogo ? 'contain' : 'cover'}
+          fit={item.isLogo ? 'contain' : 'photo'}
           plate={item.isLogo ? 'paper' : undefined}
           fallbackIcon={kind === 'event' ? Calendar : MapPin}
           referrerPolicy="no-referrer"

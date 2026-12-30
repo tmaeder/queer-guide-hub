@@ -5,7 +5,7 @@ export function PublicPagePhoto({
   slug,
   photo = publicPagePhoto(slug ?? ''),
   className,
-  sizes = '(max-width: 767px) 100vw, (max-width: 1200px) 90vw, 1400px',
+  sizes = '(max-width: 767px) 100vw, 768px',
 }: {
   slug?: string;
   photo?: Photo;
@@ -14,7 +14,7 @@ export function PublicPagePhoto({
 }) {
   if (!photo) return null;
   return (
-    <figure className={cn('my-8', className)}>
+    <figure className={cn('mx-auto my-8 max-w-3xl', className)}>
       <img
         src={photo.src}
         srcSet={photo.srcSet}
@@ -25,7 +25,7 @@ export function PublicPagePhoto({
         height={1000}
         loading="eager"
         decoding="async"
-        className="aspect-[16/9] max-h-[400px] w-full rounded-element bg-muted object-cover md:aspect-[3/1]"
+        className="h-auto w-full rounded-element object-contain"
       />
       <figcaption className="mt-2 text-2xs text-muted-foreground">
         <a

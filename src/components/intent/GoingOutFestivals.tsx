@@ -39,6 +39,7 @@ export function GoingOutFestivals({
         <li key={e.id} className="group relative rounded-container bg-card shadow-soft">
           <div>
             <Image
+              backdrop
               src={resolveEntityImage('event', e).url}
               alt=""
               aspect="card"
