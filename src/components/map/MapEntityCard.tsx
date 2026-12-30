@@ -196,7 +196,7 @@ export function MapEntityCard({
               imageUrl={point.image}
               optimizedUrl={point.optimizedImage}
               thumbnailUrl={point.thumbImage}
-              fit={point.isLogo ? 'contain' : 'cover'}
+              fit={point.isLogo ? 'contain' : 'photo'}
               alt=""
               aspect="square"
               imageRole="thumb"
@@ -226,7 +226,7 @@ export function MapEntityCard({
               imageUrl={point.image}
               optimizedUrl={point.optimizedImage}
               thumbnailUrl={point.thumbImage}
-              fit={point.isLogo ? 'contain' : 'cover'}
+              fit={point.isLogo ? 'contain' : 'photo'}
               alt=""
               aspect="square"
               imageRole="thumb"
@@ -259,7 +259,7 @@ export function MapEntityCard({
             imageUrl={point.image}
             optimizedUrl={point.optimizedImage}
             thumbnailUrl={point.thumbImage}
-            fit={point.isLogo ? 'contain' : 'cover'}
+            fit={point.isLogo ? 'contain' : 'photo'}
             alt={point.name}
             aspect="card"
             heightPx={128}

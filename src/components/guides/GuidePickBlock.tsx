@@ -64,7 +64,7 @@ export function GuidePickBlock({
                   src={heroUrl}
                   alt=""
                   loading="lazy"
-                  className="absolute inset-0 size-full object-cover"
+                  className="absolute inset-0 size-full object-contain"
                 />
               ) : null}
               {entity.unavailable && (
