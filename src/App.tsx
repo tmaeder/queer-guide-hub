@@ -10,6 +10,7 @@ import { CallSessionProvider } from '@/components/calls/CallSessionProvider';
 import { ScrollManager } from '@/components/routing/ScrollManager';
 import { AppRoutes } from './routes';
 import { ExternalNavigationNotice } from '@/components/routing/ExternalNavigationNotice';
+import { NavigationViews } from '@/components/tracking/NavigationViews';
 import { RedirectAttribution } from '@/components/tracking/RedirectAttribution';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import { AccountLocaleSync } from '@/hooks/useAccountLocaleSync';
@@ -23,6 +24,7 @@ const App = () => (
             including ones that never reach LayoutShell's subtree. */}
         <ScrollManager />
         <AccountLocaleSync />
+        <NavigationViews />
         <RedirectAttribution />
         <ExternalNavigationNotice />
         <ActiveTripProvider>
