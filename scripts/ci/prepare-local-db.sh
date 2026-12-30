@@ -169,6 +169,43 @@ SQL
     DB_URL="$DB_URL" node scripts/ci/seed-event-date-migration.mjs > /tmp/ci-event-date-fixture.sql
     psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-event-date-fixture.sql
   fi
+  # Historical directory image migrations enable scheduler jobs. In the
+  # disposable snapshot only, keep their exact SQL and pause the exact jobs
+  # inside the same transaction, before pg_cron can observe them as active.
+  case "$v" in
+    20261230105718|20261230110527|20261230110719)
+      # Recheck the same loopback/connection-option policy as the restore.
+      node --input-type=module -e '
+        const url = new URL(process.argv[1]);
+        if (!(["postgres:", "postgresql:"].includes(url.protocol) &&
+              ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) &&
+              [...url.searchParams.keys()].every(key => key === "sslmode"))) {
+          throw new Error("CI directory replay requires a loopback database URL");
+        }
+      ' -- "$DB_URL"
+      case "$v" in
+        20261230105718) expected_hash=edaf773dc7c11192fece8e44e64478cd3a2e3381345cfe04ecc3a16381a7c6ca ;;
+        20261230110527) expected_hash=9a9bdff2a194db92f6d7c394d8227604b43ec8e8f4d2f8225e7b69c38d13add9 ;;
+        20261230110719) expected_hash=f10e4f807c75296d42cf96bee057592fc35e9b87010b0a1d099408818173f0ac ;;
+      esac
+      if [ "$(openssl dgst -sha256 "$f" | awk '{print $NF}')" != "$expected_hash" ]; then
+        echo '::error::Historical directory migration bytes changed; local replay needs review.'
+        exit 1
+      fi
+      directory_guard=scripts/ci/isolate-directory-image-cron.sql
+      case "$v" in
+        20261230105718)
+          psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -v directory_phase=daily \
+            -f "$f" -f "$directory_guard" ;;
+        20261230110527)
+          psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -v directory_phase=queue-pre \
+            -f "$directory_guard" -f "$f" -c '\set directory_phase queue-post' -f "$directory_guard" ;;
+        20261230110719)
+          psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -v directory_phase=backoff-pre \
+            -f "$directory_guard" -f "$f" -c '\set directory_phase backoff-post' -f "$directory_guard" ;;
+      esac
+      continue ;;
+  esac
   # These single-statement concurrent indexes require autocommit, as on prod.
   case "$v" in
     99991796193556|99991796194555|99991796195266|99991796195405|99991796593840|99991796599607|99991796599608|99991796599609|99991797459653|99991797500747|99991797500748)
