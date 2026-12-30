@@ -20,6 +20,11 @@ it('counts document loads across devices including regular Chrome 119', () => {
   );
   expect(pageLoadDevice(request({ 'user-agent': 'iPad' }), '/', page)).toBe('tablet');
 });
+it('respects Do Not Track for full loads as well as internal views', () => {
+  expect(pageLoadDevice(request({ DNT: '1' }), '/news', page)).toBeNull();
+  expect(pageLoadDevice(request({ DNT: 'yes' }), '/news', page)).toBeNull();
+  expect(pageLoadDevice(request({ DNT: '0' }), '/news', page)).toBe('desktop');
+});
 it.each([
   'QueerGuideE2E/1',
   'HeadlessChrome/155',

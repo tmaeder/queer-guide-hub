@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { TravelMeetFunnel } from './TravelMeetFunnel';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import {
+  Legend,
   LineChart,
   Line,
   XAxis,
@@ -60,7 +61,13 @@ const PERIODS = [
 ];
 
 export function GrowthConversionDashboard() {
-  const [days, setDays] = useState('30');
+  const [params, setParams] = useSearchParams();
+  const days = PERIODS.find((period) => period.value === params.get('days'))?.value ?? '30';
+  function setDays(value: string) {
+    const next = new URLSearchParams(params);
+    next.set('days', value);
+    setParams(next);
+  }
 
   const funnel = useQuery({
     queryKey: ['growth-funnel', days],
@@ -115,13 +122,13 @@ export function GrowthConversionDashboard() {
   const f = funnel.data;
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex items-center justify-between">
+    <div className="flex min-w-0 flex-col gap-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="text-13 text-muted-foreground">
           Recorded activity during selected period. Account totals exclude test accounts.
         </p>
         <Select value={days} onValueChange={setDays}>
-          <SelectTrigger className="w-44">
+          <SelectTrigger aria-label="Growth period" className="w-44">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -152,24 +159,82 @@ export function GrowthConversionDashboard() {
           <Stat label="Trips created" value={f?.trip_adds.toLocaleString() ?? '—'} />
           <Stat label="Affiliate clicks" value={f?.booking_clicks.toLocaleString() ?? '—'} />
         </div>
-        <h2 className="text-15 font-semibold">Save to trip conversion</h2>
-        <p className="text-13 text-muted-foreground">
-          Distinct accounts completing each step in order during this period. Page views are
-          anonymous. Affiliate clicks do not confirm bookings.
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <Stat label="Accounts saving items" value={f?.savers.toLocaleString() ?? '—'} />
-          <Stat
-            label="Then created a trip"
-            value={pct(f?.save_to_trip_pct ?? null)}
-            sub={f ? `${f.planners} of ${f.savers} savers` : undefined}
-          />
-          <Stat
-            label="Then clicked an affiliate link"
-            value={pct(f?.trip_to_booking_pct ?? null)}
-            sub={f ? `${f.clickers} of ${f.planners} planners` : undefined}
-          />
-        </div>
+      </section>
+      <section className="flex flex-col gap-4">
+        <h2 className="text-15 font-semibold">Save to affiliate click</h2>
+        {funnel.isLoading ? (
+          <AdminTextSkeleton lines={3} />
+        ) : (
+          f &&
+          (f.savers === 0 ? (
+            <p className="text-13 text-muted-foreground">
+              No accounts saved items in this period. Conversion rates unavailable.
+            </p>
+          ) : (
+            <div className="rounded-element bg-card shadow-soft p-4 md:p-6">
+              <p className="text-13">
+                <strong className="text-headline tabular-nums mr-2">
+                  {pct(Number(((100 * f.clickers) / f.savers).toFixed(1)))}
+                </strong>
+                {f.clickers.toLocaleString()} of {f.savers.toLocaleString()} savers created a trip
+                and clicked an affiliate link
+              </p>
+              <ol className="my-6 space-y-6">
+                {[
+                  {
+                    label: 'Saved an item',
+                    count: f.savers,
+                    detail: 'Starting accounts',
+                    rate: null,
+                    previous: null,
+                  },
+                  {
+                    label: 'Created a trip',
+                    count: f.planners,
+                    detail: `${f.planners.toLocaleString()} of ${f.savers.toLocaleString()} savers`,
+                    rate: f.save_to_trip_pct,
+                    previous: f.savers,
+                  },
+                  {
+                    label: 'Clicked an affiliate link',
+                    count: f.clickers,
+                    detail: f.planners
+                      ? `${f.clickers.toLocaleString()} of ${f.planners.toLocaleString()} planners`
+                      : 'No planners to convert',
+                    rate: f.trip_to_booking_pct,
+                    previous: f.planners,
+                  },
+                ].map((stage) => (
+                  <li key={stage.label}>
+                    <div className="flex justify-between gap-2 text-sm font-medium">
+                      <span>{stage.label}</span>
+                      <span className="tabular-nums">{stage.count.toLocaleString()}</span>
+                    </div>
+                    <div aria-hidden className="my-2 h-2 rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full bg-foreground"
+                        style={{ width: `${(100 * stage.count) / f.savers}%` }}
+                      />
+                    </div>
+                    <div className="flex flex-wrap justify-between gap-1 text-xs text-muted-foreground">
+                      <span>{stage.detail}</span>
+                      {stage.previous !== null && stage.previous > 0 && (
+                        <span className="tabular-nums">
+                          <strong className="text-foreground">{pct(stage.rate)}</strong> advanced ·{' '}
+                          {(stage.previous - stage.count).toLocaleString()} dropped off
+                        </span>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <p className="text-xs text-muted-foreground">
+                Bars show the share of original savers. Each account must complete steps in order
+                within selected period. Affiliate clicks do not confirm bookings.
+              </p>
+            </div>
+          ))
+        )}
       </section>
 
       <TravelMeetFunnel days={days} />
@@ -204,13 +269,14 @@ export function GrowthConversionDashboard() {
                 <YAxis yAxisId="left" {...monoChartAxis} />
                 <YAxis yAxisId="right" orientation="right" unit="%" {...monoChartAxis} />
                 <Tooltip />
+                <Legend />
                 <Line
                   yAxisId="left"
                   type="monotone"
                   dataKey="clicks"
                   stroke="hsl(var(--foreground))"
                   strokeWidth={2}
-                  dot={false}
+                  dot={trend.data?.length === 1}
                   name="Clicks"
                 />
                 <Line
@@ -220,7 +286,7 @@ export function GrowthConversionDashboard() {
                   stroke="hsl(var(--foreground) / 0.5)"
                   strokeWidth={2}
                   strokeDasharray={monoChartStroke(1)}
-                  dot={false}
+                  dot={trend.data?.length === 1}
                   name="CTR %"
                 />
               </LineChart>
@@ -246,7 +312,7 @@ export function GrowthConversionDashboard() {
           <p className="text-13 text-muted-foreground">Not enough activity history yet.</p>
         ) : (
           <div className="w-full overflow-x-auto">
-            <table className="border-collapse text-13">
+            <table className="w-full border-collapse text-13">
               <thead>
                 <tr>
                   <th className="p-2 text-left font-medium text-muted-foreground">Cohort week</th>
@@ -296,7 +362,7 @@ export function GrowthConversionDashboard() {
       <section className="flex flex-col gap-4">
         <h2 className="text-15 font-semibold">Search conversion</h2>
         {search.isError && <p role="alert">Search analytics unavailable.</p>}
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Stat label="Search CTR" value={pct(search.data?.total ? search.data.ctr_pct : null)} />
           <Stat
             label="Zero-result rate"

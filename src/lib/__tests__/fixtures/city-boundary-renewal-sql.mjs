@@ -5,7 +5,7 @@ import { syntheticManifest } from '../../../../supabase/functions/city-boundary-
 const db = new PGlite();
 const allDDL = fs.readFileSync(
     new URL(
-      '../../../../supabase/migrations/99991798618120_city_boundary_receipt_renewal.sql',
+      '../../../../supabase/migrations/99991798625240_city_boundary_receipt_renewal.sql',
       import.meta.url,
     ),
     'utf8',
