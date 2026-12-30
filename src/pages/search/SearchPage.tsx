@@ -58,7 +58,7 @@ import { cn } from '@/lib/utils';
 import { FacetRail } from './FacetRail';
 import { ResultCard } from '@/components/search/ResultCard';
 import { searchPointId } from '@/lib/searchHighlight';
-import { ZeroState } from './ZeroState';
+import { SearchFailure, ZeroState } from './ZeroState';
 import { MemberMatches } from './MemberMatches';
 import { DatingToggle } from '@/components/people/DatingToggle';
 import { lazyRetry } from '@/utils/lazyRetry';
@@ -902,12 +902,12 @@ export default function SearchPage() {
                       )}
                     />
                     {errorKind && results.length > 0 && (
-                      <div role="alert" className="flex flex-wrap items-center gap-4 py-4">
-                        <p>{error ?? t('search.error', 'Something went wrong')}</p>
-                        <Button variant="outline" onClick={() => void refetch()}>
-                          {t('search.retry', 'Retry')}
-                        </Button>
-                      </div>
+                      <SearchFailure
+                        errorKind={errorKind}
+                        error={error}
+                        inline
+                        onRetry={() => void refetch()}
+                      />
                     )}
                     <LoadMore
                       hasMore={hasMore}
