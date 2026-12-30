@@ -42,6 +42,7 @@ export function EventsHeroSpotlight({ event }: { event: SpotlightEvent }) {
       {artwork && (
         <div className="w-1/4 max-w-48 shrink-0 bg-muted [&>div]:h-full">
           <Image
+            backdrop
             src={artwork}
             alt=""
             aspect="auto"

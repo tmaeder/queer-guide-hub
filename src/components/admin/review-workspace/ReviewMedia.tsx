@@ -42,7 +42,7 @@ export function ReviewThumb({
           src={src}
           alt=""
           loading="lazy"
-          className="absolute inset-0 size-full object-cover"
+          className="absolute inset-0 size-full bg-muted object-contain"
           onError={() => setBroken(true)}
         />
       )}
@@ -77,7 +77,7 @@ export function ReviewImage({ src, label }: { src: string; label: string }) {
           src={src}
           alt={label}
           loading="lazy"
-          className="size-full object-cover"
+          className="size-full object-contain"
           onError={() => setBroken(true)}
         />
       </button>

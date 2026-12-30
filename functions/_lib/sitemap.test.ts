@@ -33,11 +33,24 @@ function mockPostgrest(totalRows: number) {
   return calls;
 }
 
-const env = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'k' } as never;
+const env = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_ANON_KEY: 'public' } as never;
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe('fetchRows pagination', () => {
+  it.each(['venues', 'organizations'])('enforces visitor access for %s', async (table) => {
+    const service = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'admin' };
+    const request = vi.fn(async (_url: string, _options: RequestInit) => new Response('[]'));
+    vi.stubGlobal('fetch', request);
+    await fetchRows(service as never, table, 'slug');
+    expect(request).not.toHaveBeenCalled();
+    await fetchRows({ ...service, SUPABASE_ANON_KEY: 'public' } as never, table, 'slug');
+    expect(request.mock.calls[0][1].headers).toMatchObject({
+      apikey: 'public',
+      Authorization: 'Bearer public',
+    });
+  });
+
   it('returns every row when the result set exceeds the server row cap', async () => {
     mockPostgrest(6047); // the measured personalities count that returned 1000
     const rows = await fetchRows(env, 'personalities', 'slug');
