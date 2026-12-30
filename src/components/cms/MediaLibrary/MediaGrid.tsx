@@ -43,7 +43,7 @@ function ThumbImage({ item, size = 'full' }: { item: UnifiedMediaItem; size?: 'f
       return (
         // eslint-disable-next-line react-hooks/error-boundaries -- inline SVG render guarded by try/catch with fallback below; deliberate.
         <div
-          className="w-full h-full flex items-center justify-center bg-muted overflow-hidden"
+          className="w-full h-full flex items-center justify-center bg-muted overflow-hidden [&>svg]:max-h-full [&>svg]:max-w-full"
           dangerouslySetInnerHTML={{ __html: sanitized }}
         />
       );
@@ -68,7 +68,7 @@ function ThumbImage({ item, size = 'full' }: { item: UnifiedMediaItem; size?: 'f
       src={url}
       alt={item.display_name}
       role="presentation"
-      className="w-full h-full object-cover"
+      className="w-full h-full object-contain"
       loading="lazy"
       onError={() => setErroredUrl(url)}
     />
@@ -131,20 +131,6 @@ export function MediaGrid(props: MediaGridProps) {
             className="cursor-pointer group overflow-hidden"
             onClick={() => navigate(`/admin/media/${item.id}`)}
           >
-            {bulkMode && (
-              <div
-                className="absolute top-2 left-2 z-10"
-                onClick={(e) => e.stopPropagation()}
-                onKeyDown={(e) => e.stopPropagation()}
-                role="presentation"
-              >
-                <Checkbox
-                  checked={selectedItems.has(item.id)}
-                  onCheckedChange={() => onToggleSelect(item.id)}
-                />
-              </div>
-            )}
-
             <div className="relative aspect-square bg-muted">
               {item.mime_type.startsWith('image/') ? (
                 <ThumbImage item={item} />
@@ -153,22 +139,33 @@ export function MediaGrid(props: MediaGridProps) {
                   {getFileIcon(item.mime_type, 24)}
                 </div>
               )}
+            </div>
+            <CardContent className="p-2">
+              <div className="mb-1 flex flex-wrap items-center gap-1">
+                {bulkMode && (
+                  <div
+                    className="flex items-center"
+                    onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
+                    role="presentation"
+                  >
+                    <Checkbox
+                      checked={selectedItems.has(item.id)}
+                      onCheckedChange={() => onToggleSelect(item.id)}
+                    />
+                  </div>
+                )}
 
-              {/* Status indicators */}
-              <div className="absolute top-1.5 right-1.5 flex gap-1">
-                {item.is_flagged && <Flag size={12} />}
-                {getOptimizationIcon(item.optimization_status)}
-              </div>
-
-              {/* Hover overlay with star */}
-              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-between p-2">
+                <div className="flex items-center gap-1 me-auto">
+                  {item.is_flagged && <Flag size={12} />}
+                  {getOptimizationIcon(item.optimization_status)}
+                </div>
                 <Button
                   aria-label="Star this asset"
                   aria-pressed={!!item.starred}
                   variant="ghost"
                   size="sm"
                   className="h-6 w-6 p-0"
-                  style={{ color: 'white' }}
                   onClick={(e) => {
                     e.stopPropagation();
                     onStar(item);
@@ -182,9 +179,7 @@ export function MediaGrid(props: MediaGridProps) {
                   </Badge>
                 )}
               </div>
-            </div>
 
-            <CardContent className="p-2">
               <p className="text-xs truncate">{item.display_name}</p>
               <p className="text-xs text-muted-foreground">{formatFileSize(item.file_size)}</p>
               <GovernanceBadges item={item} />
