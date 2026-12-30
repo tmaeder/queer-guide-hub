@@ -10,7 +10,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 const read = (name: string) =>
   readFileSync(join(process.cwd(), 'supabase', 'migrations', name), 'utf8');
 const BASE = read('99991790877996_phone_canonical_e164.sql');
-const MIGRATION = read('99991798574020_phone_repeated_calling_code.sql');
+const MIGRATION = read('99991798587839_phone_repeated_calling_code.sql');
 
 let db: PGlite;
 const phone = async (raw: string, country: string | null = 'DE') =>

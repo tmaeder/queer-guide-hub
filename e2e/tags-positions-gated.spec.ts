@@ -92,19 +92,19 @@ test.describe('Positions did not hijack the tags it collides with', () => {
   // unified_tags has no unique index on `name`, and run_tag_assignment_reconcile
   // builds its lookup from lower(name) with tag_id only as a TIEBREAKER — two
   // active tags sharing a name is the defect that already broke 21 keys there.
-  // Butterfly is the readable case: it is a Slang tag (a flirty gay man), it is
+  // Butterfly is the readable case: it has a reviewed persona definition, it is
   // NOT adult, and it stays indexable, so its prose is visible to this surface.
   // If the import had reused the bare name, this page would have moved.
-  test('/tags/butterfly is still the Slang sense, not the position', async ({ request }) => {
+  test('/tags/butterfly is still the reviewed persona sense, not the position', async ({ request }) => {
     const res = await request.get('/tags/butterfly', {
       headers: { 'User-Agent': BOT_UA },
     });
     expect(res.status()).toBe(200);
     const html = await res.text();
 
-    // Positive fingerprint: the surviving Slang definition.
+    // Positive fingerprint: the reviewed persona definition.
     expect(html, '/tags/butterfly lost its own prose — it may have been overwritten').toMatch(
-      /flirt/i,
+      /personal fantasy or persona label/i,
     );
 
     // Negative: none of the position's vocabulary leaked onto it.

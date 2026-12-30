@@ -1,3 +1,4 @@
+import { KnowledgeCover, COVER_CONTENT } from '@/components/knowledge/KnowledgeSectionIntro';
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, ExternalLink } from '@/components/icons';
 import { useTranslation } from 'react-i18next';
@@ -18,7 +19,6 @@ import { displayableMilestoneImage } from '@/lib/milestoneImage';
 import { commonsFileUrl, splitImageCredit, stripCreditMarkup } from '@/lib/imageCredit';
 import { nearestInTime } from './MilestoneDetail.meta';
 import { detailHref } from '@/lib/searchRoutes';
-import { cn } from '@/lib/utils';
 import type { Milestone, MilestoneLink } from '@/types/milestone';
 import {
   KnowledgeReadingLinks,
@@ -100,30 +100,43 @@ export function MilestoneHero({ milestone }: { milestone: Milestone }) {
       ? { href, label: linked.name }
       : { href: '/history', label: t('knowledge.history', 'Queer history timeline') },
   );
+  const heading = (
+    <>
+      <p className="knowledge-milestone-date">{dateLabel}</p>
+      <h1>{milestone.title}</h1>
+    </>
+  );
+  const photo = imageUrl && (
+    <img
+      src={imageUrl}
+      alt={milestone.image_metadata?.alt ?? ''}
+      onError={() => setImageFailed(true)}
+      className={
+        restrained
+          ? 'w-full max-h-64 object-cover'
+          : 'absolute inset-0 -z-20 h-full w-full object-cover'
+      }
+    />
+  );
+  const credit = <MilestoneImageCredit meta={milestone.image_metadata} />;
   return (
-    // A plain div: DetailMasthead already renders the <header>, and nesting one
-    // inside another is a landmark smell for no benefit.
     <div className="knowledge-milestone-hero">
+      {photo && !restrained && (
+        <KnowledgeCover media={photo} credit={credit}>
+          <div className={COVER_CONTENT}>{heading}</div>
+        </KnowledgeCover>
+      )}
       <div className="knowledge-article-introduction">
-        <p className="knowledge-milestone-date">{dateLabel}</p>
-        <h1>{milestone.title}</h1>
+        {(!photo || restrained) && heading}
         <FactGrid className="knowledge-milestone-facts" facts={milestoneFacts(milestone, era, t)} />
         <div className="mt-4">
           <KnowledgeReadingLinks links={readingLinks} />
         </div>
       </div>
-      {imageUrl && (
-        <figure className={cn('knowledge-article-photo', restrained ? 'max-w-sm' : '')}>
-          <span className="block overflow-hidden bg-muted">
-            {}
-            <img
-              src={imageUrl}
-              alt={milestone.image_metadata?.alt ?? ''}
-              onError={() => setImageFailed(true)}
-              className={cn('w-full object-cover', restrained ? 'max-h-64' : 'aspect-[16/10]')}
-            />
-          </span>
-          <MilestoneImageCredit meta={milestone.image_metadata} />
+      {photo && restrained && (
+        <figure className="knowledge-article-photo max-w-sm">
+          {photo}
+          <figcaption>{credit}</figcaption>
         </figure>
       )}
     </div>
@@ -212,7 +225,7 @@ function MilestoneImageCredit({ meta }: { meta: Milestone['image_metadata'] }) {
   const original = commonsFileUrl(meta);
   if (!author && !license && !notice) return null;
   return (
-    <figcaption className="mt-1 text-13 text-muted-foreground">
+    <div className="text-13">
       <span>
         {t('milestones.photoCredit', 'Photo')}
         {author ? `: ${author}` : ''}
@@ -234,7 +247,7 @@ function MilestoneImageCredit({ meta }: { meta: Milestone['image_metadata'] }) {
           <p className="mt-1 whitespace-pre-line">{stripCreditMarkup(notice)}</p>
         </details>
       )}
-    </figcaption>
+    </div>
   );
 }
 
