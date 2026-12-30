@@ -21,7 +21,7 @@ import {
   fetchListing,
   parseListingCards,
   fetchDetail,
-  normalizeGcEvent,
+  normalizeGcEventWithDateEvidence,
   jitterDelay,
   fmtUs,
   liveMetros,
@@ -112,7 +112,7 @@ async function main(): Promise<void> {
         if (detail.dead) continue;
         const metro =
           byMetroId.get(stub.metroId) ?? (detail.subdomain ? bySubdomain.get(detail.subdomain) : undefined) ?? null;
-        const norm = normalizeGcEvent(detail, metro);
+        const norm = normalizeGcEventWithDateEvidence(detail, metro);
         if ('reject' in norm) {
           rejects++;
           continue;
@@ -127,6 +127,7 @@ async function main(): Promise<void> {
             tagSlugs: detail.tagSlugs,
             subdomain: detail.subdomain,
             fromWayback: false,
+            archiveCapture: null,
             url: detail.url,
           },
           fetched_at: new Date(),
