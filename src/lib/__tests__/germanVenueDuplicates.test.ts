@@ -9,7 +9,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 const read = (name: string) =>
   readFileSync(join(process.cwd(), 'supabase', 'migrations', name), 'utf8');
-const MIGRATION = read('99991798573294_german_venue_phones_and_duplicates.sql');
+const MIGRATION = read('99991798597935_german_venue_phones_and_duplicates.sql');
 const CORE = read('20350101100000_venue_merge_records_moved_rows.sql').match(
   /CREATE OR REPLACE FUNCTION public\._venue_merge_core[\s\S]*?\$function\$;/,
 )![0];
