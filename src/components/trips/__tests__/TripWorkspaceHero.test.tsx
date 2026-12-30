@@ -74,9 +74,9 @@ describe('TripWorkspaceHero', () => {
       />,
     );
     const cover = container.querySelector('header img')!;
-    expect(cover).toHaveClass('object-cover', 'absolute', 'h-full', 'w-full');
+    expect(cover).toHaveClass('object-contain', 'h-auto', 'w-full');
     expect(cover).toHaveAttribute('src', 'https://images.example/berlin.jpg');
-    expect(cover.parentElement).toHaveClass('h-[22rem]', 'w-full', 'overflow-hidden');
+    expect(cover.parentElement).toHaveClass('w-full', 'overflow-hidden');
     expect(cover.parentElement).toHaveAttribute('aria-hidden', 'true');
     expect(cover.parentElement).not.toContainElement(
       screen.getByRole('heading', { name: 'Berlin after dark' }),

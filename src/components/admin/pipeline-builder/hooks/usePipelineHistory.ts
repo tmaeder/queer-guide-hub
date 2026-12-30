@@ -255,19 +255,25 @@ export function useUnifiedPipelineOverview() {
   const query = useQuery({
     queryKey: ['unified-pipeline-overview'],
     queryFn: async (): Promise<UnifiedPipelineRow[]> => {
-      // Bound the history per definition. A global limit drops weekly jobs on busy days.
-      const columns = 'status,duration_ms,items_succeeded,items_total,created_at,completed_at';
-      const [pipeDefs, wfDefs] = await Promise.all([
+      const [pipeDefs, wfDefs, pipeRuns, wfRuns] = await Promise.all([
         untypedFrom('pipeline_definitions')
-          .select(`id,name,display_name,is_template,is_enabled,schedule,pipeline_runs(${columns})`)
-          .order('name')
-          .order('created_at', { referencedTable: 'pipeline_runs', ascending: false })
-          .limit(10, { referencedTable: 'pipeline_runs' }),
+          .select('id, name, display_name, is_template, is_enabled, schedule')
+          .order('name'),
         untypedFrom('workflow_definitions')
-          .select(`id,name,display_name,is_enabled,schedule,workflow_runs(${columns})`)
-          .order('name')
-          .order('created_at', { referencedTable: 'workflow_runs', ascending: false })
-          .limit(10, { referencedTable: 'workflow_runs' }),
+          .select('id, name, display_name, is_enabled, schedule')
+          .order('name'),
+        untypedFrom('pipeline_runs')
+          .select(
+            'pipeline_id, status, duration_ms, items_succeeded, items_total, created_at, completed_at',
+          )
+          .order('created_at', { ascending: false })
+          .limit(500),
+        untypedFrom('workflow_runs')
+          .select(
+            'definition_id, status, duration_ms, items_succeeded, items_total, created_at, completed_at',
+          )
+          .order('created_at', { ascending: false })
+          .limit(500),
       ]);
       if (pipeDefs.error) throw pipeDefs.error;
       if (wfDefs.error) throw wfDefs.error;
@@ -280,13 +286,29 @@ export function useUnifiedPipelineOverview() {
         created_at: string;
         completed_at: string | null;
       };
+      const groupRuns = (rows: unknown[], key: string): Map<string, Run[]> => {
+        const m = new Map<string, Run[]>();
+        for (const r of (rows as Array<Record<string, unknown>>) || []) {
+          const id = r[key] as string;
+          if (!id) continue;
+          const arr = m.get(id) || [];
+          arr.push(r as unknown as Run);
+          m.set(id, arr);
+        }
+        return m;
+      };
+      const pipeRunsById = groupRuns(pipeRuns.data || [], 'pipeline_id');
+      const wfRunsById = groupRuns(wfRuns.data || [], 'definition_id');
+
       const buildRow = (
         kind: 'pipeline' | 'workflow',
         def: Record<string, unknown>,
+        runsById: Map<string, Run[]>,
       ): UnifiedPipelineRow => {
         const id = def.id as string;
-        const recent = (def[kind + '_runs'] as Run[] | null) ?? [];
-        const last = recent[0];
+        const all = runsById.get(id) || [];
+        const recent = all.slice(0, 10);
+        const last = all[0];
         return {
           kind,
           id,
@@ -308,10 +330,10 @@ export function useUnifiedPipelineOverview() {
 
       const rows: UnifiedPipelineRow[] = [
         ...(pipeDefs.data || []).map((d: Record<string, unknown>) =>
-          buildRow('pipeline', d),
+          buildRow('pipeline', d, pipeRunsById),
         ),
         ...(wfDefs.data || []).map((d: Record<string, unknown>) =>
-          buildRow('workflow', d),
+          buildRow('workflow', d, wfRunsById),
         ),
       ];
       return rows;

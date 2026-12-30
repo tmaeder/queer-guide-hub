@@ -113,18 +113,6 @@ function ContentListPanelBody(props: ContentListPanelProps) {
   const [activeViewId, setActiveViewId] = useState<string | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const taxonomy = props.contentTypeId === 'taxonomy_terms' ? searchParams.get('taxonomy') : null;
-  const changeFilters = (next: Filter[]) => {
-    c.setFilters(next);
-    if (taxonomy && !next.some(f => f.field === 'taxonomy' && f.op === 'in' &&
-      Array.isArray(f.value) && f.value.length === 1 && f.value[0] === taxonomy)) {
-      setSearchParams(params => {
-        params.delete('taxonomy');
-        return params;
-      }, { replace: true });
-    }
-  };
-
   const activeView = v.views.find((x) => x.id === activeViewId) ?? null;
   // Dirty means "the live spec differs from what this view last saved". With no
   // view selected there is nothing to be dirty against.
@@ -150,7 +138,6 @@ function ContentListPanelBody(props: ContentListPanelProps) {
     // id IS the shareable handle.
     setSearchParams(
       (p) => {
-        if (taxonomy) p.delete('taxonomy');
         p.set('view', view.id);
         return p;
       },
@@ -164,14 +151,8 @@ function ContentListPanelBody(props: ContentListPanelProps) {
   const resolvedRef = useRef<string | null>(null);
   useEffect(() => {
     const scope = props.configOverride?.id ?? props.contentTypeId ?? '';
-    const resolution = JSON.stringify([scope, taxonomy]);
-    if (v.loading || resolvedRef.current === resolution) return;
-    const initial = resolvedRef.current === null;
-    resolvedRef.current = resolution;
-    if (!initial && !taxonomy) {
-      c.setFilters(current => current.filter(f => f.id !== 'url-taxonomy'));
-      return;
-    }
+    if (v.loading || resolvedRef.current === scope) return;
+    resolvedRef.current = scope;
     const wanted = searchParams.get('view');
     const target = v.views.find((x) => x.id === wanted) ?? v.views.find((x) => x.isDefault);
     // A ?view= naming a deleted or foreign view simply falls through to the
@@ -180,7 +161,7 @@ function ContentListPanelBody(props: ContentListPanelProps) {
     // The initial view can only be resolved once the saved list arrives from
     // the server, and the ref above makes this strictly one-shot per type.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (target && !taxonomy) selectView(target);
+    if (target) selectView(target);
     // Deep link: any query param naming a field of this type becomes an `eq`
     // filter (e.g. `?city_id=<uuid>` from the Cities list's venue count — see
     // `cmsFilteredListPath`). Applied AFTER the view so a default view cannot
@@ -207,7 +188,6 @@ function ContentListPanelBody(props: ContentListPanelProps) {
           value: field?.type === 'multiselect' || field?.type === 'select' ? [value] : value,
           label,
         });
-        if (taxonomy && key === 'taxonomy') return;
         consumed.push(key, `${key}${FILTER_LABEL_SUFFIX}`);
       });
       const valid = normalizeSpec({ filters: urlFilters }, c.config).filters;
@@ -223,7 +203,7 @@ function ContentListPanelBody(props: ContentListPanelProps) {
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [v.loading, v.views, props.contentTypeId, taxonomy]);
+  }, [v.loading, v.views, props.contentTypeId]);
 
   // Deep link: `?edit=<id>` opens the record editor for this type on mount and
   // strips the param, so refresh/back does not reopen it.
@@ -556,7 +536,7 @@ function ContentListPanelBody(props: ContentListPanelProps) {
                 fields={config.fields}
                 filters={c.filters}
                 optionsFor={(f) => c.dynamicOptions[f.name] ?? f.options ?? []}
-                onChange={changeFilters}
+                onChange={c.setFilters}
               />
 
               <SortBuilder
@@ -621,7 +601,7 @@ function ContentListPanelBody(props: ContentListPanelProps) {
                 className="h-8 max-w-full justify-start px-2 font-medium"
                 aria-label={`Remove filter: ${activeFilterLabel(filter, config.fields)}`}
                 onClick={() =>
-                  changeFilters(c.filters.filter((candidate) => candidate.id !== filter.id))
+                  c.setFilters(c.filters.filter((candidate) => candidate.id !== filter.id))
                 }
               >
                 <span className="truncate">{activeFilterLabel(filter, config.fields)}</span>
@@ -629,7 +609,7 @@ function ContentListPanelBody(props: ContentListPanelProps) {
               </Button>
             ))}
             {c.filters.length > 1 && (
-              <Button variant="ghost" size="sm" className="h-8" onClick={() => changeFilters([])}>
+              <Button variant="ghost" size="sm" className="h-8" onClick={() => c.setFilters([])}>
                 Clear all
               </Button>
             )}

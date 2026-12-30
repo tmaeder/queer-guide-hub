@@ -42,13 +42,13 @@ const MORE_TOOLS: Array<{ label: string; description: string; to: string; icon: 
   },
   {
     label: 'Email',
-    description: 'Open newsletters, campaigns and journeys in Inbox',
+    description: 'Newsletters, campaigns and journeys',
     to: '/admin/email',
     icon: Send,
   },
   {
     label: 'Affiliate',
-    description: 'Open partner programmes and revenue in Inbox',
+    description: 'Partner programmes and revenue',
     to: '/admin/affiliate',
     icon: Handshake,
   },

@@ -170,7 +170,11 @@ function ResultCardImpl({
         {...(size === 'sm'
           ? { width: 88, height: 88 }
           : { sizes: '(max-width: 768px) 100vw, 33vw' })}
-        className="h-full w-full object-contain"
+        className={
+          size === 'sm'
+            ? 'h-auto max-h-full w-full rounded-element object-contain'
+            : 'block h-auto max-h-96 w-full object-contain'
+        }
       />
     ) : date && size === 'sm' ? (
       <span className="flex flex-col items-center leading-none" aria-hidden>
@@ -198,7 +202,7 @@ function ResultCardImpl({
   if (view === 'grid') {
     return (
       <article className={cn(shell, 'flex flex-col overflow-hidden')} data-point-id={pointId}>
-        <div className="flex aspect-[16/10] items-center justify-center overflow-hidden bg-muted">
+        <div className="flex aspect-[16/10] items-center justify-center overflow-hidden bg-muted has-[img]:aspect-auto has-[img]:bg-transparent">
           {thumb('lg')}
         </div>
         <div className="flex flex-1 flex-col gap-1.5 p-4">
@@ -225,7 +229,7 @@ function ResultCardImpl({
 
   return (
     <article className={cn(shell, 'flex gap-4 p-4')} data-point-id={pointId}>
-      <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-element bg-muted sm:size-22">
+      <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-element bg-muted has-[img]:bg-transparent sm:size-22">
         {thumb('sm')}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">

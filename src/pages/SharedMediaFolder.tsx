@@ -82,7 +82,7 @@ function SharedFolder({ token }: { token: string }) {
               <img
                 src={src}
                 alt={picture.alt ?? ''}
-                className="aspect-square w-full select-none rounded-element object-cover"
+                className="h-auto max-h-96 w-full select-none rounded-element object-contain"
                 draggable={false}
                 loading="lazy"
                 referrerPolicy="no-referrer"

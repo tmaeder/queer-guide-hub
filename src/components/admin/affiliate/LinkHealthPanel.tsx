@@ -103,11 +103,10 @@ export function LinkHealthPanel({ days }: { days: string }) {
     setRunning(true);
     try {
       const { error } = await supabase.functions.invoke('marketplace-link-checker', {
-        body: { batch_size: 200 },
+        body: { batch_limit: 200 },
       });
       if (error) throw error;
-      toast.success('Link check complete');
-      queryClient.invalidateQueries({ queryKey: ['merchant-overview'] });
+      toast.success('Link checker run started (batch of 200)');
       queryClient.invalidateQueries({ queryKey: ['link-health-rollup'] });
       queryClient.invalidateQueries({ queryKey: ['broken-listings'] });
     } catch (e: unknown) {
@@ -159,7 +158,6 @@ export function LinkHealthPanel({ days }: { days: string }) {
       {merchantsWithIssues.length > 0 && (
         <section className="mb-8">
           <h2 className="mb-4 text-15 font-semibold">By merchant</h2>
-          <p className="mb-4 text-sm text-muted-foreground">Includes inactive listings. These counts can exceed the active totals above.</p>
           <Table variant="admin" stackOnMobile>
             <TableHeader>
               <TableRow>

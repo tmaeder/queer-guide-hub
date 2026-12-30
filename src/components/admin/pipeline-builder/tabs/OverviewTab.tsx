@@ -89,7 +89,9 @@ export default function OverviewTab() {
 
   const openCircuits = circuitBreakers?.filter((cb) => cb.state === 'open').length || 0;
   const activeCount = rows?.filter((r) => r.is_enabled && !r.is_template).length || 0;
-  const failingCount = rows?.filter((r) => r.is_enabled && !r.is_template && r.last_run_status === 'failed').length || 0;
+  const failingCount =
+    rows?.filter((r) => r.is_enabled && !r.is_template && r.last_run_status === 'failed').length ||
+    0;
   const pipelineCount = rows?.filter((r) => r.kind === 'pipeline').length || 0;
   const workflowCount = rows?.filter((r) => r.kind === 'workflow').length || 0;
 
@@ -133,7 +135,11 @@ export default function OverviewTab() {
     return rows.filter((r) => {
       if (filter === 'pipelines' && r.kind !== 'pipeline') return false;
       if (filter === 'workflows' && r.kind !== 'workflow') return false;
-      if (filter === 'failing' && (!r.is_enabled || r.is_template || r.last_run_status !== 'failed')) return false;
+      if (
+        filter === 'failing' &&
+        (!r.is_enabled || r.is_template || r.last_run_status !== 'failed')
+      )
+        return false;
       if (filter === 'disabled' && r.is_enabled) return false;
       if (
         search &&
@@ -328,9 +334,15 @@ export default function OverviewTab() {
     },
   ];
 
-  if (isError) return (
-    <div role="alert">Could not load pipeline history. <Button variant="outline" onClick={() => void refetch()}>Retry</Button></div>
-  );
+  if (isError)
+    return (
+      <div role="alert">
+        Could not load pipeline history.{' '}
+        <Button variant="outline" onClick={() => void refetch()}>
+          Retry
+        </Button>
+      </div>
+    );
 
   return (
     <TooltipProvider delayDuration={200}>

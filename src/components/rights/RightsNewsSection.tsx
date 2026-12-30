@@ -137,7 +137,7 @@ function RightsNewsCard({
         className="card-lift group flex h-full flex-col overflow-hidden rounded-container bg-card text-inherit no-underline shadow-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {src && !imgFailed ? (
-          <div className="aspect-[16/9] w-full overflow-hidden bg-muted">
+          <div className="w-full overflow-hidden">
             <img
               src={src}
               alt=""
@@ -146,7 +146,7 @@ function RightsNewsCard({
               referrerPolicy="no-referrer"
               width={640}
               height={360}
-              className="block h-full w-full object-contain"
+              className="block h-auto max-h-96 w-full object-contain"
               onError={() => setImgFailed(true)}
             />
           </div>
