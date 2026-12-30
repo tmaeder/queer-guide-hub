@@ -1,3 +1,4 @@
+import { knowledgeFormat } from '@/lib/knowledge/indexPolicy';
 export type KnowledgeSectionId =
   | 'identity'
   | 'sex-relationships'
@@ -169,6 +170,7 @@ export function knowledgeSectionForTag(tag: {
 }
 
 export function isKnowledgeArticle(tag: {
+  slug?: string;
   publication_role?: string | null;
   knowledge_published_at?: string | null;
   verification_status?: string | null;
@@ -177,6 +179,7 @@ export function isKnowledgeArticle(tag: {
   entity_kind?: string | null;
 }) {
   return (
+    knowledgeFormat(tag.slug ?? '') !== 'hidden' &&
     (tag.publication_role === 'article' ||
       (tag.publication_role === 'utility' &&
         Boolean(tag.knowledge_published_at) &&

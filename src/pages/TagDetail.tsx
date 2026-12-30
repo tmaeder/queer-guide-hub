@@ -1,3 +1,6 @@
+import { knowledgeRedirect, termsByArticle } from '@/lib/knowledge/indexPolicy';
+import { ArticleTerms } from '@/components/knowledge/ArticleTerms';
+import { ArticleGuide } from '@/components/knowledge/ArticleGuide';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 import { KnowledgeCover, COVER_CONTENT } from '@/components/knowledge/KnowledgeSectionIntro';
 import { SEX_RELATIONSHIP_SECTIONS } from '@/lib/sexRelationshipPhotos';
@@ -235,7 +238,7 @@ export default function TagDetail() {
   //
   // It runs BEFORE the query rather than after it: firing on the result would fetch a tag we are
   // about to leave, and would flash its page first.
-  const placeRedirect = placeTagRedirect(slug);
+  const placeRedirect = knowledgeRedirect(slug, window.location.search) ?? placeTagRedirect(slug);
   useEffect(() => {
     if (placeRedirect) navigate(placeRedirect, { replace: true });
   }, [placeRedirect, navigate]);
@@ -821,6 +824,7 @@ export default function TagDetail() {
         />
       )}
 
+      <ArticleGuide slug={tag.slug} />
       {tag.long_description && (
         <section id="about" className={`${SECTION_SCROLL_MARGIN} knowledge-bento-prose`}>
           {wiki ? (
@@ -835,6 +839,9 @@ export default function TagDetail() {
             />
           ) : null}
         </section>
+      )}
+      {termsByArticle.has(tag.slug) && (
+        <ArticleTerms key={tag.slug} slug={tag.slug} affirmed={ageAffirmation.affirmed} />
       )}
     </>
   );

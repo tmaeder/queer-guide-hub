@@ -1,3 +1,4 @@
+import { knowledgeFormat, articleByTerm } from '@/lib/knowledge/indexPolicy';
 import { knowledgeSectionForCategory, isKnowledgeArticle } from '@/config/knowledgeSections';
 /**
  * /tags — the LGBTQ+ glossary index.
@@ -187,7 +188,22 @@ export default function TagsIndex() {
   );
 
   // ── The single indexing pass ────────────────────────────────────────────
+  const format = searchParams.get('format') ?? 'all';
   const { entries, byId, termCount } = useMemo(() => {
+    const subterms = new Map<string, string[]>();
+    for (const child of allTags ?? []) {
+      const parent = articleByTerm.get(child.slug);
+      if (
+        !parent ||
+        (!affirmed &&
+          (child.is_adult ||
+            child.categories?.some(
+              (c) => safeMode.isAdultCategory(c.name) || safeMode.isAdultCategory(c.parent_name),
+            )))
+      )
+        continue;
+      subterms.set(parent, [...(subterms.get(parent) ?? []), child.name, child.slug]);
+    }
     const list: TagIndexEntry[] = (allTags ?? []).filter(isKnowledgeArticle).map((tag) => {
       const categoryNames = [
         ...(tag.categories?.map((c) => c.name) ?? []),
@@ -196,7 +212,8 @@ export default function TagsIndex() {
       const primary = tag.categories?.find((c) => c.is_primary) ?? tag.categories?.[0];
       return {
         tag,
-        haystack: `${tag.name} ${tag.slug} ${tag.description ?? ''}`.toLowerCase(),
+        haystack:
+          `${tag.name} ${tag.slug} ${tag.description ?? ''} ${(subterms.get(tag.slug) ?? []).join(' ')}`.toLowerCase(),
         letter: letterFor(tag.name),
         parentName: primary?.parent_name ?? primary?.name ?? null,
         stopSlug: primary?.slug ?? null,
@@ -209,7 +226,7 @@ export default function TagsIndex() {
       termCount: list.filter((e) => KIND_FILTER_MATCHES.concept.has(e.tag.entity_kind ?? 'concept'))
         .length,
     };
-  }, [allTags]);
+  }, [allTags, affirmed, safeMode]);
 
   // ── Category scope, from the path ───────────────────────────────────────
   const scope = useMemo(() => {
@@ -257,6 +274,11 @@ export default function TagsIndex() {
   const browseEntries = useMemo(
     () =>
       entries.filter((e) => {
+        if (
+          ['article', 'glossary', 'reference'].includes(format) &&
+          knowledgeFormat(e.tag.slug) !== format
+        )
+          return false;
         const entityKind = e.tag.entity_kind ?? 'concept';
         // Proper names and places are not glossary content — never on the
         // public index. Place tags redirect to /city or /country.
@@ -267,7 +289,7 @@ export default function TagsIndex() {
         if (hideAdult && (e.tag.is_adult || safeMode.shouldHide(e.categoryNames))) return false;
         return true;
       }),
-    [entries, hideAdult, safeMode, state.kind],
+    [entries, hideAdult, safeMode, state.kind, format],
   );
 
   const base = useMemo(() => browseEntries.filter(inScope), [browseEntries, inScope]);
@@ -460,6 +482,32 @@ export default function TagsIndex() {
   const displayView = state.view;
   const filterControls = (
     <>
+      <div className="mb-4 flex flex-wrap gap-2">
+        {(['all', 'article', 'glossary', 'reference'] as const).map((key) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={key === format}
+            className="rounded-element border border-border-hairline px-4 py-2 text-13 font-semibold aria-pressed:bg-foreground aria-pressed:text-background"
+            onClick={() =>
+              setSearchParams((prev) => {
+                const next = new URLSearchParams(prev);
+                if (key === 'all') next.delete('format');
+                else next.set('format', key);
+                next.delete('letter');
+                return next;
+              })
+            }
+          >
+            {t(
+              'knowledge.formats.' + key,
+              { all: 'All', article: 'Articles', glossary: 'Glossary', reference: 'Reference' }[
+                key
+              ],
+            )}
+          </button>
+        ))}
+      </div>
       <TagsFilterSpine
         contained
         q={state.q}

@@ -1,5 +1,11 @@
 {
   "knowledge": {
+    "formats": {
+      "all": "Tudo",
+      "article": "Artigos",
+      "glossary": "Glossário",
+      "reference": "Referências"
+    },
     "directory": {
       "personal": "Vida pessoal",
       "culture": "Cultura e história",
