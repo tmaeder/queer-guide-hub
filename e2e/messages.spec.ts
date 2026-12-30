@@ -665,25 +665,64 @@ test.describe('/messages — unified inbox (signed in)', () => {
   test('responsive: selecting an item swaps the rail for the detail pane on mobile', async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await gotoInbox(page);
-    await tab(page, /^mail\b/i).click();
-    // A mail item, not the seeded alert: a notification with a target navigates
-    // away instead of opening the detail pane.
-    const item = await requireRailItem(page, SEED.mailOpen);
-    // The list scrolls with the page: a second scroller inside it cuts rows off.
-    const hidden = await item.evaluate((el) => {
-      const list = el.closest('[data-radix-scroll-area-viewport]');
-      return list ? list.scrollHeight - list.clientHeight : null;
+    // Use a browser-local long rail, not whatever real messages happen to be
+    // present. The existing test-owned detail fixture and write guard stay intact.
+    const rows = Array.from({ length: 24 }, (_, i) => ({
+      id: `e2e00003-0000-4000-8000-${i.toString(16).padStart(12, '0')}`,
+      direction: 'inbound',
+      subject: `Synthetic scroll fixture ${i}`,
+      snippet: 'Browser-only fixture',
+      email_date: new Date(Date.UTC(2026, 0, 2, 0, 0, 24 - i)).toISOString(),
+      is_read: true,
+    }));
+    rows.push({
+      id: SEED.mailOpenId,
+      direction: 'inbound',
+      subject: SEED.mailOpen,
+      snippet: 'Browser-only fixture',
+      email_date: '2026-01-01T00:00:00Z',
+      is_read: true,
     });
-    expect(hidden).toBe(0);
+    await page.route(
+      (url) =>
+        url.pathname === '/rest/v1/mailbox_emails' &&
+        url.searchParams.get('owner_id') === `eq.${SEED.ownerId}` &&
+        url.searchParams.get('folder') === 'in.(inbox,sent)' &&
+        url.searchParams.get('select') === 'id,direction,subject,snippet,email_date,is_read',
+      async (route) => {
+        if (route.request().method() !== 'GET') return route.fallback();
+        await route.fulfill({
+          status: 200,
+          headers: { 'access-control-allow-origin': '*' },
+          json: rows,
+        });
+      },
+    );
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoInbox(page, '?filter=mail');
+    const item = await requireRailItem(page, SEED.mailOpen);
+    await expect(page.getByText('Synthetic scroll fixture 0', { exact: true })).toBeVisible();
+    // The long list must use document scrolling, rather than a second hidden scroller.
+    const railOverflow = () =>
+      item.evaluate((el) => {
+        const list = el.closest('[data-radix-scroll-area-viewport]');
+        return list ? list.scrollHeight - list.clientHeight : null;
+      });
+    expect(await railOverflow()).toBe(0);
+    await item.scrollIntoViewIfNeeded();
+    const previous = await page.evaluate(() => window.scrollY);
+    expect(previous).toBeGreaterThan(0);
     await item.click();
     // Detail pane shows the email + a mobile Back control.
     // Exact match avoids colliding with the global "Contribute to Queer Guide" FAB (…back).
     const back = page.getByRole('button', { name: 'Back', exact: true });
     await expect(back).toBeVisible({ timeout: 15_000 });
     await back.click();
-    // Rail returns: the filter tabs are visible again.
     await expect(tab(page, /^mail\b/i)).toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(previous, 0);
+
+    // Desktop retains its internal rail scroll area.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect.poll(railOverflow).toBeGreaterThan(0);
   });
 });

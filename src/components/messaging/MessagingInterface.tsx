@@ -88,6 +88,7 @@ export const MessagingInterface = ({
 
   /** Open one conversation in the reading pane, clearing every other selection. */
   const openConversation = (conversationId: string) => {
+    rememberListPosition();
     setComposing(null);
     const next = new URLSearchParams(searchParams);
     next.set('conversation', conversationId);
@@ -117,6 +118,7 @@ export const MessagingInterface = ({
   const { toast } = useToast();
   const navigate = useLocalizedNavigate();
   const handleSelect: typeof selectItem = (item) => {
+    rememberListPosition();
     setComposing(null);
     // A notification with somewhere to go opens it, like the header popover.
     // The detail card only repeated the title above a button to the same page.
@@ -153,10 +155,18 @@ export const MessagingInterface = ({
     clearSelection();
   };
   const compose = (kind: 'message' | 'email') => {
+    rememberListPosition();
     clearSelection();
     setComposing(kind);
   };
   const showPane = Boolean(selected || composing);
+  // Only mobile uses document scrolling. Capture the actual position before
+  // an explicit selection can remove the list, even if scroll is still queued.
+  const listScrollRef = useRef<number | null>(null);
+  const rememberListPosition = () => {
+    if (!showPane && window.matchMedia('(max-width: 767px)').matches)
+      listScrollRef.current = Math.max(0, window.scrollY);
+  };
   const unreadOnly = searchParams.get('unread') === '1';
   const filteredItems = visibleItems
     .filter((item) => {
@@ -182,17 +192,19 @@ export const MessagingInterface = ({
     return host;
   });
   const detailOpen = showPane;
-  // On phones the list scrolls with the page, and opening an item takes the
-  // list out of the page. Remember where it was for the way back.
-  const listScrollRef = useRef(0);
+  // On phones the list scrolls with the page; desktop keeps its own rail.
   useLayoutEffect(() => {
     mountRef.current?.appendChild(workspaceHost);
     if (!detailOpen) {
-      if (listScrollRef.current > 0 && window.matchMedia('(max-width: 767px)').matches)
-        window.scrollTo({ top: listScrollRef.current, behavior: 'instant' });
+      const media = window.matchMedia('(max-width: 767px)');
       const remember = () => {
-        listScrollRef.current = window.scrollY;
+        if (media.matches) listScrollRef.current = Math.max(0, window.scrollY);
       };
+      if (media.matches) {
+        if (listScrollRef.current !== null)
+          window.scrollTo({ top: listScrollRef.current, behavior: 'instant' });
+        else remember();
+      }
       window.addEventListener('scroll', remember, { passive: true });
       return () => {
         window.removeEventListener('scroll', remember);
