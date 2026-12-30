@@ -54,7 +54,7 @@ export function PrideScroller() {
                 key={event.id}
                 className="card-lift relative w-[260px] shrink-0 snap-start overflow-hidden rounded-container bg-card shadow-soft"
               >
-                <Image backdrop src={event.images?.[0]} alt="" aspect="card" />
+                <Image src={event.images?.[0]} alt="" aspect="card" />
                 <div className="p-4">
                   {start && (
                     <span className="float-left me-4 grid min-w-12 place-items-center rounded-element bg-muted px-2 py-1 text-center leading-none shadow-soft">

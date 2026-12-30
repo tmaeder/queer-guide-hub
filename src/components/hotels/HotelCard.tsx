@@ -77,7 +77,6 @@ function HotelCardImpl({ hotel, loading = false }: HotelCardProps) {
           <div className="group group/card overflow-hidden rounded-container bg-card transition-colors duration-normal h-full flex flex-col">
             {/* Image */}
             <Image
-              backdrop
               src={imageUrl}
               alt={hotelName}
               aspect="card"

@@ -295,13 +295,7 @@ function ChipGroup<T extends string>({
                 }`}
               >
                 {option.image ? (
-                  <Image
-                    src={option.image}
-                    alt=""
-                    aspect="square"
-                    frameClassName="w-full"
-                    backdrop
-                  />
+                  <Image src={option.image} alt="" aspect="card" frameClassName="w-full" />
                 ) : null}
                 <span className="mt-2 flex items-center gap-2 px-2 text-15 font-bold leading-tight break-words hyphens-auto">
                   {option.icon && <option.icon size={16} aria-hidden className="shrink-0" />}
@@ -1230,7 +1224,7 @@ export function PersonalisedTripPackages() {
                                 <img
                                   src={stay.imageUrl}
                                   alt=""
-                                  className="h-16 w-[72px] rounded-element object-contain"
+                                  className="h-auto max-h-24 w-[72px] rounded-element object-contain"
                                   loading="lazy"
                                 />
                               ) : (
