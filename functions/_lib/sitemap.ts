@@ -1,12 +1,8 @@
 /**
  * Shared helpers for the dynamic sitemap functions.
- * Pulls slugs from Supabase via PostgREST. NOTE: `fetchRows` PREFERS the
- * service-role key when present (see below), which BYPASSES RLS — it only
- * falls back to the anon key. So row-level visibility rules (e.g. the safety
- * layer's `safety_gated` gate) are NOT enforced automatically here (only
- * `events.is_public` is); callers
- * that read gated tables (venues/events) must add an explicit
- * `safety_gated=eq.false` filter.
+ * Venues and organisations use visitor permissions so directory decisions
+ * apply to page metadata, redirects, listings and sitemaps. Other tables
+ * may use the service role and need explicit visibility filters.
  */
 import { SITE_ORIGIN } from './routeMeta';
 import { trimTrailingSlashes } from '../../src/lib/trimTrailingSlashes';
@@ -110,7 +106,7 @@ export const SITEMAP_MAX_URLS = 50_000;
  * guarantee across separate LIMIT/OFFSET queries, so paging an unordered
  * relation can repeat and skip rows. Every table read here has an `id`.
  *
- * NOTE: prefers the service-role key, which BYPASSES RLS — see the file header.
+ * See the file header for the role used per table.
  * Visibility/safety filters must be explicit in `filter`.
  */
 export async function fetchRows(
@@ -122,7 +118,10 @@ export async function fetchRows(
   order = 'id.asc',
 ): Promise<Row[]> {
   if (!env.SUPABASE_URL) return [];
-  const key = env.SUPABASE_SERVICE_ROLE_KEY ?? env.SUPABASE_ANON_KEY;
+  const directory = table === 'venues' || table === 'organizations';
+  const key = directory
+    ? env.SUPABASE_ANON_KEY
+    : (env.SUPABASE_SERVICE_ROLE_KEY ?? env.SUPABASE_ANON_KEY);
   if (!key) return [];
   const base = `${trimTrailingSlashes(env.SUPABASE_URL)}/rest/v1/${table}`;
   const rows: Row[] = [];
