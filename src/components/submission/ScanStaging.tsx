@@ -80,7 +80,7 @@ function PageTile({
           <img
             src={page.previewUrl}
             alt={`${label}: ${page.fileName}`}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-contain"
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-0.5 px-0.5 text-center">
@@ -377,7 +377,7 @@ export function ScanProgress({
             return (
               <li key={g.id} className="flex items-center gap-4 text-sm">
                 <span className="h-10 w-8 shrink-0 overflow-hidden rounded-badge bg-muted">
-                  {cover && <img src={cover} alt="" className="h-full w-full object-cover" />}
+                  {cover && <img src={cover} alt="" className="h-full w-full object-contain" />}
                 </span>
                 <span className="min-w-0 flex-1 truncate">
                   {t('contribute.scan.flyerN', { n: gi + 1, defaultValue: 'Flyer {{n}}' })}

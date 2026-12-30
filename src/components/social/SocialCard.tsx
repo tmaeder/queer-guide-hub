@@ -66,7 +66,7 @@ export function SocialCards({ links, className }: SocialCardsProps) {
                   src={avatar}
                   alt=""
                   loading="lazy"
-                  className="h-10 w-10 shrink-0 rounded-full object-cover"
+                  className="h-10 w-10 shrink-0 rounded-full object-contain"
                 />
               ) : (
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted">
