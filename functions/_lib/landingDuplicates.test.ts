@@ -265,3 +265,99 @@ describe('Pride landing dates distinguish projected months from confirmed calend
     if (path.endsWith('/europe')) expect(query.get('country')).toContain('"DE"');
   });
 });
+
+describe('Pride landing confirmed dates use event-local calendar day', () => {
+  const fixtures = [
+    // Exact public Midsumma event, Jan 31 10:00–15:00 AEDT.
+    event('midsumma', '2027-01-30T23:00:00Z', {
+      end_date: '2027-01-31T04:00:00Z',
+      timezone: 'Australia/Melbourne',
+    }),
+    event('day-marker', '2027-06-18T00:00:00Z', {
+      timezone: 'America/Los_Angeles',
+      start_precision: 'day',
+    }),
+    event('legacy-day', '2027-06-19T00:00:00Z', {
+      end_date: '2027-06-19T23:59:00Z',
+      timezone: 'America/Los_Angeles',
+    }),
+    event('real-midnight', '2027-06-20T00:00:00Z', {
+      timezone: 'America/Los_Angeles',
+      start_precision: 'minute',
+    }),
+    event('before-dst-switch', '2027-11-07T04:30:00Z', {
+      timezone: 'America/New_York',
+      start_precision: 'datetime',
+    }),
+    event('after-dst-switch', '2027-11-08T04:30:00Z', {
+      timezone: 'America/New_York',
+      start_precision: 'datetime',
+    }),
+    event('unknown-zone', '2027-06-21T23:30:00Z', { timezone: null }),
+    event('invalid-zone', '2027-06-22T23:30:00Z', { timezone: 'Not/AZone' }),
+    event('projected-month', '2027-05-31T23:00:00Z', {
+      timezone: 'Australia/Melbourne',
+      date_status: 'projected',
+    }),
+  ];
+
+  it.each(['/pride/2027', '/pride/2027/world', '/pride/2027/region/oceania', '/pride/2027/boston'])(
+    '%s preserves source precision, timezone, projected date and exact card links',
+    async (path) => {
+      const querySelections: string[][] = [];
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async (input: string) => {
+          const url = new URL(input);
+          if (url.pathname.endsWith('/cities'))
+            return new Response(JSON.stringify([{ id: 'c1', name: 'Boston', slug: 'boston' }]));
+          const selected = url.searchParams.get('select')?.split(',') ?? [];
+          querySelections.push(selected);
+          return new Response(
+            JSON.stringify(
+              fixtures.map((fixture) =>
+                Object.fromEntries(
+                  Object.entries({
+                    date_status: 'confirmed',
+                    ...fixture,
+                  }).filter(([key]) =>
+                    selected.some((field) => field === key || field.startsWith(key + ':')),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }),
+      );
+      const html = await (await resolveLandingRoute(env, path))!.text();
+      const expected = [
+        ['midsumma', '2027-01-31'],
+        ['day-marker', '2027-06-18'],
+        ['legacy-day', '2027-06-19'],
+        ['real-midnight', '2027-06-19'],
+        ['before-dst-switch', '2027-11-07'],
+        ['after-dst-switch', '2027-11-07'],
+        ['unknown-zone', '2027-06-21'],
+        ['invalid-zone', '2027-06-22'],
+        ['projected-month', 'Expected May 2027'],
+      ];
+      for (const [slug, label] of expected) {
+        expect(html).toContain(
+          `<a href="/events/${slug}">Title ${slug}</a></h3><div class="meta">${label}`,
+        );
+      }
+      expect(querySelections).toHaveLength(1);
+      expect(querySelections[0]).toEqual(
+        expect.arrayContaining([
+          'start_date',
+          'end_date',
+          'date_status',
+          'timezone',
+          'start_precision:field_provenance->start_date->>precision',
+          'end_precision:field_provenance->end_date->>precision',
+        ]),
+      );
+      expect(querySelections[0]).not.toContain('field_provenance');
+    },
+  );
+});
