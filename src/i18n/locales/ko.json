@@ -1,5 +1,11 @@
 {
   "knowledge": {
+    "formats": {
+      "all": "전체",
+      "article": "문서",
+      "glossary": "용어집",
+      "reference": "참고 자료"
+    },
     "directory": {
       "personal": "개인의 삶",
       "culture": "문화와 역사",

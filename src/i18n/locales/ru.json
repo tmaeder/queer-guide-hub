@@ -1,5 +1,11 @@
 {
   "knowledge": {
+    "formats": {
+      "all": "Все",
+      "article": "Статьи",
+      "glossary": "Глоссарий",
+      "reference": "Справочник"
+    },
     "directory": {
       "personal": "Личная жизнь",
       "culture": "Культура и история",

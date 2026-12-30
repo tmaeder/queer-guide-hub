@@ -1,5 +1,11 @@
 {
   "knowledge": {
+    "formats": {
+      "all": "全部",
+      "article": "文章",
+      "glossary": "术语表",
+      "reference": "参考资料"
+    },
     "directory": {
       "personal": "个人生活",
       "culture": "文化与历史",

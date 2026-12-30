@@ -1,5 +1,11 @@
 {
   "knowledge": {
+    "formats": {
+      "all": "الكل",
+      "article": "مقالات",
+      "glossary": "مسرد",
+      "reference": "مراجع"
+    },
     "directory": {
       "personal": "الحياة الشخصية",
       "culture": "الثقافة والتاريخ",

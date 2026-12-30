@@ -1,5 +1,11 @@
 {
   "knowledge": {
+    "formats": {
+      "all": "Alle",
+      "article": "Artikel",
+      "glossary": "Kurzglossar",
+      "reference": "Fachwissen"
+    },
     "directory": {
       "personal": "Persönliches Leben",
       "culture": "Kultur & Geschichte",

@@ -1,5 +1,11 @@
 {
   "knowledge": {
+    "formats": {
+      "all": "すべて",
+      "article": "記事",
+      "glossary": "用語集",
+      "reference": "参考資料"
+    },
     "directory": {
       "personal": "自分のこと",
       "culture": "文化と歴史",
