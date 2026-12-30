@@ -142,6 +142,7 @@ jobs:
           python3 supabase/tests/isolated/run_review_location_prefill.py
           python3 supabase/tests/isolated/run_review_proposal_groups.py
           python3 supabase/tests/isolated/run_venue_geographic_identity_guard.py
+          PATH="$PG_BIN:$PATH" python3 supabase/tests/isolated/run_caba_region_only.py
           python3 supabase/tests/isolated/run_venue_event_organization_repair.py
           python3 supabase/tests/isolated/run_neutral_category_evidence.py
           python3 supabase/tests/isolated/run_review_quality_cache_locks.py
