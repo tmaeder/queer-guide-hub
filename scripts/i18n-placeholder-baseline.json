@@ -1,34 +1,34 @@
 {
   "locales": {
     "ar": {
-      "placeholders": 407,
+      "placeholders": 215,
       "extra": 29,
-      "english": 95
+      "english": 74
     },
     "de": {
-      "placeholders": 371,
+      "placeholders": 194,
       "extra": 29,
-      "english": 88
+      "english": 67
     },
     "es": {
-      "placeholders": 407,
+      "placeholders": 215,
       "extra": 29,
-      "english": 87
+      "english": 66
     },
     "fr": {
-      "placeholders": 407,
+      "placeholders": 215,
       "extra": 29,
-      "english": 87
+      "english": 66
     },
     "it": {
-      "placeholders": 407,
+      "placeholders": 215,
       "extra": 29,
-      "english": 87
+      "english": 66
     },
     "ja": {
-      "placeholders": 407,
+      "placeholders": 215,
       "extra": 29,
-      "english": 95
+      "english": 74
     },
     "ko": {
       "placeholders": 0,
@@ -36,19 +36,19 @@
       "english": 69
     },
     "pt": {
-      "placeholders": 407,
+      "placeholders": 215,
       "extra": 29,
-      "english": 87
+      "english": 66
     },
     "ru": {
-      "placeholders": 407,
+      "placeholders": 215,
       "extra": 29,
-      "english": 88
+      "english": 67
     },
     "zh": {
-      "placeholders": 407,
+      "placeholders": 215,
       "extra": 29,
-      "english": 95
+      "english": 74
     }
   }
 }

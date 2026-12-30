@@ -6555,10 +6555,14 @@
       "past": "지난 프라이드",
       "today": "오늘",
       "tomorrow": "내일",
-      "inDays": "{{count}} 일 후",
-      "inWeeks": "{{count}} 주 후",
-      "inMonths": "{{count}} 개월 후",
-      "inYears": "{{count}} 년 후"
+      "inDays_one": "{{count}} 일 후",
+      "inDays_other": "{{count}} 일 후",
+      "inWeeks_one": "{{count}} 주 후",
+      "inWeeks_other": "{{count}} 주 후",
+      "inMonths_one": "{{count}} 개월 후",
+      "inMonths_other": "{{count}} 개월 후",
+      "inYears_one": "{{count}} 년 후",
+      "inYears_other": "{{count}} 년 후"
     },
     "spotlight": {
       "eyebrow": "스포트라이트",
