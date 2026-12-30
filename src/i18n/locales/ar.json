@@ -2487,22 +2487,22 @@
       "unlocked": "تم فتح: {{name}}",
       "fallback": "إنجاز جديد"
     },
-    "closed": "[AR] Closed",
-    "openNow": "[AR] Open now",
-    "locationUnknown": "[AR] Location unknown",
+    "closed": "مغلق",
+    "openNow": "مفتوح الآن",
+    "locationUnknown": "الموقع غير معروف",
     "detail": {
-      "eyebrow": "[AR] Venue",
-      "closed": "[AR] Permanently closed",
+      "eyebrow": "مكان",
+      "closed": "مغلق نهائيًا",
       "temporarilyClosed": "مغلق مؤقتًا",
       "presumedClosed": "يُرجّح أنه مغلق",
       "section": {
-        "about": "[AR] About",
-        "hours": "[AR] Opening hours",
+        "about": "نبذة",
+        "hours": "ساعات العمل",
         "access": "[AR] Access",
-        "whatsOn": "[AR] What's on here",
-        "signals": "[AR] Visitor signals",
-        "reviews": "[AR] Reviews",
-        "photos": "[AR] Photos",
+        "whatsOn": "ما يحدث هنا",
+        "signals": "إشارات الزوار",
+        "reviews": "المراجعات",
+        "photos": "الصور",
         "location": "الموقع والتواصل",
         "upcomingEvents": "الفعاليات القادمة"
       },
@@ -2615,8 +2615,8 @@
     "featured": "مميز",
     "reviews": "المراجعات",
     "adultBadge": "[AR] 18+",
-    "adBadge": "[AR] Ad",
-    "outOfStock": "[AR] Out of stock",
+    "adBadge": "إعلان",
+    "outOfStock": "نفد المخزون",
     "queerOwnedBadge": "[AR] Queer-owned",
     "showAdultMakerListings": "عرض الإدراجات المخصصة للبالغين (18+)",
     "noBrandListings": "لا تظهر أي إدراجات وفق إعداداتك الحالية.",
@@ -4110,8 +4110,8 @@
         "title": "لا توجد فنادق تطابق فلاترك",
         "body": "حاول تعديل الفلاتر أو البحث لرؤية نتائج أكثر."
       },
-      "eyebrow": "Where to sleep",
-      "planTrip": "Plan a trip"
+      "eyebrow": "أين تنام",
+      "planTrip": "خطّط لرحلة"
     },
     "hotelDetail": {
       "loadFailed": "تعذّر تحميل تفاصيل الفندق.",
@@ -4199,21 +4199,21 @@
       "exploreCta": "وجهات صديقة لمجتمع الميم",
       "exploreDescription": "مدن ودول مع معلومات السلامة والأدلة.",
       "hotels": {
-        "typeLabel": "Type",
-        "priceMin": "Min €",
-        "priceMax": "Max €",
-        "priceUnavailable": "Price on request",
-        "clearFilters": "Clear filters",
-        "noResultsWithFilters": "No hotels match your filters in {{city}}.",
+        "typeLabel": "النوع",
+        "priceMin": "من (€)",
+        "priceMax": "إلى (€)",
+        "priceUnavailable": "السعر عند الطلب",
+        "clearFilters": "مسح الفلاتر",
+        "noResultsWithFilters": "لا توجد فنادق تطابق الفلاتر في {{city}}.",
         "type": {
-          "all": "Any type",
-          "hotel": "Hotel",
-          "boutique": "Boutique Hotel",
+          "all": "أي نوع",
+          "hotel": "فندق",
+          "boutique": "فندق بوتيك",
           "bnb": "B&B",
-          "hostel": "Hostel",
-          "guesthouse": "Guesthouse",
-          "apartment": "Apartment",
-          "resort": "Resort"
+          "hostel": "نُزل شبابي",
+          "guesthouse": "بيت ضيافة",
+          "apartment": "شقة",
+          "resort": "منتجع"
         }
       },
       "hero": {
@@ -4261,8 +4261,8 @@
         "title": "احجز مباشرة",
         "subtitle": "ابحث عن رحلات وفنادق وأنشطة — دون الحاجة لرحلة.",
         "headline": "احجز بدون رحلة",
-        "tripContext": "[AR] Searching for your {{city}} trip",
-        "tripContextChange": "[AR] change"
+        "tripContext": "بحث لرحلتك إلى {{city}}",
+        "tripContextChange": "تغيير"
       },
       "plan": {
         "switchTrip": "تبديل الرحلة النشطة"
@@ -4270,42 +4270,42 @@
       "lede": "[AR] Pick a place, build the trip, book the pieces — with the legal picture built in.",
       "activeLede": "واصل استكشاف {{city}} وأضف الأماكن والفعاليات مباشرة إلى رحلتك النشطة.",
       "sections": {
-        "plan": "[AR] Plan your trip",
-        "planKicker": "[AR] The planner",
-        "map": "[AR] See the map",
-        "mapKicker": "[AR] Destinations at a glance",
-        "inspiration": "[AR] Where to go",
-        "inspirationKicker": "[AR] Destinations",
-        "villages": "[AR] Neighborhoods",
-        "villagesKicker": "[AR] Queer villages worldwide",
-        "pride": "[AR] Pride season",
-        "book": "[AR] Getting there",
-        "bookKicker": "[AR] Flights and stays",
+        "plan": "خطّط لرحلتك",
+        "planKicker": "المخطِّط",
+        "map": "اعرض الخريطة",
+        "mapKicker": "الوجهات في لمحة",
+        "inspiration": "إلى أين تذهب",
+        "inspirationKicker": "الوجهات",
+        "villages": "الأحياء",
+        "villagesKicker": "الأحياء الكويرية حول العالم",
+        "pride": "موسم الفخر",
+        "book": "الوصول",
+        "bookKicker": "رحلات طيران وإقامة",
         "safety": "[AR] Know before you go",
         "safetyKicker": "[AR] The legal picture",
         "cruises": "رحلات بحرية"
       },
       "map": {
-        "fullMap": "[AR] Full map with venues and filters",
-        "openFull": "[AR] Open the full map"
+        "fullMap": "الخريطة الكاملة مع الأماكن والمرشحات",
+        "openFull": "فتح الخريطة الكاملة"
       },
       "goNow": {
-        "kicker": "[AR] This month",
-        "heading": "[AR] Go now — {{month}}",
-        "trending": "[AR] Trending now"
+        "kicker": "هذا الشهر",
+        "heading": "اذهب الآن، {{month}}",
+        "trending": "الأكثر رواجًا الآن"
       },
       "cover": {
-        "kicker": "[AR] Cover story",
-        "read": "[AR] Read the guide",
+        "kicker": "قصة الغلاف",
+        "read": "اقرأ الدليل",
         "label": "وجهات مقترحة",
         "previous": "الاقتراح السابق",
         "next": "الاقتراح التالي"
       },
       "destinations": {
-        "empty": "[AR] No destinations match this filter."
+        "empty": "لا توجد وجهات تطابق هذا المرشح."
       },
-      "collections": "[AR] Collections",
-      "trending": "[AR] Trending now",
+      "collections": "المجموعات",
+      "trending": "الأكثر رواجًا الآن",
       "cruises": {
         "all": "كل الرحلات البحرية الكويرية"
       },
@@ -4471,7 +4471,7 @@
         },
         "stayType": {
           "hotel": "فنادق",
-          "bnb": "B&Bs",
+          "bnb": "مبيت وإفطار",
           "apartment": "شقق",
           "hostel": "نُزل"
         },
@@ -4590,8 +4590,8 @@
       "signInList": "أنشئ حساباً مجانياً لإدراج نشاطك التجاري.",
       "signInFavorites": "يرجى تسجيل الدخول لحفظ المفضلة.",
       "loadError": "حدث خطأ أثناء تحميل السوق. يرجى المحاولة مرة أخرى.",
-      "emptyFiltersTitle": "No listings match these filters.",
-      "emptyFiltersDescription": "Try clearing filters or broadening your search."
+      "emptyFiltersTitle": "لا توجد منتجات تطابق هذه الفلاتر.",
+      "emptyFiltersDescription": "جرّب مسح الفلاتر أو توسيع البحث."
     },
     "marketplaceDetail": {
       "notFound": "العنصر غير موجود",
@@ -4632,20 +4632,20 @@
       "emptyDescription": "عد لاحقاً.",
       "previous": "السابق",
       "next": "التالي",
-      "filteredEmptyTitle": "No news matches your filters.",
-      "filteredEmptyDescription": "Reset filters or try another topic.",
-      "resetFilters": "Reset filters",
-      "filterSearch": "Search",
-      "filterCategory": "Category",
-      "filterSource": "Source",
-      "filterFeatured": "Featured only",
-      "trendingTags": "Trending",
-      "minRead": "min read",
-      "share": "Share",
-      "linkCopied": "Link copied",
-      "density": "Density",
-      "comfortable": "Comfortable",
-      "compact": "Compact",
+      "filteredEmptyTitle": "لا توجد أخبار تطابق الفلاتر.",
+      "filteredEmptyDescription": "أعد ضبط الفلاتر أو جرّب موضوعًا آخر.",
+      "resetFilters": "إعادة ضبط الفلاتر",
+      "filterSearch": "بحث",
+      "filterCategory": "الفئة",
+      "filterSource": "المصدر",
+      "filterFeatured": "المميّزة فقط",
+      "trendingTags": "رائج",
+      "minRead": "د قراءة",
+      "share": "مشاركة",
+      "linkCopied": "تم نسخ الرابط",
+      "density": "الكثافة",
+      "comfortable": "مريح",
+      "compact": "مضغوط",
       "archiveTitle": "أرشيف الأخبار",
       "archiveLede": "اقرأ تقارير LGBTQ+ من حول العالم أو ابحث عن خبر.",
       "categoriesLabel": "تصنيفات الأخبار",
@@ -4880,7 +4880,7 @@
     },
     "groupDetail": {
       "signInRequired": "يرجى تسجيل الدخول لعرض تفاصيل المجموعة.",
-      "openInMessages": "[AR] Open in Messages",
+      "openInMessages": "فتح في الرسائل",
       "about": {
         "title": "قبل أن تنضم",
         "organisers": "المنظّمون",
@@ -4953,14 +4953,14 @@
       "emptyTitle": "خلاصتك فارغة",
       "emptyDescription": "تابع أشخاصاً ومجموعات لمشاهدة منشوراتهم هنا.",
       "createFirstPost": "أنشئ أول منشور",
-      "subtitle": "Posts, stories, and conversations from the LGBTQ+ community. Share your thoughts and see what's happening around you.",
-      "signInToPost": "Sign in to share posts, like, and comment.",
-      "searchEmptyTitle": "No posts match your search",
-      "searchEmptyDescription": "Try a different keyword or clear the search to see everything.",
-      "clearSearch": "Clear search",
-      "loadMore": "Load more",
-      "errorTitle": "We couldn't load the feed",
-      "errorDescription": "Something went wrong while loading community posts. Check your connection and try again.",
+      "subtitle": "منشورات وقصص ومحادثات من مجتمع الميم. شارك أفكارك واطّلع على ما يحدث حولك.",
+      "signInToPost": "سجّل الدخول للنشر والإعجاب والتعليق.",
+      "searchEmptyTitle": "لا توجد منشورات تطابق بحثك",
+      "searchEmptyDescription": "جرّب كلمة أخرى أو امسح البحث لعرض كل شيء.",
+      "clearSearch": "مسح البحث",
+      "loadMore": "تحميل المزيد",
+      "errorTitle": "تعذّر تحميل المنشورات",
+      "errorDescription": "حدث خطأ أثناء تحميل منشورات المجتمع. تحقق من الاتصال وحاول مرة أخرى.",
       "eyebrow": "المجتمع"
     },
     "notFound": {
@@ -6802,9 +6802,9 @@
       "lifeExpectancy": "متوسط العمر المتوقع",
       "literacy": "معدل الإلمام بالقراءة",
       "income": "مستوى الدخل",
-      "venues": "[AR] Venues",
-      "events": "[AR] Upcoming events",
-      "weather": "[AR] Now in {{city}}"
+      "venues": "الأماكن",
+      "events": "الفعاليات القادمة",
+      "weather": "الآن في {{city}}"
     },
     "cities": {
       "emptyTitle": "لا مدن بعد",
@@ -6871,18 +6871,18 @@
       "deathPenaltyPossible": "[AR] death penalty possible, no legal certainty"
     },
     "planTripHighRisk": "[AR] Plan carefully — safety briefing included",
-    "eyebrow": "[AR] Country",
-    "sections": "[AR] Sections",
-    "openMap": "[AR] Open the full map",
+    "eyebrow": "البلد",
+    "sections": "الأقسام",
+    "openMap": "فتح الخريطة الكاملة",
     "census": {
-      "cities": "[AR] {{n}} cities",
-      "stops": "[AR] {{n}} stops",
-      "departures": "[AR] {{n}} departures",
+      "cities": "المدن: {{n}}",
+      "stops": "المحطات: {{n}}",
+      "departures": "المغادرات: {{n}}",
       "places": "{{n}} أماكن",
       "upcomingEvents": "{{n}} فعاليات قادمة"
     },
     "history": {
-      "seeAll": "[AR] Full timeline"
+      "seeAll": "الخط الزمني الكامل"
     },
     "endOfLine": {
       "eyebrow": "[AR] End of line",
@@ -6919,8 +6919,8 @@
       "alerts": "التنبيهات",
       "matches": "التوافقات",
       "matchesUnread": "{{count}} تطابقات جديدة",
-      "groups": "[AR] Groups",
-      "groupsUnread": "[AR] {{count}} unread group messages",
+      "groups": "المجموعات",
+      "groupsUnread": "رسائل المجموعات غير المقروءة: {{count}}",
       "unread": "{{count}} غير مقروءة",
       "conversations": "المحادثات",
       "updates": "المستجدات",
@@ -6992,7 +6992,7 @@
       "aVenue": "مكان"
     },
     "matchTag": "تطابق",
-    "openAlerts": "[AR] All notifications",
+    "openAlerts": "كل الإشعارات",
     "mail": {
       "delivery": {
         "label": "التسليم: {{status}}",
@@ -7231,8 +7231,8 @@
       "title": "إضافة إلى Queer Guide",
       "subtitle": "ارفع منشورًا أو الصق رابطًا. تُرسَل العناصر المستخرجة للمراجعة وتُشارَك في هذه المحادثة."
     },
-    "group": "[AR] Group",
-    "groupMemberCount": "[AR] {{count}} members",
+    "group": "مجموعة",
+    "groupMemberCount": "{{count}} عضو",
     "composer": {
       "label": "رسالة",
       "send": "إرسال الرسالة",
@@ -7619,50 +7619,54 @@
         "reservation": "حجز",
         "going": "سأحضر",
         "saved": "محفوظ",
-        "groupEvent": "[AR] Group event",
-        "birthday": "[AR] Birthday",
-        "history": "[AR] Queer history",
-        "news": "[AR] Saved news"
+        "groupEvent": "فعالية جماعية",
+        "birthday": "عيد ميلاد",
+        "history": "التاريخ الكويري",
+        "news": "أخبار محفوظة"
       },
       "scope": {
-        "all": "[AR] All",
-        "trips": "[AR] Trips",
-        "groups": "[AR] Groups"
+        "all": "الكل",
+        "trips": "الرحلات",
+        "groups": "المجموعات"
       },
       "views": {
-        "month": "[AR] Month",
-        "week": "[AR] Week",
-        "day": "[AR] Day"
+        "month": "شهر",
+        "week": "أسبوع",
+        "day": "يوم"
       },
       "nav": {
-        "prev": "[AR] Previous",
-        "next": "[AR] Next",
-        "today": "[AR] Today"
+        "prev": "السابق",
+        "next": "التالي",
+        "today": "اليوم"
       },
       "layers": {
-        "button": "[AR] Layers",
-        "title": "[AR] Show on calendar",
-        "trips": "[AR] Trips & bookings",
-        "events": "[AR] Events",
-        "birthdays": "[AR] Friends' birthdays",
-        "history": "[AR] Queer history",
-        "news": "[AR] Saved news"
+        "button": "الطبقات",
+        "title": "العرض في التقويم",
+        "trips": "الرحلات والحجوزات",
+        "events": "الفعاليات",
+        "birthdays": "أعياد ميلاد الأصدقاء",
+        "history": "التاريخ الكويري",
+        "news": "أخبار محفوظة"
       },
-      "tripsButton": "[AR] Trips",
-      "gridLabel": "[AR] Calendar",
-      "cellItems_one": "[AR] {{count}} item",
-      "cellItems_other": "[AR] {{count}} items",
-      "historyCount": "[AR] Queer history · {{count}}",
-      "more": "[AR] +{{count}} more",
-      "dayEmpty": "[AR] Nothing on this day.",
-      "weekEmpty": "[AR] Nothing this week.",
-      "onThisDay": "[AR] On this day in queer history",
-      "bornYearsAgo": "[AR] born {{count}} years ago",
-      "diedYearsAgo": "[AR] died {{count}} years ago",
+      "tripsButton": "الرحلات",
+      "gridLabel": "التقويم",
+      "cellItems_one": "عنصر واحد",
+      "cellItems_other": "{{count}} عنصر",
+      "historyCount": "التاريخ الكويري · {{count}}",
+      "more": "+{{count}} أخرى",
+      "dayEmpty": "لا شيء في هذا اليوم.",
+      "weekEmpty": "لا شيء هذا الأسبوع.",
+      "onThisDay": "في مثل هذا اليوم من التاريخ الكويري",
+      "bornYearsAgo": "عدد السنوات منذ الميلاد: {{count}}",
+      "diedYearsAgo": "عدد السنوات منذ الوفاة: {{count}}",
       "tripsDrawer": {
-        "title": "[AR] Your trips"
+        "title": "رحلاتك"
       },
-      "yearsAgo": "قبل {{count}} سنة"
+      "yearsAgo": "قبل {{count}} سنة",
+      "cellItems_zero": "لا عناصر",
+      "cellItems_two": "عنصران",
+      "cellItems_few": "{{count}} عناصر",
+      "cellItems_many": "{{count}} عنصرًا"
     },
     "contacts": {
       "title": "جهات الاتصال",
@@ -7679,10 +7683,10 @@
       "yourMatches": "توافقاتك",
       "yourMatchesBody": "{{count}} محادثة توافق",
       "yourMatchesEmpty": "لا توافقات بعد.",
-      "groupsEmptyTitle": "[AR] No groups yet.",
-      "groupsEmptyBody": "[AR] Join a group to find people and events near you.",
-      "groupMembers": "[AR] {{count}} members",
-      "browseMoreGroups": "[AR] Browse more groups"
+      "groupsEmptyTitle": "لا مجموعات بعد.",
+      "groupsEmptyBody": "انضم إلى مجموعة للعثور على أشخاص وفعاليات بالقرب منك.",
+      "groupMembers": "{{count}} عضو",
+      "browseMoreGroups": "تصفح المزيد من المجموعات"
     },
     "news": {
       "title": "الأخبار",
@@ -7710,10 +7714,10 @@
       "findPeople": "ابحث عن أشخاص",
       "noFriends": "لا أصدقاء بعد.",
       "wantsToConnect": "طلب تواصل",
-      "allCaughtUp": "[AR] All caught up.",
-      "next48h": "[AR] Next two days",
-      "requests": "[AR] Friend requests",
-      "allPeople": "[AR] All people",
+      "allCaughtUp": "لا جديد لديك.",
+      "next48h": "اليومان القادمان",
+      "requests": "طلبات الصداقة",
+      "allPeople": "كل الأشخاص",
       "nextTrip": "الرحلة القادمة",
       "allTrips": "كل الرحلات",
       "nothingNeedsYou": "لا شيء يحتاجك الآن.",
@@ -7754,17 +7758,17 @@
     "localsToMeet": "سكان محليون ومسافرون يمكنك لقاؤهم في {{city}}"
   },
   "favorites": {
-    "removedTitle": "[AR] Removed from favorites",
-    "addedTitle": "[AR] Added to favorites",
-    "removedDescription": "[AR] {{name}} removed from your favorites",
-    "addedDescription": "[AR] {{name}} added to your favorites",
-    "updateFailed": "[AR] Failed to update favorites"
+    "removedTitle": "أُزيل من المفضلة",
+    "addedTitle": "أُضيف إلى المفضلة",
+    "removedDescription": "تمت الإزالة من المفضلة: {{name}}",
+    "addedDescription": "تمت الإضافة إلى المفضلة: {{name}}",
+    "updateFailed": "تعذّر تحديث المفضلة"
   },
   "social": {
-    "friendsGoing": "[AR] friends going",
-    "going": "[AR] going",
-    "friendsSaved": "[AR] friends saved",
-    "inTrips": "[AR] in trips"
+    "friendsGoing": "أصدقاء ذاهبون",
+    "going": "ذاهبون",
+    "friendsSaved": "أصدقاء حفظوه",
+    "inTrips": "في رحلات"
   },
   "discovery": {
     "nextLeg": {
@@ -8653,9 +8657,9 @@
       "seeByCountry": "اطّلع على الحالة حسب الدولة",
       "spansAllRights": "هذا يشمل مجالًا قانونيًا كاملًا، لا قانونًا واحدًا. نتتبّع 18 حقًا منفصلًا لكل دولة.",
       "seeAllRights": "اطّلع على الحقوق الـ18 حسب الدولة",
-      "seeAllInSearch": "[AR] See all in search",
+      "seeAllInSearch": "عرض الكل في البحث",
       "shopAll": "تسوق الكل",
-      "figure": "[AR] Diagram",
+      "figure": "رسم توضيحي",
       "workbooks": {
         "eyebrow": "للعمل عليه",
         "title": "تمارين",
@@ -8686,34 +8690,34 @@
     },
     "preview": {
       "adultGated": "[AR] 18+ term. Open the entry to confirm your age.",
-      "open": "[AR] Read the entry"
+      "open": "اقرأ المدخل"
     },
     "fromGlossary": {
       "title": "من المسرد",
       "all": "كل المصطلحات"
     },
     "figures": {
-      "eyebrow": "[AR] Diagram",
-      "bandEyebrow": "[AR] Drawn",
-      "bandTitle": "[AR] The diagram",
-      "bandTitlePlural": "[AR] Diagrams",
-      "loading": "[AR] Drawing the diagram",
-      "readAsTable": "[AR] Read as a table",
-      "hideTable": "[AR] Hide the table",
-      "readMore": "[AR] Read the entry",
-      "sources": "[AR] Drawn from",
-      "checkedOn": "[AR] Claims last checked against these sources on {{date}}.",
+      "eyebrow": "رسم توضيحي",
+      "bandEyebrow": "مرسوم",
+      "bandTitle": "الرسم التوضيحي",
+      "bandTitlePlural": "رسوم توضيحية",
+      "loading": "جارٍ رسم المخطط",
+      "readAsTable": "عرض كجدول",
+      "hideTable": "إخفاء الجدول",
+      "readMore": "اقرأ المدخل",
+      "sources": "استنادًا إلى",
+      "checkedOn": "آخر مراجعة للمعلومات وفق هذه المصادر: {{date}}.",
       "sensitiveBody": "[AR] This diagram covers a subject some readers find difficult. It is a definition, not advice.",
       "adultBody": "[AR] This diagram is for adults.",
       "adultReveal": "[AR] 18+ · Show diagram",
       "table": {
-        "line": "[AR] Line",
-        "stops": "[AR] Stops",
-        "runsTo": "[AR] Runs to",
-        "stop": "[AR] Stop",
-        "kind": "[AR] Kind",
-        "detail": "[AR] Detail",
-        "leadsTo": "[AR] Leads to"
+        "line": "الخط",
+        "stops": "المحطات",
+        "runsTo": "يصل إلى",
+        "stop": "محطة",
+        "kind": "النوع",
+        "detail": "التفاصيل",
+        "leadsTo": "يؤدي إلى"
       },
       "fourLines": {
         "title": "أربعة خطوط",
@@ -8835,72 +8839,72 @@
     }
   },
   "village": {
-    "eyebrow": "[AR] District · Green line",
-    "loading": "[AR] Loading this district",
-    "loadingVenues": "[AR] Loading the stop list",
-    "sections": "[AR] Sections",
-    "planTrip": "[AR] Plan a trip to {{name}}",
-    "relatedByTag": "[AR] Related by tag",
+    "eyebrow": "حي · الخط الأخضر",
+    "loading": "جارٍ تحميل هذا الحي",
+    "loadingVenues": "جارٍ تحميل قائمة المحطات",
+    "sections": "الأقسام",
+    "planTrip": "خطّط رحلة إلى {{name}}",
+    "relatedByTag": "مرتبط عبر الوسوم",
     "notFound": {
-      "title": "[AR] No such district.",
-      "body": "[AR] This stop is not on the line.",
-      "cta": "[AR] All queer villages"
+      "title": "لا يوجد حي بهذا الاسم.",
+      "body": "هذه المحطة ليست على الخط.",
+      "cta": "كل الأحياء الكويرية"
     },
     "toast": {
-      "errorTitle": "[AR] Error",
-      "loadFailed": "[AR] Failed to load village details"
+      "errorTitle": "خطأ",
+      "loadFailed": "تعذّر تحميل تفاصيل الحي"
     },
     "facts": {
-      "city": "[AR] City",
-      "country": "[AR] Country",
-      "venues": "[AR] Venues",
-      "events": "[AR] Upcoming events",
-      "editorsPick": "[AR] Editor’s pick"
+      "city": "المدينة",
+      "country": "البلد",
+      "venues": "الأماكن",
+      "events": "الفعاليات القادمة",
+      "editorsPick": "اختيار المحررين"
     },
     "census": {
-      "stops": "[AR] {{n}} stops",
-      "departures": "[AR] {{n}} departures",
+      "stops": "المحطات: {{n}}",
+      "departures": "المغادرات: {{n}}",
       "places": "{{n}} أماكن",
       "events": "{{n}} فعاليات"
     },
     "section": {
-      "about": "[AR] About {{name}}",
+      "about": "عن {{name}}",
       "walk": "الأماكن",
-      "walkNote": "[AR] Stops in order, with the straight-line gap between them.",
+      "walkNote": "المحطات بالترتيب، مع المسافة بينها بخط مستقيم.",
       "events": "الفعاليات القادمة",
-      "photos": "[AR] Photos",
+      "photos": "الصور",
       "city": "المدينة",
       "map": "الخريطة",
       "directoryNote": "أماكن في هذا الحي. ليس مساراً للمشي.",
       "visit": "الزيارة"
     },
     "action": {
-      "website": "[AR] Website",
-      "favorite": "[AR] Save to favorites",
-      "favorited": "[AR] Saved to favorites"
+      "website": "الموقع الإلكتروني",
+      "favorite": "حفظ في المفضلة",
+      "favorited": "محفوظ في المفضلة"
     },
     "events": {
-      "open": "[AR] Open"
+      "open": "فتح"
     },
     "landmarks": {
-      "title": "[AR] Notable landmarks"
+      "title": "معالم بارزة"
     },
     "photo": {
-      "caption": "[AR] {{village}}, {{city}}",
-      "alt": "[AR] {{name}}, photo {{n}}"
+      "caption": "{{village}}، {{city}}",
+      "alt": "{{name}}، صورة {{n}}"
     },
     "parentCity": {
-      "body": "[AR] The wider city this district sits in.",
-      "action": "[AR] Open"
+      "body": "المدينة التي يقع فيها هذا الحي.",
+      "action": "فتح"
     },
     "map": {
-      "caption": "[AR] Walking distance in {{city}}."
+      "caption": "مسافات المشي في {{city}}."
     },
     "endOfLine": {
-      "eyebrow": "[AR] End of line",
-      "title": "[AR] Looking for another district?",
-      "body": "[AR] Queer villages are walkable clusters of bars, cafés and community spaces. There are more of them.",
-      "city": "[AR] More in {{city}}"
+      "eyebrow": "نهاية الخط",
+      "title": "تبحث عن حي آخر؟",
+      "body": "الأحياء الكويرية تجمّعات من البارات والمقاهي والمساحات المجتمعية يمكن التنقل بينها سيرًا. وهناك المزيد منها.",
+      "city": "المزيد في {{city}}"
     },
     "loadingPlaces": "جارٍ تحميل الأماكن",
     "directory": {
@@ -9943,18 +9947,22 @@
   "festivals": {
     "editionEvents_one": "{{count}} فعالية",
     "editionEvents_other": "{{count}} فعاليات",
-    "days_one": "{{count}} day",
-    "days_other": "{{count}} days",
-    "summary_one": "{{count}} festival with dates to come",
-    "summary_other": "{{count}} festivals with dates to come",
-    "summaryNow_one": "{{count}} on now",
-    "summaryNow_other": "{{count}} on now",
-    "count_one": "{{count}} festival",
-    "count_other": "{{count}} festivals",
+    "days_one": "يوم واحد",
+    "days_other": "{{count}} يوم",
+    "summary_one": "مهرجان واحد بتواريخ قادمة",
+    "summary_other": "{{count}} مهرجان بتواريخ قادمة",
+    "summaryNow_one": "واحد يُقام الآن",
+    "summaryNow_other": "{{count}} تُقام الآن",
+    "count_one": "مهرجان واحد",
+    "count_other": "{{count}} مهرجان",
     "card": {
-      "inDays_one": "In {{count}} day",
-      "inDays_other": "In {{count}} days",
-      "explore": "استكشف المهرجان"
+      "inDays_one": "بعد يوم واحد",
+      "inDays_other": "بعد {{count}} يوم",
+      "explore": "استكشف المهرجان",
+      "inDays_zero": "اليوم",
+      "inDays_two": "بعد يومين",
+      "inDays_few": "بعد {{count}} أيام",
+      "inDays_many": "بعد {{count}} يومًا"
     },
     "directoryIntro": "اعثر على احتفال الفخر أو المهرجان أو رحلة نهاية الأسبوع القادمة. اكتشف المواعيد والبرنامج وأضفها إلى رحلتك.",
     "exploreCities": "استكشف المدن",
@@ -9966,7 +9974,23 @@
       "destinationHint": "اكتشف {{city}} خارج المهرجان: أماكن للخروج وفعاليات أخرى أثناء إقامتك.",
       "exploreCity": "استكشف {{city}}",
       "cityEvents": "فعاليات أخرى في {{city}}"
-    }
+    },
+    "days_zero": "{{count}} يوم",
+    "days_two": "يومان",
+    "days_few": "{{count}} أيام",
+    "days_many": "{{count}} يومًا",
+    "summary_zero": "لا مهرجانات بتواريخ قادمة",
+    "summary_two": "مهرجانان بتواريخ قادمة",
+    "summary_few": "{{count}} مهرجانات بتواريخ قادمة",
+    "summary_many": "{{count}} مهرجانًا بتواريخ قادمة",
+    "summaryNow_zero": "لا شيء يُقام الآن",
+    "summaryNow_two": "اثنان يُقامان الآن",
+    "summaryNow_few": "{{count}} تُقام الآن",
+    "summaryNow_many": "{{count}} تُقام الآن",
+    "count_zero": "لا مهرجانات",
+    "count_two": "مهرجانان",
+    "count_few": "{{count}} مهرجانات",
+    "count_many": "{{count}} مهرجانًا"
   },
   "nearby": {
     "layers": {
