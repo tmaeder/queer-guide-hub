@@ -218,10 +218,21 @@ export function manualRedirect(row: Row, now = Date.now()): InventoryRedirect {
   };
 }
 
+export function venueAliases(rows: Row[]) {
+  return rows.map(row => {
+    const venue = row.venue as { slug?: string } | null;
+    return automatic('venue_slug_redirects', String(row.old_slug), '/venues/' + row.old_slug,
+      venue?.slug ? '/venues/' + venue.slug : null, row.created_at);
+  });
+}
+
 export async function loadSlugSource(
   source: SlugSource,
   read: ReadInventoryRows,
 ): Promise<InventoryRedirect[]> {
+  if (source.table === 'venue_slug_redirects') {
+    return venueAliases(await read(source.table, 'old_slug,created_at,venue:venues(slug)', 'old_slug'));
+  }
   const extra = source.table === 'tag_slug_redirects' ? ',new_slug' : '';
   const rows = await read(
     source.table,
