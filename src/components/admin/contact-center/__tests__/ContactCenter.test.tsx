@@ -13,10 +13,13 @@ const mocks = vi.hoisted(() => ({
   refresh: vi.fn(),
   reply: vi.fn(),
 }));
-vi.mock('../RelationshipWorkspace', () => ({ TicketRelationship: () => null }));
+const rpc = vi.hoisted(() => vi.fn());
+vi.mock('@/integrations/supabase/untyped', () => ({ untypedRpc: rpc }));
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'admin-1' } }) }));
 vi.mock('../ContactContextPanel', () => ({ default: () => null }));
 vi.mock('@/hooks/useContactCenter', () => ({
   useContactCenter: mocks.center,
+  useContactCenterStaff: () => ({ data: [] }),
   useContactConversation: mocks.conversation,
 }));
 vi.mock('@/components/admin/StaffReplyDialog', () => ({
@@ -51,13 +54,53 @@ function mount(path = '/admin/postfach') {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <QueryClientProvider client={new QueryClient()}>
-        <ContactCenter onStaff={mocks.reply} />
+        <ContactCenter />
       </QueryClientProvider>
     </MemoryRouter>,
   );
 }
 beforeEach(() => {
   vi.clearAllMocks();
+  rpc.mockImplementation(async (method: string, args: Record<string, unknown>) => ({
+    error: null,
+    data:
+      method === 'crm_queue'
+        ? {
+            rows:
+              args.p_query === 'Mina' || args.p_org
+                ? [
+                    {
+                      name: 'Mina GmbH',
+                      organization_id: 'org1',
+                      relationship_id: null,
+                      member_id: null,
+                    },
+                    {
+                      name: 'Mina May',
+                      member_id: 'member1',
+                      organization_id: null,
+                      relationship_id: null,
+                    },
+                  ]
+                : [],
+            total: 2,
+            due: 0,
+          }
+        : method === 'inbox_contact_timeline'
+          ? {
+              rows: [
+                {
+                  id: 'routing',
+                  kind: 'ticket_event',
+                  body: 'Automatically routed to General support',
+                  created_at: '2026-10-01',
+                },
+              ],
+              total: 1,
+            }
+          : null,
+  }));
+
   mocks.center.mockReturnValue({
     user: { id: 'admin-1' },
     list: {
@@ -101,7 +144,7 @@ describe('Contact center', () => {
   it('debounces search and includes resolved tickets by default', () => {
     vi.useFakeTimers();
     mount();
-    fireEvent.change(screen.getByLabelText('Search tickets'), {
+    fireEvent.change(screen.getByLabelText('Search tickets, members and businesses'), {
       target: { value: '  Mina Zürich  ' },
     });
     expect(mocks.center).toHaveBeenLastCalledWith(
@@ -114,20 +157,24 @@ describe('Contact center', () => {
       null,
     );
     expect(screen.getByText(/Searching all tickets, including resolved/)).toBeVisible();
-    fireEvent.keyDown(screen.getByLabelText('Search tickets'), { key: 'Escape' });
-    expect(screen.getByLabelText('Search tickets')).toHaveValue('');
+    fireEvent.keyDown(screen.getByLabelText('Search tickets, members and businesses'), {
+      key: 'Escape',
+    });
+    expect(screen.getByLabelText('Search tickets, members and businesses')).toHaveValue('');
   });
   it('keeps explicit views while searching and resets pagination and selection', () => {
     vi.useFakeTimers();
     mount('/admin/postfach?view=resolved&page=3&ticket=ticket-1');
-    fireEvent.change(screen.getByLabelText('Search tickets'), { target: { value: 'mina' } });
+    fireEvent.change(screen.getByLabelText('Search tickets, members and businesses'), {
+      target: { value: 'mina' },
+    });
     act(() => vi.advanceTimersByTime(300));
     expect(mocks.center).toHaveBeenLastCalledWith(
       expect.objectContaining({ search: 'mina', view: 'resolved', page: 0 }),
       null,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Clear ticket search' }));
-    expect(screen.getByLabelText('Search tickets')).toHaveValue('');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(screen.getByLabelText('Search tickets, members and businesses')).toHaveValue('');
   });
 
   it('loads resolved deep links independently from the current queue', () => {
@@ -156,13 +203,13 @@ describe('Contact center', () => {
     expect(screen.queryByRole('article')).toBeNull();
   });
 
-  it('renders source content as text, keeps activity separate and blocks unsafe issue links', () => {
+  it('renders source content as text, keeps activity separate and blocks unsafe issue links', async () => {
     mount();
-    expect(screen.getByRole('heading', { name: 'Conversations' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Inbox' })).toBeVisible();
     expect(screen.getAllByText('<script>literal content</script>').length).toBeGreaterThan(0);
     expect(document.querySelector('script')).toBeNull();
     expect(screen.queryByRole('link', { name: /Linked engineering/ })).toBeNull();
-    expect(screen.getByText('Automatically routed to General support')).toBeVisible();
+    expect(await screen.findByText('Automatically routed to General support')).toBeVisible();
   });
   it('passes current ticket version with assignment and status changes', () => {
     mount();
@@ -282,4 +329,32 @@ it('keeps private drafts separate while moving between tickets', () => {
   expect(screen.getByLabelText(/Private note/)).toHaveValue('');
   fireEvent.click(screen.getByRole('button', { name: 'Previous ticket' }));
   expect(screen.getByLabelText(/Private note/)).toHaveValue('Still investigating');
+});
+
+it('keeps ticket, member and business matches together with one timeline', async () => {
+  mount();
+  const search = screen.getByLabelText('Search tickets, members and businesses');
+  fireEvent.change(search, { target: { value: 'Mina' } });
+  const company = await screen.findByRole('button', { name: /Mina GmbH/ });
+  expect(screen.getByRole('button', { name: /Mina May/ })).toBeVisible();
+  expect(screen.getByRole('button', { name: /#14/ })).toBeVisible();
+  expect(mocks.center).toHaveBeenLastCalledWith(
+    expect.objectContaining({ search: 'Mina', view: 'all' }),
+    null,
+  );
+  fireEvent.click(company);
+  expect(await screen.findByRole('heading', { name: 'Mina GmbH' })).toBeVisible();
+  expect(screen.getAllByRole('region', { name: 'Contact timeline' })).toHaveLength(1);
+  expect(rpc).toHaveBeenCalledWith(
+    'inbox_contact_timeline',
+    expect.objectContaining({ p_org: 'org1' }),
+  );
+  fireEvent.click(screen.getByRole('button', { name: /#14/ }));
+  expect(await screen.findByRole('article', { name: 'Ticket #14' })).toBeVisible();
+  expect(search).toHaveValue('Mina');
+  expect(screen.getAllByRole('region', { name: 'Contact timeline' })).toHaveLength(1);
+  expect(rpc).toHaveBeenCalledWith(
+    'inbox_contact_timeline',
+    expect.objectContaining({ p_ticket: ticket.id }),
+  );
 });

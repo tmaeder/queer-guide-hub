@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { SkipForward } from '@/components/icons';
+import { ExternalLink, SkipForward } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { StructuredValue } from '@/components/admin/triage/StructuredDataView';
@@ -11,6 +11,7 @@ import {
 } from '@/hooks/useReviewProposalGroup';
 import type { ReviewDecision, ReviewItem } from '@/hooks/useAdminReview';
 import { decodeHtmlEntities } from '@/lib/decodeHtmlEntities';
+import { reviewCitations } from './reviewEvidence';
 import { RecordPreview } from './RecordPreview';
 import { ReviewTaskDetail } from './ReviewTaskDetail';
 
@@ -163,7 +164,19 @@ function GroupSelection({
   );
   const unresolved = [...conflicts].some((key) => choices[key] === undefined);
   const selectedCount = uniqueOptions(selected).length;
+  const tagOptions = kind === 'tags' ? uniqueOptions(data.members) : [];
+  const singleTag = tagOptions.length === 1;
+  const isPlace = (member: ReviewItem) => object(member.meta.group_tag).entity_kind === 'place';
+  const onlyPlaces = tagOptions.length > 0 && tagOptions.every(isPlace);
+  const placeSelected = kind === 'tags' && selected.some(isPlace);
+  const citations = tagOptions.length
+    ? reviewCitations(
+        { sources: data.members.map((member) => object(source(member).metadata)) },
+        context.data?.record,
+      )
+    : [];
   const submit = (action: 'approve' | 'reject', payload?: Record<string, unknown>) => {
+    if (action === 'approve' && placeSelected) return;
     const members = action === 'reject' ? [] : selected;
     const reviewedValues =
       kind === 'translations'
@@ -214,14 +227,44 @@ function GroupSelection({
   return (
     <div className="flex min-h-full flex-col md:h-full md:min-h-0">
       <div className="flex-1 space-y-6 p-4 md:min-h-0 md:overflow-y-auto md:p-6">
-        <p className="text-sm text-muted-foreground">
-          {kind === 'tags'
-            ? 'Keep the tags that fit this content. Remove any that do not.'
-            : kind === 'translations'
+        {kind === 'tags' ? (
+          <>
+            {onlyPlaces ? (
+              <p role="status" className="text-sm">
+                Places cannot be assigned as tags. Rejecting these suggestions leaves the location
+                unchanged.
+              </p>
+            ) : (
+              !singleTag && (
+                <p className="text-sm text-muted-foreground">
+                  Keep matching tags. Removed suggestions will be rejected when you save.
+                </p>
+              )
+            )}
+            {citations.length > 0 && (
+              <nav aria-label="Tag sources" className="flex flex-wrap gap-2">
+                {citations.map(({ url, label }, index) => (
+                  <a
+                    key={url + index}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-10 items-center gap-2 break-all text-sm underline underline-offset-4"
+                  >
+                    {label} <ExternalLink size={14} aria-hidden="true" />
+                  </a>
+                ))}
+              </nav>
+            )}
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            {kind === 'translations'
               ? `Review these translations together (${locale}). Remove any you do not want to apply.`
               : 'Review these corrections together. Remove any you do not want to apply.'}{' '}
-          One decision saves the selection and rejects removed proposals.
-        </p>
+            One decision saves the selection and rejects removed proposals.
+          </p>
+        )}
         {(context.isError ||
           (!context.isLoading && !context.isFetching && !context.data?.record)) && (
           <div className="space-y-2">
@@ -261,7 +304,7 @@ function GroupSelection({
         )}
         <div aria-label="Suggestions" className="space-y-4">
           {kind === 'tags'
-            ? uniqueOptions(data.members).map((member) => {
+            ? tagOptions.map((member) => {
                 const key = optionKey(member);
                 const excluded = removed.has(key);
                 const name = String(
@@ -280,18 +323,26 @@ function GroupSelection({
                       >
                         {name}
                       </p>
+                      {isPlace(member) && !excluded && !onlyPlaces && (
+                        <p className="text-sm">
+                          Place names cannot be assigned as tags. Remove this suggestion to
+                          continue.
+                        </p>
+                      )}
                       {excluded && (
                         <p className="text-xs text-muted-foreground">Will be rejected</p>
                       )}
                     </div>
-                    <Button
-                      variant="ghost"
-                      disabled={disabled}
-                      aria-label={`${excluded ? 'Restore' : 'Remove'} ${name}`}
-                      onClick={() => toggleProposal(key)}
-                    >
-                      {excluded ? 'Restore' : 'Remove'}
-                    </Button>
+                    {!singleTag && !onlyPlaces && (
+                      <Button
+                        variant="ghost"
+                        disabled={disabled}
+                        aria-label={`${excluded ? 'Restore' : 'Remove'} ${name}`}
+                        onClick={() => toggleProposal(key)}
+                      >
+                        {excluded ? 'Restore' : 'Remove'}
+                      </Button>
+                    )}
                   </div>
                 );
               })
@@ -440,7 +491,7 @@ function GroupSelection({
               Discard changes
             </Button>
           )}
-          {selected.length > 0 && (
+          {selected.length > 0 && !onlyPlaces && (
             <Button
               variant="outline"
               className="min-h-10 px-2"
@@ -448,28 +499,40 @@ function GroupSelection({
               disabled={disabled}
               onClick={() => submit('reject')}
             >
-              Reject all
+              {singleTag ? 'Reject tag' : 'Reject all'}
             </Button>
           )}
-          <Button
-            className="min-h-10 whitespace-normal px-2"
-            data-review-action={selected.length ? 'approve' : 'reject'}
-            disabled={
-              disabled ||
-              unresolved ||
-              emptyTranslation ||
-              !context.data?.record ||
-              context.isError ||
-              context.isFetching
-            }
-            onClick={() => submit(selected.length ? 'approve' : 'reject')}
-          >
-            {busy
-              ? 'Saving…'
-              : selected.length
-                ? `Save & approve ${selectedCount} ${kind === 'tags' ? (selectedCount === 1 ? 'tag' : 'tags') : selectedCount === 1 ? 'change' : 'changes'}`
-                : 'Reject all proposals'}
-          </Button>
+          {onlyPlaces ? (
+            <Button
+              variant="outline"
+              disabled={disabled}
+              data-review-action="reject"
+              onClick={() => submit('reject')}
+            >
+              {singleTag ? 'Reject place tag' : 'Reject place tags'}
+            </Button>
+          ) : (
+            <Button
+              className="min-h-10 whitespace-normal px-2"
+              data-review-action={selected.length ? 'approve' : 'reject'}
+              disabled={
+                disabled ||
+                placeSelected ||
+                unresolved ||
+                emptyTranslation ||
+                !context.data?.record ||
+                context.isError ||
+                context.isFetching
+              }
+              onClick={() => submit(selected.length ? 'approve' : 'reject')}
+            >
+              {busy
+                ? 'Saving…'
+                : selected.length
+                  ? `Save & approve ${selectedCount} ${kind === 'tags' ? (selectedCount === 1 ? 'tag' : 'tags') : selectedCount === 1 ? 'change' : 'changes'}`
+                  : 'Reject all proposals'}
+            </Button>
+          )}
         </div>
       </footer>
     </div>
