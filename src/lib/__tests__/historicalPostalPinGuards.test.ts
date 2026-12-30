@@ -332,3 +332,43 @@ it('runs the exact opted-in distance postal context regression on synthetic reco
     ).toEqual([{ guard: true }]);
   });
 }, 60_000);
+
+it('retains exact reviewed municipal boundary decisions and no client privilege in isolation', async () => {
+  await withSyntheticDb(async (db) => {
+    // Only the predecessor pure helper/ACL, never the surrounding reconciliation patch.
+    const predecessor = migration('20261230134139_verified_city_boundaries');
+    const start = predecessor.indexOf('create function api_private.verified_city_boundary(');
+    const end = predecessor.indexOf(
+      'revoke all on function api_private.verified_city_boundary(text,text) from public,anon,authenticated;',
+      start,
+    );
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    await db.exec(
+      predecessor.slice(
+        start,
+        end +
+          'revoke all on function api_private.verified_city_boundary(text,text) from public,anon,authenticated;'
+            .length,
+      ),
+    );
+    await db.exec(migration('20261230183614_extend_verified_city_boundary_receipts'));
+    await db.exec(read('src/lib/__tests__/fixtures/verified_city_boundary_receipts.sql'));
+    expect(
+      (
+        await db.query(`select md5(prosrc) as body,md5(pg_get_functiondef(oid)) as definition,prosecdef,
+      has_function_privilege('anon',oid,'EXECUTE') as anon_execute,has_function_privilege('authenticated',oid,'EXECUTE') as auth_execute,has_function_privilege('service_role',oid,'EXECUTE') as service_execute
+      from pg_proc where oid=to_regprocedure('api_private.verified_city_boundary(text,text)')`)
+      ).rows,
+    ).toEqual([
+      {
+        body: '35fc3b0cfd05a9f04b7cd7e0561904e3',
+        definition: 'd32c6ecfbcb080c8c246d51f884f3ced',
+        prosecdef: false,
+        anon_execute: false,
+        auth_execute: false,
+        service_execute: false,
+      },
+    ]);
+  });
+}, 60_000);
