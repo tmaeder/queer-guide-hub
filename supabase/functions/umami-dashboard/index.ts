@@ -46,7 +46,14 @@ Deno.serve(async (req) => {
       const body = await req.json();
 
       if (body.action === 'get_performance_stats') {
-        const { data, error } = await supabase.rpc('web_performance_summary', { p_days: 7 });
+        const { build } = body;
+        if (build !== undefined && (typeof build !== 'string' || !/^[0-9a-f]{40}$/.test(build))) {
+          return Response.json({ error: 'Invalid build' }, { status: 400, headers: corsHeaders });
+        }
+        const { data, error } = await supabase.rpc('web_performance_summary', {
+          p_days: 7,
+          ...(build ? { p_build: build } : {}),
+        });
         if (error) throw error;
         return new Response(JSON.stringify(data), {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },

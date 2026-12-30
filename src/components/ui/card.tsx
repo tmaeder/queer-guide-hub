@@ -101,7 +101,7 @@ const CardImage = ({
   <Image
     src={src ?? undefined}
     alt={alt}
-    heightPx={height}
+    heightPx={src ? undefined : height}
     imageRole="cover"
     rounded="top"
     priority={priority}

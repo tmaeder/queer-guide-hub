@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { Fragment, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -488,6 +489,7 @@ function FestivalGroup({
       </div>
       <ul
         id={`${id}-list`}
+        ref={packPhotoGrid}
         className="mt-6 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
       >
         {visibleRows.map(({ festival, next }, i) => (
