@@ -13,7 +13,6 @@ create policy staff_relevance on api_private.cms_relevance for select to authent
  ((select api_private.has_any_role_jwt(array['admin','editor','moderator']::public.app_role[])));
 create index cms_relevance_pending on api_private.cms_relevance(updated_at) where score is null;
 create index cms_relevance_queue on api_private.cms_relevance(score,updated_at);
-
 create function api_private.score_relevance(t text,r jsonb)
 returns table(points smallint, explanation text) language plpgsql stable set search_path='' as $$
 declare
@@ -82,7 +81,6 @@ begin
  return next;
 end $$;
 revoke all on function api_private.score_relevance(text,jsonb) from public,anon,authenticated;
-
 create function api_private.refresh_relevance(batch_size int default 4000) returns int
 language plpgsql security definer set search_path='' as $$
 declare b record; n int:=0;
@@ -109,7 +107,6 @@ begin
  return n;
 end $$;
 revoke all on function api_private.refresh_relevance(int) from public,anon,authenticated;
-
 -- Quality can cap a positive signal immediately. No synthetic Quality approvals.
 create view public.cms_relevance with (security_invoker=true) as
  select a.source_table,a.source_id,a.record_label,a.updated_at,
@@ -122,7 +119,6 @@ create view public.cms_relevance_inbox with (security_invoker=true) as
  from public.cms_relevance r left join public.cms_quality_inbox q using(source_table,source_id);
 revoke all on public.cms_relevance,public.cms_relevance_inbox from public,anon;
 grant select on public.cms_relevance,public.cms_relevance_inbox to authenticated;
-
 -- Read recently changed rows without installing hooks on busy import tables.
 -- A nightly reconciliation covers missing timestamps, outages and deletions.
 create function api_private.seed_relevance(full_scan boolean default false) returns void language plpgsql security definer set search_path='' as $$
