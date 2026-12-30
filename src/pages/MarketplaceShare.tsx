@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import { useMeta } from '@/hooks/useMeta';
@@ -67,7 +68,10 @@ export default function MarketplaceShare() {
             </LocalizedLink>
           </p>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-6">
+          <div
+            ref={packPhotoGrid}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-6"
+          >
             {items.map((listing) => (
               <MarketplaceCard key={listing.id} listing={listing} />
             ))}

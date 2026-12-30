@@ -18,7 +18,6 @@ vi.mock('@/hooks/useHomeNearYou', () => ({
 
 import { DeparturesBoard } from '../DeparturesBoard';
 
-// Both layouts render; CSS shows the list on phones and the gallery on sm+.
 const list = () => within(document.querySelector<HTMLElement>('[data-layout="list"]')!);
 
 beforeEach(() => {
@@ -149,7 +148,7 @@ describe('homepage listings', () => {
     const { container } = renderWithProviders(<DeparturesBoard />);
     // Monday 18 Jan, 17:30 in Los Angeles — Tuesday 19 Jan in UTC.
     const badge = container.querySelector('time.transit-marker');
-    expect(badge).toHaveTextContent('JAN1817:30');
+    expect(badge).toHaveTextContent('JAN 18 · 17:30');
     expect(badge).toHaveTextContent('Monday');
     expect(badge).toHaveTextContent('2027');
     expect(list().getByRole('link', { name: /Late party/ })).toHaveTextContent('Los Angeles');

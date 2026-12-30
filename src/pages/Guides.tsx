@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -121,9 +122,9 @@ const Guides = () => {
             description={t('guides.hub.emptyHint', 'New guides land regularly. Check back soon.')}
           />
         ) : (
-          <div className="grid grid-cols-12 gap-6">
+          <div ref={packPhotoGrid} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {remainingGuides.map((guide, i) => (
-              <div key={guide.id} className="col-span-12 md:col-span-6 lg:col-span-4">
+              <div key={guide.id}>
                 <GuideCard guide={guide} priority={!lead && i < 3} />
               </div>
             ))}

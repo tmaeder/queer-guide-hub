@@ -629,6 +629,7 @@ export default function Personalities() {
               </Suspense>
             ) : (
               <VirtualizedGrid
+                packPhotos
                 items={personalities}
                 columns={gridColumns}
                 rowClassName={GRID_CLASS}

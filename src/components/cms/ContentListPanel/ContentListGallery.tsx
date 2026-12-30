@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -42,7 +43,10 @@ export function ContentListGallery({
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4">
+    <div
+      ref={packPhotoGrid}
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4"
+    >
       {items.map((item) => {
         const key = `${item.contentType}:${item.id}`;
         const isSelected = selected.has(key);
@@ -61,7 +65,7 @@ export function ContentListGallery({
             key={key}
             // Phones: a compact thumbnail-left row. One full-width 140px image
             // per record made a 50-row page a long photo scroll.
-            className={`relative flex border rounded-container overflow-hidden transition-colors hover:bg-muted/40 sm:block ${
+            className={`relative flex self-start border rounded-container overflow-hidden transition-colors hover:bg-muted/40 sm:block ${
               isSelected ? 'border-primary' : 'border-border'
             }`}
           >
@@ -77,7 +81,7 @@ export function ContentListGallery({
             />
 
             <div
-              className={`pointer-events-none h-24 w-24 shrink-0 overflow-hidden bg-muted sm:block sm:h-[140px] sm:w-full ${
+              className={`pointer-events-none w-24 shrink-0 self-center overflow-hidden sm:block sm:w-full ${
                 imageUrl ? '' : 'hidden'
               }`}
             >
@@ -86,11 +90,11 @@ export function ContentListGallery({
                   src={imageUrl}
                   alt=""
                   imageRole="thumb"
-                  frameClassName="h-full aspect-auto"
-                  className="h-full w-full object-contain"
+                  rounded="none"
+                  className="max-h-[70svh]"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center">
+                <div className="flex h-24 w-full items-center justify-center bg-muted">
                   {config?.icon ? (
                     <config.icon size={28} className="text-muted-foreground/50" />
                   ) : null}

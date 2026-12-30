@@ -11,18 +11,21 @@ const discoveryLinks = [
   {
     to: '/venues',
     icon: 'near-you',
+    color: 'bg-track-pink',
     label: 'home.discovery.places',
     fallback: 'Browse places',
   },
   {
     to: '/events',
     icon: 'events',
+    color: 'bg-track-blue',
     label: 'home.discovery.events',
     fallback: 'Find events',
   },
   {
     to: '/map',
     icon: 'map',
+    color: 'bg-track-green',
     label: 'home.discovery.openMap',
     fallback: 'Open the map',
   },
@@ -36,10 +39,10 @@ export function SubwayHero() {
     <header className="subway-hero">
       <PageContainer
         flush
-        className="grid items-center gap-6 py-6 sm:py-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12 lg:py-12"
+        className="grid items-center gap-4 py-4 sm:py-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-x-10 lg:gap-y-4 lg:py-8"
       >
-        <div className="min-w-0">
-          <h1 className="max-w-[17ch] break-words font-display [font-size:clamp(2rem,9vw,3.25rem)] leading-[1.03] sm:text-display lg:text-hero rtl:font-sans rtl:font-bold">
+        <div className="min-w-0 lg:self-end lg:last-of-type:row-span-2 lg:last-of-type:self-center">
+          <h1 className="max-w-[17ch] break-words font-display [font-size:clamp(2.25rem,10vw,3.25rem)] leading-[1.03] sm:text-display lg:text-hero rtl:font-sans rtl:font-bold">
             {t('home.discovery.title', 'Find queer places and events')}
           </h1>
           <p className="mt-4 max-w-[48ch] text-pretty text-15 text-muted-foreground sm:text-body-lg">
@@ -55,34 +58,38 @@ export function SubwayHero() {
             aria-label={t('home.discovery.navigation', 'Find places and events')}
             className="mt-4"
           >
-            <ul className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
-              {discoveryLinks.map(({ to, icon, label, fallback }) => (
+            <ul className="grid grid-cols-3 gap-2">
+              {discoveryLinks.map(({ to, icon, color, label, fallback }) => (
                 <li key={to} className="min-w-0">
                   <LocalizedLink
                     to={to}
-                    className="flex h-full min-h-11 flex-col items-center justify-center gap-2 rounded-element bg-card px-2 py-1.5 text-center text-13 font-bold no-underline shadow-soft transition-colors hover:bg-foreground hover:text-background sm:flex-row sm:justify-start sm:px-4 sm:text-left"
+                    className="group flex h-full min-h-11 flex-col items-center justify-center gap-1.5 rounded-container bg-card px-1 py-2 text-center text-13 font-bold no-underline shadow-soft transition-colors hover:bg-foreground hover:text-background sm:flex-row sm:px-2"
                   >
-                    <TransitIcon name={icon} size={20} className="shrink-0" />
+                    <span
+                      className={`grid size-8 shrink-0 place-items-center rounded-full text-track-ring motion-safe:transition-transform motion-safe:group-hover:-rotate-12 motion-safe:group-hover:scale-110 ${color}`}
+                    >
+                      <TransitIcon name={icon} size={19} />
+                    </span>
                     <span className="min-w-0 break-words leading-tight">{t(label, fallback)}</span>
                   </LocalizedLink>
                 </li>
               ))}
             </ul>
           </nav>
-          {!loading && !user && (
-            <div className="mt-6 flex flex-wrap items-center gap-4">
-              <Button asChild>
-                <LocalizedLink to="/auth?mode=signup&source=home_hero&redirect=%2Fhub%2Fsaved">
-                  {t('home.registration.cta', 'Create free account')}
-                </LocalizedLink>
-              </Button>
-              <p className="max-w-[32ch] text-13 text-muted-foreground">
-                {t('home.registration.benefit', 'Save places and events. Build your next trip.')}
-              </p>
-            </div>
-          )}
         </div>
         <HomeCityFeature />
+        {!loading && !user && (
+          <div className="flex flex-wrap items-center gap-2 lg:self-start">
+            <Button asChild>
+              <LocalizedLink to="/auth?mode=signup&source=home_hero&redirect=%2Fhub%2Fsaved">
+                {t('home.registration.cta', 'Create free account')}
+              </LocalizedLink>
+            </Button>
+            <p className="min-w-36 flex-1 text-13 text-muted-foreground">
+              {t('home.registration.benefit', 'Save places and events. Build your next trip.')}
+            </p>
+          </div>
+        )}
       </PageContainer>
     </header>
   );
