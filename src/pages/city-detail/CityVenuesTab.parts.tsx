@@ -513,12 +513,16 @@ export function CityEventsTab({
               types.find((option) => option.value === key)?.label || t('eventTypes.other', 'Other')
             }
           >
-            <h3 className="mb-4 flex items-center gap-4 text-lg font-bold">
+            <div className="mb-4 flex items-center gap-4">
               <StationBadge line="event" />
-              {types.find((option) => option.value === key)?.label ||
-                t('eventTypes.other', 'Other')}
-              <span className="text-sm font-normal text-muted-foreground">{group.length}</span>
-            </h3>
+              <h3 className="flex items-center gap-4 text-lg font-bold">
+                <span>
+                  {types.find((option) => option.value === key)?.label ||
+                    t('eventTypes.other', 'Other')}
+                </span>{' '}
+                <span className="text-sm font-normal text-muted-foreground">{group.length}</span>
+              </h3>
+            </div>
             <CityEventRows events={group.slice(0, type === 'all' ? 3 : visible)} timeZone={zone} />
             {type === 'all' && group.length > 3 && (
               <button
