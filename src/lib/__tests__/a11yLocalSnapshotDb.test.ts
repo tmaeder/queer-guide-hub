@@ -49,6 +49,10 @@ describe('isolated a11y browser jobs', () => {
       expect(steps[build].if).toBe(steps[db].if);
       expect(steps[build].run).toContain('test "${{ steps.localdb.outputs.mode }}" = local');
       expect(steps[build].run).toContain('node scripts/ci/local-test-backend.mjs test');
+      expect(steps[build].run).toContain('node scripts/ci/local-realtime-ready.mjs');
+      const install = steps.findIndex((step) => step.run === 'npm ci');
+      expect(install).toBeGreaterThan(-1);
+      expect(install).toBeLessThan(db);
       expect(steps[build].run).toContain('npm run build');
       expect(serve).toBeGreaterThan(build);
       expect(steps[serve].if).toBe(steps[db].if);
@@ -127,6 +131,37 @@ describe('one fail-closed local preparation action', () => {
       'node scripts/ci/check-critical-skips.mjs critical-reports/critical-paths.json',
     );
     expect(tests?.run).not.toContain('$MODE');
+  });
+
+  it('starts genuine local realtime, restores only the existing policy and requires actual SDK readiness', () => {
+    const start = script.split('\n').find((line) => line.includes('supabase-retry.sh start'));
+    expect(start).toBeDefined();
+    expect(start?.split(' -x ')[1]?.split(',')).not.toContain('realtime');
+    expect(script).toContain('/realtime/v1/api/ping');
+    const restore = script.indexOf('node scripts/ci/local-cron-container.mjs inbox-policy');
+    expect(restore).toBeGreaterThan(script.indexOf('Local cron isolation changed during replay'));
+    expect(restore).toBeLessThan(script.indexOf('/auth/v1/admin/users'));
+    const policy = read('scripts/ci/restore-local-inbox-realtime-policy.sql');
+    expect(policy).toContain('create policy "inbox topic: owner receives"');
+    expect(policy).toContain("realtime.topic() = 'inbox:' || (select auth.uid())::text");
+    expect(policy).not.toMatch(/\bgrant\s+(?:select|all|usage)\b/i);
+    const critical = Object.values(e2ePr.jobs).find((job) =>
+      job.steps.some((step) => step.name === 'Build app'),
+    );
+    expect(critical).toBeDefined();
+    const npm = critical!.steps.findIndex((step) => step.run === 'npm ci');
+    const build = critical!.steps.findIndex((step) => step.name === 'Build app');
+    expect(npm).toBeGreaterThan(-1);
+    expect(build).toBeGreaterThan(npm);
+    const run = critical!.steps[build].run ?? '';
+    expect(run.indexOf('node scripts/ci/local-realtime-ready.mjs')).toBeGreaterThan(-1);
+    expect(run.indexOf('npm run build')).toBeGreaterThan(
+      run.indexOf('node scripts/ci/local-realtime-ready.mjs'),
+    );
+    const inbox = read('e2e/messages.spec.ts');
+    expect(inbox).not.toContain('test.skip(LOCAL_BACKEND');
+    expect(inbox).toContain('replies.length, { timeout: 20_000 }).toBeGreaterThan(0)');
+    expect(inbox).toContain('r.includes(\'"status":"ok"\')');
   });
 
   it('requires cache and validated local status before any DB or API mutation; no dump or eval', () => {

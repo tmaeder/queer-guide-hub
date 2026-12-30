@@ -1,6 +1,7 @@
 // The supported local Supabase image deliberately demotes the postgres login.
 // Only its fresh CI-owned database container can apply this server setting.
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
@@ -99,6 +100,14 @@ export function validateContainer(meta, id, port, started, now) {
     'Unexpected local database volume or host mount',
   );
   return id;
+}
+
+export function assertInboxPolicySource(source) {
+  requireValue(
+    createHash('sha256').update(source).digest('hex') ===
+      'd0ec40aad490dfda97105ffec4f8f60b8ec2ac635ae12fde972e5de1e2b11927',
+    'Original inbox policy migration bytes changed',
+  );
 }
 
 export function dockerArguments(args) {
@@ -215,7 +224,8 @@ function main() {
     );
   }
   requireValue(
-    ((mode === 'disable' && !expectedId) || (mode === 'verify' && HEX.test(expectedId ?? ''))) &&
+    ((mode === 'disable' && !expectedId) ||
+      (['verify', 'inbox-policy'].includes(mode) && HEX.test(expectedId ?? ''))) &&
       port &&
       started,
     'Invalid local cron action',
@@ -224,7 +234,7 @@ function main() {
   requireValue(HEX.test(id), 'Expected exactly one fresh local database container');
   const now = Date.now();
   validateContainer(inspect(id), id, port, started, now);
-  if (mode === 'verify') {
+  if (mode === 'verify' || mode === 'inbox-policy') {
     requireValue(id === expectedId, 'Local database container changed since isolation');
     const result = docker(
       psqlArguments(id),
@@ -234,6 +244,17 @@ function main() {
       then current_setting('cron.launch_active_jobs',true) else 'invalid' end;\n`,
     );
     requireValue(result === 'off', 'Local cron launcher isolation not verified');
+    if (mode === 'inbox-policy') {
+      const source = readFileSync(
+        '/tmp/migrations/99991795368571_inbox_counts_dm_dedupe_realtime.sql',
+      );
+      assertInboxPolicySource(source);
+      docker(
+        psqlArguments(id),
+        `create temp table qg_ci_local_cron_proof(port integer not null, container_id text not null);\ninsert into pg_temp.qg_ci_local_cron_proof values (${Number(port)},'${id}');\n` +
+          readFileSync('scripts/ci/restore-local-inbox-realtime-policy.sql', 'utf8'),
+      );
+    }
     return;
   }
   requireValue(now - Number(started) <= 30 * 60 * 1000, 'Local database startup took too long');
