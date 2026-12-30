@@ -5,6 +5,7 @@ Für alle, die queer.guide betreuen. Jede Seite gibt es auf Deutsch und Englisch
 
 | Page · Seite | Deutsch | English |
 | --- | --- | --- |
+| Review-Inbox · Review inbox | [de/review.md](de/review.md) | [en/review.md](en/review.md) |
 | SOS | [de/sos.md](de/sos.md) | [en/sos.md](en/sos.md) |
 
 Admins, moderators and editors read it in the app under **Workspace → Handbook** (`/admin/handbook`), which shows these files.

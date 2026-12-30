@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import AdminHandbook from '../AdminHandbook';
-import { blockText, HANDBOOK_PAGES, parseHandbook } from '@/lib/handbook/handbook';
+import { blockText, HANDBOOK_PAGES, parseHandbook, type Block } from '@/lib/handbook/handbook';
 
 const show = (search: string) =>
   render(
@@ -24,7 +24,7 @@ describe('/admin/handbook', () => {
     show('?page=sos&lang=en');
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'location retention' } });
     expect(screen.getByRole('status')).toHaveTextContent('No results.');
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'data export' } });
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'nightly system check' } });
     fireEvent.click(screen.getByRole('link', { name: /Known gaps/ }));
     expect(screen.getByRole('heading', { level: 2, name: 'Known gaps' })).toHaveFocus();
   });
@@ -57,9 +57,13 @@ describe('handbook files', () => {
     for (const page of [...HANDBOOK_PAGES.de, ...HANDBOOK_PAGES.en]) {
       for (const section of page.sections) {
         for (const block of section.blocks) {
-          expect(blockText(block), `${page.slug}: ${section.title}`).not.toMatch(
-            /(^|\s)(#{1,6}|>|```|- |\* |\d+\.)\s|\|/,
-          );
+          // Items one by one: marks only count at the start of a line.
+          const parts: Block[] =
+            block.type === 'list' ? block.items.map((text) => ({ type: 'note', text })) : [block];
+          for (const part of parts)
+            expect(blockText(part), `${page.slug}: ${section.title}`).not.toMatch(
+              /^(#{1,6}|>|```|-|\*|\d+\.)\s|\|/,
+            );
         }
       }
     }

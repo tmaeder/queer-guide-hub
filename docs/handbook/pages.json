@@ -1,4 +1,50 @@
 {
+  "review": {
+    "sources": [
+      {
+        "file": "src/pages/admin/AdminReviewQueue.tsx"
+      },
+      {
+        "file": "src/components/admin/review-workspace/reviewContracts.ts"
+      },
+      {
+        "file": "src/components/admin/review-workspace/reviewOutcomes.ts"
+      },
+      {
+        "file": "src/components/admin/review-workspace/ReviewDecisionHeader.tsx"
+      },
+      {
+        "file": "src/components/admin/review-workspace/ReviewTaskDetail.tsx"
+      },
+      {
+        "file": "src/components/admin/review-workspace/ReviewAutomationPanel.tsx"
+      },
+      {
+        "file": "src/components/admin/review-workspace/ReviewSyncNotice.tsx"
+      },
+      {
+        "file": "src/components/admin/review-workspace/publicationEvidence.ts"
+      },
+      {
+        "file": "src/hooks/useReviewStatus.ts"
+      },
+      {
+        "file": "docs/architecture/review-decision-outcomes.md"
+      }
+    ],
+    "reviewed": {
+      "src/pages/admin/AdminReviewQueue.tsx": "720c03f4afb4065443023d8ffc2e3d84dddb992e",
+      "src/components/admin/review-workspace/reviewContracts.ts": "dc0f569672794d7a3aaa599d91de8ffb2e0a038c",
+      "src/components/admin/review-workspace/reviewOutcomes.ts": "38c5d3437b94c29ad68365a5cbd0a9a9a07d42c5",
+      "src/components/admin/review-workspace/ReviewDecisionHeader.tsx": "13028fda7046f38ac00b2058294901b595f4804f",
+      "src/components/admin/review-workspace/ReviewTaskDetail.tsx": "71754a4414aa03ded3e19b4d65a32107d7091d9f",
+      "src/components/admin/review-workspace/ReviewAutomationPanel.tsx": "6cf2619e44615e56f5559b1ae3c03de655174c10",
+      "src/components/admin/review-workspace/ReviewSyncNotice.tsx": "c675e2e9e9849b51d1643b66229a1e3fc719f017",
+      "src/components/admin/review-workspace/publicationEvidence.ts": "f99ffa3cdbe8fe04c0701781197283977e45a2e4",
+      "src/hooks/useReviewStatus.ts": "33e3cfe7e1920e435f85992c0e1f46ab20886ad7",
+      "docs/architecture/review-decision-outcomes.md": "57785c0466039dece132f3fc818dd40f723332c8"
+    }
+  },
   "sos": {
     "sources": [
       {
@@ -65,12 +111,12 @@
       }
     ],
     "reviewed": {
-      "src/components/safety/sosGuideContent.ts": "7725218bdda173ca312c0d51bee90c9a8bd02e86",
-      "src/components/community/FriendsPanel.tsx": "a4bbc5d9ef144a75dfab7db6ae3d30bad91c35b8",
-      "src/components/safety/SosSendBar.tsx": "0124aa83b1b108cf0c186840a3fb6542407651d5",
-      "src/components/profile/settings/SosContactsSettings.tsx": "e9d9e554f15e4fdb15d73b099bd335db4d1b3c88",
+      "src/components/safety/sosGuideContent.ts": "761379e61b02bf56cceb0e5b23deafafa44cef16",
+      "src/components/community/FriendsPanel.tsx": "55a9c619697abb8e7c3a3c72241b8fa478faccca",
+      "src/components/safety/SosSendBar.tsx": "bbc49781d258ce953f03dc87b446956cc96bbd67",
+      "src/components/profile/settings/SosContactsSettings.tsx": "bd33a926d9b651780bc9d6ea74f46c9544892373",
       "src/hooks/useSOS.tsx": "b7015f5254e6197395d33232362e2f23600d888d",
-      "src/hooks/useSosContacts.ts": "082787fe4e4c264c24aceb003d6d9238095a21cb",
+      "src/hooks/useSosContacts.ts": "d33e505f874b953c7098905c7a635e5f47bdb3d3",
       "src/hooks/useSosAlert.ts": "0673b91f5d8fdc83a3ad7f4734c5186477b8cb5c",
       "src/pages/SosGuide.tsx": "d93b87ff6fb80d2aa4777d4cf84641747cba97d1",
       "src/pages/SosAlertPage.tsx": "da9811049547fdac11337bf39ed49e4ff5f16819",
@@ -79,8 +125,8 @@
       "src/pages/admin/AdminAutomation.tsx": "dfb42da2173d323e94ca9cf68c39eaa23b97b4f4",
       "src/components/admin/automation/AutomationList.tsx": "d25cd02a88a301163da5eb0794938f23fa0b8ae9",
       "src/components/admin/process-map/describeAutomation.ts": "abfca5ade153ca7e723ad72198b3eacb85d8c5fb",
-      "src/i18n/locales/de.json#sos": "51c5f660775974bb03f5755c6baddda9cc8c5a02",
-      "src/i18n/locales/en.json#sos": "1690b2484fc82557640ccb3c859205976fab1d28",
+      "src/i18n/locales/de.json#sos": "463ed84021d977809cbfdd4ae273ae3d6e643af7",
+      "src/i18n/locales/en.json#sos": "c4953c4c19822a1664eec4c0bbb1867146656f50",
       "src/i18n/locales/de.json#settings.sections": "925d5f65bbdf9f015c590e33ef5589acc19af95f",
       "src/i18n/locales/en.json#settings.sections": "6b3ea35da7c5d26c8f453026db5bf958bcb54523",
       "supabase/migrations/20260623141131_sos_backend.sql": "3eaa82a75c25b08a3ffaf80814d4fa01960e6f4a",
@@ -93,7 +139,9 @@
       "supabase/migrations/99991791396229_workbook_gdpr_export.sql": "bf0164b7301ccc8f939d84a6e8c6a5d27f1214bb",
       "supabase/migrations/99991797922854_gdpr_export_photo_folders.sql": "f5ffe9c5e78a6b27bbd9b814e0ae7cbc76a51d9d",
       "supabase/migrations/99991798260210_venue_status_checks.sql": "107607587446338fdaee1e6093716b5b5353ea0c",
-      "supabase/migrations/99991798389944_sos_contacts.sql": "55645886c671a7e0eb109f58a44d7f842b5936ba"
+      "supabase/migrations/99991798389944_sos_contacts.sql": "55645886c671a7e0eb109f58a44d7f842b5936ba",
+      "supabase/migrations/99991798570370_sos_recipient_switch.sql": "3d6b83a9c085542933dba0bfa8231195ce3d9557",
+      "supabase/migrations/99991798587838_export_sos_data.sql": "32b56dfd333d7595522964b10b2b5e06472e0157"
     }
   }
 }
