@@ -571,6 +571,7 @@ const Venues = () => {
 
               {!loading && venues.length > 0 && (
                 <VirtualizedGrid
+                  packPhotos
                   items={venues}
                   columns={gridColumns}
                   rowClassName={gridClass}
