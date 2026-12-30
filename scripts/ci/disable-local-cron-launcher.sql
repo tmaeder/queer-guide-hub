@@ -1,14 +1,22 @@
 -- Called only after strict loopback CLI status/port/credential validation,
 -- before loading the snapshot or replaying any migration, in a disposable DB.
+-- The validated fresh container uses its internal local superuser only; the
+-- host-facing postgres login remains demoted and receives no new privileges.
 -- Fail closed if pg_cron does not expose a reloadable launcher switch or an
 -- unexpected active job already exists. Never use this file on production.
 do $local_cron$
 declare active_count integer;
 begin
+  if current_user <> 'supabase_admin' or current_database() <> 'postgres'
+     or inet_server_addr() is distinct from '127.0.0.1'::inet
+     or inet_server_port() is distinct from 5432
+     or not exists (select from pg_roles where rolname=current_user and rolsuper) then
+    raise exception 'Local cron launcher requires the container-local superuser';
+  end if;
   if to_regclass('pg_temp.qg_ci_local_cron_proof') is null then
     raise exception 'Local cron launcher requires the validated CI session proof';
   end if;
-  execute 'select count(*) from pg_temp.qg_ci_local_cron_proof where port between 1025 and 65535' into active_count;
+  execute 'select count(*) from pg_temp.qg_ci_local_cron_proof where port between 1025 and 65535 and container_id ~ ''^[0-9a-f]{64}$''' into active_count;
   if active_count <> 1 then
     raise exception 'Invalid local cron launcher proof';
   end if;

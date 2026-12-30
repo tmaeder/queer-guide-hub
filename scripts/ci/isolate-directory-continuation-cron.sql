@@ -25,7 +25,7 @@ declare
 begin
   if phase not in ('pre', 'post') or version not in
     ('99991798620201','99991798623000','99991798623011',
-     '99991798623013','99991798623014','99991798623016','99991798623019','99991798623020','99991798623024','99991798491664','99991798623027','99991798623028','99991798623029') then
+     '99991798623013','99991798623014','99991798623016','99991798623019','99991798623020','99991798623024','99991798491664','99991798623027','99991798623028','99991798623029','99991798623031','99991798623032') then
     raise exception 'Unknown local directory continuation replay phase';
   end if;
   if phase = 'pre' then
@@ -71,6 +71,10 @@ begin
       ('99991798623028',2,'directory_social_initial','15 seconds','8 seconds',
        'select public.job_enqueue_automation(''directory_social_initial'')',true,false,false,'job_body_directory_social_initial','job_body_directory_social_initial'),
       ('99991798623029',1,'directory-press-recovery','12 seconds','12 seconds',
+       'select api_private.directory_press_backfill()',false,false,false,null,null),
+      ('99991798623031',1,'directory-refresh-changed-links','*/15 * * * *','*/15 * * * *',
+       'select api_private.directory_refresh_changed_links()',false,false,false,null,null),
+      ('99991798623032',1,'directory-press-recovery','12 seconds','7 seconds',
        'select api_private.directory_press_backfill()',false,false,false,null,null)
     ) as t(migration,ord,jobname,old_schedule,new_schedule,command,automation,register,clone,old_body,new_body)
     where migration = version order by ord
