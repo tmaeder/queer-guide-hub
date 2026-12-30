@@ -68,7 +68,7 @@ function TrafficRanking({
         {rows.map(({ label, count }, i) => {
           const pct = total ? (count * 100) / total : 0;
           return (
-            <div key={label} className="flex items-center gap-3">
+            <div key={label} className="flex items-center gap-4">
               <Badge variant="secondary">{i + 1}</Badge>
               <div className="min-w-0 flex-1">
                 <p className="break-all text-sm font-medium">{label}</p>
@@ -411,16 +411,16 @@ export const UmamiAnalyticsDashboard = () => {
                     type="monotone"
                     dataKey="views"
                     name="Browser views"
-                    stroke="hsl(var(--primary))"
-                    fill="hsl(var(--primary))"
+                    stroke="hsl(var(--track-blue))"
+                    fill="hsl(var(--track-blue))"
                     fillOpacity={0.6}
                   />
                   <Area
                     type="monotone"
                     dataKey="sessions"
                     name="Browser sessions"
-                    stroke="hsl(var(--secondary))"
-                    fill="hsl(var(--secondary))"
+                    stroke="hsl(var(--track-pink))"
+                    fill="hsl(var(--track-pink))"
                     fillOpacity={0.6}
                   />
                   <Legend />
@@ -455,7 +455,7 @@ export const UmamiAnalyticsDashboard = () => {
                   <Bar
                     dataKey="views"
                     name="Browser views"
-                    fill="hsl(var(--primary))"
+                    fill="hsl(var(--track-blue))"
                     animationDuration={durationMs.reveal}
                     animationEasing="ease-out"
                   />
