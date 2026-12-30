@@ -60,7 +60,7 @@ function PagePreview({ url }: { url: string }) {
           src={image}
           alt=""
           loading="lazy"
-          className="size-16 shrink-0 rounded-badge object-cover"
+          className="size-16 shrink-0 rounded-badge object-contain"
         />
       )}
       <span className="min-w-0 text-xs">

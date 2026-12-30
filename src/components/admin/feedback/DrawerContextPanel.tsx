@@ -140,7 +140,7 @@ export function DrawerContextPanel({ ctx, screenshotUrl, voteCount, submittedAt 
               <img
                 src={screenshotUrl}
                 alt="Page screenshot"
-                style={{ width: '100%', maxHeight: 280, objectFit: 'cover' }}
+                style={{ width: '100%', maxHeight: 280, objectFit: 'contain' }}
                 className="block"
               />
             </div>

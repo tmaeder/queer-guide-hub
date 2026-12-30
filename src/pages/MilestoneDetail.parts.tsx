@@ -114,7 +114,7 @@ export function MilestoneHero({ milestone }: { milestone: Milestone }) {
       className={
         restrained
           ? 'w-full max-h-64 object-contain'
-          : 'absolute inset-0 -z-20 h-full w-full object-contain'
+          : 'max-h-[28rem] w-full rounded-container object-contain'
       }
     />
   );

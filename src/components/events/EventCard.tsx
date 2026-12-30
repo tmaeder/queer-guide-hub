@@ -137,6 +137,7 @@ export const EventCard = memo(function EventCard({
         <CardHoverEffect>
           <Card hoverable="group" className="overflow-hidden">
             <Image
+              backdrop
               src={resolvedImage}
               alt={title}
               aspect="card"
