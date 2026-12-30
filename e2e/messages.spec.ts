@@ -33,11 +33,7 @@ const deliveryGuards = new WeakMap<Page, Awaited<ReturnType<typeof preventMessag
 
 const BASE = process.env.E2E_BASE_URL || 'https://queer.guide';
 const SIGNED_IN = Boolean(process.env.E2E_ADMIN_EMAIL || process.env.E2E_STORAGE_STATE);
-// PR CI (e2e-pr.yml, MODE=local) runs on a schema snapshot: signed in as a
-// throwaway ci-admin with isolated inbox fixtures. Realtime is not started;
-// its private-channel protocol check runs against the hosted backend nightly.
-const LOCAL_BACKEND = process.env.MODE === 'local';
-const NEEDS_PROD = 'Hosted private realtime channel; isolated CI starts auth and REST only.';
+// Both isolated CI and the intentional hosted nightly use the genuine Realtime service.
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 const SEED = {
@@ -361,7 +357,6 @@ test.describe('/messages — unified inbox (signed in)', () => {
   });
 
   test('the inbox realtime channel joins its private topic', async ({ page }) => {
-    test.skip(LOCAL_BACKEND, NEEDS_PROD);
     // The header mounts one private channel `inbox:<user_id>`. A missing or
     // wrong realtime.messages policy answers the join with status "error".
     const replies: string[] = [];
