@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useSearchParams } from 'react-router';
 import { peopleContextHref, readPeopleContext } from '@/lib/peopleContext';
 import { NestedEntityCard } from '@/components/transit/NestedEntityCard';
@@ -40,7 +41,10 @@ export function MeetOpportunities() {
           </Button>
         </div>
       ) : groups.data?.length ? (
-        <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+        <ul
+          ref={packPhotoGrid}
+          className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {groups.data.map((group) => (
             <li key={group.id}>
               <NestedEntityCard

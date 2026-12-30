@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useMemo } from 'react';
 import { MarketplaceCard } from './MarketplaceCard';
 import { useMarketplaceSimilarListings } from '@/hooks/useMarketplaceQueries';
@@ -28,7 +29,10 @@ export function MarketplaceSimilarItems({ listing, limit = 4, title = 'Similar i
       <h2 id="similar-items" className="font-display text-headline tracking-tight mb-4">
         {title}
       </h2>
-      <div className="image-reveal-group grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div
+        ref={packPhotoGrid}
+        className="image-reveal-group grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+      >
         {loading
           ? Array.from({ length: limit }).map((_, i) => <MarketplaceCard key={i} loading />)
           : items.map((it) => (
