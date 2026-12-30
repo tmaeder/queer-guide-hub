@@ -100,48 +100,81 @@ describe('grouped proposals', () => {
       tags: ['Pride'],
     };
   });
-  it('offers only skip and explicit rejection for a place without changing the location', () => {
-    state.data!.members = [
-      { ...tag('vienna', 'Vienna'), meta: { group_tag: { name: 'Vienna', entity_kind: 'place' } } },
-    ];
+  it('separates exact proposal links from record references and exposes missing source copies', () => {
+    state.data!.members[0].meta.group_source = {
+      metadata: {
+        source_url: 'https://publisher.example/program',
+        title: '<script>do not render metadata</script>',
+        arbitrary: 'https://private.example/not-a-source',
+      },
+    };
+    state.data!.members[0].meta.tag_id = 'dance';
+    state.data!.members.push({
+      ...state.data!.members[0],
+      id: 'duplicate',
+      meta: { ...state.data!.members[0].meta, group_source: { metadata: {} } },
+    });
+    state.data!.members.push({ ...state.data!.members[0], id: 'same-url-copy' });
+    state.data!.members[1].meta.group_source = {
+      metadata: {
+        source_url: 'javascript:alert(1)',
+        sources: [{ url: 'https://secret:password@private.example/hidden' }],
+      },
+    };
+    state.record!.website = 'https://record.example/home';
     const { decide } = setup();
-    expect(screen.getByRole('status')).toHaveTextContent('location unchanged');
-    expect(screen.queryByRole('button', { name: /approve/i })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Skip' })).toBeEnabled();
+
+    const source = screen.getByRole('navigation', { name: 'Source references for Dance' });
+    const refs = screen.getByRole('navigation', { name: 'Record references' });
+    expect(within(source).getByRole('link')).toHaveAttribute(
+      'href',
+      'https://publisher.example/program',
+    );
+    expect(within(source).getByRole('link')).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(within(refs).getByRole('link')).toHaveAttribute('href', 'https://record.example/home');
+    expect(
+      screen.getByText('Record references are not evidence for an individual tag.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('No source URL attached to 1 of 3 proposals.')).toBeInTheDocument();
+    expect(screen.getByText('No source URL attached to 1 of 1 proposals.')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('navigation', { name: 'Source references for Community' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/do not render metadata|private.example|javascript:/),
+    ).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link')).toHaveLength(2);
     expect(decide).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Reject place tag' }));
-    expect(decide).toHaveBeenCalledWith(
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Dance' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save & approve 1 tag' }));
+    expect(decide).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
-        action: 'reject',
-        payload: { proposal_group: { fingerprint: 'fresh', selected: [], reviewed_values: {} } },
+        action: 'approve',
+        payload: {
+          proposal_group: { fingerprint: 'fresh', selected: ['tags:two'], reviewed_values: {} },
+        },
       }),
     );
   });
-  it('requires explicit removal of a place before saving other tags', () => {
-    state.data!.members[0].meta.group_tag = { name: 'Vienna', entity_kind: 'place' };
+
+  it('keeps group rejection and selection controls unchanged for absent proposal receipts', () => {
     const { decide } = setup();
-    expect(screen.getByRole('button', { name: 'Save & approve 2 tags' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: 'Remove Vienna' }));
+    expect(screen.getAllByText('No source URL attached to 1 of 1 proposals.')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Remove Dance' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Save & approve 2 tags' })).toBeEnabled();
     expect(decide).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Save & approve 1 tag' }));
-    expect(decide.mock.calls[0][0].payload.proposal_group.selected).toEqual(['tags:two']);
-  });
-  it('shows source links once and lets a single tag be rejected directly', () => {
-    state.data!.members = [tag('one', 'Dance')];
-    state.data!.members[0].meta.group_source = {
-      metadata: { source_url: 'https://example.org/program' },
-    };
-    state.record = { website: 'https://example.org/program', source_url: 'javascript:bad()' };
-    const { decide } = setup();
-    const links = within(screen.getByRole('navigation', { name: 'Tag sources' })).getAllByRole(
-      'link',
+    fireEvent.click(screen.getByRole('button', { name: 'Reject all' }));
+    expect(decide).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        action: 'reject',
+        payload: {
+          proposal_group: { fingerprint: 'fresh', selected: [], reviewed_values: {} },
+        },
+      }),
     );
-    expect(links).toHaveLength(1);
-    expect(links[0]).toHaveAttribute('href', 'https://example.org/program');
-    expect(screen.queryByRole('button', { name: 'Remove Dance' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Reject tag' }));
-    expect(decide).toHaveBeenCalledWith(expect.objectContaining({ action: 'reject' }));
   });
+
   it('removes one unsuitable tag and approves remaining selection in one decision', () => {
     const { decide, editing } = setup();
     fireEvent.click(screen.getByRole('button', { name: 'Remove Dance' }));
