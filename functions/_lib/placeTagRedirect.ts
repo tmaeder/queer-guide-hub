@@ -1,3 +1,4 @@
+import { knowledgeRedirect } from '../../src/lib/knowledge/indexPolicy.ts';
 import { placeTagRedirect } from '../../src/lib/placeTagRedirects.ts';
 
 /**
@@ -16,6 +17,9 @@ export function placeTagEdgeLocation(
   const match = basePath.match(/^\/tags\/([a-z0-9-]+)\/?$/i);
   if (!match) return null;
 
+  const prefix = locale === defaultLocale ? '' : '/' + locale;
+  const knowledge = knowledgeRedirect(match[1].toLowerCase(), search);
+  if (knowledge) return prefix + knowledge;
   const target = placeTagRedirect(match[1]);
   if (!target) return null;
 
