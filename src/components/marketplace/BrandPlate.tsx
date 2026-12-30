@@ -59,7 +59,6 @@ export function BrandPlate({ brand }: { brand: BrandWithCovers }) {
               alt=""
               aspect="square"
               rounded="none"
-              fit="cover"
               imageRole="thumb"
               // The default `thumb` sizes assume a card-width image; each of
               // these is a third of a tile that is at most ~380px wide, so the
