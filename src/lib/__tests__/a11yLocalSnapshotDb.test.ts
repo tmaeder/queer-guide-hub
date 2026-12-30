@@ -101,6 +101,7 @@ describe('isolated a11y browser jobs', () => {
       const db = shard.steps.find((s) => s.id === 'localdb');
       expect(db?.with?.['cache-key']).toBe('${{ needs.build.outputs.snapshot }}');
       const run = shard.steps.find((s) => s.name === 'Lighthouse a11y');
+      expect(run?.env?.BASE_URL).toBe('http://127.0.0.1:4173');
       expect(run?.run).toContain('node scripts/ci/local-test-backend.mjs browser');
       expect(run?.run).toContain('node --test scripts/ci/lighthouse-local-shards.test.mjs');
       expect(run?.run).toContain('node scripts/ci/lighthouse-local-shards.mjs scan ' + job.at(-1));
