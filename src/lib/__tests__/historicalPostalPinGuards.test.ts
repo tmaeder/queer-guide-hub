@@ -123,6 +123,31 @@ it('runs the original rejected venue pin test only in a disposable synthetic dat
     ).toEqual([
       { body: 'b7b0d13eeaaba7501d73f90ff29ce0a5', definition: '865c8564e21f1498ea1a638b05e6fe98' },
     ]);
+    await db.exec(migration('20261230182132_prevent_rounded_bad_pin_reimport'));
+    await db.exec(read('src/lib/__tests__/fixtures/prevent_rounded_bad_pin_reimport.sql'));
+    expect(
+      (
+        await db.query(`select md5(prosrc) as body,md5(pg_get_functiondef(oid)) as definition,prosecdef,
+      has_function_privilege('anon',oid,'EXECUTE') as anon_execute,has_function_privilege('authenticated',oid,'EXECUTE') as auth_execute,has_function_privilege('service_role',oid,'EXECUTE') as service_execute
+      from pg_proc where oid=to_regprocedure('api_private.prevent_repeated_bad_pin()')`)
+      ).rows,
+    ).toEqual([
+      {
+        body: 'd4c3b91f548cdfff94c933baa6664592',
+        definition: 'c239a7981c8d3c499c4e38f35abaa4b0',
+        prosecdef: false,
+        anon_execute: false,
+        auth_execute: false,
+        service_execute: false,
+      },
+    ]);
+    expect(
+      (
+        await db.query(
+          `select md5(pg_get_triggerdef(oid)) as digest from pg_trigger where tgrelid='public.venues'::regclass and tgname='a00_block_repeated_bad_pin'`,
+        )
+      ).rows,
+    ).toEqual([{ digest: '29bfe104bb1466057d17cd360b15ae63' }]);
   });
 }, 60_000);
 
