@@ -6,6 +6,7 @@ import { resolveLandingRoute } from './landing';
 const env = {
   SUPABASE_URL: 'https://x.supabase.co',
   SUPABASE_SERVICE_ROLE_KEY: 'k',
+  SUPABASE_ANON_KEY: 'anon',
   ASSETS: { fetch: globalThis.fetch },
 };
 

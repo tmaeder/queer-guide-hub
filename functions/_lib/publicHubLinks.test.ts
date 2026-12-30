@@ -31,6 +31,7 @@ function setup(status = 200, rows: unknown[] = [{ slug: 'berlin', name: 'Berlin'
     env: {
       SUPABASE_URL: 'https://example.supabase.co',
       SUPABASE_SERVICE_ROLE_KEY: 'test',
+      SUPABASE_ANON_KEY: 'anon',
       ASSETS: { fetch: globalThis.fetch },
     },
     waitUntil: (promise: Promise<unknown>) => {
@@ -41,6 +42,17 @@ function setup(status = 200, rows: unknown[] = [{ slug: 'berlin', name: 'Berlin'
 }
 
 describe('public hub discovery cache', () => {
+  it('rechecks the directory hub rather than serving earlier eligible links', async () => {
+    const { context, fetcher, entries } = setup();
+    fetcher.mockResolvedValueOnce(Response.json([{ slug: 'eligible', name: 'Eligible' }]));
+    expect(await buildPublicHubLinksHtml(context('crawler'), '/venues', 'build-a')).toContain(
+      '/venues/eligible',
+    );
+    fetcher.mockResolvedValueOnce(Response.json([]));
+    expect(await buildPublicHubLinksHtml(context('browser'), '/venues', 'build-a')).toBe('');
+    expect(entries.size).toBe(0);
+  });
+
   it('shares public links across Bing, browsers and unidentified crawlers without forwarding cookies', async () => {
     const { context, pending, fetcher, entries, cacheRequests } = setup();
     const bing = await buildPublicHubLinksHtml(context('bingbot'), '/cities', 'build-a');

@@ -1,14 +1,17 @@
 /**
  * Shared helpers for the dynamic sitemap functions.
- * Pulls slugs from Supabase via PostgREST. NOTE: `fetchRows` PREFERS the
- * service-role key when present (see below), which BYPASSES RLS — it only
- * falls back to the anon key. So row-level visibility rules (e.g. the safety
- * layer's `safety_gated` gate) are NOT enforced automatically here (only
- * `events.is_public` is); callers
- * that read gated tables (venues/events) must add an explicit
- * `safety_gated=eq.false` filter.
+ * Pulls slugs from Supabase via PostgREST. Public venue and organization
+ * reads always use the anon key to apply native directory RLS before paging.
+ * Other tables retain the existing service-role preference and still require
+ * explicit public/safety predicates (`events.is_public` is added centrally).
+ * Existing explicit filters for directory rows remain defense in depth.
  */
 import { SITE_ORIGIN } from './routeMeta';
+import {
+  DirectoryUnavailable,
+  directoryUnavailableResponse,
+  isDirectoryTable,
+} from './directoryVisibility';
 import { trimTrailingSlashes } from '../../src/lib/trimTrailingSlashes';
 
 export type Env = {
@@ -110,8 +113,8 @@ export const SITEMAP_MAX_URLS = 50_000;
  * guarantee across separate LIMIT/OFFSET queries, so paging an unordered
  * relation can repeat and skip rows. Every table read here has an `id`.
  *
- * NOTE: prefers the service-role key, which BYPASSES RLS — see the file header.
- * Visibility/safety filters must be explicit in `filter`.
+ * Venue/organization reads use native anon RLS and reject partial results.
+ * All existing explicit visibility/safety filters remain mandatory.
  */
 export async function fetchRows(
   env: Env,
@@ -120,10 +123,59 @@ export async function fetchRows(
   filter = '',
   maxRows = SITEMAP_MAX_URLS,
   order = 'id.asc',
+  strict = false,
 ): Promise<Row[]> {
-  if (!env.SUPABASE_URL) return [];
-  const key = env.SUPABASE_SERVICE_ROLE_KEY ?? env.SUPABASE_ANON_KEY;
-  if (!key) return [];
+  const directory = isDirectoryTable(table);
+  return fetchRowsInternal(
+    env,
+    table,
+    select,
+    filter,
+    maxRows,
+    order,
+    directory || strict,
+    directory,
+  );
+}
+
+/** Internal merge-chain lookup only: final public target still uses anon RLS.
+ * A hidden/retired donor can point at a legitimate public survivor; do not
+ * return any other fields from a service-role read of that donor.
+ */
+export async function fetchDirectoryMergePointer(
+  env: Env,
+  table: 'venues' | 'organizations',
+  canonicalId: string,
+): Promise<Row[]> {
+  return fetchRowsInternal(
+    env,
+    table,
+    'duplicate_of_id',
+    `id=eq.${canonicalId}`,
+    1,
+    'id.asc',
+    true,
+    false,
+  );
+}
+
+async function fetchRowsInternal(
+  env: Env,
+  table: string,
+  select: string,
+  filter: string,
+  maxRows: number,
+  order: string,
+  strict: boolean,
+  directory: boolean,
+): Promise<Row[]> {
+  const key = directory
+    ? env.SUPABASE_ANON_KEY
+    : (env.SUPABASE_SERVICE_ROLE_KEY ?? env.SUPABASE_ANON_KEY);
+  if (!env.SUPABASE_URL || !key) {
+    if (strict) throw new DirectoryUnavailable();
+    return [];
+  }
   const base = `${trimTrailingSlashes(env.SUPABASE_URL)}/rest/v1/${table}`;
   const rows: Row[] = [];
 
@@ -158,17 +210,31 @@ export async function fetchRows(
       qs.set('offset', String(offset));
     }
 
-    const res = await fetch(`${base}?${qs.toString()}`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: 'application/json' },
-    });
+    let res: Response;
+    try {
+      res = await fetch(`${base}?${qs.toString()}`, {
+        headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: 'application/json' },
+      });
+    } catch (error) {
+      if (strict) throw new DirectoryUnavailable();
+      throw error;
+    }
     if (!res.ok) {
+      if (strict) throw new DirectoryUnavailable();
       // Partial data beats no data for a sitemap, but never hide the failure.
       console.warn(
         `[sitemap] ${table} page at offset ${offset} failed: ${res.status}; returning ${rows.length} rows`,
       );
       return rows;
     }
-    const page = (await res.json()) as Row[];
+    let page: Row[];
+    try {
+      page = (await res.json()) as Row[];
+      if (!Array.isArray(page)) throw new Error('Invalid result');
+    } catch (error) {
+      if (strict) throw new DirectoryUnavailable();
+      throw error;
+    }
     rows.push(...page);
     if (keyset && page.length > 0) lastId = page[page.length - 1].id;
     // A short page means we reached the end of the result set.
@@ -211,6 +277,21 @@ type SitemapContext = {
 };
 type SitemapHandler = (ctx: SitemapContext) => Response | Promise<Response>;
 
+/** Directory verdicts can change between requests; never retain an old
+ * positive sitemap or turn a failed partial query into a successful XML list. */
+export function withoutDirectoryCache(handler: SitemapHandler): SitemapHandler {
+  return async (ctx) => {
+    try {
+      const response = await handler(ctx);
+      response.headers.set('Cache-Control', 'no-store');
+      return response;
+    } catch (error) {
+      if (error instanceof DirectoryUnavailable) return directoryUnavailableResponse();
+      throw error;
+    }
+  };
+}
+
 export function withEdgeCache(handler: SitemapHandler, version?: string): SitemapHandler {
   return async (ctx) => {
     const cache = (caches as unknown as { default: Cache }).default;
@@ -222,7 +303,13 @@ export function withEdgeCache(handler: SitemapHandler, version?: string): Sitema
       version || spotsCanonical ? new Request(cacheUrl, ctx.request) : ctx.request;
     const hit = await cache.match(cacheRequest);
     if (hit) return hit;
-    const res = await handler(ctx);
+    let res: Response;
+    try {
+      res = await handler(ctx);
+    } catch (error) {
+      if (error instanceof DirectoryUnavailable) return directoryUnavailableResponse();
+      throw error;
+    }
     if (res.status === 200) ctx.waitUntil(cache.put(cacheRequest, res.clone()));
     return res;
   };

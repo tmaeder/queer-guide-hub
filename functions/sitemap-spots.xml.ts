@@ -7,7 +7,7 @@
  * organizationDetail's `indexable` (not a venue's identity, ≥150 chars of real text).
  */
 import {
-  withEdgeCache,
+  withoutDirectoryCache,
   partFilter,
   fetchRows,
   urlsetXml,
@@ -29,7 +29,7 @@ const plainLength = (html: unknown) =>
         .trim().length
     : 0;
 
-export const onRequest: PagesFunction<Env> = withEdgeCache(async ({ env, request }) => {
+export const onRequest: PagesFunction<Env> = withoutDirectoryCache(async ({ env, request }) => {
   if (!spotsCanonical(env)) return new Response('Not found', { status: 404 });
   const part = partFilter(request);
   if (part === null) return new Response('Not found', { status: 404 });
@@ -58,4 +58,4 @@ export const onRequest: PagesFunction<Env> = withEdgeCache(async ({ env, request
       priority: 0.6,
     }));
   return xmlResponse(urlsetXml(entries), 3600);
-}, 'public-venue-discovery-v1');
+});

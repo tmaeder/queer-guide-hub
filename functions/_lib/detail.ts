@@ -17,7 +17,8 @@ export { listingIndexable } from '../../src/lib/seoMeta';
  * If the row isn't found or Supabase isn't configured, returns null and the
  * middleware falls back to the slug-derived static fallback in routeMeta.ts.
  */
-import { fetchRows, type Env } from './sitemap';
+import { fetchRows, fetchDirectoryMergePointer, type Env } from './sitemap';
+import { DirectoryUnavailable, isDirectoryTable } from './directoryVisibility';
 import { spotsCanonical } from './spots';
 import { HELP_COUNTRY_RE, helpCountryDetail } from './helpCountry';
 import {
@@ -93,6 +94,8 @@ export type DetailResult = {
    * otherwise canonicalises every locale URL to the English page).
    */
   translatedLocales?: string[];
+  /** A live event-only place lookup cannot be stored as a stale directory receipt. */
+  liveDirectoryPlace?: boolean;
 };
 
 /** Translated description for `locale`, plus every locale the row carries. */
@@ -160,7 +163,7 @@ function gatedDetailResult(): DetailResult {
  */
 async function isGatedEntity(
   env: Env,
-  entityType: 'venue' | 'event' | 'milestone' | 'guide' | 'tag',
+  entityType: 'venue' | 'organization' | 'event' | 'milestone' | 'guide' | 'tag',
   slug: string,
 ): Promise<boolean> {
   if (!env.SUPABASE_URL) return false;
@@ -651,8 +654,8 @@ async function venueDetail(env: Env, slug: string, pathname: string): Promise<De
     // (Croatia) at a French commune. That is the same-name-city collision class
     // recorded in CLAUDE.md, reached through a link rather than a resolver.
     'name,slug,description,address,street,house_number,address_extra,city,city_id,state,country,postal_code,latitude,longitude,phone,website,social_links,instagram,images,category,venue_subtype,foursquare_rating,tripadvisor_rating,tomtom_rating,price_range,hours,updated_at,safety_gated,review_status,seo_indexable,closure_status,closed_at,cities(slug,seo_indexable,duplicate_of_id,shell_status),countries(code)',
-    // review_status=neq.archived: fetchRows runs with the service role, so the
-    // SPA's own archived filter (usePageFetchers → notFound) never applies here;
+    // review_status=neq.archived: preserve the explicit SPA archived filter
+    // alongside native directory RLS;
     // without it every soft-archived venue kept serving full meta + JSON-LD to
     // crawlers with HTTP 200.
     `slug=eq.${encodeURIComponent(slug)}&duplicate_of_id=is.null&review_status=neq.archived`,
@@ -934,18 +937,66 @@ function mapVenueType(subtype: string): string {
 
 // Events
 
+async function applyPublicEventPlace(env: Env, row: Record<string, unknown>): Promise<void> {
+  const eventId = stringField(row, 'id');
+  const key = env.SUPABASE_ANON_KEY;
+  if (!eventId || !env.SUPABASE_URL || !key) return;
+  try {
+    const response = await fetch(
+      `${trimTrailingSlashes(env.SUPABASE_URL)}/rest/v1/rpc/directory_event_place`,
+      {
+        method: 'POST',
+        headers: {
+          apikey: key,
+          Authorization: `Bearer ${key}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ p_event: eventId }),
+      },
+    );
+    if (!response.ok) return;
+    const place: unknown = await response.json();
+    if (!place || typeof place !== 'object' || Array.isArray(place)) return;
+    const value = place as Record<string, unknown>;
+    if (Object.keys(value).some((k) => k !== 'name' && k !== 'address')) return;
+    if (![value.name, value.address].every((v) => v === null || typeof v === 'string')) return;
+    if (
+      !stringField(row, 'venue_name')?.trim() &&
+      typeof value.name === 'string' &&
+      value.name.trim()
+    )
+      row.venue_name = value.name;
+    if (
+      !stringField(row, 'address')?.trim() &&
+      typeof value.address === 'string' &&
+      value.address.trim()
+    )
+      row.address = value.address;
+  } catch {
+    // Fail closed on the supplemental location only; the event remains public.
+  }
+}
+
 async function eventDetail(env: Env, slug: string, pathname: string): Promise<DetailResult | null> {
   // duplicate_of_id=is.null — see the identical comment in venueDetail.
   const rows = await fetchRows(
     env,
     'events',
-    'id,parent_event_id,title,slug,description,address,city,state,country,postal_code,start_date,end_date,latitude,longitude,images,ticket_url,social_links,organizer_name,venue_name,price_min,price_max,is_free,currency,liveness_status,event_type,timezone,updated_at,safety_gated,status,seo_indexable,date_status,schedule_source:schedule->>source,schedule_kind:schedule->>kind,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status,end_date_precision:field_provenance->end_date->>precision,coordinate_provenance:field_provenance->latitude,cities(slug,seo_indexable,duplicate_of_id,shell_status)',
+    'id,parent_event_id,venue_id,title,slug,description,address,city,state,country,postal_code,start_date,end_date,latitude,longitude,images,ticket_url,social_links,organizer_name,venue_name,price_min,price_max,is_free,currency,liveness_status,event_type,timezone,updated_at,safety_gated,status,seo_indexable,date_status,schedule_source:schedule->>source,schedule_kind:schedule->>kind,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status,end_date_precision:field_provenance->end_date->>precision,coordinate_provenance:field_provenance->latitude,cities(slug,seo_indexable,duplicate_of_id,shell_status)',
     `slug=eq.${encodeURIComponent(slug)}&duplicate_of_id=is.null&is_public=eq.true&or=(review_status.is.null,review_status.neq.archived)`,
     1,
   );
   const row = rows[0] ?? null;
   if (!row) return (await isGatedEntity(env, 'event', slug)) ? gatedDetailResult() : null;
   if (row.safety_gated === true) return gatedDetailResult();
+
+  // This existing public RPC can return only an event-scoped name/address,
+  // after checking approved public event/venue, private/safety and evidence
+  // rules. Keep event-owned text when present; never load hidden venue fields.
+  const liveDirectoryPlace =
+    !!stringField(row, 'venue_id') &&
+    (!stringField(row, 'venue_name')?.trim() || !stringField(row, 'address')?.trim());
+  if (liveDirectoryPlace) await applyPublicEventPlace(env, row);
 
   const title = stringField(row, 'title') ?? slug;
   const description = stringField(row, 'description') ?? '';
@@ -1084,6 +1135,7 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
     body,
     jsonLd: expectedMonth || indexedSchedule ? '' : renderLd(prune(eventLd)),
     indexable: row.seo_indexable !== false,
+    liveDirectoryPlace,
   };
 }
 
@@ -3208,7 +3260,7 @@ async function organizationDetail(
     1,
   );
   const row = rows[0] ?? null;
-  if (!row) return null;
+  if (!row) return (await isGatedEntity(env, 'organization', slug)) ? gatedDetailResult() : null;
   if (row.safety_gated === true) return gatedDetailResult();
 
   const name = stringField(row, 'name') ?? slug;
@@ -3594,6 +3646,48 @@ const MERGE_POINTER: Record<string, string> = {
  * path so the middleware can emit a real 301 (keeps SEO link equity). Returns
  * the de-localised target path, or null if no redirect exists.
  */
+/** Exact public directory target, without reading name, contact, coordinates,
+ * or any other hidden fields. Non-indexable but legitimately public rows retain
+ * their existing direct routes. Existing archive/closure and RLS gates apply. */
+async function publicDirectoryTarget(
+  env: Env,
+  table: 'venues' | 'organizations',
+  slug: string,
+): Promise<boolean> {
+  const filter =
+    table === 'venues'
+      ? 'duplicate_of_id=is.null&review_status=neq.archived&safety_gated=eq.false'
+      : 'duplicate_of_id=is.null&status=eq.active&safety_gated=eq.false';
+  const rows = await fetchRows(
+    env,
+    table,
+    table === 'venues' ? 'slug,closure_status,closed_at' : 'slug',
+    `slug=eq.${encodeURIComponent(slug)}&${filter}`,
+    1,
+  );
+  const row = rows[0];
+  return (
+    !!row &&
+    stringField(row, 'slug') === slug &&
+    (table !== 'venues' ||
+      !isAdminOnlyClosedVenue(row as { closure_status?: string; closed_at?: string }))
+  );
+}
+
+export async function isPublicDirectoryRedirectTarget(
+  env: Env,
+  pathname: string,
+): Promise<boolean> {
+  const m = matchDetailPath(pathname);
+  if (!m) return false;
+  const table = m[1].startsWith('venue')
+    ? 'venues'
+    : m[1] === 'organizations'
+      ? 'organizations'
+      : null;
+  return table ? publicDirectoryTarget(env, table, decodeURIComponent(m[2])) : false;
+}
+
 export async function resolveSlugRedirect(env: Env, pathname: string): Promise<string | null> {
   if (!env.SUPABASE_URL || (!env.SUPABASE_ANON_KEY && !env.SUPABASE_SERVICE_ROLE_KEY)) {
     return null;
@@ -3617,13 +3711,17 @@ export async function resolveSlugRedirect(env: Env, pathname: string): Promise<s
         `old_slug=eq.${encodeURIComponent(slug)}`,
         1,
         'old_slug.asc',
+        true,
       );
       const kind = stringField(redirect ?? {}, 'target_kind');
       const targetSlug = stringField(redirect ?? {}, 'target_slug');
       if (targetSlug && (kind === 'organizations' || kind === 'festivals')) {
+        if (kind === 'organizations' && !(await publicDirectoryTarget(env, kind, targetSlug)))
+          return null;
         return `/${kind}/${encodeURIComponent(targetSlug)}`;
       }
-    } catch {
+    } catch (error) {
+      if (error instanceof DirectoryUnavailable) throw error;
       return null;
     }
   }
@@ -3656,6 +3754,7 @@ async function resolveViaKind(
       // /venues/berghain-7 and /events/gayhane both returned a hard 404 with no
       // Location header.
       'old_slug.asc',
+      isDirectoryTable(kind.entityTable),
     );
     let canonicalId = stringField(redirectRows[0] ?? {}, kind.redirectIdColumn);
     if (!canonicalId) return null;
@@ -3669,7 +3768,9 @@ async function resolveViaKind(
     // unmerge leave old slugs pointing at the wrong row.
     const mergeColumn = MERGE_POINTER[kind.entityTable];
     for (let hop = 0; mergeColumn && hop < 5; hop++) {
-      const rows = await fetchRows(env, kind.entityTable, mergeColumn, `id=eq.${canonicalId}`, 1);
+      const rows = isDirectoryTable(kind.entityTable)
+        ? await fetchDirectoryMergePointer(env, kind.entityTable, canonicalId)
+        : await fetchRows(env, kind.entityTable, mergeColumn, `id=eq.${canonicalId}`, 1);
       const next = stringField(rows[0] ?? {}, mergeColumn);
       if (!next || next === canonicalId) break;
       canonicalId = next;
@@ -3678,17 +3779,27 @@ async function resolveViaKind(
     // `new_slug` column: prod has a redirect row whose new_slug still reads
     // `munchen` while the tag it points at was since renamed to `munich`. The
     // id is the durable pointer, the denormalized slug is not.
+    const venue = kind.entityTable === 'venues';
+    const directoryFilter = venue
+      ? '&duplicate_of_id=is.null&review_status=neq.archived&safety_gated=eq.false'
+      : kind.entityTable === 'organizations'
+        ? '&safety_gated=eq.false'
+        : '';
     const canonicalRows = await fetchRows(
       env,
       kind.entityTable,
-      'slug',
-      `id=eq.${canonicalId}${kind.entityFilter ? `&${kind.entityFilter}` : ''}`,
+      venue ? 'slug,closure_status,closed_at' : 'slug',
+      `id=eq.${canonicalId}${kind.entityFilter ? `&${kind.entityFilter}` : ''}${directoryFilter}`,
       1,
     );
-    const newSlug = stringField(canonicalRows[0] ?? {}, 'slug');
+    const target = canonicalRows[0];
+    const newSlug = stringField(target ?? {}, 'slug');
     if (!newSlug || newSlug === slug) return null;
+    if (venue && isAdminOnlyClosedVenue(target as { closure_status?: string; closed_at?: string }))
+      return null;
     return `${kind.routePrefix}/${newSlug}`;
-  } catch {
+  } catch (error) {
+    if (error instanceof DirectoryUnavailable) throw error;
     return null;
   }
 }
@@ -3714,6 +3825,12 @@ export async function resolveDetailRoute(
   locale?: string | null,
 ): Promise<DetailResult | null> {
   if (!env.SUPABASE_URL || (!env.SUPABASE_ANON_KEY && !env.SUPABASE_SERVICE_ROLE_KEY)) {
+    const match = matchDetailPath(pathname);
+    if (
+      match &&
+      (match[1].startsWith('venue') || match[1] === 'organizations' || match[1] === 'spots')
+    )
+      throw new DirectoryUnavailable();
     return null;
   }
   if (HELP_COUNTRY_RE.test(pathname)) {
@@ -3748,7 +3865,8 @@ export async function resolveDetailRoute(
     if (kindRaw === 'marketplace') return await marketplaceListingDetail(env, slug, pathname);
     if (kindRaw === 'organizations') return await organizationDetail(env, slug, pathname);
     if (kindRaw === 'spots') return await spotDetail(env, slug, rawSlug);
-  } catch {
+  } catch (error) {
+    if (error instanceof DirectoryUnavailable) throw error;
     return null;
   }
   return null;

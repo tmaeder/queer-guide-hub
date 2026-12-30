@@ -33,7 +33,11 @@ function mockPostgrest(totalRows: number) {
   return calls;
 }
 
-const env = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'k' } as never;
+const env = {
+  SUPABASE_URL: 'https://x.supabase.co',
+  SUPABASE_SERVICE_ROLE_KEY: 'k',
+  SUPABASE_ANON_KEY: 'anon',
+} as never;
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -115,7 +119,7 @@ describe('fetchRows pagination', () => {
     warn.mockRestore();
   });
 
-  it('surfaces a mid-pagination failure instead of silently returning a short list', async () => {
+  it('retains the pre-existing non-directory partial-result warning', async () => {
     let n = 0;
     vi.stubGlobal(
       'fetch',
@@ -129,7 +133,7 @@ describe('fetchRows pagination', () => {
       }),
     );
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const rows = await fetchRows(env, 'venues', 'slug');
+    const rows = await fetchRows(env, 'personalities', 'slug');
     expect(rows).toHaveLength(1000);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('failed: 500'));
     warn.mockRestore();

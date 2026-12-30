@@ -42,17 +42,9 @@ export interface VenuesHeroHead {
   meta: string;
 }
 
-// Same bounds as branding.ts: a loading hint may never hold up the page.
-const TTL_MS = 60_000;
-const FAILURE_TTL_MS = 10_000;
+// Same short timeout as branding.ts. Never reuse a previous eligible pool:
+// a directory hold may change between requests, including when the fetch fails.
 const FETCH_TIMEOUT_MS = 800;
-
-let memo: { pool: VenueHeroCandidate[]; expiresAt: number } | null = null;
-
-/** Test hook: forget the in-isolate pool. */
-export function resetVenuesHeroPoolForTests(): void {
-  memo = null;
-}
 
 /** The featured query useFeaturedVenues runs, as a PostgREST URL. */
 export function featuredVenuesUrl(supabaseUrl: string): string {
@@ -70,27 +62,20 @@ export function featuredVenuesUrl(supabaseUrl: string): string {
 }
 
 async function featuredPool(env: Env): Promise<VenueHeroCandidate[]> {
-  const now = Date.now();
-  if (memo && memo.expiresAt > now) return memo.pool;
-  const lastKnown = memo?.pool ?? [];
-  const remember = (pool: VenueHeroCandidate[], ttl: number) => {
-    memo = { pool, expiresAt: Date.now() + ttl };
-    return pool;
-  };
   // Anon key only: the service role would bypass RLS and see a different
   // first 12 rows than a signed-out visitor's browser does.
   const key = env.SUPABASE_ANON_KEY;
-  if (!env.SUPABASE_URL || !key) return remember(lastKnown, FAILURE_TTL_MS);
+  if (!env.SUPABASE_URL || !key) return [];
   try {
     const res = await fetch(featuredVenuesUrl(env.SUPABASE_URL), {
       headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: 'application/json' },
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
-    if (!res.ok) return remember(lastKnown, FAILURE_TTL_MS);
+    if (!res.ok) return [];
     const rows = (await res.json()) as VenueHeroCandidate[];
-    return remember(Array.isArray(rows) ? rows.filter(isVenueHeroEligible) : [], TTL_MS);
+    return Array.isArray(rows) ? rows.filter(isVenueHeroEligible) : [];
   } catch {
-    return remember(lastKnown, FAILURE_TTL_MS);
+    return [];
   }
 }
 

@@ -7,7 +7,11 @@ import { resolveDetailRoute, resolveSlugRedirect } from './detail';
 import { spotsCanonical, spotsRedirect } from './spots';
 
 type Row = Record<string, unknown>;
-const OFF = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'k' } as never;
+const OFF = {
+  SUPABASE_URL: 'https://x.supabase.co',
+  SUPABASE_SERVICE_ROLE_KEY: 'k',
+  SUPABASE_ANON_KEY: 'anon',
+} as never;
 const ON = { ...(OFF as object), SPOTS_CANONICAL: '1' } as never;
 
 function mockDb(tables: Record<string, Row[]>) {

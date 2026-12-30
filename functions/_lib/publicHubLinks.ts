@@ -1,5 +1,6 @@
 import { buildHubLinksHtml, hasHubLinks } from './hubLinks';
 import { withEdgeCache, type Env } from './sitemap';
+import { isDirectorySensitivePath } from './directoryVisibility';
 
 type Context = {
   request: Request;
@@ -13,6 +14,7 @@ export async function buildPublicHubLinksHtml(
   buildKey: string | null,
 ): Promise<string> {
   if (!hasHubLinks(pathname)) return '';
+  if (isDirectorySensitivePath(pathname)) return buildHubLinksHtml(context.env, pathname);
   const request = new Request(new URL(`/__public-hub-links${pathname}`, context.request.url));
   const handler = withEdgeCache(
     async () => {

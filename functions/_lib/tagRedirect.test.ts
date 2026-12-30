@@ -22,7 +22,11 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { resolveSlugRedirect } from './detail';
 
-const env = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'k' } as never;
+const env = {
+  SUPABASE_URL: 'https://x.supabase.co',
+  SUPABASE_SERVICE_ROLE_KEY: 'k',
+  SUPABASE_ANON_KEY: 'anon',
+} as never;
 
 type Row = Record<string, unknown>;
 
@@ -140,13 +144,24 @@ describe('merged tag slug redirects at the edge', () => {
     );
   });
 
-  it('leaves the other entity kinds resolving without an extra filter', async () => {
+  it('keeps venue redirects distinct from the tag-specific status filter', async () => {
     const requested = mockDb({
       venues: [{ id: 'v1', slug: 'new-venue', status: 'whatever' }],
       venue_slug_redirects: [{ old_slug: 'old-venue', venue_id: 'v1' }],
     });
     await expect(resolveSlugRedirect(env, '/venues/old-venue')).resolves.toBe('/venues/new-venue');
-    expect(requested.some((r) => r.startsWith('venues?') && r.includes('status='))).toBe(false);
+    expect(
+      requested.some(
+        (r) => r.startsWith('venues?') && new URLSearchParams(r.split('?')[1]).has('status'),
+      ),
+    ).toBe(false);
+    expect(
+      requested.some(
+        (r) =>
+          r.startsWith('venues?') &&
+          new URLSearchParams(r.split('?')[1]).get('review_status') === 'neq.archived',
+      ),
+    ).toBe(true);
   });
 
   // The redirect tables are keyed on old_slug and have no `id`. fetchRows'

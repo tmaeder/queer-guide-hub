@@ -55,7 +55,17 @@ import { getBranding, brandStyleTag, brandingMeta, brandFontPreloads } from './_
 import { buildPublicHubLinksHtml } from './_lib/publicHubLinks';
 import { indexNowKeyResponse } from './_lib/indexNow';
 import { buildBodyHtml, buildNoscriptHtml } from './_lib/routeBody';
-import { resolveDetailRoute, isDetailPath, resolveSlugRedirect } from './_lib/detail';
+import {
+  resolveDetailRoute,
+  isDetailPath,
+  resolveSlugRedirect,
+  isPublicDirectoryRedirectTarget,
+} from './_lib/detail';
+import {
+  DirectoryUnavailable,
+  directoryUnavailableResponse,
+  isDirectorySensitivePath,
+} from './_lib/directoryVisibility';
 import { cachedDetailRoute } from './_lib/detailCache';
 import { spotsCanonical, spotsRedirect } from './_lib/spots';
 import { resolveLandingRoute, isOwnedLandingShape } from './_lib/landing';
@@ -248,7 +258,7 @@ async function getBuildKey(env: Env, request: Request): Promise<string | null> {
   return cachedBuildKey;
 }
 
-export const onRequest: PagesFunction<Env> = async (context) => {
+const handleRequest: PagesFunction<Env> = async (context) => {
   const { request, next, env } = context;
   const url = new URL(request.url);
   const { pathname } = url;
@@ -328,10 +338,21 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const spotTarget = spotsRedirect(env, cleanPath, locale, url.search);
   if (spotTarget) {
     const renamedTarget = await resolveSlugRedirect(env, cleanPath);
+    if (!renamedTarget && !(await isPublicDirectoryRedirectTarget(env, cleanPath))) {
+      const hidden = new Response(notFoundHtml(cleanPath, cspNonce), {
+        status: 404,
+        headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
+      });
+      applySecurityHeaders(hidden, cspNonce);
+      return hidden;
+    }
     const location = renamedTarget
       ? (spotsRedirect(env, renamedTarget, locale, url.search) ?? spotTarget)
       : spotTarget;
-    return new Response(null, { status: 301, headers: { Location: location } });
+    return new Response(null, {
+      status: 301,
+      headers: { Location: location, 'Cache-Control': 'no-store' },
+    });
   }
 
   // Public HTTP clients receive the same content as crawlers. Negotiate only
@@ -668,7 +689,9 @@ export const onRequest: PagesFunction<Env> = async (context) => {
         status: 301,
         headers: {
           Location: location,
-          'Cache-Control': 'public, s-maxage=3600, max-age=600',
+          'Cache-Control': isDirectorySensitivePath(basePath)
+            ? 'no-store'
+            : 'public, s-maxage=3600, max-age=600',
         },
       });
     }
@@ -677,7 +700,9 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       status: 404,
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'public, s-maxage=60, max-age=30',
+        'Cache-Control': isDirectorySensitivePath(basePath)
+          ? 'no-store'
+          : 'public, s-maxage=60, max-age=30',
         Vary: 'Accept',
       },
     });
@@ -887,6 +912,8 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     // Public link fragments use Cache API separately; page nonces stay fresh.
     rewritten.headers.set('Cache-Control', 'public, s-maxage=600, max-age=0, must-revalidate');
   }
+  if (isDirectorySensitivePath(basePath) || detail?.liveDirectoryPlace)
+    rewritten.headers.set('Cache-Control', 'no-store');
   // The region hint is this visitor's location: no shared cache may keep it.
   if (homeHero) {
     rewritten.headers.set('Cache-Control', 'private, max-age=0, must-revalidate');
@@ -899,6 +926,17 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     publicDocumentDelivery(request, basePath, rewritten),
     Boolean(detail && indexable && isDetailPath(cleanPath)),
   );
+};
+
+export const onRequest: PagesFunction<Env> = async (context) => {
+  try {
+    return await handleRequest(context);
+  } catch (error) {
+    if (!(error instanceof DirectoryUnavailable)) throw error;
+    const response = directoryUnavailableResponse();
+    applySecurityHeaders(response, generateCspNonce());
+    return response;
+  }
 };
 
 type NotFoundKind = {

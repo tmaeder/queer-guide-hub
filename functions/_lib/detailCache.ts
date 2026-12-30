@@ -1,4 +1,5 @@
 import type { DetailResult } from './detail';
+import { isDirectorySensitivePath } from './directoryVisibility';
 
 /**
  * Edge cache for detail-route DATA, never for the page.
@@ -78,6 +79,7 @@ export async function cachedDetailRoute(
   buildKey: string | null,
   load: () => Promise<DetailResult | null>,
 ): Promise<DetailResult | null> {
+  if (isDirectorySensitivePath(pathname)) return load();
   const cache = edgeCache();
   if (!cache) return load();
 
@@ -99,7 +101,7 @@ export async function cachedDetailRoute(
   }
 
   const detail = await load();
-  if (detail) {
+  if (detail && !detail.liveDirectoryPlace) {
     const entry = new Response(JSON.stringify(detail), {
       headers: {
         'Content-Type': 'application/json; charset=utf-8',

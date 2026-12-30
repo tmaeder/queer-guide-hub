@@ -7,6 +7,7 @@ import { resolveLandingRoute } from './landing';
 const env = {
   SUPABASE_URL: 'https://x.supabase.co',
   SUPABASE_SERVICE_ROLE_KEY: 'k',
+  SUPABASE_ANON_KEY: 'anon',
   ASSETS: { fetch: globalThis.fetch },
 };
 
@@ -14,7 +15,11 @@ function run(status: number, body: unknown) {
   vi.stubGlobal('caches', { default: { match: async () => undefined, put: async () => {} } });
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => new Response(JSON.stringify(body), { status })),
+    vi.fn(async (url: string) =>
+      new URL(url).pathname.endsWith('/venues')
+        ? Response.json([])
+        : new Response(JSON.stringify(body), { status }),
+    ),
   );
   return (onRequest as unknown as (ctx: unknown) => Promise<Response>)({
     request: new Request('https://queer.guide/sitemap-landings.xml'),
