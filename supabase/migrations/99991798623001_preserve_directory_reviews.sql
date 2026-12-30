@@ -1,3 +1,6 @@
+-- Production applied place_alias_review first, then recorded preserve_directory_reviews
+-- at the same version. Keep both in order for rebuilds without replaying either on prod.
+
 -- Match aliases even when city assignment differs or more than two listings
 -- share a name. This pass only suggests pairs for review.
 create or replace function api_private.place_alias_review()
@@ -71,3 +74,23 @@ begin
     'select api_private.place_identity_sweep(false,30-(r->>''merged'')::int) from public.run_venue_premises_dedup(false,30) r where not (r ? ''skipped'')';
   if not found then raise exception 'Unexpected place identity guard'; end if;
 end $$;
+
+-- Missing source URLs are expected on closure checks. Keep these in the
+-- directory research cycle instead of treating them as rejected proposals.
+do $patch$
+declare
+  src text := pg_get_functiondef('api_private.run_review_default_deny(integer,boolean)'::regprocedure);
+  anchor text := $a$and coalesce(wl.outcome->>'reason','') <> all(keep_reasons)$a$;
+  exclusion text := $a$and coalesce(wl.item#>>'{meta,review_type}', '') <> 'directory_closure_check'$a$;
+begin
+  if position(exclusion in src) > 0 then return; end if;
+  if length(src)-length(replace(src,anchor,'')) <> length(anchor) then
+    raise exception 'Unexpected default deny filters';
+  end if;
+  execute replace(src,anchor,anchor||chr(10)||'   '||exclusion);
+end $patch$;
+
+update public.review_queue
+set status='pending',resolved_at=null,details=details-'resolution'-'review_note'
+where review_type='directory_closure_check' and status='rejected'
+  and resolved_by is null and details->>'resolution'='default_deny';
