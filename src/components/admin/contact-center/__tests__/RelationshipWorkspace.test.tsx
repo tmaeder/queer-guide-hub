@@ -105,7 +105,7 @@ it('creates a relationship from canonical directory ID and explicit ticket conte
 
 it('manages linked contacts and activity inside the conversation', async () => {
   rpc.mockImplementation(async (method: string) => ({
-    data: method === 'crm_history' ? { rows: [], total: 0 } : relationship,
+    data: method === 'inbox_contact_timeline' ? { rows: [], total: 0 } : relationship,
     error: null,
   }));
   mount(<TicketRelationship ticket="ticket-1" />, '/admin/postfach?ticket=ticket-1');
@@ -115,7 +115,7 @@ it('manages linked contacts and activity inside the conversation', async () => {
   fireEvent.click(screen.getByRole('button', { name: /Pride association/ }));
   expect(await screen.findByLabelText('Private note')).toBeVisible();
   expect(screen.getByRole('button', { name: 'Add follow-up' })).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Messages & email' })).toBeVisible();
+  expect(screen.queryByRole('region', { name: 'Contact timeline' })).toBeNull();
   expect(screen.getByText('example@example.invalid')).toBeVisible();
 });
 
@@ -557,7 +557,7 @@ it('filters recorded messages before CRM activation and renders safe previews', 
     data:
       method === 'crm_queue'
         ? { rows: [org], total: 1 }
-        : method === 'crm_history'
+        : method === 'inbox_contact_timeline'
           ? {
               total: 1,
               rows: [
@@ -580,7 +580,7 @@ it('filters recorded messages before CRM activation and renders safe previews', 
   fireEvent.click(await screen.findByRole('button', { name: 'Messages & email' }));
   await waitFor(() =>
     expect(rpc).toHaveBeenCalledWith(
-      'crm_history',
+      'inbox_contact_timeline',
       expect.objectContaining({ p_org: org.id, p_filter: 'messages', p_id: null }),
     ),
   );

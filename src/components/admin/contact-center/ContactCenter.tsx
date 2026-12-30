@@ -8,7 +8,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Mail,
-  MessageSquare,
   Clock,
   Check,
 } from '@/components/icons';
@@ -24,10 +23,13 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
-import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
+
 import { AdminInlineSpinner, AdminTextSkeleton } from '@/components/admin/primitives/AdminLoading';
 import ContactContextPanel from './ContactContextPanel';
-import { TicketRelationship } from './RelationshipWorkspace';
+import RelationshipWorkspace, {
+  TicketRelationship,
+  ContactTimeline,
+} from './RelationshipWorkspace';
 import { StaffReplyDialog, StaffReplyHistory } from '@/components/admin/StaffReplyDialog';
 import { useContactCenter, useContactConversation } from '@/hooks/useContactCenter';
 import { untypedRpc } from '@/integrations/supabase/untyped';
@@ -47,22 +49,60 @@ const selectClass =
 const dateLabel = (value: string) =>
   new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
-export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
+export default function ContactCenter({ tools }: { tools?: React.ReactNode }) {
   const [params, setParams] = useSearchParams();
-  const search = params.get('search') ?? '';
-  const setSearch = (value: string) => setFilter('search', value);
-  const deferredSearch = useDebounce(search.trim(), 300);
-  const view = params.get('view') ?? (deferredSearch ? 'all' : 'active');
-  const queue = params.get('queue') ?? 'all';
+  const [input, setInput] = useState({ text: '', revision: 0 });
+  const search = input.text;
+  const deferred = useDebounce(input, 300);
+  const deferredSearch = deferred.text.trim();
+  const ticketView = params.get('view') === 'crm' ? null : params.get('view');
+  const view = ticketView ?? (deferredSearch ? 'all' : 'active');
+  const setSearch = (text: string) => {
+    setInput((prev) => ({ text, revision: prev.revision + 1 }));
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams();
+        if (ticketView) next.set('view', ticketView);
+        if (prev.has('source')) next.set('source', prev.get('source')!);
+        if (prev.has('queue') && prev.get('queue') !== '1') next.set('queue', prev.get('queue')!);
+        return next;
+      },
+      { replace: true },
+    );
+  };
+  const clearContact = (next: URLSearchParams) => {
+    for (const key of [
+      'person',
+      'relationship',
+      'org',
+      'member',
+      'new',
+      'section',
+      'ticketPage',
+      'activityPage',
+    ])
+      next.delete(key);
+  };
+  const contactSelected = ['person', 'relationship', 'org', 'member', 'new'].some((k) =>
+    params.has(k),
+  );
+  const queue = params.get('queue') === '1' ? 'all' : (params.get('queue') ?? 'all');
   const source = params.get('source') ?? 'all';
-  const page = Math.max(0, Math.floor(Number(params.get('page')) || 0));
+  const page = Math.max(
+    0,
+    Math.floor(
+      Number(params.get('inboxPage') ?? (params.get('view') === 'crm' ? 0 : params.get('page'))) ||
+        0,
+    ),
+  );
   const selectedId = params.get('ticket');
   const [showRules, setShowRules] = useState(false);
-  const mobileDetail = !!selectedId;
+  const mobileDetail = !!selectedId || contactSelected;
   const [notes, setNotes] = useState<Record<string, string>>({});
   const { user, list, selectedTicket, rules, staff, update, refresh } = useContactCenter(
     {
       search: deferredSearch,
+      revision: deferred.revision,
       view,
       queue,
       source,
@@ -71,27 +111,29 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
     selectedId,
   );
   const tickets = list.data?.tickets ?? [];
-  const selected = selectedId
-    ? (tickets.find((t) => t.id === selectedId) ?? selectedTicket?.data)
-    : tickets[0];
+  const selected = contactSelected
+    ? undefined
+    : selectedId
+      ? (tickets.find((t) => t.id === selectedId) ?? selectedTicket?.data)
+      : tickets[0];
   const setFilter = (key: string, value: string) => {
-    setParams(
-      (previous) => {
-        const next = new URLSearchParams(previous);
-        if (value) next.set(key, value);
-        else next.delete(key);
-        next.delete('page');
-        next.delete('ticket');
-        return next;
-      },
-      { replace: key === 'search' },
-    );
+    setParams((previous) => {
+      const next = new URLSearchParams(previous);
+      if (value) next.set(key, value);
+      else next.delete(key);
+      next.delete('page');
+      next.delete('inboxPage');
+      next.delete('ticket');
+      clearContact(next);
+      return next;
+    });
   };
   const noteKey = user?.id + '/' + selected?.id;
   const index = tickets.findIndex((item) => item.id === selected?.id);
   const nextTicket = index >= 0 ? tickets[index + 1] : undefined;
   const selectTicket = (id?: string) => {
     const next = new URLSearchParams(params);
+    clearContact(next);
     if (id) next.set('ticket', id);
     else next.delete('ticket');
     setParams(next);
@@ -105,15 +147,12 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <AdminArchetypeHeader
-        title="Conversations"
+        title="Inbox"
         routeLine={null}
         className="gap-2 py-0"
         actions={
           <>
-            <Button variant="ghost" size="sm" onClick={onStaff}>
-              <MessageSquare className="mr-2 size-4" />
-              Staff messages
-            </Button>
+            {tools}
             <Button variant="outline" size="sm" onClick={() => setShowRules(true)}>
               <SlidersHorizontal className="mr-2 size-4" />
               Automation
@@ -135,67 +174,17 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
         }
       />
       <div className={cn('space-y-2', mobileDetail && 'hidden lg:block')}>
-        <nav aria-label="Ticket views" className="flex flex-wrap items-center gap-1">
-          {ticketViews.slice(0, 4).map(([id, label]) => (
-            <Button
-              key={id}
-              variant={view === id ? 'default' : 'ghost'}
-              size="sm"
-              className="hidden shrink-0 sm:inline-flex"
-              aria-current={view === id ? 'page' : undefined}
-              onClick={() => setFilter('view', id)}
-            >
-              {label}
-              <span className="ml-2 tabular-nums opacity-70">{list.data?.counts[id] ?? '—'}</span>
-            </Button>
-          ))}
-          <select
-            aria-label="Ticket view"
-            className="h-11 min-w-0 flex-1 rounded-element bg-muted px-2 text-13 font-medium sm:hidden"
-            value={view}
-            onChange={(event) => setFilter('view', event.target.value)}
-          >
-            {ticketViews.map(([id, label]) => (
-              <option key={id} value={id}>
-                {label} ({list.data?.counts[id] ?? '—'})
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="More ticket views"
-            className="hidden h-9 min-w-0 max-w-full rounded-element bg-muted px-2 text-13 sm:block"
-            value={ticketViews.slice(4).some(([id]) => id === view) ? view : ''}
-            onChange={(event) => setFilter('view', event.target.value)}
-          >
-            <option value="" disabled>
-              More views
-            </option>
-            {ticketViews.slice(4).map(([id, label]) => (
-              <option key={id} value={id}>
-                {label} ({list.data?.counts[id] ?? '—'})
-              </option>
-            ))}
-          </select>
-          {filtered && (
-            <Button variant="ghost" size="sm" onClick={() => setParams({})}>
-              Reset filters
-            </Button>
-          )}
-        </nav>
-        <div
-          className="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,12rem)_minmax(0,12rem)]"
-          aria-label="Ticket filters"
-        >
-          <div className="relative col-span-2 sm:col-span-1">
+        <div className="flex flex-wrap gap-2" aria-label="Ticket filters">
+          <div className="relative min-w-0 flex-1">
             <Input
-              aria-label="Search tickets"
+              aria-label="Search tickets, members and businesses"
               aria-describedby="ticket-search-help"
               maxLength={200}
               className="pr-16"
               onKeyDown={(event) => {
                 if (event.key === 'Escape') setSearch('');
               }}
-              placeholder="Search tickets, contacts or #number…"
+              placeholder="Search tickets, members, businesses, notes or email…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -204,46 +193,110 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
                 variant="ghost"
                 size="sm"
                 className="absolute right-1 top-1 h-8"
-                aria-label="Clear ticket search"
+                aria-label="Clear search"
                 onClick={() => setSearch('')}
               >
                 Clear
               </Button>
             )}
           </div>
-          <select
-            aria-label="Queue"
-            className={selectClass}
-            value={queue}
-            onChange={(e) => setFilter('queue', e.target.value)}
-          >
-            <option value="all">All queues</option>
-            {rules.data?.map((rule) => (
-              <option key={rule.queue} value={rule.queue}>
-                {rule.label}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Channel"
-            className={selectClass}
-            value={source}
-            onChange={(e) => setFilter('source', e.target.value)}
-          >
-            <option value="all">All channels</option>
-            {Object.entries(sourceLabels).map(([id, label]) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
-          </select>
+          <details className="w-full text-13">
+            <summary className="cursor-pointer py-1 text-muted-foreground">
+              Ticket filters · {ticketViews.find(([id]) => id === view)?.[1] ?? view}
+            </summary>
+            <nav aria-label="Ticket views" className="flex flex-wrap items-center gap-1">
+              {ticketViews.slice(0, 4).map(([id, label]) => (
+                <Button
+                  key={id}
+                  variant={view === id ? 'default' : 'ghost'}
+                  size="sm"
+                  className="hidden shrink-0 sm:inline-flex"
+                  aria-current={view === id ? 'page' : undefined}
+                  onClick={() => setFilter('view', id)}
+                >
+                  {label}
+                  <span className="ml-2 tabular-nums opacity-70">
+                    {list.data?.counts[id] ?? '—'}
+                  </span>
+                </Button>
+              ))}
+              <select
+                aria-label="Ticket view"
+                className="h-11 min-w-0 flex-1 rounded-element bg-muted px-2 text-13 font-medium sm:hidden"
+                value={view}
+                onChange={(event) => setFilter('view', event.target.value)}
+              >
+                {ticketViews.map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {label} ({list.data?.counts[id] ?? '—'})
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="More ticket views"
+                className="hidden h-9 min-w-0 max-w-full rounded-element bg-muted px-2 text-13 sm:block"
+                value={ticketViews.slice(4).some(([id]) => id === view) ? view : ''}
+                onChange={(event) => setFilter('view', event.target.value)}
+              >
+                <option value="" disabled>
+                  More views
+                </option>
+                {ticketViews.slice(4).map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {label} ({list.data?.counts[id] ?? '—'})
+                  </option>
+                ))}
+              </select>
+              {filtered && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setInput((prev) => ({ text: '', revision: prev.revision + 1 }));
+                    setParams({});
+                  }}
+                >
+                  Reset filters
+                </Button>
+              )}
+            </nav>
+            <div className="grid grid-cols-2 gap-2 py-2">
+              {' '}
+              <select
+                aria-label="Queue"
+                className={selectClass}
+                value={queue}
+                onChange={(e) => setFilter('queue', e.target.value)}
+              >
+                <option value="all">All queues</option>
+                {rules.data?.map((rule) => (
+                  <option key={rule.queue} value={rule.queue}>
+                    {rule.label}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Channel"
+                className={selectClass}
+                value={source}
+                onChange={(e) => setFilter('source', e.target.value)}
+              >
+                <option value="all">All channels</option>
+                {Object.entries(sourceLabels).map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </details>
         </div>
         <p
           id="ticket-search-help"
           className={search.trim() ? 'text-xs text-muted-foreground' : 'sr-only'}
         >
           {search.trim()
-            ? `Searching ${view === 'all' ? 'all tickets, including resolved' : (ticketViews.find(([id]) => id === view)?.[1] ?? view)}. Best matches first. Includes messages, notes and replies.`
+            ? `Searching ${view === 'all' ? 'all tickets, including resolved' : (ticketViews.find(([id]) => id === view)?.[1] ?? view)}. Best matches first. Also searching members, businesses and private notes.`
             : 'Search by #ticket, name, email or words in any order. Search includes resolved tickets unless a view is selected.'}
         </p>
         {(search.trim() !== deferredSearch || (list.isFetching && !list.isPending)) && (
@@ -252,227 +305,249 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
           </p>
         )}
       </div>
-      {list.isError ? (
-        <div role="alert" className="rounded-element bg-muted p-6">
-          <p>Could not load tickets. Your requests remain saved.</p>
-          <Button variant="outline" className="mt-4" onClick={() => void refresh()}>
-            Try again
-          </Button>
-        </div>
-      ) : list.isPending ? (
-        <AdminTextSkeleton lines={8} />
-      ) : (
-        <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(16rem,0.8fr)_minmax(0,1.6fr)] 2xl:grid-cols-[minmax(18rem,0.8fr)_minmax(0,2fr)]">
-          <section
-            aria-label="Ticket list"
-            className={cn(
-              'min-w-0 self-start rounded-panel bg-card shadow-soft lg:sticky lg:top-4',
-              mobileDetail && 'hidden lg:block',
-            )}
-          >
-            <div className="flex items-center justify-between gap-2 p-4 text-13 text-muted-foreground">
-              <span role="status">{list.data?.total ?? 0} tickets</span>
-              <span>{search.trim() ? 'Best matches first' : 'Priority · oldest first'}</span>
-            </div>
-            {tickets.length ? (
-              <ul
-                key={page}
-                className="max-h-[60dvh] divide-y divide-border-hairline overflow-y-auto"
-              >
-                {tickets.map((ticket) => (
-                  <li key={ticket.id}>
-                    <button
-                      type="button"
-                      className={cn(
-                        'w-full min-w-0 border-l-2 border-transparent px-4 py-2 text-left transition-colors hover:bg-muted aria-pressed:border-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-                        selected?.id === ticket.id && 'bg-muted',
-                      )}
-                      aria-pressed={selected?.id === ticket.id}
-                      onClick={() => selectTicket(ticket.id)}
-                    >
-                      <span className="mb-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                        <span className="truncate">
-                          #{ticket.number} · {sourceLabels[ticket.source_type]}
-                        </span>
-                        <span
-                          className={cn(
-                            'shrink-0 font-medium',
-                            ticket.priority === 'urgent' && 'text-destructive',
-                          )}
-                        >
-                          {ticket.priority === 'normal' ? '' : ticket.priority}
-                        </span>
-                      </span>
-                      <span className="block truncate text-13 font-semibold">{ticket.subject}</span>
-                      <span className="mt-1 block truncate text-13 text-muted-foreground">
-                        {ticket.sender}
-                      </span>
-                      {ticket.matched_history && (
-                        <span className="mt-1 block text-xs text-muted-foreground">
-                          Matched notes or replies
-                        </span>
-                      )}
-                      <span className="mt-2 block truncate text-13 text-muted-foreground">
-                        {ticket.body}
-                      </span>
-                      <span className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <Badge variant="secondary">{statusLabels[ticket.status]}</Badge>
-                        <span className="text-muted-foreground">{responseTarget(ticket)}</span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="p-8 text-center">
-                <Inbox className="mx-auto mb-4 size-6 text-muted-foreground" />
-                <p className="font-semibold">No tickets in this view</p>
-                <p className="mt-2 text-13 text-muted-foreground">
-                  Incoming email, contact forms and reports appear here automatically.
-                </p>
-                <Button
-                  variant="ghost"
-                  className="mt-4"
-                  onClick={() => {
-                    setParams({ view: 'all' });
-                  }}
-                >
-                  Show all tickets
-                </Button>
-              </div>
-            )}
-            {((list.data?.total ?? 0) > 50 || page > 0) && (
-              <div className="flex items-center justify-between p-4">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={page === 0}
-                  aria-label="Previous ticket page"
-                  onClick={() =>
-                    setParams((previous) => {
-                      const next = new URLSearchParams(previous);
-                      next.set('page', String(page - 1));
-                      next.delete('ticket');
-                      return next;
-                    })
-                  }
-                >
-                  <ArrowLeft className="size-4" />
-                </Button>
-                <span className="text-13">
-                  Page {page + 1} / {Math.ceil((list.data?.total ?? 0) / 50)}
-                </span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={(page + 1) * 50 >= (list.data?.total ?? 0)}
-                  aria-label="Next ticket page"
-                  onClick={() =>
-                    setParams((previous) => {
-                      const next = new URLSearchParams(previous);
-                      next.set('page', String(page + 1));
-                      next.delete('ticket');
-                      return next;
-                    })
-                  }
-                >
-                  <ArrowRight className="size-4" />
-                </Button>
-              </div>
-            )}
-          </section>
-          {selected ? (
-            <div className={cn('min-w-0', !mobileDetail && 'hidden lg:block')}>
-              <div className="mb-2 flex flex-wrap items-center gap-1">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="lg:hidden"
-                  onClick={() => selectTicket()}
-                >
-                  <ArrowLeft className="mr-2 size-4" />
-                  Back to tickets
-                </Button>
-                {index >= 0 && (
-                  <>
-                    <span className="ml-auto text-xs tabular-nums text-muted-foreground">
-                      {page * 50 + index + 1} of {list.data?.total}
-                    </span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      aria-label="Previous ticket"
-                      disabled={!index}
-                      onClick={() => selectTicket(tickets[index - 1].id)}
-                    >
-                      <ArrowLeft className="size-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      aria-label="Next ticket"
-                      disabled={!nextTicket}
-                      onClick={() => selectTicket(nextTicket?.id)}
-                    >
-                      <ArrowRight className="size-4" />
-                    </Button>
-                  </>
-                )}
-              </div>
-              <TicketDetail
-                key={selected.id}
-                ticket={selected}
-                rules={rules.data ?? []}
-                staff={staff.data ?? []}
-                staffError={staff.isError}
-                userId={user?.id ?? ''}
-                noteBody={notes[noteKey] ?? ''}
-                setNoteBody={(body) => setNotes((previous) => ({ ...previous, [noteKey]: body }))}
-                saving={update.isPending}
-                resolveNext={
-                  nextTicket
-                    ? () =>
-                        update.mutate(
-                          { ticket: selected, patch: { status: 'resolved' } },
-                          {
-                            onSuccess: () => selectTicket(nextTicket.id),
-                          },
-                        )
-                    : undefined
-                }
-                update={(patch) => update.mutate({ ticket: selected, patch })}
-                refresh={refresh}
-              />
-            </div>
-          ) : selectedId ? (
-            <section aria-label="Selected ticket" className="rounded-panel bg-muted p-6">
-              {selectedTicket?.isPending ? (
-                <AdminTextSkeleton lines={5} />
-              ) : (
-                <>
-                  <Button variant="ghost" onClick={() => selectTicket()}>
-                    Back to tickets
-                  </Button>
-                  <p role="alert">Selected ticket could not be loaded.</p>
+      <RelationshipWorkspace
+        inbox={{
+          search,
+          setSearch,
+          revision: deferred.revision,
+          query: deferredSearch,
+          hasTickets: list.isPending || tickets.length > 0,
+          ticketList: (
+            <>
+              {list.isError ? (
+                <div role="alert" className="rounded-element bg-muted p-6">
+                  <p>Could not load tickets. Your requests remain saved.</p>
                   <Button variant="outline" className="mt-4" onClick={() => void refresh()}>
                     Try again
                   </Button>
-                </>
+                </div>
+              ) : list.isPending ? (
+                <AdminTextSkeleton lines={8} />
+              ) : (
+                <section
+                  aria-label="Ticket list"
+                  className={cn(
+                    'min-w-0 self-start rounded-panel bg-card shadow-soft',
+                    mobileDetail && 'hidden lg:block',
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-2 p-4 text-13 text-muted-foreground">
+                    <span role="status">{list.data?.total ?? 0} tickets</span>
+                    <span>{search.trim() ? 'Best matches first' : 'Priority · oldest first'}</span>
+                  </div>
+                  {tickets.length ? (
+                    <ul
+                      key={page}
+                      className="max-h-[32dvh] divide-y divide-border-hairline overflow-y-auto"
+                    >
+                      {tickets.map((ticket) => (
+                        <li key={ticket.id}>
+                          <button
+                            type="button"
+                            className={cn(
+                              'w-full min-w-0 border-l-2 border-transparent px-4 py-2 text-left transition-colors hover:bg-muted aria-pressed:border-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                              selected?.id === ticket.id && 'bg-muted',
+                            )}
+                            aria-pressed={selected?.id === ticket.id}
+                            onClick={() => selectTicket(ticket.id)}
+                          >
+                            <span className="mb-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                              <span className="truncate">
+                                #{ticket.number} · {sourceLabels[ticket.source_type]}
+                              </span>
+                              <span
+                                className={cn(
+                                  'shrink-0 font-medium',
+                                  ticket.priority === 'urgent' && 'text-destructive',
+                                )}
+                              >
+                                {ticket.priority === 'normal' ? '' : ticket.priority}
+                              </span>
+                            </span>
+                            <span className="block truncate text-13 font-semibold">
+                              {ticket.subject}
+                            </span>
+                            <span className="mt-1 block truncate text-13 text-muted-foreground">
+                              {ticket.sender}
+                            </span>
+                            {ticket.matched_history && (
+                              <span className="mt-1 block text-xs text-muted-foreground">
+                                Matched notes or replies
+                              </span>
+                            )}
+                            <span className="mt-2 block truncate text-13 text-muted-foreground">
+                              {ticket.body}
+                            </span>
+                            <span className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                              <Badge variant="secondary">{statusLabels[ticket.status]}</Badge>
+                              <span className="text-muted-foreground">
+                                {responseTarget(ticket)}
+                              </span>
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className="p-4 text-center">
+                      <Inbox className="mx-auto mb-4 size-6 text-muted-foreground" />
+                      <p className="font-semibold">No tickets in this view</p>
+                      <p className="mt-2 text-13 text-muted-foreground">
+                        Incoming email, contact forms and reports appear here automatically.
+                      </p>
+                      <Button
+                        variant="ghost"
+                        className="mt-4"
+                        onClick={() => {
+                          setParams({ view: 'all' });
+                        }}
+                      >
+                        Show all tickets
+                      </Button>
+                    </div>
+                  )}
+                  {((list.data?.total ?? 0) > 50 || page > 0) && (
+                    <div className="flex items-center justify-between p-4">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={page === 0}
+                        aria-label="Previous ticket page"
+                        onClick={() =>
+                          setParams((previous) => {
+                            const next = new URLSearchParams(previous);
+                            next.set('inboxPage', String(page - 1));
+                            next.delete('ticket');
+                            return next;
+                          })
+                        }
+                      >
+                        <ArrowLeft className="size-4" />
+                      </Button>
+                      <span className="text-13">
+                        Page {page + 1} / {Math.ceil((list.data?.total ?? 0) / 50)}
+                      </span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={(page + 1) * 50 >= (list.data?.total ?? 0)}
+                        aria-label="Next ticket page"
+                        onClick={() =>
+                          setParams((previous) => {
+                            const next = new URLSearchParams(previous);
+                            next.set('inboxPage', String(page + 1));
+                            next.delete('ticket');
+                            return next;
+                          })
+                        }
+                      >
+                        <ArrowRight className="size-4" />
+                      </Button>
+                    </div>
+                  )}
+                </section>
               )}
-            </section>
-          ) : (
-            <div className="hidden min-h-80 items-center justify-center rounded-panel bg-muted p-8 text-center lg:flex">
-              <div>
-                <Check className="mx-auto mb-4 size-8" />
-                <p className="font-semibold">Queue clear</p>
-                <p className="mt-2 text-13 text-muted-foreground">
-                  Select another view or wait for a new request.
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+            </>
+          ),
+          detail: (
+            <>
+              {' '}
+              {selected ? (
+                <div className={cn('min-w-0', !mobileDetail && 'hidden lg:block')}>
+                  <div className="mb-2 flex flex-wrap items-center gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="lg:hidden"
+                      onClick={() => selectTicket()}
+                    >
+                      <ArrowLeft className="mr-2 size-4" />
+                      Back to tickets
+                    </Button>
+                    {index >= 0 && (
+                      <>
+                        <span className="ml-auto text-xs tabular-nums text-muted-foreground">
+                          {page * 50 + index + 1} of {list.data?.total}
+                        </span>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          aria-label="Previous ticket"
+                          disabled={!index}
+                          onClick={() => selectTicket(tickets[index - 1].id)}
+                        >
+                          <ArrowLeft className="size-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          aria-label="Next ticket"
+                          disabled={!nextTicket}
+                          onClick={() => selectTicket(nextTicket?.id)}
+                        >
+                          <ArrowRight className="size-4" />
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                  <TicketDetail
+                    key={selected.id}
+                    ticket={selected}
+                    rules={rules.data ?? []}
+                    staff={staff.data ?? []}
+                    staffError={staff.isError}
+                    userId={user?.id ?? ''}
+                    noteBody={notes[noteKey] ?? ''}
+                    setNoteBody={(body) =>
+                      setNotes((previous) => ({ ...previous, [noteKey]: body }))
+                    }
+                    saving={update.isPending}
+                    resolveNext={
+                      nextTicket
+                        ? () =>
+                            update.mutate(
+                              { ticket: selected, patch: { status: 'resolved' } },
+                              {
+                                onSuccess: () => selectTicket(nextTicket.id),
+                              },
+                            )
+                        : undefined
+                    }
+                    update={(patch) => update.mutate({ ticket: selected, patch })}
+                    refresh={refresh}
+                  />
+                </div>
+              ) : selectedId ? (
+                <section aria-label="Selected ticket" className="rounded-panel bg-muted p-6">
+                  {selectedTicket?.isPending ? (
+                    <AdminTextSkeleton lines={5} />
+                  ) : (
+                    <>
+                      <Button variant="ghost" onClick={() => selectTicket()}>
+                        Back to tickets
+                      </Button>
+                      <p role="alert">Selected ticket could not be loaded.</p>
+                      <Button variant="outline" className="mt-4" onClick={() => void refresh()}>
+                        Try again
+                      </Button>
+                    </>
+                  )}
+                </section>
+              ) : (
+                <div className="hidden min-h-80 items-center justify-center rounded-panel bg-muted p-8 text-center lg:flex">
+                  <div>
+                    <Check className="mx-auto mb-4 size-8" />
+                    <p className="font-semibold">Select a contact or ticket</p>
+                    <p className="mt-2 text-13 text-muted-foreground">
+                      Search by name, email or ticket number to see the full timeline.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </>
+          ),
+        }}
+      />
       <Dialog open={showRules} onOpenChange={setShowRules}>
         <DialogContent className="max-h-[85dvh] max-w-2xl overflow-y-auto">
           <DialogHeader>
@@ -526,6 +601,7 @@ function TicketDetail({
   refresh: () => Promise<unknown>;
 }) {
   const { events, replies, note } = useContactConversation(ticket);
+  const [version, setVersion] = useState(0);
   const [replyOpen, setReplyOpen] = useState(false);
   const isSpam = ticket.status === 'spam';
   const [replyInitialText, setReplyInitialText] = useState('');
@@ -569,17 +645,8 @@ function TicketDetail({
           </a>
         )}
         <section aria-label="Conversation" className="mt-6 border-t border-border-hairline pt-4">
-          <h3 className="text-13 font-semibold">Replies</h3>
-          {replies.isPending ? (
-            <AdminTextSkeleton lines={2} />
-          ) : replies.isError ? (
-            <p role="alert" className="mt-2 text-13 text-destructive">
-              Could not load reply history. Refresh before replying.
-            </p>
-          ) : replies.data?.length ? (
-            <StaffReplyHistory replies={replies.data} />
-          ) : (
-            <AdminEmpty noun="replies" variant="inline" className="mt-2" />
+          {replies.isError && (
+            <p role="alert">Could not load reply history. Refresh before replying.</p>
           )}
           {isSpam ? (
             <p className="mt-2 text-13 text-muted-foreground">Change the ticket status to reply.</p>
@@ -611,48 +678,17 @@ function TicketDetail({
             </>
           )}
         </section>
-        <section
-          aria-label="Internal notes and activity"
-          className="mt-6 border-t border-border-hairline pt-4"
-        >
-          <h3 className="text-13 font-semibold">Internal notes & activity</h3>
-          {events.isError && (
-            <p role="alert" className="mt-2 text-13 text-destructive">
-              Could not load activity.
-            </p>
-          )}
-          {events.isPending ? (
-            <AdminTextSkeleton lines={3} />
-          ) : (
-            <ol className="mt-4 space-y-4">
-              {events.data?.map((event) => (
-                <li
-                  key={event.id}
-                  className={cn(
-                    'text-13',
-                    event.kind === 'note'
-                      ? 'rounded-element bg-muted p-4'
-                      : 'text-muted-foreground',
-                  )}
-                >
-                  <p className="mb-1 text-xs">
-                    {event.kind === 'intake'
-                      ? 'Automation'
-                      : event.kind === 'note'
-                        ? `Private note · ${staff.find((p) => p.id === event.actor_id)?.name ?? 'Staff'}`
-                        : (staff.find((p) => p.id === event.actor_id)?.name ?? 'System')}{' '}
-                    · {dateLabel(event.created_at)}
-                  </p>
-                  <p className="whitespace-pre-wrap break-words">{event.body}</p>
-                </li>
-              ))}
-            </ol>
-          )}
+        <section aria-label="Ticket note" className="mt-6 border-t border-border-hairline pt-4">
           <form
             className="mt-6 space-y-2"
             onSubmit={(event) => {
               event.preventDefault();
-              note.mutate(noteBody, { onSuccess: () => setNoteBody('') });
+              note.mutate(noteBody, {
+                onSuccess: () => {
+                  setNoteBody('');
+                  setVersion((v) => v + 1);
+                },
+              });
             }}
           >
             <label htmlFor="ticket-note" className="text-13 font-medium">
@@ -663,7 +699,7 @@ function TicketDetail({
               value={noteBody}
               onChange={(e) => setNoteBody(e.target.value)}
               maxLength={5000}
-              rows={3}
+              rows={2}
               placeholder="Add context, handover or next steps…"
               disabled={note.isPending}
             />
@@ -682,6 +718,48 @@ function TicketDetail({
             </Button>
           </form>
         </section>
+        <ContactTimeline
+          key={version}
+          ticket={ticket.id}
+          staff={new Map(staff.map((person) => [person.id, person.name]))}
+          fallback={
+            <>
+              {replies.data?.length ? <StaffReplyHistory replies={replies.data} /> : null}
+              {events.isError && (
+                <p role="alert" className="mt-2 text-13 text-destructive">
+                  Could not load activity.
+                </p>
+              )}
+              {events.isPending ? (
+                <AdminTextSkeleton lines={3} />
+              ) : (
+                <ol className="mt-4 space-y-4">
+                  {events.data?.map((event) => (
+                    <li
+                      key={event.id}
+                      className={cn(
+                        'text-13',
+                        event.kind === 'note'
+                          ? 'rounded-element bg-muted p-4'
+                          : 'text-muted-foreground',
+                      )}
+                    >
+                      <p className="mb-1 text-xs">
+                        {event.kind === 'intake'
+                          ? 'Automation'
+                          : event.kind === 'note'
+                            ? `Private note · ${staff.find((p) => p.id === event.actor_id)?.name ?? 'Staff'}`
+                            : (staff.find((p) => p.id === event.actor_id)?.name ?? 'System')}{' '}
+                        · {dateLabel(event.created_at)}
+                      </p>
+                      <p className="whitespace-pre-wrap break-words">{event.body}</p>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </>
+          }
+        />
         {replyOpen && !isSpam && (
           <StaffReplyDialog
             ticketId={ticket.id}
