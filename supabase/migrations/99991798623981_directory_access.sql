@@ -390,3 +390,27 @@ on conflict(slug) do nothing;
 select cron.schedule(slug,schedule,action->>'command') from public.admin_automations
  where slug='directory_evidence' and enabled;
 select cron.schedule('directory_programme','17 2 * * *','select api_private.directory_refresh()');
+
+-- Owner-executed readers skip RLS. Apply the same restriction to their inputs before LIMIT.
+create or replace view api_private.directory_venues with (security_invoker=true) as
+ select v.* from public.venues v where v.category is distinct from 'cruising'
+ and api_private.directory_visible('venue',v.id);
+create or replace view api_private.directory_organizations with (security_invoker=true) as
+ select o.* from public.organizations o where api_private.directory_visible('organization',o.id);
+revoke all on api_private.directory_venues,api_private.directory_organizations from public,anon,authenticated;
+do $readers$
+declare f record; updated text;
+begin
+ for f in select p.proname,pg_get_functiondef(p.oid) as definition
+ from pg_proc p where p.prosecdef and p.prokind='f'
+ and p.pronamespace in ('public'::regnamespace,'api_private'::regnamespace)
+ and p.proname in ('nearby_map_points','get_organization','rpc_venues_ranked',
+   'get_shared_trip_view','get_trending_entities','guides_recommend')
+ loop
+  updated:=regexp_replace(f.definition,'(from|join)\s+(public\.)?venues\s+v\M',
+   '\1 api_private.directory_venues v','gi');
+  updated:=regexp_replace(updated,'(from|join)\s+(public\.)?organizations\s+o\M',
+   '\1 api_private.directory_organizations o','gi');
+  if updated<>f.definition then execute updated; end if;
+ end loop;
+end $readers$;
