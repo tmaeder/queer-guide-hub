@@ -2453,22 +2453,22 @@
       "unlocked": "Sbloccato: {{name}}",
       "fallback": "Nuovo obiettivo raggiunto"
     },
-    "closed": "[IT] Closed",
-    "openNow": "[IT] Open now",
-    "locationUnknown": "[IT] Location unknown",
+    "closed": "Chiuso",
+    "openNow": "Aperto ora",
+    "locationUnknown": "Posizione sconosciuta",
     "detail": {
-      "eyebrow": "[IT] Venue",
-      "closed": "[IT] Permanently closed",
+      "eyebrow": "Locale",
+      "closed": "Chiuso definitivamente",
       "temporarilyClosed": "Temporaneamente chiuso",
       "presumedClosed": "Probabilmente chiuso",
       "section": {
-        "about": "[IT] About",
-        "hours": "[IT] Opening hours",
+        "about": "Informazioni",
+        "hours": "Orari",
         "access": "[IT] Access",
-        "whatsOn": "[IT] What's on here",
-        "signals": "[IT] Visitor signals",
-        "reviews": "[IT] Reviews",
-        "photos": "[IT] Photos",
+        "whatsOn": "In programma qui",
+        "signals": "Segnalazioni di chi ci è stato",
+        "reviews": "Recensioni",
+        "photos": "Foto",
         "location": "Posizione e contatti",
         "upcomingEvents": "Prossimi eventi"
       },
@@ -2581,8 +2581,8 @@
     "featured": "In evidenza",
     "reviews": "Recensioni",
     "adultBadge": "[IT] 18+",
-    "adBadge": "[IT] Ad",
-    "outOfStock": "[IT] Out of stock",
+    "adBadge": "Annuncio",
+    "outOfStock": "Esaurito",
     "queerOwnedBadge": "[IT] Queer-owned",
     "showAdultMakerListings": "Mostra annunci per adulti (18+)",
     "noBrandListings": "Nessun annuncio è visibile con le impostazioni attuali.",
@@ -4056,8 +4056,8 @@
         "title": "Nessun hotel corrisponde ai tuoi filtri",
         "body": "Prova a modificare i filtri o la ricerca per vedere più risultati."
       },
-      "eyebrow": "Where to sleep",
-      "planTrip": "Plan a trip"
+      "eyebrow": "Dove dormire",
+      "planTrip": "Pianifica un viaggio"
     },
     "hotelDetail": {
       "loadFailed": "Impossibile caricare i dettagli dell'hotel.",
@@ -4145,20 +4145,20 @@
       "exploreCta": "Destinazioni LGBTQ+ friendly",
       "exploreDescription": "Città e paesi con info di sicurezza e guide.",
       "hotels": {
-        "typeLabel": "Type",
+        "typeLabel": "Tipo",
         "priceMin": "Min €",
         "priceMax": "Max €",
-        "priceUnavailable": "Price on request",
-        "clearFilters": "Clear filters",
-        "noResultsWithFilters": "No hotels match your filters in {{city}}.",
+        "priceUnavailable": "Prezzo su richiesta",
+        "clearFilters": "Cancella filtri",
+        "noResultsWithFilters": "Nessun hotel a {{city}} corrisponde ai tuoi filtri.",
         "type": {
-          "all": "Any type",
+          "all": "Qualsiasi tipo",
           "hotel": "Hotel",
-          "boutique": "Boutique Hotel",
+          "boutique": "Boutique hotel",
           "bnb": "B&B",
-          "hostel": "Hostel",
-          "guesthouse": "Guesthouse",
-          "apartment": "Apartment",
+          "hostel": "Ostello",
+          "guesthouse": "Pensione",
+          "apartment": "Appartamento",
           "resort": "Resort"
         }
       },
@@ -4203,8 +4203,8 @@
         "title": "Prenota direttamente",
         "subtitle": "Cerca voli, hotel e attività — senza un viaggio.",
         "headline": "Prenota senza viaggio",
-        "tripContext": "[IT] Searching for your {{city}} trip",
-        "tripContextChange": "[IT] change"
+        "tripContext": "Ricerca per il tuo viaggio a {{city}}",
+        "tripContextChange": "cambia"
       },
       "plan": {
         "switchTrip": "Cambia viaggio attivo"
@@ -4212,42 +4212,42 @@
       "lede": "[IT] Pick a place, build the trip, book the pieces — with the legal picture built in.",
       "activeLede": "Continua a scoprire {{city}} e aggiungi luoghi ed eventi direttamente al viaggio attivo.",
       "sections": {
-        "plan": "[IT] Plan your trip",
-        "planKicker": "[IT] The planner",
-        "map": "[IT] See the map",
-        "mapKicker": "[IT] Destinations at a glance",
-        "inspiration": "[IT] Where to go",
-        "inspirationKicker": "[IT] Destinations",
-        "villages": "[IT] Neighborhoods",
-        "villagesKicker": "[IT] Queer villages worldwide",
-        "pride": "[IT] Pride season",
-        "book": "[IT] Getting there",
-        "bookKicker": "[IT] Flights and stays",
+        "plan": "Pianifica il tuo viaggio",
+        "planKicker": "Il pianificatore",
+        "map": "Vedi la mappa",
+        "mapKicker": "Le destinazioni a colpo d’occhio",
+        "inspiration": "Dove andare",
+        "inspirationKicker": "Destinazioni",
+        "villages": "Quartieri",
+        "villagesKicker": "Quartieri queer nel mondo",
+        "pride": "Stagione del Pride",
+        "book": "Come arrivare",
+        "bookKicker": "Voli e alloggi",
         "safety": "[IT] Know before you go",
         "safetyKicker": "[IT] The legal picture",
         "cruises": "Crociere"
       },
       "map": {
-        "fullMap": "[IT] Full map with venues and filters",
-        "openFull": "[IT] Open the full map"
+        "fullMap": "Mappa completa con luoghi e filtri",
+        "openFull": "Apri la mappa completa"
       },
       "goNow": {
-        "kicker": "[IT] This month",
-        "heading": "[IT] Go now — {{month}}",
-        "trending": "[IT] Trending now"
+        "kicker": "Questo mese",
+        "heading": "Vacci ora, {{month}}",
+        "trending": "Di tendenza ora"
       },
       "cover": {
-        "kicker": "[IT] Cover story",
-        "read": "[IT] Read the guide",
+        "kicker": "Storia di copertina",
+        "read": "Leggi la guida",
         "label": "Destinazioni suggerite",
         "previous": "Suggerimento precedente",
         "next": "Suggerimento successivo"
       },
       "destinations": {
-        "empty": "[IT] No destinations match this filter."
+        "empty": "Nessuna destinazione corrisponde a questo filtro."
       },
-      "collections": "[IT] Collections",
-      "trending": "[IT] Trending now",
+      "collections": "Raccolte",
+      "trending": "Di tendenza ora",
       "cruises": {
         "all": "Tutte le crociere queer"
       },
@@ -4266,7 +4266,7 @@
         "startingFrom": "Partendo da",
         "yourCity": "La tua città",
         "whereTo": "Dove?",
-        "moodLabel": "Mood",
+        "moodLabel": "Atmosfera",
         "when": "Quando?",
         "from": "Dal",
         "to": "Al",
@@ -4337,7 +4337,7 @@
           "5": "Trasformalo in un viaggio"
         },
         "step": {
-          "mood": "Mood",
+          "mood": "Atmosfera",
           "choose": "Scegli",
           "to-do": "Da fare",
           "stay": "Alloggio",
@@ -4413,7 +4413,7 @@
         },
         "stayType": {
           "hotel": "Hotel",
-          "bnb": "B&Bs",
+          "bnb": "B&B",
           "apartment": "Appartamenti",
           "hostel": "Ostelli"
         },
@@ -4508,8 +4508,8 @@
       "signInList": "Crea un account gratuito per registrare la tua attività.",
       "signInFavorites": "Accedi per salvare i preferiti.",
       "loadError": "Qualcosa è andato storto durante il caricamento del mercato. Riprova.",
-      "emptyFiltersTitle": "No listings match these filters.",
-      "emptyFiltersDescription": "Try clearing filters or broadening your search."
+      "emptyFiltersTitle": "Nessun annuncio corrisponde a questi filtri.",
+      "emptyFiltersDescription": "Cancella i filtri o amplia la ricerca."
     },
     "marketplaceDetail": {
       "notFound": "Articolo non trovato",
@@ -4550,20 +4550,20 @@
       "emptyDescription": "Torna più tardi.",
       "previous": "Precedente",
       "next": "Successivo",
-      "filteredEmptyTitle": "No news matches your filters.",
-      "filteredEmptyDescription": "Reset filters or try another topic.",
-      "resetFilters": "Reset filters",
-      "filterSearch": "Search",
-      "filterCategory": "Category",
-      "filterSource": "Source",
-      "filterFeatured": "Featured only",
-      "trendingTags": "Trending",
-      "minRead": "min read",
-      "share": "Share",
-      "linkCopied": "Link copied",
-      "density": "Density",
-      "comfortable": "Comfortable",
-      "compact": "Compact",
+      "filteredEmptyTitle": "Nessuna notizia corrisponde ai tuoi filtri.",
+      "filteredEmptyDescription": "Azzera i filtri o prova un altro argomento.",
+      "resetFilters": "Azzera filtri",
+      "filterSearch": "Cerca",
+      "filterCategory": "Categoria",
+      "filterSource": "Fonte",
+      "filterFeatured": "Solo in evidenza",
+      "trendingTags": "Di tendenza",
+      "minRead": "min di lettura",
+      "share": "Condividi",
+      "linkCopied": "Link copiato",
+      "density": "Densità",
+      "comfortable": "Comoda",
+      "compact": "Compatta",
       "archiveTitle": "Archivio notizie",
       "archiveLede": "Leggi notizie LGBTQ+ da tutto il mondo o cerca una storia.",
       "categoriesLabel": "Categorie di notizie",
@@ -4798,7 +4798,7 @@
     },
     "groupDetail": {
       "signInRequired": "Accedi per vedere i dettagli del gruppo.",
-      "openInMessages": "[IT] Open in Messages",
+      "openInMessages": "Apri in Messaggi",
       "about": {
         "title": "Prima di iscriverti",
         "organisers": "Organizzatori",
@@ -4871,14 +4871,14 @@
       "emptyTitle": "Il tuo feed è vuoto",
       "emptyDescription": "Segui persone e gruppi per vedere i loro post qui.",
       "createFirstPost": "Crea il primo post",
-      "subtitle": "Posts, stories, and conversations from the LGBTQ+ community. Share your thoughts and see what's happening around you.",
-      "signInToPost": "Sign in to share posts, like, and comment.",
-      "searchEmptyTitle": "No posts match your search",
-      "searchEmptyDescription": "Try a different keyword or clear the search to see everything.",
-      "clearSearch": "Clear search",
-      "loadMore": "Load more",
-      "errorTitle": "We couldn't load the feed",
-      "errorDescription": "Something went wrong while loading community posts. Check your connection and try again.",
+      "subtitle": "Post, storie e conversazioni dalla comunità LGBTQ+. Condividi i tuoi pensieri e guarda cosa succede intorno a te.",
+      "signInToPost": "Accedi per pubblicare, mettere like e commentare.",
+      "searchEmptyTitle": "Nessun post corrisponde alla tua ricerca",
+      "searchEmptyDescription": "Prova un’altra parola chiave o cancella la ricerca per vedere tutto.",
+      "clearSearch": "Cancella ricerca",
+      "loadMore": "Carica altro",
+      "errorTitle": "Impossibile caricare il feed",
+      "errorDescription": "Si è verificato un problema durante il caricamento dei post. Controlla la connessione e riprova.",
       "eyebrow": "Community"
     },
     "notFound": {
@@ -6672,9 +6672,9 @@
       "lifeExpectancy": "Aspettativa di vita",
       "literacy": "Alfabetizzazione",
       "income": "Livello di reddito",
-      "venues": "[IT] Venues",
-      "events": "[IT] Upcoming events",
-      "weather": "[IT] Now in {{city}}"
+      "venues": "Locali",
+      "events": "Prossimi eventi",
+      "weather": "Ora a {{city}}"
     },
     "cities": {
       "emptyTitle": "Ancora nessuna città",
@@ -6741,18 +6741,18 @@
       "deathPenaltyPossible": "[IT] death penalty possible, no legal certainty"
     },
     "planTripHighRisk": "[IT] Plan carefully — safety briefing included",
-    "eyebrow": "[IT] Country",
-    "sections": "[IT] Sections",
-    "openMap": "[IT] Open the full map",
+    "eyebrow": "Paese",
+    "sections": "Sezioni",
+    "openMap": "Apri la mappa completa",
     "census": {
-      "cities": "[IT] {{n}} cities",
-      "stops": "[IT] {{n}} stops",
-      "departures": "[IT] {{n}} departures",
+      "cities": "{{n}} città",
+      "stops": "{{n}} fermate",
+      "departures": "{{n}} partenze",
       "places": "{{n}} luoghi",
       "upcomingEvents": "{{n}} prossimi eventi"
     },
     "history": {
-      "seeAll": "[IT] Full timeline"
+      "seeAll": "Cronologia completa"
     },
     "endOfLine": {
       "eyebrow": "[IT] End of line",
@@ -6789,8 +6789,8 @@
       "alerts": "Avvisi",
       "matches": "Match",
       "matchesUnread": "{{count}} nuovi match",
-      "groups": "[IT] Groups",
-      "groupsUnread": "[IT] {{count}} unread group messages",
+      "groups": "Gruppi",
+      "groupsUnread": "{{count}} messaggi di gruppo non letti",
       "unread": "{{count}} non letti",
       "conversations": "Conversazioni",
       "updates": "Aggiornamenti",
@@ -6862,7 +6862,7 @@
       "aVenue": "Luogo"
     },
     "matchTag": "Match",
-    "openAlerts": "[IT] All notifications",
+    "openAlerts": "Tutte le notifiche",
     "mail": {
       "delivery": {
         "label": "Recapito: {{status}}",
@@ -6950,7 +6950,7 @@
       "venues": "Locali",
       "events": "Eventi",
       "hotels": "Hotel",
-      "marketplace": "Marketplace",
+      "marketplace": "Mercato",
       "news": "Notizie"
     },
     "connect": {
@@ -7101,8 +7101,8 @@
       "title": "Aggiungi a Queer Guide",
       "subtitle": "Carica un volantino o incolla un link. Gli elementi estratti vengono inviati per revisione e condivisi in questa chat."
     },
-    "group": "[IT] Group",
-    "groupMemberCount": "[IT] {{count}} members",
+    "group": "Gruppo",
+    "groupMemberCount": "{{count}} membri",
     "composer": {
       "label": "Messaggio",
       "send": "Invia messaggio",
@@ -7489,48 +7489,48 @@
         "reservation": "Prenotazione",
         "going": "Ci vado",
         "saved": "Salvato",
-        "groupEvent": "[IT] Group event",
-        "birthday": "[IT] Birthday",
-        "history": "[IT] Queer history",
-        "news": "[IT] Saved news"
+        "groupEvent": "Evento di gruppo",
+        "birthday": "Compleanno",
+        "history": "Storia queer",
+        "news": "Notizie salvate"
       },
       "scope": {
-        "all": "[IT] All",
-        "trips": "[IT] Trips",
-        "groups": "[IT] Groups"
+        "all": "Tutti",
+        "trips": "Viaggi",
+        "groups": "Gruppi"
       },
       "views": {
-        "month": "[IT] Month",
-        "week": "[IT] Week",
-        "day": "[IT] Day"
+        "month": "Mese",
+        "week": "Settimana",
+        "day": "Giorno"
       },
       "nav": {
-        "prev": "[IT] Previous",
-        "next": "[IT] Next",
-        "today": "[IT] Today"
+        "prev": "Precedente",
+        "next": "Avanti",
+        "today": "Oggi"
       },
       "layers": {
-        "button": "[IT] Layers",
-        "title": "[IT] Show on calendar",
-        "trips": "[IT] Trips & bookings",
-        "events": "[IT] Events",
-        "birthdays": "[IT] Friends' birthdays",
-        "history": "[IT] Queer history",
-        "news": "[IT] Saved news"
+        "button": "Livelli",
+        "title": "Mostra nel calendario",
+        "trips": "Viaggi e prenotazioni",
+        "events": "Eventi",
+        "birthdays": "Compleanni delle amicizie",
+        "history": "Storia queer",
+        "news": "Notizie salvate"
       },
-      "tripsButton": "[IT] Trips",
-      "gridLabel": "[IT] Calendar",
-      "cellItems_one": "[IT] {{count}} item",
-      "cellItems_other": "[IT] {{count}} items",
-      "historyCount": "[IT] Queer history · {{count}}",
-      "more": "[IT] +{{count}} more",
-      "dayEmpty": "[IT] Nothing on this day.",
-      "weekEmpty": "[IT] Nothing this week.",
-      "onThisDay": "[IT] On this day in queer history",
-      "bornYearsAgo": "[IT] born {{count}} years ago",
-      "diedYearsAgo": "[IT] died {{count}} years ago",
+      "tripsButton": "Viaggi",
+      "gridLabel": "Calendario",
+      "cellItems_one": "{{count}} elemento",
+      "cellItems_other": "{{count}} elementi",
+      "historyCount": "Storia queer · {{count}}",
+      "more": "+{{count}} altre",
+      "dayEmpty": "Niente in questo giorno.",
+      "weekEmpty": "Niente questa settimana.",
+      "onThisDay": "In questo giorno nella storia queer",
+      "bornYearsAgo": "nascita: {{count}} anni fa",
+      "diedYearsAgo": "morte: {{count}} anni fa",
       "tripsDrawer": {
-        "title": "[IT] Your trips"
+        "title": "I tuoi viaggi"
       },
       "yearsAgo": "{{count}} anni fa"
     },
@@ -7549,10 +7549,10 @@
       "yourMatches": "I tuoi match",
       "yourMatchesBody": "{{count}} conversazioni di match",
       "yourMatchesEmpty": "Ancora nessun match.",
-      "groupsEmptyTitle": "[IT] No groups yet.",
-      "groupsEmptyBody": "[IT] Join a group to find people and events near you.",
-      "groupMembers": "[IT] {{count}} members",
-      "browseMoreGroups": "[IT] Browse more groups"
+      "groupsEmptyTitle": "Ancora nessun gruppo.",
+      "groupsEmptyBody": "Unisciti a un gruppo per trovare persone ed eventi vicino a te.",
+      "groupMembers": "{{count}} membri",
+      "browseMoreGroups": "Vedi altri gruppi"
     },
     "news": {
       "title": "Notizie",
@@ -7580,10 +7580,10 @@
       "findPeople": "Trova persone",
       "noFriends": "Ancora nessuna amicizia.",
       "wantsToConnect": "Vuole connettersi",
-      "allCaughtUp": "[IT] All caught up.",
-      "next48h": "[IT] Next two days",
-      "requests": "[IT] Friend requests",
-      "allPeople": "[IT] All people",
+      "allCaughtUp": "Tutto in pari.",
+      "next48h": "Prossimi due giorni",
+      "requests": "Richieste di amicizia",
+      "allPeople": "Tutte le persone",
       "nextTrip": "Prossimo viaggio",
       "allTrips": "Tutti i viaggi",
       "nothingNeedsYou": "Al momento non c’è nulla da fare.",
@@ -7624,17 +7624,17 @@
     "localsToMeet": "Persone del posto o di passaggio da conoscere a {{city}}"
   },
   "favorites": {
-    "removedTitle": "[IT] Removed from favorites",
-    "addedTitle": "[IT] Added to favorites",
-    "removedDescription": "[IT] {{name}} removed from your favorites",
-    "addedDescription": "[IT] {{name}} added to your favorites",
-    "updateFailed": "[IT] Failed to update favorites"
+    "removedTitle": "Rimosso dai preferiti",
+    "addedTitle": "Aggiunto ai preferiti",
+    "removedDescription": "Rimosso dai preferiti: {{name}}",
+    "addedDescription": "Aggiunto ai preferiti: {{name}}",
+    "updateFailed": "Impossibile aggiornare i preferiti"
   },
   "social": {
-    "friendsGoing": "[IT] friends going",
-    "going": "[IT] going",
-    "friendsSaved": "[IT] friends saved",
-    "inTrips": "[IT] in trips"
+    "friendsGoing": "amicizie partecipano",
+    "going": "partecipano",
+    "friendsSaved": "amicizie l’hanno salvato",
+    "inTrips": "nei viaggi"
   },
   "discovery": {
     "nextLeg": {
@@ -8523,9 +8523,9 @@
       "seeByCountry": "Vedi lo stato per paese",
       "spansAllRights": "Questo riguarda un intero ambito del diritto, non una singola legge. Registriamo 18 diritti distinti, paese per paese.",
       "seeAllRights": "Vedi i 18 diritti per paese",
-      "seeAllInSearch": "[IT] See all in search",
+      "seeAllInSearch": "Vedi tutto nella ricerca",
       "shopAll": "Vedi tutto",
-      "figure": "[IT] Diagram",
+      "figure": "Diagramma",
       "workbooks": {
         "eyebrow": "Da lavorare",
         "title": "Esercizi",
@@ -8556,34 +8556,34 @@
     },
     "preview": {
       "adultGated": "[IT] 18+ term. Open the entry to confirm your age.",
-      "open": "[IT] Read the entry"
+      "open": "Leggi la voce"
     },
     "fromGlossary": {
       "title": "Dal glossario",
       "all": "Tutti i termini"
     },
     "figures": {
-      "eyebrow": "[IT] Diagram",
-      "bandEyebrow": "[IT] Drawn",
-      "bandTitle": "[IT] The diagram",
-      "bandTitlePlural": "[IT] Diagrams",
-      "loading": "[IT] Drawing the diagram",
-      "readAsTable": "[IT] Read as a table",
-      "hideTable": "[IT] Hide the table",
-      "readMore": "[IT] Read the entry",
-      "sources": "[IT] Drawn from",
-      "checkedOn": "[IT] Claims last checked against these sources on {{date}}.",
+      "eyebrow": "Diagramma",
+      "bandEyebrow": "Disegnato",
+      "bandTitle": "Il diagramma",
+      "bandTitlePlural": "Diagrammi",
+      "loading": "Disegno del diagramma",
+      "readAsTable": "Leggi come tabella",
+      "hideTable": "Nascondi la tabella",
+      "readMore": "Leggi la voce",
+      "sources": "Basato su",
+      "checkedOn": "Ultima verifica delle affermazioni su queste fonti: {{date}}.",
       "sensitiveBody": "[IT] This diagram covers a subject some readers find difficult. It is a definition, not advice.",
       "adultBody": "[IT] This diagram is for adults.",
       "adultReveal": "[IT] 18+ · Show diagram",
       "table": {
-        "line": "[IT] Line",
-        "stops": "[IT] Stops",
-        "runsTo": "[IT] Runs to",
-        "stop": "[IT] Stop",
-        "kind": "[IT] Kind",
-        "detail": "[IT] Detail",
-        "leadsTo": "[IT] Leads to"
+        "line": "Linea",
+        "stops": "Fermate",
+        "runsTo": "Arriva a",
+        "stop": "Fermata",
+        "kind": "Tipo",
+        "detail": "Dettaglio",
+        "leadsTo": "Porta a"
       },
       "fourLines": {
         "title": "Quattro linee",
@@ -8705,72 +8705,72 @@
     }
   },
   "village": {
-    "eyebrow": "[IT] District · Green line",
-    "loading": "[IT] Loading this district",
-    "loadingVenues": "[IT] Loading the stop list",
-    "sections": "[IT] Sections",
-    "planTrip": "[IT] Plan a trip to {{name}}",
-    "relatedByTag": "[IT] Related by tag",
+    "eyebrow": "Quartiere · Linea verde",
+    "loading": "Caricamento del quartiere",
+    "loadingVenues": "Caricamento dell’elenco delle fermate",
+    "sections": "Sezioni",
+    "planTrip": "Pianifica un viaggio a {{name}}",
+    "relatedByTag": "Correlati per tag",
     "notFound": {
-      "title": "[IT] No such district.",
-      "body": "[IT] This stop is not on the line.",
-      "cta": "[IT] All queer villages"
+      "title": "Questo quartiere non esiste.",
+      "body": "Questa fermata non è sulla linea.",
+      "cta": "Tutti i quartieri queer"
     },
     "toast": {
-      "errorTitle": "[IT] Error",
-      "loadFailed": "[IT] Failed to load village details"
+      "errorTitle": "Errore",
+      "loadFailed": "Impossibile caricare i dettagli del quartiere"
     },
     "facts": {
-      "city": "[IT] City",
-      "country": "[IT] Country",
-      "venues": "[IT] Venues",
-      "events": "[IT] Upcoming events",
-      "editorsPick": "[IT] Editor’s pick"
+      "city": "Città",
+      "country": "Paese",
+      "venues": "Locali",
+      "events": "Prossimi eventi",
+      "editorsPick": "Scelto dalla redazione"
     },
     "census": {
-      "stops": "[IT] {{n}} stops",
-      "departures": "[IT] {{n}} departures",
+      "stops": "{{n}} fermate",
+      "departures": "{{n}} partenze",
       "places": "{{n}} luoghi",
       "events": "{{n}} eventi"
     },
     "section": {
-      "about": "[IT] About {{name}}",
+      "about": "Su {{name}}",
       "walk": "Locali",
-      "walkNote": "[IT] Stops in order, with the straight-line gap between them.",
+      "walkNote": "Le fermate in ordine, con la distanza in linea d’aria tra l’una e l’altra.",
       "events": "Prossimi eventi",
-      "photos": "[IT] Photos",
+      "photos": "Foto",
       "city": "La città",
       "map": "Mappa",
       "directoryNote": "Luoghi di questo quartiere. Non è un percorso a piedi.",
       "visit": "Visita"
     },
     "action": {
-      "website": "[IT] Website",
-      "favorite": "[IT] Save to favorites",
-      "favorited": "[IT] Saved to favorites"
+      "website": "Sito web",
+      "favorite": "Aggiungi ai preferiti",
+      "favorited": "Salvato nei preferiti"
     },
     "events": {
-      "open": "[IT] Open"
+      "open": "Apri"
     },
     "landmarks": {
-      "title": "[IT] Notable landmarks"
+      "title": "Luoghi simbolo"
     },
     "photo": {
-      "caption": "[IT] {{village}}, {{city}}",
-      "alt": "[IT] {{name}}, photo {{n}}"
+      "caption": "{{village}}, {{city}}",
+      "alt": "{{name}}, foto {{n}}"
     },
     "parentCity": {
-      "body": "[IT] The wider city this district sits in.",
-      "action": "[IT] Open"
+      "body": "La città di cui fa parte questo quartiere.",
+      "action": "Apri"
     },
     "map": {
-      "caption": "[IT] Walking distance in {{city}}."
+      "caption": "Distanze a piedi a {{city}}."
     },
     "endOfLine": {
-      "eyebrow": "[IT] End of line",
-      "title": "[IT] Looking for another district?",
-      "body": "[IT] Queer villages are walkable clusters of bars, cafés and community spaces. There are more of them.",
-      "city": "[IT] More in {{city}}"
+      "eyebrow": "Capolinea",
+      "title": "Cerchi un altro quartiere?",
+      "body": "I quartieri queer riuniscono bar, caffè e spazi comunitari raggiungibili a piedi. Ce ne sono altri.",
+      "city": "Altro a {{city}}"
     },
     "loadingPlaces": "Caricamento dei luoghi",
     "directory": {
@@ -9216,7 +9216,7 @@
       "event": "Evento",
       "product": "Prodotto",
       "personality": "Persona",
-      "hotel": "Hotel / BnB",
+      "hotel": "Hotel / B&B",
       "tag": "Tag",
       "news": "Articolo di notizie",
       "place": "Luogo"

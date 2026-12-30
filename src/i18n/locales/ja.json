@@ -2453,22 +2453,22 @@
       "unlocked": "達成: {{name}}",
       "fallback": "新しい実績を獲得"
     },
-    "closed": "[JA] Closed",
-    "openNow": "[JA] Open now",
-    "locationUnknown": "[JA] Location unknown",
+    "closed": "閉店",
+    "openNow": "今営業中",
+    "locationUnknown": "場所不明",
     "detail": {
-      "eyebrow": "[JA] Venue",
-      "closed": "[JA] Permanently closed",
+      "eyebrow": "会場",
+      "closed": "閉業",
       "temporarilyClosed": "一時休業中",
       "presumedClosed": "閉店の可能性あり",
       "section": {
-        "about": "[JA] About",
-        "hours": "[JA] Opening hours",
+        "about": "概要",
+        "hours": "営業時間",
         "access": "[JA] Access",
-        "whatsOn": "[JA] What's on here",
-        "signals": "[JA] Visitor signals",
-        "reviews": "[JA] Reviews",
-        "photos": "[JA] Photos",
+        "whatsOn": "ここでの催し",
+        "signals": "訪問者の声",
+        "reviews": "レビュー",
+        "photos": "写真",
         "location": "所在地と連絡先",
         "upcomingEvents": "今後のイベント"
       },
@@ -2581,8 +2581,8 @@
     "featured": "注目",
     "reviews": "レビュー",
     "adultBadge": "[JA] 18+",
-    "adBadge": "[JA] Ad",
-    "outOfStock": "[JA] Out of stock",
+    "adBadge": "広告",
+    "outOfStock": "在庫切れ",
     "queerOwnedBadge": "[JA] Queer-owned",
     "showAdultMakerListings": "成人向け商品を表示（18歳以上）",
     "noBrandListings": "現在の設定で表示できる商品はありません。",
@@ -4056,8 +4056,8 @@
         "title": "フィルターに一致するホテルがありません",
         "body": "フィルターや検索を調整して、より多くの結果を表示してください。"
       },
-      "eyebrow": "Where to sleep",
-      "planTrip": "Plan a trip"
+      "eyebrow": "泊まる場所",
+      "planTrip": "旅行を計画"
     },
     "hotelDetail": {
       "loadFailed": "ホテルの詳細を読み込めませんでした。",
@@ -4145,21 +4145,21 @@
       "exploreCta": "LGBTQ+フレンドリーな目的地",
       "exploreDescription": "安全情報と旅行ガイドのある都市と国を閲覧。",
       "hotels": {
-        "typeLabel": "Type",
-        "priceMin": "Min €",
-        "priceMax": "Max €",
-        "priceUnavailable": "Price on request",
-        "clearFilters": "Clear filters",
-        "noResultsWithFilters": "No hotels match your filters in {{city}}.",
+        "typeLabel": "種類",
+        "priceMin": "最低 €",
+        "priceMax": "最高 €",
+        "priceUnavailable": "料金はお問い合わせください",
+        "clearFilters": "フィルターを解除",
+        "noResultsWithFilters": "{{city}}にはフィルターに一致するホテルがありません。",
         "type": {
-          "all": "Any type",
-          "hotel": "Hotel",
-          "boutique": "Boutique Hotel",
+          "all": "すべての種類",
+          "hotel": "ホテル",
+          "boutique": "ブティックホテル",
           "bnb": "B&B",
-          "hostel": "Hostel",
-          "guesthouse": "Guesthouse",
-          "apartment": "Apartment",
-          "resort": "Resort"
+          "hostel": "ホステル",
+          "guesthouse": "ゲストハウス",
+          "apartment": "アパートメント",
+          "resort": "リゾート"
         }
       },
       "hero": {
@@ -4203,8 +4203,8 @@
         "title": "直接予約",
         "subtitle": "フライト、ホテル、アクティビティを直接検索 — 旅行プラン不要。",
         "headline": "旅行なしで予約",
-        "tripContext": "[JA] Searching for your {{city}} trip",
-        "tripContextChange": "[JA] change"
+        "tripContext": "{{city}}への旅行を対象に検索中",
+        "tripContextChange": "変更"
       },
       "plan": {
         "switchTrip": "アクティブな旅行を切り替え"
@@ -4212,42 +4212,42 @@
       "lede": "[JA] Pick a place, build the trip, book the pieces — with the legal picture built in.",
       "activeLede": "{{city}}をさらに探して、場所やイベントをアクティブな旅行に直接追加できます。",
       "sections": {
-        "plan": "[JA] Plan your trip",
-        "planKicker": "[JA] The planner",
-        "map": "[JA] See the map",
-        "mapKicker": "[JA] Destinations at a glance",
-        "inspiration": "[JA] Where to go",
-        "inspirationKicker": "[JA] Destinations",
-        "villages": "[JA] Neighborhoods",
-        "villagesKicker": "[JA] Queer villages worldwide",
-        "pride": "[JA] Pride season",
-        "book": "[JA] Getting there",
-        "bookKicker": "[JA] Flights and stays",
+        "plan": "旅行を計画",
+        "planKicker": "プランナー",
+        "map": "地図を見る",
+        "mapKicker": "目的地を一覧",
+        "inspiration": "行き先",
+        "inspirationKicker": "行き先",
+        "villages": "エリア",
+        "villagesKicker": "世界のクィアタウン",
+        "pride": "プライドシーズン",
+        "book": "アクセス",
+        "bookKicker": "航空券と宿泊",
         "safety": "[JA] Know before you go",
         "safetyKicker": "[JA] The legal picture",
         "cruises": "クルーズ"
       },
       "map": {
-        "fullMap": "[JA] Full map with venues and filters",
-        "openFull": "[JA] Open the full map"
+        "fullMap": "スポットとフィルター付きの全体地図",
+        "openFull": "全体地図を開く"
       },
       "goNow": {
-        "kicker": "[JA] This month",
-        "heading": "[JA] Go now — {{month}}",
-        "trending": "[JA] Trending now"
+        "kicker": "今月",
+        "heading": "今が行きどき、{{month}}",
+        "trending": "話題の場所"
       },
       "cover": {
-        "kicker": "[JA] Cover story",
-        "read": "[JA] Read the guide",
+        "kicker": "特集",
+        "read": "ガイドを読む",
         "label": "おすすめの行き先",
         "previous": "前のおすすめ",
         "next": "次のおすすめ"
       },
       "destinations": {
-        "empty": "[JA] No destinations match this filter."
+        "empty": "このフィルターに一致する目的地はありません。"
       },
-      "collections": "[JA] Collections",
-      "trending": "[JA] Trending now",
+      "collections": "コレクション",
+      "trending": "話題の場所",
       "cruises": {
         "all": "すべてのクィア・クルーズ"
       },
@@ -4508,8 +4508,8 @@
       "signInList": "無料アカウントを作成してビジネスを掲載しましょう。",
       "signInFavorites": "お気に入りを保存するにはログインしてください。",
       "loadError": "マーケットプレイスの読み込み中にエラーが発生しました。もう一度お試しください。",
-      "emptyFiltersTitle": "No listings match these filters.",
-      "emptyFiltersDescription": "Try clearing filters or broadening your search."
+      "emptyFiltersTitle": "フィルターに一致する商品はありません。",
+      "emptyFiltersDescription": "フィルターを解除するか、検索範囲を広げてください。"
     },
     "marketplaceDetail": {
       "notFound": "アイテムが見つかりません",
@@ -4550,20 +4550,20 @@
       "emptyDescription": "後で確認してください。",
       "previous": "前へ",
       "next": "次へ",
-      "filteredEmptyTitle": "No news matches your filters.",
-      "filteredEmptyDescription": "Reset filters or try another topic.",
-      "resetFilters": "Reset filters",
-      "filterSearch": "Search",
-      "filterCategory": "Category",
-      "filterSource": "Source",
-      "filterFeatured": "Featured only",
-      "trendingTags": "Trending",
-      "minRead": "min read",
-      "share": "Share",
-      "linkCopied": "Link copied",
-      "density": "Density",
-      "comfortable": "Comfortable",
-      "compact": "Compact",
+      "filteredEmptyTitle": "フィルターに一致するニュースはありません。",
+      "filteredEmptyDescription": "フィルターをリセットするか、別のトピックをお試しください。",
+      "resetFilters": "フィルターをリセット",
+      "filterSearch": "検索",
+      "filterCategory": "カテゴリ",
+      "filterSource": "情報源",
+      "filterFeatured": "注目のみ",
+      "trendingTags": "トレンド",
+      "minRead": "分で読めます",
+      "share": "共有",
+      "linkCopied": "リンクをコピーしました",
+      "density": "表示密度",
+      "comfortable": "ゆったり",
+      "compact": "コンパクト",
       "archiveTitle": "ニュースアーカイブ",
       "archiveLede": "世界各地のLGBTQ+関連の報道を読む、または記事を検索できます。",
       "categoriesLabel": "ニュースカテゴリ",
@@ -4798,7 +4798,7 @@
     },
     "groupDetail": {
       "signInRequired": "グループの詳細を見るにはログインしてください。",
-      "openInMessages": "[JA] Open in Messages",
+      "openInMessages": "メッセージで開く",
       "about": {
         "title": "参加する前に",
         "organisers": "運営メンバー",
@@ -4871,14 +4871,14 @@
       "emptyTitle": "フィードはまだ空です",
       "emptyDescription": "人やグループをフォローして、ここで投稿を見ましょう。",
       "createFirstPost": "最初の投稿を作成",
-      "subtitle": "Posts, stories, and conversations from the LGBTQ+ community. Share your thoughts and see what's happening around you.",
-      "signInToPost": "Sign in to share posts, like, and comment.",
-      "searchEmptyTitle": "No posts match your search",
-      "searchEmptyDescription": "Try a different keyword or clear the search to see everything.",
-      "clearSearch": "Clear search",
-      "loadMore": "Load more",
-      "errorTitle": "We couldn't load the feed",
-      "errorDescription": "Something went wrong while loading community posts. Check your connection and try again.",
+      "subtitle": "LGBTQ+コミュニティの投稿、ストーリー、会話。考えを共有したり、身近な出来事を見たりできます。",
+      "signInToPost": "ログインすると、投稿、いいね、コメントができます。",
+      "searchEmptyTitle": "検索に一致する投稿はありません",
+      "searchEmptyDescription": "別のキーワードを試すか、検索をクリアしてすべてを表示してください。",
+      "clearSearch": "検索をクリア",
+      "loadMore": "もっと見る",
+      "errorTitle": "フィードを読み込めませんでした",
+      "errorDescription": "コミュニティの投稿を読み込む際に問題が発生しました。接続を確認して、もう一度お試しください。",
       "eyebrow": "コミュニティ"
     },
     "notFound": {
@@ -6672,9 +6672,9 @@
       "lifeExpectancy": "平均寿命",
       "literacy": "識字率",
       "income": "所得水準",
-      "venues": "[JA] Venues",
-      "events": "[JA] Upcoming events",
-      "weather": "[JA] Now in {{city}}"
+      "venues": "スポット",
+      "events": "今後のイベント",
+      "weather": "{{city}}の現在"
     },
     "cities": {
       "emptyTitle": "まだ都市がありません",
@@ -6741,18 +6741,18 @@
       "deathPenaltyPossible": "[JA] death penalty possible, no legal certainty"
     },
     "planTripHighRisk": "[JA] Plan carefully — safety briefing included",
-    "eyebrow": "[JA] Country",
-    "sections": "[JA] Sections",
-    "openMap": "[JA] Open the full map",
+    "eyebrow": "国",
+    "sections": "セクション",
+    "openMap": "全体地図を開く",
     "census": {
-      "cities": "[JA] {{n}} cities",
-      "stops": "[JA] {{n}} stops",
-      "departures": "[JA] {{n}} departures",
+      "cities": "{{n}}都市",
+      "stops": "{{n}}駅",
+      "departures": "{{n}}件の出発",
       "places": "{{n}}か所",
       "upcomingEvents": "今後のイベント{{n}}件"
     },
     "history": {
-      "seeAll": "[JA] Full timeline"
+      "seeAll": "年表全体を見る"
     },
     "endOfLine": {
       "eyebrow": "[JA] End of line",
@@ -6789,8 +6789,8 @@
       "alerts": "アラート",
       "matches": "マッチ",
       "matchesUnread": "新しいマッチ{{count}}件",
-      "groups": "[JA] Groups",
-      "groupsUnread": "[JA] {{count}} unread group messages",
+      "groups": "グループ",
+      "groupsUnread": "未読のグループメッセージ {{count}}件",
       "unread": "未読 {{count}} 件",
       "conversations": "会話",
       "updates": "お知らせ",
@@ -6862,7 +6862,7 @@
       "aVenue": "会場"
     },
     "matchTag": "マッチ",
-    "openAlerts": "[JA] All notifications",
+    "openAlerts": "すべての通知",
     "mail": {
       "delivery": {
         "label": "配信：{{status}}",
@@ -7101,8 +7101,8 @@
       "title": "Queer Guide に追加",
       "subtitle": "フライヤーをアップロードするかリンクを貼り付けてください。抽出された項目はレビュー用に送信され、このチャットで共有されます。"
     },
-    "group": "[JA] Group",
-    "groupMemberCount": "[JA] {{count}} members",
+    "group": "グループ",
+    "groupMemberCount": "{{count}}人のメンバー",
     "composer": {
       "label": "メッセージ",
       "send": "メッセージを送信",
@@ -7489,48 +7489,48 @@
         "reservation": "予約",
         "going": "参加",
         "saved": "保存",
-        "groupEvent": "[JA] Group event",
-        "birthday": "[JA] Birthday",
-        "history": "[JA] Queer history",
-        "news": "[JA] Saved news"
+        "groupEvent": "グループイベント",
+        "birthday": "誕生日",
+        "history": "クィアの歴史",
+        "news": "保存したニュース"
       },
       "scope": {
-        "all": "[JA] All",
-        "trips": "[JA] Trips",
-        "groups": "[JA] Groups"
+        "all": "すべて",
+        "trips": "旅行",
+        "groups": "グループ"
       },
       "views": {
-        "month": "[JA] Month",
-        "week": "[JA] Week",
-        "day": "[JA] Day"
+        "month": "月",
+        "week": "週",
+        "day": "日"
       },
       "nav": {
-        "prev": "[JA] Previous",
-        "next": "[JA] Next",
-        "today": "[JA] Today"
+        "prev": "前へ",
+        "next": "次へ",
+        "today": "今日"
       },
       "layers": {
-        "button": "[JA] Layers",
-        "title": "[JA] Show on calendar",
-        "trips": "[JA] Trips & bookings",
-        "events": "[JA] Events",
-        "birthdays": "[JA] Friends' birthdays",
-        "history": "[JA] Queer history",
-        "news": "[JA] Saved news"
+        "button": "レイヤー",
+        "title": "カレンダーに表示",
+        "trips": "旅行と予約",
+        "events": "イベント",
+        "birthdays": "友達の誕生日",
+        "history": "クィアの歴史",
+        "news": "保存したニュース"
       },
-      "tripsButton": "[JA] Trips",
-      "gridLabel": "[JA] Calendar",
-      "cellItems_one": "[JA] {{count}} item",
-      "cellItems_other": "[JA] {{count}} items",
-      "historyCount": "[JA] Queer history · {{count}}",
-      "more": "[JA] +{{count}} more",
-      "dayEmpty": "[JA] Nothing on this day.",
-      "weekEmpty": "[JA] Nothing this week.",
-      "onThisDay": "[JA] On this day in queer history",
-      "bornYearsAgo": "[JA] born {{count}} years ago",
-      "diedYearsAgo": "[JA] died {{count}} years ago",
+      "tripsButton": "旅行",
+      "gridLabel": "カレンダー",
+      "cellItems_one": "{{count}}件",
+      "cellItems_other": "{{count}}件",
+      "historyCount": "クィアの歴史 · {{count}}件",
+      "more": "他{{count}}件",
+      "dayEmpty": "この日は何もありません。",
+      "weekEmpty": "今週の予定はありません。",
+      "onThisDay": "クィアの歴史、今日は何の日",
+      "bornYearsAgo": "{{count}}年前に誕生",
+      "diedYearsAgo": "{{count}}年前に死去",
       "tripsDrawer": {
-        "title": "[JA] Your trips"
+        "title": "あなたの旅行"
       },
       "yearsAgo": "{{count}}年前"
     },
@@ -7549,10 +7549,10 @@
       "yourMatches": "あなたのマッチ",
       "yourMatchesBody": "マッチのやり取り{{count}}件",
       "yourMatchesEmpty": "まだマッチがありません。",
-      "groupsEmptyTitle": "[JA] No groups yet.",
-      "groupsEmptyBody": "[JA] Join a group to find people and events near you.",
-      "groupMembers": "[JA] {{count}} members",
-      "browseMoreGroups": "[JA] Browse more groups"
+      "groupsEmptyTitle": "グループはまだありません。",
+      "groupsEmptyBody": "グループに参加して、近くの人やイベントを見つけましょう。",
+      "groupMembers": "{{count}}人のメンバー",
+      "browseMoreGroups": "ほかのグループを見る"
     },
     "news": {
       "title": "ニュース",
@@ -7580,10 +7580,10 @@
       "findPeople": "ユーザーを探す",
       "noFriends": "まだ友達がいません。",
       "wantsToConnect": "つながりを希望",
-      "allCaughtUp": "[JA] All caught up.",
-      "next48h": "[JA] Next two days",
-      "requests": "[JA] Friend requests",
-      "allPeople": "[JA] All people",
+      "allCaughtUp": "すべて確認済みです。",
+      "next48h": "今後2日間",
+      "requests": "友達リクエスト",
+      "allPeople": "すべての人",
       "nextTrip": "次の旅行",
       "allTrips": "すべての旅行",
       "nothingNeedsYou": "今は対応が必要なものはありません。",
@@ -7624,17 +7624,17 @@
     "localsToMeet": "{{city}}で出会える地元の人と旅行者"
   },
   "favorites": {
-    "removedTitle": "[JA] Removed from favorites",
-    "addedTitle": "[JA] Added to favorites",
-    "removedDescription": "[JA] {{name}} removed from your favorites",
-    "addedDescription": "[JA] {{name}} added to your favorites",
-    "updateFailed": "[JA] Failed to update favorites"
+    "removedTitle": "お気に入りから削除しました",
+    "addedTitle": "お気に入りに追加しました",
+    "removedDescription": "{{name}}をお気に入りから削除しました",
+    "addedDescription": "{{name}}をお気に入りに追加しました",
+    "updateFailed": "お気に入りを更新できませんでした"
   },
   "social": {
-    "friendsGoing": "[JA] friends going",
-    "going": "[JA] going",
-    "friendsSaved": "[JA] friends saved",
-    "inTrips": "[JA] in trips"
+    "friendsGoing": "人の友達が参加",
+    "going": "人が参加",
+    "friendsSaved": "人の友達が保存",
+    "inTrips": "件の旅行に追加"
   },
   "discovery": {
     "nextLeg": {
@@ -8523,9 +8523,9 @@
       "seeByCountry": "国別の状況を見る",
       "spansAllRights": "これは単一の法律ではなく、法分野全体を指します。18の権利を国ごとに記録しています。",
       "seeAllRights": "18の権利を国別に見る",
-      "seeAllInSearch": "[JA] See all in search",
+      "seeAllInSearch": "検索ですべて見る",
       "shopAll": "すべて見る",
-      "figure": "[JA] Diagram",
+      "figure": "図解",
       "workbooks": {
         "eyebrow": "取り組む",
         "title": "ワーク",
@@ -8556,34 +8556,34 @@
     },
     "preview": {
       "adultGated": "[JA] 18+ term. Open the entry to confirm your age.",
-      "open": "[JA] Read the entry"
+      "open": "項目を読む"
     },
     "fromGlossary": {
       "title": "用語集から",
       "all": "すべての用語"
     },
     "figures": {
-      "eyebrow": "[JA] Diagram",
-      "bandEyebrow": "[JA] Drawn",
-      "bandTitle": "[JA] The diagram",
-      "bandTitlePlural": "[JA] Diagrams",
-      "loading": "[JA] Drawing the diagram",
-      "readAsTable": "[JA] Read as a table",
-      "hideTable": "[JA] Hide the table",
-      "readMore": "[JA] Read the entry",
-      "sources": "[JA] Drawn from",
-      "checkedOn": "[JA] Claims last checked against these sources on {{date}}.",
+      "eyebrow": "図解",
+      "bandEyebrow": "図で見る",
+      "bandTitle": "図解",
+      "bandTitlePlural": "図解",
+      "loading": "図を描画中",
+      "readAsTable": "表で見る",
+      "hideTable": "表を非表示",
+      "readMore": "項目を読む",
+      "sources": "参考資料",
+      "checkedOn": "記載内容をこれらの出典と最後に照合した日：{{date}}",
       "sensitiveBody": "[JA] This diagram covers a subject some readers find difficult. It is a definition, not advice.",
       "adultBody": "[JA] This diagram is for adults.",
       "adultReveal": "[JA] 18+ · Show diagram",
       "table": {
-        "line": "[JA] Line",
-        "stops": "[JA] Stops",
-        "runsTo": "[JA] Runs to",
-        "stop": "[JA] Stop",
-        "kind": "[JA] Kind",
-        "detail": "[JA] Detail",
-        "leadsTo": "[JA] Leads to"
+        "line": "路線",
+        "stops": "駅",
+        "runsTo": "行き先",
+        "stop": "駅",
+        "kind": "種類",
+        "detail": "詳細",
+        "leadsTo": "つながる先"
       },
       "fourLines": {
         "title": "4つの路線",
@@ -8705,72 +8705,72 @@
     }
   },
   "village": {
-    "eyebrow": "[JA] District · Green line",
-    "loading": "[JA] Loading this district",
-    "loadingVenues": "[JA] Loading the stop list",
-    "sections": "[JA] Sections",
-    "planTrip": "[JA] Plan a trip to {{name}}",
-    "relatedByTag": "[JA] Related by tag",
+    "eyebrow": "エリア · グリーンライン",
+    "loading": "エリアを読み込み中",
+    "loadingVenues": "駅の一覧を読み込み中",
+    "sections": "セクション",
+    "planTrip": "{{name}}への旅行を計画",
+    "relatedByTag": "タグで関連",
     "notFound": {
-      "title": "[JA] No such district.",
-      "body": "[JA] This stop is not on the line.",
-      "cta": "[JA] All queer villages"
+      "title": "該当するエリアはありません。",
+      "body": "この駅は路線にありません。",
+      "cta": "すべてのクィアエリア"
     },
     "toast": {
-      "errorTitle": "[JA] Error",
-      "loadFailed": "[JA] Failed to load village details"
+      "errorTitle": "エラー",
+      "loadFailed": "エリアの詳細を読み込めませんでした"
     },
     "facts": {
-      "city": "[JA] City",
-      "country": "[JA] Country",
-      "venues": "[JA] Venues",
-      "events": "[JA] Upcoming events",
-      "editorsPick": "[JA] Editor’s pick"
+      "city": "都市",
+      "country": "国",
+      "venues": "スポット",
+      "events": "今後のイベント",
+      "editorsPick": "編集部のおすすめ"
     },
     "census": {
-      "stops": "[JA] {{n}} stops",
-      "departures": "[JA] {{n}} departures",
+      "stops": "{{n}}駅",
+      "departures": "{{n}}件の出発",
       "places": "{{n}}か所",
       "events": "{{n}}件のイベント"
     },
     "section": {
-      "about": "[JA] About {{name}}",
+      "about": "{{name}}について",
       "walk": "スポット",
-      "walkNote": "[JA] Stops in order, with the straight-line gap between them.",
+      "walkNote": "駅を順に並べ、駅間の直線距離を示しています。",
       "events": "今後のイベント",
-      "photos": "[JA] Photos",
+      "photos": "写真",
       "city": "都市",
       "map": "地図",
       "directoryNote": "この地区の場所。散策ルートではありません。",
       "visit": "訪問"
     },
     "action": {
-      "website": "[JA] Website",
-      "favorite": "[JA] Save to favorites",
-      "favorited": "[JA] Saved to favorites"
+      "website": "ウェブサイト",
+      "favorite": "お気に入りに追加",
+      "favorited": "お気に入りに追加済み"
     },
     "events": {
-      "open": "[JA] Open"
+      "open": "開く"
     },
     "landmarks": {
-      "title": "[JA] Notable landmarks"
+      "title": "主な名所"
     },
     "photo": {
-      "caption": "[JA] {{village}}, {{city}}",
-      "alt": "[JA] {{name}}, photo {{n}}"
+      "caption": "{{village}}、{{city}}",
+      "alt": "{{name}}、写真{{n}}"
     },
     "parentCity": {
-      "body": "[JA] The wider city this district sits in.",
-      "action": "[JA] Open"
+      "body": "このエリアがある都市。",
+      "action": "開く"
     },
     "map": {
-      "caption": "[JA] Walking distance in {{city}}."
+      "caption": "{{city}}の徒歩圏内。"
     },
     "endOfLine": {
-      "eyebrow": "[JA] End of line",
-      "title": "[JA] Looking for another district?",
-      "body": "[JA] Queer villages are walkable clusters of bars, cafés and community spaces. There are more of them.",
-      "city": "[JA] More in {{city}}"
+      "eyebrow": "終点",
+      "title": "ほかのエリアをお探しですか？",
+      "body": "クィアエリアは、バー、カフェ、コミュニティスペースが徒歩圏内に集まる場所です。ほかにもあります。",
+      "city": "{{city}}をもっと見る"
     },
     "loadingPlaces": "場所を読み込み中",
     "directory": {
@@ -9813,17 +9813,17 @@
   "festivals": {
     "editionEvents_one": "{{count}}件のイベント",
     "editionEvents_other": "{{count}}件のイベント",
-    "days_one": "{{count}} day",
-    "days_other": "{{count}} days",
-    "summary_one": "{{count}} festival with dates to come",
-    "summary_other": "{{count}} festivals with dates to come",
-    "summaryNow_one": "{{count}} on now",
-    "summaryNow_other": "{{count}} on now",
-    "count_one": "{{count}} festival",
-    "count_other": "{{count}} festivals",
+    "days_one": "{{count}}日間",
+    "days_other": "{{count}}日間",
+    "summary_one": "今後開催のフェスティバル{{count}}件",
+    "summary_other": "今後開催のフェスティバル{{count}}件",
+    "summaryNow_one": "開催中{{count}}件",
+    "summaryNow_other": "開催中{{count}}件",
+    "count_one": "フェスティバル{{count}}件",
+    "count_other": "フェスティバル{{count}}件",
     "card": {
-      "inDays_one": "In {{count}} day",
-      "inDays_other": "In {{count}} days",
+      "inDays_one": "{{count}}日後",
+      "inDays_other": "{{count}}日後",
       "explore": "フェスティバルを見る"
     },
     "directoryIntro": "次のプライド、フェスティバル、週末旅行を見つけましょう。日程とプログラムを確認して、旅行の計画に加えましょう。",
