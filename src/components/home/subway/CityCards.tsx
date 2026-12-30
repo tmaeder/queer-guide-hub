@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Flag } from '@/components/icons';
@@ -190,7 +191,11 @@ export default function CityCards() {
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div
+        data-board
+        ref={guides.length ? packPhotoGrid : undefined}
+        className="grid grid-flow-row-dense grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 [--board-cols:1] sm:[--board-cols:2] lg:[--board-cols:4]"
+      >
         {isError && guides.length === 0 ? (
           <HomeSectionError
             className="sm:col-span-2 lg:col-span-4"
@@ -225,7 +230,12 @@ export default function CityCards() {
                     imageUrl={g.imageUrl}
                   />
                 )}
-                <div className={badge ? 'flow-root min-h-28 px-4 pb-4' : 'min-h-28 p-4'}>
+                <LocalizedLink
+                  to={g.href}
+                  className="absolute inset-0 z-10 rounded-container no-underline"
+                  aria-label={g.name}
+                />
+                <div className={badge ? 'flow-root px-4 pb-4' : 'p-4'}>
                   {badge && (
                     <StationBadge glyph={g.glyph} hoverTrack={g.track} className="-mt-8 mb-2" />
                   )}
@@ -246,11 +256,6 @@ export default function CityCards() {
                     </span>
                   )}
                 </div>
-                <LocalizedLink
-                  to={g.href}
-                  className="absolute inset-0 rounded-container no-underline"
-                  aria-label={g.name}
-                />
               </div>
             );
           })

@@ -166,15 +166,17 @@ export function PublicTripCard({ trip }: Props) {
       tabIndex={0}
       className="overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
     >
-      {trip.cover_image_url && (
-        <CardImage src={trip.cover_image_url} alt={title} height={160}>
-          {safetyLevel && (
+      {trip.cover_image_url && <CardImage src={trip.cover_image_url} alt={title} height={160} />}
+      <CardContent>
+        <div className="flex items-center gap-2">
+          <h6 className="min-w-0 flex-1 font-bold mb-0.5 truncate text-lg">{title}</h6>
+          {trip.cover_image_url && safetyLevel && (
             <Tooltip>
               <TooltipTrigger asChild>
                 <span
                   aria-label={t(`trips.card.safety.${safetyLevel}`)}
                   className={cn(
-                    'absolute top-2 left-2 w-7 h-7 rounded-full flex items-center justify-center text-white cursor-help bg-surface-container',
+                    'shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-white cursor-help bg-surface-container',
                     safetyBg,
                   )}
                 >
@@ -186,10 +188,7 @@ export function PublicTripCard({ trip }: Props) {
               <TooltipContent>{t(`trips.card.safety.${safetyLevel}`)}</TooltipContent>
             </Tooltip>
           )}
-        </CardImage>
-      )}
-      <CardContent>
-        <h6 className="font-bold mb-0.5 truncate text-lg">{title}</h6>
+        </div>
 
         {trip.description && (
           <p
