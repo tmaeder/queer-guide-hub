@@ -18,7 +18,6 @@ function BoardListRow({ row, locale }: { row: NearYouRow; locale: string }) {
     >
       <span className="relative w-24 shrink-0 overflow-hidden rounded-element">
         <Image
-          backdrop
           src={row.image ?? null}
           alt=""
           aspect="square"
@@ -65,7 +64,6 @@ function BoardCard({ row, locale }: { row: NearYouRow; locale: string }) {
     >
       <div className="relative">
         <Image
-          backdrop
           src={row.image ?? null}
           alt=""
           aspect="card"

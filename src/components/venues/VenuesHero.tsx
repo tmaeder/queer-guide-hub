@@ -66,7 +66,7 @@ export function VenuesHero({ fallback }: { fallback?: Venue }) {
     return loading ? (
       <Skeleton
         aria-hidden
-        className="min-h-56 rounded-panel md:min-h-64"
+        className="min-h-56 rounded-panel"
         data-testid="venues-hero-placeholder"
       />
     ) : null;
@@ -95,7 +95,7 @@ export function VenuesHero({ fallback }: { fallback?: Venue }) {
         <HeroSlide key={venue.id} venue={venue} />
       </div>
       {slides.length > 1 && (
-        <div className="absolute top-2 end-2 flex items-center gap-0.5 rounded-element bg-background/90 p-0.5 shadow-soft">
+        <div className="ms-auto flex w-fit items-center gap-0.5 rounded-element bg-background/90 p-0.5 shadow-soft">
           <button
             type="button"
             onClick={() => step(-1)}
@@ -145,31 +145,26 @@ function HeroSlide({ venue }: { venue: Venue }) {
   return (
     <LocalizedLink
       to={`/venues/${venue.slug || venue.id}`}
-      className="station-arrive group relative flex min-h-56 min-w-0 flex-col justify-end overflow-hidden no-underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring md:min-h-64"
+      className="station-arrive group relative grid min-w-0 items-center md:grid-cols-2 overflow-hidden no-underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
     >
       {photo && (
         <Image
-          backdrop
           src={photo}
           alt=""
-          aspect="auto"
+          aspect="card"
           rounded="none"
-          scrim="strong"
+
           priority
           // The edge preloads this exact request (functions/_lib/venuesHeroPreload.ts).
           sizes={VENUES_HERO_SIZES}
           widths={VENUES_HERO_WIDTHS}
-          frameClassName="absolute inset-0 h-full w-full rounded-panel"
+          className="max-h-80"
         />
       )}
-      <div
-        className={`relative flex min-w-0 items-end gap-4 p-4 md:p-6 ${photo ? 'text-white' : ''}`}
-      >
+      <div className="flex min-w-0 items-end gap-4 p-4 md:p-6">
         <div className="min-w-0 flex-1">
           {place && (
-            <span
-              className={`inline-flex rounded-badge px-2 py-0.5 text-2xs font-bold uppercase tracking-label backdrop-blur-sm ${photo ? 'bg-black/40' : 'bg-muted'}`}
-            >
+            <span className="inline-flex rounded-badge bg-muted px-2 py-0.5 text-2xs font-bold uppercase tracking-label">
               {place}
             </span>
           )}
@@ -177,11 +172,7 @@ function HeroSlide({ venue }: { venue: Venue }) {
             {name}
           </h2>
           {description && (
-            <p
-              className={`mt-1 line-clamp-2 text-15 ${photo ? 'text-white/85' : 'text-muted-foreground'}`}
-            >
-              {description}
-            </p>
+            <p className="mt-1 line-clamp-2 text-15 text-muted-foreground">{description}</p>
           )}
         </div>
       </div>

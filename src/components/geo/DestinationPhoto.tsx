@@ -44,7 +44,9 @@ export function DestinationPhoto({
     >
       <div
         className={
-          bento ? 'flex min-h-0 flex-1 flex-col overflow-hidden' : 'overflow-hidden rounded-panel'
+          bento
+            ? 'flex min-h-0 flex-1 flex-col justify-center overflow-hidden'
+            : 'overflow-hidden rounded-panel'
         }
       >
         <Image
@@ -52,8 +54,7 @@ export function DestinationPhoto({
           collapseWhenMissing={collapseWhenMissing}
           alt={details?.alt || name}
           aspect="card"
-          frameClassName={bento ? 'lg:aspect-auto lg:min-h-80 lg:flex-1' : undefined}
-          className={bento ? 'lg:absolute lg:inset-0' : undefined}
+          className="max-h-[32rem]"
           rounded="none"
           priority
           // The edge preloads this exact request (functions/_lib/heroPreload.ts);

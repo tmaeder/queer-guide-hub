@@ -68,14 +68,14 @@ export function EntityCard({
         className,
       )}
     >
-      <div className={cn('relative w-full overflow-hidden bg-muted', ASPECT_BY_SPAN[span])}>
+      <div className={cn('relative w-full overflow-hidden', !image && ASPECT_BY_SPAN[span])}>
         {image ? (
           <img
             src={image}
             alt={imageAlt}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-contain"
+            className="block h-auto max-h-[65svh] w-full object-contain"
           />
         ) : (
           <div className="h-full w-full bg-muted" />

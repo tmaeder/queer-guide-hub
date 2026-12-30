@@ -1043,7 +1043,7 @@ export function VenuePhotos({
           <button
             type="button"
             key={imageUrl}
-            className="group block aspect-square w-full overflow-hidden bg-muted p-0"
+            className="group block self-start w-full overflow-hidden rounded-element p-0"
             onClick={() => window.open(imageUrl, '_blank')}
             aria-label={`Open ${venue.name} photo ${index + 1} in a new tab`}
           >
@@ -1052,7 +1052,7 @@ export function VenuePhotos({
               alt={`${venue.name} ${index + 1}`}
               role="presentation"
               referrerPolicy="no-referrer"
-              className="h-full w-full cursor-pointer object-contain"
+              className="h-auto max-h-80 w-full cursor-pointer object-contain"
               onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
                 (e.target as HTMLImageElement).src = '/placeholder.svg';
               }}
