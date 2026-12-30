@@ -232,22 +232,20 @@ export function SavedTab() {
         <Card key={`${item.type}-${item.id}`} className="overflow-hidden">
           <div className="relative">
             {item.image_url ? (
-              <div className="aspect-video relative overflow-hidden rounded-t-container">
+              <>
                 <img
                   src={item.image_url}
                   alt={item.title}
-                  className="w-full h-full object-contain"
+                  className="mx-auto h-auto max-h-64 max-w-full object-contain"
                 />
-                <div className="absolute top-2 left-2">
+                <div className="flex items-center justify-between gap-2 px-4 pt-2">
                   <Badge variant="secondary">
                     {getIcon()}
                     <span className="ml-1 capitalize">{item.type}</span>
                   </Badge>
-                </div>
-                <div className="absolute top-2 right-2">
                   <FavoriteButton itemId={item.id} type={item.type} variant="ghost" />
                 </div>
-              </div>
+              </>
             ) : (
               <div className="aspect-video bg-accent rounded-t-container flex items-center justify-center relative">
                 {getIcon()}
@@ -310,7 +308,7 @@ export function SavedTab() {
                 <img
                   src={item.image_url}
                   alt={item.title}
-                  className="w-20 h-20 object-contain rounded-element"
+                  className="w-20 h-auto max-h-24 object-contain rounded-element"
                 />
               </div>
             )}

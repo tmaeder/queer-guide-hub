@@ -73,9 +73,19 @@ describe('TripWorkspaceHero', () => {
         statusLabel="Planning"
       />,
     );
-    expect(container.querySelector('img')).toHaveAttribute(
-      'src',
-      'https://images.example/berlin.jpg',
+    const cover = container.querySelector('header img')!;
+    expect(cover).toHaveClass('object-cover', 'absolute', 'h-full', 'w-full');
+    expect(cover).toHaveAttribute('src', 'https://images.example/berlin.jpg');
+    expect(cover.parentElement).toHaveClass('h-[22rem]', 'w-full', 'overflow-hidden');
+    expect(cover.parentElement).toHaveAttribute('aria-hidden', 'true');
+    expect(cover.parentElement).not.toContainElement(
+      screen.getByRole('heading', { name: 'Berlin after dark' }),
+    );
+    expect(cover.parentElement).not.toContainElement(
+      screen.getByRole('link', { name: /choose a place to stay/i }),
+    );
+    expect(cover.parentElement).not.toContainElement(
+      screen.getByRole('button', { name: /trip actions/i }),
     );
   });
 
@@ -104,8 +114,16 @@ describe('TripWorkspaceHero', () => {
   it('shows no trip actions to members who are not the owner', () => {
     authUser.current = { id: 'someone-else' };
     try {
-      renderWithProviders(
-        <TripWorkspaceHero trip={makeTrip()} dateRange={null} statusLabel="Planning" />,
+      const { container } = renderWithProviders(
+        <TripWorkspaceHero
+          trip={makeTrip({ cover_image_url: 'https://images.example/private-cover.jpg' })}
+          dateRange={null}
+          statusLabel="Planning"
+        />,
+      );
+      expect(container.querySelector('header img')).toHaveAttribute(
+        'src',
+        'https://images.example/private-cover.jpg',
       );
       expect(screen.queryByRole('button', { name: /trip actions/i })).not.toBeInTheDocument();
     } finally {

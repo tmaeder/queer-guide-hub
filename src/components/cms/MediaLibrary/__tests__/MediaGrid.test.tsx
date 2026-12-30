@@ -73,8 +73,10 @@ it('shows private DAM thumbnails only through signed delivery', () => {
       />
     </MemoryRouter>,
   );
-  expect(screen.getByRole('presentation')).toHaveAttribute(
-    'src',
-    'https://img.queer.guide/private/signed',
+  const thumbnail = screen.getByRole('presentation');
+  expect(thumbnail).toHaveClass('object-contain');
+  expect(thumbnail.parentElement).not.toContainElement(
+    screen.getByRole('button', { name: 'Star this asset' }),
   );
+  expect(thumbnail).toHaveAttribute('src', 'https://img.queer.guide/private/signed');
 });
