@@ -151,7 +151,7 @@ function Measurements({ data }: { data: Summary }) {
         )}
       </div>
       {rows.length > 0 && (
-        <Table variant="admin">
+        <Table variant="admin" stackOnMobile>
           <TableHeader>
             <TableRow>
               {['Page', 'Device', 'Metric', 'p75', 'Rating', 'Samples', 'Build'].map((label) => (
