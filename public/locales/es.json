@@ -726,24 +726,24 @@
       },
       "paths": {
         "scratch": {
-          "title": "Start from scratch",
-          "description": "Empty itinerary, your destinations, your pace.",
-          "cta": "Create trip"
+          "title": "Empezar desde cero",
+          "description": "Itinerario vacío, tus destinos, tu ritmo.",
+          "cta": "Crear viaje"
         },
         "template": {
-          "title": "Use a template",
-          "description": "Pre-built itineraries you can fork and edit.",
-          "cta": "Browse templates"
+          "title": "Usar una plantilla",
+          "description": "Itinerarios preparados que puedes copiar y editar.",
+          "cta": "Ver plantillas"
         },
         "discover": {
-          "title": "Fork a public trip",
-          "description": "Real itineraries from other QG travelers.",
-          "cta": "Open Discover"
+          "title": "Copiar un viaje público",
+          "description": "Itinerarios reales de otras personas de QG.",
+          "cta": "Abrir Descubrir"
         }
       },
-      "discoverEyebrow": "From real travelers",
-      "discoverTitle": "Recent public trips",
-      "discoverCta": "Open Discover"
+      "discoverEyebrow": "De viajes reales",
+      "discoverTitle": "Viajes públicos recientes",
+      "discoverCta": "Abrir Descubrir"
     },
     "filteredEmpty": {
       "title": "Ningún viaje coincide",
@@ -767,7 +767,7 @@
         "active": "Activos",
         "completed": "Completados",
         "archived": "Archivados",
-        "saved": "Saved"
+        "saved": "Guardados"
       },
       "sort": {
         "recent": "Actualizados recientemente",
@@ -917,23 +917,23 @@
       "dayUpdated": "Día actualizado",
       "dragHandleAria": "Arrastra para reordenar",
       "a11yCoverage": "[ES] {{withData}} of {{total}} places here publish accessibility information. Nothing is ruled out for staying silent.",
-      "applied": "[ES] Added {{count}} stops",
-      "apply": "[ES] Add {{count}} stops to the trip",
-      "applyFailed": "[ES] Could not add the plan",
-      "budgetCoverage": "[ES] {{withData}} of {{total}} places here list a price. Budget nudges the order; it does not filter.",
-      "event": "[ES] Event",
-      "exhausted": "[ES] Nothing left. The matches here are already on other days.",
-      "loadFailed": "[ES] Could not load places for these cities. Try again in a moment.",
+      "applied": "{{count}} paradas añadidas",
+      "apply": "Añadir {{count}} paradas al viaje",
+      "applyFailed": "No se pudo añadir el plan",
+      "budgetCoverage": "{{withData}} de {{total}} lugares de aquí indican un precio. El presupuesto influye en el orden, pero no filtra.",
+      "event": "Evento",
+      "exhausted": "No queda nada. Los lugares que encajan ya están en otros días.",
+      "loadFailed": "No se pudieron cargar lugares para estas ciudades. Vuelve a intentarlo en un momento.",
       "matchesNeeds": "[ES] Matches your needs",
-      "needDates": "[ES] Set the trip dates and a destination city, and the days can be built from them.",
-      "noCandidate": "[ES] Nothing listed here for this time of day.",
-      "paceLabel": "[ES] How full a day",
-      "reroll": "[ES] Try another",
-      "summary": "[ES] {{filled}} of {{requested}} slots filled",
-      "timeUnknown": "[ES] time of day not known",
-      "tooFew": "[ES] Only {{count}} places here match that. Not enough to build days from. Try another vibe, or add stops by hand.",
-      "vibeAny": "[ES] A bit of everything",
-      "vibeLabel": "[ES] What you are after",
+      "needDates": "Indica las fechas del viaje y una ciudad de destino para poder organizar los días.",
+      "noCandidate": "No hay nada registrado aquí para este momento del día.",
+      "paceLabel": "Cuánto llenar el día",
+      "reroll": "Probar otra",
+      "summary": "{{filled}} de {{requested}} franjas ocupadas",
+      "timeUnknown": "momento del día desconocido",
+      "tooFew": "Solo {{count}} lugares de aquí encajan. No bastan para organizar los días. Prueba otro ambiente o añade paradas a mano.",
+      "vibeAny": "Un poco de todo",
+      "vibeLabel": "Qué buscas",
       "addStop": "Añadir parada",
       "moveStop": "Mover parada",
       "moveUp": "Subir",
@@ -950,10 +950,10 @@
       "fitAllAria": "Encuadrar todos los lugares",
       "filterAll": "Todos los días",
       "dayLabel": "Día {{number}}",
-      "showAttractions": "Attractions",
-      "showEvents": "Events",
-      "suggestedVenue": "Suggested venue",
-      "eventOn": "Event · {{date}}"
+      "showAttractions": "Atracciones",
+      "showEvents": "Eventos",
+      "suggestedVenue": "Lugar sugerido",
+      "eventOn": "Evento · {{date}}"
     },
     "safety": {
       "emptyTitle": "Aún sin información de seguridad",
@@ -1203,7 +1203,7 @@
       "packing": "Equipaje",
       "collaborate": "Colaborar",
       "journal": "Diario",
-      "buildDays": "[ES] Build the days"
+      "buildDays": "Planificar los días"
     },
     "today": {
       "offlineBanner": "Sin conexión — mostrando tu itinerario guardado.",
@@ -1306,14 +1306,14 @@
     "discover": {
       "title": "Crear una ruta",
       "button": "Crear una ruta",
-      "eyebrow": "Real travelers",
+      "eyebrow": "Viajes reales",
       "subtitle": "Real itineraries from QG travelers — copy ideas, find queer-friendly stops, plan your own.",
-      "searchPlaceholder": "Filter by city…",
+      "searchPlaceholder": "Filtrar por ciudad…",
       "aria": "Crear una ruta por ciudades reales",
-      "sortAria": "Sort trips",
-      "viewAria": "View mode",
-      "filterAria": "Filter trips",
-      "filtersAria": "Open filters",
+      "sortAria": "Ordenar viajes",
+      "viewAria": "Modo de vista",
+      "filterAria": "Filtrar viajes",
+      "filtersAria": "Abrir filtros",
       "filters": {
         "title": "undefined",
         "travelerType": "undefined",
@@ -1327,69 +1327,69 @@
         "hasOwnerProfile": "undefined",
         "clear": "undefined"
       },
-      "activeCountAria": "{{count}} active",
+      "activeCountAria": "Activos: {{count}}",
       "view": {
-        "list": "List view",
-        "map": "Map view"
+        "list": "Vista de lista",
+        "map": "Vista de mapa"
       },
       "sort": {
-        "recent": "Most recent",
-        "trending": "Trending",
-        "most_places": "Most places",
-        "longest": "Longest",
+        "recent": "Más recientes",
+        "trending": "Tendencias",
+        "most_places": "Con más lugares",
+        "longest": "Más largos",
         "safest": "Safest"
       },
       "filter": {
-        "dated": "Has dates",
-        "multiday": "Multi-day",
+        "dated": "Con fechas",
+        "multiday": "Varios días",
         "safe": "Safe destinations"
       },
       "travelerType": {
-        "any": "Any",
-        "solo": "Solo",
-        "couple": "Couple",
-        "group": "Group",
-        "family": "Family"
+        "any": "Cualquiera",
+        "solo": "En solitario",
+        "couple": "En pareja",
+        "group": "En grupo",
+        "family": "En familia"
       },
       "duration": {
-        "any": "Any length",
-        "weekend": "Weekend (1–3 days)",
-        "week": "Week (4–9 days)",
-        "long": "Long (10+ days)"
+        "any": "Cualquier duración",
+        "weekend": "Fin de semana (1–3 días)",
+        "week": "Semana (4–9 días)",
+        "long": "Largo (10+ días)"
       },
       "region": {
-        "europe": "Europe",
-        "north_america": "North America",
-        "latin_america": "Latin America",
+        "europe": "Europa",
+        "north_america": "Norteamérica",
+        "latin_america": "Latinoamérica",
         "asia": "Asia",
-        "oceania": "Oceania",
-        "africa": "Africa",
-        "middle_east": "Middle East",
-        "other": "Other"
+        "oceania": "Oceanía",
+        "africa": "África",
+        "middle_east": "Oriente Medio",
+        "other": "Otra"
       },
       "staffPicks": {
-        "eyebrow": "Staff picks",
-        "title": "Trips worth copying"
+        "eyebrow": "Selección del equipo",
+        "title": "Viajes que vale la pena copiar"
       },
-      "all": "All public trips",
-      "moreInspiration": "More inspiration",
-      "moreInspirationDescription": "Few public trips match. Start from a template instead.",
-      "emptyTitle": "No public trips yet",
-      "emptyFiltered": "No public trips match that city. Try a different one.",
+      "all": "Todos los viajes públicos",
+      "moreInspiration": "Más ideas",
+      "moreInspirationDescription": "Hay pocos viajes públicos que coincidan. Empieza con una plantilla.",
+      "emptyTitle": "Aún no hay viajes públicos",
+      "emptyFiltered": "Ningún viaje público coincide con esa ciudad. Prueba con otra.",
       "emptyDescription": "Be the first — make any of your trips public from the Share dialog.",
-      "anonymous": "A QG traveler",
-      "placeCount": "{{count}} places",
-      "fork": "Fork into my trips",
-      "forkAria": "Fork this trip",
-      "forking": "Forking…",
-      "forked": "Trip forked",
+      "anonymous": "Alguien de QG",
+      "placeCount": "Lugares: {{count}}",
+      "fork": "Copiar a mis viajes",
+      "forkAria": "Copiar este viaje",
+      "forking": "Copiando…",
+      "forked": "Viaje copiado",
       "forkedDescription": "Your copy is ready — edit days and places freely.",
-      "forkError": "Could not create trip",
-      "inspiredTitle": "Inspired by: {{title}}",
-      "signalsAria": "Trip activity",
-      "forkCount": "{{count}} forks",
-      "saveCount": "{{count}} saves",
-      "filtersButton": "Filters",
+      "forkError": "No se pudo crear el viaje",
+      "inspiredTitle": "Inspirado en: {{title}}",
+      "signalsAria": "Actividad del viaje",
+      "forkCount": "Copias: {{count}}",
+      "saveCount": "Guardados: {{count}}",
+      "filtersButton": "Filtros",
       "meta": {
         "title": "Crear una ruta | Queer Guide",
         "description": "Elige un ambiente, una temporada y un ritmo. Obtén una ruta de ciudades reales con número de lugares, situación legal y qué hay mientras estés allí."
@@ -1583,24 +1583,24 @@
       "deleteConfirm": "¿Estás seguro de que quieres eliminar esta nota? Esto no se puede deshacer."
     },
     "next": {
-      "live": "Active now",
-      "countdown": "Coming up",
-      "upcoming": "Upcoming",
-      "open": "Open trip",
-      "openLive": "Open today's plan",
-      "today": "Today's view"
+      "live": "En curso",
+      "countdown": "Muy pronto",
+      "upcoming": "Próximo",
+      "open": "Abrir viaje",
+      "openLive": "Abrir el plan de hoy",
+      "today": "Vista de hoy"
     },
     "inspired": {
-      "eyebrow": "Inspired by your trips",
-      "title": "Public trips you might like",
-      "cta": "See all"
+      "eyebrow": "Según tus viajes",
+      "title": "Viajes públicos que te pueden gustar",
+      "cta": "Ver todo"
     },
     "save": {
-      "save": "Save",
-      "saved": "Saved",
-      "saveAria": "Save trip",
-      "unsaveAria": "Unsave trip",
-      "error": "Could not update save"
+      "save": "Guardar",
+      "saved": "Guardado",
+      "saveAria": "Guardar viaje",
+      "unsaveAria": "Quitar viaje de guardados",
+      "error": "No se pudo actualizar"
     },
     "dayNotes": {
       "addTitle": "Añadir una nota a este día",
