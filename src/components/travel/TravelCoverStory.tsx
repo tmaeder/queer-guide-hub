@@ -129,11 +129,10 @@ export function TravelCoverStory() {
       >
         {isValidImageUrl(slide.image) ? (
           <Image
-            backdrop
             src={slide.image}
             alt=""
-            aspect="auto"
-            frameClassName="aspect-[3/2]"
+            aspect="card"
+            className="max-h-[30rem]"
             rounded="none"
             priority
             sizes="(min-width: 1024px) 52vw, 92vw"
@@ -142,7 +141,7 @@ export function TravelCoverStory() {
             <ImageCredit
               attribution={slide.credit?.attribution || slide.credit?.photographer}
               license={slide.credit?.license}
-              className="absolute bottom-2 start-2 hidden rounded-badge bg-black/60 px-1.5 py-0.5 text-white backdrop-blur-sm group-has-[img]:block"
+              className="hidden px-4 pt-2 text-2xs text-muted-foreground group-has-[img]:block"
             />
           </Image>
         ) : slide.network ? (

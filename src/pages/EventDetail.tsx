@@ -78,7 +78,6 @@ import { EntityTagGroups } from '@/components/tags/EntityTagGroups';
 import SafetyAlertBanner from '@/components/country/SafetyAlertBanner';
 import { EventObservanceChip } from '@/components/events/EventObservanceChip';
 import { localizedField, type I18nMap } from '@/lib/localizeContent';
-import { buildCfImageUrl } from '@/utils/cloudflareOptimizations';
 
 export default function EventDetail() {
   const { slug } = useParams<{ slug: string }>();
@@ -543,29 +542,15 @@ export default function EventDetail() {
         layout="experience"
         headerMedia={
           eventOgImage && (
-            /* A poster is rarely the box's shape. The same image, blurred and
-                 cropped to fill, is the ground the contained poster sits on —
-                 no small poster floating in an empty grey box. */
-            <div
-              data-testid="event-cover"
-              className="relative isolate max-w-reading overflow-hidden rounded-container bg-surface-container"
-            >
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 -z-10 scale-125 bg-cover bg-center opacity-90 blur-2xl"
-                style={{
-                  backgroundImage: `url(${JSON.stringify(buildCfImageUrl(eventOgImage, { width: 80, quality: 50 }))})`,
-                }}
-              />
+            <div data-testid="event-cover" className="max-w-reading">
               <Image
                 src={eventOgImage}
                 alt={event.title}
-                heightPx={360}
+                aspect="card"
                 imageRole="cover"
-                fit="contain"
-                rounded="none"
-                frameClassName="bg-transparent"
-                className="p-0"
+                rounded="container"
+                frameClassName="mx-auto w-fit"
+                className="max-h-[70svh] w-auto max-w-full"
               />
               {coverCredit && <TourPhotoCredit metadata={coverCredit} className="bg-card p-4" />}
             </div>

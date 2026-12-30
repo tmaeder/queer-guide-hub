@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { SEX_RELATIONSHIP_SECTIONS as sections } from '@/lib/sexRelationshipPhotos';
 import { FeedbackButton } from '@/components/feedback/FeedbackButton';
 import { KnowledgeSectionIntro } from '@/components/knowledge/KnowledgeSectionIntro';
@@ -106,7 +107,7 @@ export default function SexRelationshipsPage() {
           </ul>
         </nav>
 
-        <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div ref={packPhotoGrid} className="grid items-start gap-4 lg:grid-cols-2">
           {sections.map((section) => (
             <section
               key={section.id}

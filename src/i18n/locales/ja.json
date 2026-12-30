@@ -9492,6 +9492,13 @@
     }
   },
   "goingOut": {
+    "when": {
+      "tonight": "今夜",
+      "this-weekend": "今週末",
+      "next-7-days": "7日間",
+      "pickDay": "日付を選択",
+      "label": "日時"
+    },
     "events": {
       "filterLabel": "イベントの種類",
       "all": "すべてのイベント",

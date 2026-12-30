@@ -38,6 +38,15 @@ with candidates as materialized (
 ), direct as (
  select n.*,case when lower(n.name)=lower(n.city_raw) then 'raw'
  when lower(n.name)=any(regexp_split_to_array(lower(n.address),'\s*,\s*')) then 'address'
+ when (api_private.verified_postal_locality(n.name,n.postal_code,n.address,c.field_provenance->'verified_postal_locality')
+   or api_private.explicit_us_locality(n.name,n.region_code,n.postal_code,n.address,c.field_provenance->'verified_settlement'))
+   and api_private.city_link_state_receipt_conflicts(n.id,n.region_code)='[]'::jsonb
+   and exists(select from public.venues v where v.id=n.id and not v.gated_location_private
+    and v.category not in ('cruising','toilet') and not exists(
+     select from public.review_queue q where q.entity_id=v.id and q.entity_type='venue'
+     and q.review_type='city_link_conflict' and q.status='pending'
+     and q.details ?| array['manual_hold','manual_review_required','force_review','human_reviewed']))
+   then 'verified_postal_locality'
  when length(trim(n.postal_code))>=4 and exists(
    select from public.venues w where w.postal_code=n.postal_code and w.country_id=n.country_id
     and w.city_id=n.target and w.duplicate_of_id is null and not w.safety_gated
@@ -54,6 +63,41 @@ select id,(array_agg(target))[1] target,min(basis) basis from direct where basis
     and not s.restricted and s.candidate is null;
 
   alter table pg_temp.city_link_scan add column state_source_conflicts jsonb;
+  update pg_temp.city_link_scan s set new_state=c.region_name, proof='ar_capital_receipt_v1'
+  from public.venues v join public.cities c on c.id=v.city_id
+  join public.countries k on k.id=c.country_id
+  where s.kind='venue' and s.issue='region conflict' and not s.restricted
+    and s.entity=v.id and s.linked=c.id and s.expected='AR-B'
+    and s.candidate is null and s.new_state is null
+    and k.code='AR' and v.country_id=k.id and c.region_code='AR-C'
+    and c.name='Buenos Aires' and c.region_name='Autonomous City of Buenos Aires'
+    and c.duplicate_of_id is null and c.shell_status='real'
+    and c.field_provenance#>>'{city_place_audit,status}' is distinct from 'reference_only'
+    and v.city=c.name and v.city_raw=c.name and v.state=c.name
+    and v.latitude is null and v.longitude is null and nullif(trim(v.address),'') is null
+    and v.postal_code='1089' and v.category='other' and v.data_source='unknown'
+    and v.duplicate_of_id is null and not v.safety_gated and not v.gated_location_private
+    and exists (select from public.venue_sources z where z.venue_id=v.id
+      and z.payload#>>'{raw,city}'=c.name and z.payload#>>'{raw,country}'='Argentina'
+      and z.payload#>>'{raw,name}'=v.name and z.payload#>>'{normalized,location,city}'=c.name)
+    and not exists (select from public.venue_sources z
+      cross join lateral (values (z.payload->'raw'),(z.payload->'normalized'),
+        (z.payload#>'{normalized,location}'),(z.payload#>'{raw,location}')) a(j)
+      where z.venue_id=v.id and (
+        nullif(trim(j->>'city'),'')<>c.name or nullif(trim(j->>'country'),'') not in ('AR','Argentina')
+        or nullif(trim(j->>'country_code'),'')<>'AR'
+        or nullif(trim(j->>'address'),'')<>v.name
+        or nullif(trim(j->>'state'),'') is not null or nullif(trim(j->>'region'),'') is not null
+        or nullif(trim(j->>'state_code'),'') is not null or nullif(trim(j->>'region_code'),'') is not null
+        or nullif(trim(j->>'postal_code'),'') not in ('1089','C1089')
+        or coalesce(nullif(j->>'latitude',''),nullif(j->>'lat',''),'0') !~ '^(0(\.0+)?|-34\.[56][0-9]+)$'
+        or nullif(trim(j->>'longitude'),'') not in ('0','0.0') or nullif(trim(j->>'lng'),'') not in ('0','0.0')))
+    and not exists (select from public.events e where e.venue_id=v.id)
+    and not exists (select from public.organizations o where o.primary_venue_id=v.id)
+    and not exists (select from public.review_queue q where q.entity_type='venue' and q.entity_id=v.id
+      and q.review_type='city_link_conflict' and q.status='pending'
+      and q.details ?| array['manual_hold','manual_review_required','force_review','human_reviewed','member_ids']);
+
   with state_receipts as materialized (
     select s.entity,api_private.city_link_state_receipt_conflicts(s.entity,c.region_code) conflicts
     from pg_temp.city_link_scan s join public.cities c on c.id=s.linked
@@ -127,7 +171,7 @@ select id,(array_agg(target))[1] target,min(basis) basis from direct where basis
   loop
     begin
       update public.venues v set city_id=coalesce(f.candidate,v.city_id),
-        city=case when f.proof is not null then (select name from public.cities where id=f.candidate) else v.city end,
+        city=case when f.proof is not null and f.candidate is not null then (select name from public.cities where id=f.candidate) else v.city end,
         state=coalesce(f.new_state,v.state),updated_at=now()
       from public.cities c
       where v.id=f.entity and not v.safety_gated and v.city_id=f.linked and v.duplicate_of_id is null
@@ -237,7 +281,9 @@ select id,(array_agg(target))[1] target,min(basis) basis from direct where basis
   from pg_temp.city_link_tasks s join public.cities c on c.id=s.linked
   where not exists(select from public.review_queue q where q.review_type='city_link_conflict'
     and q.entity_type=s.kind and q.entity_id=s.entity and q.details->>'evidence'=s.evidence
-    and not q.details ? 'auto_closed');
+    and not q.details ? 'auto_closed'
+    and (not q.details ? 'postal_context_v1'
+         or q.details->>'postal_context_v1'=api_private.distance_postal_context(s.kind,s.entity)));
   get diagnostics queued=row_count;
   drop table pg_temp.city_link_tasks,pg_temp.mapping_groups,pg_temp.city_link_scan;
   return jsonb_build_object('relinked',moved,'normalized',normalized,'queued',queued,'closed',closed);

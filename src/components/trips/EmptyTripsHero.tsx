@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { Plus, Sparkles, Compass, ArrowRight } from '@/components/icons';
 import { useTranslation } from 'react-i18next';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
@@ -132,7 +133,10 @@ export function EmptyTripsHero({ onCreate }: Props) {
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div
+              ref={packPhotoGrid}
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+            >
               {previewTrips.map((trip) => (
                 <PublicTripCard key={trip.id} trip={trip} />
               ))}

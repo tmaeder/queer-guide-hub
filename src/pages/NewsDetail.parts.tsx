@@ -739,7 +739,7 @@ function ForYouNewsRail({
                         thumbnailUrl={(h.thumbnailUrl as string | null | undefined) ?? null}
                         preferThumb
                         alt=""
-                        heightPx={160}
+                        aspect="card"
                         collapseWhenMissing
                         imageRole="thumb"
                         rounded="none"

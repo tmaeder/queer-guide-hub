@@ -5,7 +5,7 @@ import { syntheticManifest } from '../../../../supabase/functions/city-boundary-
 const db = new PGlite();
 const allDDL = fs.readFileSync(
     new URL(
-      '../../../../supabase/migrations/99991798625240_city_boundary_receipt_renewal.sql',
+      '../../../../supabase/migrations/99991798647290_city_boundary_receipt_renewal.sql',
       import.meta.url,
     ),
     'utf8',
@@ -340,6 +340,19 @@ const before = (
     "SELECT pg_get_functiondef('api_private.reconcile_city_links()'::regprocedure) body",
   )
 ).rows[0].body;
+assert.equal(
+  (
+    await db.query(
+      "SELECT md5(pg_get_functiondef('api_private.reconcile_city_links()'::regprocedure)) digest",
+    )
+  ).rows[0].digest,
+  'f9c0143ef9cd4ee66d2694203f310a44',
+);
+assert.ok(before.includes('declare\n  f record;'));
+await db.exec(before.replace('declare\n  f record;', 'declare\n  -- synthetic drift\n  f record;'));
+await assert.rejects(db.exec(ddl.slice(ddl.indexOf('DO $patch$'))), /City producer changed/);
+await db.exec(before);
+n++;
 await db.exec(ddl.slice(ddl.indexOf('DO $patch$')));
 const after = (
   await db.query(
@@ -347,6 +360,58 @@ const after = (
   )
 ).rows[0].body;
 assert.equal(after, before.replace(ddl.split('$old$')[1], ddl.split('$new$')[1]));
+assert.equal(
+  (
+    await db.query(
+      "SELECT md5(pg_get_functiondef('api_private.reconcile_city_links()'::regprocedure)) digest",
+    )
+  ).rows[0].digest,
+  'cdaba51511e8ef19c29074e69adbc74f',
+);
+n++;
+// Exercise the exact composed predicate over synthetic warning/receipt contexts only.
+// The existing tests above exercise actual receipt matching, role and drift separately.
+const composed = ddl
+  .split('$new$')[1]
+  .replace('public.review_queue', 'review_fixture')
+  .replace('api_private.distance_postal_context(s.kind,s.entity)', 's.current_context')
+  .replace(
+    'api_private.city_boundary_receipt_matches(s.kind,s.entity,s.linked,s.issue,s.expected,s.restricted,s.evidence,transaction_timestamp())',
+    's.receipt_matches',
+  )
+  .trim()
+  .replace(/;$/, '');
+assert.equal(composed.includes('api_private.'), false);
+const selected = (
+  await db.query(`
+    with candidate(scenario,kind,entity,evidence,current_context,receipt_matches) as (values
+      ('no-row','city','1','proof','fresh',false),
+      ('legacy-row','city','2','proof','fresh',false),
+      ('current-postal','city','3','proof','fresh',false),
+      ('stale-postal','city','4','proof','fresh',false),
+      ('stale-postal-receipt','city','5','proof','fresh',true),
+      ('no-row-receipt','city','6','proof','fresh',true),
+      ('auto-closed','city','7','proof','fresh',false),
+      ('wrong-evidence','city','8','proof','fresh',false),
+      ('missing-live-context','city','9','proof',null,false)),
+    review_fixture(entity_type,entity_id,review_type,details) as (values
+      ('city','2','city_link_conflict','{"evidence":"proof"}'::jsonb),
+      ('city','3','city_link_conflict','{"evidence":"proof","postal_context_v1":"fresh"}'::jsonb),
+      ('city','4','city_link_conflict','{"evidence":"proof","postal_context_v1":"old"}'::jsonb),
+      ('city','5','city_link_conflict','{"evidence":"proof","postal_context_v1":"old"}'::jsonb),
+      ('city','7','city_link_conflict','{"evidence":"proof","auto_closed":true}'::jsonb),
+      ('city','8','city_link_conflict','{"evidence":"different","postal_context_v1":"fresh"}'::jsonb),
+      ('city','9','city_link_conflict','{"evidence":"proof","postal_context_v1":"fresh"}'::jsonb))
+    select s.scenario from candidate s ${composed} order by s.scenario
+  `)
+).rows.map((row) => row.scenario);
+assert.deepEqual(selected, [
+  'auto-closed',
+  'missing-live-context',
+  'no-row',
+  'stale-postal',
+  'wrong-evidence',
+]);
 n++;
 console.log(
   'PASS',

@@ -94,7 +94,7 @@ export function EditorialEntries({ activeProfession, onProfessionSelect }: Edito
               to={`/personalities/${p.slug ?? p.id}`}
               className="card-lift-sm group block bg-card no-underline text-inherit rounded-container shadow-soft"
             >
-              <div className="flex h-32 w-full items-center justify-center overflow-hidden border-b border-border-hairline bg-muted">
+              <div className="flex w-full items-center justify-center overflow-hidden rounded-t-container not-has-[img]:h-32 not-has-[img]:bg-muted">
                 {p.image_url ? (
                   <img
                     src={p.image_url}
@@ -104,7 +104,7 @@ export function EditorialEntries({ activeProfession, onProfessionSelect }: Edito
                     loading="lazy"
                     decoding="async"
                     onError={(event) => event.currentTarget.removeAttribute('srcset')}
-                    className="h-full w-full object-contain"
+                    className="h-auto w-full object-contain"
                   />
                 ) : (
                   <span className="font-display text-headline text-muted-foreground">

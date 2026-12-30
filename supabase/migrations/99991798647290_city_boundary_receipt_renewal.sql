@@ -183,14 +183,18 @@ GRANT EXECUTE ON FUNCTION api_private.admit_city_boundary_review_receipt(uuid,uu
 DO $patch$
 DECLARE d text; old text:=$old$  where not exists(select from public.review_queue q where q.review_type='city_link_conflict'
     and q.entity_type=s.kind and q.entity_id=s.entity and q.details->>'evidence'=s.evidence
-    and not q.details ? 'auto_closed');$old$;
+    and not q.details ? 'auto_closed'
+    and (not q.details ? 'postal_context_v1'
+         or q.details->>'postal_context_v1'=api_private.distance_postal_context(s.kind,s.entity)));$old$;
 new text:=$new$  where not exists(select from public.review_queue q where q.review_type='city_link_conflict'
     and q.entity_type=s.kind and q.entity_id=s.entity and q.details->>'evidence'=s.evidence
-    and not q.details ? 'auto_closed')
+    and not q.details ? 'auto_closed'
+    and (not q.details ? 'postal_context_v1'
+         or q.details->>'postal_context_v1'=api_private.distance_postal_context(s.kind,s.entity)))
     and not api_private.city_boundary_receipt_matches(s.kind,s.entity,s.linked,s.issue,s.expected,s.restricted,s.evidence,transaction_timestamp());$new$;
 BEGIN
  SELECT pg_get_functiondef('api_private.reconcile_city_links()'::regprocedure) INTO d;
- IF (length(d)-length(replace(d,old,'')))/length(old)<>1 THEN RAISE EXCEPTION 'City producer changed; review exact anchor';END IF;
+ IF md5(d)<>'f9c0143ef9cd4ee66d2694203f310a44' OR (length(d)-length(replace(d,old,'')))/length(old)<>1 THEN RAISE EXCEPTION 'City producer changed; review exact anchor';END IF;
  EXECUTE replace(d,old,new);
 END $patch$;
 

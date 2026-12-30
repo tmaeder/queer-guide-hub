@@ -53,26 +53,26 @@ describe('Image', () => {
     expect(getByRole('img')).toHaveClass('object-contain', 'p-4');
   });
 
-  it('extends only loaded, trusted photos and skips logos and third-party sources', () => {
-    stubLoadState({ complete: true, naturalWidth: 800 });
-    const src = 'https://img.queer.guide/landscape.jpg';
-    const { container, rerender } = render(<Image backdrop src={src} alt="Town" priority />);
-    const backdrop = () => container.querySelector<HTMLElement>('span[aria-hidden]');
-    expect(backdrop()?.style.backgroundImage).toContain(src);
-    expect(container.querySelector('img')).toHaveClass('object-contain');
-    rerender(<Image backdrop src={src} fit="contain" alt="Logo" />);
-    expect(backdrop()).toBeNull();
-    rerender(<Image backdrop src={REAL} alt="External" />);
-    expect(backdrop()).toBeNull();
-    stubLoadState({ complete: false, naturalWidth: 0 });
-    rerender(<Image backdrop src="https://img.queer.guide/next.jpg" alt="Next" />);
-    expect(backdrop()).toBeNull();
-  });
+  it.each(['card', 'portrait', 'hero'] as const)(
+    'uses the intrinsic ratio for %s photos',
+    (aspect) => {
+      const { getByRole, rerender } = render(<Image src={REAL} aspect={aspect} alt="Photo" />);
+      const photo = getByRole('img');
+      expect(photo).toHaveClass('h-auto', 'object-contain');
+      expect(photo.parentElement).toHaveClass('bg-transparent');
+      expect(photo.parentElement?.className).not.toMatch(/aspect-/);
+      rerender(<Image src={REAL} aspect={aspect} alt="Photo" heightPx={120} />);
+      expect(getByRole('img')).toHaveClass('h-full');
+      expect(getByRole('img').parentElement).toHaveStyle({ height: '120px' });
+    },
+  );
 
-  it('uses measured lazy-image sizes while keeping priority images eager', () => {
+  it('reserves auto sizing for fixed frames and keeps priority images eager', () => {
     stubLoadState({ complete: false, naturalWidth: 0 });
     const { container, rerender } = render(<Image src={REAL} alt="venue" sizes="40vw" />);
     const img = container.querySelector('img')!;
+    expect(img).toHaveAttribute('sizes', '40vw');
+    rerender(<Image src={REAL} alt="venue" sizes="40vw" aspect="square" />);
     expect(img).toHaveAttribute('sizes', 'auto, 40vw');
     expect(img.srcset).toContain('320w');
     rerender(<Image src={REAL} alt="venue" sizes="40vw" priority />);
