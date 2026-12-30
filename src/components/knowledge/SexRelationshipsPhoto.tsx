@@ -25,7 +25,7 @@ export function SexRelationshipsPhoto({
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : 'auto'}
         decoding="async"
-        className="h-auto w-full rounded-container object-cover"
+        className="h-auto w-full rounded-container object-contain"
       />
       <figcaption className="mt-1 text-13 text-muted-foreground">
         <a
