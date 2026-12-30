@@ -47,7 +47,7 @@ function Highlight({
           <Image
             src={image}
             alt=""
-            aspect="square"
+            aspect="card"
             fit={fit}
             plate={plate}
             rounded="none"

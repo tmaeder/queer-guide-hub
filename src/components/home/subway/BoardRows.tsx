@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { RouteBullet } from '@/components/transit/RouteBullet';
 import { EventDateBadge } from '@/components/transit/EventDateBadge';
@@ -7,100 +8,69 @@ import type { NearYouRow } from '@/hooks/useHomeNearYou';
 
 const SKELETONS = 4;
 
-/** Phones: a compact row — photo thumbnail with the date on it, then title and where. */
-function BoardListRow({ row, locale }: { row: NearYouRow; locale: string }) {
+function BoardCard({
+  row,
+  locale,
+  compact = false,
+}: {
+  row: NearYouRow;
+  locale: string;
+  compact?: boolean;
+}) {
   const href =
     row.kind === 'event' ? `/events/${row.slug || row.id}` : `/venues/${row.slug || row.id}`;
   return (
     <LocalizedLink
       to={href}
-      className="flex items-center gap-4 p-2 pe-4 no-underline hover:bg-surface-container focus-visible:-outline-offset-2"
+      className={
+        compact
+          ? 'flex items-center gap-2 p-2 no-underline hover:bg-surface-container'
+          : 'group flex min-w-0 flex-col overflow-hidden rounded-container bg-card no-underline shadow-soft motion-safe:transition-transform motion-safe:hover:-translate-y-1 '
+      }
     >
-      <span className="relative w-24 shrink-0 overflow-hidden rounded-element">
-        <Image
-          src={row.image ?? null}
-          alt=""
-          aspect="square"
-          imageRole="thumb"
-          rounded="none"
-          fallbackEntityType={row.kind}
-          fallbackIcon={row.eventType ? eventTypeIcon(row.eventType) : undefined}
-          fallbackKey={row.id}
-          sizes="96px"
-        />
-        {row.kind === 'event' && row.startDate && (
-          <span className="absolute bottom-1 start-1 origin-bottom-left scale-75">
-            <EventDateBadge
-              startDate={row.startDate}
-              locale={locale}
-              timeZone={row.timezone}
-              datePrecision={row.datePrecision}
-            />
-          </span>
+      <Image
+        src={row.image ?? null}
+        alt=""
+        aspect="card"
+        imageRole={compact ? 'thumb' : 'cover'}
+        rounded={compact ? 'element' : 'none'}
+        frameClassName={compact ? 'w-24 shrink-0' : undefined}
+        fallbackEntityType={row.kind}
+        fallbackIcon={row.eventType ? eventTypeIcon(row.eventType) : undefined}
+        fallbackKey={row.id}
+        sizes={compact ? '96px' : '(min-width: 1024px) 26vw, 50vw'}
+      />
+      <span
+        className={
+          compact ? 'flex min-w-0 flex-1 items-center gap-2' : 'flex items-start gap-2 p-2'
+        }
+      >
+        {row.kind === 'event' && row.startDate ? (
+          <EventDateBadge
+            className="w-11"
+            startDate={row.startDate}
+            locale={locale}
+            timeZone={row.timezone}
+            datePrecision={row.datePrecision}
+          />
+        ) : (
+          !compact && <RouteBullet type={row.kind} size={36} decorative />
         )}
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="line-clamp-2 text-15 font-bold leading-snug">{row.title}</span>
-        {/* The space keeps the link name "Title Place", not "TitlePlace". */}
-        {row.via && ' '}
-        {row.via && <span className="truncate text-13 text-muted-foreground">{row.via}</span>}
-      </span>
-    </LocalizedLink>
-  );
-}
-
-/**
- * One listing as a gallery card: the cover photo (or the type's fallback art)
- * with the date pinned on it, then the title and where. Tablets get a 2×2
- * grid, desktop one row of four.
- */
-function BoardCard({ row, locale }: { row: NearYouRow; locale: string }) {
-  const href =
-    row.kind === 'event' ? `/events/${row.slug || row.id}` : `/venues/${row.slug || row.id}`;
-  return (
-    <LocalizedLink
-      to={href}
-      className="group flex h-full flex-col overflow-hidden rounded-container bg-card no-underline shadow-soft transition-shadow hover:shadow-soft-hover focus-visible:outline-2 focus-visible:outline-offset-2"
-    >
-      <div className="relative">
-        <Image
-          src={row.image ?? null}
-          alt=""
-          aspect="card"
-          imageRole="cover"
-          rounded="none"
-          fallbackEntityType={row.kind}
-          fallbackIcon={row.eventType ? eventTypeIcon(row.eventType) : undefined}
-          fallbackKey={row.id}
-          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 80vw"
-        />
-        <span className="absolute start-2 top-2">
-          {row.kind === 'event' && row.startDate ? (
-            <EventDateBadge
-              startDate={row.startDate}
-              locale={locale}
-              timeZone={row.timezone}
-              datePrecision={row.datePrecision}
-            />
-          ) : (
-            <RouteBullet type={row.kind} size={36} decorative />
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="line-clamp-3 break-words text-15 font-bold leading-snug">
+            {row.title}
+          </span>
+          {row.via && ' '}
+          {row.via && (
+            <span className="line-clamp-2 break-words text-13 text-muted-foreground">
+              {row.via}
+            </span>
           )}
         </span>
-      </div>
-      <span className="flex min-w-0 flex-1 flex-col gap-1 p-4">
-        <span className="line-clamp-2 text-15 font-bold leading-snug">{row.title}</span>
-        {/* The space keeps the link name "Title Place", not "TitlePlace". */}
-        {row.via && ' '}
-        {row.via && <span className="truncate text-13 text-muted-foreground">{row.via}</span>}
       </span>
     </LocalizedLink>
   );
 }
-
-/**
- * Listings in two layouts: a compact photo list on phones, a photo gallery on
- * sm+ (2×2, then one row of four). Both render; CSS shows one.
- */
 export function BoardRows({ rows, locale }: { rows: NearYouRow[]; locale: string }) {
   return (
     <>
@@ -109,12 +79,14 @@ export function BoardRows({ rows, locale }: { rows: NearYouRow[]; locale: string
         data-layout="list"
         className="divide-y divide-border overflow-hidden rounded-container bg-card sm:hidden"
       >
-        {rows.map((r) => (
-          <BoardListRow key={`${r.kind}:${r.id}`} row={r} locale={locale} />
+        {rows.slice(0, 4).map((r) => (
+          <BoardCard compact key={`${r.kind}:${r.id}`} row={r} locale={locale} />
         ))}
       </div>
-      {/* Tablet and up: a photo gallery, 2×2 then one row of four. */}
-      <div className="hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-4">
+      <div
+        ref={packPhotoGrid}
+        className="hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+      >
         {rows.map((r) => (
           <BoardCard key={`${r.kind}:${r.id}`} row={r} locale={locale} />
         ))}
@@ -134,7 +106,7 @@ export function BoardRowsSkeleton() {
           </div>
         ))}
       </div>
-      <div className="hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-4">
+      <div className="hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {Array.from({ length: SKELETONS }).map((_, i) => (
           <div key={i} aria-hidden="true" className="overflow-hidden rounded-container bg-card">
             <div className="aspect-[16/10] bg-muted motion-safe:animate-pulse" />

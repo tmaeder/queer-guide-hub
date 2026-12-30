@@ -158,7 +158,7 @@ function HeroSlide({ venue }: { venue: Venue }) {
           // The edge preloads this exact request (functions/_lib/venuesHeroPreload.ts).
           sizes={VENUES_HERO_SIZES}
           widths={VENUES_HERO_WIDTHS}
-          className="max-h-80"
+          className="max-h-[65svh]"
         />
       )}
       <div className="flex min-w-0 items-end gap-4 p-4 md:p-6">
