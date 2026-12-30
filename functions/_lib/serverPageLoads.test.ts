@@ -27,6 +27,7 @@ it.each([
   'Googlebot',
   'Playwright',
   'Chrome-Lighthouse',
+  'QGAxeScanner/1.0 (a11y-audit)',
   'curl/8',
   'facebookexternalhit',
 ])('drops %s', (ua) => {
@@ -110,4 +111,18 @@ it('separates absent, internal and external referrers without leaking IP address
   expect(trafficSource('https://queer.guide.example.com/path')).toBe('example.com');
   for (const ref of ['bad', 'http://127.0.0.1/', 'http://[::1]/', 'file:///private'])
     expect(trafficSource(ref)).toBe('Other');
+});
+
+it.each([
+  'Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Mobile Safari/537.36',
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36',
+])('recognizes unmarked CI emulation only on runner networks: %s', (ua) => {
+  const client = (asn: number) => Object.assign(request({ 'user-agent': ua }), { cf: { asn } });
+  expect(pageLoadDevice(client(8075), '/', page)).toBeNull();
+  expect(pageLoadDevice(client(36459), '/', page)).toBeNull();
+  expect(pageLoadDevice(client(12345), '/', page)).toBeTruthy();
+  expect(pageLoadDevice(request({ 'user-agent': ua + ' QueerGuideE2E/1' }), '/', page)).toBeNull();
+  expect(pageLoadDevice(Object.assign(request(), { cf: { asn: 8075 } }), '/', page)).toBe(
+    'desktop',
+  );
 });
