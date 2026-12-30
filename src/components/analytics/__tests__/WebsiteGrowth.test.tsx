@@ -110,7 +110,9 @@ it('keeps raw counts separate from same-account conversion and missing search de
   expect(await screen.findByText('18')).toBeTruthy();
   expect(await screen.findByText('614')).toBeTruthy();
   expect(screen.getByText('0 of 1 savers')).toBeTruthy();
-  expect(screen.getAllByText('0%')).toHaveLength(1);
+  expect(screen.getAllByText('0%')).toHaveLength(2);
+  expect(screen.getByText('No planners to convert')).toBeTruthy();
+  expect(screen.getByText(/1 dropped off/)).toBeTruthy();
   expect(invoke).toHaveBeenCalledWith('umami-dashboard', {
     body: expect.objectContaining({ dateRange: '30d', deviceFilter: 'all' }),
   });
@@ -210,4 +212,42 @@ it('shows measured server rankings beside consented data and keeps historical lo
   await open('Real-time');
   expect(await screen.findByText('303')).toBeTruthy();
   expect(screen.getByText('27')).toBeTruthy();
+});
+
+it.each([0, 20])('shows ordered conversion for %i savers over selected period', async (savers) => {
+  invoke.mockResolvedValue({ data: report });
+  rpc.mockImplementation(async (name: string) => ({
+    data:
+      name === 'growth_funnel_summary'
+        ? {
+            savers,
+            planners: savers / 2,
+            clickers: savers / 4,
+            saves: 66,
+            trip_adds: 22,
+            booking_clicks: 12,
+            impressions: 0,
+            save_to_trip_pct: savers ? 50 : null,
+            trip_to_booking_pct: savers ? 50 : null,
+            affiliate_ctr_pct: null,
+          }
+        : [],
+  }));
+  render(
+    <MemoryRouter initialEntries={['/admin/analytics?tab=growth&days=7']}>
+      <QueryClientProvider client={new QueryClient()}>
+        <GrowthConversionDashboard />
+      </QueryClientProvider>
+    </MemoryRouter>,
+  );
+  expect(await screen.findByText('66')).toBeTruthy();
+  expect(rpc).toHaveBeenCalledWith('growth_funnel_summary', { p_days: 7 });
+  if (!savers) {
+    expect(screen.getByText(/No accounts saved/)).toBeTruthy();
+    expect(screen.queryByText('0%')).toBeNull();
+  } else {
+    expect(screen.getByText('25%')).toBeTruthy();
+    expect(screen.getByText(/10 dropped off/)).toBeTruthy();
+    expect(screen.getByText(/5 dropped off/)).toBeTruthy();
+  }
 });
