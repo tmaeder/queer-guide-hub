@@ -304,7 +304,7 @@ function MarketplaceCardImpl({
                 <LocalizedLink
                   to={`/marketplace/brands/${brandSlug(listing.brand)}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="inline-flex min-h-0 max-w-full items-center truncate rounded-element bg-muted px-2 py-1 no-underline hover:bg-foreground hover:text-background"
+                  className="inline-flex min-h-6 min-w-6 max-w-full items-center truncate rounded-element bg-muted px-2 py-1 no-underline hover:bg-foreground hover:text-background"
                 >
                   <HighlightedText text={listing.brand} query={searchQuery} />
                 </LocalizedLink>
@@ -315,7 +315,7 @@ function MarketplaceCardImpl({
                   <LocalizedLink
                     to={`/marketplace/merchants/${listing.merchant_domain}`}
                     onClick={(e) => e.stopPropagation()}
-                    className="inline-flex min-h-0 max-w-full items-center truncate rounded-element bg-muted px-2 py-1 no-underline hover:bg-foreground hover:text-background"
+                    className="inline-flex min-h-6 min-w-6 max-w-full items-center truncate rounded-element bg-muted px-2 py-1 no-underline hover:bg-foreground hover:text-background"
                   >
                     <HighlightedText text={listing.business_name} query={searchQuery} />
                   </LocalizedLink>
@@ -406,7 +406,7 @@ function RowBody({
           <LocalizedLink
             to={`/marketplace/brands/${brandSlug(listing.brand)}`}
             onClick={(e) => e.stopPropagation()}
-            className="inline-flex min-h-0 max-w-full items-center truncate rounded-element bg-muted px-2 py-1 no-underline hover:bg-foreground hover:text-background"
+            className="inline-flex min-h-6 min-w-6 max-w-full items-center truncate rounded-element bg-muted px-2 py-1 no-underline hover:bg-foreground hover:text-background"
           >
             <HighlightedText text={listing.brand} query={searchQuery} />
           </LocalizedLink>
