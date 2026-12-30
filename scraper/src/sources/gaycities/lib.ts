@@ -1,5 +1,9 @@
 import * as cheerio from 'cheerio';
 import { chromium, type Browser, type Page } from 'playwright';
+import {
+  GAYCITIES_TIME_CONTRACT, gaycitiesBound, orderedGaycitiesBounds, publisherEventUrl,
+  validArchiveCapture, type ArchiveCapture, type DatePrecision,
+} from './timeEvidence.js';
 
 /**
  * gaycities.com extraction library.
@@ -64,6 +68,7 @@ export interface EventDetail {
   tagSlugs: string[];
   fetchedAt: string;
   fromWayback?: boolean;
+  archiveCapture?: ArchiveCapture;
   /** City scraped from page chrome (title/og:title) — last-resort geography. */
   metaCity?: string | null;
 }
@@ -401,6 +406,22 @@ export function parseLegacySubinfo(input: unknown): LegacySubinfo | null {
   return { start, end, city, region, country };
 }
 
+/** The legacy parser synthesizes midnight for date-only text. Record whether
+ * the publisher actually supplied each clock; ambiguous time text is a hold. */
+function legacyClockPrecision(text: string, hasEnd: boolean, supported = true) {
+  const withoutPlace = text.replace(/\bin [^,]+?(?:, [^,]+?)?\s*$/i, '');
+  const tokens = [...withoutPlace.matchAll(/(\d{1,2}):(\d{2})\s*(am|pm)/gi)];
+  const rest = withoutPlace.replace(/\d{1,2}:\d{2}\s*(am|pm)/gi, '');
+  const ambiguous = /\b\d{1,2}:\d{2}\b|\b\d{1,2}\s*(am|pm)\b|\b(?:noon|midnight)\b/i.test(rest)
+    || tokens.length > 2
+    || tokens.some((token) => Number(token[1]) < 1 || Number(token[1]) > 12 || Number(token[2]) > 59)
+    || (!supported && tokens.length > 0);
+  return {
+    start: ambiguous ? 'unknown' : tokens.length ? 'minute' : 'day',
+    end: hasEnd ? ambiguous ? 'unknown' : tokens.length > 1 ? 'minute' : 'day' : null,
+  };
+}
+
 /**
  * Fallback extractor for pre-2022 templates (no Event JSON-LD). Two
  * generations:
@@ -438,7 +459,8 @@ export function extractLegacyEvent(html: string): Record<string, unknown> | null
       .text()
       .trim();
     const name = headerName || ogTitle || titleTag;
-    const sub = parseLegacySubinfo(header.find('.subinfo').text());
+    const subinfo = header.find('.subinfo').text();
+    const sub = parseLegacySubinfo(subinfo);
     if (name && sub) {
       const bodyDesc = $('.pp-mid-LEFT').first().text().replace(/\s+/g, ' ').trim();
       const city = sub.city ?? metaCity;
@@ -461,6 +483,7 @@ export function extractLegacyEvent(html: string): Record<string, unknown> | null
             }
           : null,
         _legacyTemplate: true,
+        _legacyDatePrecision: legacyClockPrecision(subinfo, sub.end !== null),
       };
     }
   }
@@ -485,13 +508,14 @@ export function extractLegacyEvent(html: string): Record<string, unknown> | null
       ? { '@type': 'Place', name: null, address: { addressLocality: metaCity, addressCountry: null } }
       : null,
     _legacyTemplate: true,
+    _legacyDatePrecision: legacyClockPrecision(timeText, range.end !== null, false),
   };
 }
 
 export function parseDetailHtml(
   html: string,
   url: string,
-  opts?: { fromWayback?: boolean },
+  opts?: { fromWayback?: boolean; archiveCapture?: ArchiveCapture },
 ): EventDetail {
   const idMatch = url.match(/\/events\/(\d+)/);
   const subMatch = url.match(/^https?:\/\/([a-z0-9-]+)\.gaycities\.com/i);
@@ -504,6 +528,7 @@ export function parseDetailHtml(
     tagSlugs: extractTagSlugs(html),
     fetchedAt: new Date().toISOString(),
     fromWayback: opts?.fromWayback ?? false,
+    archiveCapture: opts?.archiveCapture,
     metaCity: extractMetaCity(html),
   };
 }
@@ -928,6 +953,83 @@ export function normalizeGcEvent(
       country_missing: !country,
       legacy_template: ld['_legacyTemplate'] === true,
       ...(artworkExclusion ? { artwork_exclusion: artworkExclusion } : {}),
+    },
+  };
+}
+
+
+/** The actual browser publishers use this date-evidence boundary. The
+ * legacy extraction shape is retained for source receipt/artwork tests;
+ * never stage its naive dates directly. */
+export function normalizeGcEventWithDateEvidence(
+  detail: EventDetail,
+  metro: MetroInfo | null,
+): NormalizedGcEvent | { reject: string } {
+  const source = publisherEventUrl(detail.url, detail.numericId);
+  if (!source || source.href !== detail.url) return { reject: 'gaycities_source_identity' };
+  if (detail.fromWayback && !validArchiveCapture(detail.archiveCapture, detail.url, detail.numericId)) {
+    return { reject: 'gaycities_archive_capture_missing' };
+  }
+
+  const norm = normalizeGcEvent(detail, metro);
+  if ('reject' in norm) return norm;
+  const ld = detail.jsonLd ?? {};
+  const loc = (ld.location ?? {}) as Record<string, unknown>;
+  const address = (loc.address ?? {}) as Record<string, unknown>;
+  const rawCity = asString(address.addressLocality);
+  const rawCountry = asString(address.addressCountry);
+  const cityMatch = !!metro && (!rawCity || rawCity.toLowerCase() === metro.city.toLowerCase());
+  const countryMatch = !!metro && (!rawCountry ||
+    rawCountry.toLowerCase() === metro.country.toLowerCase() ||
+    (ld._legacyTemplate !== true && rawCountry.toUpperCase() === metro.countryCode));
+  const host = source.hostname;
+  const hostMatch = !!metro?.subdomain && detail.subdomain === metro.subdomain &&
+    host === metro.subdomain + '.gaycities.com';
+  const directGeo = !!metro && !!rawCity && !!rawCountry && cityMatch && countryMatch &&
+    !detail.subdomain && (host === 'www.gaycities.com' || host === 'gaycities.com');
+  const verifiedMetro = metro && cityMatch && countryMatch && (hostMatch || directGeo) ? metro : null;
+  if (metro && !verifiedMetro) return { reject: 'gaycities_source_geography_conflict' };
+
+  const legacy = ld._legacyTemplate === true;
+  const precision = (ld._legacyDatePrecision ?? {}) as Record<string, unknown>;
+  const legacyKind = (bound: 'start' | 'end'): DatePrecision | 'unknown' | undefined =>
+    !legacy ? undefined : precision[bound] === 'minute' || precision[bound] === 'day'
+      ? precision[bound] as DatePrecision : 'unknown';
+  const zone = verifiedMetro?.timezone ?? null;
+  if (zone) {
+    try { new Intl.DateTimeFormat('en', { timeZone: zone }); }
+    catch { return { reject: 'gaycities_named_zone_invalid' }; }
+  }
+  if (!detail.fromWayback && detail.archiveCapture) return { reject: 'gaycities_archive_status_conflict' };
+  const start = gaycitiesBound(ld.startDate, zone, legacyKind('start'));
+  if (!start) return { reject: 'gaycities_start_time_unresolved' };
+  const hasEnd = ld.endDate != null && ld.endDate !== '';
+  const end = hasEnd ? gaycitiesBound(ld.endDate, zone, legacyKind('end')) : null;
+  if (hasEnd && !end) return { reject: 'gaycities_end_time_unresolved' };
+  if (!orderedGaycitiesBounds(start, end)) return { reject: 'gaycities_bounds_reversed' };
+  // No implicit US or other country fallback. The canonical writer verifies
+  // the linked city/country and IANA timezone again before inserting.
+  if (!norm.location.country || !norm.location.city) return { reject: 'gaycities_geo_unresolved' };
+
+  return {
+    ...norm,
+    start_date: start.iso,
+    end_date: end?.iso ?? null,
+    timezone: zone,
+    metadata: {
+      ...norm.metadata,
+      gaycities_time_contract: {
+        version: GAYCITIES_TIME_CONTRACT,
+        source_id: detail.numericId,
+        source_url: detail.url,
+        timezone: zone,
+        geo: verifiedMetro ? {
+          metro_id: verifiedMetro.metroId, subdomain: verifiedMetro.subdomain,
+          city: verifiedMetro.city, country: verifiedMetro.countryCode, country_name: verifiedMetro.country,
+        } : null,
+        start, end,
+        archive: detail.archiveCapture ?? null,
+      },
     },
   };
 }
