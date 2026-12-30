@@ -86,8 +86,6 @@ export interface FieldConfig {
   defaultValue?: unknown;
   /** Read-only (computed or system field) */
   readOnly?: boolean;
-  /** Read-only in the editor, but a spreadsheet import may write it. */
-  importable?: boolean;
   /** Stable taxonomy identifiers can be assigned once, then only labels change. */
   immutable?: boolean;
   /** Hidden from editor UI */

@@ -33,18 +33,13 @@ const modes: Array<[ImportMode, string]> = [
   ['upsert', 'Add new and correct existing records'],
   ['enrich', 'Enrich existing records — fill missing values'],
 ];
-/** Date provenance follows the date itself; listing it would only be noise. */
-const visibleChanges = (patch: Record<string, unknown>) =>
-  Object.keys(patch).filter((key) => key !== 'field_provenance');
 const display = (v: unknown) => (typeof v === 'string' ? v : (JSON.stringify(v) ?? 'empty'));
 
 export function TableImportDialog({
   config,
   onComplete,
-  triggerLabel = 'Import / upload',
 }: {
   config: ContentTypeConfig;
-  triggerLabel?: string;
   onComplete: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -106,11 +101,7 @@ export function TableImportDialog({
       const matchField = mapping.includes(config.primaryKey)
         ? config.primaryKey
         : (matches.find((f) => mapping.includes(f.name))?.name ?? config.primaryKey);
-      // A file whose rows all carry an ID is an edited export, not new records.
-      const id = mapping.indexOf(config.primaryKey);
-      const mode: ImportMode =
-        id >= 0 && loaded[0].rows.every((row) => row[id].trim()) ? 'update' : 'create';
-      setOptions((prev) => ({ ...prev, mapping, matchField, mode, clearBlanks: false }));
+      setOptions((prev) => ({ ...prev, mapping, matchField }));
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not read the file.');
     } finally {
@@ -199,7 +190,7 @@ export function TableImportDialog({
       <DialogTrigger asChild>
         <Button variant="ghost" className="justify-start gap-2">
           <Upload size={16} />
-          {triggerLabel}
+          Import / upload
         </Button>
       </DialogTrigger>
       <DialogContent
@@ -259,10 +250,6 @@ export function TableImportDialog({
               Blank cells preserve values by default. Arrays accept JSON or values separated by |;
               structured fields require JSON. Use stored IDs for related records and format
               identifiers as text in Excel. Excel formulas must be replaced with values.
-              {fields.some((f) => f.eventDateTime) &&
-                ' Event times use the event timezone (2027-01-15 22:00); a date without a time means the time is unknown.'}
-              {fields.some((f) => f.name === 'needs_attention') &&
-                ' Set Needs Attention to No when a record is done.'}
             </p>
             {sheets.length > 1 && (
               <label className="block text-sm">
@@ -468,21 +455,21 @@ export function TableImportDialog({
                               {issue}
                             </p>
                           ))}
-                          {visibleChanges(r.patch).length > 0 && (
+                          {Object.keys(r.patch).length > 0 && (
                             <details>
                               <summary>
-                                {visibleChanges(r.patch).length} field{' '}
-                                {visibleChanges(r.patch).length === 1 ? 'change' : 'changes'}
+                                {Object.keys(r.patch).length} field{' '}
+                                {Object.keys(r.patch).length === 1 ? 'change' : 'changes'}
                               </summary>
                               <dl>
-                                {visibleChanges(r.patch).map((key) => (
+                                {Object.entries(r.patch).map(([key, value]) => (
                                   <div key={key} className="mt-2">
                                     <dt className="font-medium">
                                       {fields.find((field) => field.name === key)?.label ?? key}
                                     </dt>
                                     <dd>
                                       {r.before ? `${display(r.before[key])} → ` : ''}
-                                      {display(r.patch[key])}
+                                      {display(value)}
                                     </dd>
                                   </div>
                                 ))}

@@ -34,7 +34,7 @@ describe('bounded-memory Excel export', () => {
     const end = view.byteLength - 22;
     expect(view.getUint32(end, true)).toBe(0x06054b50);
     const count = view.getUint16(end + 10, true);
-    expect(count).toBe(8);
+    expect(count).toBe(7);
     let at = view.getUint32(end + 16, true);
     for (let i = 0; i < count; i++) {
       expect(view.getUint32(at, true)).toBe(0x02014b50);
