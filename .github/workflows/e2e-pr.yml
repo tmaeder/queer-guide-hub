@@ -39,35 +39,15 @@ permissions:
   pull-requests: read
 
 jobs:
-  critical:
-    name: Critical paths
+  plan:
+    name: Plan critical paths
     runs-on: ubuntu-latest
-    # Raised from 12 when the admin session became real. Until the E2E_ADMIN_*
-    # secrets existed, auth.setup.ts skipped and all 34 admin-route-baseline
-    # tests skipped with it — the 12-minute budget was measured against a run
-    # that was NOT doing that work. The first run with a live session took
-    # 10.8m of tests and was killed at 12m during teardown, which GitHub
-    # reports as `cancelled`, not `timed out` — so it read as a concurrency
-    # cancellation rather than the budget it actually was.
-    #
-    # 20 STAYS, and the next person to see a `cancelled` here should not raise
-    # it. Measured 2026-08-19 across five green runs: whole job 8m08s-8m56s
-    # (npm ci ~15-20s, playwright install 22-102s, build ~8s, specs 6m34s-7m12s).
-    # That is 2.3x headroom. Every `cancelled` run that day died inside
-    # `playwright install --with-deps`, stalled on a dead Ubuntu mirror for
-    # 12-20 minutes — see .github/actions/setup-playwright, which bounds it.
-    # A bigger budget buys a longer stall, not a green check.
-    #
-    # Also note: not every `cancelled` here is this budget. `concurrency` +
-    # `cancel-in-progress` kills the previous run the moment a new commit
-    # lands, and GitHub reports THAT as `cancelled` too. Check the job's
-    # elapsed time before diagnosing — ~20m is the cap, anything shorter is a
-    # supersession (runs 32268586231 and 32236106405 were superseded, not
-    # timed out).
-    #
-    # 60: a PR that changes how the snapshot is built dumps production first
-    # (~13 min on 2026-12-25), which pushed a full local-DB run past 45.
     timeout-minutes: 60
+    outputs:
+      relevant: ${{ steps.changes.outputs.relevant }}
+      snapshot_changed: ${{ steps.changes.outputs.snapshot_changed }}
+      mode: ${{ steps.plan.outputs.mode }}
+      snapshot_key: ${{ steps.lookup.outputs.cache-matched-key }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Detect relevant changes
@@ -131,14 +111,88 @@ jobs:
           if echo "$files" | grep -qE '^(scripts/ci/db-snapshot\.sh|scripts/ci/snapshot-fixtures\.mjs|scripts/ci/supabase-retry\.sh|\.github/workflows/db-snapshot\.yml)$'; then
             echo "snapshot_changed=true" >> "$GITHUB_OUTPUT"
           fi
+      - name: Select isolated suite execution mode
+        id: plan
+        env:
+          RELEVANT: ${{ steps.changes.outputs.relevant }}
+          REBUILD: ${{ steps.changes.outputs.snapshot_changed }}
+          HAS_KEY: ${{ secrets.DB_SNAPSHOT_KEY != '' }}
+        run: |
+          case "$RELEVANT" in
+            false) echo "mode=irrelevant" >> "$GITHUB_OUTPUT" ;;
+            true)
+              if [ "$HAS_KEY" = true ] && [ "$REBUILD" != true ]; then
+                echo "mode=parallel" >> "$GITHUB_OUTPUT"
+              else
+                # Preserve the existing serial, single-backend path on snapshot
+                # rebuilds and no-secret PRs (taxonomy is local-only).
+                echo "mode=legacy" >> "$GITHUB_OUTPUT"
+              fi ;;
+            *) echo "::error::Unknown relevant-changes decision"; exit 1 ;;
+          esac
       - name: Snapshot cache key
-        if: steps.changes.outputs.relevant == 'true'
+        id: key
+        if: steps.plan.outputs.mode == 'parallel'
+        run: echo "cache_key=$(node scripts/ci/snapshot-fixtures.mjs cache-key)" >> "$GITHUB_OUTPUT"
+      - name: Select one immutable encrypted snapshot
+        id: lookup
+        if: steps.plan.outputs.mode == 'parallel'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: db-snapshot.tgz.enc
+          key: ${{ steps.key.outputs.cache_key }}
+          restore-keys: |
+            ${{ steps.key.outputs.cache_key }}-
+            db-snapshot-v2-
+          lookup-only: true
+          fail-on-cache-miss: true
+      - name: Require selected snapshot identity
+        if: steps.plan.outputs.mode == 'parallel'
+        env:
+          MATCHED: ${{ steps.lookup.outputs.cache-matched-key }}
+        run: test -n "$MATCHED"
+
+  specs:
+    name: Critical path suites
+    needs: plan
+    if: needs.plan.outputs.relevant == 'true'
+    runs-on: ubuntu-latest
+    # Raised from 12 when the admin session became real. Until the E2E_ADMIN_*
+    # secrets existed, auth.setup.ts skipped and all 34 admin-route-baseline
+    # tests skipped with it — the 12-minute budget was measured against a run
+    # that was NOT doing that work. The first run with a live session took
+    # 10.8m of tests and was killed at 12m during teardown, which GitHub
+    # reports as `cancelled`, not `timed out` — so it read as a concurrency
+    # cancellation rather than the budget it actually was.
+    #
+    # 20 STAYS, and the next person to see a `cancelled` here should not raise
+    # it. Measured 2026-08-19 across five green runs: whole job 8m08s-8m56s
+    # (npm ci ~15-20s, playwright install 22-102s, build ~8s, specs 6m34s-7m12s).
+    # That is 2.3x headroom. Every `cancelled` run that day died inside
+    # `playwright install --with-deps`, stalled on a dead Ubuntu mirror for
+    # 12-20 minutes — see .github/actions/setup-playwright, which bounds it.
+    # A bigger budget buys a longer stall, not a green check.
+    #
+    # Also note: not every `cancelled` here is this budget. `concurrency` +
+    # `cancel-in-progress` kills the previous run the moment a new commit
+    # lands, and GitHub reports THAT as `cancelled` too. Check the job's
+    # elapsed time before diagnosing — ~20m is the cap, anything shorter is a
+    # supersession (runs 32268586231 and 32236106405 were superseded, not
+    # timed out).
+    #
+    # 60: a PR that changes how the snapshot is built dumps production first
+    # (~13 min on 2026-12-25), which pushed a full local-DB run past 45.
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Snapshot cache key
+        if: needs.plan.outputs.mode == 'legacy'
         id: key
         # Same versioned key db-snapshot.yml saves under: it changes when the
         # exporter, fixtures or snapshot workflow change (snapshot-fixtures.mjs).
         run: echo "cache_key=$(node scripts/ci/snapshot-fixtures.mjs cache-key)" >> "$GITHUB_OUTPUT"
       - name: Restore DB snapshot
-        if: steps.changes.outputs.relevant == 'true'
+        if: needs.plan.outputs.mode == 'legacy'
         id: snap
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -149,36 +203,62 @@ jobs:
           restore-keys: |
             ${{ steps.key.outputs.cache_key }}-
             db-snapshot-v2-
+      - name: Restore the selected immutable DB snapshot
+        if: needs.plan.outputs.mode == 'parallel'
+        id: snap_exact
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: db-snapshot.tgz.enc
+          key: ${{ needs.plan.outputs.snapshot_key }}
+          fail-on-cache-miss: true
+      - name: Verify exact snapshot restored
+        if: needs.plan.outputs.mode == 'parallel'
+        env:
+          EXPECTED: ${{ needs.plan.outputs.snapshot_key }}
+          MATCHED: ${{ steps.snap_exact.outputs.cache-matched-key }}
+        run: |
+          test -n "$EXPECTED"
+          test "$MATCHED" = "$EXPECTED"
+          test -f db-snapshot.tgz.enc
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3
-        if: steps.changes.outputs.relevant == 'true'
         with:
           version: 2.98.2
       - name: Prepare the database
-        if: steps.changes.outputs.relevant == 'true'
         id: db
         env:
           KEY: ${{ secrets.DB_SNAPSHOT_KEY }}
-          PROD_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-          HIT: ${{ steps.snap.outputs.cache-matched-key }}
-          REBUILD: ${{ steps.changes.outputs.snapshot_changed }}
-        # The steps live in scripts/ci/prepare-local-db.sh, shared with a11y.yml.
+          PROD_DB_URL: ${{ needs.plan.outputs.mode == 'legacy' && needs.plan.outputs.snapshot_changed == 'true' && secrets.SUPABASE_DB_URL || '' }}
+          HIT: ${{ steps.snap_exact.outputs.cache-matched-key || steps.snap.outputs.cache-matched-key }}
+          REBUILD: ${{ needs.plan.outputs.snapshot_changed }}
         run: scripts/ci/prepare-local-db.sh
+      - name: Refuse shared or production backend for parallel suites
+        if: needs.plan.outputs.mode == 'parallel'
+        env:
+          MODE: ${{ steps.db.outputs.mode }}
+        run: |
+          test "$MODE" = local
+          node <<'NODE'
+          for (const key of ['VITE_SUPABASE_URL', 'E2E_TAXONOMY_DB_URL']) {
+            const url = new URL(process.env[key]);
+            if (!['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) || url.search || url.hash)
+              throw new Error('Parallel E2E requires local endpoints');
+          }
+          NODE
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        if: steps.changes.outputs.relevant == 'true'
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-        if: steps.changes.outputs.relevant == 'true'
+      - name: Test critical-path report guard
+        if: needs.plan.outputs.mode == 'parallel'
+        run: node --test scripts/ci/check-critical-report.test.mjs
       - uses: ./.github/actions/setup-playwright
-        if: steps.changes.outputs.relevant == 'true'
       - name: Build app
-        if: steps.changes.outputs.relevant == 'true'
         run: npm run build
         env:
           NODE_OPTIONS: --max-old-space-size=4096
       - name: Run all 53 taxonomy mutation regressions on the isolated backend
-        if: steps.db.outputs.mode == 'local'
+        if: needs.plan.outputs.mode == 'legacy' && steps.db.outputs.mode == 'local'
         env:
           E2E_BASE_URL: http://127.0.0.1:4174
         run: |
@@ -193,7 +273,7 @@ jobs:
           done
           npm run test:e2e:taxonomies
       - name: Upload taxonomy persistence and cleanup evidence
-        if: always() && steps.db.outputs.mode == 'local'
+        if: always() && needs.plan.outputs.mode == 'legacy' && steps.db.outputs.mode == 'local'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         continue-on-error: true
         with:
@@ -204,12 +284,12 @@ jobs:
             test-results/taxonomies/
           retention-days: 7
       - name: Run critical-path specs
-        if: steps.changes.outputs.relevant == 'true'
         env:
           E2E_BASE_URL: http://localhost:4173
-          PROD_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
-          PROD_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+          PROD_ADMIN_EMAIL: ${{ needs.plan.outputs.mode == 'legacy' && steps.db.outputs.mode == 'prod' && secrets.E2E_ADMIN_EMAIL || '' }}
+          PROD_ADMIN_PASSWORD: ${{ needs.plan.outputs.mode == 'legacy' && steps.db.outputs.mode == 'prod' && secrets.E2E_ADMIN_PASSWORD || '' }}
           MODE: ${{ steps.db.outputs.mode }}
+          EXECUTION_MODE: ${{ needs.plan.outputs.mode }}
         run: |
           if [ "$MODE" = prod ]; then
             export E2E_ADMIN_EMAIL="$PROD_ADMIN_EMAIL" E2E_ADMIN_PASSWORD="$PROD_ADMIN_PASSWORD"
@@ -218,7 +298,24 @@ jobs:
           critical_preview_pid=$!
           trap 'kill "$critical_preview_pid" 2>/dev/null || true; wait "$critical_preview_pid" 2>/dev/null || true' EXIT
           sleep 5
-          PLAYWRIGHT_JSON_OUTPUT_NAME=critical-reports/critical-paths.json npx playwright test \
+          run_specs() {
+            local lane="$1" report="$2"
+            shift 2
+            if [ "$EXECUTION_MODE" != parallel ]; then
+              if [ "$lane" = primary ]; then
+                PLAYWRIGHT_JSON_OUTPUT_NAME="$report" npx playwright test "$@" --reporter=line,json
+              else
+                npx playwright test "$@" --reporter=line
+              fi
+              return
+            fi
+            local collection="${report%.json}.collection.json"
+            rm -f "$collection" "$report"
+            PLAYWRIGHT_JSON_OUTPUT_NAME="$collection" npx playwright test "$@" --list --reporter=json || return "$?"
+            PLAYWRIGHT_JSON_OUTPUT_NAME="$report" npx playwright test "$@" --reporter=line,json || return "$?"
+            node scripts/ci/check-critical-report.mjs "$lane" "$collection" "$report"
+          }
+          run_specs primary critical-reports/critical-paths.json \
             e2e/auth.setup.ts \
             e2e/auth-signup-renders.spec.ts \
             e2e/app-startup.spec.ts \
@@ -252,8 +349,7 @@ jobs:
             e2e/legal-pages.spec.ts \
             e2e/analytics-consent.spec.ts \
             e2e/map-shell.spec.ts \
-            e2e/trans-rights.spec.ts \
-            --reporter=line,json || critical_status=$?
+            e2e/trans-rights.spec.ts || critical_status=$?
           if [ "$MODE" = local ]; then node scripts/ci/check-critical-skips.mjs critical-reports/critical-paths.json; fi
           test "${critical_status:-0}" -eq 0
           # e2e/auth.setup.ts is FIRST on the list and is load-bearing.
@@ -340,21 +436,19 @@ jobs:
           # the preview server already running in this step. The visual snapshot
           # block stays nightly-only — it needs CI-generated baselines and would
           # otherwise block PRs on any intentional visual change.
-          npx playwright test \
+          run_specs design critical-reports/design.json \
             e2e/design-system.spec.ts \
             e2e/rounded-surface-contract.spec.ts \
             e2e/track-ground.spec.ts \
-            --grep-invert "visual snapshots" \
-            --reporter=line
+            --grep-invert "visual snapshots"
           # Exercise lazy public routes against this PR's build. The other
           # entry-style checks include Pages-only document content, so select
           # pending-route/footer activation regressions for the static preview.
-          npx playwright test e2e/entry-styles.spec.ts \
-            --grep "public route keeps its footer below the viewport|public footer mounts its contents" \
-            --reporter=line
+          run_specs entry critical-reports/entry.json e2e/entry-styles.spec.ts \
+            --grep "public route keeps its footer below the viewport|public footer mounts its contents"
           # These exercise actual offscreen query owners and their linked content.
           # Keep separate from the entry-style grep so both viewport cases execute.
-          npx playwright test e2e/offscreen-discovery.spec.ts --reporter=line
+          run_specs offscreen critical-reports/offscreen.json e2e/offscreen-discovery.spec.ts
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -372,3 +466,118 @@ jobs:
             test-results/
             critical-reports/
           retention-days: 7
+
+  taxonomy:
+    name: Taxonomy mutation suites
+    needs: plan
+    if: needs.plan.outputs.mode == 'parallel'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Restore the selected immutable DB snapshot
+        if: needs.plan.outputs.mode == 'parallel'
+        id: snap_exact
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: db-snapshot.tgz.enc
+          key: ${{ needs.plan.outputs.snapshot_key }}
+          fail-on-cache-miss: true
+      - name: Verify exact snapshot restored
+        if: needs.plan.outputs.mode == 'parallel'
+        env:
+          EXPECTED: ${{ needs.plan.outputs.snapshot_key }}
+          MATCHED: ${{ steps.snap_exact.outputs.cache-matched-key }}
+        run: |
+          test -n "$EXPECTED"
+          test "$MATCHED" = "$EXPECTED"
+          test -f db-snapshot.tgz.enc
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3
+        with:
+          version: 2.98.2
+      - name: Prepare the database
+        id: db
+        env:
+          KEY: ${{ secrets.DB_SNAPSHOT_KEY }}
+          HIT: ${{ steps.snap_exact.outputs.cache-matched-key }}
+          REBUILD: 'false'
+        run: scripts/ci/prepare-local-db.sh
+      - name: Refuse shared or production backend for parallel suites
+        if: needs.plan.outputs.mode == 'parallel'
+        env:
+          MODE: ${{ steps.db.outputs.mode }}
+        run: |
+          test "$MODE" = local
+          node <<'NODE'
+          for (const key of ['VITE_SUPABASE_URL', 'E2E_TAXONOMY_DB_URL']) {
+            const url = new URL(process.env[key]);
+            if (!['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) || url.search || url.hash)
+              throw new Error('Parallel E2E requires local endpoints');
+          }
+          NODE
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Test critical-path report guard
+        if: needs.plan.outputs.mode == 'parallel'
+        run: node --test scripts/ci/check-critical-report.test.mjs
+      - uses: ./.github/actions/setup-playwright
+      - name: Build app
+        run: npm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+      - name: Run all 53 taxonomy mutation regressions on the isolated backend
+        if: steps.db.outputs.mode == 'local'
+        env:
+          E2E_BASE_URL: http://127.0.0.1:4174
+        run: |
+          npm run test:e2e:taxonomies:contracts
+          npx tsc -p tsconfig.taxonomy-e2e.json
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4174 --strictPort &
+          taxonomy_preview_pid=$!
+          trap 'kill "$taxonomy_preview_pid" 2>/dev/null || true; wait "$taxonomy_preview_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 30); do
+            curl -fsS "$E2E_BASE_URL/" -o /dev/null && break
+            sleep 1
+          done
+          rm -f test-results/taxonomies.collection.json test-results/taxonomies.json
+          PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/taxonomies.collection.json npm run test:e2e:taxonomies -- --list --reporter=json
+          npm run test:e2e:taxonomies
+          node scripts/ci/check-critical-report.mjs taxonomy test-results/taxonomies.collection.json test-results/taxonomies.json
+      - name: Upload taxonomy persistence and cleanup evidence
+        if: always() && steps.db.outputs.mode == 'local'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        continue-on-error: true
+        with:
+          name: taxonomy-e2e-report
+          path: |
+            playwright-report/taxonomies/
+            test-results/taxonomies.json
+            test-results/taxonomies.collection.json
+            test-results/taxonomies/
+          retention-days: 7
+
+  critical:
+    # The existing required check must report on pull_request and merge_group,
+    # even when the expensive suites are intentionally skipped.
+    name: Critical paths
+    needs: [plan, specs, taxonomy]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every scheduled suite to succeed
+        env:
+          PLAN_RESULT: ${{ needs.plan.result }}
+          RELEVANT: ${{ needs.plan.outputs.relevant }}
+          MODE: ${{ needs.plan.outputs.mode }}
+          SPECS_RESULT: ${{ needs.specs.result }}
+          TAXONOMY_RESULT: ${{ needs.taxonomy.result }}
+        run: |
+          case "$PLAN_RESULT:$RELEVANT:$MODE:$SPECS_RESULT:$TAXONOMY_RESULT" in
+            success:false:irrelevant:skipped:skipped|success:true:legacy:success:skipped|success:true:parallel:success:success)
+              echo "All scheduled critical-path suites succeeded." ;;
+            *) echo "::error::Critical-path plan or required suite did not succeed."; exit 1 ;;
+          esac
