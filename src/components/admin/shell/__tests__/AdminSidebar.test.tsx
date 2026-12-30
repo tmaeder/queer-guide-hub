@@ -104,8 +104,16 @@ describe('AdminSidebar', () => {
       icon: Box,
       group: 'Other domain',
     });
+    section.items.push({
+      id: 'geography',
+      label: 'Geography',
+      route: '/admin/geography',
+      icon: Box,
+      group: 'Content',
+    });
     try {
       at('/admin/x/deep');
+      expect(screen.getByRole('link', { name: 'Geography' })).toBeVisible();
       expect(screen.getByRole('link', { name: 'Deep' })).toBeVisible();
       expect(screen.queryByRole('link', { name: 'Other type' })).not.toBeInTheDocument();
       const otherGroup = screen.getByRole('button', { name: 'Other domain' });
@@ -121,7 +129,7 @@ describe('AdminSidebar', () => {
       expect(screen.getByRole('link', { name: 'Other type' })).toBeVisible();
     } finally {
       section.id = previousId;
-      section.items.pop();
+      section.items.splice(-2);
     }
   });
   it('does not label human reviews with unscoped automation overdue totals', () => {
@@ -207,6 +215,34 @@ describe('AdminSidebar', () => {
       '/admin/trash',
       '/admin/x?queue=feedback',
     ]);
+    const itemGroup = screen.getByRole('link', { name: 'Item' }).parentElement?.parentElement;
+    const trashGroup = screen.getByRole('link', { name: 'Trash' }).parentElement?.parentElement;
+    const feedbackGroup = screen.getByRole('link', { name: 'Feedback' }).parentElement?.parentElement;
+    expect(trashGroup).toBeTruthy();
+    expect(trashGroup).toBe(feedbackGroup);
+    expect(trashGroup).not.toBe(itemGroup);
+    expect(trashGroup?.querySelectorAll(':scope > .border-t')).toHaveLength(1);
+  });
+
+  it('does not merge separate ungrouped runs across a repeated named group', () => {
+    const items = adminNavSections[0].items;
+    items.push(
+      { id: 'repeat', label: 'Repeat', route: '/admin/repeat', icon: Box, group: 'Content' },
+      { id: 'next', label: 'Next', route: '/admin/next', icon: Box },
+      { id: 'last', label: 'Last', route: '/admin/last', icon: Box },
+    );
+    try {
+      at('/admin/x/deep');
+      const groupOf = (name: string) =>
+        screen.getByRole('link', { name }).parentElement?.parentElement;
+      expect(groupOf('Deep')).toBe(groupOf('Repeat'));
+      expect(groupOf('Trash')).toBe(groupOf('Feedback'));
+      expect(groupOf('Next')).toBe(groupOf('Last'));
+      expect(groupOf('Next')).not.toBe(groupOf('Trash'));
+      expect(groupOf('Next')?.querySelectorAll(':scope > .border-t')).toHaveLength(1);
+    } finally {
+      items.splice(-3);
+    }
   });
 
   it('updates the current destination when only the workspace query changes', () => {
