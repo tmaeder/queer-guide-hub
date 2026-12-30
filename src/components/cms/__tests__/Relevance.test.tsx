@@ -1,6 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { relevanceTable, RelevanceBadge, useRelevance } from '../Relevance';
+import { RelevanceBadge } from '../Relevance';
+import { relevanceTable, useRelevance } from '../useRelevance';
 const fetchRows = vi.hoisted(() => vi.fn());
 vi.mock('@/integrations/supabase/untyped', () => ({
   untypedFrom: () => ({ select: () => ({ in: fetchRows }) }),
@@ -25,6 +26,24 @@ describe('Relevance', () => {
   ] as const)('labels %s', (score, label) => {
     render(<RelevanceBadge signal={{ ...signal, score }} />);
     expect(screen.getByRole('button').textContent).toContain(label);
+  });
+  it('shows the checked page, date and literal evidence', async () => {
+    render(
+      <RelevanceBadge
+        signal={{
+          ...signal,
+          web_status: 'confirmed',
+          web_checked_at: '2026-12-30T12:00:00Z',
+          web_url: 'https://example.org/event',
+          web_quote: 'Queer programme <strong>today</strong>',
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button'));
+    expect(await screen.findByText(/Website · Evidence found/)).toBeTruthy();
+    expect(screen.getByText(/Checked/)).toBeTruthy();
+    expect(screen.getByText('Queer programme <strong>today</strong>')).toBeTruthy();
+    expect(screen.getByRole('link').getAttribute('href')).toBe('https://example.org/event');
   });
   it('batches IDs, isolates entity types and explains the advisory', async () => {
     fetchRows.mockResolvedValue({ data: [signal] });

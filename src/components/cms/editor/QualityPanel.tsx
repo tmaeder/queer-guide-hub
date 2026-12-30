@@ -1,4 +1,4 @@
-import { useRelevance } from '@/components/cms/Relevance';
+import { useRelevance } from '@/components/cms/useRelevance';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Gauge, RotateCcw, Check, CornerDownRight } from '@/components/icons';

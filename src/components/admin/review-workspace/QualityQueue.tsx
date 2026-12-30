@@ -1,4 +1,4 @@
-import { useRelevance } from '@/components/cms/Relevance';
+import { useRelevance } from '@/components/cms/useRelevance';
 import { QualityCaseLinks } from '@/components/cms/editor/QualityCaseLinks';
 import type { ReviewItem } from '@/hooks/useAdminReview';
 import { reviewEntityTable } from './reviewEvidence';
@@ -55,7 +55,9 @@ export function QualityQueue() {
       );
       if (search) query.ilike('record_label', '%' + search.replace(/[\\%_]/g, '\\$&') + '%');
       if (type) query.eq('source_table', type);
-      if (filter === 'relevance-weak') query.lt('score', 40);
+      if (filter.startsWith('relevance-web-'))
+        query.eq('web_status', filter.slice('relevance-web-'.length));
+      else if (filter === 'relevance-weak') query.lt('score', 40);
       else if (filter === 'relevance-review') query.gte('score', 40).lt('score', 80);
       else if (filter === 'relevance-strong') query.gte('score', 80);
       else if (filter === 'relevance-pending') query.is('score', null);
@@ -119,6 +121,17 @@ export function QualityQueue() {
           <option value="relevance-review">Relevance · Review (40–79)</option>
           <option value="relevance-strong">Relevance · Strong (80–100)</option>
           <option value="relevance-pending">Relevance · Pending</option>
+          <optgroup label="Website evidence">
+            <option value="relevance-web-confirmed">Evidence found</option>
+            <option value="relevance-web-mismatch">Check source identity</option>
+            <option value="relevance-web-unclear">Evidence unclear</option>
+            <option value="relevance-web-missing">Missing source</option>
+            <option value="relevance-web-unsafe">Unsuitable URL</option>
+            <option value="relevance-web-unavailable">Unavailable · retry scheduled</option>
+            <option value="relevance-web-queued">Website check queued</option>
+            <option value="relevance-web-expired">Recheck due</option>
+            <option value="relevance-web-protected">Protected · manual review</option>
+          </optgroup>
           <option value="linked">Open review tasks</option>
           {Object.keys(qualityLabels).map((s) => (
             <option key={s} value={s}>

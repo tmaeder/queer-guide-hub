@@ -1,4 +1,4 @@
-import { useRelevance } from '@/components/cms/Relevance';
+import { useRelevance } from '@/components/cms/useRelevance';
 import { Link } from 'react-router';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { useKnowledgeReviewIndex } from '@/hooks/knowledge/useKnowledgeReviewIndex';
