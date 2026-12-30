@@ -12,6 +12,7 @@ export interface EditorialPhoto {
   credit: string;
   source: string;
   position?: string;
+  portrait?: boolean;
   license?: string;
   licenseUrl?: string;
 }
@@ -177,6 +178,7 @@ export const KNOWLEDGE_EDITORIAL: Record<EditorialKnowledgeSection, EditorialSec
     introduction: 'Understand your rights. Know the local context.',
     hero: {
       file: 'rights',
+      portrait: true,
       alt: 'A crowd marching with rainbow and trans flags and a hand-painted sign',
       credit: 'Azahel Calzada de la Luz · Pexels',
       source: 'https://www.pexels.com/photo/35660125/',
@@ -192,6 +194,7 @@ export const KNOWLEDGE_EDITORIAL: Record<EditorialKnowledgeSection, EditorialSec
         'Explore the country rights index, then check the underlying sources and the details relevant to your situation.',
       photo: {
         file: 'rights-community',
+        portrait: true,
         alt: 'Friends smiling together outside',
         credit: 'Kampus Production · Pexels',
         source: 'https://www.pexels.com/photo/8777870/',
@@ -271,6 +274,7 @@ export const KNOWLEDGE_EDITORIAL: Record<EditorialKnowledgeSection, EditorialSec
         'Safety planning is personal. Consider trusted contacts, practical needs and digital privacy at your own pace.',
       photo: {
         file: 'safety-company',
+        portrait: true,
         position: '50% 12%',
         alt: 'Two people relaxing together on a couch',
         credit: 'Cristian Rojas · Pexels',
@@ -351,6 +355,7 @@ export const KNOWLEDGE_SECTION_PHOTOS: Record<
   },
   personalities: {
     file: 'personalities',
+    portrait: true,
     alt: 'A person seated in a wheelchair beside a chair and a potted plant',
     credit: 'Mateus Oliveira · Pexels',
     source: 'https://www.pexels.com/photo/32210500/',
@@ -416,6 +421,7 @@ const TOPIC_PHOTOGRAPHS: Record<string, EditorialPhoto> = {
   },
   'topics-pride': {
     file: 'topics-pride',
+    portrait: true,
     alt: 'A person holding a rainbow fan beside their face',
     credit: 'Bruno Dias · Pexels',
     source: 'https://www.pexels.com/photo/38166745/',

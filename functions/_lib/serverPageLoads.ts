@@ -37,6 +37,7 @@ export function publicViewDevice(request: Request, path: string) {
   const bot = cf?.botManagement;
   if (
     new URL(request.url).hostname !== 'queer.guide' ||
+    /^(1|yes)$/i.test(headers.get('dnt') ?? '') ||
     /^\/admin(?:\/|$)/i.test(path) ||
     /prefetch|prerender/i.test(
       [headers.get('purpose'), headers.get('sec-purpose'), headers.get('x-moz')].join(' '),

@@ -27,7 +27,7 @@ export function ImageTile({
           if (image.fallback) setSrc(image.fallback);
           setErrored(true);
         }}
-        className="absolute inset-0 h-full w-full object-cover"
+        className="absolute inset-0 h-full w-full object-contain"
       />
       {!errored && image.credit && (
         <span

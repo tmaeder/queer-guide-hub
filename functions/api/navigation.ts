@@ -8,7 +8,6 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
     headers.get('origin') !== 'https://queer.guide' ||
     headers.get('sec-fetch-site') !== 'same-origin' ||
     headers.get('sec-fetch-dest') !== 'empty' ||
-    headers.get('dnt') === '1' ||
     !label ||
     label.length > 240 ||
     pageLabel(label) !== label

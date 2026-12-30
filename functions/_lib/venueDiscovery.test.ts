@@ -10,7 +10,7 @@ const PAST = '2026-12-01T00:00:00Z';
 const FUTURE = '2027-01-01T00:00:00Z';
 const env = {
   SUPABASE_URL: 'https://example.test',
-  SUPABASE_SERVICE_ROLE_KEY: 'test',
+  SUPABASE_ANON_KEY: 'test',
   ASSETS: { fetch },
 };
 const row = (

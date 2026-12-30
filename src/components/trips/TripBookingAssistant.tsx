@@ -418,7 +418,10 @@ export function TripBookingAssistant({
         <div className="flex flex-col gap-4">
           {canEdit && (
             <p className="text-sm text-muted-foreground">
-              {t('trips.bookingAssistant.partnerPayment', 'Complete payment with the travel partner.')}{' '}
+              {t(
+                'trips.bookingAssistant.partnerPayment',
+                'Complete payment with the travel partner.',
+              )}{' '}
               <LocalizedLink to={`/trips/${tripId}?view=plan&section=prepare&tool=confirmation`}>
                 {t('trips.inbox.importConfirmation', 'Import a booking confirmation')}
               </LocalizedLink>
@@ -615,7 +618,7 @@ export function TripBookingAssistant({
                         <img
                           src={offer.imageUrl}
                           alt=""
-                          className="w-14 h-14 object-cover rounded-element"
+                          className="w-14 h-14 object-contain rounded-element"
                         />
                       )}
                       <span className="flex-1 min-w-0">

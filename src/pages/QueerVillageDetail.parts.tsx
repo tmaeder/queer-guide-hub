@@ -406,7 +406,7 @@ export function VillagePhotos({ village, t }: { village: VillageWithRelations; t
               name: village.name,
               n: i + 1,
             })}
-            className="h-[200px] w-full object-cover"
+            className="h-[200px] w-full object-contain"
             loading="lazy"
           />
         </div>

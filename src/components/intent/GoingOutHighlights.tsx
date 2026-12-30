@@ -33,7 +33,7 @@ function Highlight({
   to: string;
   detail: ReactNode;
   image?: string | null;
-  fit?: 'cover' | 'contain';
+  fit?: 'photo' | 'contain';
   plate?: 'ink' | 'paper';
 }) {
   const bullet = <RouteBullet type={kind} size={34} decorative />;
@@ -59,9 +59,7 @@ function Highlight({
           />
         </div>
       ) : (
-        <span className="shrink-0">
-          {bullet}
-        </span>
+        <span className="shrink-0">{bullet}</span>
       )}
       <div className="min-w-0 flex-1">
         <p className="text-13 text-muted-foreground">{label}</p>

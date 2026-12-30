@@ -136,7 +136,7 @@ export function EventHoverCard({
                 src={img}
                 alt=""
                 loading="lazy"
-                className="w-16 h-16 object-cover rounded-element"
+                className="w-16 h-16 object-contain rounded-element"
               />
             </Link>
           )}

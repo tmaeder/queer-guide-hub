@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { bookingProviderName } from '@/lib/bookingProvider';
 import { ScrollReveal } from '@/components/animation/ScrollReveal';
-import { ParallaxHero } from '@/components/effects/ParallaxHero';
 import {
   Star,
   MapPin,
@@ -307,7 +306,7 @@ export function HotelHero({
         {/* No location chip: the line under the title already says
             "London, United Kingdom", and so does the breadcrumb. */}
       </div>
-      <ParallaxHero className="mt-4 h-48 w-full overflow-hidden rounded-container sm:h-72">
+      <div className="mt-4">
         <img
           loading="lazy"
           src={isValidImageUrl(heroImage) ? heroImage : heroFallback}
@@ -317,9 +316,9 @@ export function HotelHero({
             if ((e.target as HTMLImageElement).src !== heroFallback)
               (e.target as HTMLImageElement).src = heroFallback;
           }}
-          className="w-full h-full object-cover"
+          className="mx-auto h-auto max-h-[30rem] max-w-full rounded-container object-contain"
         />
-      </ParallaxHero>
+      </div>
     </>
   );
 }
@@ -555,7 +554,7 @@ export function HotelPhotos({ hotel }: { hotel: HotelWithRelations }) {
           <img
             src={img}
             alt={`${hotel.name} ${i + 1}`}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-contain"
             loading="lazy"
             referrerPolicy="no-referrer"
           />

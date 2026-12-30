@@ -185,7 +185,7 @@ export function DuplicateFinderPanel() {
                             <img
                               src={item.thumbnail_url || item.url}
                               alt=""
-                              className="w-full h-full object-cover"
+                              className="w-full h-full object-contain"
                               loading="lazy"
                             />
                             {isSelected && (
@@ -228,7 +228,7 @@ export function DuplicateFinderPanel() {
                     <img
                       src={pair.thumb_a || pair.url_a}
                       alt=""
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain"
                       loading="lazy"
                     />
                   </div>
@@ -241,7 +241,7 @@ export function DuplicateFinderPanel() {
                     <img
                       src={pair.thumb_b || pair.url_b}
                       alt=""
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain"
                       loading="lazy"
                     />
                   </div>

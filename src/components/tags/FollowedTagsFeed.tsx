@@ -94,7 +94,7 @@ export function FollowedTagsFeed({ className }: { className?: string }) {
                     role="presentation"
                     loading="lazy"
                     referrerPolicy="no-referrer"
-                    className="absolute inset-0 h-full w-full object-cover"
+                    className="absolute inset-0 h-full w-full object-contain"
                     onError={(e) => {
                       if (e.currentTarget.src !== fallback) e.currentTarget.src = fallback;
                     }}

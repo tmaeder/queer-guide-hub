@@ -45,7 +45,10 @@ test.describe('Public dialogs — automated a11y', () => {
 
     // The search input is always rendered — focus it then assert no a11y violations.
     const search = page.locator('input[aria-label="Search Queer Guide"]').first();
-    if (!(await search.isVisible().catch(() => false))) {
+    const local = process.env.QG_CI_LOCAL_ONLY === '1';
+    if (local) {
+      await expect(search, 'the local desktop search input must render').toBeVisible();
+    } else if (!(await search.isVisible().catch(() => false))) {
       test.skip(true, 'Search input not on this viewport.');
       return;
     }
@@ -54,7 +57,14 @@ test.describe('Public dialogs — automated a11y', () => {
     // Suggestions render in a popover/listbox — axe-scan the page top-of-stack
     await page.waitForTimeout(800);
     const popover = page.locator('[role="listbox"], [role="dialog"]').first();
-    if (await popover.isVisible().catch(() => false)) {
+    if (local) {
+      await expect(
+        page.getByRole('option', { name: /CI Berlin fixture/ }),
+        'the exact local synthetic autocomplete suggestion must render before axe',
+      ).toBeVisible({ timeout: 10_000 });
+      await expect(popover).toBeVisible();
+    }
+    if (local || (await popover.isVisible().catch(() => false))) {
       const results = await new AxeBuilder({ page })
         .include('[role="listbox"], [role="dialog"]')
         .disableRules([

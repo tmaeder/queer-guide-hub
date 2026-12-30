@@ -49,7 +49,7 @@ export function TripLocalContext({ trip }: Props) {
                   className="group flex h-full flex-col items-center gap-2 rounded-container bg-card px-2 pb-4 pt-4 text-center no-underline shadow-soft transition-transform duration-fast hover:-translate-y-1"
                 >
                   <Avatar className="h-20 w-20 ring-4 ring-background transition-transform duration-normal group-hover:-rotate-3 group-hover:scale-105">
-                    <AvatarImage src={p.image_url ?? undefined} alt="" className="object-cover" />
+                    <AvatarImage src={p.image_url ?? undefined} alt="" className="object-contain" />
                     <AvatarFallback className="text-title font-bold">
                       {p.name[0]?.toUpperCase()}
                     </AvatarFallback>

@@ -317,7 +317,7 @@ function CategoryPlateTile({
               loading="lazy"
               decoding="async"
               referrerPolicy="no-referrer"
-              className="h-full w-full object-cover transition-transform duration-slow group-hover:scale-[1.04] motion-reduce:transform-none"
+              className="h-full w-full object-contain"
             />
           ))}
         </div>

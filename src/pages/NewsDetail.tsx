@@ -333,7 +333,7 @@ export default function NewsDetail() {
             frameClassName="lg:aspect-auto lg:min-h-80 lg:flex-1"
             className="lg:absolute lg:inset-0"
             sizes="(min-width: 1024px) 55vw, 100vw"
-            fit={isPodcast ? 'contain' : 'cover'}
+            fit={isPodcast ? 'contain' : 'photo'}
             imageRole="hero"
             rounded="none"
             priority

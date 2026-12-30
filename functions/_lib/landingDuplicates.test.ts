@@ -5,7 +5,7 @@ import { resolveLandingRoute } from './landing';
 // rows had been merged into the official one and only redirect to it.
 const env = {
   SUPABASE_URL: 'https://x.supabase.co',
-  SUPABASE_SERVICE_ROLE_KEY: 'k',
+  SUPABASE_ANON_KEY: 'k',
   ASSETS: { fetch: globalThis.fetch },
 };
 

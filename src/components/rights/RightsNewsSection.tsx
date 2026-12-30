@@ -146,7 +146,7 @@ function RightsNewsCard({
               referrerPolicy="no-referrer"
               width={640}
               height={360}
-              className="block h-full w-full object-cover"
+              className="block h-full w-full object-contain"
               onError={() => setImgFailed(true)}
             />
           </div>

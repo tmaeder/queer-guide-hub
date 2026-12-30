@@ -38,7 +38,7 @@ export function ContinueReadingRail() {
                       src={hero}
                       alt=""
                       loading="lazy"
-                      className="absolute inset-0 size-full object-cover"
+                      className="absolute inset-0 size-full object-contain"
                     />
                   ) : null}
                 </div>

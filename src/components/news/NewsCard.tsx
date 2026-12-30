@@ -221,7 +221,7 @@ const NewsCardImpl = ({
           className={`flex flex-1 ${mediaSide && hasImage ? 'flex-col md:flex-row' : 'flex-col'}`}
         >
           <div className="flex min-w-0 flex-1 flex-col gap-4 p-6 md:p-8">
-            <div className="flex min-w-0 items-start gap-4 pr-12">
+            <div className="flex min-w-0 items-start gap-4">
               <span
                 aria-hidden="true"
                 className="flex size-10 shrink-0 items-center justify-center rounded-full border border-current"
@@ -232,6 +232,9 @@ const NewsCardImpl = ({
                 {categoryDisplay && <span className="block font-semibold">{categoryDisplay}</span>}
                 {[displaySource, relativeDate].filter(Boolean).join(' · ')}
               </p>
+              <span className="relative z-10 ml-auto shrink-0 rounded-full bg-background text-foreground">
+                <FavoriteButton itemId={article.id} type="news" />
+              </span>
             </div>
             <Heading
               className={`m-0 break-words font-display leading-tight tracking-tight text-balance group-hover:underline underline-offset-4 ${isLead ? 'text-headline md:text-display' : 'text-headline'}`}
@@ -263,7 +266,7 @@ const NewsCardImpl = ({
                 role="presentation"
                 width={1200}
                 height={675}
-                className={`absolute inset-0 h-full w-full ${isPodcast ? 'object-contain' : 'object-cover'}`}
+                className="absolute inset-0 h-full w-full object-contain"
                 onError={() => setImgFailed(true)}
               />
             </div>
@@ -274,9 +277,6 @@ const NewsCardImpl = ({
           aria-label={safeTitle}
           className="absolute inset-0 rounded-panel focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-current"
         />
-        <span className="absolute right-6 top-6 z-10 rounded-full bg-background text-foreground md:right-8 md:top-8">
-          <FavoriteButton itemId={article.id} type="news" />
-        </span>
       </article>
     );
   }
@@ -320,7 +320,7 @@ const NewsCardImpl = ({
               alt={safeTitle}
               width={800}
               height={320}
-              style={{ width: '100%', height: 320, objectFit: 'cover' }}
+              style={{ width: '100%', height: 320, objectFit: 'contain' }}
               className="block"
               onError={() => setImgFailed(true)}
             />
@@ -385,7 +385,7 @@ const NewsCardImpl = ({
             width={160}
             height={120}
             className="rounded-element shrink-0"
-            style={{ width: 160, height: 120, objectFit: 'cover' }}
+            style={{ width: 160, height: 120, objectFit: 'contain' }}
             onError={() => setImgFailed(true)}
           />
         ) : (
@@ -452,11 +452,10 @@ const NewsCardImpl = ({
                 alt={safeTitle}
                 width={400}
                 height={density === 'compact' ? 140 : 192}
-                className="transition-transform duration-slow group-hover:scale-[1.025] motion-reduce:scale-100 motion-reduce:transform-none"
                 style={{
                   width: '100%',
                   height: density === 'compact' ? 140 : 192,
-                  objectFit: 'cover',
+                  objectFit: 'contain',
                   display: 'block',
                 }}
                 onError={() => setImgFailed(true)}
@@ -468,9 +467,7 @@ const NewsCardImpl = ({
         </CardHeader>
 
         <CardContent style={{ flexDirection: 'column' }} className="flex gap-2 p-6">
-          {/* A photo card carries the category's mark on the seam; the plate
-              already draws it when there is no photo. */}
-          {hasImage && <StationBadge glyph={glyph} className="-mt-12" />}
+          {hasImage && <StationBadge glyph={glyph} />}
           {eyebrowParts.length > 0 && (
             <p className="text-2xs uppercase tracking-wider text-muted-foreground overflow-hidden text-ellipsis whitespace-nowrap">
               {eyebrowParts.join(' · ')}

@@ -124,7 +124,7 @@ export function PersonalitiesTimeline({ personalities }: PersonalitiesTimelinePr
                             loading="lazy"
                             decoding="async"
                             onError={(event) => event.currentTarget.removeAttribute('srcset')}
-                            className="h-full w-full object-cover object-top"
+                            className="h-full w-full object-contain"
                           />
                         ) : (
                           p.name.slice(0, 1).toUpperCase()
