@@ -17,7 +17,7 @@ const REASON_ICON: Record<GoNowReason['kind'], typeof CalendarDays> = {
 };
 
 /**
- * Month-aware "go now" rail: portrait destination plates with one reason line
+ * Month-aware "go now" rail: destination cards with one reason line
  * (an upcoming pride/festival, a best-time-to-visit match, or trending).
  * Static on purpose — /travel is outside the sanctioned motion zones.
  */
@@ -55,32 +55,24 @@ export function GoNowRail() {
               <li key={d.cityId} className="w-[200px] shrink-0 snap-start sm:w-[240px]">
                 <LocalizedLink
                   to={`/city/${d.slug || d.cityId}`}
-                  className="group relative block aspect-[3/4] overflow-hidden rounded-container bg-surface-container no-underline"
+                  className="group block h-full overflow-hidden rounded-container bg-card text-foreground no-underline"
                 >
                   {showNetwork ? (
-                    <div className="absolute inset-0 flex items-center justify-center rounded-container bg-background p-4 pb-24">
+                    <div className="flex aspect-[3/2] items-center justify-center bg-background p-4">
                       <CityNetwork slug={d.slug} variant="thumb" className="h-full" />
                     </div>
                   ) : (
-                    <>
-                      <Image
-                        src={img ?? fallback}
-                        alt={d.name}
-                        aspect="auto"
-                        rounded="none"
-                        sizes="240px"
-                        frameClassName="absolute inset-0 h-full w-full"
-                      />
-                      <div className="img-scrim-readable absolute inset-0" />
-                    </>
+                    <Image
+                      src={img ?? fallback}
+                      alt={d.name}
+                      aspect="auto"
+                      backdrop
+                      rounded="none"
+                      sizes="240px"
+                      frameClassName="aspect-[3/2]"
+                    />
                   )}
-                  <div
-                    className={
-                      showNetwork
-                        ? 'absolute bottom-0 start-0 end-0 p-4 text-foreground'
-                        : 'absolute bottom-0 start-0 end-0 p-4 text-white'
-                    }
-                  >
+                  <div className="p-4">
                     <p className="text-title font-bold leading-tight">{d.name}</p>
                     {d.countryName && <p className="mt-0.5 text-13 opacity-90">{d.countryName}</p>}
                     <p className="mt-2 flex items-center gap-1.5 text-13 opacity-90">

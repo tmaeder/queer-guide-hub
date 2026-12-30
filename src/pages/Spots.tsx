@@ -38,6 +38,7 @@ function SpotCard({ spot }: { spot: SpotListItem }) {
           plate={isOrg ? 'paper' : undefined}
           alt=""
           aspect="card"
+          backdrop={!isOrg}
           imageRole="cover"
           fallbackEntityType="default"
           fallbackKey={spot.id}
