@@ -49,6 +49,7 @@ import {
   eventBoundCalendarDay,
   eventBoundIsDateOnly,
   eventBoundMachineDate,
+  formatExpectedMonth,
   type EventDateBound,
 } from '../../src/lib/eventDatePrecision';
 import { hookWithCurrentLegalYear } from '../../supabase/functions/_shared/rights/hook-year';
@@ -223,6 +224,14 @@ const stringField = (row: Record<string, unknown>, k: string): string | undefine
   const v = row[k];
   return typeof v === 'string' && v.length > 0 ? v : undefined;
 };
+/** Match the client projected date label; never expose an internal calendar anchor. */
+function expectedMonthLabel(row: Record<string, unknown>): string {
+  const start = stringField(row, 'start_date');
+  return start && !Number.isNaN(new Date(start).getTime())
+    ? `Expected ${formatExpectedMonth(start)}`
+    : 'Date not yet confirmed';
+}
+
 /** Supabase crawler projections return precision as flat aliases. Use the same
  * pure per-bound calendar contract as the client rather than reimplementing it. */
 function eventDateBounds(row: Record<string, unknown>) {
@@ -1152,7 +1161,7 @@ async function attachProgrammeLd(
   const children = await fetchRows(
     env,
     'events',
-    'title,slug,start_date,end_date,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status,end_date_precision:field_provenance->end_date->>precision',
+    'title,slug,start_date,end_date,date_status,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status,end_date_precision:field_provenance->end_date->>precision',
     `parent_event_id=eq.${encodeURIComponent(selfId)}&duplicate_of_id=is.null&status=not.in.(cancelled,unconfirmed)&safety_gated=is.false&order=start_date.asc`,
     25,
   );
@@ -1162,9 +1171,12 @@ async function attachProgrammeLd(
     '@type': 'Event',
     name: stringField(c, 'title'),
     url: `${SITE_ORIGIN}/events/${stringField(c, 'slug')}`,
-    startDate: eventBoundIsDateOnly(eventDateBounds(c), 'start_date')
-      ? stringField(c, 'start_date')?.slice(0, 10)
-      : eventDateField(c, 'start_date'),
+    startDate:
+      c.date_status === 'projected'
+        ? undefined
+        : eventBoundIsDateOnly(eventDateBounds(c), 'start_date')
+          ? stringField(c, 'start_date')?.slice(0, 10)
+          : eventDateField(c, 'start_date'),
   }));
 }
 
@@ -1698,7 +1710,7 @@ async function cityDetail(
       ? fetchRows(
           env,
           'events',
-          'title,slug,start_date',
+          'title,slug,start_date,date_status',
           `city_id=eq.${cityId}&slug=not.is.null&seo_indexable=eq.true&safety_gated=eq.false&duplicate_of_id=is.null&status=not.in.(cancelled,unconfirmed)&start_date=gte.${new Date().toISOString().slice(0, 10)}&order=start_date.asc,slug.asc`,
           10,
         ).catch(() => [])
@@ -1786,7 +1798,13 @@ async function cityDetail(
       const ename = escape(stringField(e, 'title') ?? '');
       const eslug = escape(stringField(e, 'slug') ?? '');
       const edate = stringField(e, 'start_date');
-      return `<li><a href="/events/${eslug}">${ename}</a>${edate ? ` — <time datetime="${escape(edate)}">${escape(edate.slice(0, 10))}</time>` : ''}</li>`;
+      const date =
+        e.date_status === 'projected'
+          ? ` — ${escape(expectedMonthLabel(e))}`
+          : edate
+            ? ` — <time datetime="${escape(edate)}">${escape(edate.slice(0, 10))}</time>`
+            : '';
+      return `<li><a href="/events/${eslug}">${ename}</a>${date}</li>`;
     })
     .join('\n        ');
 
@@ -2694,7 +2712,7 @@ async function observanceDetail(
     events = await fetchRows(
       env,
       'event_observances',
-      'events!inner(title,slug,start_date,city,country,safety_gated,duplicate_of_id)',
+      'events!inner(title,slug,start_date,date_status,city,country,safety_gated,duplicate_of_id)',
       `observance_id=eq.${id}&status=eq.linked&events.is_public=eq.true&events.safety_gated=eq.false&events.duplicate_of_id=is.null&events.start_date=gte.${from}T00:00:00Z&events.start_date=lte.${to}T23:59:59Z`,
       100,
       'created_at.asc',
@@ -2732,9 +2750,11 @@ async function observanceDetail(
       (e) =>
         `<li><a href="/events/${encodeURIComponent(stringField(e, 'slug')!)}">${escape(
           stringField(e, 'title') ?? '',
-        )}</a> — ${escape((stringField(e, 'start_date') ?? '').slice(0, 10))}${
-          stringField(e, 'city') ? `, ${escape(stringField(e, 'city')!)}` : ''
-        }</li>`,
+        )}</a> — ${escape(
+          e.date_status === 'projected'
+            ? expectedMonthLabel(e)
+            : (stringField(e, 'start_date') ?? '').slice(0, 10),
+        )}${stringField(e, 'city') ? `, ${escape(stringField(e, 'city')!)}` : ''}</li>`,
     )
     .join('');
   const glossary = await getGlossaryVocabulary(env);
