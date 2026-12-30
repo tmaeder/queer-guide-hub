@@ -52,7 +52,6 @@ interface UseCMSEditorOptions {
 }
 
 interface UseCMSEditorReturn {
-  retryLoad: () => void;
   state: EditorState;
   /** Update a single field */
   setField: (name: string, value: unknown) => void;
@@ -113,23 +112,13 @@ export function useCMSEditor({
 
   // ── Load content ───────────────────────────────────────────────
 
-  const [loadAttempt, setLoadAttempt] = useState(0);
   useEffect(() => {
     if (!itemId || !config) return;
-    let current = true;
-    const timeout = setTimeout(() => {
-      current = false;
-      setState(prev => ({ ...prev, isLoading: false, errors: { _load: 'Loading timed out. Please retry.' } }));
-    }, 15000);
-    void loadContent(() => current).finally(() => clearTimeout(timeout));
-    return () => {
-      current = false;
-      clearTimeout(timeout);
-    };
+    loadContent();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- config/loadContent derived from contentType, re-run on itemId/contentType change
-  }, [itemId, contentType, loadAttempt]);
+  }, [itemId, contentType]);
 
-  const loadContent = useCallback(async (isCurrent: () => boolean) => {
+  const loadContent = useCallback(async () => {
     if (!itemId || !config) return;
 
     setState((prev) => ({ ...prev, isLoading: true }));
@@ -147,7 +136,6 @@ export function useCMSEditor({
               .single();
 
       if (error) throw error;
-      if (!isCurrent()) return;
       if (!loaded) throw new Error('Content not found');
       const data = loaded as Record<string, unknown>;
 
@@ -163,7 +151,6 @@ export function useCMSEditor({
         .eq('source_id', itemId)
         .maybeSingle();
 
-      if (!isCurrent()) return;
       setMetadata(metaError ? null : (meta as CMSContentMetadata | null));
       setMetadataStatus(metaError ? 'error' : 'loaded');
 
@@ -177,7 +164,6 @@ export function useCMSEditor({
         metadata: meta as unknown as CMSContentMetadata | undefined,
       }));
     } catch (error) {
-      if (!isCurrent()) return;
       console.error('Error loading content:', error);
       setState((prev) => ({
         ...prev,
@@ -749,7 +735,6 @@ export function useCMSEditor({
     save,
     reset,
     refresh,
-    retryLoad: () => setLoadAttempt(n => n + 1),
     setActiveGroup,
     metadata,
     metadataStatus,
