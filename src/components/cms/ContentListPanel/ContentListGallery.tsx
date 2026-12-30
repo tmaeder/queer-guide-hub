@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -42,7 +43,10 @@ export function ContentListGallery({
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4">
+    <div
+      ref={packPhotoGrid}
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4"
+    >
       {items.map((item) => {
         const key = `${item.contentType}:${item.id}`;
         const isSelected = selected.has(key);
@@ -87,7 +91,7 @@ export function ContentListGallery({
                   alt=""
                   imageRole="thumb"
                   rounded="none"
-                  className="max-h-32 sm:max-h-80"
+                  className="max-h-[70svh]"
                 />
               ) : (
                 <div className="flex h-24 w-full items-center justify-center bg-muted">

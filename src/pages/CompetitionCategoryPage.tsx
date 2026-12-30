@@ -193,7 +193,7 @@ export default function CompetitionCategoryPage({ category }: { category: Compet
           <PublicPagePhoto
             photo={photo}
             sizes="(min-width: 1440px) 700px, (min-width: 1024px) 50vw, 100vw"
-            className="my-0 [&_img]:aspect-[4/3]"
+            className="my-0"
           />
         )}
       </div>
