@@ -12,7 +12,8 @@ import { KNOWLEDGE_SECTION_PHOTOS } from '@/config/knowledgeEditorial';
 
 describe('Shared Knowledge introductions', () => {
   it('bypasses cached HTML for newly published article photos', () => {
-    const photo = ARTICLE_PHOTOS['restorative-justice']!;
+    const photo = ARTICLE_PHOTOS['restorative-justice'];
+    if (!photo) throw new Error('Missing restorative justice article photo');
     render(
       <MemoryRouter>
         <KnowledgeCover cover={photo}>Restorative justice</KnowledgeCover>
