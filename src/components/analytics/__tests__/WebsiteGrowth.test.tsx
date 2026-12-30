@@ -1,11 +1,24 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, expect, it, vi } from 'vitest';
 import { UmamiAnalyticsDashboard } from '../UmamiAnalyticsDashboard';
 import { GrowthConversionDashboard } from '../GrowthConversionDashboard';
 
-const { invoke, rpc } = vi.hoisted(() => ({ invoke: vi.fn(), rpc: vi.fn() }));
+const { invoke, rpc, auth } = vi.hoisted(() => ({
+  invoke: vi.fn(),
+  rpc: vi.fn(),
+  auth: { userId: 'admin-a', roleUserId: 'admin-a', isAdmin: true },
+}));
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({ user: { id: auth.userId }, loading: false }),
+}));
+vi.mock('@/hooks/useAdminRoles', () => ({
+  useAdminRoles: () => ({
+    loading: false,
+    userRoles: [{ user_id: auth.roleUserId, role: auth.isAdmin ? 'admin' : 'editor' }],
+  }),
+}));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { functions: { invoke } } }));
 vi.mock('@/integrations/supabase/untyped', () => ({ untypedSupabase: { rpc } }));
 vi.mock('@/hooks/useSearchIntelligence', () => ({
@@ -34,6 +47,9 @@ afterEach(() => {
   cleanup();
   vi.resetAllMocks();
   vi.unstubAllGlobals();
+  auth.userId = 'admin-a';
+  auth.roleUserId = 'admin-a';
+  auth.isAdmin = true;
 });
 function show(page: React.ReactNode) {
   return render(
@@ -270,6 +286,7 @@ it('compares only complete UTC days and handles empty baselines', async () => {
   show(<UmamiAnalyticsDashboard />);
   expect(await screen.findByText('Dec 26 – Dec 28 vs Dec 23 – Dec 25 UTC')).toBeTruthy();
   expect(screen.getByText('+100% · vs 30')).toBeTruthy();
+  expect(screen.getByText('Session days')).toBeTruthy();
   expect(screen.getAllByText('vs 0')).toHaveLength(2);
 });
 it('opens saved device, period and website section from URL', async () => {
@@ -287,4 +304,61 @@ it('opens saved device, period and website section from URL', async () => {
   expect(invoke).toHaveBeenCalledWith('umami-dashboard', {
     body: expect.objectContaining({ dateRange: '30d', deviceFilter: 'mobile' }),
   });
+});
+
+it.each([401, 403, 500])('hides old report and export after refresh error %i', async (status) => {
+  invoke
+    .mockResolvedValueOnce({ data: report })
+    .mockResolvedValueOnce({ error: { context: { status } } });
+  show(<UmamiAnalyticsDashboard />);
+  expect(await screen.findByText('614')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Export report' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+  expect(await screen.findByText('Analytics Unavailable')).toBeTruthy();
+  expect(screen.queryByText('614')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Export report' })).toBeNull();
+});
+
+it('does not render cached report before fresh authorization on mount', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client.setQueryData(['website-analytics', 'admin-a', '7d', 'all'], report);
+  invoke.mockResolvedValue({ error: { context: { status: 403 } } });
+  render(
+    <MemoryRouter>
+      <QueryClientProvider client={client}>
+        <UmamiAnalyticsDashboard />
+      </QueryClientProvider>
+    </MemoryRouter>,
+  );
+  expect(screen.queryByText('614')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Export report' })).toBeNull();
+  expect(await screen.findByText('Analytics Unavailable')).toBeTruthy();
+});
+
+it('fails closed through account switch and stale roles, without export or unauthorized fetch', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const page = () => (
+    <MemoryRouter>
+      <QueryClientProvider client={client}>
+        <UmamiAnalyticsDashboard />
+      </QueryClientProvider>
+    </MemoryRouter>
+  );
+  invoke.mockResolvedValueOnce({ data: report });
+  const view = render(page());
+  expect(await screen.findByText('614')).toBeTruthy();
+  auth.userId = 'admin-b';
+  // Roles still belong to the previous account; deny before fetching.
+  view.rerender(page());
+  expect(screen.queryByText('614')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Export report' })).toBeNull();
+  fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+  expect(invoke).toHaveBeenCalledTimes(1);
+  auth.roleUserId = 'admin-b';
+  invoke.mockResolvedValueOnce({ error: { context: { status: 403 } } });
+  view.rerender(page());
+  await waitFor(() => expect(invoke).toHaveBeenCalledTimes(2));
+  expect(await screen.findByText('Analytics Unavailable')).toBeTruthy();
+  expect(screen.queryByText('614')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Export report' })).toBeNull();
 });

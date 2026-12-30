@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '@/hooks/useAuth';
+import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { supabase } from '@/integrations/supabase/client';
 
 interface UmamiSession {
@@ -104,11 +106,26 @@ interface UmamiStats {
 }
 
 export function useWebsiteStats(dateRange: string, deviceFilter = 'all', autoRefresh = false) {
-  return useQuery({
-    queryKey: ['website-analytics', dateRange, deviceFilter],
+  const { user, loading: authLoading } = useAuth();
+  const { userRoles, loading: rolesLoading } = useAdminRoles();
+  // The role loader can retain its previous result while the account changes.
+  // Never treat that result as authorization for a different account.
+  const adminId =
+    !authLoading &&
+    !rolesLoading &&
+    user &&
+    userRoles.some((role) => role.user_id === user.id && role.role === 'admin')
+      ? user.id
+      : null;
+  const query = useQuery({
+    queryKey: ['website-analytics', adminId, dateRange, deviceFilter],
+    enabled: adminId !== null,
+    retry: false,
     refetchInterval: autoRefresh ? 300000 : false,
     refetchOnMount: 'always',
     queryFn: async (): Promise<UmamiStats> => {
+      // Manual refetch also runs disabled queries. Fail closed before any call.
+      if (!adminId) throw new Error('Admin access required');
       const { data, error } = await supabase.functions.invoke('umami-dashboard', {
         body: { action: 'get_enhanced_stats', dateRange, deviceFilter, countryFilter: 'all' },
       });
@@ -119,4 +136,16 @@ export function useWebsiteStats(dateRange: string, deviceFilter = 'all', autoRef
       return data;
     },
   });
+
+  return {
+    ...query,
+    // A rejected refresh leaves the old result in React Query's cache.
+    // Do not expose it to either dashboard or export after any error.
+    data: adminId && query.isSuccess && query.isFetchedAfterMount ? query.data : undefined,
+    isLoading:
+      authLoading ||
+      (Boolean(user) && rolesLoading) ||
+      query.isLoading ||
+      (adminId !== null && !query.isFetchedAfterMount && query.isFetching),
+  };
 }
