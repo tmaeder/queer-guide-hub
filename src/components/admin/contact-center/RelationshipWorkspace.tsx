@@ -1613,6 +1613,7 @@ export function ContactTimeline({
         p_page: activityPage,
       }),
   });
+  const reminder = ticket || filter === 'follow-ups' ? history.data?.reminder : null;
   return (
     <section
       aria-label="Contact timeline"
@@ -1631,10 +1632,10 @@ export function ContactTimeline({
           Refresh timeline
         </Button>
       </div>
-      {ticket && history.data?.reminder && (
+      {reminder && (
         <div className="break-words rounded-element bg-muted p-2 text-13">
-          <strong>Follow-up {history.data.reminder.date}</strong>
-          <p>{history.data.reminder.step}</p>
+          <strong>Follow-up {reminder.date}</strong>
+          <p>{reminder.step}</p>
         </div>
       )}
       <div role="group" aria-label="Filter timeline" className="flex flex-wrap gap-1">
@@ -1656,7 +1657,7 @@ export function ContactTimeline({
       {history.isError && fallback}
       {history.isError && <p role="alert">Could not load activity. Refresh to retry.</p>}
       {history.isLoading && <p role="status">Loading activity…</p>}
-      {history.data?.rows?.length === 0 && (
+      {history.data?.rows?.length === 0 && !(filter === 'follow-ups' && reminder) && (
         <AdminEmpty
           variant="inline"
           noun={
