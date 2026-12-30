@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { KnowledgeCover } from '@/components/knowledge/KnowledgeSectionIntro';
 import { useLocation, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -134,7 +135,7 @@ function KnowledgeLanding() {
           <h2 className="mb-6 font-sans text-headline font-bold tracking-tight leading-tight md:text-display">
             {t('knowledge.exploreSections', 'Explore sections')}
           </h2>
-          <div className="grid items-start gap-6 lg:grid-cols-3">
+          <div ref={packPhotoGrid} className="grid items-start gap-6 lg:grid-cols-3">
             {GROUPS.map((group) => (
               <section
                 key={group.key}

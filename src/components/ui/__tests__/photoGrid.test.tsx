@@ -65,3 +65,43 @@ it('gives a landscape product twice the width of a square in the same strip', ()
     ),
   ).toEqual(['2', '1']);
 });
+
+it('balances poster widths and restores the responsive grid on cleanup', () => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  const grid = document.createElement('div');
+  grid.className = 'gallery';
+  const css = document.createElement('style');
+  css.textContent = '.gallery{display:grid;grid-template-columns:200px 200px;column-gap:16px}';
+  document.head.append(css);
+  document.body.append(grid);
+  Object.defineProperty(grid, 'clientWidth', { value: 416 });
+  const cards = [250, 150].map((height) => {
+    const card = document.createElement('article');
+    const image = document.createElement('img');
+    Object.defineProperty(image, 'clientHeight', { value: height });
+    Object.defineProperties(card, {
+      offsetWidth: { value: 200 },
+      offsetHeight: { value: height + 80 },
+    });
+    card.append(image);
+    grid.append(card);
+    return card;
+  });
+  try {
+    const release = packPhotoGrid(grid);
+    expect(cards.map((card) => card.style.gridColumnStart)).toEqual(['1', '2']);
+    expect(grid.style.gridTemplateColumns).toContain('160.0fr');
+    release?.();
+    expect(grid.style.gridTemplateColumns).toBe('');
+    expect(cards[0].style.gridColumnStart).toBe('');
+  } finally {
+    grid.remove();
+    css.remove();
+  }
+});

@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import {
   Children,
   cloneElement,
@@ -346,7 +347,7 @@ export function CountryDiscoveryGallery({
               {t('country.gallery.results', '{{count}} results', { count: total })}
             </p>
             {query.data?.items.length ? (
-              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              <div ref={packPhotoGrid} className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 {query.data.items.map((item) => (
                   <DiscoveryPhotoCard key={item.id} item={item} kind={kind} />
                 ))}
