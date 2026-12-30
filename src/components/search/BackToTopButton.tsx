@@ -68,6 +68,7 @@ export function BackToTopButton() {
   return createPortal(
     <button
       type="button"
+      data-clear-consent=""
       aria-label={t('search.backToTop', 'Back to top')}
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       style={{
