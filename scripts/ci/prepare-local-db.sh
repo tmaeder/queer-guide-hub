@@ -132,6 +132,22 @@ for f in $(ls /tmp/migrations/*.sql | sort); do
   # Replay recovered definitions and their dependents in production dependency order.
   case "$v" in 20261215164634|20261215164643|20261215164719|20261215170859|20261215170920|20261215172246|20261215173051|20261215181044|20261215181408|20261215182146|20261215191459|20261216091429|20261216091430|20261216092026|20261216114526|20261216114906|20261216115424|20261216115816|20261216120355|20261216123906|20261216124012|20261216124039|20261216124101|20261216124123|20261216155940|20261216160436|99991797413990) continue ;; esac
   echo "applying $(basename "$f")"
+  # Schema dumps can omit the comment used as the boundary patch anchor.
+  # Restore it only at the unique original predicate in the local snapshot.
+  if [ "$v" = 20261230134139 ]; then
+    psql "$DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+do $boundary$
+declare
+  src text := pg_get_functiondef('api_private.city_link_conflicts()'::regprocedure);
+  marker text := '-- Only registered municipal evidence for the unchanged point can overrule a coarse country polygon.';
+  predicate text := 'and (p.polygon_country<>k.code and exists(';
+begin
+  if position(marker in src) = 0 and array_length(string_to_array(src,predicate),1) = 2 then
+    execute replace(src,predicate,marker || chr(10) || predicate);
+  end if;
+end $boundary$;
+SQL
+  fi
   # Anonymous snapshots omit private scheduler rows. Restore only the paused
   # predecessor expected at this point, leaving unexpected commands to fail.
   case "$v" in
