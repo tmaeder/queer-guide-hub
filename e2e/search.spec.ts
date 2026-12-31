@@ -12,6 +12,12 @@
  *   - sort dropdown hides Price for venue-only sets
  */
 import { test, expect, Route, Request } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import {
+  localSnapshotRequired,
+  localSnapshotSqlEnvironment,
+  runLocalSnapshotSql,
+} from './support/localSnapshotSql';
 
 import { matchesSearchWorker } from './support/searchWorker';
 
@@ -140,4 +146,56 @@ test.describe('search results', () => {
     // Options render into a Radix portal; assert the Price option is absent.
     await expect(page.getByRole('option', { name: /price: low to high/i })).toHaveCount(0);
   });
+});
+
+// The critical-path workflow restores and migrates a native loopback database.
+// Fail closed when local CI lacks its database; intentional external browser
+// smoke runs without a database do not run the transactional SQL fixture.
+test('native directory decisions gate search before pagination and facets', () => {
+  const dbUrl = process.env.E2E_TAXONOMY_DB_URL;
+  if (!dbUrl && localSnapshotRequired()) {
+    throw new Error('Local snapshot search regression requires its loopback database URL');
+  }
+  test.skip(!dbUrl, 'Requires the isolated native snapshot database');
+  const sql = readFileSync(
+    new URL('../supabase/tests/directory_search_visibility.sql', import.meta.url),
+    'utf8',
+  );
+  // ON_ERROR_STOP closes/rolls back failed transactions; the fixture explicitly
+  // rolls back successful ones. Endpoints are validated before psql is spawned.
+  expect(runLocalSnapshotSql(sql)).toContain('directory search native snapshot regression passed');
+});
+
+// Native regression guard is also exercised without a database or credentials.
+test('native snapshot SQL refuses remote and ambiguous connection environments', () => {
+  const local = {
+    QG_CI_LOCAL_ONLY: '1',
+    QG_CI_LOCAL_DB_PORT: '54322',
+    E2E_BASE_URL: 'http://127.0.0.1:4174',
+    VITE_SUPABASE_URL: 'http://127.0.0.1:54321',
+    E2E_TAXONOMY_DB_URL: 'postgresql://local:synthetic@127.0.0.1:54322/postgres',
+    VITE_SUPABASE_ANON_KEY: 'synthetic',
+    E2E_ADMIN_EMAIL: 'ci-admin@example.test',
+    E2E_ADMIN_PASSWORD: 'synthetic',
+    PGHOST: 'remote.invalid',
+    PGOPTIONS: '-c search_path=unsafe',
+    PGSERVICE: 'unsafe',
+  };
+  expect(localSnapshotRequired(local)).toBe(true);
+  const pg = localSnapshotSqlEnvironment(local);
+  expect(pg.PGHOSTADDR).toBe('127.0.0.1');
+  expect(pg.PGDATABASE).toBe('postgres');
+  expect(pg.PGOPTIONS).toBeUndefined();
+  expect(pg.PGSERVICE).toBeUndefined();
+  for (const change of [
+    { E2E_BASE_URL: 'https://remote.invalid' },
+    { VITE_SUPABASE_URL: 'https://remote.invalid' },
+    { E2E_TAXONOMY_DB_URL: '' },
+    { E2E_TAXONOMY_DB_URL: 'postgresql://local:synthetic@remote.invalid:54322/postgres' },
+    { E2E_TAXONOMY_DB_URL: local.E2E_TAXONOMY_DB_URL + '?host=remote.invalid' },
+    { E2E_TAXONOMY_DB_URL: local.E2E_TAXONOMY_DB_URL.replace('/postgres', '/host%3Dremote.invalid') },
+    { QG_CI_LOCAL_DB_PORT: '54323' },
+  ]) {
+    expect(() => localSnapshotSqlEnvironment({ ...local, ...change })).toThrow();
+  }
 });

@@ -1,5 +1,6 @@
 import { algoliaAutocomplete, algoliaSearch, pilotKey } from "./algolia";
 import { supportsPilotFilters } from "./pilotSearch";
+import { directoryScopeRequiresLiveRead } from "./directorySearch";
 import { FACET_QUERY_FIELDS, typesenseAutocomplete, typesenseConversation, typesenseFacetQuery, typesenseHybrid, typesenseSearch, typesenseSimilar, typesenseTarget } from "./typesense";
 import { syncTypesense } from "./typesenseSync";
 import { syncTypesenseSemantic } from "./typesenseSemanticSync";
@@ -364,7 +365,7 @@ async function handleSearchOnce(request: Request, env: Env, ctx: ExecutionContex
 		const fqQuery = typeof body.query === "string" && body.query.trim() ? body.query.trim().slice(0, MAX_QUERY_LEN) : "*";
 		const fqTypes = [...new Set([ff.value.type, ...(ff.value.types ?? [])]
 			.flatMap((type) => type ? [INDEX_TO_PG_TYPE[INDEX_MAP[type]]] : []).filter(Boolean))] as string[];
-		const values = target && (target.structured ? supportsStructuredFilters(ff.value, 1, 0) : supportsPilotFilters(ff.value, 1, 0))
+		const values = target && !directoryScopeRequiresLiveRead(fqTypes) && (target.structured ? supportsStructuredFilters(ff.value, 1, 0) : supportsPilotFilters(ff.value, 1, 0))
 			? await typesenseFacetQuery(env, target, fqQuery, fqTypes, ff.value, field, prefix).catch(() => null)
 			: null;
 		return json(values
@@ -402,7 +403,7 @@ async function handleSearchOnce(request: Request, env: Env, ctx: ExecutionContex
 		// is the primary path for the "Search everything tagged X" hierarchy bridge.
 		const bExpandedTags = await expandTagsWithNarrower(env, bFilters.tags);
 		const typesense = typesenseTarget(request, env, authed);
-		if (typesense?.structured && supportsStructuredFilters(bFilters, bHppR.value, bPageR.value)) {
+		if (typesense?.structured && !directoryScopeRequiresLiveRead(bPgTypes) && supportsStructuredFilters(bFilters, bHppR.value, bPageR.value)) {
 			const result = await typesenseSearch(env, typesense, "*", bPgTypes, {
 				...bFilters, tags: bExpandedTags,
 			}, bHppR.value, bPageR.value, false, DEFAULT_PER_TYPE).catch(() => null);
@@ -521,15 +522,15 @@ async function handleSearchOnce(request: Request, env: Env, ctx: ExecutionContex
 	const supported = typesense?.structured
 		? supportsStructuredFilters(filters, hitsPerPage, page)
 		: supportsPilotFilters(filters, hitsPerPage, page);
-	if ((typesense || algolia) && (!facetsOnly || typesense?.structured) && supported) {
+	const types = [...new Set([filters.type, ...(filters.types ?? [])]
+		.flatMap((type) => type ? [INDEX_TO_PG_TYPE[INDEX_MAP[type]]] : [])
+		.filter(Boolean))];
+	if (!directoryScopeRequiresLiveRead(types) && (typesense || algolia) && (!facetsOnly || typesense?.structured) && supported) {
 		const pilotCity = await detectedCityP;
 		const pilotFilters = { ...filters, ...(pilotCity ? { city: pilotCity } : {}),
 			...(typesense?.structured && filters.tags?.length
 				? { tags: await expandTagsWithNarrower(env, filters.tags) } : {}),
 		};
-		const types = [...new Set([filters.type, ...(filters.types ?? [])]
-			.flatMap((type) => type ? [INDEX_TO_PG_TYPE[INDEX_MAP[type]]] : [])
-			.filter(Boolean))];
 		const useHybrid = typesense?.structured && env.TYPESENSE_SEMANTIC_KEY && page === 0
 			&& !facetsOnly && !filters.distinct && (!filters.sort || filters.sort === "relevance") && groupBy !== "type"
 			&& new URL(request.url).searchParams.get("search_mode") === "hybrid";
@@ -1374,7 +1375,8 @@ async function handleSimilar(request: Request, env: Env, cors: HeadersInit): Pro
 
 	const includeGated = await isAuthenticatedRequest(request, env);
 	const forceTypesense = new URL(request.url).searchParams.get("search_engine") === "typesense";
-	const typesense = includeGated || !forceTypesense ? null : typesenseTarget(request, env, false);
+	const typesense = includeGated || !forceTypesense || directoryScopeRequiresLiveRead([entity_type]) || directoryScopeRequiresLiveRead(content_types)
+		? null : typesenseTarget(request, env, false);
 	const neighbours = typesense
 		? await typesenseSimilar(env, typesense, entity_type, entity_id, content_types, limit).catch(() => [])
 		: [];
@@ -1427,6 +1429,7 @@ async function handleConversation(request: Request, env: Env, ctx: ExecutionCont
 	if (!query.ok) return errorResponse(query, cors);
 	const types = validEntityTypeArray(body.types ?? [], "types");
 	if (!types.ok) return errorResponse(types, cors);
+	if (directoryScopeRequiresLiveRead(types.value)) return searchUnavailable(cors);
 	let conversationId: string | undefined;
 	if (body.conversationId !== undefined) {
 		const id = validUuid(body.conversationId, "conversationId");
@@ -1602,7 +1605,7 @@ async function handleAutocomplete(request: Request, env: Env, cors: HeadersInit)
 	const typesense = typesenseTarget(request, env, autocompleteAuthed);
 	const algolia = pilotKey(request, env);
 	const backend = typesense ? "typesense" : "algolia";
-	if (typesense || algolia) {
+	if (!directoryScopeRequiresLiveRead(pgTypes) && (typesense || algolia)) {
 		const suggestions = await (typesense
 			? typesenseAutocomplete(env, typesense, q, pgTypes, limit)
 			: algoliaAutocomplete(env, algolia!, q, pgTypes, limit)).catch((error: Error) => {

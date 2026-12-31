@@ -266,7 +266,7 @@ describe("NAS Typesense pilot", () => {
 			return Response.json([{ objectID: entityId, title: "Zurich", type: "city" }]);
 		}));
 		const response = await worker.fetch(new Request("https://search.queer.guide/autocomplete", {
-			method: "POST", headers: { "content-type": "application/json" }, body: '{"query":"zur"}',
+			method: "POST", headers: { "content-type": "application/json" }, body: '{"query":"zur","types":["city"]}',
 		}), { ...env, TYPESENSE_PUBLIC_KEY: "public-scope", TYPESENSE_NAS: { fetch: fetchNas } as unknown as Fetcher }, {} as ExecutionContext);
 		expect(fetchNas).toHaveBeenCalledOnce();
 		expect(JSON.parse(String(fetchNas.mock.calls[0][1]?.body)).searches[0].prefix).toBe(true);
@@ -342,6 +342,18 @@ describe("NAS Typesense pilot", () => {
 		expect(fetchSource).toHaveBeenCalledTimes(2);
 		expect(result).toEqual(expect.objectContaining({ answer: "Zürich is in Switzerland.", conversationId, sources: [expect.objectContaining({ id: entityId })] }));
 		expect(result).not.toHaveProperty("conversation_history");
+	});
+
+
+	it("never sends a stale directory candidate to the model for an explicit non-directory scope", async () => {
+		const hiddenId = "venue:00000000-0000-0000-0000-000000000002";
+		const hits = [{ document: { [PUBLIC_COLLECTION]: { id: hiddenId, entityId: hiddenId.split(":")[1], type: "venue", title: "Hidden fixture" } } }];
+		const fetchNas = vi.fn().mockResolvedValueOnce(Response.json({ results: [{ hits, found: 1 }] }));
+		vi.stubGlobal("fetch", vi.fn(async () => Response.json([{ doc_id: hiddenId }])));
+		const configured = { ...env, TYPESENSE_SEMANTIC_KEY: "semantic", TYPESENSE_CONVERSATION_MODEL: "pilot",
+			TYPESENSE_NAS: { fetch: fetchNas } as unknown as Fetcher };
+		await expect(typesenseConversation(configured, "Where is Zurich?", Array<number>(1024).fill(0.02), ["city"])).resolves.toBeNull();
+		expect(fetchNas).toHaveBeenCalledOnce();
 	});
 
 	it("syncs public upserts and removals, acknowledges committed revisions and records rejected ones", async () => {
