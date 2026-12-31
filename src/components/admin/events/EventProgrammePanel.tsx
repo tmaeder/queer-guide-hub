@@ -99,7 +99,10 @@ export function EventProgrammePanel({ eventId }: { eventId: string }) {
         p_event_id: eventId,
       });
       if (error) throw error;
-      return (data ?? { umbrella: null, children: [] }) as ProgrammeResponse;
+      if (data == null) return { umbrella: null, children: [] };
+      const programme = data as ProgrammeResponse;
+      if (!Array.isArray(programme.children)) throw new Error('Invalid event programme');
+      return programme;
     },
   });
 

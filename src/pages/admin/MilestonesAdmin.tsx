@@ -1,4 +1,3 @@
-import { ContentBullet } from '@/components/cms/ContentBullet';
 import { useState } from 'react';
 import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
 import { ContentListPanel } from '@/components/cms/ContentListPanel';
@@ -26,12 +25,7 @@ export default function MilestonesAdmin() {
         suppress its own — otherwise the route renders TWO h1s. */}
       <AdminArchetypeHeader
         className="mb-0"
-        title={
-          <span className="flex items-center gap-4">
-            <ContentBullet id="milestones" size={38} />
-            Milestones
-          </span>
-        }
+        title="Milestones"
         actions={<MilestoneDiscoveryButton onComplete={() => setRefreshKey((k) => k + 1)} />}
       />
 
