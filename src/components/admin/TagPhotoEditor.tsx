@@ -81,6 +81,7 @@ function TagPhotoForm({
   const { data: proposals = 0 } = useTagPhotoProposalCount(tagId);
   const save = useSaveTagPhoto(tagId);
   const [draft, setDraft] = useState<Draft>(() => draftFrom(photo));
+  const [uploadedUrl, setUploadedUrl] = useState('');
   const [confirmRemove, setConfirmRemove] = useState(false);
   const formId = useId();
 
@@ -123,25 +124,39 @@ function TagPhotoForm({
 
   return (
     <div className="space-y-6">
-      {hasPhoto ? (
-        <figure className="m-0 overflow-hidden rounded-element bg-surface-container-high">
-          <img
-            src={photo.image_url!}
-            alt={photo.image_alt ?? ''}
-            className="mx-auto max-h-64 w-full object-contain"
-          />
-          <figcaption className="px-4 py-2">
-            <ImageCredit
-              attribution={photo.image_attribution}
-              license={photo.image_license}
-              source={photo.image_source}
+      <div className="flex flex-wrap items-center gap-4">
+        {hasPhoto ? (
+          <figure className="m-0 min-w-0 max-w-full space-y-1">
+            <img
+              src={photo.image_url!}
+              alt={photo.image_alt ?? ''}
+              className="h-auto max-h-32 max-w-full rounded-element"
             />
-          </figcaption>
-        </figure>
-      ) : (
-        <AdminEmpty noun="photo" />
-      )}
+            <figcaption className="min-w-0 break-words">
+              <ImageCredit
+                attribution={photo.image_attribution}
+                license={photo.image_license}
+                source={photo.image_source}
+              />
+            </figcaption>
+          </figure>
+        ) : (
+          <AdminEmpty noun="photo" />
+        )}
 
+        <div className="min-w-0 flex-[1_1_12rem]">
+          <ImageUpload
+            id={`${formId}-upload`}
+            label={hasPhoto ? 'Upload a new photo' : 'Upload a photo'}
+            alt={draft.alt}
+            value={uploadedUrl === draft.url ? uploadedUrl : undefined}
+            onValueChange={(url) => {
+              setUploadedUrl(url);
+              set('url', url);
+            }}
+          />
+        </div>
+      </div>
       {proposals > 0 && (
         <p className="text-sm">
           {proposals === 1 ? '1 suggested photo' : `${proposals} suggested photos`} waiting for
@@ -153,13 +168,6 @@ function TagPhotoForm({
       )}
 
       <div className="space-y-4">
-        <ImageUpload
-          id={`${formId}-upload`}
-          label={hasPhoto ? 'Upload a new photo' : 'Upload a photo'}
-          value={draft.url || undefined}
-          onValueChange={(url) => set('url', url)}
-        />
-
         <div className="space-y-2">
           <Label htmlFor={`${formId}-url`}>Or paste a photo address</Label>
           <Input
