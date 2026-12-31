@@ -1,3 +1,4 @@
+import { fitPhotoRows } from '@/components/ui/photoGrid';
 /**
  * ExternalImageSearch
  * Tabbed search panel for external image sources: Stock Photos (Pexels + Unsplash)
@@ -170,7 +171,7 @@ export default function ExternalImageSearch({
 
         {displayResults.length > 0 && (
           <>
-            <div className="grid grid-cols-3 gap-2 m-0">
+            <div className="flex flex-wrap items-start gap-2 m-0" onLoadCapture={fitPhotoRows}>
               {displayResults.map((image) => {
                 const isSelected = selectedId === image.id;
 
@@ -191,7 +192,7 @@ export default function ExternalImageSearch({
                     role="button"
                     tabIndex={0}
                     aria-pressed={isSelected}
-                    className={`cursor-pointer rounded-element overflow-hidden relative bg-muted hover:border-muted ${
+                    className={`min-w-0 flex-[1_1_7rem] cursor-pointer rounded-element overflow-hidden relative hover:border-muted ${
                       isSelected ? 'border-primary hover:border-primary' : 'border-transparent'
                     }`}
                   >
@@ -199,8 +200,7 @@ export default function ExternalImageSearch({
                       src={image.thumbnail}
                       alt={image.alt}
                       loading="lazy"
-                      style={{ width: '100%', height: 140, objectFit: 'contain' }}
-                      className="block"
+                      className="block h-auto w-full"
                     />
 
                     {/* Selected checkmark */}
@@ -267,7 +267,7 @@ export default function ExternalImageSearch({
             />
             <div className="flex-1 min-w-0">
               <p className="text-xs font-semibold block truncate">{selectedImage.photographer}</p>
-              <div className="flex flex-row gap-1 items-center">
+              <div className="flex flex-wrap gap-1 items-center">
                 {selectedImage.license && (
                   <Badge variant="outline" className="h-[18px] text-2xs">
                     {selectedImage.license}

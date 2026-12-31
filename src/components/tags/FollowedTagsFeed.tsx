@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -72,7 +73,7 @@ export function FollowedTagsFeed({ className }: { className?: string }) {
       </div>
 
       {feed.length > 0 && (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div ref={packPhotoGrid} className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {feed.map((item) => {
             const href = hrefForEntity({ type: item.type, slug: item.slug, title: item.title });
             const fallback = getFallbackImage(fallbackTheme(item.type), item.id);
@@ -87,14 +88,14 @@ export function FollowedTagsFeed({ className }: { className?: string }) {
                 to={href}
                 className="group flex flex-col overflow-hidden rounded-element bg-surface-container no-underline text-inherit transition-colors"
               >
-                <div className="relative aspect-[4/3] w-full bg-muted">
+                <div className="relative w-full">
                   <img
                     src={img}
                     alt=""
                     role="presentation"
                     loading="lazy"
                     referrerPolicy="no-referrer"
-                    className="absolute inset-0 h-full w-full object-contain"
+                    className="block aspect-[auto_4/3] h-auto max-h-96 w-full object-contain"
                     onError={(e) => {
                       if (e.currentTarget.src !== fallback) e.currentTarget.src = fallback;
                     }}

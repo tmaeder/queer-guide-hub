@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TrackLoader } from '@/components/transit/TrackLoader';
@@ -316,7 +317,7 @@ export function PhotoGallery({
                             <img
                               src={previewUrl}
                               alt={t('settings.photos.previewAlt', { defaultValue: 'Preview' })}
-                              className="w-full h-48 object-contain rounded-element"
+                              className="mx-auto max-w-full h-auto max-h-80 object-contain rounded-element"
                             />
                           )}
                         </div>
@@ -448,12 +449,12 @@ export function PhotoGallery({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+          <div ref={packPhotoGrid} className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
             {photos.map((photo) => (
               <div key={photo.id} className="relative group">
                 <button
                   type="button"
-                  className="aspect-square overflow-hidden rounded-element bg-muted cursor-pointer w-full p-0 border-0 block"
+                  className="relative aspect-square overflow-hidden rounded-element bg-muted has-[img]:aspect-auto has-[img]:bg-transparent cursor-pointer w-full p-0 border-0 block"
                   aria-label={
                     photo.caption || t('settings.photos.open', { defaultValue: 'Open photo' })
                   }
@@ -478,7 +479,7 @@ export function PhotoGallery({
                         photo.caption ||
                         t('settings.photos.photoAlt', { defaultValue: 'User photo' })
                       }
-                      className="w-full h-full object-contain"
+                      className="w-full h-auto max-h-80 object-contain"
                       fallback={
                         <span className="flex h-full w-full items-center justify-center p-2 text-center text-xs text-muted-foreground">
                           {t('settings.photos.hiddenByFilter', {

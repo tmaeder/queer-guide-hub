@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { KnowledgeCover } from '@/components/knowledge/KnowledgeSectionIntro';
 import { useLocation, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -36,6 +37,7 @@ const GROUPS = [
 ] as const;
 
 const BROWSE_PARAMS = [
+  'format',
   'q',
   'cat',
   'category',
@@ -126,6 +128,21 @@ function KnowledgeLanding() {
         </KnowledgeCover>
       </PageContainer>
       <PageContainer>
+        <div className="mb-6 flex flex-wrap gap-4">
+          {(['article', 'glossary', 'reference'] as const).map((key) => (
+            <LocalizedLink
+              key={key}
+              className="inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"
+              to={'/tags?format=' + key}
+            >
+              {t(
+                'knowledge.formats.' + key,
+                { article: 'Articles', glossary: 'Glossary', reference: 'Reference' }[key],
+              )}
+              <TransitIcon name="arrow-right" size={16} />
+            </LocalizedLink>
+          ))}
+        </div>
         <nav
           id="knowledge-sections"
           aria-label={t('knowledge.navigation', 'Knowledge sections')}
@@ -134,28 +151,28 @@ function KnowledgeLanding() {
           <h2 className="mb-6 font-sans text-headline font-bold tracking-tight leading-tight md:text-display">
             {t('knowledge.exploreSections', 'Explore sections')}
           </h2>
-          <div className="grid items-start gap-6 lg:grid-cols-3">
+          <div ref={packPhotoGrid} className="grid items-start gap-6 lg:grid-cols-3">
             {GROUPS.map((group) => (
               <section
                 key={group.key}
                 id={'knowledge-' + group.key}
-                className="scroll-mt-24 min-w-0"
+                className="scroll-mt-24 flex min-w-0 flex-col"
               >
                 <h3
                   className={`mb-4 break-words rounded-container px-4 py-4 font-sans font-bold tracking-tight text-title leading-tight text-black ${group.color}`}
                 >
                   {t(`knowledge.directory.${group.key}`, group.label)}
                 </h3>
-                <ul className="m-0 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-1">
+                <ul className="m-0 grid flex-1 list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-1">
                   {group.sections.map((id) => {
                     const section = KNOWLEDGE_SECTIONS.find((item) => item.id === id)!;
                     const photo = KNOWLEDGE_PHOTOS_BY_SECTION[id];
                     return (
                       <li key={id} className="min-w-0 rounded-panel bg-card">
-                        <figure className="m-0">
+                        <figure className="m-0 flex h-full flex-col justify-between">
                           <LocalizedLink
                             to={section.to}
-                            className={`group rounded-panel text-foreground no-underline ${photo.portrait ? 'grid grid-cols-[38%_1fr] items-center' : 'block'}`}
+                            className={`group rounded-panel text-foreground no-underline ${photo.portrait ? 'grid flex-1 grid-cols-[38%_1fr] items-center' : 'block'}`}
                           >
                             <Image
                               src={`/images/knowledge/${photo.file}.webp`}
@@ -170,9 +187,11 @@ function KnowledgeLanding() {
                               fallbackEntityType="default"
                               fallbackKey={photo.file}
                             />
-                            <div className="min-w-0 break-words px-4 pt-4 xl:px-6">
+                            <div className="min-w-0 break-words px-4 pt-4">
                               <div className="flex items-start justify-between gap-2">
-                                <h4 className="font-sans font-bold text-title tracking-tight leading-tight underline-offset-4 group-hover:underline">
+                                <h4
+                                  className={`min-w-0 [overflow-wrap:anywhere] font-sans font-bold tracking-tight leading-tight underline-offset-4 group-hover:underline ${photo.portrait ? 'text-body-lg' : 'text-title'}`}
+                                >
                                   {t(`knowledge.sections.${id}.label`, section.label)}
                                 </h4>
                                 <TransitIcon

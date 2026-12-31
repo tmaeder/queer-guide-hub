@@ -1,3 +1,4 @@
+import { fitPhotoRows } from '@/components/ui/photoGrid';
 import React, { useState, useMemo, useCallback } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -9,7 +10,7 @@ import MediaPickerDialog from '@/components/cms/media/MediaPickerDialog';
 /**
  * Multiple images field for the 'images' type.
  * Value is string[] of image URLs.
- * Shows thumbnails in a grid with remove buttons.
+ * Shows rows of proportional thumbnails with remove buttons.
  * "Add" button prompts for a URL via an inline input.
  */
 export function ImagesField({ field, value, onChange, error, disabled }: FieldProps) {
@@ -73,13 +74,12 @@ export function ImagesField({ field, value, onChange, error, disabled }: FieldPr
 
   return (
     <FieldWrapper field={field} error={error}>
-      {/* Image grid */}
       {images.length > 0 && (
-        <div className="grid grid-cols-3 gap-2 mb-2">
+        <div className="flex flex-wrap items-start gap-2 mb-2" onLoadCapture={fitPhotoRows}>
           {images.map((url, index) => (
             <div
               key={`${url}-${index}`}
-              className="relative group rounded-element border border-input overflow-hidden bg-muted/30"
+              className="relative group min-w-0 flex-[1_1_7rem] rounded-element overflow-hidden"
             >
               {failedImages.has(url) ? (
                 <div className="w-full h-24 flex items-center justify-center text-muted-foreground">
@@ -90,14 +90,14 @@ export function ImagesField({ field, value, onChange, error, disabled }: FieldPr
                   src={url}
                   alt={`${field.label} ${index + 1}`}
                   role="presentation"
-                  className="w-full h-24 object-contain"
+                  className="block h-auto w-full"
                   onError={() => handleImageError(url)}
                 />
               )}
 
               {/* Overlay controls */}
               {!disabled && (
-                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center gap-1 opacity-0 group-hover:opacity-100">
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex flex-wrap items-center justify-center gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
                   {/* Move left */}
                   {index > 0 && (
                     <button

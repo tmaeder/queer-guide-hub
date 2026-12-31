@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import * as React from 'react';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 
@@ -21,6 +22,7 @@ import { useWindowVirtualizer } from '@tanstack/react-virtual';
 
 interface VirtualizedGridProps<T> {
   items: T[];
+  packPhotos?: boolean;
   columns: number;
   /** The surface's existing grid classes, applied per virtual row. */
   rowClassName: string;
@@ -35,6 +37,7 @@ interface VirtualizedGridProps<T> {
 
 function GridContent<T>({
   items,
+  packPhotos = false,
   columns,
   rowClassName,
   estimateRowHeight,
@@ -48,21 +51,31 @@ function GridContent<T>({
   const listRef = React.useCallback((el: HTMLDivElement | null) => {
     if (el) setScrollMargin(el.offsetTop);
   }, []);
-  const rowCount = Math.ceil(items.length / Math.max(1, columns));
+  // Window complete photo groups so the final column ends stay aligned even
+  // after loading more results. Fold a short tail into the preceding group.
+  const photos = packPhotos && columns > 1;
+  const rowsPerGroup = photos ? 3 : 1;
+  const groupSize = Math.max(1, columns) * rowsPerGroup;
+  const groupCount = photos
+    ? Math.max(1, Math.floor((items.length + columns) / groupSize))
+    : Math.ceil(items.length / groupSize);
+  const endOfGroup = (index: number) =>
+    index === groupCount - 1 ? items.length : (index + 1) * groupSize;
 
   const virtualizer = useWindowVirtualizer({
     // Plain grids need neither window observations nor the initial scroll read.
     // Keep the hook mounted so crossing the threshold is safe in either direction.
     enabled: virtualize,
-    count: rowCount,
-    estimateSize: () => estimateRowHeight,
-    overscan,
+    count: groupCount,
+    estimateSize: (index) =>
+      estimateRowHeight * Math.ceil((endOfGroup(index) - index * groupSize) / Math.max(1, columns)),
+    overscan: Math.ceil(overscan / rowsPerGroup),
     scrollMargin,
   });
 
   if (!virtualize) {
     return (
-      <div className={rowClassName}>
+      <div ref={photos ? packPhotoGrid : undefined} className={rowClassName}>
         {items.map((item, i) => (
           <React.Fragment key={itemKey(item, i)}>{renderItem(item, i)}</React.Fragment>
         ))}
@@ -80,14 +93,20 @@ function GridContent<T>({
         }}
       >
         {virtualizer.getVirtualItems().map((vRow) => {
-          const start = vRow.index * columns;
-          const rowItems = items.slice(start, start + columns);
+          const start = vRow.index * groupSize;
+          const content = items
+            .slice(start, endOfGroup(vRow.index))
+            .map((item, i) => (
+              <React.Fragment key={itemKey(item, start + i)}>
+                {renderItem(item, start + i)}
+              </React.Fragment>
+            ));
           return (
             <div
               key={vRow.key}
               ref={virtualizer.measureElement}
               data-index={vRow.index}
-              className={rowClassName}
+              className={photos ? undefined : rowClassName}
               style={{
                 position: 'absolute',
                 top: 0,
@@ -96,11 +115,13 @@ function GridContent<T>({
                 transform: `translateY(${vRow.start - virtualizer.options.scrollMargin}px)`,
               }}
             >
-              {rowItems.map((item, i) => (
-                <React.Fragment key={itemKey(item, start + i)}>
-                  {renderItem(item, start + i)}
-                </React.Fragment>
-              ))}
+              {photos ? (
+                <div ref={packPhotoGrid} className={rowClassName}>
+                  {content}
+                </div>
+              ) : (
+                content
+              )}
             </div>
           );
         })}

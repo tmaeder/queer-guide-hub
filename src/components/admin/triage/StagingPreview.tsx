@@ -196,17 +196,16 @@ export function StagingPreview({
       )}
       {/* Image gallery */}
       {!news && hero && (
-        <div className="px-4 pt-2 space-y-2">
-          {}
+        <div className="flex flex-wrap items-center gap-4 px-4 pt-2">
           <img
             src={hero}
             alt={item.title}
             loading="lazy"
-            className="aspect-[4/3] w-40 rounded-element bg-muted object-contain"
+            className="h-auto max-h-60 w-auto max-w-full rounded-element"
             onError={() => setBroken((prev) => new Set(prev).add(hero))}
           />
           {images.length > 1 && (
-            <div className="flex gap-2 overflow-x-auto">
+            <div className="flex flex-1 basis-32 flex-wrap items-center gap-2">
               {images.map((url, i) => (
                 <button
                   key={url}
@@ -214,12 +213,11 @@ export function StagingPreview({
                   onClick={() => setHeroIdx(i)}
                   className={`shrink-0 border rounded-element overflow-hidden ${i === heroIdx ? 'border border-border-hairline' : 'border-border'}`}
                 >
-                  {}
                   <img
                     src={url}
                     alt=""
                     loading="lazy"
-                    className="h-12 w-16 object-contain"
+                    className="h-auto w-auto max-h-12 max-w-16"
                     onError={() => setBroken((prev) => new Set(prev).add(url))}
                   />
                 </button>

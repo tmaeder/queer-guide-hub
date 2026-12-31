@@ -472,6 +472,16 @@ describe('TagDetail — page', () => {
     expect(lastMeta()?.title).not.toMatch(/loading/i);
   });
 
+  it('keeps adult community references off public articles until age affirmation', async () => {
+    tagReferences = [
+      { source_type: 'editorial', source_url: 'https://fetlife.com/kinktionary/terms' },
+    ];
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Bear' });
+    expect(document.querySelector('a[href*="fetlife.com"]')).toBeNull();
+    expect(screen.queryByText(/fetlife/i)).toBeNull();
+  });
+
   it('cites an external source by host, and links out to it', async () => {
     // The label is derived from the URL rather than printed from
     // `claim_summary`, so an unvetted row cannot put prose on the page.

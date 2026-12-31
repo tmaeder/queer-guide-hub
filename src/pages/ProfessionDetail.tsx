@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useState, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -336,7 +337,10 @@ export default function ProfessionDetail() {
           )}
           {shown.length > 0 ? (
             view === 'cards' ? (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div
+                ref={packPhotoGrid}
+                className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+              >
                 {shown.map((personality) => {
                   const asset = imageAssets.get(personality.id);
                   return (

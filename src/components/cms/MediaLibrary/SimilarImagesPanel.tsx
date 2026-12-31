@@ -57,7 +57,7 @@ export function SimilarImagesPanel({ assetId }: { assetId: string }) {
                 <Link
                   key={row.id}
                   to={`/admin/media/${row.id}`}
-                  className="group relative block aspect-square overflow-hidden rounded-element border border-border"
+                  className="group relative block self-start overflow-hidden rounded-element border border-border"
                   title={`Hamming distance ${row.distance}`}
                 >
                   {thumb ? (
@@ -65,12 +65,12 @@ export function SimilarImagesPanel({ assetId }: { assetId: string }) {
                       src={thumb}
                       alt=""
                       loading="lazy"
-                      className="h-full w-full object-contain"
+                      className="h-auto max-h-64 w-full object-contain"
                     />
                   ) : (
-                    <div className="h-full w-full bg-muted" />
+                    <div className="aspect-square w-full bg-muted" />
                   )}
-                  <Badge variant="secondary" className="absolute bottom-1 right-1 text-2xs">
+                  <Badge variant="secondary" className="m-1 text-2xs">
                     Δ{row.distance}
                   </Badge>
                 </Link>

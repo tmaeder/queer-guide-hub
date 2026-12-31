@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useSignedMediaUrl } from '@/hooks/useSignedMediaUrl';
 import { sanitizeSvg } from '@/lib/sanitize';
 import { useNavigate } from 'react-router';
@@ -68,7 +69,15 @@ function ThumbImage({ item, size = 'full' }: { item: UnifiedMediaItem; size?: 'f
       src={url}
       alt={item.display_name}
       role="presentation"
-      className="w-full h-full object-contain"
+      width={item.width || undefined}
+      height={item.height || undefined}
+      className={
+        size === 'sm'
+          ? 'h-auto max-h-full w-full rounded-element object-contain'
+          : item.width && item.height
+            ? 'block h-auto max-h-[65svh] w-full object-contain'
+            : 'block h-auto max-h-[65svh] w-full object-contain aspect-[auto_4/3]'
+      }
       loading="lazy"
       onError={() => setErroredUrl(url)}
     />
@@ -124,14 +133,17 @@ export function MediaGrid(props: MediaGridProps) {
 
   if (viewMode === 'grid') {
     return (
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+      <div
+        ref={packPhotoGrid}
+        className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
+      >
         {items.map((item) => (
           <Card
             key={item.id}
-            className="cursor-pointer group overflow-hidden"
+            className="cursor-pointer group overflow-hidden photo-summary"
             onClick={() => navigate(`/admin/media/${item.id}`)}
           >
-            <div className="relative aspect-square bg-muted">
+            <div className="relative aspect-square bg-muted has-[img]:aspect-auto has-[img]:bg-transparent">
               {item.mime_type.startsWith('image/') ? (
                 <ThumbImage item={item} />
               ) : (
@@ -220,7 +232,7 @@ export function MediaGrid(props: MediaGridProps) {
             </div>
           )}
 
-          <div className="w-12 h-12 bg-muted flex-shrink-0 overflow-hidden">
+          <div className="flex size-12 shrink-0 items-center overflow-hidden">
             {item.mime_type.startsWith('image/') ? (
               <ThumbImage item={item} size="sm" />
             ) : (

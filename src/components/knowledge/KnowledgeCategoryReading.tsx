@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import type { CategoryTreeNode, CentralizedTag } from '@/hooks/useCentralizedTags';
@@ -89,9 +90,12 @@ export function KnowledgeCategoryReading({
           >
             {t('knowledge.editorial.explore', 'Explore by subject')}
           </h2>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div ref={packPhotoGrid} className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {groups.map(({ category, articles }) => (
-              <div key={category.id} className="min-w-0 rounded-panel bg-card p-4 md:p-8">
+              <div
+                key={category.id}
+                className="flex flex-col min-w-0 rounded-panel bg-card p-4 md:p-8"
+              >
                 <KnowledgePhoto photo={KNOWLEDGE_CATEGORY_PHOTOS[category.slug] ?? photo} />
                 <h3 className="break-words font-sans font-bold tracking-tight text-headline">
                   <LocalizedLink
@@ -102,7 +106,7 @@ export function KnowledgeCategoryReading({
                     <TransitIcon name="arrow-right" size={20} className="shrink-0" />
                   </LocalizedLink>
                 </h3>
-                <ul className="m-0 list-none p-0">
+                <ul className="m-0 flex flex-1 flex-col justify-evenly list-none p-0">
                   {articles.slice(0, 3).map((tag) => (
                     <li key={tag.id}>
                       <ReadingLink tag={tag} />

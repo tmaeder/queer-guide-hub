@@ -249,7 +249,7 @@ export function ShareTripDialog({ open, onClose, tripId }: Props) {
                                       {' '}
                                       ·{' '}
                                       {t('trips.share.views7d', {
-                                        defaultValue: '{{count}} this week',
+                                        defaultValue: '{{count}} in the last 7 days',
                                         count: stats.views7d,
                                       })}
                                     </span>

@@ -56,7 +56,7 @@ import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { KnowledgeEditorialPanel } from './KnowledgeEditorialPanel';
 import { PersonalityManualReceipts } from './PersonalityManualReceipts';
 import { PersonalityPublicationRequest } from './PersonalityPublicationRequest';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
 /** Map field groups to Lucide icons for tab labels */
 const fieldGroupIcons: Record<FieldGroup, React.ElementType> = {
@@ -195,6 +195,7 @@ function CMSEditorBody({
     save,
     reset,
     refresh,
+    retryLoad,
     setActiveGroup,
     metadata,
     metadataStatus,
@@ -415,6 +416,7 @@ function CMSEditorBody({
       <div className="flex items-center justify-center h-full p-8">
         <Alert variant="destructive">
           <AlertDescription>{state.errors._load}</AlertDescription>
+          <button type="button" className="min-h-11 underline" onClick={retryLoad}>Retry loading</button>
         </Alert>
       </div>
     );
@@ -574,10 +576,7 @@ function CMSEditorBody({
                   </TabsTrigger>
                 )}
               </TabsList>
-            </Tabs>
-
-            {/* Field grid */}
-            <div className="p-4 sm:p-6">
+            <TabsContent value={editorialActive ? 'editorial' : state.activeGroup} className="mt-0 p-4 sm:p-6">
               {editorialActive ? (
                 <>
                   {state.isDirty && (
@@ -682,7 +681,8 @@ function CMSEditorBody({
                   ))}
                 </>
               )}
-            </div>
+            </TabsContent>
+            </Tabs>
           </div>
           {!editorialActive && state.itemId && accordionPanels.length > 0 && (
             <Accordion type="multiple" className="mt-6 rounded-container bg-card p-4">

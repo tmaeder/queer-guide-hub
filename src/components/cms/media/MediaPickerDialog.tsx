@@ -1,3 +1,4 @@
+import { fitPhotoRows } from '@/components/ui/photoGrid';
 /**
  * MediaPickerDialog
  * Reusable dialog for browsing and selecting media items from the CMS media library
@@ -352,7 +353,7 @@ export default function MediaPickerDialog({
               )}
 
               {!loading && media.length > 0 && (
-                <div className="grid grid-cols-4 gap-4 m-0">
+                <div className="flex flex-wrap items-start gap-2 m-0" onLoadCapture={fitPhotoRows}>
                   {media.map((item) => {
                     const isSelected = selectedId === item.id;
                     const isImage = item.mime_type.startsWith('image/');
@@ -374,7 +375,7 @@ export default function MediaPickerDialog({
                         role="button"
                         tabIndex={0}
                         aria-pressed={isSelected}
-                        className={`cursor-pointer rounded-element overflow-hidden relative bg-muted hover:border-muted ${
+                        className={`min-w-0 flex-[1_1_7rem] cursor-pointer rounded-element overflow-hidden relative hover:border-muted ${
                           isSelected ? 'border-primary hover:border-primary' : 'border-transparent'
                         }`}
                       >
@@ -383,8 +384,7 @@ export default function MediaPickerDialog({
                             src={getMediaThumbnailUrl(item)}
                             alt={item.alt_text?.en || item.filename}
                             loading="lazy"
-                            style={{ width: '100%', height: 160, objectFit: 'contain' }}
-                            className="block"
+                            className="block h-auto w-full"
                           />
                         ) : (
                           <div
@@ -417,7 +417,7 @@ export default function MediaPickerDialog({
                             </TooltipTrigger>
                             <TooltipContent>{item.original_filename}</TooltipContent>
                           </Tooltip>
-                          <div className="flex flex-row gap-1 items-center">
+                          <div className="flex flex-wrap gap-1 items-center">
                             <span className="text-xs text-muted-foreground">
                               {formatFileSize(item.file_size)}
                             </span>

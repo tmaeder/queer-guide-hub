@@ -73,11 +73,20 @@ describe('TripWorkspaceHero', () => {
         statusLabel="Planning"
       />,
     );
-    const cover = container.querySelector('header > img')!;
-    expect(cover).toHaveClass('object-contain', 'h-auto');
-    expect(cover).not.toHaveClass('absolute');
-    expect(cover.parentElement).toHaveClass('lg:grid-cols-2');
+    const cover = container.querySelector('header img')!;
+    expect(cover).toHaveClass('object-contain', 'h-auto', 'w-full');
     expect(cover).toHaveAttribute('src', 'https://images.example/berlin.jpg');
+    expect(cover.parentElement).toHaveClass('w-full', 'overflow-hidden');
+    expect(cover.parentElement).toHaveAttribute('aria-hidden', 'true');
+    expect(cover.parentElement).not.toContainElement(
+      screen.getByRole('heading', { name: 'Berlin after dark' }),
+    );
+    expect(cover.parentElement).not.toContainElement(
+      screen.getByRole('link', { name: /choose a place to stay/i }),
+    );
+    expect(cover.parentElement).not.toContainElement(
+      screen.getByRole('button', { name: /trip actions/i }),
+    );
   });
 
   it('lets the owner delete the trip and then leaves its page', async () => {
@@ -105,8 +114,16 @@ describe('TripWorkspaceHero', () => {
   it('shows no trip actions to members who are not the owner', () => {
     authUser.current = { id: 'someone-else' };
     try {
-      renderWithProviders(
-        <TripWorkspaceHero trip={makeTrip()} dateRange={null} statusLabel="Planning" />,
+      const { container } = renderWithProviders(
+        <TripWorkspaceHero
+          trip={makeTrip({ cover_image_url: 'https://images.example/private-cover.jpg' })}
+          dateRange={null}
+          statusLabel="Planning"
+        />,
+      );
+      expect(container.querySelector('header img')).toHaveAttribute(
+        'src',
+        'https://images.example/private-cover.jpg',
       );
       expect(screen.queryByRole('button', { name: /trip actions/i })).not.toBeInTheDocument();
     } finally {

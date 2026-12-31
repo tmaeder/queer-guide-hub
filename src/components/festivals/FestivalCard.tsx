@@ -90,11 +90,11 @@ export const FestivalCard = memo(function FestivalCard({
     <CardHoverEffect className="h-full">
       <Card hoverable="group" className="flex h-full flex-col overflow-hidden">
         <Image
-          backdrop
           src={image}
           alt=""
           aspect="card"
           imageRole="cover"
+          frameClassName="has-[[data-fallback=station]]:grow"
           priority={priority}
           fallbackEntityType="event"
           fallbackIcon={FESTIVAL_TYPE_ICON[typeKey]}
@@ -137,8 +137,8 @@ export const FestivalCard = memo(function FestivalCard({
         <div
           className={
             image
-              ? 'flex flex-1 flex-col px-4 pb-4 group-has-[[data-fallback=station]]/card:pt-4'
-              : 'flex flex-1 flex-col p-4'
+              ? 'flex flex-1 flex-col justify-between px-4 pb-4 group-has-[[data-fallback=station]]/card:pt-4'
+              : 'flex flex-col p-4'
           }
         >
           {image && (
@@ -150,7 +150,7 @@ export const FestivalCard = memo(function FestivalCard({
           <p className="text-2xs font-semibold uppercase tracking-wide text-muted-foreground">
             {typeLabel}
           </p>
-          <h3 className="mt-1 line-clamp-2 text-title font-bold leading-tight">{festival.name}</h3>
+          <h3 className="mt-1 break-words text-title font-bold leading-tight">{festival.name}</h3>
           <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-13 font-bold tabular-nums">
             <Calendar size={14} className="shrink-0" aria-hidden />
             <span>
@@ -177,10 +177,10 @@ export const FestivalCard = memo(function FestivalCard({
           {place && (
             <p className="mt-1 flex min-w-0 items-center gap-1.5 text-13 text-muted-foreground">
               <MapPin size={14} className="shrink-0" aria-hidden />
-              <span className="truncate">{place}</span>
+              <span className="min-w-0 break-words">{place}</span>
             </p>
           )}
-          <div className="mt-auto flex items-center justify-between gap-2 pt-4 text-13 font-bold">
+          <div className="flex items-center justify-between gap-2 pt-4 text-13 font-bold">
             <span>
               {!datesUnannounced && edition?.programme_size
                 ? t('festivals.editionEvents', { count: edition.programme_size })

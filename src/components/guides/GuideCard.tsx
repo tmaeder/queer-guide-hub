@@ -117,16 +117,12 @@ export const GuideCard = memo(function GuideCard({
       className={
         isHero
           ? 'col-span-12 grid grid-cols-12 gap-6 rounded-container overflow-hidden bg-card'
-          : 'group group/card flex flex-col rounded-container overflow-hidden bg-card shadow-soft'
+          : 'group group/card flex flex-col rounded-container overflow-hidden bg-card shadow-soft photo-summary'
       }
     >
       <LocalizedLink
         to={detailUrl}
-        className={
-          isHero
-            ? 'col-span-12 md:col-span-7 relative block aspect-[16/10] md:aspect-auto bg-muted'
-            : 'relative block aspect-[16/9] overflow-hidden bg-muted'
-        }
+        className={`relative block overflow-hidden ${isHero ? 'col-span-12 md:col-span-7 self-center' : ''} ${hasHero ? '' : 'aspect-[16/9] w-full grow bg-muted'}`}
         aria-label={`${t('guides.card.open', 'Open guide:')} ${guide.title}`}
       >
         {hasHero ? (
@@ -148,7 +144,7 @@ export const GuideCard = memo(function GuideCard({
             // didn't. Same failure `BrandMark` hit with mirrored logos: the
             // fallback has to be armed on `onError`, not just on a null field.
             onError={() => setHeroFailed(true)}
-            className="absolute inset-0 size-full object-contain"
+            className="block aspect-[auto_16/9] h-auto max-h-[32rem] w-full object-contain"
           />
         ) : (
           // Drawn, not captioned. This branch is the common case, not the edge:
@@ -167,13 +163,15 @@ export const GuideCard = memo(function GuideCard({
           isHero
             ? 'col-span-12 md:col-span-5 flex flex-col gap-4 p-8'
             : hasHero
-              ? 'flex flex-1 flex-col gap-4 px-6 pb-6'
-              : 'flex flex-1 flex-col gap-4 p-6'
+              ? 'flex flex-1 flex-col justify-between gap-4 px-6 pb-6'
+              : 'flex flex-col gap-4 p-6'
         }
       >
         {/* A photo card carries the category's mark on the seam; the plate
             already draws it when there is no photo. */}
-        {!isHero && hasHero && <StationBadge glyph={glyph} className="-mt-8" />}
+        {!isHero && hasHero && (
+          <StationBadge glyph={glyph} className="-mt-8 md:[[data-single-photo]_&]:mt-4" />
+        )}
         <Eyebrow guide={guide} />
         <h3 className={isHero ? 'text-headline leading-tight' : 'text-title leading-tight'}>
           <LocalizedLink to={detailUrl} className="no-underline hover:underline underline-offset-4">
@@ -181,7 +179,7 @@ export const GuideCard = memo(function GuideCard({
           </LocalizedLink>
         </h3>
         {guide.dek && <p className="italic text-body-lg text-muted-foreground">{guide.dek}</p>}
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
           <span className="inline-flex items-center gap-1.5 rounded-element bg-muted px-2 py-1 text-13 text-muted-foreground">
             {isQuest ? <Flag size={14} aria-hidden /> : <Clock size={14} aria-hidden />}
             {isQuest

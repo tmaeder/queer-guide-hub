@@ -44,20 +44,28 @@ export function ImageField({ field, value, onChange, error, disabled }: FieldPro
     }
   };
 
+  const hasPreview = Boolean(imageUrl) && !imgError;
+
   return (
     <FieldWrapper field={field} error={error}>
       {/* Image preview */}
-      <div className="rounded-element border border-input bg-muted/30 overflow-hidden">
-        {imageUrl && !imgError ? (
-          <div className="relative group">
+      <div
+        className={
+          hasPreview
+            ? 'flex items-center gap-2'
+            : 'rounded-element border border-input overflow-hidden'
+        }
+      >
+        {hasPreview ? (
+          <div className="relative group max-w-[40%] min-w-0">
             <img
               src={imageUrl}
               alt={field.label}
               role="presentation"
-              className="w-full h-48 object-contain"
+              className="block h-auto max-h-32 max-w-full rounded-element"
               onError={() => setImgError(true)}
             />
-            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
+            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex flex-wrap items-center justify-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
               <a
                 href={imageUrl}
                 target="_blank"
@@ -95,7 +103,11 @@ export function ImageField({ field, value, onChange, error, disabled }: FieldPro
         )}
 
         {/* URL input + Browse */}
-        <div className="p-2 border-t border-input flex gap-2">
+        <div
+          className={
+            hasPreview ? 'flex min-w-0 flex-1 gap-2' : 'p-2 border-t border-input flex gap-2'
+          }
+        >
           <Input
             id={field.name}
             type="url"
@@ -105,7 +117,7 @@ export function ImageField({ field, value, onChange, error, disabled }: FieldPro
             onKeyDown={handleKeyDown}
             placeholder={field.placeholder || 'Enter image URL...'}
             disabled={disabled}
-            className="flex-1"
+            className="min-w-0 flex-1"
           />
           {!disabled && (
             <Button

@@ -1,5 +1,12 @@
 {
   "knowledge": {
+    "usageOnly": "Nur Sprachgebrauch · FetLife 18+",
+    "formats": {
+      "all": "Alle",
+      "article": "Artikel",
+      "glossary": "Kurzglossar",
+      "reference": "Fachwissen"
+    },
     "directory": {
       "personal": "Persönliches Leben",
       "culture": "Kultur & Geschichte",
@@ -190,7 +197,12 @@
       "adult": "Ich bin mindestens 18. Erwachsenenthemen anzeigen",
       "count": "Themen: {{count}}",
       "noMatches": "Keine passenden Themen. Andere Suche oder Themengruppe versuchen.",
-      "empty": "Noch keine veröffentlichten Themen verfügbar. Nutze die Leitfäden und Hilfsangebote oben."
+      "empty": "Noch keine veröffentlichten Themen verfügbar. Nutze die Leitfäden und Hilfsangebote oben.",
+      "clearFilters": "Filter zurücksetzen",
+      "searchPlaceholder": "Nach Titel oder Zusammenfassung suchen",
+      "jumpToGroup": "Zu einem Thema springen",
+      "groupCount_one": "{{count}} Artikel",
+      "groupCount_other": "{{count}} Artikel"
     },
     "searchAll": "Wissen durchsuchen",
     "browseSections": "Wissensbereiche entdecken",
@@ -255,7 +267,14 @@
       "browseContinent": "Nach Kontinent stöbern",
       "otherPlaces": "Weitere Orte",
       "showAllCountries": "Alle {{count}} Länder anzeigen"
-    }
+    },
+    "editorial": {
+      "startReading": "Einstieg finden",
+      "readNext": "Als Nächstes lesen",
+      "allTopics": "Alle Themen ansehen"
+    },
+    "readingLinks": "Passende Guides und Informationen",
+    "categoryNavigation": "Kategorien"
   },
   "eventTypes": {
     "party": "Party",
@@ -495,7 +514,11 @@
       "people": "Menschen entdecken…",
       "news": "Nachrichten lesen…",
       "resources": "Ressourcen erkunden…",
-      "personalities": "Persönlichkeiten treffen…"
+      "personalities": "Persönlichkeiten treffen…",
+      "generic": "Suchen…",
+      "hotels": "Hotels suchen…",
+      "universalShort": "Suchen…",
+      "universal": "Locations, Events, Personen, Orte suchen…"
     },
     "trending": "Angesagt",
     "browse": "Stöbern",
@@ -536,7 +559,13 @@
       "history": "Geschichte",
       "countries": "Länder",
       "organizations": "Organisationen",
-      "guides": "Guides"
+      "guides": "Guides",
+      "shop": "Shop",
+      "hotels": "Hotels",
+      "festivals": "Festivals",
+      "landmarks": "Sehenswürdigkeiten",
+      "culture": "Kultur",
+      "groups": "Gruppen"
     },
     "quickLinks": {
       "places": "Reiseziele",
@@ -578,7 +607,122 @@
     "cityOnly": "Nur Ergebnisse in {{city}}.",
     "cityEverywhere": "Ergebnisse von überall.",
     "searchEverywhere": "Überall suchen",
-    "searchInCity": "Nur diese Stadt"
+    "searchInCity": "Nur diese Stadt",
+    "filter": {
+      "freeOnly": "Nur kostenlos",
+      "price": "Preis",
+      "audience": "Zielgruppe",
+      "category": "Kategorie",
+      "topics": "Themen",
+      "featuredOnly": "Nur empfohlene",
+      "city": "Stadt",
+      "location": "Ort",
+      "dates": "Datum",
+      "cityPlaceholder": "Name der Stadt…",
+      "tags": "Tags",
+      "findIn": "{{what}} suchen",
+      "noMatch": "Keine passenden Werte.",
+      "showLess": "Weniger zeigen",
+      "showMore": "{{count}} weitere zeigen",
+      "clearPrice": "Preis zurücksetzen"
+    },
+    "nearMe": "In meiner Nähe",
+    "ask": {
+      "send": "Senden",
+      "back": "Zurück zur Suche",
+      "title": "Den Guide fragen",
+      "thinking": "Denkt nach…",
+      "placeholder": "Frag nach Orten, Events, Sicherheit oder allem rund um LGBTQ+ Reisen.",
+      "input": "Frage stellen…",
+      "entry": "Dem Guide eine Frage stellen",
+      "cta": "Den Guide fragen: „{{query}}“",
+      "cta2": "Den Guide fragen"
+    },
+    "forYou": "Für dich",
+    "quick": {
+      "today": "Heute",
+      "weekend": "Dieses Wochenende",
+      "near": "In meiner Nähe",
+      "free": "Kostenlos",
+      "nearFailed": "Standort aus",
+      "budget": "Unter {{max}} $"
+    },
+    "popoverFilters": {
+      "show": "Ergebnisse zeigen",
+      "toggle": "Filter",
+      "activeCount": "{{count}} aktiv",
+      "clear": "Zurücksetzen",
+      "showOne": "1 Ergebnis zeigen",
+      "showCount": "{{formatted}} Ergebnisse zeigen"
+    },
+    "allLabel": "Alle",
+    "date": {
+      "today": "Heute",
+      "weekend": "Dieses Wochenende",
+      "week": "Nächste 7 Tage",
+      "month": "Diesen Monat"
+    },
+    "members": "Mitglieder",
+    "member": "Mitglied",
+    "resultsTitle": "Suchen",
+    "sort": {
+      "oldestFirst": "Älteste zuerst",
+      "newestFirst": "Neueste zuerst",
+      "relevance": "Relevanz",
+      "distance": "Entfernung",
+      "soonest": "Früheste zuerst",
+      "latest": "Neueste zuerst",
+      "priceLow": "Preis: aufsteigend",
+      "priceHigh": "Preis: absteigend"
+    },
+    "retry": "Erneut versuchen",
+    "error": "Etwas ist schiefgelaufen",
+    "unavailableTitle": "Die Suche ist vorübergehend nicht verfügbar",
+    "calendar": {
+      "jump": "Zu einem Datum springen",
+      "empty": "Keine Ergebnisse mit Datum.",
+      "undated": "Ohne Datum"
+    },
+    "suggestionsUnavailable": "Vorschläge sind gerade nicht verfügbar. Suchen kannst du trotzdem.",
+    "noSuggestions": "Keine schnellen Treffer",
+    "noScopeSuggestions": "Keine Vorschläge für „{{query}}“ in {{scope}}",
+    "noQuerySuggestions": "Keine Vorschläge für „{{query}}“",
+    "tryAll": "In allem suchen",
+    "suggestionsLabel": "Suchvorschläge",
+    "viewAllResults": "Alle Ergebnisse ansehen",
+    "searchIn": "Suchen in",
+    "scopeLabel": "Suchbereich",
+    "heroLandmark": "Das Netz durchsuchen",
+    "landmark": "Website-Suche",
+    "backToSearch": "Zurück zur Suche",
+    "close": "Suche schließen",
+    "searching": "Suche läuft…",
+    "clearQuery": "Suche löschen",
+    "seeAllMembers": "Alle Mitglieder ansehen",
+    "resultsCount_one": "{{count, number}} Ergebnis für „{{q}}“",
+    "resultsCount_other": "{{count, number}} Ergebnisse für „{{q}}“",
+    "resultsCountPlain_one": "{{count, number}} Ergebnis",
+    "resultsCountPlain_other": "{{count, number}} Ergebnisse",
+    "locationDenied": "Der Standort ist aus. Wähle stattdessen eine Stadt in den Filtern.",
+    "view": "Ergebnisansicht",
+    "keepTyping": "Tippe weiter",
+    "minChars": "Gib mindestens 2 Zeichen ein, um zu suchen.",
+    "seeAll": "Alle {{count, number}} ansehen",
+    "someSectionsFailed": "Nicht geladen: {{types}}.",
+    "showResults_one": "{{count, number}} Ergebnis zeigen",
+    "showResults_other": "{{count, number}} Ergebnisse zeigen",
+    "trySearching": "Such zum Beispiel nach…",
+    "orBrowse": "Oder nach Kategorie stöbern:",
+    "unavailableBody": "Bitte versuche es erneut.",
+    "noFilterResults": "Keine Ergebnisse passen zu diesen Filtern.",
+    "adjustFilters": "Filter anpassen",
+    "orTry": "Oder probier eines davon:",
+    "viewMode": {
+      "list": "Listenansicht",
+      "grid": "Rasteransicht",
+      "map": "Kartenansicht",
+      "calendar": "Kalenderansicht"
+    }
   },
   "common": {
     "contentInLanguage": "Auf {{lang}}",
@@ -897,7 +1041,13 @@
       "deleteConfirm": "Alle mit diesem Link verlieren den Zugriff. Das lässt sich nicht rückgängig machen.",
       "expired": "Abgelaufen",
       "expiresOn": "Läuft ab am {{date}}",
-      "managePeople": "Einladen oder teilen"
+      "managePeople": "Einladen oder teilen",
+      "viewCount_one": "{{count}} Aufruf",
+      "viewCount_other": "{{count}} Aufrufe",
+      "icalCopied": "Kalender-Link kopiert",
+      "icalAria": "Link zum Kalender-Abo kopieren",
+      "lastViewedAt": "Zuletzt angesehen: {{date}}",
+      "views7d": "{{count}} in den letzten 7 Tagen"
     },
     "itinerary": {
       "add": "Hinzufügen",
@@ -1098,6 +1248,22 @@
         "failed": "Zahlung konnte nicht erfasst werden",
         "samePerson": "Wähle zwei verschiedene Personen.",
         "itemTitle": "{{from}} hat {{to}} bezahlt"
+      },
+      "estimate": {
+        "addedToast_one": "{{count}} geschätzter Posten hinzugefügt",
+        "addedToast_other": "{{count}} geschätzte Posten hinzugefügt",
+        "failedToast": "Posten konnten nicht hinzugefügt werden",
+        "title": "Reisekosten schätzen",
+        "description": "Die KI schlägt realistische Beträge der mittleren Preisklasse für eure Gruppe vor. Hake die gewünschten Zeilen an und übernimm sie ins Budget.",
+        "loading": "Wird berechnet…",
+        "error": "Schätzung fehlgeschlagen. Versuch es noch einmal.",
+        "empty": "Keine Vorschläge. Füge zuerst ein paar Stationen hinzu.",
+        "partySize_one": "{{count}} Person",
+        "partySize_other": "{{count}} Personen",
+        "perPerson": "{{amount}} / Person",
+        "regenerate": "Neu berechnen",
+        "adding": "Wird hinzugefügt…",
+        "addSelected": "{{count}} ins Budget übernehmen"
       }
     },
     "reservations": {
@@ -1149,7 +1315,18 @@
         "other": "Sonstiges"
       },
       "scopeAll": "Alle",
-      "scopeMine": "Meine"
+      "scopeMine": "Meine",
+      "smartCached": "Vorschläge sind aktuell",
+      "smartReady": "Neue Vorschläge hinzugefügt",
+      "smartFailed": "Vorschläge konnten nicht geladen werden",
+      "noSuggestions": "Noch keine Vorschläge für diese Reise.",
+      "suggestedTitle": "Vorschläge für diese Reise",
+      "smartLoading": "Vorschläge werden geladen…",
+      "smartCta": "Mehr vorschlagen",
+      "buyCta": "Produkt ansehen",
+      "noBuyUrl": "Kein Shop-Link für diesen Artikel",
+      "addToChecklist": "Auf die Packliste",
+      "addedToChecklist": "Zur Packliste hinzugefügt"
     },
     "collaborate": {
       "chat": "Chat",
@@ -1213,7 +1390,19 @@
       "noOfflineCopyHelp": "Stelle eine Verbindung her, um die Reise zu öffnen und eine Offline-Kopie zu speichern.",
       "title": "Heute",
       "startingNow": "Beginnt jetzt",
-      "savedAt": "Gespeichert {{time}}"
+      "savedAt": "Gespeichert {{time}}",
+      "happeningNow": "Läuft gerade",
+      "nextUp": "Als Nächstes",
+      "anytime": "Beliebige Zeit",
+      "unnamedPlace": "Station ohne Namen",
+      "inactiveTitle": "Diese Reise läuft heute nicht",
+      "inactiveDescription": "Die Tagesansicht zeigt nur während der Reise etwas an. Geh zurück zur Planung.",
+      "backToPlanner": "Zurück zur Planung",
+      "nothingTitle": "Heute ist nichts geplant.",
+      "nothingHint": "Füge in der Planung etwas hinzu, dann erscheint es hier.",
+      "reservationLabel": "Reservierung",
+      "inMinutes": "in {{count}} Min.",
+      "inHours": "in {{count}} Std."
     },
     "bookingAssistant": {
       "linkStop": "Mit einem Stopp im Reiseplan verknüpfen",
@@ -1280,7 +1469,18 @@
       "memories": "Erinnerungen hinzufügen",
       "itinerary": "Reiseplan",
       "people": "Mitreisende & Freigabe",
-      "actions": "Reiseaktionen"
+      "actions": "Reiseaktionen",
+      "actionsAria": "Reiseaktionen",
+      "tripActions": "Reiseaktionen",
+      "next": {
+        "dates": "Tage planen",
+        "stay": "Unterkunft auswählen",
+        "plan": "Ersten Tag planen",
+        "continue": "Weiter planen"
+      },
+      "travellers_one": "{{count}} Person",
+      "travellers_other": "{{count}} Personen",
+      "travellerList": "Mitreisende"
     },
     "phase": {
       "label": {
@@ -1684,7 +1884,22 @@
     "inbox": {
       "openThread": "Im Chat prüfen",
       "forwardHint": "[DE] Forward Booking.com, Airbnb or airline confirmations to {{address}} — they appear in your Travel Inbox, ready to add to a trip. Or paste one here to add it straight to this trip.",
-      "forwardHintNoAddress": "[DE] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip."
+      "forwardHintNoAddress": "[DE] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip.",
+      "importConfirmation": "Buchungsbestätigung importieren",
+      "label": "Buchungseingang",
+      "title": "Buchungseingang",
+      "cta": {
+        "title": "Buchungs-Mails weiterleiten",
+        "paste": "Bestätigung stattdessen einfügen"
+      },
+      "paste": {
+        "parsed": "Bestätigung eingelesen",
+        "placeholder": "Füge hier den ganzen Text der Bestätigungs-Mail ein…",
+        "submit": "Bestätigung einlesen"
+      },
+      "empty": "Noch keine weitergeleiteten Buchungen.",
+      "parseFailed": "Diese E-Mail konnte nicht eingelesen werden.",
+      "slot": "Einplanen"
     },
     "templates": {
       "heading": "Mit einer Vorlage starten",
@@ -1697,13 +1912,50 @@
     },
     "booklet": {
       "print": "Drucken oder als PDF speichern",
-      "reservationsUnavailable": "Die Buchungen konnten nicht geladen werden und fehlen in dieser Kopie."
+      "reservationsUnavailable": "Die Buchungen konnten nicht geladen werden und fehlen in dieser Kopie.",
+      "itinerary": "Reiseplan",
+      "place": "Ort",
+      "address": "Adresse",
+      "city": "Stadt",
+      "title": "Titel",
+      "dates": "Wann",
+      "loading": "Dein Reiseheft wird geladen",
+      "noDays": "Keine Tage geplant.",
+      "empty": "Freier Tag",
+      "addresses": "Adressen",
+      "noPlaces": "Noch keine Orte.",
+      "reservations": "Reservierungen & Bestätigungen",
+      "noReservations": "Keine Reservierungen eingetragen.",
+      "type": "Art",
+      "confirmation": "Bestätigung"
     },
     "view": {
       "today": "Heute"
     },
     "invitations": {
-      "title": "Reiseeinladungen"
+      "title": "Reiseeinladungen",
+      "loading": "Einladungen werden geladen…",
+      "loadFailed": "Einladungen konnten nicht geladen werden.",
+      "member": "Mitglied",
+      "noLongerAvailable": "Nicht mehr verfügbar",
+      "updated": "Einladung aktualisiert",
+      "rateLimit": "Du hast das Limit für Einladungen erreicht. Versuch es in einer Stunde wieder.",
+      "failed": "Einladung nicht möglich. Prüfe den Benutzernamen und deine Rechte und versuch es noch einmal.",
+      "inviteMember": "Mitglied einladen",
+      "username": "Benutzername des Mitglieds",
+      "usernameExample": "z. B. morgan",
+      "role": "Rechte nach dem Annehmen",
+      "viewer": "Reise ansehen",
+      "editor": "Reise bearbeiten",
+      "send": "Einladung senden",
+      "revoke": "Einladung zurückziehen",
+      "expired": "Diese Einladung gibt es nicht mehr. Lade die Seite neu und versuch es noch einmal.",
+      "signIn": "Melde dich an, um Einladungen zu sehen",
+      "empty": "Du hast keine offenen Reiseeinladungen.",
+      "from": "Eingeladen von {{name}}",
+      "accept": "Einladung annehmen",
+      "decline": "Einladung ablehnen",
+      "plans": "Pläne öffnen"
     },
     "localContext": {
       "explore": "Zum Viertel"
@@ -1723,6 +1975,84 @@
       "pays": "zahlt an",
       "markPaid": "Als bezahlt markieren",
       "markPaidAria": "Zahlung von {{from}} an {{to}} über {{amount}} als bezahlt markieren"
+    },
+    "savedBridge": {
+      "defaultTitle": "Reise nach {{city}}",
+      "added": "Zu {{trip}} hinzugefügt",
+      "addToActive": "Zu {{trip}} hinzufügen",
+      "failed": "Reise konnte nicht angelegt werden",
+      "allAdded": "Schon in deiner Reise",
+      "allAddedDesc": "Diese gespeicherten Orte sind schon in {{trip}}.",
+      "addedDesc_one": "{{count}} gespeicherter Ort hinzugefügt.",
+      "addedDesc_other": "{{count}} gespeicherte Orte hinzugefügt.",
+      "failedAdd": "Konnte nicht zur Reise hinzugefügt werden",
+      "prompt_one": "Du hast {{count}} Ort in {{city}} gespeichert",
+      "prompt_other": "Du hast {{count}} Orte in {{city}} gespeichert",
+      "startTrip": "Reise hierher planen"
+    },
+    "glance": {
+      "transport": "Anreise",
+      "events": "Veranstaltungen",
+      "bookings": "Buchungen",
+      "title": "Auf einen Blick",
+      "transportCount_one": "{{count}} Transportbuchung",
+      "transportCount_other": "{{count}} Transportbuchungen",
+      "addTransport": "Anreise hinzufügen",
+      "stay": "Unterkunft",
+      "stayCount_one": "{{count}} Unterkunft",
+      "stayCount_other": "{{count}} Unterkünfte",
+      "addStay": "Unterkunft auswählen",
+      "eventCount": "{{count}} gespeichert",
+      "findEvents": "Veranstaltung finden",
+      "venues": "Queere Orte",
+      "venueCount": "{{count}} gespeichert",
+      "findVenues": "Ort hinzufügen",
+      "reviewBookings": "Buchungen ansehen",
+      "bookingCount": "{{count}} bestätigt"
+    },
+    "chat": {
+      "send": "Senden",
+      "anonymous": "Jemand",
+      "loading": "Unterhaltung wird geladen…",
+      "viewing": "{{count}} gerade hier",
+      "emptyTitle": "Starte den Reise-Chat",
+      "emptyDescription": "Alle Mitreisenden sehen diese Unterhaltung. Teilt Links, stellt Fragen und stimmt den Check-in ab.",
+      "placeholder": "Nachricht an die Gruppe…"
+    },
+    "banner": {
+      "open": "Reise öffnen",
+      "fallbackTitle": "deine Reise",
+      "label": "Deine Reise führt hierher",
+      "withDates": "Teil deiner Reise: {{trip}} · {{range}}",
+      "noDates": "Teil deiner Reise: {{trip}}",
+      "savedCount": "· {{count}} gespeichert"
+    },
+    "preTrip": {
+      "tomorrow": "Beginnt morgen",
+      "inDays_one": "In {{count}} Tag",
+      "inDays_other": "In {{count}} Tagen",
+      "label": "Überblick vor der Reise",
+      "title": "Bevor es losgeht",
+      "today": "Beginnt heute",
+      "moreGaps": "+ {{count}} weitere",
+      "allSet": "Der Reiseplan sieht vollständig aus. Keine Lücken gefunden.",
+      "bookings_one": "{{count}} Reservierung",
+      "bookings_other": "{{count}} Reservierungen",
+      "lodgingCoverage_one": "{{count}} Unterkunft",
+      "lodgingCoverage_other": "{{count}} Unterkünfte",
+      "addReservation": "Ist gebucht"
+    },
+    "recap": {
+      "refreshed": "Rückblick aktualisiert",
+      "generated": "Rückblick ist fertig",
+      "failed": "Rückblick konnte nicht erstellt werden",
+      "emptyTitle": "Deine Reise in einem Absatz",
+      "emptyDescription": "Erstelle aus Orten, Tagen und Budget einen Rückblick zum Speichern oder Teilen.",
+      "generateCta": "Rückblick erstellen",
+      "badge": "Reiserückblick",
+      "regenerate": "Rückblick neu erstellen",
+      "favouriteDay": "Vollster Tag: {{date}}",
+      "generatedAt": "Erstellt am {{date}}"
     }
   },
   "help": {
@@ -2313,7 +2643,9 @@
       "officialDetails": "Offizielle Veranstaltungsdetails",
       "admission": "Einlass",
       "dressCode": "Dresscode",
-      "priceUpTo": "Bis zu {{price}}"
+      "priceUpTo": "Bis zu {{price}}",
+      "entryInDescription": "Preise siehe „Über“",
+      "dateExpected": "Voraussichtlich {{month}} · Termin noch nicht bestätigt"
     },
     "typeLegend": "Event-Symbole & Arten",
     "card": {
@@ -2568,6 +2900,54 @@
       "moreError": "Weitere Retreats konnten nicht geladen werden.",
       "past": "Vergangene Retreats",
       "checkOperator": "Preise und Verfügbarkeit wurden beim Import geprüft und können sich ändern. Bestätige aktuelle Bedingungen, Zimmer und Verfügbarkeit beim Veranstalter."
+    },
+    "timeUntil": {
+      "past": "Vergangen",
+      "now": "Läuft gerade",
+      "today": "Heute",
+      "tomorrow": "Morgen",
+      "inDays_one": "in {{count}} Tag",
+      "inDays_other": "in {{count}} Tagen",
+      "inWeeks_one": "in {{count}} Woche",
+      "inWeeks_other": "in {{count}} Wochen",
+      "inMonths_one": "in {{count}} Monat",
+      "inMonths_other": "in {{count}} Monaten",
+      "inYears_one": "in {{count}} Jahr",
+      "inYears_other": "in {{count}} Jahren"
+    },
+    "rsvpStatus": {
+      "going": "Dabei",
+      "interested": "Interessiert"
+    },
+    "programme": {
+      "free": "Kostenlos",
+      "today": "Heute",
+      "satellite": "Begleitprogramm",
+      "localTime": "Zeiten in der Ortszeit der Veranstaltung ({{zone}}).",
+      "yourTime": "Zeiten in deiner Zeitzone ({{zone}}).",
+      "yourTimeBare": "Zeiten in deiner Zeitzone.",
+      "parade": "Parade",
+      "byDay": "Nach Tag",
+      "byType": "Nach Art",
+      "addToCalendar": "Programm in den Kalender übernehmen",
+      "festival": "Festival",
+      "week": "Pride Week"
+    },
+    "removeFromTrip": "Aus Reise entfernen",
+    "saveToTrip": "In Reise speichern",
+    "partOfEdition": "Teil von {{name}}",
+    "dateExpected": "Voraussichtlich {{month}}",
+    "festivalBreadcrumb": "Festival und Ausgabe",
+    "editionBreadcrumb": "Ausgabe {{year}}",
+    "state": {
+      "active": "Aktiv",
+      "cancelled": "Abgesagt",
+      "postponed": "Verschoben",
+      "completed": "Beendet",
+      "unconfirmed": "Unbestätigt",
+      "soldOut": "Ausverkauft",
+      "movedOnline": "Findet online statt",
+      "ended": "Vorbei"
     }
   },
   "venues": {
@@ -3373,6 +3753,21 @@
       "itemsEmpty": "Noch keine Einträge.",
       "itemsEmptyMemberHint": "Nutze bei einem Ort, einer Veranstaltung, einem Angebot oder einer Reise die Aktion „Zur Gruppensammlung hinzufügen“.",
       "remove": "Entfernen"
+    },
+    "inviteAccept": {
+      "openGroup": "Gruppe öffnen",
+      "members_one": "{{count}} Mitglied",
+      "members_other": "{{count}} Mitglieder",
+      "browse": "Gruppen ansehen",
+      "private": "Private Gruppe",
+      "joining": "Beitritt läuft…",
+      "signIn": "Anmelden, um beizutreten",
+      "alreadyTitle": "Du bist schon in dieser Gruppe",
+      "usedTitle": "Diese Einladung wurde schon verwendet",
+      "expiredTitle": "Diese Einladung gilt nicht mehr",
+      "expiredDescription": "Bitte die Person, die dich eingeladen hat, um einen neuen Link, oder sieh dir andere Gruppen an.",
+      "invitedBy": "{{name}} hat dich eingeladen",
+      "accept": "Einladung annehmen"
     }
   },
   "messaging": {
@@ -3646,6 +4041,15 @@
     "registration": {
       "cta": "Kostenloses Konto erstellen",
       "benefit": "Speichere Orte und Events. Plane deine nächste Reise."
+    },
+    "region": {
+      "near": "In der Nähe von {{city}}"
+    },
+    "cities": {
+      "empty": "Gerade sind keine Städteguides verfügbar."
+    },
+    "sectionError": {
+      "title": "Dieser Bereich konnte nicht geladen werden"
     }
   },
   "header": {
@@ -3714,7 +4118,8 @@
       },
       "cruises": "Kreuzfahrten",
       "tours": "Touren",
-      "retreats": "Retreats"
+      "retreats": "Retreats",
+      "festivals": "Festivals"
     },
     "intents": {
       "knowledge": {
@@ -3864,7 +4269,11 @@
         "title": "Keine Orte passen zu deinen Filtern",
         "body": "Passe deine Filter oder Suche an, um mehr Ergebnisse zu sehen."
       },
-      "sortRelevance": "Für dich"
+      "sortRelevance": "Für dich",
+      "nearMe": "In meiner Nähe",
+      "recentlyAdded": "Zuletzt hinzugefügt",
+      "sortBy": "Orte sortieren",
+      "sortNearest": "Am nächsten"
     },
     "venueDetail": {
       "loadFailed": "Details zum Ort konnten nicht geladen werden.",
@@ -3892,7 +4301,10 @@
       "accessibility": "Barrierefreiheit",
       "linkCopied": "Link kopiert",
       "linkCopiedDesc": "Link zum Ort in die Zwischenablage kopiert",
-      "share": "Teilen"
+      "share": "Teilen",
+      "notFoundTitle": "Ort nicht gefunden",
+      "notFoundBody": "Zu diesem Link gibt es keinen Ort. Vielleicht wurde er entfernt oder der Link stimmt nicht.",
+      "didYouMean": "Meintest du"
     },
     "events": {
       "title": "Veranstaltungen",
@@ -4016,7 +4428,38 @@
       "age21Plus": "21+",
       "filterAge": "Alter: {{value}}",
       "clearFilterAge": "Altersfilter entfernen",
-      "calendarView": "Kalenderansicht"
+      "calendarView": "Kalenderansicht",
+      "filterFree": "Kostenlos",
+      "filterFeatured": "Empfohlen",
+      "filterWhen": "Wann",
+      "filterWhere": "Wo",
+      "cities": "Städte",
+      "searchCities": "Städte suchen…",
+      "selectEventTypes": "Alle Arten",
+      "showResultsGeneric": "Ergebnisse zeigen",
+      "clearFilterFree": "Filter „Kostenlos“ entfernen",
+      "clearFilterFeatured": "Filter „Empfohlen“ entfernen",
+      "dateFrom": "Von",
+      "dateTo": "Bis",
+      "anyDate": "Beliebiges Datum",
+      "selectCities": "Alle Städte",
+      "noCities": "Keine Städte gefunden.",
+      "filterWhat": "Was",
+      "searchEventTypes": "Arten suchen…",
+      "noTypes": "Keine Arten gefunden.",
+      "filterWho": "Für wen & Zugang",
+      "anyAudience": "Alle Zielgruppen",
+      "anyLanguage": "Alle Sprachen",
+      "anyAge": "Kein Altersfilter",
+      "filtersAriaLabel": "Events filtern",
+      "showResults_one": "{{count}} Event zeigen",
+      "showResults_other": "{{count}} Events zeigen",
+      "resultsNearOfTotal_one": "{{count}} von {{total}} Events in der Nähe von {{city}}",
+      "resultsNearOfTotal_other": "{{count}} von {{total}} Events in der Nähe von {{city}}",
+      "resultsCountOfTotal_one": "{{count}} von {{total}} Events",
+      "resultsCountOfTotal_other": "{{count}} von {{total}} Events",
+      "resultCount_one": "{{count}} Veranstaltung gefunden",
+      "resultCount_other": "{{count}} Veranstaltungen gefunden"
     },
     "eventDetail": {
       "loadFailed": "Details zur Veranstaltung konnten nicht geladen werden.",
@@ -4496,6 +4939,14 @@
       "meta": {
         "title": "LGBTQ+-Reisen planen: queerer Reiseplaner | Queer Guide",
         "description": "Queere Reisepakete mit echten Events, Orten, Unterkünften und Anreise. Danach planst du jeden Tag selbst."
+      },
+      "airports": {
+        "label": "Flughafen",
+        "results": "Flughäfen",
+        "loading": "Flughäfen werden gesucht…",
+        "error": "Flughäfen konnten nicht geladen werden. Ändere die Suche und versuch es noch einmal.",
+        "empty": "Keine Flughäfen gefunden. Versuch es mit einer Stadt oder einem Flughafencode.",
+        "choose": "Wähle einen Flughafen aus den Vorschlägen."
       }
     },
     "marketplace": {
@@ -4509,7 +4960,8 @@
       "signInFavorites": "Bitte melde dich an, um Favoriten zu speichern.",
       "loadError": "Beim Laden des Marktplatzes ist etwas schiefgelaufen. Bitte versuche es erneut.",
       "emptyFiltersTitle": "Keine Angebote passen zu diesen Filtern.",
-      "emptyFiltersDescription": "Setze die Filter zurück oder erweitere deine Suche."
+      "emptyFiltersDescription": "Setze die Filter zurück oder erweitere deine Suche.",
+      "browseCategories": "Kategorien ansehen"
     },
     "marketplaceDetail": {
       "notFound": "Eintrag nicht gefunden",
@@ -4572,7 +5024,20 @@
       "filterRight": "Recht",
       "refresh": "Aktualisieren",
       "emptyBrowseEvents": "Veranstaltungen ansehen",
-      "loadMore": "Weitere Artikel laden"
+      "loadMore": "Weitere Artikel laden",
+      "editorsPick": "Tipp der Redaktion",
+      "latestHeadlines": "Neueste Schlagzeilen",
+      "browseNews": "News ansehen",
+      "searchArchive": "Alle News durchsuchen",
+      "refreshError": "Einige News konnten nicht geladen werden. Versuche es noch einmal.",
+      "noStories": "Noch keine Beiträge. Schau bald wieder vorbei oder stöbere im Archiv.",
+      "loadingStories": "News werden geladen",
+      "archiveEyebrow": "Weiterlesen",
+      "archiveBody": "Errungene Rechte, erkämpfte Rechte, lange Nächte und die Menschen dahinter. Durchsuche das ganze Archiv nach Thema, Ort oder Datum.",
+      "openArchive": "Archiv öffnen",
+      "articlesByAuthor": "Artikel von {{author}}",
+      "authorArchiveLede": "Beiträge unter diesem Namen auf Queer Guide.",
+      "showAllNews": "Alle News zeigen"
     },
     "newsDetail": {
       "notFound": "Artikel nicht gefunden",
@@ -4774,7 +5239,9 @@
         "subtitle": "Finde eine queere Gruppe, komm zu einem Treffen oder starte etwas Eigenes.",
         "meetup": "Nächstes Gruppentreffen",
         "meetupError": "Gruppentreffen konnten nicht geladen werden.",
-        "retry": "Erneut versuchen"
+        "retry": "Erneut versuchen",
+        "memberCount_one": "{{count}} Mitglied",
+        "memberCount_other": "{{count}} Mitglieder"
       },
       "searchPlaceholder": "Gruppen suchen",
       "noMatchTitle": "Keine Gruppe passt zu deiner Suche",
@@ -4832,7 +5299,11 @@
         "created": "Erstellt am {{date}}",
         "leaving": "Austritt läuft …",
         "leave": "Gruppe verlassen",
-        "manage": "Gruppe verwalten"
+        "manage": "Gruppe verwalten",
+        "retry": "Erneut versuchen",
+        "nextMeetup": "Nächstes Treffen",
+        "meetupError": "Die Treffen der Gruppe konnten nicht geladen werden.",
+        "meetupDetails": "Details zum Treffen"
       },
       "sections": "Gruppenbereiche",
       "aboutTab": "Info",
@@ -4879,7 +5350,13 @@
       "loadMore": "Mehr laden",
       "errorTitle": "Der Feed konnte nicht geladen werden",
       "errorDescription": "Beim Laden der Community-Beiträge ist etwas schiefgelaufen. Prüfe deine Verbindung und versuche es erneut.",
-      "eyebrow": "Community"
+      "eyebrow": "Community",
+      "findGroups": "Gruppen finden",
+      "following": "Folge ich",
+      "groups": "Gruppen",
+      "groupsEmptyTitle": "Noch keine Beiträge in deinen Gruppen.",
+      "groupsEmptyDescription": "Beiträge aus deinen Gruppen erscheinen hier.",
+      "openInGroup": "In der Gruppe öffnen"
     },
     "notFound": {
       "title": "Seite nicht gefunden",
@@ -4957,7 +5434,9 @@
       "signedOutEmptyBody": "Mitgliederprofile sind sichtbar, sobald du angemeldet bist.",
       "ageFilterHint": "Es erscheinen nur Mitglieder, die ihr Alter im Profil zeigen.",
       "genderFilterHint": "Es erscheinen nur Mitglieder, die dir ihr Geschlecht zeigen.",
-      "interestFilterHint": "Mitglieder, die eines davon gewählt haben und ihre Interessen zeigen."
+      "interestFilterHint": "Mitglieder, die eines davon gewählt haben und ihre Interessen zeigen.",
+      "loadErrorTitle": "Mitglieder konnten nicht geladen werden.",
+      "loadErrorBody": "Versuch es gleich noch einmal."
     },
     "friends": {
       "eyebrow": "Community",
@@ -5017,7 +5496,19 @@
       "productsCount": "{{count}} Produkte",
       "roleSeller": "Shop",
       "kindVenue": "Ort",
-      "noArticles": "Noch keine Artikel."
+      "noArticles": "Noch keine Artikel.",
+      "nearbyPlace": "1 Ort in der Nähe",
+      "nearbyPlaces": "{{count}} Orte in der Nähe",
+      "nearbyEvent": "1 Event in der Nähe",
+      "nearbyEvents": "{{count}} Events in der Nähe",
+      "nearbyStay": "1 Unterkunft in der Nähe",
+      "nearbyStays": "{{count}} Unterkünfte in der Nähe",
+      "orgNotFoundTitle": "Organisation nicht gefunden",
+      "orgNotFoundBody": "Zu diesem Link gibt es keine Organisation. Vielleicht wurde sie entfernt oder der Link stimmt nicht.",
+      "backToSearch": "Zurück zur Suche",
+      "roleOrganizer": "Veranstalter*in",
+      "roleCommunity": "Community",
+      "roleVenue": "Ort zum Hingehen"
     },
     "professions": {
       "notFound": "Beruf nicht gefunden",
@@ -5040,6 +5531,12 @@
       "birthplaces": "Erfasste Geburtsorte",
       "ageRange": "Altersspanne",
       "ageAtDeath": "Alter beim Tod, wo bekannt"
+    },
+    "nav": {
+      "feed": "Feed"
+    },
+    "goingOut": {
+      "titleCity": "Ausgehen in {{city}}"
     }
   },
   "settings": {
@@ -6267,7 +6764,8 @@
       "atSpot_other": "{{count}} Orte an dieser Stelle",
       "showAll": "Alle Orte im Blick",
       "stackListLabel": "Orte an dieser Stelle",
-      "showOnMap": "{{name}} auf der Karte zeigen"
+      "showOnMap": "{{name}} auf der Karte zeigen",
+      "show": "Orte in der Nähe zeigen"
     },
     "firstRun": {
       "spotsInView_one": "{{count}} queerer Spot im Blick",
@@ -6293,7 +6791,8 @@
       "emptyOpenNow": "Gerade ist hier nichts geöffnet — „Jetzt geöffnet“ ausschalten oder später versuchen.",
       "emptyTimeRange": "Keine Events in diesem Zeitraum — Zeitraum erweitern oder Karte bewegen.",
       "emptySearch": "Keine Treffer für „{{query}}“ hier — Suche löschen oder Karte bewegen.",
-      "emptyDefault": "Hier gibt es noch keine Spots — bewege die Karte oder trag einen ein."
+      "emptyDefault": "Hier gibt es noch keine Spots — bewege die Karte oder trag einen ein.",
+      "noLines": "Alle Linien sind ausgeschaltet. Schalte unter „Linien“ eine ein."
     },
     "layers": {
       "venues": "Orte",
@@ -6327,10 +6826,41 @@
       "T": "Reise & Übernachtung"
     },
     "key": {
-      "saved": "Abzeichen = von dir gespeichert"
+      "saved": "Abzeichen = von dir gespeichert",
+      "areas": "Gebiete",
+      "live": "Pulsierend = jetzt geöffnet / live",
+      "density": "Dichte queeren Lebens",
+      "fewer": "Weniger",
+      "lines": "Linien",
+      "more": "Mehr",
+      "featured": "Doppelter Ring = empfohlen"
     },
     "notice": {
       "noRoute": "Hier gibt es noch keine Route."
+    },
+    "bar": {
+      "filters": "Filter",
+      "search": "Karte durchsuchen",
+      "lines": "Linien"
+    },
+    "controls": {
+      "when": "Wann",
+      "gettingAround": "Unterwegs vor Ort",
+      "view": "Ansicht",
+      "yours": "Deine",
+      "narrow": "Eingrenzen",
+      "actions": "Diese Karte"
+    },
+    "filters": {
+      "openNow": "Jetzt geöffnet",
+      "customDates": "Genaue Daten wählen",
+      "saved": "Nur gespeicherte",
+      "sharedMobility": "Leihräder & E-Scooter"
+    },
+    "actions": {
+      "locate": "Mein Standort",
+      "fit": "Auf Ergebnisse zoomen",
+      "share": "Diese Ansicht teilen"
     }
   },
   "cities": {
@@ -6509,6 +7039,26 @@
       "moreTypes": "Weitere Veranstaltungsarten",
       "until": "Bis",
       "moreTypesCount": "{{count}} weitere Arten"
+    },
+    "compare": {
+      "back": "Reisen",
+      "row": {
+        "country": "Land",
+        "language": "Sprache",
+        "currency": "Währung",
+        "timezone": "Zeitzone",
+        "airport": "Flughafen",
+        "population": "Einwohner*innen",
+        "label": "Merkmal"
+      },
+      "title": "Städte vergleichen",
+      "pickA": "Erste Stadt",
+      "pickB": "Zweite Stadt",
+      "swap": "Tauschen",
+      "hint": {
+        "one": "Wähle eine zweite Stadt zum Vergleichen.",
+        "zero": "Wähle zwei Städte, um sie nebeneinander zu vergleichen."
+      }
     }
   },
   "pride": {
@@ -9492,6 +10042,20 @@
     }
   },
   "goingOut": {
+    "when": {
+      "tonight": "Heute Abend",
+      "this-weekend": "Wochenende",
+      "next-7-days": "7 Tage",
+      "pickDay": "Datum wählen",
+      "label": "Wann",
+      "any": "Jederzeit",
+      "short": {
+        "any": "Jederzeit",
+        "tonight": "Heute Abend",
+        "this-weekend": "Wochenende",
+        "next-7-days": "7 Tage"
+      }
+    },
     "events": {
       "filterLabel": "Veranstaltungsart",
       "all": "Alle Events",
@@ -9531,6 +10095,12 @@
       "noOrgs": "Für {{where}} sind noch keine Organisationen eingetragen.",
       "noNeighbourhoods": "Für {{where}} sind noch keine Viertel eingetragen.",
       "noneForFilter": "Für {{where}} ist unter diesem Filter noch nichts eingetragen."
+    },
+    "festivals": {
+      "here": "in deiner Stadt",
+      "label": "Highlights",
+      "from": "Ab {{when}}",
+      "all": "Alle Festivals"
     }
   },
   "emailPreferences": {
@@ -9828,7 +10398,9 @@
     "card": {
       "inDays_one": "In {{count}} Tag",
       "inDays_other": "In {{count}} Tagen",
-      "explore": "Festival entdecken"
+      "explore": "Festival entdecken",
+      "now": "Läuft gerade",
+      "tomorrow": "Morgen"
     },
     "directoryIntro": "Finde deinen nächsten Pride, dein nächstes Festival oder Wochenende unterwegs. Entdecke Termine und Programm und plane deine Reise.",
     "exploreCities": "Städte entdecken",
@@ -9839,8 +10411,80 @@
       "destination": "Mach eine Reise daraus",
       "destinationHint": "Entdecke {{city}} auch abseits des Festivals: Ausgehtipps und weitere Events für deinen Aufenthalt.",
       "exploreCity": "{{city}} entdecken",
-      "cityEvents": "Weitere Events in {{city}}"
-    }
+      "cityEvents": "Weitere Events in {{city}}",
+      "website": "Webseite",
+      "factLength": "Dauer",
+      "factWhere": "Wo",
+      "editions": "Ausgaben",
+      "metaEdition": "{{name}} in {{place}}: nächste Ausgabe {{dates}}, mit Terminen und Programm.",
+      "metaPast": "{{name}} in {{place}}: vergangene Ausgaben.",
+      "notFound": "Festival nicht gefunden",
+      "back": "Alle Festivals",
+      "statusNone": "Kein Termin angekündigt",
+      "factDates": "Termin",
+      "factProgramme": "Programm",
+      "openEdition": "Ausgabe {{year}}",
+      "tickets": "Tickets",
+      "addCalendar": "In den Kalender",
+      "about": "Über das Festival",
+      "readOn": "Mehr auf der Seite zur Ausgabe {{year}}",
+      "programmePreview": "Programmvorschau",
+      "allSessions_one": "Programm {{year}} ansehen ({{count}} Programmpunkt)",
+      "allSessions_other": "Programm {{year}} ansehen ({{count}} Programmpunkte)",
+      "noProgramme": "Noch kein Programm eingetragen.",
+      "noProgrammeExplanation": "Hier sind noch keine Programmpunkte eingetragen. Ankündigungen findest du auf der offiziellen Website. Angaben zur Ausgabe und Tickets sind weiter verfügbar.",
+      "noNext": "Noch keine kommende Ausgabe eingetragen.",
+      "past": "Vergangen",
+      "upcoming": "Demnächst",
+      "around": "Etwa zur selben Zeit"
+    },
+    "type": {
+      "fetish": "Leder & Fetisch",
+      "bear": "Bär",
+      "sports": "Sport",
+      "other": "Sonstiges",
+      "all": "Alle",
+      "pride": "Pride",
+      "festival": "Festival",
+      "circuit": "Circuit",
+      "film": "Film"
+    },
+    "cityFilter": "Stadt",
+    "loadFailed": "Diese Daten konnten gerade nicht geladen werden.",
+    "onNow": "Läuft gerade",
+    "coverage": {
+      "listed_one": "{{count}} Programmpunkt eingetragen",
+      "listed_other": "{{count}} Programmpunkte eingetragen",
+      "loading": "Programmstand wird geprüft…",
+      "error": "Der Programmstand konnte nicht geladen werden.",
+      "partial": "Import unvollständig. Weitere Programmpunkte findest du im offiziellen Programm.",
+      "notFound": "Bei der letzten Prüfung wurde kein Programm gefunden. Ob schon eines angekündigt ist, ist nicht bestätigt.",
+      "unverified": "Ob das Programm vollständig ist, ist nicht geprüft. Sieh vor dem Planen ins offizielle Programm.",
+      "checked": "Zuletzt geprüft: {{date}}"
+    },
+    "datesUnannounced": "Termin noch nicht angekündigt",
+    "lastEdition": "Letzte Ausgabe: {{year}}",
+    "programmeLoading": "Programm wird geladen…",
+    "programmeError": "Das Programm konnte nicht geladen werden.",
+    "eyebrow": "Festivals",
+    "metaTitle": "LGBTQ+ Festivals und Prides | Queer Guide",
+    "directoryMeta": "Prides, Leder-Wochenenden, Bären-Wochen, Filmfestivals und queere Festivals weltweit, mit Terminen und Programm.",
+    "title": "Festivals und Prides",
+    "searchPlaceholder": "Festival, Stadt oder Land",
+    "searchLabel": "Festivals suchen",
+    "editionStatus": "Termin der Ausgabe",
+    "upcoming": "Demnächst",
+    "cityPlaceholder": "Stadt oder mehrere, durch Kommas getrennt",
+    "from": "Von",
+    "to": "Bis",
+    "filterLabel": "Art",
+    "monthNav": "Zu einem Monat springen",
+    "onNowShort": "Jetzt",
+    "undatedSummary_one": "{{count}} Festival noch ohne Termin",
+    "undatedSummary_other": "{{count}} Festivals noch ohne Termin",
+    "clearFilters": "Filter zurücksetzen",
+    "emptyFiltered": "Keine Festivals passen zu dieser Suche.",
+    "empty": "Noch keine Festivals dieser Art."
   },
   "nearby": {
     "layers": {
@@ -10856,5 +11500,86 @@
     "decline": "Ablehnen",
     "endedNotice": "Videoanruf · {{minutes}} Min.",
     "endedNoticeShort": "Videoanruf beendet"
+  },
+  "nav": {
+    "events": "Veranstaltungen",
+    "personalities": "Persönlichkeiten",
+    "news": "Nachrichten",
+    "venues": "Locations",
+    "places": "Orte"
+  },
+  "prefs": {
+    "saveDefault": {
+      "save": "Speichern",
+      "dismiss": "Nicht jetzt",
+      "budget": "Diese Preisspanne als Standard verwenden? Sie gilt dann für künftige Suchen."
+    }
+  },
+  "observances": {
+    "partOf": "Teil von {{name}}",
+    "facet": {
+      "label": "Aktionstag"
+    },
+    "news": "In den Nachrichten",
+    "submit": "Veranstaltung einreichen",
+    "kind": {
+      "day": "Aktionstag",
+      "month": "Aktionsmonat",
+      "memorial": "Gedenktag"
+    },
+    "index": {
+      "loadFailed": "Diese Liste konnte gerade nicht geladen werden.",
+      "next": "Als Nächstes",
+      "count_one": "{{count}} eingetragene Veranstaltung für {{year}}",
+      "count_other": "{{count}} eingetragene Veranstaltungen für {{year}}",
+      "metaTitle": "LGBTQ+ Aktionstage und Gedenktage",
+      "title": "Aktionstage und Gedenktage"
+    },
+    "pastCities_one": "{{count}} Stadt",
+    "pastCities_other": "{{count}} Städte",
+    "pastEvents_one": "{{count}} Veranstaltung",
+    "pastEvents_other": "{{count}} Veranstaltungen",
+    "pastYears": "Frühere Jahre",
+    "inDays_one": "in {{count}} Tag",
+    "inDays_other": "in {{count}} Tagen",
+    "thisYear": "Veranstaltungen {{year}}",
+    "lastTime": "Veranstaltungen {{year}}",
+    "loadError": "Veranstaltungen konnten nicht geladen werden.",
+    "empty": "Noch keine Veranstaltungen für {{year}} eingetragen.",
+    "unknownCountry": "Ort nicht angegeben",
+    "notFound": "Aktionstag nicht gefunden",
+    "home": {
+      "allEvents_one": "{{count}} Veranstaltung",
+      "allEvents_other": "Alle {{count}} Veranstaltungen"
+    },
+    "calendar": {
+      "retry": "Erneut versuchen",
+      "history": "Queere Geschichte",
+      "events": "Events finden",
+      "loading": "Aktionstage werden geladen",
+      "empty": "Noch keine Aktionstage eingetragen.",
+      "nextHint": "Aktuelle und kommende Tage, die nächsten zuerst.",
+      "title": "Das Jahr im Überblick",
+      "count_one": "{{count}} Tag",
+      "count_other": "{{count}} Tage",
+      "months": "Zu einem Monat springen",
+      "regionalNote": "Manche Termine sind je nach Land verschieden. Der Kalender zeigt die eingetragenen regionalen Termine. Auf der Seite eines Tages findest du die nächsten Termine, die Geschichte und passende Veranstaltungen."
+    },
+    "guide": {
+      "sections": "Auf dieser Seite",
+      "newTab": "(öffnet in einem neuen Tab)",
+      "loadFailed": "Diese Seite konnte gerade nicht geladen werden.",
+      "meaning": "Bedeutung und Geschichte",
+      "events": "Veranstaltungen und Treffen",
+      "back": "Alle Aktionstage",
+      "dates": "Termine",
+      "datesFailed": "Die Termine konnten nicht geladen werden. Lade die Seite neu.",
+      "noDates": "Der nächste Termin ist noch nicht eingetragen.",
+      "resources": "Mehr dazu und Quellen",
+      "organizations": "Organisationen aus der Community",
+      "calendar": "Kalender der Aktionstage",
+      "sources": "Quellen und weitere Informationen",
+      "browseEvents": "Passende Veranstaltungen ansehen"
+    }
   }
 }

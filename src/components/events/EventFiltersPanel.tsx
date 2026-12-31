@@ -217,7 +217,7 @@ export function EventFiltersPanel({
         >
           {/* `all-ages` (hyphen) is what normalize_age_restriction stores. */}
           {[
-            ['', t('pages.events.anyAge', 'Any age')],
+            ['', t('pages.events.anyAge', 'No age filter')],
             ['all-ages', t('pages.events.ageAllAges', 'All ages')],
             ['18+', t('pages.events.age18Plus', '18+')],
             ['21+', t('pages.events.age21Plus', '21+')],

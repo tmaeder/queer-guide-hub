@@ -1,10 +1,11 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { Image } from '@/components/ui/Image';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 /** A small destination album; full photographs stay available without a large hero. */
 export function CountryPhotoGallery({ photos }: { photos: { src: string; caption: string }[] }) {
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+    <div ref={packPhotoGrid} className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
       {photos.map((photo) => (
         <Dialog key={photo.src}>
           <DialogTrigger asChild>

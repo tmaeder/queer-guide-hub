@@ -1,8 +1,10 @@
+import { ContentBullet } from '@/components/cms/ContentBullet';
+import { TRACK_BG, type Track } from '@/components/transit/routeBulletMap';
 import { useAdminReviewSummary } from '@/hooks/useAdminReview';
 /**
  * AdminSidebar -- Unified left navigation for the admin console.
  * Search-to-filter, pinned favourites, grouped Content subheaders, live counts
- * (shared useAdminCounts), berry active indicator, and a collapse-to-icon-rail.
+ * (shared useAdminCounts), ink active indicator, and a collapse-to-icon-rail.
  */
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -41,17 +43,25 @@ import { trimTrailingSlashes } from '@/lib/trimTrailingSlashes';
 
 const COLLAPSE_KEY = 'admin.nav.collapsed';
 
-function IconBadge({
-  icon: Icon,
-  size = 15,
-}: {
-  icon: React.ComponentType<{ size?: number }>;
-  size?: number;
-}) {
+const sectionTracks: Record<string, Track> = {
+  cockpit: 'yellow',
+  content: 'pink',
+  marketing: 'green',
+  data: 'blue',
+  system: 'green',
+};
+
+function SectionIcon({ section }: { section: AdminNavSection }) {
   return (
-    <div className="w-7 h-7 flex items-center justify-center text-current">
-      <Icon size={size} />
-    </div>
+    <span
+      aria-hidden
+      className={cn(
+        'transit-marker grid size-7 shrink-0 place-items-center rounded-full border-2 border-track-ring text-track-ring',
+        TRACK_BG[sectionTracks[section.id]],
+      )}
+    >
+      <section.icon size={15} />
+    </span>
   );
 }
 
@@ -275,6 +285,13 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
   // every `location.pathname` change, which a Link triggers exactly as
   // navigate() did.
   function NavRow({ item }: { item: AdminNavItem }) {
+    const contentId = item.route.match(/^\/admin\/content\/([^/?]+)/)?.[1];
+    const section = adminNavSections.find(
+      (candidate) =>
+        candidate.items.length === 1 &&
+        candidate.items[0] === item &&
+        candidate.label === item.label,
+    );
     const active = item.route === currentRoute;
     const { count, overdue, unit, approximate, asOf } = itemCount(item);
     const countId = useId();
@@ -294,15 +311,26 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
         // ancestor row and would claim the page three times over.
         aria-current={item.route === currentRoute ? 'page' : undefined}
         className={cn(
-          'rounded-element mx-2 mb-1 min-h-10 py-1.5 pr-8 inline-flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring w-[calc(100%-16px)] no-underline',
+          'rounded-element mx-2 mb-1 min-h-10 py-1.5 inline-flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring w-[calc(100%-16px)] no-underline',
+          collapsed ? 'justify-center' : 'pl-2 pr-8',
+          section && 'font-bold',
           active
-            ? 'bg-foreground text-background font-semibold border-l-2 border-foreground pl-2'
-            : 'pl-2 border-l-2 border-transparent text-muted-foreground hover:bg-muted hover:text-foreground',
+            ? 'bg-foreground text-background font-semibold'
+            : [
+                section ? 'text-foreground' : 'text-muted-foreground',
+                'hover:bg-muted hover:text-foreground',
+              ],
         )}
       >
-        <span className="flex shrink-0">
-          <IconBadge icon={item.icon} />
-        </span>
+        {section ? (
+          <SectionIcon section={section} />
+        ) : contentId ? (
+          <ContentBullet id={contentId} size={28} icon={item.icon} />
+        ) : (
+          <span className="grid size-7 shrink-0 place-items-center">
+            <item.icon size={16} aria-hidden />
+          </span>
+        )}
         {!collapsed && (
           <>
             <span className="flex-1 text-left text-sm truncate">{item.label}</span>
@@ -421,21 +449,23 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                 <CollapsibleTrigger asChild>
                   <button
                     type="button"
-                    className="mx-4 flex min-h-10 w-[calc(100%-32px)] items-center gap-2 rounded-element px-2 text-left text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="mx-2 flex min-h-10 w-[calc(100%-16px)] items-center gap-2 rounded-element px-2 text-left text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
+                    <span aria-hidden className="grid size-7 place-items-center">
+                      <span className={badgeVariants({ variant: 'count' })}>
+                        {groupItems.length}
+                      </span>
+                    </span>
+                    <span className="flex-1">{label}</span>
                     <ChevronDown
-                      size={12}
+                      size={14}
                       aria-hidden
                       className={cn('shrink-0 transition-transform', !isOpen && '-rotate-90')}
                     />
-                    <span className="flex-1">{label}</span>
-                    <span aria-hidden className="text-2xs tabular-nums">
-                      {groupItems.length}
-                    </span>
                   </button>
                 </CollapsibleTrigger>
                 <CollapsibleContent>
-                  <div className="ml-4 border-l border-border">
+                  <div className="ml-4 border-l border-border-hairline">
                     {groupItems.map((item) => (
                       <NavRow key={item.id} item={item} />
                     ))}
@@ -617,10 +647,10 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                           }}
                           className={cn(
                             'mx-2 mb-2 flex h-12 w-12 items-center justify-center rounded-element hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                            isCurrentSection && 'bg-foreground text-background',
+                            isCurrentSection && 'bg-foreground text-background hover:bg-foreground',
                           )}
                         >
-                          <section.icon size={18} aria-hidden="true" />
+                          <SectionIcon section={section} />
                         </button>
                       </TooltipTrigger>
                       <TooltipContent side="right">{section.label}</TooltipContent>
@@ -643,17 +673,15 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                           aria-expanded={isOpen}
                           className="w-[calc(100%-16px)] rounded-element mx-2 mb-1 py-1 px-2 inline-flex items-center gap-2 min-h-10 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                          <span
-                            className={cn(
-                              'flex items-center transition-transform',
-                              !isOpen && '-rotate-90',
-                            )}
-                          >
-                            <ChevronDown size={14} />
-                          </span>
-                          <span className="flex-1 text-left text-xs font-semibold text-muted-foreground">
+                          <SectionIcon section={section} />
+                          <span className="flex-1 text-left text-sm font-bold text-foreground">
                             {section.label}
                           </span>
+                          <ChevronDown
+                            size={14}
+                            aria-hidden
+                            className={cn('transition-transform', !isOpen && '-rotate-90')}
+                          />
                         </button>
                       </CollapsibleTrigger>
                       <CollapsibleContent>

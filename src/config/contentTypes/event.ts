@@ -357,8 +357,6 @@ export const eventFields: FieldConfig[] = [
     type: 'boolean',
     group: 'external',
     readOnly: true,
-    // Setting "No" in the open-items spreadsheet is how a row is marked done.
-    importable: true,
     filterable: true,
     listColumn: true,
   },
@@ -479,6 +477,13 @@ export const eventContentType: ContentTypeConfig = {
 export const eventCollectionContentTypes: Record<string, ContentTypeConfig> = Object.fromEntries(
   [
     { id: 'tours', singular: 'Tour', plural: 'Tours', type: 'tour', scope: 'event_type.eq.tour' },
+    {
+      id: 'retreats',
+      singular: 'Retreat',
+      plural: 'Retreats',
+      type: 'retreat',
+      scope: 'event_type.eq.retreat',
+    },
     {
       id: 'cruises',
       singular: 'Cruise',

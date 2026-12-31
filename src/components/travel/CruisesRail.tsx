@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { CruiseCard } from '@/components/events/CruiseCard';
@@ -17,9 +18,9 @@ export function CruisesRail() {
   return (
     <div className="flex flex-col gap-6">
       {items.length > 0 && (
-        <ul className="grid grid-cols-12 gap-6">
+        <ul ref={packPhotoGrid} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {items.map((c) => (
-            <li key={c.event_id} className="col-span-12 md:col-span-6 lg:col-span-4">
+            <li key={c.event_id}>
               <CruiseCard cruise={c} />
             </li>
           ))}

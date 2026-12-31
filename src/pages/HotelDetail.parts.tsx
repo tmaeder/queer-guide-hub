@@ -1,16 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { bookingProviderName } from '@/lib/bookingProvider';
 import { ScrollReveal } from '@/components/animation/ScrollReveal';
-import {
-  Star,
-  MapPin,
-  Phone,
-  Globe,
-  Mail,
-  DollarSign,
-  ExternalLink,
-  Shield,
-} from '@/components/icons';
+import { Star, MapPin, Phone, Globe, DollarSign, ExternalLink, Shield } from '@/components/icons';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -51,7 +42,6 @@ import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { GlossaryLinkedText } from '@/components/tags/GlossaryLinkedText';
 import { TripAction } from '@/components/trips/TripAction';
-import { contactEmail } from '@/lib/entityContact';
 
 type Hotel = Database['public']['Tables']['hotels']['Row'];
 export type HotelWithRelations = Hotel & {
@@ -449,8 +439,8 @@ export function HotelSidebar({
    */
   visibleTags?: Array<{ tag: string; name: string }>;
 }) {
-  const email = contactEmail(hotel.email);
-  const hasContact = Boolean(hotel.address || hotel.phone || email);
+  // Emails are kept for the backend only and never shown on public pages.
+  const hasContact = Boolean(hotel.address || hotel.phone);
   const tags = informativeHotelTags(visibleTags);
   const provider = bookingProviderName(liveBookingUrl(hotel));
   const stayFacts = [
@@ -515,14 +505,6 @@ export function HotelSidebar({
                   </a>
                 </div>
               )}
-              {email && (
-                <div className="flex items-center gap-2">
-                  <Mail className="w-4 h-4 shrink-0" />
-                  <a href={`mailto:${email}`} className="text-sm">
-                    {email}
-                  </a>
-                </div>
-              )}
             </CardContent>
           </Card>
         )}
@@ -550,11 +532,11 @@ export function HotelPhotos({ hotel }: { hotel: HotelWithRelations }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-4">
       {photos.map((img, i) => (
-        <div key={img} className="rounded-element overflow-hidden h-[200px]">
+        <div key={img} className="self-start rounded-element overflow-hidden">
           <img
             src={img}
             alt={`${hotel.name} ${i + 1}`}
-            className="w-full h-full object-contain"
+            className="w-full h-auto max-h-96 object-contain"
             loading="lazy"
             referrerPolicy="no-referrer"
           />

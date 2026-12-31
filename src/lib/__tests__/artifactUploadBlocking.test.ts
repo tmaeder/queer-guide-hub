@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { parse } from 'yaml';
 
 /**
  * One rule for every `actions/upload-artifact` step in the repo:
@@ -17,8 +18,7 @@ import { join } from 'node:path';
  * against a >= 95 gate — and blocked a PR with auto-merge enabled. A re-run
  * reproduced it, so it was not a flake.
  *
- * A deliverable is the opposite: another job downloads it (`dist`,
- * `dist-static`) or the artifact IS the output the workflow exists to produce
+ * A deliverable is the opposite: another job downloads it (`dist-static`) or the artifact IS the output the workflow exists to produce
  * (the extension zips, generated visual baselines, a POI match result).
  * Tolerating a failed upload there hides a real breakage — a downstream job
  * that finds nothing to download, or a "successful" run that shipped nothing.
@@ -46,9 +46,8 @@ interface Upload {
 }
 
 /**
- * Text-scan rather than a YAML parse: this repo's guard tests all read their
- * source as text, and `yaml` is only a transitive dependency here — taking a
- * hard dep on it to lint four lines would be the more fragile choice.
+ * Keep the repository-wide upload scanner unchanged. The targeted a11y
+ * regression below parses its job/step structure to prove build ownership.
  */
 function uploadSteps(): Upload[] {
   const out: Upload[] = [];
@@ -80,6 +79,62 @@ function uploadSteps(): Upload[] {
 }
 
 const isDeliverable = (name: string) => DELIVERABLES.some((d) => name.startsWith(d));
+
+type A11yStep = {
+  uses?: string;
+  name?: string;
+  run?: string;
+  if?: string;
+  'continue-on-error'?: boolean | string;
+};
+type A11yJob = { steps: A11yStep[]; 'continue-on-error'?: boolean | string };
+type A11yWorkflow = { jobs: Record<string, A11yJob> };
+
+const readA11y = () => parse(readFileSync(join(WORKFLOWS, 'a11y.yml'), 'utf8')) as A11yWorkflow;
+const lighthouseShards = ['lighthouse-a', 'lighthouse-b', 'lighthouse-c'];
+const browserJobs = ['axe-playwright', 'axe-route-sweep', ...lighthouseShards];
+
+function assertIndependentA11yBuilds(workflow: A11yWorkflow) {
+  // The isolated backend URL and credentials differ per runner. A shared
+  // dist artifact would embed another runner's backend or the production default.
+  for (const [jobName, job] of Object.entries(workflow.jobs)) {
+    if (job.steps.some((step) => /actions\/download-artifact@/.test(step.uses ?? ''))) {
+      throw new Error(`${jobName}: a11y must not download a shared build artifact`);
+    }
+  }
+  for (const jobName of browserJobs) {
+    const job = workflow.jobs[jobName];
+    if (!job) throw new Error(`${jobName}: browser job missing`);
+    const { steps } = job;
+    const checkout = steps.findIndex((s) => /^actions\/checkout@/.test(s.uses ?? ''));
+    const localdb = steps.findIndex((s) => s.uses === './.github/actions/local-snapshot-db');
+    const build = steps.findIndex((s) => s.name === 'Build against the local database');
+    const serve = steps.findIndex((s) => s.name === 'Serve dist on :4173');
+    if (!(checkout >= 0 && checkout < localdb && localdb < build && build < serve)) {
+      throw new Error(`${jobName}: must checkout, prepare local DB, build and serve in that order`);
+    }
+    const buildRun = steps[build].run?.split('\n').map((line) => line.trim()) ?? [];
+    const guard = buildRun.indexOf('test "${{ steps.localdb.outputs.mode }}" = local');
+    const preflight = buildRun.indexOf('node scripts/ci/local-test-backend.mjs test');
+    const compile = buildRun.indexOf('npm run build');
+    if (!(guard >= 0 && guard < preflight && preflight < compile)) {
+      throw new Error(`${jobName}: build must use the validated local backend`);
+    }
+    const condition =
+      jobName === 'axe-playwright' ? "needs.changes.outputs.relevant == 'true'" : undefined;
+    for (const i of [checkout, localdb, build, serve]) {
+      if (steps[i].if !== condition) {
+        throw new Error(`${jobName}: required local build step can be skipped`);
+      }
+      if (steps[i]['continue-on-error'] !== undefined && steps[i]['continue-on-error'] !== false) {
+        throw new Error(`${jobName}: local build steps must remain blocking`);
+      }
+    }
+    if (job['continue-on-error'] !== undefined && job['continue-on-error'] !== false) {
+      throw new Error(`${jobName}: local browser job must remain blocking`);
+    }
+  }
+}
 
 describe('upload-artifact blocking policy', () => {
   const uploads = uploadSteps();
@@ -126,9 +181,29 @@ describe('upload-artifact blocking policy', () => {
     expect(workflow).toContain('--merge-reports=.unit-test-reports/blobs');
   });
 
-  it('keeps the dist artifact the a11y jobs consume blocking', () => {
-    const dist = uploads.find((u) => u.file === 'a11y.yml' && u.name === 'dist');
-    expect(dist).toBeDefined();
-    expect(dist!.nonBlocking).toBe(false);
+  it('makes each a11y browser build its own blocking local dist, with no downloaded fallback', () => {
+    expect(() => assertIndependentA11yBuilds(readA11y())).not.toThrow();
+    // The generic rule above still protects every existing deliverable.
+    expect(uploads.find((u) => u.file === 'a11y.yml' && u.name === 'dist')).toBeUndefined();
+  });
+
+  it.each([
+    'download',
+    'missing-build',
+    'tolerated-build',
+    'skipped-build',
+    'no-local-guard',
+  ] as const)('rejects %s even if the other local jobs remain correct', (mutation) => {
+    for (const job of lighthouseShards) {
+      const workflow = readA11y();
+      const steps = workflow.jobs[job].steps;
+      const build = steps.findIndex((s) => s.name === 'Build against the local database');
+      if (mutation === 'download') steps.splice(build, 0, { uses: 'actions/download-artifact@v8' });
+      if (mutation === 'missing-build') steps.splice(build, 1);
+      if (mutation === 'tolerated-build') steps[build]['continue-on-error'] = true;
+      if (mutation === 'skipped-build') steps[build].if = 'false';
+      if (mutation === 'no-local-guard') steps[build].run = 'npm run build';
+      expect(() => assertIndependentA11yBuilds(workflow)).toThrow();
+    }
   });
 });
