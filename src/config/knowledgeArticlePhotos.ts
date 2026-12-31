@@ -1867,4 +1867,34 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://www.pexels.com/photo/3809777/',
     credit: 'Mitchell Luo · Pexels · WebP rendition',
   },
+  'leather-lover': {
+    file: 'articles/leather-lover',
+    alt: 'Close view of a seam joining two contrasting leather textures',
+    source: 'https://www.pexels.com/photo/36013144/',
+    credit: 'Anh Nguyen · Pexels · WebP rendition',
+  },
+  leatherperson: {
+    file: 'articles/leatherperson',
+    alt: 'Coiled leather belts and buckles on a wooden surface',
+    source: 'https://www.pexels.com/photo/7679660/',
+    credit: 'MART  PRODUCTION · Pexels · WebP rendition',
+  },
+  'phone-sex': {
+    file: 'articles/phone-sex-ce4e5403fe',
+    alt: 'Red rotary telephone on a shelf',
+    source: 'https://www.pexels.com/photo/35663544/',
+    credit: 'Kenneth Arrow · Pexels · WebP rendition',
+  },
+  priest: {
+    file: 'articles/priest',
+    alt: 'White liturgical garments hanging side by side',
+    source: 'https://www.pexels.com/photo/29750441/',
+    credit: 'Jan van der Wolf · Pexels · WebP rendition',
+  },
+  'sober-kink': {
+    file: 'articles/sober-kink',
+    alt: 'Green drink and a mocktail menu',
+    source: 'https://www.pexels.com/photo/20371527/',
+    credit: 'Jack Baghel · Pexels · WebP rendition',
+  },
 };

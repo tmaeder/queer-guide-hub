@@ -76,6 +76,10 @@ const candidateDigests = {
   sologamous: '352cf7482eea1e20cc4fdaf438684ce4199c6ec920c4a14027ad74fcfa9b6ce9',
   'steak-and-a-blowjob-day': 'e70876dde8121fc30117be856526305a3f2c4666a1f9f3910afbb48ca57030e6',
   'tasty-nightclub-raid': '4138e683438e12ddb473ae1bc8e41150ebc9b796faeadb79bf0dfd0adb409257',
+  'leather-lover': 'fb1d358a3f6e2cb5cb7fa49bab955cdfd87f00f7360b3012d7ea122832603abe',
+  leatherperson: '36d74b0a3bce4fb7cc1f662c642fe8f3982da1c656b923e6efa4c79e5542b57b',
+  priest: 'af2cccf3b1d41aa1216cc9adce3790e8a03e93295e73d37f56c485d39ef79f46',
+  'sober-kink': '07f4580219f607fd380932b9c227264cf324dbe65cf07c07ed6ff4a7f0ac8aba',
   exclusive: '027c8fda5d9dbce032ae14fa9911056b540c51bf550e6ad06a94997ae2d36b80',
   romantic: '19124e33215d0fc895dbc8005f9d2ae2689c0432da304637375a278036d738ff',
   soulmate: '5f9d6bd8edd95ac0be21c910a3f2fe9bff5b3514b5eaa3a8f43026ae5f2cd3fc',
@@ -410,6 +414,7 @@ const replacementDigests: Readonly<Record<string, string>> = {
   'safety-shears': '8985822b803f77bcc86a15d9cd68d62a0ed18cf0edd8cd1e19e22699501ed897',
   handfasted: '38366b123655fd9c83de3d04997052ec5ef6dd5441e82bb523db5fec02723bec',
   'key-jewellery': 'f8e6cd474accbf76c4a9636b7c4e4616fc9dfa4eb4ada4cfe9048f23333754bd',
+  'phone-sex': 'ce4e5403fe419f461eb09af07d459247781f4d41230a624a27408eb994579a98',
 };
 
 const held = new Set<string>(HELD_KNOWLEDGE_COVERS);
@@ -433,7 +438,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 28);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 32);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
