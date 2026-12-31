@@ -10,6 +10,7 @@ export const ROUTES = [
   '/events',
   '/venues',
   '/places',
+  '/travel',
   '/news',
   '/marketplace',
   '/trips/discover',
@@ -22,7 +23,7 @@ export const ROUTES = [
 ];
 export const SHARDS = {
   a: ['/', '/events', '/news', '/submit', '/help'],
-  b: ['/venues', '/places', '/marketplace', '/pride'],
+  b: ['/venues', '/places', '/travel', '/marketplace', '/pride'],
   c: ['/trips/discover', '/cities', '/hotels', '/personalities'],
 };
 const excluded = new Set(['link-in-text-block', 'target-size']);
@@ -34,9 +35,11 @@ export function scoreReport(report, route) {
     throw new Error('Invalid Lighthouse report');
   const expected = urlFor(route);
   if (report.requestedUrl !== expected) throw new Error('Wrong Lighthouse requested URL');
+  // Lighthouse 12 finalUrl is the deprecated alias of mainDocumentUrl, not finalDisplayedUrl.
+  if (report.mainDocumentUrl !== expected) throw new Error('Wrong Lighthouse main document URL');
   // React Router replaces these two aliases after the original document loads.
   const displayed = route === '/places' || route === '/trips/discover' ? urlFor('/travel') : expected;
-  if (report.finalDisplayedUrl !== displayed || (report.finalUrl != null && report.finalUrl !== expected))
+  if (report.finalDisplayedUrl !== displayed || (report.finalUrl !== undefined && report.finalUrl !== expected))
     throw new Error('Wrong Lighthouse final URL');
   const refs = report.categories?.accessibility?.auditRefs;
   if (!Array.isArray(refs) || !refs.length)
