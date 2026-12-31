@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  *
  * The Cities list's Venues count links to the Venues list filtered on
- * `city_id` — the key `venues(count)` counts through — so the number and the
+ * `city_id` — the key the exact, count-only request counts through — so the number and the
  * list it opens agree. A zero count stays plain text: a link to an empty list
  * is a dead end.
  */
@@ -41,7 +41,7 @@ describe('cities venue count scope', () => {
     // Prod, Berlin: raw embed 1,242 vs 869 unmerged+unarchived. Passing the
     // venues config (not a restated predicate) keeps the two from drifting.
     expect(cityContentType.listEmbedScopes).toEqual([
-      { embed: 'venues', type: venueContentType },
+      { embed: 'venues', type: venueContentType, venueCountForeignKey: 'city_id' },
       { embed: 'events', type: eventContentType },
     ]);
   });
@@ -76,7 +76,7 @@ describe('queer village venues_count cell', () => {
 
   it('counts what the Venues list shows', () => {
     expect(queerVillageContentType.listEmbedScopes).toEqual([
-      { embed: 'venues', type: venueContentType },
+      { embed: 'venues', type: venueContentType, venueCountForeignKey: 'queer_village_id' },
     ]);
   });
 });
