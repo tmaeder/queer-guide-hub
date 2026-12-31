@@ -25,7 +25,7 @@ import { supabase } from '@/integrations/supabase/client';
 
 const SEARCH_PROXY_URL = import.meta.env.VITE_SEARCH_PROXY_URL || 'https://search.queer.guide';
 
-export const SEARCH_UNAVAILABLE_MESSAGE = "Search is temporarily unavailable. We've been notified.";
+export const SEARCH_UNAVAILABLE_MESSAGE = 'Search is temporarily unavailable. Please try again.';
 
 export type SearchFetchError =
   | { kind: 'csp_or_dns_blocked'; message: string; cause: unknown }
