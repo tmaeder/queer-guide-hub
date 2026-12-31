@@ -1,12 +1,15 @@
 import { PGlite } from '@electric-sql/pglite';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const db = new PGlite();
 const original = readFileSync(
-  new URL(
-    '../../../supabase/migrations/20261231120620_entity_email_lockdown_fk_relationships.sql',
-    import.meta.url,
+  join(
+    process.cwd(),
+    'supabase',
+    'migrations',
+    '20261231120620_entity_email_lockdown_fk_relationships.sql',
   ),
   'utf8',
 );
