@@ -1,9 +1,14 @@
+import {
+  directoryRoute,
+  directoryVenueSlugOverride,
+} from '../../scripts/ci/directory-fixture-routes.mjs';
 import { test, expect } from '@playwright/test';
 
 // Venues audit Phase 7 (P1): detail page content rendering + website link.
 
 async function pickVenueSlug(page: import('@playwright/test').Page): Promise<string> {
-  if (process.env.E2E_VENUE_SLUG) return process.env.E2E_VENUE_SLUG;
+  const override = directoryVenueSlugOverride();
+  if (override) return override;
   await page.goto('/venues', { waitUntil: 'domcontentloaded' });
   const card = page.locator('main a[href^="/venues/"]').first();
   await expect(card).toBeVisible({ timeout: 30_000 });
@@ -33,9 +38,13 @@ test.describe('Venue detail — content blocks', () => {
   });
 
   test('website link is a real <a> with target=_blank and nofollow', async ({ page }) => {
-    const slug = process.env.E2E_VENUE_SLUG || 'scum-and-villainy-cantina';
+    const slug =
+      directoryVenueSlugOverride() ||
+      directoryRoute('/venues/scum-and-villainy-cantina').split('/').at(-1)!;
     await page.goto(`/venues/${slug}`);
-    const website = page.locator('#location a[href^="http"]:not([href*="google.com"]):not([href*="instagram.com"])').first();
+    const website = page
+      .locator('#location a[href^="http"]:not([href*="google.com"]):not([href*="instagram.com"])')
+      .first();
     await expect(website).toBeVisible({ timeout: 30_000 });
     await expect(website).toHaveAttribute('target', '_blank');
     for (const token of ['noopener', 'noreferrer', 'nofollow'])
