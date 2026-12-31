@@ -241,6 +241,14 @@ const PridePage = lazyRetry(() => import('./pages/Pride'));
 function ContentTypeRoute() {
   const { type } = useParams();
   const { search } = useLocation();
+  if (!search && (type === 'hotels' || type === 'marketplace_brands')) {
+    return (
+      <RedirectWithSearch
+        to="/admin/content/organizations"
+        query={{ tab: type === 'hotels' ? 'hotels' : 'brands' }}
+      />
+    );
+  }
   if (type === 'feedback' && !new URLSearchParams(search).get('edit')) {
     return <RedirectWithSearch to="/admin/feedback" query={{ tab: 'triage' }} />;
   }

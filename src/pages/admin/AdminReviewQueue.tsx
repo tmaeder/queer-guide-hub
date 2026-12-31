@@ -652,7 +652,7 @@ function StandardReviewQueue() {
   const detailOpen = mobile && view === 'review' && !!selected;
   const focus = !!round || (!mobile && params.get('focus') === '1' && !!selected);
   const reviewed = (round?.saved.length ?? 0) + (round?.skipped.length ?? 0) + (round?.closed ?? 0);
-  const humanTotal = summary?.human_total ?? query.data?.total;
+
   const filterCount = [
     queue || family,
     filters.content,
@@ -977,8 +977,7 @@ function StandardReviewQueue() {
               </span>
             ) : (
               <span className="ml-auto hidden shrink-0 text-sm tabular-nums text-muted-foreground md:inline">
-                {filterCount || search ? fmtCount(query.data?.total) : fmtCount(humanTotal)}{' '}
-                {filterCount || search ? 'matches' : 'open'}
+                {fmtCount(query.data?.total)} {filterCount || search ? 'matches' : 'in this list'}
               </span>
             )}
           </>

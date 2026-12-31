@@ -102,7 +102,7 @@ describe('admin route resolution', () => {
     expect(await screen.findByText('ADMIN_NOT_FOUND_SENTINEL')).toBeTruthy();
   });
 
-  it.each(['venues', 'events', 'countries', 'organizations', 'hotels'])(
+  it.each(['venues', 'events', 'countries', 'organizations'])(
     'does not let the catch-all shadow /admin/content/%s',
     async (type) => {
       renderAt(`/admin/content/${type}`);
@@ -113,6 +113,22 @@ describe('admin route resolution', () => {
       expect(screen.queryByText('ADMIN_NOT_FOUND_SENTINEL')).toBeNull();
     },
   );
+
+  it.each([
+    ['hotels', 'hotels'],
+    ['marketplace_brands', 'brands'],
+  ])('opens the shared %s workspace and preserves edit links', async (type, tab) => {
+    const { unmount } = renderAt('/admin/content/' + type);
+    expect(
+      await screen.findByRole('tab', {
+        name: tab === 'hotels' ? 'Hotels' : 'Brands',
+        selected: true,
+      }),
+    ).toBeTruthy();
+    unmount();
+    renderAt('/admin/content/' + type + '?edit=record');
+    expect(await screen.findByText('CONTENT_LIST_SENTINEL:' + type)).toBeTruthy();
+  });
 
   it('routes editorial approvals into the one review workspace', async () => {
     for (const path of ['/admin/governance?mode=editorial', '/admin/places-editorial']) {

@@ -4,6 +4,7 @@ import { exportContentType } from '@/components/cms/ContentListPanel/exportConte
 import { ExportExcelButton } from '@/components/admin/ExportExcelButton';
 import { venueContentType } from '@/config/contentTypes/venue';
 import { lazy, Suspense } from 'react';
+import { ErrorBoundary, SectionErrorFallback } from '@/components/error/ErrorBoundary';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Navigate, useSearchParams } from 'react-router';
 
@@ -83,24 +84,30 @@ export default function OrganisationsWorkspace() {
         </div>
       </div>
 
-      <Suspense fallback={<TrackLoader size={24} label="Loading tools" />}>
-        {/* HotelsManager brings its own AdminEntityTable page shell. */}
-        <TabsContent value="hotels">
-          <HotelsManager />
-        </TabsContent>
+      <ErrorBoundary
+        key={tab}
+        section={'organisations-' + tab}
+        fallback={({ onRetry }) => <SectionErrorFallback label={tab} onRetry={onRetry} />}
+      >
+        <Suspense fallback={<TrackLoader size={24} label="Loading tools" />}>
+          {/* HotelsManager brings its own AdminEntityTable page shell. */}
+          <TabsContent value="hotels">
+            <HotelsManager />
+          </TabsContent>
 
-        <TabsContent value="merchants">
-          <MerchantsManager />
-        </TabsContent>
+          <TabsContent value="merchants">
+            <MerchantsManager />
+          </TabsContent>
 
-        <TabsContent value="brands">
-          <BrandsManager />
-        </TabsContent>
+          <TabsContent value="brands">
+            <BrandsManager />
+          </TabsContent>
 
-        <TabsContent value="partners">
-          <AffiliatePartnersManager embedded />
-        </TabsContent>
-      </Suspense>
+          <TabsContent value="partners">
+            <AffiliatePartnersManager embedded />
+          </TabsContent>
+        </Suspense>
+      </ErrorBoundary>
       <TabsContent
         value="directory"
         forceMount

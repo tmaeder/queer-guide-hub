@@ -2,10 +2,15 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 
 vi.mock('@/hooks/useSearchIntelligence', () => ({
-  callSearchIntelligence: vi.fn().mockResolvedValue({ success: true, data: { score: 0.7, axes: {} } }),
+  callSearchIntelligence: vi
+    .fn()
+    .mockResolvedValue({
+      success: true,
+      data: [{ entity_type: 'event', entity_id: 'event-id', title: '(untitled)', score: 0 }],
+    }),
 }));
 vi.mock('@/lib/visibilityScore', () => ({
   assertVisibilityResult: (x: unknown) => x,
@@ -17,8 +22,9 @@ vi.mock('@/lib/visibilityScore', () => ({
 import { IngestionQualityTab } from '../IngestionQualityTab';
 
 describe('IngestionQualityTab', () => {
-  it('renders without crashing', () => {
+  it('identifies unnamed records by type and ID', async () => {
     const { container } = render(<IngestionQualityTab />);
-    expect(container).toBeTruthy();
+    expect(await screen.findByText('event · event-id')).toBeInTheDocument();
+    expect(container.textContent).not.toContain('(untitled)');
   });
 });
