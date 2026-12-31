@@ -179,6 +179,7 @@ Deno.serve(async (req: Request) => {
     .select('id, name, website, email, phone, instagram, enrichment_status')
     .is('duplicate_of_id', null)
     .is('closed_at', null)
+    .eq('safety_gated', false) // contact enrichment is withheld on gated venues (withhold_gated_website_enrichment)
     .not('website', 'is', null)
     .or('email.is.null,phone.is.null')
     .or('url_status.is.null,url_status.neq.broken')
@@ -450,6 +451,7 @@ async function crawlOrganizations(
     .from('organizations')
     .select('id, name, website, email, phone, enrichment_status, field_provenance')
     .is('duplicate_of_id', null)
+    .eq('safety_gated', false)
     .is('primary_venue_id', null) // venue-identity orgs: filtered here, not in JS, or they pin the cursor
     .not('website', 'is', null)
     .or('email.is.null,phone.is.null')
