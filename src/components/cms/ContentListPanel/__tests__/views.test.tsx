@@ -100,6 +100,7 @@ describe('gallery view', () => {
     const image = container.querySelector('img');
     expect(image).toHaveAttribute('src', '/images/og-image.png');
     expect(image).toHaveClass('object-contain');
+    expect(image?.closest('.shrink-0')).toHaveClass('sm:w-40');
     const control = screen.getByRole('checkbox', { name: 'Select Berghain' });
     expect(control.parentElement).toHaveTextContent('Berghain');
     expect(control.parentElement).not.toContainElement(image);
