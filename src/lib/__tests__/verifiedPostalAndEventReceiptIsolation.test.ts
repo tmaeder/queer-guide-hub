@@ -18,13 +18,14 @@ function exactDefinition(source: string, signature: string, delimiter: string) {
   const start = source.toLowerCase().indexOf(marker);
   if (start < 0 || source.toLowerCase().indexOf(marker, start + marker.length) >= 0) {
     // Revokes also mention FUNCTION <signature>; only CREATE lines count.
-    const matches = source.match(
-      new RegExp(
-        '^create (?:or replace )?function ' + signature.replace(/[.]/g, '\\.') + '\\(',
-        'gim',
-      ),
-    );
-    if (matches?.length !== 1) throw new Error('Unexpected definition count: ' + signature);
+    const matches = source
+      .toLowerCase()
+      .split('\n')
+      .filter(
+        (line) =>
+          line.startsWith('create ' + marker) || line.startsWith('create or replace ' + marker),
+      );
+    if (matches.length !== 1) throw new Error('Unexpected definition count: ' + signature);
   }
   const line = source.lastIndexOf('\n', start) + 1;
   const end = source.indexOf(delimiter + ';', start);
