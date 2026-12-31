@@ -86,7 +86,7 @@ async function invokeFunction(job: RuntimeJob, deps: RunnerDeps): Promise<Outcom
       signal: controller.signal,
     })
     const bodyText = await res.text()
-    return classifyResponse({ status: res.status, bodyText })
+    return classifyResponse({ status: res.status, bodyText }, fn)
   } catch (err) {
     return classifyThrown(err, timedOut)
   } finally {
