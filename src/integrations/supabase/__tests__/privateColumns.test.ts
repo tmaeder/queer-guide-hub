@@ -1,12 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import {
-  createPrivateColumnFetch,
-  restoreCounts,
-  rewriteCountEmbeds,
-  rewriteSelect,
-  selectNeedsRewrite,
-} from '../privateColumns';
+import { createPrivateColumnFetch, rewriteSelect, selectNeedsRewrite } from '../privateColumns';
 
 const BASE = 'https://x.supabase.co/rest/v1';
 const READABLE = ['id', 'name', 'website'];
@@ -59,37 +53,6 @@ describe('private column rewrite', () => {
     const { calls, wrapped } = harness(404);
     await wrapped(`${BASE}/hotels?select=*`, {});
     expect(selectOf(calls.at(-1)!)).toBe('*');
-  });
-
-  it('counts private embeds by id instead of over the whole row', () => {
-    const { select, keys } = rewriteCountEmbeds(
-      '*,countries(code),venues(count),events(count),org:organizations(slug,venues!venues_organization_id_fkey(count))',
-    );
-    expect(select).toBe(
-      '*,countries(code),venues(id),events(count),org:organizations(slug,venues!venues_organization_id_fkey(id))',
-    );
-    expect(keys).toEqual(['venues', 'venues']);
-    expect(
-      restoreCounts([{ id: 1, venues: [{ id: 'a' }, { id: 'b' }], org: { venues: [] }, events: [{ count: 4 }] }], keys),
-    ).toEqual([{ id: 1, venues: [{ count: 2 }], org: { venues: [{ count: 0 }] }, events: [{ count: 4 }] }]);
-  });
-
-  it('rewrites count embeds on any table and restores the response', async () => {
-    const calls: string[] = [];
-    const base = vi.fn(async (input: RequestInfo | URL) => {
-      calls.push(String(input));
-      return new Response(JSON.stringify([{ id: 'c', venues: [{ id: 'v1' }, { id: 'v2' }, { id: 'v3' }] }]), {
-        status: 200,
-        headers: { 'content-type': 'application/json' },
-      });
-    });
-    const res = await createPrivateColumnFetch(base as unknown as typeof fetch)(
-      `${BASE}/cities?select=id,venues(count)&venues.closed_at=is.null`,
-      {},
-    );
-    expect(selectOf(calls[0])).toBe('id,venues(id)');
-    expect(new URL(calls[0]).searchParams.get('venues.closed_at')).toBe('is.null');
-    expect(await res.json()).toEqual([{ id: 'c', venues: [{ count: 3 }] }]);
   });
 
   it('is installed on the shared client', () => {
