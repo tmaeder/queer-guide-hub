@@ -7,8 +7,8 @@ const load = (url: string) =>
 const id = (n: number) =>
   `10000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
 const db = new PGlite();
-const q = async (sql: string, args: unknown[] = []) =>
-  (await db.query(sql, args)).rows;
+const q = async <Row = unknown>(sql: string, args: unknown[] = []) =>
+  (await db.query<Row>(sql, args)).rows;
 const run = async (sql: string) => db.exec(sql);
 const insert = async (
   n: number,
@@ -66,7 +66,7 @@ describe("exact historical CMS discovery and fixed cohort originals", () => {
   it("keeps protected identity guards and direct link filtering", async () => {
     const input = async (t: string, row: object) =>
       (
-        await q("select api_private.web_input($1,$2::jsonb) x", [
+        await q<{ x: unknown }>("select api_private.web_input($1,$2::jsonb) x", [
           t,
           JSON.stringify(row),
         ])
@@ -144,7 +144,9 @@ describe("exact historical CMS discovery and fixed cohort originals", () => {
     await run(
       "update public.admin_automations set enabled=true,lifecycle_state='active'",
     );
-    const claims = await q("select public.cms_web_run_claim() x");
+    const claims = await q<{ x: { id: string; table: string; lease: string } }>(
+      "select public.cms_web_run_claim() x",
+    );
     expect(claims).toHaveLength(24);
     expect(new Set(claims.map((r) => r.x.id)).size).toBe(24);
     expect(claims.map((r) => r.x.id)).not.toContain(id(36));
@@ -167,7 +169,7 @@ describe("exact historical CMS discovery and fixed cohort originals", () => {
     };
     const save = async (item: object) =>
       (
-        await q("select public.cms_web_save($1::jsonb) n", [
+        await q<{ n: number }>("select public.cms_web_save($1::jsonb) n", [
           JSON.stringify([item]),
         ])
       )[0].n;
