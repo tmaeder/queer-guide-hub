@@ -159,6 +159,11 @@ jobs:
         if: env.SUPABASE_ACCESS_TOKEN != ''
         run: |
           set -e
+          # The Deno steps above can rewrite deno.lock (a newer Deno upgrades
+          # the lock format). The guard requires the release scope to equal the
+          # committed tree, so restore the lockfile and say what was dirty.
+          git diff --stat HEAD -- supabase deno.json deno.jsonc deno.lock import_map.json package.json package-lock.json || true
+          git checkout -- deno.lock 2>/dev/null || true
           state="$RUNNER_TEMP/qg-supabase-release-state.json"
           decision=$(node scripts/deploy-supabase-release-guard.mjs preflight "$state")
           case "$decision" in

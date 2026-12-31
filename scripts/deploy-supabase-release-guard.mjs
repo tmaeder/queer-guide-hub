@@ -883,8 +883,17 @@ async function run() {
   } else throw new Error('unknown release guard operation');
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  run().catch(() => {
-    console.error('Release guard unavailable or invalid; no release proof.');
+  run().catch((error) => {
+    // Name only the guard's own fixed reasons; anything else (network, API) stays opaque.
+    const message = String(error?.message ?? '');
+    const reason = message.startsWith('Command failed: git diff')
+      ? 'checkout has uncommitted changes in the release scope'
+      : /^(migration checkout differs from committed tree|unknown checkout|unknown runtime artifact|unknown migration tree|invalid git tree|migration inventory (unknown|invalid\/duplicate)|release state path required|unknown release guard operation|stale preflight state)$/.test(
+            message,
+          )
+        ? message
+        : 'unclassified';
+    console.error('Release guard unavailable or invalid (' + reason + '); no release proof.');
     process.exitCode = 1;
   });
 }
