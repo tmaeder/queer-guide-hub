@@ -80,12 +80,8 @@ export function ContentListGallery({
               onClick={() => onEdit(item.contentType, item.id)}
             />
 
-            <div
-              className={`pointer-events-none w-24 shrink-0 self-center overflow-hidden sm:block sm:w-full ${
-                imageUrl ? '' : 'hidden'
-              }`}
-            >
-              {imageUrl ? (
+            {imageUrl && (
+              <div className="pointer-events-none w-24 shrink-0 self-center overflow-hidden sm:w-full">
                 <Image
                   src={imageUrl}
                   alt=""
@@ -93,14 +89,8 @@ export function ContentListGallery({
                   rounded="none"
                   className="max-h-[70svh]"
                 />
-              ) : (
-                <div className="flex h-24 w-full items-center justify-center bg-muted">
-                  {config?.icon ? (
-                    <config.icon size={28} className="text-muted-foreground/50" />
-                  ) : null}
-                </div>
-              )}
-            </div>
+              </div>
+            )}
 
             <div className="relative z-10 flex min-w-0 flex-1 items-start gap-2 p-4 pointer-events-none">
               <Checkbox
@@ -109,6 +99,9 @@ export function ContentListGallery({
                 checked={isSelected}
                 onCheckedChange={() => toggleSelect(key)}
               />
+              {!imageUrl && config?.icon && (
+                <config.icon size={18} className="hidden shrink-0 text-muted-foreground sm:block" />
+              )}
               <div className="min-w-0">
                 <p className="text-sm font-semibold leading-tight line-clamp-2">{item.title}</p>
                 {item.description && (
