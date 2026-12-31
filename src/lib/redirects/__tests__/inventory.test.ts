@@ -11,6 +11,7 @@ import {
   parseClientRedirects,
   parseStaticRedirects,
   readInventoryPages,
+  readVenuePages,
   SLUG_SOURCES,
 } from '../inventory';
 
@@ -225,4 +226,21 @@ describe('complete redirect inventory', () => {
     expect(filterInventory([row], 'EVENTS', '', '')).toEqual([row]);
     expect(filterInventory([row], '', 'redirects', 'Disabled')).toEqual([]);
   });
+});
+
+it('seeks past the last slug across four ranges without losing boundary keys', async () => {
+  const keys = ['0','a','d','da','e','m','n','r','s','t','z'];
+  const progress = vi.fn();
+  const result = await readVenuePages(async (after, through, count) => {
+    const remaining = keys.filter(k => (after === undefined || k > after) &&
+      (through === undefined || k <= through));
+    return { data: remaining.slice(0, 2).map(old_slug => ({old_slug})), count: count ?? remaining.length, error: null };
+  }, progress);
+  expect(result.map(row => row.old_slug)).toEqual(keys);
+  expect(progress).toHaveBeenCalledWith(expect.any(Array), 8, keys.length);
+});
+
+it('finishes empty ranges and rejects a stalled alias cursor', async () => {
+  await expect(readVenuePages(async () => ({data: [], count: 0, error: null}), vi.fn())).resolves.toEqual([]);
+  await expect(readVenuePages(async () => ({data: [{old_slug:'a'}], count: 2, error: null}), vi.fn())).rejects.toThrow(/Refresh/);
 });

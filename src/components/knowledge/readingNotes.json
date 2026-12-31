@@ -1,0 +1,497 @@
+{
+  "addiction": {
+    "de": "Ein vertraulicher Einstieg kann so klingen. „Ich konsumiere beim Sex und möchte darüber sprechen. Bitte antwortet nur per Mail.“ Die Schweizer LGBTIQ-Helpline kann dich bei der Suche nach Unterstützung begleiten. Für Saferpartys anonyme Onlineberatung brauchst du eine erreichbare Mailadresse. Wähle eine, auf die nur du Zugriff hast.",
+    "en": "You could start with “I use substances during sex and would like to talk. Please reply only by email.” Switzerland’s LGBTIQ Helpline can help you find support. Saferparty’s anonymous online advice needs a working email address. Use one only you can access.",
+    "sources": [
+      "https://www.saferparty.ch/angebote/online-beratung",
+      "https://www.lgbtiq-helpline.ch/de"
+    ]
+  },
+  "aids": {
+    "de": "HIV ist ein Virus. Aids bezeichnet ein fortgeschrittenes Stadium der HIV-Infektion. Ein positiver HIV-Test allein bedeutet keine Aids-Diagnose. In der Schweiz helfen HIV-Fachstellen bei der Suche nach einem Test oder einer Behandlung.",
+    "en": "HIV is a virus. AIDS is an advanced stage of HIV infection. A positive HIV test alone does not mean an AIDS diagnosis. In Switzerland, HIV services can help you find testing or treatment.",
+    "sources": [
+      "https://hivinfo.nih.gov/understanding-hiv/fact-sheets/hiv-and-aids-basics",
+      "https://aids.ch/wissen/hiv/therapie/"
+    ]
+  },
+  "aids-crisis": {
+    "de": "1983 forderten Menschen mit Aids in Denver Mitsprache bei Entscheidungen über ihr Leben. 1991 organisierte die Vancouver Persons With AIDS Society im eigenen Rundbrief praktische Nachbarschaftshilfe. Diese Stimmen aus den USA und Kanada dokumentieren verschiedene Formen der Selbstorganisation. Andere Regionen haben eigene Zeitverläufe.",
+    "en": "In Denver in 1983, people with AIDS called for a voice in decisions affecting their lives. In 1991, the Vancouver Persons With AIDS Society used its newsletter to organise practical help. These US and Canadian examples document different ways people organised. Other regions have their own timelines.",
+    "sources": [
+      "https://www.unaids.org/sites/default/files/media/documents/1983_denver-principles_en.pdf#page=1",
+      "https://chodarr.org/sites/default/files/chodarr1133.pdf#page=20"
+    ]
+  },
+  "aids-memorial-quilts": {
+    "de": "San Francisco, 1987. Cleve Jones nähte das erste Feld für seinen Freund Marvin Feldman. Diese persönliche Widmung steht im Zentrum. Das National AIDS Memorial ordnet sie in die Geschichte des Gesamtwerks ein. Bei der ersten Ausstellung in Washington am 11. Oktober 1987 umfasste der Quilt bereits 1.920 Felder. Das gemeinfreie Foto der US-Gesundheitsbehörde NIH zeigt den Quilt vor dem Washington Monument, nicht das einzelne Feld.",
+    "en": "San Francisco, 1987. Cleve Jones made the first panel in memory of his friend Marvin Feldman. That dedication was personal. The National AIDS Memorial places it in a wider history. By the first display in Washington on 11 October 1987, the quilt contained 1,920 panels. The public-domain NIH photograph shows the quilt at the Washington Monument rather than a close-up of this panel.",
+    "sources": [
+      "https://www.aidsmemorial.org/quilt-history",
+      "https://commons.wikimedia.org/wiki/File%3AAids_Quilt.jpg"
+    ]
+  },
+  "aids-periodicals": {
+    "de": "In Vancouver bot der Rundbrief der Persons With AIDS Society im Frühjahr 1991 auf Seite 20 Hilfe bei der Gartenarbeit an. Wer die eigenen Pflanzen gerade nicht versorgen konnte, fand dort einen Kontakt. Solche Kleinanzeigen zeigen, wie Leser*innen einander im Alltag unterstützten. Die abgedruckten Nummern sind historisch.",
+    "en": "On page 20 of a spring 1991 newsletter in Vancouver, the Persons With AIDS Society offered help with gardening. Readers who lacked the energy to care for their plants could contact a volunteer. This small notice shows how readers supported one another between appointments. The printed numbers are historical.",
+    "sources": ["https://chodarr.org/sites/default/files/chodarr1133.pdf#page=20"]
+  },
+  "anonymous-testing": {
+    "de": "Anonym bedeutet, dass ein Ergebnis keiner namentlich bekannten Person zugeordnet wird. Vertraulich bedeutet, dass bekannte Daten geschützt sind. Beim Checkpoint Zürich kannst du vor der Anmeldung nach einem anonymen Test fragen und vor Ort bar oder mit Karte zahlen. Für den Onlineabruf brauchst du den persönlichen SMS-Link und einen Zugangscode. Kläre vorab, wie du das Ergebnis ohne eigenes Handy erhältst.",
+    "en": "An anonymous test is not tied to your name. Confidential testing protects identifying data the provider holds. At Checkpoint Zurich, ask about anonymous testing before registering. You can pay on site by cash or card. Online results require a personal text link and an access code. Ask about other options if you share a phone.",
+    "sources": [
+      "https://www.cpzh.ch/angebote/hiv-test/",
+      "https://www.cpzh.ch/angebote/preise/",
+      "https://www.cpzh.ch/angebote/online-resultate/"
+    ]
+  },
+  "asylum-refugees": {
+    "de": "In welchem Land bist du gerade? Hast du bereits einen Entscheid oder eine Frist erhalten? In der Schweiz hängt die zuständige Rechtsberatung von Aufenthaltsort und Verfahrensphase ab. Zeige ein Schreiben so früh wie möglich der zuständigen Rechtsvertretung. Queeramnesty bietet queerspezifische Begleitung, übernimmt aber keine Rechtsvertretung.",
+    "en": "Which country are you in? Have you received a decision or deadline? In Switzerland, where to get legal advice depends on your location and stage of proceedings. Show any letter to your legal representative promptly. Queeramnesty offers LGBTQ-specific support and cannot act as your legal representative.",
+    "sources": [
+      "https://www.fluechtlingshilfe.ch/hilfe-fuer-schutzsuchende/rechtsschutz",
+      "https://www.queeramnesty.ch/de/need-help"
+    ]
+  },
+  "asylum-seeker": {
+    "de": "Schweiz, Verfahren seit 1. März 2019. Mit dem Asylgesuch beginnt die Prüfung. Während des Verfahrens ist die Person asylsuchend. Im Entscheid wird unter anderem geprüft, ob die Flüchtlingseigenschaft anerkannt wird und ob Asyl gewährt wird. Bei Fragen zum eigenen Entscheid hilft die zugeteilte Rechtsvertretung.",
+    "en": "Switzerland, applications since 1 March 2019. An application starts the process. While awaiting a decision the person is seeking asylum. Recognition as a refugee and the grant of asylum are separate questions in the decision. Ask your assigned legal representative to explain the outcome.",
+    "sources": [
+      "https://www.fluechtlingshilfe.ch/themen/asyl-in-der-schweiz/asylverfahren",
+      "https://www.fluechtlingshilfe.ch/hilfe-fuer-schutzsuchende/rechtsschutz"
+    ]
+  },
+  "bar-abanicos-police-raid": {
+    "de": "Am 14. Juni 1997 unterbrach die Polizei im Bar Abanicos in Cuenca, Ecuador, eine Wahlfeier. Die Lokalzeitung El Mercurio zitierte 2023 den Gast Patricio Coellar, der von 63 Festnahmen berichtete. Die Zahl stammt aus seiner Erinnerung. Ein polizeiliches Festnahmeprotokoll liegt dieser Darstellung nicht zugrunde.",
+    "en": "On 14 June 1997 police interrupted a pageant at Bar Abanicos in Cuenca, Ecuador. In 2023 local newspaper El Mercurio cited participant Patricio Coellar’s account of 63 arrests. That number comes from his recollection. This account does not rely on a police arrest register.",
+    "sources": ["https://elmercurio.com.ec/actualidad/2023/06/28/dia-orgullo-lgbtiq-cuenca/"]
+  },
+  "bathhouse": {
+    "de": "Beim ersten Besuch im BOILER Berlin kannst du am Empfang nach der aktuellen Zugangsregel und den Ruhebereichen fragen. Der Eintritt umfasst ein Handtuch und gilt für einen Besuch. Beachte die ausgehängte Aufenthaltsdauer. Falls dich im Saunabereich jemand bedrängt, kannst du dich direkt ans Personal wenden.",
+    "en": "On a first visit to BOILER Berlin, ask reception about admission and quiet areas. Entry includes a towel and covers one visit. Check the posted time limit. If someone pressures you in the sauna, you can speak directly to staff.",
+    "sources": ["https://boiler-berlin.de/hausordnung/"]
+  },
+  "bisexual": {
+    "de": "„Ich bin bi. Dass ich seit Jahren mit derselben Frau zusammenlebe, ändert daran nichts.“ Wer aus der aktuellen Beziehung die Orientierung ableitet, kann Bisexualität unsichtbar machen. Manche Menschen beschreiben ihre romantische Anziehung zusätzlich als biromantisch.",
+    "en": "“I’m bi. Living with the same woman for years doesn’t change that.” Inferring orientation from a current relationship can erase bisexuality. Some people also describe their romantic attraction as biromantic.",
+    "sources": ["https://pflag.org/glossary/"]
+  },
+  "biting": {
+    "de": "Die Person, die beisst, und die Person, die gebissen wird, können ihre Rollen wechseln. Beide entscheiden jedes Mal neu. „Heute möchte ich nicht gebissen werden.“ – „Okay. Möchtest du stattdessen eine Umarmung?“",
+    "en": "The person biting and the person being bitten can switch roles. Each decides anew. “I don’t want to be bitten today.” “Okay. Would you like a hug instead?”",
+    "sources": ["https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"]
+  },
+  "camp": {
+    "de": "Bei der Met-Ausstellung Camp im Jahr 2019 trug ein Ensemble von Schiaparelli aus der Haute Couture Herbst/Winter 2018–19 zwei einander zugewandte Flamingos auf dem Kopf. Eine mögliche Camp-Lesart beginnt bei den rosa Stoffen. Sie verwandeln eine elegante Silhouette in eine kleine, bewusst übertriebene Bühnenszene.",
+    "en": "The Met’s 2019 Camp exhibition featured a Schiaparelli fall/winter 2018–19 couture ensemble with two flamingos facing each other on the headpiece. One way to read it as camp starts with the pink fabrics. They turn an elegant silhouette into a deliberately extravagant miniature stage.",
+    "sources": [
+      "https://www.metmuseum.org/exhibitions/listings/2019/camp-notes-on-fashion/selected-images"
+    ]
+  },
+  "chosen-family": {
+    "de": "„Meine engste Freundin begleitet mich zu Terminen und gehört für mich zur Familie.“ Begleitung, Auskunft und Vertretung sind verschiedene Anliegen. Frage vor einem Klinikbesuch, wie du in deinem Land eine Vertrauensperson benennst und wofür eine Vollmacht nötig ist.",
+    "en": "“My closest friend comes to appointments with me. She’s family to me.” Being present, receiving information and making decisions are different roles. Before a hospital visit, ask how to name a trusted person in your country and when written authority is needed.",
+    "sources": ["https://pflag.org/glossary/"]
+  },
+  "coercive-control": {
+    "de": "Schweiz · 142 erreicht die Opferhilfe vertraulich und kostenlos. Nutze möglichst ein sicheres Gerät. „Wenn du das Konto änderst, erzähle ich deiner Familie von uns.“ Solche Drohungen können zusammen mit der Kontrolle gemeinsamer Konten die eigene Entscheidungsfreiheit einschränken.",
+    "en": "Switzerland · Call 142 for free confidential victim support, ideally on a safe device. “Change the account and I’ll tell your family about us.” Threats like this, combined with monitoring shared finances, can restrict someone’s choices.",
+    "sources": [
+      "https://www.opferhilfe-schweiz.ch/de/was-ist-opferhilfe/beratung/",
+      "https://www.techsafety.org/tools-for-safer-browsing",
+      "https://www.cps.gov.uk/types-crime/violence-against-women-and-girls/domestic-abuse/what-domestic-abuse"
+    ]
+  },
+  "consent": {
+    "de": "„Ich möchte jetzt aufhören.“ – „Okay, ich höre auf. Soll ich dir Platz lassen?“ Zuerst aufhören. Eine frühere Zusage verpflichtet niemanden zum Weitermachen. Für eine andere Berührung braucht es eine eigene Zustimmung.",
+    "en": "“I want to stop now.” “Okay, I’m stopping. Would you like some space?” Stop first. Earlier agreement creates no obligation to continue. Ask separately before offering another kind of touch.",
+    "sources": ["https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"]
+  },
+  "crisis-intervention": {
+    "de": "Schweiz · Bei akuter Lebensgefahr 144. Für ein vertrauliches Gespräch erreichst du die Dargebotene Hand telefonisch auf Deutsch, Französisch oder Italienisch. Bei queerspezifischen Fragen bietet die LGBTIQ-Helpline Montag bis Freitag von 19 bis 21 Uhr Telefon und Chat. E-Mails können jederzeit abgeschickt werden.",
+    "en": "Switzerland · Call 144 for immediate danger to life. Die Dargebotene Hand offers confidential conversations in German, French or Italian. For LGBTQ-specific questions, the LGBTIQ Helpline offers phone and chat Monday to Friday, 19:00–21:00 Swiss time. Email can be sent at any time.",
+    "sources": [
+      "https://www.zh.ch/de/gesundheit/notfall-rettung.html",
+      "https://www.lgbtiq-helpline.ch/de"
+    ]
+  },
+  "dependence": {
+    "de": "Der Körper kann sich auch bei verordneter Einnahme an ein Medikament gewöhnen und beim Absetzen mit Beschwerden reagieren. Kontrollverlust und fortgesetzter Konsum trotz Schäden sind andere Fragen. Entzugssymptome allein erlauben keine Selbstdiagnose. Besprich Änderungen vorab mit der behandelnden Fachperson.",
+    "en": "Even a prescribed medicine can cause physical dependence and withdrawal symptoms. Loss of control and continued use despite harm are separate concerns. Withdrawal alone cannot establish a diagnosis. Discuss changes with your clinician first.",
+    "sources": [
+      "https://www.healthdirect.gov.au/medicines/medicines-and-addiction",
+      "https://www.healthdirect.gov.au/addiction-withdrawal-symptoms"
+    ]
+  },
+  "domestic-violence": {
+    "de": "Schweiz · Opferhilfe 142, rund um die Uhr. Falls dein Telefon kontrolliert wird, kannst du ein vertrautes Gerät ausserhalb des Haushalts nutzen. Drohungen mit einem Outing oder der Entzug des Zugangs zum gemeinsamen Geld sind Gründe, Unterstützung zu suchen.",
+    "en": "Switzerland · Victim support is available around the clock at 142. If your phone is monitored, consider using a trusted device away from home. Threats to out you or cutting off access to shared money are reasons to reach out.",
+    "sources": [
+      "https://www.opferhilfe-schweiz.ch/de/was-ist-opferhilfe/beratung/",
+      "https://www.techsafety.org/tools-for-safer-browsing",
+      "https://www.cps.gov.uk/types-crime/violence-against-women-and-girls/domestic-abuse/what-domestic-abuse"
+    ]
+  },
+  "doxy-pep": {
+    "de": "Schweiz · Die EKSI empfiehlt am 19. März 2026, Doxy-PEP unter anderem Männern und trans Frauen anzubieten, die Sex mit Männern haben, bei wechselnden Partner*innen Sex ohne Kondom hatten und in den letzten zwölf Monaten mindestens eine bakterielle STI hatten. Die ärztliche Entscheidung berücksichtigt Resistenzen und Nebenwirkungen. Doxy-PEP schützt nicht vor HIV. Bei möglichem HIV-Risiko sofort eine HIV-PEP abklären lassen.",
+    "en": "Switzerland · On 19 March 2026 EKSI recommended offering Doxy-PEP to men and trans women who have sex with men, have condomless sex with changing partners and had a bacterial STI in the previous year. Discuss resistance and adverse effects with a clinician. Doxy-PEP does not prevent HIV. Seek immediate HIV PEP assessment after possible HIV exposure.",
+    "sources": [
+      "https://www.bag.admin.ch/dam/de/sd-web/Fm8xd0NPQkUa/260319_EKSI_DOXYPEP_DE_fin_PUB.pdf#page=4",
+      "https://aids.ch/safer-sex/schuetzen/doxy-pep/",
+      "https://aids.ch/safer-sex/schuetzen/hiv-pep/"
+    ]
+  },
+  "drug-checking": {
+    "de": "Beim DIZ Zürich kannst du eine Probe kostenlos und anonym untersuchen lassen. Eine Beratung gehört dazu. Frage, welche Stoffe und Konzentrationen das Verfahren erfassen kann. Das Ergebnis bezieht sich auf die abgegebene Probe und garantiert keine sichere Wirkung.",
+    "en": "Zurich’s DIZ offers free anonymous sample analysis with counselling. Ask which substances and concentrations the method can detect. A result applies to the submitted sample and cannot guarantee a safe effect.",
+    "sources": [
+      "https://www.saferparty.ch/angebote/drug-checking",
+      "https://www.sexuelle-gesundheit.ch/consultancies/arud-zentrum-fuer-suchtmedizin"
+    ]
+  },
+  "electro": {
+    "de": "In der Szene bezeichnet „Electro“ eine Praxis mit elektrischen Reizen. Wer einen Reiz gibt und wer ihn empfängt, wird vorher vereinbart. Eine Absprache garantiert keine technische Sicherheit. Ein Stromunfall ist ein medizinisches Ereignis. Bei Lebensgefahr in der Schweiz 144 anrufen.",
+    "en": "In kink settings “electro” can refer to giving or receiving a negotiated sensation. Agreement cannot establish electrical safety. An electrical injury needs medical attention. In Switzerland call 144 for danger to life.",
+    "sources": [
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf",
+      "https://www.zh.ch/de/gesundheit/notfall-rettung.html"
+    ]
+  },
+  "gender-dysphoria": {
+    "de": "Eine Anrede kann im Freundeskreis stimmig sein und die Namensliste am Arbeitsplatz täglich belasten. Geschlechtsidentität ist eine Selbstbeschreibung. Ob eine klinisch relevante Belastung besteht und welche Hilfe gewünscht ist, sind eigene Fragen. Ein erster Schritt kann ein Gespräch über das konkrete Umfeld sein.",
+    "en": "Being addressed correctly by friends can feel comfortable while a workplace name list causes daily distress. Identity is self-defined. Clinical distress and the support someone wants are separate questions. A conversation about the specific situation can be a first step.",
+    "sources": [
+      "https://www.psychiatry.org/patients-families/gender-dysphoria/what-is-gender-dysphoria",
+      "https://www.cpzh.ch/angebote/trans-beratung/"
+    ]
+  },
+  "genderqueer": {
+    "de": "„Genderqueer ist das Wort, mit dem ich mich wohlfühle.“ Das ist eine mögliche Selbstbeschreibung. Frage separat nach der Anrede und danach, welche Begriffe du in anderen Gruppen verwenden darfst.",
+    "en": "“Genderqueer is the word I feel comfortable with.” That’s one possible self-description. Ask separately how to address the person and which words you may use around others.",
+    "sources": [
+      "https://www.cpzh.ch/angebote/trans-beratung/",
+      "https://www.thetrevorproject.org/research-briefs/diversity-of-youth-gender-identity/"
+    ]
+  },
+  "ghb": {
+    "de": "Schweiz · Bei Bewusstlosigkeit oder Atemproblemen sofort 144 rufen und der Leitstelle sagen, was bekannt ist. GHB ist der wirksame Stoff. Der Körper kann GBL und 1,4-Butandiol (BDO) in GHB umwandeln. Die Stoffe sind nicht austauschbar. Mischkonsum mit Alkohol erhöht die Gefahr.",
+    "en": "Switzerland · Call 144 immediately for unconsciousness or breathing problems and tell the dispatcher what you know. GHB is the active substance. The body can convert GBL and 1,4-butanediol (BDO) into GHB. They are not interchangeable. Alcohol increases the danger.",
+    "sources": [
+      "https://www.saferparty.ch/glossary/notfall",
+      "https://www.saferparty.ch/substanzen/ghb-gbl"
+    ]
+  },
+  "handkerchief-code": {
+    "de": "Hanky Code, Hankie Code und Handkerchief Code bezeichnen hier dasselbe Zeichensystem. In Gay Semiotics (1977) fotografierte Hal Fischer in San Francisco auch Tücher in Hosentaschen. Seine Bildtexte zeigen, wie mehrdeutig ein Zeichen sein kann. Aus der Farbe lässt sich keine Zustimmung ableiten.",
+    "en": "Hanky Code, Hankie Code and Handkerchief Code name the same signalling practice here. In Gay Semiotics (1977), Hal Fischer photographed handkerchiefs in pockets in San Francisco. His captions show how ambiguous a signal can be. A colour cannot establish consent.",
+    "sources": ["https://www.moma.org/collection/works/229413"]
+  },
+  "harm-reduction": {
+    "de": "Arud in Zürich berät zu Chemsex, Substanzkonsum und HIV auf Deutsch, Französisch, Italienisch und Englisch. Über den Verzeichniseintrag findest du den Kontakt für ein persönliches Gespräch. Für Fragen zum Inhalt einer Probe bietet das DIZ Zürich Drug Checking an. Beides lässt sich auch ohne Abstinenzziel nutzen.",
+    "en": "Arud in Zurich offers advice on chemsex, substance use and HIV in German, French, Italian and English. The directory lists contact details for in-person appointments. For questions about a sample’s contents, Zurich’s DIZ offers drug checking. You can ask for help without committing to abstinence.",
+    "sources": [
+      "https://www.sexuelle-gesundheit.ch/consultancies/arud-zentrum-fuer-suchtmedizin",
+      "https://www.saferparty.ch/angebote/drug-checking"
+    ]
+  },
+  "hate-crime-laws": {
+    "de": "Schweiz · Art. 261bis StGB erfasst bestimmte Formen öffentlicher Diskriminierung und des Aufrufs zu Hass wegen ethnischer oder religiöser Zugehörigkeit, rassistischer Zuschreibungen und seit 2020 auch wegen der sexuellen Orientierung. Ob die Norm im Einzelfall greift, braucht rechtliche Prüfung. Opferhilfe und Strafanzeige sind getrennte Wege.",
+    "en": "Switzerland · Article 261bis of the Criminal Code covers specified forms of public discrimination and incitement to hatred based on race, ethnicity, religion and, since 2020, sexual orientation. A legal assessment depends on the facts. Seeking victim support and filing a criminal complaint are separate options.",
+    "sources": [
+      "https://www.ekr.admin.ch/rechtsgrundlagen/d562.html",
+      "https://www.zh.ch/de/sicherheit-justiz/strafverfahren/strafanzeige-erstatten.html",
+      "https://www.opferhilfe-schweiz.ch/de/was-ist-opferhilfe/beratung/"
+    ]
+  },
+  "hate-crimes": {
+    "de": "Schweiz · Betroffene und Zeug*innen können sich an die LGBTIQ-Helpline wenden. Wenn es sicher ist, halte Ort, Zeitpunkt und eigene Beobachtungen getrennt von Vermutungen fest. Eine Meldung für die Community-Statistik ist keine Strafanzeige. Der Kanton Zürich erklärt den Weg zur Polizei.",
+    "en": "Switzerland · Those affected and witnesses can contact the LGBTIQ Helpline. If safe, record the time, place and what you observed separately from assumptions. A community monitoring report does not file a criminal complaint. Canton Zurich explains how to report to police.",
+    "sources": [
+      "https://www.lgbtiq-helpline.ch/de",
+      "https://www.zh.ch/de/sicherheit-justiz/strafverfahren/strafanzeige-erstatten.html"
+    ]
+  },
+  "hiv": {
+    "de": "Mögliches Risiko gerade passiert? In der Schweiz sofort in die nächste Notaufnahme zur PEP-Abklärung. Geht es um einen Test, zählt die Zeit seit dem Kontakt. Vor weiteren Kontakten kann eine PrEP-Beratung helfen. Wer mit HIV lebt, findet unter Therapie und U=U Informationen zum Alltag. Aids ist eine eigene Diagnose.",
+    "en": "Possible exposure just now? In Switzerland go immediately to the nearest emergency department for PEP assessment. For testing, time since exposure matters. For future prevention, ask about PrEP. If you live with HIV, treatment and U=U are useful starting points. AIDS is a separate diagnosis.",
+    "sources": [
+      "https://hivinfo.nih.gov/understanding-hiv/fact-sheets/hiv-and-aids-basics",
+      "https://aids.ch/safer-sex/schuetzen/hiv-pep/",
+      "https://aids.ch/wissen/hiv/therapie/"
+    ]
+  },
+  "hiv-testing": {
+    "de": "Checkpoint Zürich bietet Schnell- und Labortests an. Das Schnelltestergebnis erhältst du in etwa 20 Minuten, ein Laborergebnis nach etwa drei Tagen. Diese Wartezeit ist etwas anderes als die Zeit bis zum sicheren Ausschluss einer Infektion. Für den Onlineabruf gibt es einen persönlichen Link und einen Code.",
+    "en": "Checkpoint Zurich offers rapid and laboratory tests. Rapid results take about 20 minutes and lab results about three days. Turnaround is different from the time needed to rule out infection. Online access uses a personal link and a code.",
+    "sources": [
+      "https://www.cpzh.ch/angebote/hiv-test/",
+      "https://www.cpzh.ch/angebote/online-resultate/",
+      "https://aids.ch/safer-sex/testen/wie-testen/"
+    ]
+  },
+  "hpv": {
+    "de": "Humane Papillomaviren können Haut und Schleimhäute infizieren. Die Impfung schützt vor bestimmten Typen. Sie behandelt keine bestehende Infektion. Das Schweizer BAG empfiehlt sie mit 11 bis 14 Jahren und je nach Situation als Nachhol- oder ergänzende Impfung bis 26. Wer einen Gebärmutterhals hat, sollte die Vorsorge unabhängig vom Impfstatus besprechen.",
+    "en": "Human papillomaviruses can infect skin and mucous membranes. Vaccination protects against specific types and does not treat an existing infection. Switzerland recommends vaccination at ages 11–14 and catch-up or supplementary vaccination through 26 as appropriate. Anyone with a cervix should discuss screening regardless of vaccination status.",
+    "sources": ["https://www.bag.admin.ch/de/humane-papillomaviren-hpv"]
+  },
+  "intimate-partner-violence": {
+    "de": "Schweiz · Für vertrauliche Hilfe erreichst du die Opferhilfe unter 142, auch ohne Anzeige. Wähle einen sicheren Kontaktweg. Wenn ein Partner droht, eine geheime Beziehung öffentlich zu machen, kann das Druck erzeugen, selbst wenn beide getrennt wohnen.",
+    "en": "Switzerland · Call 142 for confidential victim support even without a police report. Choose a safe way to make contact. A partner’s threat to reveal a private relationship can be a means of control even if you live apart.",
+    "sources": [
+      "https://www.opferhilfe-schweiz.ch/de/was-ist-opferhilfe/beratung/",
+      "https://www.techsafety.org/tools-for-safer-browsing",
+      "https://www.cps.gov.uk/types-crime/violence-against-women-and-girls/domestic-abuse/what-domestic-abuse"
+    ]
+  },
+  "ketamine": {
+    "de": "Schweiz · Bei Bewusstlosigkeit oder Atemproblemen 144 anrufen. Ketamin wird in der Medizin zur Narkose eingesetzt. Bei Freizeitkonsum kann die veränderte Körperwahrnehmung Verletzungen verdecken. Arud in Zürich berät auch dann, wenn Konsum und Sex zusammenhängen.",
+    "en": "Switzerland · Call 144 for unconsciousness or breathing problems. Ketamine is used in anaesthesia. With recreational use, altered body awareness can mask injuries. Arud in Zurich also advises on substance use in sexual settings.",
+    "sources": [
+      "https://www.saferparty.ch/substanzen/ketamin",
+      "https://www.saferparty.ch/glossary/notfall",
+      "https://www.sexuelle-gesundheit.ch/consultancies/arud-zentrum-fuer-suchtmedizin"
+    ]
+  },
+  "leather-pride-flag": {
+    "de": "Neun waagerechte Streifen, abwechselnd schwarz und königsblau, in der Mitte ein weisser Streifen. Links oben liegt ein rotes Herz. Tony DeBlase stellte die Flagge am 28. Mai 1989 beim International Mr. Leather in Chicago vor. Er liess die Bedeutung der Farben offen.",
+    "en": "Nine horizontal stripes alternate black and royal blue with a white stripe in the centre. A red heart sits at the upper left. Tony DeBlase presented the flag at International Mr. Leather in Chicago on 28 May 1989. He left the colours open to interpretation.",
+    "sources": [
+      "https://www.schwulesmuseum.de/bibliothek-archiv/object-of-the-month-may-leather-pride-flag/?lang=en"
+    ]
+  },
+  "medical-transition": {
+    "de": "Was soll sich für dich verändern, was möchtest du beibehalten? Eine Beratung kann bei Stimme, Körpermerkmalen oder einem Kinderwunsch ansetzen. Hormonelle und operative Möglichkeiten lassen sich einzeln besprechen. Es gibt keine notwendige Reihenfolge. Beim Checkpoint Zürich kannst du zunächst vertraulich über deine Ziele sprechen.",
+    "en": "What would you like to change and what would you like to keep? A consultation can start with voice, physical features or fertility goals. Hormones and surgical options can be discussed separately. There is no required sequence. Checkpoint Zurich offers confidential conversations about your goals.",
+    "sources": [
+      "https://transcare.ucsf.edu/guidelines/overview",
+      "https://www.cpzh.ch/angebote/trans-beratung/"
+    ]
+  },
+  "mephedrone": {
+    "de": "Mephedron steht für 4-Methylmethcathinon, kurz 4-MMC. 3-MMC ist eine verwandte, eigenständige Substanz. Ein ähnlicher Verkaufsname belegt den Inhalt nicht. Arud in Zürich berät bei Fragen zum Konsum, auch im Zusammenhang mit Sex.",
+    "en": "Mephedrone is 4-methylmethcathinone, or 4-MMC. 3-MMC is a distinct related substance. A similar sales name cannot identify the contents. Arud in Zurich offers advice on use, including during sex.",
+    "sources": [
+      "https://adf.org.au/drug-facts/mephedrone/",
+      "https://en.saferparty.ch/substanzen/3-methylmethcathinon",
+      "https://www.sexuelle-gesundheit.ch/consultancies/arud-zentrum-fuer-suchtmedizin"
+    ]
+  },
+  "methamphetamine": {
+    "de": "In der Schweizer Substanzinformation sind Crystal Meth und Tina Namen für Methamphetamin. Beim Erstkontakt mit Arud in Zürich genügt ein konkretes Anliegen wie „Ich möchte über Schlaf und Konsum nach Chemsex sprechen.“ Du kannst auch nach Sprachmittlung fragen.",
+    "en": "Swiss drug information lists Crystal Meth and Tina as names for methamphetamine. A first conversation with Arud in Zurich can start with “I’d like to talk about sleep and substance use after chemsex.” You can ask about an interpreter.",
+    "sources": [
+      "https://www.saferparty.ch/substanzen/methamphetamin",
+      "https://www.sexuelle-gesundheit.ch/consultancies/arud-zentrum-fuer-suchtmedizin"
+    ]
+  },
+  "minority-stress": {
+    "de": "Erzähle ich im neuen Team von meiner Partnerin? Muss ich beim nächsten Kundenbesuch wieder abwägen? Die wiederholte Sorge vor Zurückweisung kann belasten. Unterstützung durch Kolleg*innen und queere Gemeinschaften kann entlasten. Wer sich wann zeigt, bleibt eine persönliche Entscheidung.",
+    "en": "Should I mention my girlfriend to my new team? What about at the next client meeting? Repeatedly weighing possible rejection can be stressful. Support from colleagues and LGBTQ communities can help. Disclosure remains a personal choice.",
+    "sources": ["https://www.columbia.edu/~im15/papers/psychbull.pdf"]
+  },
+  "overdose": {
+    "de": "Schweiz · Bei Bewusstlosigkeit, Atemproblemen oder Verdacht auf eine lebensbedrohliche Überdosierung sofort 144 anrufen, rund um die Uhr. Nenne den genauen Ort und beschreibe Atmung und Reaktion. Bleib bei der Person, sofern es sicher ist, und folge der Leitstelle. Warte nicht, bis die Substanz feststeht.",
+    "en": "Switzerland · For unconsciousness, breathing problems or a suspected life-threatening overdose call 144 immediately, day or night. Give the location and describe breathing and responsiveness. Stay if safe and follow the dispatcher’s instructions. Do not wait to identify the substance.",
+    "sources": [
+      "https://www.zh.ch/de/gesundheit/notfall-rettung.html",
+      "https://www.saferparty.ch/glossary/notfall"
+    ]
+  },
+  "partner-notification": {
+    "de": "Beim britischen Dienst SH:24 kannst du nach einem positiven Chlamydientest Mobilnummern früherer Kontakte angeben. Sie erhalten eine SMS mit Testhinweis und Code, ohne deinen Namen oder die konkrete Diagnose. Anonymität gegenüber Empfänger*innen sagt nichts über die Speicherdauer beim Dienst aus. Kläre diese vor der Eingabe.",
+    "en": "After a positive chlamydia test, the UK service SH:24 lets you provide recent partners’ mobile numbers. They receive a testing message and code without your name or the diagnosis. Anonymity to recipients says nothing about how long the service stores numbers. Ask before submitting them.",
+    "sources": ["https://sh24.org.uk/stis/partner-notification"]
+  },
+  "pep": {
+    "de": "Schweiz · Nach einer möglichen HIV-Exposition sofort zur nächsten Notaufnahme. Laut Aids-Hilfe Schweiz muss die HIV-PEP so früh wie möglich und vor Ablauf von 48 Stunden beginnen. Warte nicht auf ein Testergebnis. PrEP wird im Voraus geplant. Doxy-PEP betrifft bestimmte bakterielle Infektionen. Die unten genannten 72 Stunden entsprechen der US-Empfehlung der CDC. Massgeblich ist die sofortige Abklärung vor Ort.",
+    "en": "Switzerland · Go to the nearest emergency department immediately after possible HIV exposure. Swiss AIDS Federation guidance calls for starting HIV PEP as soon as possible and before 48 hours have passed. Do not wait for test results. PrEP is planned in advance. Doxy-PEP concerns certain bacterial infections. The 72-hour limit cited below is US CDC guidance. Follow local emergency advice immediately.",
+    "sources": [
+      "https://aids.ch/safer-sex/schuetzen/hiv-pep/",
+      "https://aids.ch/safer-sex/schuetzen/hiv-prep/",
+      "https://www.bag.admin.ch/dam/de/sd-web/Fm8xd0NPQkUa/260319_EKSI_DOXYPEP_DE_fin_PUB.pdf#page=4",
+      "https://www.cdc.gov/hiv/prevention/pep.html"
+    ]
+  },
+  "photography": {
+    "de": "In Sifkile, Nuoro, Italy (2015), einem Silbergelatineabzug aus Somnyama Ngonyama, ist Zanele Muholi zugleich vor und hinter der Kamera. Wie verändert das deinen Blick auf das Porträt? Muholi beschreibt die eigene Praxis als visuellen Aktivismus. Das SFMOMA nennt Zanele Muholi als Rechteinhaber*in. Das Werk ist beim Museum zu sehen.",
+    "en": "In Sifkile, Nuoro, Italy (2015), a gelatin silver print from Somnyama Ngonyama, Zanele Muholi is both subject and photographer. How does that change the way you look at the portrait? Muholi describes this practice as visual activism. SFMOMA credits copyright to Zanele Muholi. View the work at the museum link.",
+    "sources": [
+      "https://www.sfmoma.org/artwork/2018.176/",
+      "https://www.sfmoma.org/read/artist-as-activist-zanele-muholi-eye-me/"
+    ]
+  },
+  "polydrug-use": {
+    "de": "Schweiz · Bei Atemproblemen oder Bewusstlosigkeit sofort 144. Mischkonsum bedeutet, dass sich Wirkungen mehrerer Substanzen zeitlich überschneiden. Auch Alkohol und verordnete Medikamente zählen. Für die Beurteilung einer Wechselwirkung braucht die Fachperson die konkreten Stoffe und den zeitlichen Verlauf.",
+    "en": "Switzerland · Call 144 immediately for breathing problems or unconsciousness. Polydrug use can involve overlapping effects from several substances, including alcohol and prescribed medicines. A clinician needs to know which substances were involved and when to assess interactions.",
+    "sources": [
+      "https://adf.org.au/reducing-risk/polydrug-use/",
+      "https://www.saferparty.ch/glossary/notfall"
+    ]
+  },
+  "poppers": {
+    "de": "Schweiz · Bei Kollaps oder Atemnot 144. Poppers ist ein Sammelbegriff für Alkylnitrite. Ein Markenname verrät die Zusammensetzung nicht zuverlässig. Die Kombination mit Sildenafil (Viagra) kann den Blutdruck lebensgefährlich senken. Sage medizinischem Personal, was du verwendet hast.",
+    "en": "Switzerland · Call 144 for collapse or difficulty breathing. Poppers is an umbrella term for alkyl nitrites. Brand names cannot reliably identify the contents. Combining them with sildenafil (Viagra) can cause a life-threatening drop in blood pressure. Tell medical staff what you used.",
+    "sources": [
+      "https://www.saferparty.ch/substanzen/poppers",
+      "https://www.saferparty.ch/glossary/notfall"
+    ]
+  },
+  "prep": {
+    "de": "Schweiz · PrEP schützt bei korrekter Anwendung vor HIV und wird vor einer möglichen Exposition geplant. Für die von Juli 2024 bis Dezember 2026 evaluierte Kostenübernahme galten Bedingungen, darunter die medizinische Indikation und die Teilnahme der Praxis an SwissPrEPared. Kläre vor dem Termin die aktuelle Deckung für Medikamente, Labor und Konsultationen sowie Franchise und Selbstbehalt. Nach einem möglichen Risiko sofort PEP abklären.",
+    "en": "Switzerland · PrEP is planned before possible exposure to prevent HIV. Coverage evaluated from July 2024 to December 2026 was conditional on factors including medical indication and the provider’s participation in SwissPrEPared. Confirm current medication, laboratory and appointment coverage, deductible and copay before booking. Seek immediate PEP assessment after possible exposure.",
+    "sources": [
+      "https://aids.ch/wissen/themen/kostenuebernahme-hiv-prep/",
+      "https://aids.ch/safer-sex/schuetzen/hiv-prep/",
+      "https://aids.ch/safer-sex/schuetzen/hiv-pep/"
+    ]
+  },
+  "pride-flag": {
+    "de": "San Francisco 1978. Gilbert Baker und Mitwirkende fertigten zwei Regenbogenflaggen mit acht Farben. 1979 wurden entlang der Market Street sechsfarbige Flaggen gezeigt. Pink und Türkis entfielen aus Kosten- und Präsentationsgründen. Welche persönliche Bedeutung eine Farbe heute hat, entscheiden die Menschen, die sie tragen.",
+    "en": "San Francisco, 1978. Gilbert Baker and collaborators made two eight-colour rainbow flags. In 1979 six-colour versions lined Market Street. Cost and display considerations led to the removal of pink and turquoise. People carrying the flag today may give its colours their own meanings.",
+    "sources": ["https://www.glbthistory.org/gilbert-baker"]
+  },
+  "pronouns": {
+    "de": "„Welche Pronomen soll ich in der Gruppe verwenden? Und wie soll ich dich vor deiner Familie ansprechen?“ Eine Antwort im privaten Gespräch ist keine Erlaubnis, persönliche Informationen weiterzugeben. Frag bei einem Wechsel des Umfelds nach.",
+    "en": "“Which pronouns should I use in the group? And how should I address you around your family?” A private answer does not give permission to pass on personal information. Ask again when the setting changes.",
+    "sources": ["https://pflag.org/glossary/"]
+  },
+  "rave-culture": {
+    "de": "Beim queeren Tanzabend EXPLICIT am 12. Dezember 2025 im Kauz in Zürich gehörten Techno und ein Fotoverbot für Gäste zum selben Konzept. Mit einem Ticket war der Einlass bei Missachtung der Verhaltensregeln nicht garantiert. Die Regeln zeigen, wie das Team Privatsphäre auf der Tanzfläche schützen wollte.",
+    "en": "At EXPLICIT’s queer dance party at Kauz in Zurich on 12 December 2025, techno and a ban on guest photography were part of the same event. A ticket did not guarantee admission if someone rejected the conduct policy. The rules show how organisers sought to protect privacy on the dance floor.",
+    "sources": ["https://ra.co/events/2301474"]
+  },
+  "recovery": {
+    "de": "„Mein erstes Ziel ist, nach dem Wochenende wieder verlässlich zur Arbeit zu kommen.“ Genesung kann mit einem selbst gewählten Schritt beginnen. In der Selbsthilfe teilen Menschen eigene Erfahrungen. Eine Fachstelle kann mit dir gesundheitliche Risiken und Behandlungsmöglichkeiten klären. Beides kann sich ergänzen.",
+    "en": "“My first goal is to make it to work reliably after the weekend.” Recovery can begin with a goal you choose. Peer groups share lived experience. Professional services can assess health risks and treatment options with you. The two approaches can work together.",
+    "sources": [
+      "https://www.samhsa.gov/substance-use/recovery/about",
+      "https://www.sexuelle-gesundheit.ch/consultancies/arud-zentrum-fuer-suchtmedizin"
+    ]
+  },
+  "rubber": {
+    "de": "Gummi kann ein Material, Teil eines Dresscodes oder eine Selbstbezeichnung sein. Beim FQLSQM im Berliner Quälgeist am 30. August 2025 war Gummi neben Leder, Uniform und Sportswear zugelassen. Aus der Kleiderwahl folgt weder eine Rolle noch eine Einladung.",
+    "en": "Rubber can describe a material, a dress code or an identity. At FQLSQM at Quälgeist Berlin on 30 August 2025, rubber was welcome alongside leather, uniforms and sportswear. Clothing alone does not tell you someone’s role or invite contact.",
+    "sources": ["https://quaelgeist.sm/event/fqlsqm-2/"]
+  },
+  "safer-sex": {
+    "de": "Was möchtest du verhindern? HIV-PrEP richtet sich gegen HIV. Andere sexuell übertragbare Infektionen und eine mögliche Schwangerschaft brauchen eigene Überlegungen. Besprich beim Test, welche Kontakte es gab und welche Körperstellen untersucht werden sollen. Bei einem gerade erfolgten HIV-Risiko ist die PEP-Abklärung dringend.",
+    "en": "What do you want protection from? HIV PrEP targets HIV. Other STIs and a possible pregnancy need separate consideration. At a testing visit, discuss what contact occurred and which sites need testing. Seek urgent PEP assessment after possible recent HIV exposure.",
+    "sources": [
+      "https://www.cdc.gov/sti/testing/index.html",
+      "https://aids.ch/safer-sex/schuetzen/hiv-prep/",
+      "https://aids.ch/safer-sex/testen/wie-testen/"
+    ]
+  },
+  "safety-planning": {
+    "de": "Schweiz · Die Opferhilfe ist unter 142 erreichbar. Der Anruf kann auf dem Gerät sichtbar bleiben. Wenn jemand dein Handy kontrolliert, könntest du mit einer vertrauten Person vereinbaren, von ihrem Telefon aus anzurufen. Entscheide vorher, ob ein Rückruf sicher ist.",
+    "en": "Switzerland · Victim support can be reached at 142. The call may remain visible on the device. If someone checks your phone, consider arranging to call from a trusted person’s phone. Decide in advance whether a return call would be safe.",
+    "sources": [
+      "https://www.opferhilfe-schweiz.ch/de/was-ist-opferhilfe/beratung/",
+      "https://www.techsafety.org/tools-for-safer-browsing"
+    ]
+  },
+  "sensation-play": {
+    "de": "„Weicher Stoff an der Hand ist gut. Kälte möchte ich heute nicht.“ – „Verstanden. Ich frage vor jedem Wechsel nach.“ Vereinbart auch ein eindeutiges Stoppsignal. Eine Rückmeldung kann jederzeit die frühere Absprache ändern.",
+    "en": "“Soft fabric on my hand feels good. I don’t want anything cold today.” “Understood. I’ll ask before each change.” Agree on a clear stop signal too. Feedback at any point can change what was agreed.",
+    "sources": ["https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"]
+  },
+  "sexual-assault": {
+    "de": "Schweiz · Bei akuter medizinischer Gefahr 144. Für vertrauliche Beratung erreichst du die Opferhilfe rund um die Uhr unter 142, auch ohne Anzeige. Du kannst mit dem anfangen, was du jetzt brauchst. Du entscheidest, mit welchen Worten du deine Erfahrung beschreibst.",
+    "en": "Switzerland · Call 144 for a medical emergency. For confidential support at any hour, call 142. A police report is not required. Start with what you need now. You choose the words for your experience.",
+    "sources": [
+      "https://www.zh.ch/de/gesundheit/notfall-rettung.html",
+      "https://www.opferhilfe-schweiz.ch/de/was-ist-opferhilfe/beratung/"
+    ]
+  },
+  "sexual-harassment": {
+    "de": "Schweiz · Eine Person macht im queeren Treff trotz deiner Ablehnung weiter sexuelle Bemerkungen. Du kannst das Team um Unterstützung bitten oder dich unabhängig an die Opferhilfe wenden. Ob ein Verhalten unter Art. 198 StGB fällt, hängt vom Einzelfall ab. Für einen Strafantrag können Fristen gelten. Lass dich früh beraten.",
+    "en": "Switzerland · Someone at an LGBTQ venue keeps making sexual remarks after you ask them to stop. You can approach venue staff or seek independent victim support. Whether article 198 of the Criminal Code applies depends on the circumstances. Deadlines can apply to a formal complaint. Seek advice early.",
+    "sources": [
+      "https://www.opferhilfe-schweiz.ch/de/was-ist-opferhilfe/beratung/",
+      "https://www.zh.ch/de/sicherheit-justiz/strafverfahren/strafanzeige-erstatten.html",
+      "https://law.ch/lawnews/2023/02/unerwuenschter-kuss-auf-den-mund-der-ehefrau-nach-ehestreit-ist-eine-sexuelle-belaestigung/"
+    ]
+  },
+  "spiking": {
+    "de": "Schweiz · Bei Bewusstlosigkeit oder Atemproblemen sofort 144. Bitte eine vertraute Person, bei dir zu bleiben und dich zu medizinischer Hilfe zu begleiten. „Mir wurde plötzlich schwindlig“ ist eine Beobachtung. Was sie ausgelöst hat, ist zunächst offen. Für vertrauliche Unterstützung kannst du 142 anrufen.",
+    "en": "Switzerland · Call 144 immediately for unconsciousness or breathing problems. Ask someone you trust to stay and help you get medical care. “I suddenly felt dizzy” describes what you noticed. The cause may still be unclear. For confidential support call 142.",
+    "sources": [
+      "https://www.zh.ch/de/gesundheit/notfall-rettung.html",
+      "https://www.opferhilfe-schweiz.ch/de/was-ist-opferhilfe/beratung/"
+    ]
+  },
+  "sti-testing": {
+    "de": "Frage vor dem Test nach den einzelnen Infektionen im Paket. Welche werden im Blut, im Urin oder mit einem Abstrich untersucht? Brauche ich auch einen Rachen- oder Analabstrich? Ab wann ist welches Ergebnis verlässlich? Kläre, wie du die Resultate erhältst und wann eine Kontrolle nötig ist.",
+    "en": "Ask which infections the package covers. Which require blood, urine or swabs? Do I need a throat or rectal swab as well? When will each result be reliable? Confirm how you will receive results and when repeat testing might be needed.",
+    "sources": [
+      "https://aids.ch/safer-sex/testen/wie-testen/",
+      "https://www.cdc.gov/sti/testing/index.html",
+      "https://www.cpzh.ch/angebote/online-resultate/"
+    ]
+  },
+  "substance-use-disorder": {
+    "de": "„Person mit einer Substanzgebrauchsstörung“ lässt Raum für die Person hinter der Diagnose. Fachleute betrachten unter anderem den Umgang mit Kontrolle und die Folgen des Konsums im Alltag. Du kannst auch ohne Diagnose Beratung suchen und mit einer konkreten Beobachtung beginnen.",
+    "en": "“Person with a substance use disorder” leaves room for the individual behind the diagnosis. Clinicians consider control over use and its effects on everyday life, among other factors. You can seek advice without a diagnosis and start with something you have noticed.",
+    "sources": [
+      "https://www.camh.ca/en/health-info/mental-illness-and-addiction-index/addiction",
+      "https://www.healthdirect.gov.au/medicines/medicines-and-addiction",
+      "https://www.sexuelle-gesundheit.ch/consultancies/arud-zentrum-fuer-suchtmedizin"
+    ]
+  },
+  "suicide-prevention": {
+    "de": "Schweiz · Bei unmittelbarer Lebensgefahr jetzt 144 anrufen. Wenn du mit jemandem sprechen möchtest, erreichst du die Dargebotene Hand. Ein möglicher Einstieg ist „Ich denke an Suizid und brauche jetzt jemanden, der bei mir bleibt.“ Wenn Sprechen schwerfällt, nutze den Chat über die Kontaktseite. Bei akuter Gefahr nicht auf eine Chatantwort warten.",
+    "en": "Switzerland · Call 144 now for immediate danger to life. Die Dargebotene Hand offers someone to talk to. You might start with “I’m thinking about suicide and need someone to stay with me right now.” If speaking is difficult, use the chat on the contact page. In an emergency do not wait for a chat reply.",
+    "sources": [
+      "https://www.zh.ch/de/gesundheit/notfall-rettung.html",
+      "https://www.lgbtiq-helpline.ch/de"
+    ]
+  },
+  "testosterone-therapy": {
+    "de": "Welche Veränderungen wünschst du dir, welche machen dir Sorgen? Frage vor Beginn nach möglichen Veränderungen der Stimme, Fruchtbarkeit und Körperbehaarung. Vereinbare, wann du Wirkung, unerwünschte Veränderungen und Blutwerte besprichst. Der Verlauf ist individuell.",
+    "en": "Which changes do you want and which concern you? Before starting, ask about voice, fertility and body hair. Agree on when to review effects, unwanted changes and blood tests with your clinician. Timelines vary.",
+    "sources": [
+      "https://transcare.ucsf.edu/guidelines/masculinizing-therapy",
+      "https://www.cpzh.ch/angebote/trans-beratung/"
+    ]
+  },
+  "u-equals-u": {
+    "de": "Wenn die HIV-Therapie die Viruslast dauerhaft unter der Nachweisgrenze hält, wird HIV beim Sex nicht übertragen. Regelmässige Kontrollen bestätigen, dass die Therapie wirkt. U=U benennt diese konkrete Aussage. Behandlung als Prävention ist der weiter gefasste Ansatz. Andere STI bleiben ein eigenes Thema.",
+    "en": "When HIV treatment keeps viral load undetectable, HIV is not transmitted through sex. Regular monitoring confirms treatment is working. U=U names this specific finding. Treatment as prevention is the broader approach. Other STIs remain a separate concern.",
+    "sources": [
+      "https://aids.ch/safer-sex/schuetzen/undetectable/",
+      "https://aids.ch/wissen/hiv/therapie/"
+    ]
+  },
+  "viral-load": {
+    "de": "Auf einem HIV-Laborbericht kann etwa „unter der Nachweisgrenze“ stehen. Das Labor misst Viruskopien pro Milliliter Blut. Die Grenze hängt vom Verfahren ab. Besprich mit dem Behandlungsteam, wie sich die Werte über mehrere Messungen entwickelt haben und wann U=U für dich gilt.",
+    "en": "An HIV lab report may say “below the limit of detection.” The lab measures copies per millilitre of blood. The threshold depends on the test. Ask your care team how results have changed over time and when U=U applies to you.",
+    "sources": [
+      "https://2024.aids.ch/de/was-wir-tun/publikationen/positive-life-magazine/hiv-gemeinsam-fuer-mehr-wissen.pdf#page=6",
+      "https://aids.ch/wissen/hiv/therapie/"
+    ]
+  },
+  "window-period": {
+    "de": "Schweiz · Die Aids-Hilfe Schweiz nennt für den Ausschluss von HIV sechs Wochen nach dem Kontakt beim ELISA-Suchtest der vierten Generation und zwölf Wochen beim HIV-Selbsttest. Nach PEP oder bei PrEP den Testplan mit der Fachstelle vereinbaren. Bei einem aktuellen Risiko sofort PEP abklären, ohne das Zeitfenster abzuwarten.",
+    "en": "Switzerland · The Swiss AIDS Federation gives six weeks after exposure for a fourth-generation ELISA screening test and twelve weeks for an HIV self-test to rule out HIV. Discuss timing with your clinic after PEP or when using PrEP. Seek immediate PEP assessment after a recent risk without waiting for a test window.",
+    "sources": [
+      "https://aids.ch/safer-sex/testen/wie-testen/",
+      "https://aids.ch/safer-sex/schuetzen/hiv-pep/"
+    ]
+  },
+  "withdrawal": {
+    "de": "Schweiz · Bei Krampfanfällen oder akuter Lebensgefahr 144. Der Entzug von Alkohol, Benzodiazepinen oder GHB kann lebensgefährlich werden. Hole vor einem geplanten Absetzen medizinischen Rat ein. Für die Einschätzung ist wichtig, was du wie oft und zuletzt wann genommen hast.",
+    "en": "Switzerland · Call 144 for seizures or immediate danger to life. Withdrawal from alcohol, benzodiazepines or GHB can be life-threatening. Get medical advice before planning to stop. Tell the clinician what you took, how often and when you last used it.",
+    "sources": [
+      "https://www.healthdirect.gov.au/addiction-withdrawal-symptoms",
+      "https://www.zh.ch/de/gesundheit/notfall-rettung.html",
+      "https://www.sexuelle-gesundheit.ch/consultancies/arud-zentrum-fuer-suchtmedizin"
+    ]
+  },
+  "sexparty": {
+    "de": "Sexparty ist eine weitere Schreibweise von Sex Party. Die Teilnahme an einer Veranstaltung bedeutet keine Zustimmung zu sexuellen Kontakten. Eine Einladung zum Gespräch lässt sich jederzeit ablehnen.",
+    "en": "Sexparty is another spelling of Sex Party. Attending an event does not imply consent to sexual contact. Anyone can decline an invitation to talk.",
+    "sources": [
+      "https://ncsfreedom.org/wp-content/uploads/2015/10/Guidelines_for_community_members_attending_partiesevents.pdf"
+    ]
+  }
+}
