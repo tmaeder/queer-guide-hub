@@ -150,7 +150,8 @@ ${values}
 join public.countries c on upper(c.code) = v.country_code
 on conflict (country_id, code) do update
   set name = excluded.name,
-      type = excluded.type;
+      type = excluded.type
+  where country_subdivisions.source = 'dr5hn';
 
 do $verify$
 declare
