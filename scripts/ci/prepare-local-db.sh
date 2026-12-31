@@ -340,6 +340,11 @@ SQL
       ;;
     99991796193556|99991796194555|99991796195266|99991796195405|99991796593840|99991796599607|99991796599608|99991796599609|99991797459653|99991797500747|99991797500748)
       psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 -f "$f" ;;
+    20261230105007)
+      # Take the migration's NOWAIT locks before replay so local snapshot maintenance can finish.
+      psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 \
+        -c "set local lock_timeout = '30s'; lock table public.organizations, public.venues, public.events, public.festivals, public.hotels in share row exclusive mode;" \
+        -f "$f" ;;
     *) psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -f "$f" ;;
   esac
 done
@@ -380,6 +385,8 @@ psql "$DB_URL" -X -v ON_ERROR_STOP=1 -c "insert into public.user_roles (user_id,
 # real admin and public RPCs answer before Playwright starts.
 DB_URL="$DB_URL" node scripts/ci/seed-feedback-board.mjs > /tmp/ci-feedback-fixtures.sql
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-feedback-fixtures.sql
+DB_URL="$DB_URL" node scripts/ci/seed-directory-fixtures.mjs > /tmp/ci-directory-fixtures.sql
+psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-directory-fixtures.sql
 DB_URL="$DB_URL" node scripts/ci/snapshot-fixtures.mjs seed-admin > /tmp/ci-review-fixtures.sql
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-review-fixtures.sql
 # The seed disables producer triggers. Run the seeded case through its normal

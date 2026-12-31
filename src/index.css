@@ -4837,9 +4837,10 @@ label a:hover {
 }
 
 [data-photo-grid] {
+  transition-property: none !important;
   isolation: isolate;
   grid-auto-flow: row dense;
-  grid-auto-rows: 4px;
+  grid-auto-rows: 1px;
   row-gap: 0;
   align-items: start;
 }
@@ -4847,4 +4848,25 @@ label a:hover {
 [data-photo-grid] > * {
   height: auto;
   min-width: 0;
+}
+
+[data-photo-grid=''] > * {
+  align-self: stretch;
+  margin-block-end: var(--photo-end-gap, var(--photo-gap));
+}
+[data-photo-grid=''] > li > .photo-summary,
+[data-photo-grid=''] > :is(li, div) > :is(article, .card-lift, .group):only-child {
+  height: 100%;
+}
+
+[data-single-photo] > * {
+  grid-column: 1 / -1;
+}
+@media (min-width: 48rem) {
+  [data-single-photo] > .photo-summary,
+  [data-single-photo] > li > .photo-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+  }
 }

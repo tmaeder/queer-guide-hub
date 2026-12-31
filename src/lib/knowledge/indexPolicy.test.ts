@@ -1,0 +1,27 @@
+import { describe, expect, it } from 'vitest';
+import { articleByTerm, termsByArticle, knowledgeFormat, knowledgeRedirect } from './indexPolicy';
+import { termIntros } from './termIntros';
+import { placeTagEdgeLocation } from '../../../functions/_lib/placeTagRedirect';
+describe('Knowledge term destinations', () => {
+  it('keeps each term addressable under exactly one visible article', () => {
+    expect(articleByTerm.size).toBe(301);
+    expect([...termsByArticle.values()].flat()).toHaveLength(301);
+    expect(termsByArticle.size).toBe(89);
+    for (const [term, article] of articleByTerm) {
+      expect(knowledgeFormat(term)).toBe('hidden');
+      expect(knowledgeRedirect(article)).toBeNull();
+      expect(termIntros[article]?.length).toBeGreaterThan(50);
+      expect(placeTagEdgeLocation('/tags/' + term, 'de', 'en', '?ref=abc&term=invalid')).toBe(
+        '/de/tags/' + article + '?ref=abc&term=' + term + '#term-' + term,
+      );
+    }
+  });
+  it('keeps different concepts distinct and never follows arbitrary destinations', () => {
+    for (const s of ['hiv', 'aids', 'coming-out', 'outing', 'constructor', '__proto__'])
+      expect(knowledgeRedirect(s)).toBeNull();
+    expect(knowledgeRedirect('spider')).toBe('/search?q=spider');
+    expect(knowledgeFormat('1cp-lsd')).toBe('reference');
+    expect(knowledgeFormat('rope-top')).toBe('hidden');
+    expect(knowledgeFormat('chaos-top')).toBe('glossary');
+  });
+});
