@@ -114,7 +114,9 @@ test.describe('@smoke consent bar clearance', () => {
   test('the consent bar does not cover the floating action buttons', async ({ page, context }) => {
     await context.clearCookies();
     await page.goto('/podcasts');
-    await page.waitForSelector('[role="region"][aria-label="Cookie settings"]', { timeout: 30_000 });
+    await page.waitForSelector('[role="region"][aria-label="Cookie settings"]', {
+      timeout: 30_000,
+    });
     await page.waitForTimeout(800);
 
     const { banner, fabs } = await boxes(page);
@@ -136,15 +138,26 @@ test.describe('@smoke consent bar clearance', () => {
     // leaves a permanent gap under every FAB for the rest of the session.
     await context.clearCookies();
     await page.goto('/podcasts');
-    await page.waitForSelector('[role="region"][aria-label="Cookie settings"]', { timeout: 30_000 });
+    await page.waitForSelector('[role="region"][aria-label="Cookie settings"]', {
+      timeout: 30_000,
+    });
 
+    // The clearance is scoped to floating controls ([data-clear-consent]), not
+    // set on <html>: an inherited property on the root restyles whole pages.
+    // Positive control: a control that would receive it must be on the page.
+    await expect(page.locator('[data-clear-consent]').first()).toBeAttached();
     const during = await page.evaluate(() =>
-      getComputedStyle(document.documentElement).getPropertyValue('--consent-bar-clearance').trim(),
+      getComputedStyle(document.querySelector('[data-clear-consent]') ?? document.documentElement)
+        .getPropertyValue('--consent-bar-clearance')
+        .trim(),
     );
     expect(during, 'clearance is published while the bar is up').toMatch(/^\d+px$/);
     expect(parseInt(during, 10)).toBeGreaterThan(0);
 
-    await page.getByRole('button', { name: /accept all/i }).first().click();
+    await page
+      .getByRole('button', { name: /accept all/i })
+      .first()
+      .click();
     await page.waitForFunction(
       () => !document.querySelector('[role="region"][aria-label="Cookie settings"]'),
       undefined,
@@ -152,7 +165,9 @@ test.describe('@smoke consent bar clearance', () => {
     );
 
     const after = await page.evaluate(() =>
-      getComputedStyle(document.documentElement).getPropertyValue('--consent-bar-clearance').trim(),
+      getComputedStyle(document.querySelector('[data-clear-consent]') ?? document.documentElement)
+        .getPropertyValue('--consent-bar-clearance')
+        .trim(),
     );
     expect(after, 'clearance is released once a choice is stored').toBe('');
   });
