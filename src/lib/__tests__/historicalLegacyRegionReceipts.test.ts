@@ -139,8 +139,31 @@ it('retains the three already-applied legacy-region regressions in a disposable 
     }
     await db.exec(migration('20261231085332_keep_verified_location_replays'));
     await db.exec(migration('20261231094359_keep_verified_municipality_replays'));
+    await db.exec(migration('20261231095320_keep_verified_city_state_replays'));
     const locationReplay = fixture('verified_location_replay');
     await db.exec(locationReplay);
+    const stateReplay = locationReplay.replace(
+      'verified_location_221',
+      'verified_municipality_202',
+    );
+    await db.exec(
+      stateReplay.replace(
+        'do $test$',
+        "insert into cities values (3,1,'Other','Wrong','real',null); do $test$",
+      ),
+    );
+    // Even with a matching receipt, the rejected city must still verify the state.
+    await db.exec(
+      stateReplay
+        .replace(
+          'do $test$',
+          "insert into cities values (3,1,'Other','Different','real',null); do $test$",
+        )
+        .replace(
+          "if not exists(select from pg_temp.venues where (city_id,city,state,latitude,longitude)=(1,'One','Right',10,20)) then raise exception 'Replay accepted';",
+          "if not exists(select from pg_temp.venues where city_id=3) then raise exception 'Unverified state blocked';",
+        ),
+    );
     const municipality = locationReplay
       .replace('verified_location_221', 'verified_municipality_202')
       .replaceAll("'Wrong'", "'Right'");
