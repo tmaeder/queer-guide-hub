@@ -75,8 +75,7 @@ export async function getOpenAIAccessToken(supabase: SupabaseClient, strictDeadl
     .eq('is_active', true)
     .order('updated_at', { ascending: false })
     .limit(1)
-    .maybeSingle()
-  const { data: tokenRow } = await withInvocationDeadline(strictDeadlineAt, 125_000, async (signal) => await tokenQuery.abortSignal(signal))
+  const { data: tokenRow } = await withInvocationDeadline(strictDeadlineAt, 125_000, async (signal) => await tokenQuery.abortSignal(signal).maybeSingle())
 
   if (tokenRow) {
     const now = new Date()

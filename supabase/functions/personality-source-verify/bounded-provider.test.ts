@@ -24,10 +24,15 @@ function hangingBody(init?: RequestInit): Response {
 }
 function client(tokenRow: unknown = null): Parameters<typeof chatCompletion>[0] {
   const result = { data: tokenRow }
+  let signalAttached = false
   const q = {
     select: () => q, eq: () => q, order: () => q, limit: () => q,
-    maybeSingle: () => q, abortSignal: (signal: AbortSignal) => { assert(!signal.aborted); return q },
-    then: (resolve: (v: unknown) => void) => Promise.resolve(result).then(resolve),
+    abortSignal: (signal: AbortSignal) => { assert(!signal.aborted); signalAttached = true; return q },
+    // PostgrestBuilder returned by maybeSingle has no abortSignal method.
+    maybeSingle: () => {
+      assert(signalAttached)
+      return Promise.resolve(result)
+    },
   }
   return { from: () => q } as unknown as Parameters<typeof chatCompletion>[0]
 }
