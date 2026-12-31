@@ -60,6 +60,22 @@ const candidateDigests = {
     '249aac471a29e0392133f0fa1af0a40690f6af802e81200e19061a6f9c1a4f6e',
   'gay-liberation': '98f4b76f63b3fa341c876dad2c41d0cbcaad96cf343d39b0038e69045157e505',
   'leather-gloves-fetish': '3df086fd785175dfcf6e26276779b869b9e3bf8ccab862785fdcadc21c5e13c6',
+  'cake-and-cunnilingus-day': 'ecdbcc6b77fdbf03b7c241220e6beefeda686f6571231d0e5b4815a7bad66699',
+  'common-knots-and-frictions-for-rope-bondage':
+    'ff43dfcb7d9b83be354eb21c9092cd0bb8b763efa099e95a9390d9c2e9aea260',
+  'facial-feminization-surgery': 'd65cf655880480edd67b5c58abf305d2b7e372a2447bd599254170c439d1630f',
+  genealogy: '9d0226cad6989ea795440825c1ca6e3f87141a1340988e1782d55b7a563603ce',
+  'hear-me-out-cake': '881d071c562037890e9976adf4c56d3e29294ce62bb8eaa72a0e527b02569e57',
+  'homosexuality-in-medieval-europe':
+    'bb0b0b49bf50c0d893d1515d40333a0dfe978d3b21fe7140456d27999fb534e8',
+  'leather-family': 'dc3277b8172a92fe858f4983edd9d635f44139f0612d0e6dff02671eee8e5fea',
+  leatherman: '8d1f051d2014c68afcb72a49acae9020fc872f4a6aa3fd00b47e7c0d7787d136',
+  'malta-declaration': '1218e685826417b05d580ab77e9725121f1bb68c52028ad11337760368664661',
+  'mental-health-parity': '0a45edbafa929ad883abedbed7a2f66ebf2b6cbfc9e1a4842de262ea44ce833e',
+  'rope-social': '98df31f0b20909302457414a660fe762a06976e253ce71ed5a44ad9e59e08da8',
+  sologamous: '352cf7482eea1e20cc4fdaf438684ce4199c6ec920c4a14027ad74fcfa9b6ce9',
+  'steak-and-a-blowjob-day': 'e70876dde8121fc30117be856526305a3f2c4666a1f9f3910afbb48ca57030e6',
+  'tasty-nightclub-raid': '4138e683438e12ddb473ae1bc8e41150ebc9b796faeadb79bf0dfd0adb409257',
   exclusive: '027c8fda5d9dbce032ae14fa9911056b540c51bf550e6ad06a94997ae2d36b80',
   romantic: '19124e33215d0fc895dbc8005f9d2ae2689c0432da304637375a278036d738ff',
   soulmate: '5f9d6bd8edd95ac0be21c910a3f2fe9bff5b3514b5eaa3a8f43026ae5f2cd3fc',
@@ -392,6 +408,8 @@ const replacementDigests: Readonly<Record<string, string>> = {
   'fear-of-intimacy': '2b2ad82c06df6132843a5591ed0a11de771cd1e8fc94da7f65dace0e29b266e0',
   'menorrhagia-heavy-periods': 'fc7f566a228a569ade22f503ec657807dcbbcd86ca2b95d47963b98d8d7c47df',
   'safety-shears': '8985822b803f77bcc86a15d9cd68d62a0ed18cf0edd8cd1e19e22699501ed897',
+  handfasted: '38366b123655fd9c83de3d04997052ec5ef6dd5441e82bb523db5fec02723bec',
+  'key-jewellery': 'f8e6cd474accbf76c4a9636b7c4e4616fc9dfa4eb4ada4cfe9048f23333754bd',
 };
 
 const held = new Set<string>(HELD_KNOWLEDGE_COVERS);
@@ -415,7 +433,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 14);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 28);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
