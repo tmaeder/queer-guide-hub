@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
   if (!base || !secret) return errorResponse('Extractor unavailable', 503, req)
   const { data, error } = await db.rpc('cms_web_claim')
   if (error) return errorResponse('Claim failed', 500, req)
-  const todo = data as Item[]
+  let todo = data as Item[]
   const until = Date.now() + 71000
   const pages = new Map<string, Promise<Page>>()
   const hosts = new Set<string>()
@@ -92,26 +92,41 @@ Deno.serve(async (req) => {
     return feeds.get(url.href)!
   }
   const search = webLookup(Deno.env.get('FIRECRAWL_API_KEY'))
-  const results = []
-  while (todo.length && Date.now() < until) {
-    const rows = await Promise.all(
-      todo.splice(0, 6).map(async (item) => ({
-        t: item.table,
-        id: item.id,
-        lease: item.lease,
-        ...await check(item, read, feed, search),
-      })),
-    )
-    results.push(...rows)
+  let examined = 0, saved = 0, confirmed = 0, unavailable = 0
+  for (let batch = 0; batch < 5 && todo.length; batch++) {
+    const results: (Awaited<ReturnType<typeof check>> & { t: string; id: string; lease: string })[] = []
+    const consume = async () => {
+      while (todo.length && Date.now() < until - 10000) {
+        const item = todo.shift()!
+        results.push({
+          t: item.table,
+          id: item.id,
+          lease: item.lease,
+          ...await check(item, read, feed, search),
+        })
+      }
+    }
+    await Promise.all(Array.from({ length: 6 }, consume))
+    if (!results.length) break
+    const { data: count, error: failure } = await db.rpc('cms_web_save', { results })
+    if (failure) return errorResponse('Save failed', 500, req)
+    examined += results.length
+    saved += count
+    confirmed += results.filter((r) => r.verdict === 'confirmed').length
+    unavailable += results.filter((r) => r.verdict === 'unavailable').length
+
+    // One search budget and one host lock per invocation. Never extend a slow run.
+    if (batch === 4 || todo.length || Date.now() >= until - 26000 || unavailable * 2 >= examined) break
+    const extra = await db.rpc('cms_web_run_claim')
+    if (extra.error) return errorResponse('Backfill claim failed', 500, req)
+    todo = extra.data as Item[]
   }
-  const { data: saved, error: failure } = await db.rpc('cms_web_save', { results })
-  if (failure) return errorResponse('Save failed', 500, req)
   return jsonResponse(
     {
-      examined: results.length,
+      examined,
       saved,
-      confirmed: results.filter((r) => r.verdict === 'confirmed').length,
-      unavailable: results.filter((r) => r.verdict === 'unavailable').length,
+      confirmed,
+      unavailable,
     },
     200,
     req,
