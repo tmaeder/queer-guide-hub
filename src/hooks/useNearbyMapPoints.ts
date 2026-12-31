@@ -86,7 +86,11 @@ async function fetchNearby(o: NearbyOpts): Promise<EntityMapMarker[]> {
   // Fallback while the RPC is not deployed: the original direct reads.
   const direct = async (): Promise<{ venues: Row[]; events: Row[] }> => {
     const venuesQ = bbox(
-      supabase.from('venues').select('id, slug, name, latitude, longitude').is('closed_at', null),
+      supabase
+        .from('venues')
+        .select('id, slug, name, latitude, longitude')
+        .is('closed_at', null)
+        .neq('review_status', 'archived'),
     );
     const eventsQ = bbox(
       supabase
