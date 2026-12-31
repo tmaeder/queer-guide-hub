@@ -2084,4 +2084,31 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://app.envato.com/photos/c459cb9e-78e9-4662-aef8-62bb70444a35',
     credit: 'FabrikaPhoto · Envato Elements · WebP rendition',
   },
+
+  'don-t-ask-don-t-tell-dadt': {
+    file: 'articles/don-t-ask-don-t-tell-dadt',
+    alt: 'Rows of small US flags facing the Capitol at the 12,000 Flags for 12,000 Patriots event',
+    source:
+      'https://commons.wikimedia.org/wiki/File:%2212,000_Flags_for_12,000_Patriots%22_Event.jpg',
+    credit: 'dbking · WebP rendition',
+    license: 'CC BY 2.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
+  },
+  homophile: {
+    file: 'articles/homophile',
+    alt: 'Two Mattachine Society buttons from the National Museum of American History',
+    source: 'https://commons.wikimedia.org/wiki/File:Buttons_(17735753973).jpg',
+    credit: 'national museum of american history · WebP rendition',
+    license: 'CC BY-SA 2.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0/',
+  },
+  'black-queer-history': {
+    file: 'articles/black-queer-history',
+    alt: 'Street view of the Schomburg Center for Research in Black Culture in Harlem',
+    source:
+      'https://commons.wikimedia.org/wiki/File:NYPL_Schomburg_Center_for_Research_in_Black_Culture.jpg',
+    credit: 'Beyond My Ken · WebP rendition',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+  },
 };
