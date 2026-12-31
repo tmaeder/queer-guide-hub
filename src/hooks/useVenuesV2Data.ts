@@ -190,6 +190,7 @@ export function useVisitedVenues() {
       const { data: vs } = await supabase
         .from('venues')
         .select('id, name, slug, city, country, images')
+        .neq('review_status', 'archived')
         .in('id', ids);
       return ((vs as Array<Omit<VisitedVenue, 'last_checkin'>>) ?? [])
         .map((v) => ({ ...v, last_checkin: seen.get(v.id) ?? '' }))

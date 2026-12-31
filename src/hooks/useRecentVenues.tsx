@@ -31,6 +31,7 @@ export function useRecentVenues(limit = 8, enabled = true) {
         .select('*')
         .neq('data_source', 'refuge-restrooms')
         .neq('category', 'other')
+        .neq('review_status', 'archived')
         .is('duplicate_of_id', null)
         .is('closed_at', null)
         .order('created_at', { ascending: false })
