@@ -33,6 +33,7 @@ import { MessageInput } from './MessageInput';
 import { InChatSubmitSheet } from './InChatSubmitSheet';
 import { useMessageListScroll } from './useMessageListScroll';
 import { useJoyBurstTrigger } from './useJoyBurstTrigger';
+import { stickerPreview } from '@/lib/chatStickers';
 
 /** The timer a new match chat starts with (server-side default). */
 const MATCH_DEFAULT_TTL = 604800;
@@ -586,7 +587,7 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
                         {new Date(hit.created_at).toLocaleDateString()}
                       </span>
                       <span className="line-clamp-2 text-sm text-muted-foreground">
-                        {hit.content}
+                        {stickerPreview(hit.content)}
                       </span>
                     </button>
                   ))
@@ -817,7 +818,7 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
                   })}
             </p>
             <p className="line-clamp-1 text-xs text-muted-foreground">
-              {editing ? editing.content : replyTarget?.content}
+              {editing ? editing.content : stickerPreview(replyTarget?.content ?? '')}
             </p>
           </div>
           <Button
