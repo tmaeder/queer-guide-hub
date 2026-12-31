@@ -5,6 +5,9 @@ const routes = Object.freeze({
   '/venues/lehighton': '/venues/ci-venue-sparse',
   '/venues/demask': '/venues/ci-venue-dual',
   '/organizations/demask': '/organizations/ci-organization-dual',
+  '/venues/queerbooks': '/venues/ci-venue-dual',
+  '/organizations/queerbooks-location-f8a52dfd-23ea-4a6d-80dd-32b847f39f40':
+    '/organizations/ci-organization-dual',
   '/venues/checkpoint-zuerich': '/venues/ci-venue-ordinary',
   '/venues/le-mistral': '/venues/ci-venue-rich',
   '/organizations/supergayunderwear': '/organizations/ci-organization-dual',
@@ -16,6 +19,7 @@ const names = Object.freeze({
   DeMask: 'CI Dual Organization',
   Demask: 'CI Dual Venue',
   'demask.com': 'dual.example.invalid',
+  'queerbooks.ch': 'dual.example.invalid',
 });
 
 function localMode(env) {

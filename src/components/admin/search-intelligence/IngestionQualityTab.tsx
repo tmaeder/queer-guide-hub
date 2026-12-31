@@ -81,6 +81,7 @@ export function IngestionQualityTab() {
   // Coverage leaderboard (worst-scored entities).
   const [worst, setWorst] = useState<VisibilityWorst[]>([]);
   const [worstType, setWorstType] = useState('all');
+  const [coverageFailed, setCoverageFailed] = useState(false);
   const [coverageBusy, setCoverageBusy] = useState(false);
   const [batchBusy, setBatchBusy] = useState(false);
   const [batchMsg, setBatchMsg] = useState<string | null>(null);
@@ -90,7 +91,8 @@ export function IngestionQualityTab() {
     const res = await callSearchIntelligence<VisibilityWorst[]>('visibility/worst', {
       searchParams: { entity_type: worstType === 'all' ? undefined : worstType, limit: '50' },
     });
-    if (res.success) setWorst(res.data ?? []);
+    setCoverageFailed(!res.success);
+    setWorst(res.success ? (res.data ?? []) : []);
     setCoverageBusy(false);
   }, [worstType]);
 
@@ -258,6 +260,13 @@ export function IngestionQualityTab() {
           </div>
           {coverageBusy && worst.length === 0 ? (
             <AdminTextSkeleton lines={2} />
+          ) : coverageFailed ? (
+            <div role="alert">
+              Could not load search scores.{' '}
+              <button type="button" className="underline" onClick={() => void loadWorst()}>
+                Retry
+              </button>
+            </div>
           ) : worst.length === 0 ? (
             <AdminEmpty noun="scores" description='Click "Score next 2,000" to populate.' />
           ) : (
@@ -269,7 +278,11 @@ export function IngestionQualityTab() {
                   onClick={() => inspectEntity(w.entity_type, w.entity_id)}
                   className="flex items-center gap-2 py-2 text-left hover:bg-muted/50 rounded-element px-2 -mx-2"
                 >
-                  <span className="flex-1 truncate text-sm font-medium">{w.title}</span>
+                  <span className="flex-1 truncate text-sm font-medium">
+                    {!w.title?.trim() || w.title.trim() === '(untitled)'
+                      ? w.entity_type + ' · ' + w.entity_id
+                      : w.title}
+                  </span>
                   <Badge variant="outline">{w.entity_type}</Badge>
                   <span
                     className="text-sm min-w-[44px] text-right"

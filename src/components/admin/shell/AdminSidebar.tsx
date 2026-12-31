@@ -1,5 +1,4 @@
-import { ContentBullet } from '@/components/cms/ContentBullet';
-import { TRACK_BG, type Track } from '@/components/transit/routeBulletMap';
+import { AdminBullet } from '../AdminBullet';
 import { useAdminReviewSummary } from '@/hooks/useAdminReview';
 /**
  * AdminSidebar -- Unified left navigation for the admin console.
@@ -42,28 +41,6 @@ import { badgeVariants } from '@/components/ui/badge';
 import { trimTrailingSlashes } from '@/lib/trimTrailingSlashes';
 
 const COLLAPSE_KEY = 'admin.nav.collapsed';
-
-const sectionTracks: Record<string, Track> = {
-  cockpit: 'yellow',
-  content: 'pink',
-  marketing: 'green',
-  data: 'blue',
-  system: 'green',
-};
-
-function SectionIcon({ section }: { section: AdminNavSection }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        'transit-marker grid size-7 shrink-0 place-items-center rounded-full border-2 border-track-ring text-track-ring',
-        TRACK_BG[sectionTracks[section.id]],
-      )}
-    >
-      <section.icon size={15} />
-    </span>
-  );
-}
 
 function CountBadge({
   count,
@@ -116,6 +93,7 @@ function CountBadge({
           active && 'bg-background text-foreground',
         )}
       >
+        {approximate && count !== undefined && '≈'}
         {count === undefined
           ? '—'
           : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(
@@ -285,13 +263,8 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
   // every `location.pathname` change, which a Link triggers exactly as
   // navigate() did.
   function NavRow({ item }: { item: AdminNavItem }) {
-    const contentId = item.route.match(/^\/admin\/content\/([^/?]+)/)?.[1];
-    const section = adminNavSections.find(
-      (candidate) =>
-        candidate.items.length === 1 &&
-        candidate.items[0] === item &&
-        candidate.label === item.label,
-    );
+    const section = visibleItems.find((entry) => entry.item === item)?.section;
+    const standalone = section?.items.length === 1 && section.label === item.label;
     const active = item.route === currentRoute;
     const { count, overdue, unit, approximate, asOf } = itemCount(item);
     const countId = useId();
@@ -313,24 +286,16 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
         className={cn(
           'rounded-element mx-2 mb-1 min-h-10 py-1.5 inline-flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring w-[calc(100%-16px)] no-underline',
           collapsed ? 'justify-center' : 'pl-2 pr-8',
-          section && 'font-bold',
+          standalone && 'font-bold',
           active
             ? 'bg-foreground text-background font-semibold'
             : [
-                section ? 'text-foreground' : 'text-muted-foreground',
+                standalone ? 'text-foreground' : 'text-muted-foreground',
                 'hover:bg-muted hover:text-foreground',
               ],
         )}
       >
-        {section ? (
-          <SectionIcon section={section} />
-        ) : contentId ? (
-          <ContentBullet id={contentId} size={28} icon={item.icon} />
-        ) : (
-          <span className="grid size-7 shrink-0 place-items-center">
-            <item.icon size={16} aria-hidden />
-          </span>
-        )}
+        <AdminBullet item={item} section={section} size={28} />
         {!collapsed && (
           <>
             <span className="flex-1 text-left text-sm truncate">{item.label}</span>
@@ -650,7 +615,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                             isCurrentSection && 'bg-foreground text-background hover:bg-foreground',
                           )}
                         >
-                          <SectionIcon section={section} />
+                          <AdminBullet section={section} size={28} />
                         </button>
                       </TooltipTrigger>
                       <TooltipContent side="right">{section.label}</TooltipContent>
@@ -673,7 +638,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                           aria-expanded={isOpen}
                           className="w-[calc(100%-16px)] rounded-element mx-2 mb-1 py-1 px-2 inline-flex items-center gap-2 min-h-10 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                          <SectionIcon section={section} />
+                          <AdminBullet section={section} size={28} />
                           <span className="flex-1 text-left text-sm font-bold text-foreground">
                             {section.label}
                           </span>

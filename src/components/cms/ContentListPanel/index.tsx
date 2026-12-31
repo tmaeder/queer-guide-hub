@@ -116,12 +116,24 @@ function ContentListPanelBody(props: ContentListPanelProps) {
   const taxonomy = props.contentTypeId === 'taxonomy_terms' ? searchParams.get('taxonomy') : null;
   const changeFilters = (next: Filter[]) => {
     c.setFilters(next);
-    if (taxonomy && !next.some(f => f.field === 'taxonomy' && f.op === 'in' &&
-      Array.isArray(f.value) && f.value.length === 1 && f.value[0] === taxonomy)) {
-      setSearchParams(params => {
-        params.delete('taxonomy');
-        return params;
-      }, { replace: true });
+    if (
+      taxonomy &&
+      !next.some(
+        (f) =>
+          f.field === 'taxonomy' &&
+          f.op === 'in' &&
+          Array.isArray(f.value) &&
+          f.value.length === 1 &&
+          f.value[0] === taxonomy,
+      )
+    ) {
+      setSearchParams(
+        (params) => {
+          params.delete('taxonomy');
+          return params;
+        },
+        { replace: true },
+      );
     }
   };
 
@@ -169,7 +181,7 @@ function ContentListPanelBody(props: ContentListPanelProps) {
     const initial = resolvedRef.current === null;
     resolvedRef.current = resolution;
     if (!initial && !taxonomy) {
-      c.setFilters(current => current.filter(f => f.id !== 'url-taxonomy'));
+      c.setFilters((current) => current.filter((f) => f.id !== 'url-taxonomy'));
       return;
     }
     const wanted = searchParams.get('view');
@@ -422,16 +434,19 @@ function ContentListPanelBody(props: ContentListPanelProps) {
       )}
       {!props.hideHeader && (
         <AdminArchetypeHeader
+          marker={c.config && <ContentBullet id={c.config.id} size={38} icon={c.config.icon} />}
           title={
             <span className="flex flex-wrap items-center gap-4">
-              {c.config && <ContentBullet id={c.config.id} size={38} icon={c.config.icon} />}
               {c.config ? c.config.label.plural : 'All Content'}
               {/* The record count sits with the title, not in a countLine slot:
               AdminArchetypeHeader has no such slot (that is AdminIndexFrame's,
               and adopting the full body contract here would mean restructuring
               five view modes in a layout diff). */}
               {!c.loading && !c.countLoading && !c.loadError && (
-                <Badge variant="secondary" className="h-[22px] text-xs font-semibold">
+                <Badge
+                  variant="secondary"
+                  className="min-h-6 font-sans text-xs font-semibold tabular-nums"
+                >
                   {c.totalCount.toLocaleString()}
                   {!c.config && ' loaded · up to 100 per type'}
                 </Badge>
@@ -462,15 +477,17 @@ function ContentListPanelBody(props: ContentListPanelProps) {
         />
       )}
 
-      {!props.hideHeader && <ContentTypeSelect contentTypeId={type ?? props.contentTypeId} />}
       {!props.hideHeader && (
-        <Link
-          to="/admin/content-map"
-          className="mb-4 inline-flex items-center gap-2 text-sm underline"
-        >
-          <Waypoints size={16} aria-hidden />
-          Content map
-        </Link>
+        <div className="mb-4 flex flex-wrap items-center gap-4">
+          <ContentTypeSelect contentTypeId={type ?? props.contentTypeId} />
+          <Link
+            to="/admin/content-map"
+            className="inline-flex min-h-11 items-center gap-2 rounded-element px-2 text-sm font-medium no-underline hover:bg-muted"
+          >
+            <Waypoints size={16} aria-hidden />
+            Content map
+          </Link>
+        </div>
       )}
       {!props.workspace && <ContentEntityTabs type={type ?? props.contentTypeId} />}
 
@@ -497,7 +514,7 @@ function ContentListPanelBody(props: ContentListPanelProps) {
 
       <section
         aria-label="Content workspace controls"
-        className="mb-4 rounded-element bg-muted/50 p-2"
+        className="mb-4 rounded-element bg-surface-container p-2"
       >
         {v.views.length > 0 && viewBar}
 

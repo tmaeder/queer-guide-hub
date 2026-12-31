@@ -1127,4 +1127,66 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     license: 'Public domain',
     licenseUrl: 'https://creativecommons.org/publicdomain/mark/1.0/',
   },
+
+
+  cruising: {
+    file: 'articles/cruising',
+    alt: 'The entrance to the former underground toilets at Taylor Square, now part of Qtopia Sydney.',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Underground_toilet_block_-_Qtopia_-_Taylor_square_Darlinghurst,_Sydney_-_2026_02.jpg',
+    credit: 'Xyxyzyz · WebP rendition',
+    license: 'CC0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
+  melatonin: {
+    file: 'articles/melatonin',
+    alt: 'A bottle of melatonin supplements.',
+    source: 'https://commons.wikimedia.org/wiki/File:Walgreens_Melatonin-2010-20-07.jpg',
+    credit: 'Ged Carroll · Flickr · edited by Zoohouse · WebP rendition',
+    license: 'CC BY 2.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/2.0',
+    portrait: true,
+  },
+  'jennings-gag': {
+    file: 'articles/jennings-gag',
+    alt: 'Stainless steel Jennings mouth gag on a white surface',
+    source: 'https://commons.wikimedia.org/wiki/File:Jennings_gag.jpg',
+    credit: 'Balzac · London Fetish Scene · WebP rendition',
+    license: 'CC BY-SA 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+  },
+  'spanking-horse': {
+    file: 'articles/spanking-horse',
+    alt: 'Black padded spanking bench on a wooden floor',
+    source: 'https://commons.wikimedia.org/wiki/File:Spankingbench.JPG',
+    credit: 'Balzac · London Fetish Scene · WebP rendition',
+    license: 'CC BY-SA 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+  },
+  'boston-marriage': {
+    file: 'articles/boston-marriage',
+    alt: 'Historical portraits of Katharine Coman and Katharine Lee Bates.',
+    source: 'https://commons.wikimedia.org/wiki/File:Coman_and_Bates_photos.jpg',
+    credit: 'Unknown photographers · Wellesley College professors · WebP rendition',
+    license: 'Public domain',
+    licenseUrl: 'https://creativecommons.org/publicdomain/mark/1.0/',
+  },
+  'women-s-liberation': {
+    file: 'articles/women-s-liberation',
+    alt: 'A women’s liberation march in Washington, DC, in 1970.',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Leffler_-_WomensLib1970_WashingtonDC_(cropped).jpg',
+    credit: 'Warren K. Leffler · Library of Congress · cropped · WebP rendition',
+    license: 'Public domain',
+    licenseUrl: 'https://creativecommons.org/publicdomain/mark/1.0/',
+  },
+  'homosexuality-in-ancient-rome': {
+    file: 'articles/homosexuality-in-ancient-rome',
+    alt: 'A marble statue of Antinous from Delphi.',
+    source: 'https://commons.wikimedia.org/wiki/File:024MAD_Antinous.jpg',
+    credit: 'Ricardo André Frantz (Tetraktys) · WebP rendition',
+    license: 'CC BY-SA 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
+    portrait: true,
+  },
 };

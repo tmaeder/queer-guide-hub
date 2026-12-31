@@ -271,10 +271,14 @@
     "editorial": {
       "startReading": "Encontre por onde começar",
       "readNext": "Leia a seguir",
-      "allTopics": "Ver todos os temas"
+      "allTopics": "Ver todos os temas",
+      "history": {
+        "stonewall": "Rebelião de Stonewall"
+      }
     },
     "readingLinks": "Guias e recursos relacionados",
-    "categoryNavigation": "Navegação por categorias"
+    "categoryNavigation": "Navegação por categorias",
+    "overviewPhotoAlt": "Pessoas sentadas juntas em uma sala cheia de estantes de livros"
   },
   "eventTypes": {
     "party": "Festa",
@@ -883,11 +887,17 @@
           "title": "Copiar uma viagem pública",
           "description": "Roteiros reais de outros viajantes do QG.",
           "cta": "Abrir Descobrir"
+        },
+        "travel": {
+          "title": "Encontrar ideias de viagem",
+          "description": "Destinos, eventos e hospedagens compatíveis para começar.",
+          "cta": "Abrir Viagens"
         }
       },
       "discoverEyebrow": "De viagens reais",
       "discoverTitle": "Viagens públicas recentes",
-      "discoverCta": "Abrir Descobrir"
+      "discoverCta": "Abrir Descobrir",
+      "travelCta": "Abrir Viagens"
     },
     "filteredEmpty": {
       "title": "Nenhuma viagem corresponde",
@@ -970,14 +980,23 @@
         "caution": "Verifica as condições locais",
         "danger": "Destino de alto risco nesta viagem"
       },
-      "activeToday": "Ativo · Hoje"
+      "activeToday": "Ativo · Hoje",
+      "unpin": "Remover como viagem ativa",
+      "pin": "Definir como viagem ativa",
+      "viewToday": "Ver hoje",
+      "untitled": "Viagem sem título"
     },
     "toast": {
       "created": "Viagem criada",
       "createdDescription": "Comece a adicionar destinos.",
       "deleted": "Viagem excluída",
       "deletedDescription": "\"{{title}}\" foi removida.",
-      "error": "Algo deu errado"
+      "error": "Algo deu errado",
+      "unpinned": "Viagem desafixada",
+      "pinned": "Viagem fixada",
+      "unpinnedDescription": "Não é mais sua viagem ativa.",
+      "pinnedDescription": "{{title}} agora é sua viagem ativa.",
+      "notDeleted": "Só quem criou a viagem pode excluí-la."
     },
     "dialog": {
       "create": {
@@ -1017,7 +1036,10 @@
       "travelBuddiesNoCity": "[PT] Let other travellers on this trip find you",
       "saveOfflineAria": "Guardar viagem para uso offline",
       "savedOffline": "Guardado para uso offline",
-      "savedOfflineDescription": "Abre Hoje para veres o itinerário e as reservas offline."
+      "savedOfflineDescription": "Abre Hoje para veres o itinerário e as reservas offline.",
+      "offlineSaved": "Salvo",
+      "saveOffline": "Offline",
+      "booklet": "Livreto"
     },
     "share": {
       "title": "Compartilhar esta viagem",
@@ -1047,7 +1069,8 @@
       "icalCopied": "Link do calendário copiado",
       "icalAria": "Copiar o link de assinatura do calendário",
       "lastViewedAt": "Última visualização: {{date}}",
-      "views7d": "{{count}} nos últimos 7 dias"
+      "views7d": "{{count}} nos últimos 7 dias",
+      "memberAndLinkDescription": "Convide um membro do Queer Guide ou crie um link de compartilhamento."
     },
     "itinerary": {
       "add": "Adicionar",
@@ -1103,7 +1126,8 @@
       "showAttractions": "Atrações",
       "showEvents": "Eventos",
       "suggestedVenue": "Local sugerido",
-      "eventOn": "Evento · {{date}}"
+      "eventOn": "Evento · {{date}}",
+      "tripMap": "Mapa da viagem"
     },
     "safety": {
       "emptyTitle": "Ainda sem informações de segurança",
@@ -1380,7 +1404,12 @@
       "packing": "Mala",
       "collaborate": "Colaborar",
       "journal": "Diário",
-      "buildDays": "Planejar os dias"
+      "buildDays": "Planejar os dias",
+      "places": "Lugares",
+      "suggestions": "Sugestões",
+      "ai": "Plano com IA",
+      "documents": "Documentos",
+      "chat": "Chat"
     },
     "today": {
       "offlineBanner": "Sem conexão — mostrando o último itinerário salvo.",
@@ -1436,7 +1465,10 @@
       "hotelIn": "Hotel em {{city}}",
       "hotelBooked": "Hotel reservado",
       "hotelsIn": "Hotéis em {{city}}",
-      "noHotelsFound": "Nenhum hotel encontrado"
+      "noHotelsFound": "Nenhum hotel encontrado",
+      "partnerPayment": "Conclua o pagamento com o parceiro de viagem.",
+      "placesToBook": "Lugares para reservar ({{count}})",
+      "markBooked": "Marcar como reservado"
     },
     "contextBar": {
       "openTrip": "Abrir viagem",
@@ -1455,7 +1487,11 @@
       "addedTitle": "Adicionado a {{trip}}",
       "addedDescription": "{{name}} está à espera em Não agendado.",
       "unscheduled": "À espera de agendamento",
-      "undoFailed": "Não foi possível desfazer a adição"
+      "undoFailed": "Não foi possível desfazer a adição",
+      "mismatchBoth": "Sua viagem “{{trip}}”: {{tripDates}}, {{tripPlace}}. Isto: {{entityDates}}, {{entityPlace}}.",
+      "mismatchDates": "Sua viagem “{{trip}}”: {{tripDates}}. Isto: {{entityDates}}.",
+      "mismatchPlace": "Sua viagem “{{trip}}”: {{tripPlace}}. Isto: {{entityPlace}}.",
+      "mismatchCountry": "Sua viagem “{{trip}}” é em outro país."
     },
     "workspace": {
       "sections": "Espaço da viagem",
@@ -1731,7 +1767,11 @@
         "accommodation": "Hospedagem",
         "transport": "Transporte",
         "other": "Outro"
-      }
+      },
+      "eyebrow": "Novo lugar",
+      "nearbyTab": "Sugeridos",
+      "nearbyEmpty": "Sem sugestões agora. Tente a busca.",
+      "nearbyNoSeed": "Adicione primeiro um local ou evento à viagem para sugerirmos lugares parecidos."
     },
     "addTo": {
       "tripFallback": "viagem",
@@ -1752,7 +1792,9 @@
       "tripTitlePlaceholder": "Ex.: Pride Week Berlim 2026",
       "startDate": "Data de início",
       "endDate": "Data de término",
-      "createAndAdd": "Criar e adicionar"
+      "createAndAdd": "Criar e adicionar",
+      "missingGeoTitle": "Adicione uma cidade primeiro",
+      "missingGeoDesc": "Faltam dados de cidade ou país deste local. Abra o planejador completo para começar por uma cidade."
     },
     "notes": {
       "updatedToast": "Nota atualizada",
@@ -1955,7 +1997,9 @@
       "from": "Convite de {{name}}",
       "accept": "Aceitar convite",
       "decline": "Recusar convite",
-      "plans": "Abrir planos"
+      "plans": "Abrir planos",
+      "explainer": "Convide um membro do Queer Guide pelo nome de usuário. A pessoa decide se participa. Os e-mails seguem as preferências dela.",
+      "review": "Escolha se quer participar de uma viagem. Abrir esta página não aceita nenhum convite."
     },
     "localContext": {
       "explore": "Ver o bairro"
@@ -2053,7 +2097,28 @@
       "regenerate": "Refazer o resumo",
       "favouriteDay": "Dia mais cheio: {{date}}",
       "generatedAt": "Criado em {{date}}"
-    }
+    },
+    "timeline": {
+      "today": "Hoje",
+      "toggleMap": "Mostrar ou ocultar o mapa do dia",
+      "addToSlot": "Adicionar a: {{slot}}",
+      "more": "Mais ferramentas"
+    },
+    "travelIdeas": "Ideias de viagem",
+    "planFromHere": {
+      "cta": "Planejar uma viagem a partir daqui"
+    },
+    "travelBuddies": {
+      "title": "Companhia para esta viagem"
+    },
+    "quietAdd": {
+      "add": "Adicionar a uma viagem"
+    },
+    "news": {
+      "empty": "Nenhuma notícia recente sobre estes destinos.",
+      "heading": "Notícias recentes dos seus destinos"
+    },
+    "backToPlanner": "Voltar ao roteiro"
   },
   "auth": {
     "welcome": "Bem-vindo!",
@@ -2796,7 +2861,8 @@
         "viewAll": "Ver tudo",
         "anon": "Explorador anónimo",
         "you": "Tu"
-      }
+      },
+      "viewAll": "Ver top 100"
     },
     "passport": {
       "title": "O teu passaporte",
@@ -2875,7 +2941,10 @@
       "alsoPublishes": "Também publica notícias",
       "alsoSells": "Também vende online",
       "audience": "Para",
-      "languages": "Idiomas"
+      "languages": "Idiomas",
+      "sharedMobilityValue_one": "Cerca de {{count}} em um raio de {{radius}} m",
+      "sharedMobilityValue_other": "Cerca de {{count}} em um raio de {{radius}} m",
+      "sharedMobilityAge": "há {{minutes}} min · {{source}}"
     },
     "rating": {
       "hint": "Como foi sua visita? Dê de 0 a 5 arco-íris a este lugar. Sua avaliação é pública.",
@@ -2889,7 +2958,9 @@
     },
     "filters": {
       "allTypes": "Todos",
-      "categoryGroup": "Tipo de local"
+      "categoryGroup": "Tipo de local",
+      "fewerTypes": "Menos",
+      "moreTypes": "+{{count}} mais"
     },
     "events": {
       "max": "Máx. {{count}}",
@@ -3408,7 +3479,11 @@
         "news": "notícias"
       },
       "preferences": "Preferências de viagem",
-      "visibility": "Visibilidade de viagem"
+      "visibility": "Visibilidade de viagem",
+      "trips": "Viagens",
+      "allTrips": "Todas as viagens",
+      "past": "Anteriores",
+      "noTrips": "Nenhuma viagem ainda."
     },
     "dating": {
       "thisMember": "este membro",
@@ -4050,6 +4125,14 @@
     },
     "sectionError": {
       "title": "Não foi possível carregar esta seção"
+    },
+    "yourLines": {
+      "reasonInterest": "Combina com seus interesses",
+      "reasonCity": "Perto de ti",
+      "title": "Suas linhas",
+      "description": "O que você viu recentemente.",
+      "reasonFeatured": "Vale a pena ver",
+      "reasonIn": "Em {{city}}"
     }
   },
   "header": {
@@ -5530,13 +5613,15 @@
       "aboutArchive": "Sobre este arquivo",
       "birthplaces": "Locais de nascimento registrados",
       "ageRange": "Faixa etária",
-      "ageAtDeath": "Idade ao morrer, quando conhecida"
+      "ageAtDeath": "Idade ao morrer, quando conhecida",
+      "peopleCount": "{{formatted}} pessoas no arquivo do Queer Guide"
     },
     "nav": {
       "feed": "Feed"
     },
     "goingOut": {
-      "titleCity": "Sair em {{city}}"
+      "titleCity": "Sair em {{city}}",
+      "intro": "Encontre bares, clubes, cafés e saunas queer e veja os próximos eventos."
     }
   },
   "settings": {
@@ -6993,7 +7078,25 @@
       "exploreCommunity": "Comunidade e apoiadores locais",
       "exploreCommunityNote": "Conheça pessoas e apoie trabalhos de propriedade queer.",
       "exploreNearby": "Destinos próximos e semelhantes",
-      "exploreNearbyNote": "Continue a partir daqui sem repetir o guia principal."
+      "exploreNearbyNote": "Continue a partir daqui sem repetir o guia principal.",
+      "transit": {
+        "lastTram": "Último bonde",
+        "lastMetro": "Último metrô",
+        "lastTrain": "Último trem",
+        "lastBus": "Último ônibus",
+        "lastFerry": "Última balsa",
+        "weeknight": "dom–qui",
+        "weekend": "sex e sáb",
+        "allNightLines_one": "{{nights}}: {{count}} linha até {{time}}",
+        "allNightLines_other": "{{nights}}: {{count}} linhas até {{time}}",
+        "allNightNone": "{{nights}}: nenhuma",
+        "allNight": "Serviço noturno",
+        "onTime": "Pontualidade após as 23h",
+        "onTimeValue": "{{pct}}% das partidas de bonde e ônibus, medido {{period}}",
+        "heading": "Tarde da noite",
+        "validUntil": "válido até {{date}}",
+        "punctualitySource": "Pontualidade: dados abertos de Stadt Zürich (VBZ); sem linhas noturnas"
+      }
     },
     "capital": "Capital",
     "regionalCapital": "Capital regional",
@@ -7059,6 +7162,13 @@
         "one": "Escolha uma segunda cidade para comparar.",
         "zero": "Escolha duas cidades para comparar lado a lado."
       }
+    },
+    "opening": {
+      "visit": "Ideias para a sua visita",
+      "description": "Encontre lugares queer, eventos e guias de cidades para sua próxima viagem.",
+      "upcoming": "Cidades com eventos em breve",
+      "events_one": "{{count}} próximo evento",
+      "events_other": "{{count}} próximos eventos"
     }
   },
   "pride": {
@@ -7364,7 +7474,9 @@
       "view": "Ver",
       "reviewerNotes": "Notas do revisor",
       "allSubmissions": "Todos os meus envios",
-      "shareToChat": "Compartilhar no chat"
+      "shareToChat": "Compartilhar no chat",
+      "openTrip": "Abrir viagem",
+      "viewEvent": "Ver evento"
     },
     "openInbox": "Abrir caixa de entrada",
     "markAlertsRead": "Marcar alertas como lidos",
@@ -7447,7 +7559,25 @@
       },
       "scope": "Correio recebido e enviado",
       "sent": "Enviado",
-      "loadError": "Não foi possível carregar as mensagens. Tente novamente."
+      "loadError": "Não foi possível carregar as mensagens. Tente novamente.",
+      "reply": "Responder",
+      "send": "Enviar",
+      "to": "Para: {{address}}",
+      "noContent": "(Sem conteúdo)",
+      "attachments_one": "Anexos ({{count}})",
+      "attachments_other": "Anexos ({{count}})",
+      "attachmentDownloadFailed": "Falha no download. Tente novamente.",
+      "attachment": "Anexo",
+      "downloadAttachment": "Baixar {{name}}",
+      "previewLoading": "Carregando prévia…",
+      "previewFailed": "Não foi possível mostrar a prévia. Baixe o arquivo.",
+      "previewOf": "Prévia de {{name}}, página {{page}}",
+      "previewPrev": "Página anterior",
+      "previewPage": "Página {{page}} de {{total}}",
+      "previewNext": "Próxima página",
+      "notFound": "E-mail não encontrado.",
+      "replyTo": "Responder a",
+      "replyPlaceholder": "Escreva sua resposta…"
     },
     "newCount": "{{count}} novas",
     "groupNew": "Novas",
@@ -7484,7 +7614,10 @@
       "failed": "Não foi possível excluir os alertas."
     },
     "deleteAlert": "Excluir {{title}}",
-    "deleteAlertFailed": "Não foi possível excluir o alerta."
+    "deleteAlertFailed": "Não foi possível excluir o alerta.",
+    "loading": "Carregando…",
+    "empty": "Nada de novo ainda",
+    "notificationSettings": "Configurações de notificações"
   },
   "extension": {
     "signInGate": {
@@ -7719,6 +7852,29 @@
       "conversationTitle": "Apagar esta conversa?",
       "conversationBody": "O histórico é apagado só para você. As outras pessoas mantêm. Se chegar uma nova mensagem, a conversa aparece de novo só com essa mensagem.",
       "conversationBodyNamed": "O histórico é apagado só para você. {{name}} mantém. Se chegar uma nova mensagem, a conversa aparece de novo só com essa mensagem."
+    },
+    "itinerary": {
+      "reject": "Recusar",
+      "added": "Adicionado à viagem",
+      "untitled": "Reserva encaminhada",
+      "pending": "Pendente: chegou ao seu endereço de encaminhamento.",
+      "approve": "Aceitar",
+      "approved": "Aceita",
+      "rejected": "Recusada",
+      "addToTrip": "Adicionar a uma viagem",
+      "noTrips": "Nenhuma viagem ainda",
+      "forwardHere": "Encaminhe reservas para cá",
+      "claimFirst": "Escolha um nome de usuário para receber seu endereço de encaminhamento.",
+      "claimLink": "Escolher nome de usuário",
+      "forwardHint": "Booking.com, Airbnb, Lufthansa e outros. Cada reserva precisa da sua aprovação antes de ser salva."
+    },
+    "image": {
+      "uploading": "Enviando…",
+      "add": "Adicionar foto",
+      "view": "Ver foto",
+      "alt": "Foto",
+      "remove": "Remover imagem",
+      "ready": "Adicione uma legenda ou envie"
     }
   },
   "newsDetail": {
@@ -8148,7 +8304,11 @@
       "people": "Pessoas"
     },
     "plans": {
-      "trips": "Suas viagens"
+      "trips": "Suas viagens",
+      "sections": {
+        "calendar": "Calendário"
+      },
+      "description": "Seus compromissos, calendário queer e viagens."
     },
     "progress": {
       "description": "Missões, nível, sequências e reconhecimento. Só tu vês."
@@ -8160,7 +8320,8 @@
       "progressEmpty": "Nenhuma missão em aberto.",
       "nextMission": "Próxima missão",
       "post": "Publicar"
-    }
+    },
+    "moreSections": "Mais no seu Hub"
   },
   "city": {
     "rights": {
@@ -8188,11 +8349,20 @@
     "friendsGoing": "amizades vão",
     "going": "vão",
     "friendsSaved": "amizades salvaram",
-    "inTrips": "em viagens"
+    "inTrips": "em viagens",
+    "onBluesky": {
+      "hide": "Ocultar",
+      "title": "No Bluesky",
+      "view": "Ver no Bluesky"
+    }
   },
   "discovery": {
     "nextLeg": {
-      "risk": "[PT] Legal risk"
+      "risk": "[PT] Legal risk",
+      "heading": "Próxima etapa a partir daqui",
+      "short": "< 2 h de voo",
+      "medium": "2–5 h de voo",
+      "long": "mais de 5 h de voo"
     },
     "similar": {
       "reason": "Escolhidos por descrições, tags e lugares semelhantes."
@@ -8200,6 +8370,11 @@
     "byTag": {
       "reason": "Ordenados pelo número de tags em comum com esta página.",
       "shared": "{{count}} tags em comum"
+    },
+    "personalities": {
+      "seeAll": "Ver tudo",
+      "cityHeading": "Vozes queer de {{city}}",
+      "heading": "Vozes queer daqui"
     }
   },
   "safety": {
@@ -8743,7 +8918,8 @@
       "lede": "Cada parte da plataforma corre na sua própria linha. Pegue a que você precisa.",
       "action": "Abrir",
       "venues": {
-        "name": "Locais"
+        "name": "Locais",
+        "description": "Bares, cafés, clubes e negócios queer-friendly, cada um com a fonte registrada."
       },
       "events": {
         "name": "Eventos",
@@ -8765,7 +8941,8 @@
     "story": {
       "kicker": "Nossa história",
       "title": "Como isso começou",
-      "p1": "Achar um bar queer-friendly não devia exigir um grupo de mensagens, três tópicos de fórum e um voto de confiança. Criamos o Queer Guide porque estávamos cansados de adivinhar quais espaços eram realmente seguros — e quais só colocavam um arco-íris no logo em junho."
+      "p1": "Achar um bar queer-friendly não devia exigir um grupo de mensagens, três tópicos de fórum e um voto de confiança. Criamos o Queer Guide porque estávamos cansados de adivinhar quais espaços eram realmente seguros — e quais só colocavam um arco-íris no logo em junho.",
+      "p2": "Essa lista virou um diretório do único jeito que uma pessoa consegue criar um global: usando cada base de dados aberta e feed público que tivesse um lugar queer, e creditando todos eles. Se você viaja por conta própria, está mudando de cidade ou só procura aonde ir na sexta à noite, comece aqui."
     },
     "legend": {
       "kicker": "Legenda",
@@ -8775,6 +8952,10 @@
       },
       "free": {
         "label": "Sempre gratuito"
+      },
+      "sourced": {
+        "label": "Com fonte, não só na palavra",
+        "body": "Quase todo local e evento registra de onde veio. A lista de fontes está nesta página."
       }
     },
     "history": {
@@ -8794,7 +8975,8 @@
         "body": "Dezenas de milhares de locais em todos os continentes. Mercado, planejador de viagens, informes de segurança e direitos país a país."
       },
       "y2026": {
-        "year": "2026"
+        "year": "2026",
+        "body": "Você está aqui. Adicione um lugar ou diga onde erramos."
       }
     },
     "values": {
@@ -8827,7 +9009,23 @@
     },
     "people": {
       "kicker": "Quem toca isso",
-      "title": "As pessoas por trás"
+      "title": "As pessoas por trás",
+      "team": {
+        "name": "Uma equipe pequena",
+        "role": "Constrói e revisa",
+        "description": "Um punhado de pessoas escreve o código, define as regras de segurança e cuida das filas de revisão. Sem redação, sem central de atendimento."
+      },
+      "machine": {
+        "name": "Muita automação",
+        "role": "Cuida do volume",
+        "description": "Processos automáticos leem bases de dados abertas e feeds públicos, depois padronizam, removem duplicatas e avaliam cada registro antes de ele aparecer."
+      },
+      "you": {
+        "name": "E você, se quiser",
+        "role": "Corrige os dados",
+        "description": "Envios e correções passam pela mesma fila de revisão dos processos automáticos. Nada pula essa etapa."
+      },
+      "lede": "Nem uma grande empresa, nem um exército de voluntários. É uma equipe pequena e muita automação."
     },
     "cta": {
       "title": "Ajude a estender a linha.",
@@ -8845,6 +9043,10 @@
       "support": {
         "title": "Apoie a gente",
         "desc": "Para a plataforma seguir gratuita para todo mundo."
+      },
+      "fixSomething": {
+        "title": "Corrigir algo",
+        "desc": "Horário errado, local fechado, registro incorreto. Conte para a gente."
       }
     },
     "protections": {
@@ -8891,6 +9093,50 @@
         "privacy": "Política de privacidade",
         "security": "As tuas definições de segurança",
         "help": "Linhas de crise e apoio"
+      }
+    },
+    "lede": "O Queer Guide mapeia os lugares, os eventos e as pessoas que formam a vida queer. Feito com dados abertos e feeds públicos, com cada fonte creditada, gratuito para todo mundo, em qualquer lugar.",
+    "sources": {
+      "kicker": "De onde vêm os dados",
+      "title": "Dados e fontes",
+      "lede": "Os dados abertos fazem boa parte do trabalho aqui. Os projetos abaixo têm uma licença que pede crédito; todo o resto usado para montar o guia está listado depois.",
+      "osm": "Os diagramas de transporte nos cartões de cidade vêm das rotas do OSM. Ele também sustenta os mapas, a geocodificação e parte dos dados de locais.",
+      "wikidata": "Dados de cidades e países, hierarquias do glossário, boa parte dos detalhes biográficos das páginas de pessoas e os registros de praias e locais naturistas tirados de artigos da Wikipédia.",
+      "geonames": "Registros de cidades, coordenadas e fusos horários, incluindo a busca da cidade mais próxima que dá a cada evento a hora local.",
+      "overture": "Pontos de endereço verificados completam coordenadas e códigos postais que faltam. Cada correção guarda a base de dados original, a licença da fonte e o identificador da versão.",
+      "swisstopo": "Pontos de endereço na Suíça.",
+      "nad": "Pontos de endereço nos Estados Unidos.",
+      "worldbank": "Estatísticas por país: PIB, expectativa de vida, alfabetização.",
+      "factbook": "Dados práticos de cada país: códigos telefônicos, lado da direção, idiomas, feriados nacionais.",
+      "publicDomain": "Domínio público",
+      "csc": "Códigos telefônicos, moedas e fusos horários, além dos nomes das divisões usados no campo de região.",
+      "mledoze": "Idiomas oficiais de cada país.",
+      "ourairports": "Nomes de aeroportos e códigos IATA nos cartões de viagem de países e cidades.",
+      "groups": {
+        "guides": {
+          "title": "Guias e listas da comunidade",
+          "note": "De onde veio a maioria dos registros de locais, eventos e hotéis. Guias queer de cidades, muitos mantidos por voluntários durante décadas antes de este site existir."
+        },
+        "places": {
+          "title": "Mapas, lugares e geocodificação",
+          "note": "Endereços convertidos em coordenadas, horários de funcionamento e os logotipos nos cartões de locais e lojas."
+        },
+        "events": {
+          "title": "Eventos e ingressos",
+          "note": "Anúncios e links de ingressos. A página de um evento sempre leva ao vendedor; nada é vendido aqui."
+        },
+        "shops": {
+          "title": "Lojas e feeds de produtos",
+          "note": "O marketplace é montado com os feeds públicos de lojas de pessoas queer ou voltadas para elas. Cada anúncio indica a loja e leva até ela para comprar."
+        },
+        "news": {
+          "title": "Notícias",
+          "note": "As manchetes chegam por estas APIs e por mais de 300 feeds RSS de veículos queer. Cada artigo indica o veículo que o escreveu e leva ao original."
+        },
+        "images": {
+          "title": "Fotografia",
+          "note": "Imagens de banco e de arquivo quando um lugar não tem foto própria. A autoria aparece na imagem."
+        }
       }
     }
   },
@@ -8943,7 +9189,10 @@
       "unused": "Sem uso",
       "withImage": "Ilustrados",
       "reset": "Limpar filtros",
-      "includeAdult": "Incluir termos 18+"
+      "includeAdult": "Incluir termos 18+",
+      "usage": "Uso",
+      "kindConcept": "Termos",
+      "kindDescriptor": "Rótulos"
     },
     "letters": {
       "label": "Ir para uma letra",
@@ -9102,7 +9351,14 @@
       "relatedTerms": "Termos relacionados",
       "factTopic": "Tema",
       "factTaggedItems": "Itens com a tag",
-      "everythingTaggedBodyFormatted": "{{formattedCount}} itens do guia têm esta tag."
+      "everythingTaggedBodyFormatted": "{{formattedCount}} itens do guia têm esta tag.",
+      "organizations": "Organizações",
+      "seeAllOrganizations": "Ver todas as organizações",
+      "atPublisher": "Em {{publisher}} ↗",
+      "externalArticle": "Artigo externo ↗",
+      "readAtPublisher": "{{title}}, em {{publisher}} (abre em uma nova aba)",
+      "readExternal": "{{title}} (abre em uma nova aba)",
+      "relatedCatalogue": "Conteúdo relacionado"
     },
     "flagWall": {
       "eyebrow": "Símbolos",
@@ -9256,7 +9512,10 @@
     },
     "myths": {
       "eyebrow": "Confira os fatos"
-    }
+    },
+    "filterPlaceholder": "Escolher tags…",
+    "filterSearch": "Buscar tags…",
+    "filterEmpty": "Nenhuma tag encontrada"
   },
   "village": {
     "eyebrow": "Bairro · Linha verde",
@@ -9515,7 +9774,14 @@
     },
     "backToPersonalities": "← Personalidades",
     "competedAs": "como {{name}}",
-    "backToHub": "Voltar para todas as competições"
+    "backToHub": "Voltar para todas as competições",
+    "map": {
+      "viewProfile": "Ver perfil",
+      "noWebgl": "O mapa precisa do WebGL, que este navegador não tem. A lista abaixo mostra todos os participantes.",
+      "label": "Mapa de participantes por cidade natal",
+      "shown": "Participantes no mapa: {{n}}",
+      "unmapped": "{{n}} não exibidos: sem coordenadas da cidade natal"
+    }
   },
   "styleguide": {
     "metaTitle": "Guia de estilo editorial e tom de voz",
@@ -10101,6 +10367,20 @@
       "label": "Destaques",
       "from": "A partir de {{when}}",
       "all": "Todos os festivais"
+    },
+    "interests": {
+      "label": "Filtros",
+      "activities": "Atividades",
+      "active": "Filtros ativos",
+      "clear": "Limpar filtros",
+      "eventsOnly": "somente eventos",
+      "groups": "Para quem",
+      "remove": "Remover {{filter}}"
+    },
+    "empty": {
+      "add": "Adicionar um local",
+      "filtered": "Ainda não há nada para essas opções.",
+      "none": "Ainda não há nada para {{where}}."
     }
   },
   "emailPreferences": {
@@ -10848,6 +11128,16 @@
       "accessibility": "Acessibilidade",
       "openMap": "Abrir no mapa",
       "overview": "Visão geral"
+    },
+    "landmarkKind": {
+      "beach": "Praia",
+      "other": "Local",
+      "park": "Parque",
+      "monument": "Monumento",
+      "memorial": "Memorial",
+      "building": "Edifício",
+      "viewpoint": "Mirante",
+      "landmark": "Ponto de interesse"
     }
   },
   "stiGuide": {
@@ -11513,6 +11803,14 @@
       "save": "Salvar",
       "dismiss": "Agora não",
       "budget": "Usar esta faixa de preço como padrão? Ela valerá para as próximas buscas."
+    },
+    "chips": {
+      "yours": "Seus",
+      "groupLabel": "Suas preferências salvas",
+      "tapOff": "Ativa: toque para desativar nesta sessão",
+      "tapOn": "Desativada nesta sessão: toque para aplicar",
+      "options": "Opções de {{label}}",
+      "edit": "Editar nas configurações"
     }
   },
   "observances": {
@@ -11580,6 +11878,79 @@
       "calendar": "Calendário de conscientização",
       "sources": "Fontes e leituras adicionais",
       "browseEvents": "Ver eventos relacionados"
+    }
+  },
+  "score": {
+    "levelUp": {
+      "title": "Nível {{level}} alcançado",
+      "body": "Você alcançou {{tier}}."
+    }
+  },
+  "places": {
+    "social": {
+      "friendsSaved_one": "Salvo por {{count}} pessoa amiga",
+      "friendsSaved_other": "Salvo por {{count}} pessoas amigas",
+      "friendsSavedTooltip": "Salvo por pessoas que você segue",
+      "tripUsage_one": "em {{count}} viagem",
+      "tripUsage_other": "em {{count}} viagens",
+      "tripUsageTooltip": "Adicionado a viagens públicas"
+    }
+  },
+  "friends": {
+    "toast": {
+      "accepted": "Pedido de amizade aceito.",
+      "acceptFailed": "Não foi possível aceitar o pedido de amizade.",
+      "declined": "Pedido de amizade recusado.",
+      "declineFailed": "Não foi possível recusar o pedido de amizade.",
+      "sent": "Pedido de amizade enviado.",
+      "sendFailed": "Não foi possível enviar o pedido de amizade."
+    }
+  },
+  "contact": {
+    "toast": {
+      "sentTitle": "Mensagem enviada",
+      "sentBody": "Agora está com uma pessoa.",
+      "errorTitle": "Não enviada"
+    },
+    "sent": {
+      "title": "Enviada.",
+      "body": "Está na caixa de entrada da equipe com a linha que você escolheu. As respostas chegam ao endereço informado.",
+      "again": "Enviar outra"
+    },
+    "lines": {
+      "title": "Para onde isso deve ir?",
+      "subtitle": "Escolha uma e escreva. Ela só direciona sua mensagem, nada mais."
+    },
+    "form": {
+      "title": "Escreva.",
+      "lineChosen": "Linha: {{line}}",
+      "linePending": "Nenhuma linha escolhida",
+      "name": "Nome",
+      "email": "E-mail",
+      "emailHint": "O único lugar para onde podemos responder.",
+      "message": "Mensagem",
+      "messageOk": "Tamanho suficiente. Detalhes ajudam.",
+      "messageMin": "Pelo menos {{n}} caracteres.",
+      "submit": "Enviar mensagem"
+    },
+    "line": {
+      "support": {
+        "label": "Suporte",
+        "goes": "Sua conta ou algo que você não encontra no site."
+      },
+      "partnerships": {
+        "label": "Parcerias",
+        "goes": "Imprensa, locais, organizações ou patrocínio."
+      },
+      "other": {
+        "label": "Outro assunto",
+        "goes": "Tudo o que as duas linhas acima não cobrem."
+      }
+    },
+    "elsewhere": {
+      "legal": {
+        "cta": "Informações legais"
+      }
     }
   }
 }

@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -16,6 +16,7 @@ import {
 const identity = { sha: 'a'.repeat(40), snapshot: 'synthetic-exact-cache' };
 const report = (route, score = 1) => ({
   requestedUrl: new URL(route, BASE).href,
+  mainDocumentUrl: BASE + route,
   finalUrl: BASE + route,
   finalDisplayedUrl: BASE + (['/places', '/trips/discover'].includes(route) ? '/travel' : route),
   categories: {
@@ -63,13 +64,17 @@ const localDir = (t) => {
 };
 
 describe('exact Lighthouse route and score policy', () => {
-  it('each of 13 original routes appears exactly once in 5/4/4', () => {
+  it('each of 13 original routes and direct travel appears exactly once in 5/5/4', () => {
     assert.deepEqual(
       Object.values(SHARDS).map((s) => s.length),
-      [5, 4, 4],
+      [5, 5, 4],
     );
     assert.deepEqual(Object.values(SHARDS).flat().sort(), [...ROUTES].sort());
-    assert.equal(new Set(Object.values(SHARDS).flat()).size, 13);
+    assert.equal(new Set(Object.values(SHARDS).flat()).size, 14);
+    assert.deepEqual(ROUTES.filter((route) => route !== '/travel'), [
+      '/', '/events', '/venues', '/places', '/news', '/marketplace', '/trips/discover',
+      '/submit', '/cities', '/hotels', '/personalities', '/help', '/pride',
+    ]);
   });
   it('keeps exact Lighthouse arguments and local synthetic header', () => {
     assert.deepEqual(lighthouseArguments('/events', 'fixture.json'), [
@@ -85,10 +90,31 @@ describe('exact Lighthouse route and score policy', () => {
     ]);
     assert.throws(() => lighthouseArguments('https://example.invalid/', 'x'), /Unknown/);
   });
+  it('pins the original alias routes and independent direct travel destination', () => {
+    const source = readFileSync(new URL('../../src/routes.tsx', import.meta.url), 'utf8');
+    assert.match(source, /<Route path="places" element={<LocalizedRedirect to="\/travel" \/>} \/>/);
+    assert.match(source, /<Route path="trips\/discover" element={<Navigate to="\/travel" replace \/>} \/>/);
+    assert.match(source, /<Route path="travel" element={<Travel \/>} \/>/);
+    assert.equal(lighthouseArguments('/travel', 'x')[0], BASE + '/travel');
+    assert.equal(scoreReport(report('/travel'), '/travel'), 100);
+    assert.throws(() => scoreReport({ ...report('/travel'), finalDisplayedUrl: BASE + '/places' }, '/travel'));
+  });
   for (const route of ['/places', '/trips/discover']) {
     it('requires local travel redirect for ' + route, () => {
       const r = report(route);
       assert.equal(scoreReport(r, route), 100);
+      assert.equal(scoreReport({ ...r, finalUrl: undefined }, route), 100);
+      assert.equal(lighthouseArguments(route, 'x')[0], BASE + route);
+      assert.throws(() => scoreReport({ ...r, requestedUrl: BASE + '/travel' }, route));
+      for (const mainDocumentUrl of [undefined, BASE + '/travel', BASE + route + '?x=1', BASE + route + '#x', 'https://example.invalid' + route]) {
+        assert.throws(() => scoreReport({ ...r, mainDocumentUrl }, route), /main document/);
+      }
+      for (const finalDisplayedUrl of [undefined, BASE + '/travel/', BASE + '/travel?door=know', BASE + '/travel#plan', BASE + '/venues']) {
+        assert.throws(() => scoreReport({ ...r, finalDisplayedUrl }, route));
+      }
+      for (const finalUrl of [null, BASE + route + '?x=1', BASE + route + '#x', 'https://example.invalid' + route]) {
+        assert.throws(() => scoreReport({ ...r, finalUrl }, route));
+      }
       assert.throws(() => scoreReport({ ...r, finalDisplayedUrl: BASE + route }, route));
       assert.throws(() => scoreReport({ ...r, finalUrl: BASE + '/travel' }, route));
       assert.throws(() => scoreReport({ ...r, finalDisplayedUrl: 'https://example.invalid/travel' }, route));
@@ -105,6 +131,9 @@ describe('exact Lighthouse route and score policy', () => {
   for (const [name, mutate] of [
     ['runtime error', (r) => (r.runtimeError = { code: 'NO_FCP' })],
     ['wrong request', (r) => (r.requestedUrl = BASE + '/events')],
+    ['missing main document', (r) => delete r.mainDocumentUrl],
+    ['wrong main document', (r) => (r.mainDocumentUrl = BASE + '/events')],
+    ['remote main document', (r) => (r.mainDocumentUrl = 'https://example.invalid/')],
     ['wrong final', (r) => (r.finalDisplayedUrl = BASE + '/events')],
     ['remote final', (r) => (r.finalDisplayedUrl = 'https://example.invalid/')],
     ['missing final', (r) => delete r.finalDisplayedUrl],
@@ -132,6 +161,27 @@ describe('exact Lighthouse route and score policy', () => {
 });
 
 describe('sequential shard runner', () => {
+  it('fails either travel alias or direct travel accessibility below 95', async (t) => {
+    for (const [shard, failedRoute] of [
+      ['b', '/places'], ['b', '/travel'], ['c', '/trips/discover'],
+    ]) {
+      const calls = [];
+      await assert.rejects(
+        runShard(shard, identity, {
+          outDir: localDir(t),
+          run: (args) => {
+            const route = pathArg(args);
+            calls.push(route);
+            writeFileSync(outputArg(args), JSON.stringify(report(route, route === failedRoute ? 0.94 : 1)));
+            return 0;
+          },
+          sleep: async () => {},
+        }),
+        new RegExp(failedRoute + ': Lighthouse accessibility score 94 < 95'),
+      );
+      assert.deepEqual(calls, SHARDS[shard]);
+    }
+  });
   it('runs all five routes and publishes complete exact manifest', async (t) => {
     const calls = [];
     const m = await runShard('a', identity, {

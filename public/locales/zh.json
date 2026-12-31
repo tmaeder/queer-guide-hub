@@ -271,10 +271,14 @@
     "editorial": {
       "startReading": "从哪里开始",
       "readNext": "接下来阅读",
-      "allTopics": "浏览所有主题"
+      "allTopics": "浏览所有主题",
+      "history": {
+        "stonewall": "石墙暴动"
+      }
     },
     "readingLinks": "相关指南与资源",
-    "categoryNavigation": "分类导航"
+    "categoryNavigation": "分类导航",
+    "overviewPhotoAlt": "人们一起坐在摆满书架的房间里"
   },
   "eventTypes": {
     "party": "派对",
@@ -883,11 +887,17 @@
           "title": "复制公开行程",
           "description": "来自其他 QG 旅行者的真实行程。",
           "cta": "查看公开行程"
+        },
+        "travel": {
+          "title": "查找旅行灵感",
+          "description": "匹配的目的地、活动和住宿，供您起步。",
+          "cta": "打开旅行页面"
         }
       },
       "discoverEyebrow": "来自真实旅行者",
       "discoverTitle": "最近的公开行程",
-      "discoverCta": "查看公开行程"
+      "discoverCta": "查看公开行程",
+      "travelCta": "打开旅行页面"
     },
     "filteredEmpty": {
       "title": "没有匹配的行程",
@@ -970,14 +980,23 @@
       "placeCount_one": "{{count}} 个地点",
       "dayCount_one": "{{count}} 天",
       "memberCount_one": "{{count}} 位成员",
-      "activeToday": "进行中 · 今天"
+      "activeToday": "进行中 · 今天",
+      "unpin": "取消当前行程",
+      "pin": "设为当前行程",
+      "viewToday": "查看今日行程",
+      "untitled": "未命名行程"
     },
     "toast": {
       "created": "行程已创建",
       "createdDescription": "开始添加目的地。",
       "deleted": "行程已删除",
       "deletedDescription": "「{{title}}」已被移除。",
-      "error": "出现问题"
+      "error": "出现问题",
+      "unpinned": "已取消固定行程",
+      "pinned": "已固定行程",
+      "unpinnedDescription": "这不再是您的当前行程。",
+      "pinnedDescription": "{{title}} 现在是您的当前行程。",
+      "notDeleted": "只有行程所有者才能删除此行程。"
     },
     "dialog": {
       "create": {
@@ -1017,7 +1036,10 @@
       "travelBuddiesNoCity": "[ZH] Let other travellers on this trip find you",
       "saveOfflineAria": "保存行程以供离线使用",
       "savedOffline": "已保存，可离线使用",
-      "savedOfflineDescription": "打开「今天」即可离线查看行程和预订。"
+      "savedOfflineDescription": "打开「今天」即可离线查看行程和预订。",
+      "offlineSaved": "已保存",
+      "saveOffline": "离线",
+      "booklet": "行程手册"
     },
     "share": {
       "title": "分享此行程",
@@ -1047,7 +1069,8 @@
       "icalCopied": "日历链接已复制",
       "icalAria": "复制日历订阅链接",
       "lastViewedAt": "上次浏览：{{date}}",
-      "views7d": "过去 7 天 {{count}} 次"
+      "views7d": "过去 7 天 {{count}} 次",
+      "memberAndLinkDescription": "邀请 Queer Guide 成员或创建分享链接。"
     },
     "itinerary": {
       "add": "添加",
@@ -1103,7 +1126,8 @@
       "showAttractions": "景点",
       "showEvents": "活动",
       "suggestedVenue": "推荐场所",
-      "eventOn": "活动 · {{date}}"
+      "eventOn": "活动 · {{date}}",
+      "tripMap": "行程地图"
     },
     "safety": {
       "emptyTitle": "还没有安全信息",
@@ -1380,7 +1404,12 @@
       "packing": "行李",
       "collaborate": "协作",
       "journal": "日记",
-      "buildDays": "安排每日行程"
+      "buildDays": "安排每日行程",
+      "places": "地点",
+      "suggestions": "推荐",
+      "ai": "AI 计划",
+      "documents": "文件",
+      "chat": "聊天"
     },
     "today": {
       "offlineBanner": "您处于离线状态 — 显示上次保存的行程。",
@@ -1436,7 +1465,10 @@
       "hotelIn": "{{city}} 的酒店",
       "hotelBooked": "酒店已预订",
       "hotelsIn": "{{city}} 的酒店",
-      "noHotelsFound": "未找到酒店"
+      "noHotelsFound": "未找到酒店",
+      "partnerPayment": "请在旅行合作方完成付款。",
+      "placesToBook": "待预订的地点（{{count}}）",
+      "markBooked": "标记为已预订"
     },
     "contextBar": {
       "openTrip": "打开行程",
@@ -1455,7 +1487,11 @@
       "addedTitle": "已添加到{{trip}}",
       "addedDescription": "{{name}}正在“未安排”中等待。",
       "unscheduled": "等待安排",
-      "undoFailed": "无法撤销添加"
+      "undoFailed": "无法撤销添加",
+      "mismatchBoth": "您的行程“{{trip}}”：{{tripDates}}，{{tripPlace}}。此项：{{entityDates}}，{{entityPlace}}。",
+      "mismatchDates": "您的行程“{{trip}}”：{{tripDates}}。此项：{{entityDates}}。",
+      "mismatchPlace": "您的行程“{{trip}}”：{{tripPlace}}。此项：{{entityPlace}}。",
+      "mismatchCountry": "您的行程“{{trip}}”在另一个国家。"
     },
     "workspace": {
       "sections": "行程工作区",
@@ -1731,7 +1767,11 @@
         "accommodation": "住宿",
         "transport": "交通",
         "other": "其他"
-      }
+      },
+      "eyebrow": "新地点",
+      "nearbyTab": "推荐",
+      "nearbyEmpty": "暂无推荐，请尝试搜索。",
+      "nearbyNoSeed": "请先将场所或活动添加到行程，然后我们才能推荐类似地点。"
     },
     "addTo": {
       "tripFallback": "行程",
@@ -1752,7 +1792,9 @@
       "tripTitlePlaceholder": "例如：柏林骄傲周 2026",
       "startDate": "开始日期",
       "endDate": "结束日期",
-      "createAndAdd": "创建并添加"
+      "createAndAdd": "创建并添加",
+      "missingGeoTitle": "请先添加城市",
+      "missingGeoDesc": "此地点缺少城市或国家信息。请打开完整的行程规划器，从城市开始创建行程。"
     },
     "notes": {
       "updatedToast": "笔记已更新",
@@ -1955,7 +1997,9 @@
       "from": "邀请人：{{name}}",
       "accept": "接受邀请",
       "decline": "拒绝邀请",
-      "plans": "打开计划"
+      "plans": "打开计划",
+      "explainer": "通过用户名邀请 Queer Guide 成员。是否加入由对方决定，邮件按对方的偏好发送。",
+      "review": "选择是否加入行程。打开此页面不会接受邀请。"
     },
     "localContext": {
       "explore": "查看街区"
@@ -2053,7 +2097,28 @@
       "regenerate": "重新生成回顾",
       "favouriteDay": "最充实的一天：{{date}}",
       "generatedAt": "生成于 {{date}}"
-    }
+    },
+    "timeline": {
+      "today": "今天",
+      "toggleMap": "显示或隐藏当日地图",
+      "addToSlot": "添加到{{slot}}",
+      "more": "更多工具"
+    },
+    "travelIdeas": "旅行灵感",
+    "planFromHere": {
+      "cta": "从这里开始规划行程"
+    },
+    "travelBuddies": {
+      "title": "此行程的旅伴"
+    },
+    "quietAdd": {
+      "add": "添加到行程"
+    },
+    "news": {
+      "empty": "这些目的地暂无近期新闻。",
+      "heading": "您目的地的近期新闻"
+    },
+    "backToPlanner": "返回行程"
   },
   "auth": {
     "welcome": "欢迎！",
@@ -2796,7 +2861,8 @@
         "viewAll": "查看全部",
         "anon": "匿名探索者",
         "you": "你"
-      }
+      },
+      "viewAll": "查看前 100 名"
     },
     "passport": {
       "title": "你的护照",
@@ -2875,7 +2941,10 @@
       "alsoPublishes": "同时发布新闻",
       "alsoSells": "同时在线销售",
       "audience": "面向",
-      "languages": "语言"
+      "languages": "语言",
+      "sharedMobilityValue_one": "{{radius}} 米内约有 {{count}} 辆",
+      "sharedMobilityValue_other": "{{radius}} 米内约有 {{count}} 辆",
+      "sharedMobilityAge": "{{minutes}} 分钟前 · {{source}}"
     },
     "rating": {
       "hint": "这次体验如何？请给这个地点评 0–5 道彩虹。您的评分将公开显示。",
@@ -2889,7 +2958,9 @@
     },
     "filters": {
       "allTypes": "全部",
-      "categoryGroup": "场所类型"
+      "categoryGroup": "场所类型",
+      "fewerTypes": "较少",
+      "moreTypes": "另外 {{count}} 个"
     },
     "events": {
       "max": "最多 {{count}}",
@@ -3408,7 +3479,11 @@
         "news": "条新闻"
       },
       "preferences": "旅行偏好",
-      "visibility": "旅行可见范围"
+      "visibility": "旅行可见范围",
+      "trips": "行程",
+      "allTrips": "所有旅行",
+      "past": "已结束",
+      "noTrips": "暂无行程。"
     },
     "dating": {
       "thisMember": "这位成员",
@@ -4050,6 +4125,14 @@
     },
     "sectionError": {
       "title": "此部分无法加载"
+    },
+    "yourLines": {
+      "reasonInterest": "符合你的兴趣",
+      "reasonCity": "你附近",
+      "title": "您的线路",
+      "description": "您最近查看过的内容。",
+      "reasonFeatured": "值得一看",
+      "reasonIn": "位于{{city}}"
     }
   },
   "header": {
@@ -5530,13 +5613,15 @@
       "aboutArchive": "关于此档案",
       "birthplaces": "已记录的出生地",
       "ageRange": "年龄范围",
-      "ageAtDeath": "已知的去世年龄"
+      "ageAtDeath": "已知的去世年龄",
+      "peopleCount": "Queer Guide 档案中有 {{formatted}} 人"
     },
     "nav": {
       "feed": "动态"
     },
     "goingOut": {
-      "titleCity": "{{city}}外出指南"
+      "titleCity": "{{city}}外出指南",
+      "intro": "查找酷儿酒吧、俱乐部、咖啡馆和桑拿，并查看即将举行的活动。"
     }
   },
   "settings": {
@@ -6993,7 +7078,25 @@
       "exploreCommunity": "社群和本地支持者",
       "exploreCommunityNote": "认识当地的人，支持酷儿经营的事业。",
       "exploreNearby": "附近和类似的目的地",
-      "exploreNearbyNote": "从这里继续，不重复主指南的内容。"
+      "exploreNearbyNote": "从这里继续，不重复主指南的内容。",
+      "transit": {
+        "lastTram": "末班电车",
+        "lastMetro": "末班地铁",
+        "lastTrain": "末班火车",
+        "lastBus": "末班公交",
+        "lastFerry": "末班渡轮",
+        "weeknight": "周日至周四",
+        "weekend": "周五和周六",
+        "allNightLines_one": "{{nights}}：{{count}} 条线路运营至 {{time}}",
+        "allNightLines_other": "{{nights}}：{{count}} 条线路运营至 {{time}}",
+        "allNightNone": "{{nights}}：无",
+        "allNight": "通宵服务",
+        "onTime": "23:00 后准点率",
+        "onTimeValue": "{{pct}}% 的电车和公交班次，统计时间：{{period}}",
+        "heading": "深夜出行",
+        "validUntil": "有效期至 {{date}}",
+        "punctualitySource": "准点率：Stadt Zürich 开放数据 (VBZ)；不含夜间线路"
+      }
     },
     "capital": "首都",
     "regionalCapital": "地区首府",
@@ -7059,6 +7162,13 @@
         "one": "请选择第二个城市进行比较。",
         "zero": "选择两个城市进行并排比较。"
       }
+    },
+    "opening": {
+      "visit": "行程灵感",
+      "description": "为下一次旅行查找酷儿场所、活动和城市指南。",
+      "upcoming": "近期有活动的城市",
+      "events_one": "{{count}} 场即将举行的活动",
+      "events_other": "{{count}} 场即将举行的活动"
     }
   },
   "pride": {
@@ -7364,7 +7474,9 @@
       "view": "查看",
       "reviewerNotes": "审核备注",
       "allSubmissions": "我的所有提交",
-      "shareToChat": "分享到聊天"
+      "shareToChat": "分享到聊天",
+      "openTrip": "打开行程",
+      "viewEvent": "查看活动"
     },
     "openInbox": "打开收件箱",
     "markAlertsRead": "将提醒标为已读",
@@ -7447,7 +7559,25 @@
       },
       "scope": "收件和已发送邮件",
       "sent": "已发送",
-      "loadError": "无法加载邮件。请重试。"
+      "loadError": "无法加载邮件。请重试。",
+      "reply": "回复",
+      "send": "发送",
+      "to": "收件人：{{address}}",
+      "noContent": "（无内容）",
+      "attachments_one": "附件（{{count}}）",
+      "attachments_other": "附件（{{count}}）",
+      "attachmentDownloadFailed": "下载失败，请重试。",
+      "attachment": "附件",
+      "downloadAttachment": "下载 {{name}}",
+      "previewLoading": "正在加载预览…",
+      "previewFailed": "预览失败，请下载文件。",
+      "previewOf": "{{name}} 预览，第 {{page}} 页",
+      "previewPrev": "上一页",
+      "previewPage": "第 {{page}} 页，共 {{total}} 页",
+      "previewNext": "下一页",
+      "notFound": "未找到邮件。",
+      "replyTo": "回复给",
+      "replyPlaceholder": "撰写回复…"
     },
     "newCount": "{{count}} 条新",
     "groupNew": "新",
@@ -7484,7 +7614,10 @@
       "failed": "无法删除提醒。"
     },
     "deleteAlert": "删除{{title}}",
-    "deleteAlertFailed": "无法删除该提醒。"
+    "deleteAlertFailed": "无法删除该提醒。",
+    "loading": "加载中…",
+    "empty": "暂无新内容",
+    "notificationSettings": "通知设置"
   },
   "extension": {
     "signInGate": {
@@ -7719,6 +7852,29 @@
       "conversationTitle": "删除此对话？",
       "conversationBody": "记录仅为你删除。其他人仍会保留。如有新消息，对话会重新出现，只包含那条新消息。",
       "conversationBodyNamed": "记录仅为你删除。{{name}} 仍会保留。如有新消息，对话会重新出现，只包含那条新消息。"
+    },
+    "itinerary": {
+      "reject": "拒绝",
+      "added": "已添加到行程",
+      "untitled": "转发的预订",
+      "pending": "待处理：已送达您的转发地址。",
+      "approve": "接受",
+      "approved": "已接受",
+      "rejected": "已拒绝",
+      "addToTrip": "添加到行程",
+      "noTrips": "暂无行程",
+      "forwardHere": "将预订转发到此处",
+      "claimFirst": "选择用户名即可获得转发地址。",
+      "claimLink": "选择用户名",
+      "forwardHint": "支持 Booking.com、Airbnb、Lufthansa 等。每个预订都需经您批准后才会保存。"
+    },
+    "image": {
+      "uploading": "正在上传…",
+      "add": "添加照片",
+      "view": "查看照片",
+      "alt": "照片",
+      "remove": "移除图片",
+      "ready": "添加说明或直接发送"
     }
   },
   "newsDetail": {
@@ -8148,7 +8304,11 @@
       "people": "用户"
     },
     "plans": {
-      "trips": "你的行程"
+      "trips": "你的行程",
+      "sections": {
+        "calendar": "日历"
+      },
+      "description": "您的安排、酷儿日历和行程。"
     },
     "progress": {
       "description": "任务、等级、连续记录和认可。仅你可见。"
@@ -8160,7 +8320,8 @@
       "progressEmpty": "没有进行中的任务。",
       "nextMission": "下一个任务",
       "post": "发布"
-    }
+    },
+    "moreSections": "Hub 中的更多内容"
   },
   "city": {
     "rights": {
@@ -8188,11 +8349,20 @@
     "friendsGoing": "位好友参加",
     "going": "人参加",
     "friendsSaved": "位好友收藏",
-    "inTrips": "个行程中"
+    "inTrips": "个行程中",
+    "onBluesky": {
+      "hide": "隐藏",
+      "title": "Bluesky 上的内容",
+      "view": "在 Bluesky 上查看"
+    }
   },
   "discovery": {
     "nextLeg": {
-      "risk": "[ZH] Legal risk"
+      "risk": "[ZH] Legal risk",
+      "heading": "从这里出发的下一站",
+      "short": "飞行 2 小时以内",
+      "medium": "飞行 2–5 小时",
+      "long": "飞行 5 小时以上"
     },
     "similar": {
       "reason": "根据相似的描述、标签和地点挑选。"
@@ -8200,6 +8370,11 @@
     "byTag": {
       "reason": "按与本页共有标签的数量排序。",
       "shared": "{{count}} 个共有标签"
+    },
+    "personalities": {
+      "seeAll": "查看全部",
+      "cityHeading": "来自{{city}}的酷儿声音",
+      "heading": "来自这里的酷儿声音"
     }
   },
   "safety": {
@@ -8743,7 +8918,8 @@
       "lede": "平台的每一部分都有自己的线路。需要哪条就搭哪条。",
       "action": "进入",
       "venues": {
-        "name": "场所"
+        "name": "场所",
+        "description": "对酷儿友好的酒吧、咖啡馆、俱乐部和商家，每一处都记录了来源。"
       },
       "events": {
         "name": "活动",
@@ -8765,7 +8941,8 @@
     "story": {
       "kicker": "我们的故事",
       "title": "这一切怎么开始的",
-      "p1": "找一家对酷儿友好的酒吧，不该需要一个群聊、三个论坛帖子和一点运气。我们做 Queer Guide，是因为受够了猜哪些地方真的安全——以及哪些只是在六月给标志加了道彩虹。"
+      "p1": "找一家对酷儿友好的酒吧，不该需要一个群聊、三个论坛帖子和一点运气。我们做 Queer Guide，是因为受够了猜哪些地方真的安全——以及哪些只是在六月给标志加了道彩虹。",
+      "p2": "这份清单变成了一个名录，用的是一个人建立全球名录的唯一办法：从每个收录酷儿场所的开放数据集和公开信息源中提取信息，并逐一注明出处。无论是独自旅行、搬到新城市，还是想找个周五晚上去的地方，都从这里开始。"
     },
     "legend": {
       "kicker": "图例",
@@ -8775,6 +8952,10 @@
       },
       "free": {
         "label": "永远免费"
+      },
+      "sourced": {
+        "label": "有据可查，而非断言",
+        "body": "几乎每个场所和活动都记录了来源。来源列表就在本页。"
       }
     },
     "history": {
@@ -8794,7 +8975,8 @@
         "body": "各大洲数以万计的场所。市集、行程规划、安全简报，以及逐国的权利资料。"
       },
       "y2026": {
-        "year": "2026"
+        "year": "2026",
+        "body": "你在这里。添加一个地点，或告诉我们哪里有误。"
       }
     },
     "values": {
@@ -8827,7 +9009,23 @@
     },
     "people": {
       "kicker": "谁在运营",
-      "title": "背后的人"
+      "title": "背后的人",
+      "team": {
+        "name": "一个小团队",
+        "role": "开发与审核",
+        "description": "几个人负责编写代码、制定安全规则并处理审核队列。没有编辑部，也没有客服中心。"
+      },
+      "machine": {
+        "name": "大量自动化",
+        "role": "处理大批量工作",
+        "description": "自动流程从开放数据集和公开信息源获取数据，并在展示前对每条记录进行规范、去重和评分。"
+      },
+      "you": {
+        "name": "还有你，如果你愿意",
+        "role": "纠正信息",
+        "description": "提交和更正与自动流程的数据走同一个审核队列，没有例外。"
+      },
+      "lede": "不是大公司，也没有庞大的志愿者队伍。只有一个小团队和大量自动化。"
     },
     "cta": {
       "title": "帮我们把线路延长。",
@@ -8845,6 +9043,10 @@
       "support": {
         "title": "支持我们",
         "desc": "让平台对所有人保持免费。"
+      },
+      "fixSomething": {
+        "title": "纠正信息",
+        "desc": "营业时间有误、场所已关闭、信息不对？告诉我们。"
       }
     },
     "protections": {
@@ -8891,6 +9093,50 @@
         "privacy": "隐私政策",
         "security": "你的安全设置",
         "help": "危机与支持热线"
+      }
+    },
+    "lede": "Queer Guide 汇集构成酷儿生活的地点、活动和人物。基于开放数据和公开信息源，逐一注明出处，对世界各地的所有人免费。",
+    "sources": {
+      "kicker": "数据来自哪里",
+      "title": "数据与来源",
+      "lede": "这里很大程度上依靠开放数据。以下项目的许可证要求署名；构建本指南所用的其他来源列在后面。",
+      "osm": "城市卡片上的交通线路图来自 OSM 的线路数据。地图、地理编码和部分场所数据也使用 OSM。",
+      "wikidata": "城市和国家的基本信息、词汇表的层级、人物页面的大部分生平资料，以及取自维基百科条目的海滩和天体场所记录。",
+      "geonames": "城市记录、坐标和时区，包括通过查找最近城市来确定活动的当地时间。",
+      "overture": "经核实的街道地址点用于补全缺失的坐标和邮政编码。每次更正都会保留原始数据集、来源许可证和版本标识。",
+      "swisstopo": "瑞士的街道地址点。",
+      "nad": "美国的街道地址点。",
+      "worldbank": "国家统计数据：GDP、预期寿命、识字率。",
+      "factbook": "实用的国家信息：电话区号、行车方向、语言、国庆日。",
+      "publicDomain": "公有领域",
+      "csc": "电话区号、货币和时区，以及地区字段所用的行政区名称。",
+      "mledoze": "各国的官方语言。",
+      "ourairports": "国家和城市旅行卡片上的机场名称和 IATA 代码。",
+      "groups": {
+        "guides": {
+          "title": "社群指南与名录",
+          "note": "大多数场所、活动和酒店记录来自这里。这些酷儿城市指南中，有许多在本站出现之前已由志愿者运营了数十年。"
+        },
+        "places": {
+          "title": "地图、地点与地理编码",
+          "note": "由地址换算的坐标、营业时间，以及场所和商店卡片上的标志。"
+        },
+        "events": {
+          "title": "活动与门票",
+          "note": "活动信息和购票链接。活动页面始终链接到售票方，本站不出售任何门票。"
+        },
+        "shops": {
+          "title": "商店与商品信息源",
+          "note": "集市内容来自酷儿经营或服务酷儿的商店的公开信息源。每件商品都注明商店，并链接到该店购买。"
+        },
+        "news": {
+          "title": "新闻",
+          "note": "新闻标题来自这些 API 以及 300 多个酷儿媒体的 RSS 源。每篇文章都注明撰写媒体并链接到原文。"
+        },
+        "images": {
+          "title": "图片",
+          "note": "当某地没有自己的照片时，使用图库和档案图片。摄影者在图片上署名。"
+        }
       }
     }
   },
@@ -8943,7 +9189,10 @@
       "unused": "未使用",
       "withImage": "有配图",
       "reset": "重置筛选",
-      "includeAdult": "显示 18+ 词条"
+      "includeAdult": "显示 18+ 词条",
+      "usage": "使用次数",
+      "kindConcept": "术语",
+      "kindDescriptor": "标签"
     },
     "letters": {
       "label": "跳到字母",
@@ -9102,7 +9351,14 @@
       "relatedTerms": "相关术语",
       "factTopic": "主题",
       "factTaggedItems": "带此标签的内容",
-      "everythingTaggedBodyFormatted": "指南中有 {{formattedCount}} 项内容带有此标签。"
+      "everythingTaggedBodyFormatted": "指南中有 {{formattedCount}} 项内容带有此标签。",
+      "organizations": "组织",
+      "seeAllOrganizations": "查看所有组织",
+      "atPublisher": "来自 {{publisher}} ↗",
+      "externalArticle": "外部文章 ↗",
+      "readAtPublisher": "{{title}}，{{publisher}}（在新标签页中打开）",
+      "readExternal": "{{title}}（在新标签页中打开）",
+      "relatedCatalogue": "相关内容"
     },
     "flagWall": {
       "eyebrow": "符号",
@@ -9256,7 +9512,10 @@
     },
     "myths": {
       "eyebrow": "核对事实"
-    }
+    },
+    "filterPlaceholder": "选择标签…",
+    "filterSearch": "搜索标签…",
+    "filterEmpty": "没有匹配的标签"
   },
   "village": {
     "eyebrow": "街区 · 绿线",
@@ -9515,7 +9774,14 @@
     },
     "backToPersonalities": "← 人物",
     "competedAs": "以 {{name}} 身份",
-    "backToHub": "返回所有比赛"
+    "backToHub": "返回所有比赛",
+    "map": {
+      "viewProfile": "查看资料",
+      "noWebgl": "地图需要 WebGL，而此浏览器不支持。下方名单列出了所有参赛者。",
+      "label": "参赛者家乡地图",
+      "shown": "地图上有 {{n}} 位参赛者",
+      "unmapped": "{{n}} 位未显示：没有家乡坐标"
+    }
   },
   "styleguide": {
     "metaTitle": "编辑风格指南与语言风格",
@@ -10101,6 +10367,20 @@
       "label": "亮点",
       "from": "{{when}}起",
       "all": "全部节庆"
+    },
+    "interests": {
+      "label": "筛选",
+      "activities": "活动",
+      "active": "已选筛选条件",
+      "clear": "清除筛选",
+      "eventsOnly": "仅限活动",
+      "groups": "面向人群",
+      "remove": "移除 {{filter}}"
+    },
+    "empty": {
+      "add": "添加地点",
+      "filtered": "暂无符合这些条件的内容。",
+      "none": "{{where}}暂无内容。"
     }
   },
   "emailPreferences": {
@@ -10848,6 +11128,16 @@
       "accessibility": "无障碍",
       "openMap": "在地图上打开",
       "overview": "概览"
+    },
+    "landmarkKind": {
+      "beach": "海滩",
+      "other": "地点",
+      "park": "公园",
+      "monument": "纪念碑",
+      "memorial": "纪念馆",
+      "building": "建筑",
+      "viewpoint": "观景点",
+      "landmark": "地标"
     }
   },
   "stiGuide": {
@@ -11513,6 +11803,14 @@
       "save": "保存",
       "dismiss": "暂不",
       "budget": "将此价格范围设为默认？它将用于以后的搜索。"
+    },
+    "chips": {
+      "yours": "你的",
+      "groupLabel": "您保存的偏好",
+      "tapOff": "已应用：点按可在本次会话中关闭",
+      "tapOn": "本次会话已关闭：点按可应用",
+      "options": "{{label}} 的选项",
+      "edit": "在设置中编辑"
     }
   },
   "observances": {
@@ -11580,6 +11878,79 @@
       "calendar": "主题日日历",
       "sources": "来源与延伸阅读",
       "browseEvents": "浏览相关活动"
+    }
+  },
+  "score": {
+    "levelUp": {
+      "title": "已达到 {{level}} 级",
+      "body": "您已达到 {{tier}}。"
+    }
+  },
+  "places": {
+    "social": {
+      "friendsSaved_one": "{{count}} 位好友已收藏",
+      "friendsSaved_other": "{{count}} 位好友已收藏",
+      "friendsSavedTooltip": "您关注的人已收藏",
+      "tripUsage_one": "在 {{count}} 个行程中",
+      "tripUsage_other": "在 {{count}} 个行程中",
+      "tripUsageTooltip": "已添加到公开行程"
+    }
+  },
+  "friends": {
+    "toast": {
+      "accepted": "已接受好友请求。",
+      "acceptFailed": "无法接受好友请求。",
+      "declined": "已拒绝好友请求。",
+      "declineFailed": "无法拒绝好友请求。",
+      "sent": "好友请求已发送。",
+      "sendFailed": "无法发送好友请求。"
+    }
+  },
+  "contact": {
+    "toast": {
+      "sentTitle": "消息已发送",
+      "sentBody": "现在由真人处理。",
+      "errorTitle": "未发送"
+    },
+    "sent": {
+      "title": "已发送。",
+      "body": "消息已连同你选择的线路进入团队收件箱。回复会发送到你填写的地址。",
+      "again": "再发一条"
+    },
+    "lines": {
+      "title": "要发到哪里？",
+      "subtitle": "选一个，然后写下内容。它只决定消息发给谁。"
+    },
+    "form": {
+      "title": "写下来。",
+      "lineChosen": "线路：{{line}}",
+      "linePending": "尚未选择线路",
+      "name": "姓名",
+      "email": "电子邮箱",
+      "emailHint": "我们只能回复到这里。",
+      "message": "消息",
+      "messageOk": "长度足够。细节会有帮助。",
+      "messageMin": "至少 {{n}} 个字符。",
+      "submit": "发送消息"
+    },
+    "line": {
+      "support": {
+        "label": "支持",
+        "goes": "你的账号，或在网站上找不到的内容。"
+      },
+      "partnerships": {
+        "label": "合作",
+        "goes": "媒体、场所、组织或赞助。"
+      },
+      "other": {
+        "label": "其他",
+        "goes": "以上两条线路未涵盖的内容。"
+      }
+    },
+    "elsewhere": {
+      "legal": {
+        "cta": "法律信息"
+      }
     }
   }
 }

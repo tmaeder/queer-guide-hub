@@ -72,6 +72,7 @@ async function recordsForType(type, limit) {
         extract(epoch from start_date), 253402300799) else 253402300799 end as event_active_until
     from public.search_documents
     where entity_type = '${type}' and safety_gated is false and closed_at is null and title <> ''
+      and (entity_type not in ('venue','organization') or api_private.directory_visible(entity_type,entity_id))
       and coalesce(liveness_status, '') not in ('dead','cancelled','dead_link','sold_out')
       and (entity_type <> 'event' or coalesce(end_date,start_date,'infinity') >= now() - interval '1 day')
     order by is_featured desc, updated_at desc, doc_id
