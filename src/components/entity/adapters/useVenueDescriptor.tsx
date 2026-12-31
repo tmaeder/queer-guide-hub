@@ -168,7 +168,6 @@ export function useVenueDescriptor(slug: string | undefined): EntityDescriptorRe
     const hasLocation = Boolean(
       venue.address ||
       venue.phone ||
-      venue.email ||
       venue.website ||
       venue.instagram ||
       hasSocialLinks(venue.social_links) ||
