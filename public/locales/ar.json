@@ -1044,7 +1044,17 @@
       "expired": "منتهي",
       "expiresOn": "ينتهي في {{date}}",
       "activeLinks_one": "{{count}} رابط نشط",
-      "managePeople": "دعوة أو مشاركة"
+      "managePeople": "دعوة أو مشاركة",
+      "viewCount_zero": "{{count}} مشاهدة",
+      "viewCount_one": "مشاهدة واحدة",
+      "viewCount_two": "مشاهدتان",
+      "viewCount_few": "{{count}} مشاهدات",
+      "viewCount_many": "{{count}} مشاهدة",
+      "viewCount_other": "{{count}} مشاهدة",
+      "icalCopied": "تم نسخ رابط التقويم",
+      "icalAria": "نسخ رابط الاشتراك في التقويم",
+      "lastViewedAt": "آخر مشاهدة: {{date}}",
+      "views7d": "{{count}} خلال آخر 7 أيام"
     },
     "itinerary": {
       "add": "إضافة",
@@ -1245,6 +1255,30 @@
         "failed": "تعذّر تسجيل الدفعة",
         "samePerson": "اختر شخصين مختلفين.",
         "itemTitle": "{{from}} دفع إلى {{to}}"
+      },
+      "estimate": {
+        "addedToast_zero": "لم يُضف أي بند تقديري",
+        "addedToast_one": "أُضيف بند تقديري واحد",
+        "addedToast_two": "أُضيف بندان تقديريان",
+        "addedToast_few": "أُضيفت {{count}} بنود تقديرية",
+        "addedToast_many": "أُضيف {{count}} بندًا تقديريًا",
+        "addedToast_other": "أُضيف {{count}} بند تقديري",
+        "failedToast": "تعذّرت إضافة البنود",
+        "title": "تقدير تكاليف الرحلة",
+        "description": "يقترح الذكاء الاصطناعي مبالغ واقعية متوسطة لمجموعتك. حدّد الصفوف التي تريدها ثم أضفها إلى الميزانية.",
+        "loading": "جارٍ الحساب…",
+        "error": "فشل التقدير. حاول مرة أخرى.",
+        "empty": "لا توجد اقتراحات. أضف بعض المحطات أولًا.",
+        "partySize_zero": "لا مسافرين",
+        "partySize_one": "مسافر واحد",
+        "partySize_two": "مسافران",
+        "partySize_few": "{{count}} مسافرين",
+        "partySize_many": "{{count}} مسافرًا",
+        "partySize_other": "{{count}} مسافر",
+        "perPerson": "{{amount}} للشخص",
+        "regenerate": "إعادة الحساب",
+        "adding": "جارٍ الإضافة…",
+        "addSelected": "أضف {{count}} إلى الميزانية"
       }
     },
     "reservations": {
@@ -1296,7 +1330,18 @@
         "other": "أخرى"
       },
       "scopeAll": "الجميع",
-      "scopeMine": "أغراضي"
+      "scopeMine": "أغراضي",
+      "smartCached": "الاقتراحات محدَّثة",
+      "smartReady": "أُضيفت اقتراحات جديدة",
+      "smartFailed": "تعذّر تحميل الاقتراحات",
+      "noSuggestions": "لا توجد اقتراحات لهذه الرحلة بعد.",
+      "suggestedTitle": "اقتراحات لهذه الرحلة",
+      "smartLoading": "جارٍ تحميل الاقتراحات…",
+      "smartCta": "اقتراح المزيد",
+      "buyCta": "عرض المنتج",
+      "noBuyUrl": "لا يوجد رابط متجر لهذا المنتج",
+      "addToChecklist": "أضف إلى قائمة الأمتعة",
+      "addedToChecklist": "أُضيف إلى قائمة الأمتعة"
     },
     "collaborate": {
       "chat": "الدردشة",
@@ -1360,7 +1405,19 @@
       "noOfflineCopyHelp": "أعِد الاتصال لفتح الرحلة وحفظ نسخة للاستخدام دون اتصال.",
       "title": "اليوم",
       "startingNow": "يبدأ الآن",
-      "savedAt": "حُفظ {{time}}"
+      "savedAt": "حُفظ {{time}}",
+      "happeningNow": "جارية الآن",
+      "nextUp": "التالي",
+      "anytime": "في أي وقت",
+      "unnamedPlace": "محطة بلا اسم",
+      "inactiveTitle": "هذه الرحلة ليست نشطة اليوم",
+      "inactiveDescription": "يعرض وضع اليوم المحتوى أثناء الرحلة فقط. ارجع إلى المخطِّط.",
+      "backToPlanner": "العودة إلى المخطِّط",
+      "nothingTitle": "لا شيء مُجدول اليوم.",
+      "nothingHint": "أضف عناصر في المخطِّط لتظهر هنا.",
+      "reservationLabel": "حجز",
+      "inMinutes": "بعد {{count}} د",
+      "inHours": "بعد {{count}} س"
     },
     "bookingAssistant": {
       "linkStop": "ربط بمحطة في خط السير",
@@ -1427,7 +1484,22 @@
       "memories": "أضف ذكريات",
       "itinerary": "برنامج الرحلة",
       "people": "المشاركون والمشاركة",
-      "actions": "إجراءات الرحلة"
+      "actions": "إجراءات الرحلة",
+      "actionsAria": "إجراءات الرحلة",
+      "tripActions": "إجراءات الرحلة",
+      "next": {
+        "dates": "ابدأ بتخطيط الأيام",
+        "stay": "اختر مكان الإقامة",
+        "plan": "خطّط لليوم الأول",
+        "continue": "متابعة التخطيط"
+      },
+      "travellers_zero": "لا مسافرين",
+      "travellers_one": "مسافر واحد",
+      "travellers_two": "مسافران",
+      "travellers_few": "{{count}} مسافرين",
+      "travellers_many": "{{count}} مسافرًا",
+      "travellers_other": "{{count}} مسافر",
+      "travellerList": "المسافرون في الرحلة"
     },
     "phase": {
       "label": {
@@ -1837,7 +1909,22 @@
     "inbox": {
       "openThread": "راجع في الدردشة",
       "forwardHint": "[AR] Forward Booking.com, Airbnb or airline confirmations to {{address}} — they appear in your Travel Inbox, ready to add to a trip. Or paste one here to add it straight to this trip.",
-      "forwardHintNoAddress": "[AR] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip."
+      "forwardHintNoAddress": "[AR] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip.",
+      "importConfirmation": "استيراد تأكيد حجز",
+      "label": "صندوق الحجوزات",
+      "title": "صندوق الحجوزات",
+      "cta": {
+        "title": "إعادة توجيه رسائل الحجز",
+        "paste": "الصق نص التأكيد بدلًا من ذلك"
+      },
+      "paste": {
+        "parsed": "تمت قراءة التأكيد",
+        "placeholder": "الصق هنا النص الكامل لرسالة التأكيد…",
+        "submit": "قراءة التأكيد"
+      },
+      "empty": "لا توجد حجوزات مُعاد توجيهها بعد.",
+      "parseFailed": "تعذّرت قراءة هذه الرسالة.",
+      "slot": "أضف إلى الخطة"
     },
     "templates": {
       "heading": "ابدأ من قالب",
@@ -1850,13 +1937,50 @@
     },
     "booklet": {
       "print": "طباعة أو حفظ بصيغة PDF",
-      "reservationsUnavailable": "تعذّر تحميل الحجوزات، لذلك لن تظهر في هذه النسخة."
+      "reservationsUnavailable": "تعذّر تحميل الحجوزات، لذلك لن تظهر في هذه النسخة.",
+      "itinerary": "خط الرحلة",
+      "place": "المكان",
+      "address": "العنوان البريدي",
+      "city": "المدينة",
+      "title": "العنوان",
+      "dates": "الموعد",
+      "loading": "جارٍ تحميل كتيّب رحلتك",
+      "noDays": "لا توجد أيام مخطَّطة.",
+      "empty": "يوم حر",
+      "addresses": "العناوين",
+      "noPlaces": "لا توجد أماكن بعد.",
+      "reservations": "الحجوزات والتأكيدات",
+      "noReservations": "لا توجد حجوزات مسجَّلة.",
+      "type": "النوع",
+      "confirmation": "التأكيد"
     },
     "view": {
       "today": "اليوم"
     },
     "invitations": {
-      "title": "دعوات الرحلات"
+      "title": "دعوات الرحلات",
+      "loading": "جارٍ تحميل الدعوات…",
+      "loadFailed": "تعذّر تحميل الدعوات.",
+      "member": "عضو",
+      "noLongerAvailable": "لم يعد متاحًا",
+      "updated": "تم تحديث الدعوة",
+      "rateLimit": "لقد بلغت الحد الأقصى للدعوات. حاول مرة أخرى بعد ساعة.",
+      "failed": "الدعوة غير متاحة. تحقق من اسم المستخدم وصلاحياتك ثم أعد المحاولة.",
+      "inviteMember": "دعوة عضو",
+      "username": "اسم مستخدم العضو",
+      "usernameExample": "مثال: morgan",
+      "role": "الصلاحية بعد القبول",
+      "viewer": "عرض الرحلة",
+      "editor": "تعديل الرحلة",
+      "send": "إرسال الدعوة",
+      "revoke": "سحب الدعوة",
+      "expired": "لم تعد هذه الدعوة متاحة. حدّث الصفحة وأعد المحاولة.",
+      "signIn": "سجّل الدخول لعرض الدعوات",
+      "empty": "ليست لديك دعوات رحلات معلّقة.",
+      "from": "دعوة من {{name}}",
+      "accept": "قبول الدعوة",
+      "decline": "رفض الدعوة",
+      "plans": "فتح الخطط"
     },
     "localContext": {
       "explore": "عرض الحي"
@@ -1876,6 +2000,112 @@
       "pays": "يدفع إلى",
       "markPaid": "تحديد كمدفوع",
       "markPaidAria": "تحديد دفع {{from}} إلى {{to}} بمبلغ {{amount}} كمدفوع"
+    },
+    "savedBridge": {
+      "defaultTitle": "رحلة إلى {{city}}",
+      "added": "تمت الإضافة إلى {{trip}}",
+      "addToActive": "أضف إلى {{trip}}",
+      "failed": "تعذّر إنشاء الرحلة",
+      "allAdded": "موجود بالفعل في رحلتك",
+      "allAddedDesc": "هذه الأماكن المحفوظة موجودة بالفعل في {{trip}}.",
+      "addedDesc_zero": "لم يُضف أي مكان محفوظ.",
+      "addedDesc_one": "أُضيف مكان محفوظ واحد.",
+      "addedDesc_two": "أُضيف مكانان محفوظان.",
+      "addedDesc_few": "أُضيفت {{count}} أماكن محفوظة.",
+      "addedDesc_many": "أُضيف {{count}} مكانًا محفوظًا.",
+      "addedDesc_other": "أُضيف {{count}} مكان محفوظ.",
+      "failedAdd": "تعذّرت الإضافة إلى الرحلة",
+      "prompt_zero": "لم تحفظ أي مكان في {{city}}",
+      "prompt_one": "حفظت مكانًا واحدًا في {{city}}",
+      "prompt_two": "حفظت مكانين في {{city}}",
+      "prompt_few": "حفظت {{count}} أماكن في {{city}}",
+      "prompt_many": "حفظت {{count}} مكانًا في {{city}}",
+      "prompt_other": "حفظت {{count}} مكان في {{city}}",
+      "startTrip": "خطّط لرحلة إلى هنا"
+    },
+    "glance": {
+      "transport": "الوصول",
+      "events": "الفعاليات",
+      "bookings": "الحجوزات",
+      "title": "نظرة سريعة",
+      "transportCount_zero": "لا حجوزات نقل",
+      "transportCount_one": "حجز نقل واحد",
+      "transportCount_two": "حجزا نقل",
+      "transportCount_few": "{{count}} حجوزات نقل",
+      "transportCount_many": "{{count}} حجز نقل",
+      "transportCount_other": "{{count}} حجز نقل",
+      "addTransport": "أضف وسيلة نقل",
+      "stay": "مكان الإقامة",
+      "stayCount_zero": "لا أماكن إقامة",
+      "stayCount_one": "مكان إقامة واحد",
+      "stayCount_two": "مكانا إقامة",
+      "stayCount_few": "{{count}} أماكن إقامة",
+      "stayCount_many": "{{count}} مكان إقامة",
+      "stayCount_other": "{{count}} مكان إقامة",
+      "addStay": "اختر مكان إقامة",
+      "eventCount": "المحفوظات: {{count}}",
+      "findEvents": "ابحث عن فعالية",
+      "venues": "أماكن كويرية",
+      "venueCount": "المحفوظات: {{count}}",
+      "findVenues": "أضف مكانًا",
+      "reviewBookings": "عرض الحجوزات",
+      "bookingCount": "المؤكَّدة: {{count}}"
+    },
+    "chat": {
+      "send": "إرسال",
+      "anonymous": "شخص ما",
+      "loading": "جارٍ تحميل المحادثة…",
+      "viewing": "يشاهد الآن: {{count}}",
+      "emptyTitle": "ابدأ محادثة الرحلة",
+      "emptyDescription": "يرى جميع المشاركين في الرحلة هذه المحادثة. شاركوا الروابط واطرحوا الأسئلة ونسّقوا مواعيد الوصول.",
+      "placeholder": "رسالة إلى المجموعة…"
+    },
+    "banner": {
+      "open": "فتح الرحلة",
+      "fallbackTitle": "رحلتك",
+      "label": "رحلتك تشمل هذه الوجهة",
+      "withDates": "ضمن رحلتك: {{trip}} · {{range}}",
+      "noDates": "ضمن رحلتك: {{trip}}",
+      "savedCount": "· المحفوظات: {{count}}"
+    },
+    "preTrip": {
+      "tomorrow": "تبدأ غدًا",
+      "inDays_zero": "اليوم",
+      "inDays_one": "بعد يوم واحد",
+      "inDays_two": "بعد يومين",
+      "inDays_few": "بعد {{count}} أيام",
+      "inDays_many": "بعد {{count}} يومًا",
+      "inDays_other": "بعد {{count}} يوم",
+      "label": "نظرة عامة قبل الرحلة",
+      "title": "قبل أن تسافر",
+      "today": "تبدأ اليوم",
+      "moreGaps": "+ {{count}} أخرى",
+      "allSet": "يبدو خط الرحلة مكتملًا. لا توجد فجوات.",
+      "bookings_zero": "لا حجوزات",
+      "bookings_one": "حجز واحد",
+      "bookings_two": "حجزان",
+      "bookings_few": "{{count}} حجوزات",
+      "bookings_many": "{{count}} حجزًا",
+      "bookings_other": "{{count}} حجز",
+      "lodgingCoverage_zero": "لا أماكن إقامة",
+      "lodgingCoverage_one": "مكان إقامة واحد",
+      "lodgingCoverage_two": "مكانا إقامة",
+      "lodgingCoverage_few": "{{count}} أماكن إقامة",
+      "lodgingCoverage_many": "{{count}} مكان إقامة",
+      "lodgingCoverage_other": "{{count}} مكان إقامة",
+      "addReservation": "تم الحجز"
+    },
+    "recap": {
+      "refreshed": "تم تحديث الملخص",
+      "generated": "الملخص جاهز",
+      "failed": "تعذّر إنشاء الملخص",
+      "emptyTitle": "رحلتك في فقرة واحدة",
+      "emptyDescription": "أنشئ ملخصًا يمكنك حفظه أو مشاركته، بناءً على أماكنك وأيامك وميزانيتك.",
+      "generateCta": "إنشاء الملخص",
+      "badge": "ملخص الرحلة",
+      "regenerate": "إعادة إنشاء الملخص",
+      "favouriteDay": "أكثر الأيام ازدحامًا: {{date}}",
+      "generatedAt": "أُنشئ في {{date}}"
     }
   },
   "auth": {

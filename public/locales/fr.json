@@ -1015,7 +1015,13 @@
       "deleteConfirm": "Toute personne ayant ce lien perdra l'accès. Cette action est irréversible.",
       "expired": "Expiré",
       "expiresOn": "Expire le {{date}}",
-      "managePeople": "Inviter ou partager"
+      "managePeople": "Inviter ou partager",
+      "viewCount_one": "{{count}} vue",
+      "viewCount_other": "{{count}} vues",
+      "icalCopied": "Lien du calendrier copié",
+      "icalAria": "Copier le lien d’abonnement au calendrier",
+      "lastViewedAt": "Dernière consultation : {{date}}",
+      "views7d": "{{count}} au cours des 7 derniers jours"
     },
     "itinerary": {
       "add": "Ajouter",
@@ -1217,6 +1223,22 @@
         "failed": "Impossible d'enregistrer le paiement",
         "samePerson": "Choisis deux personnes différentes.",
         "itemTitle": "{{from}} a payé {{to}}"
+      },
+      "estimate": {
+        "addedToast_one": "{{count}} poste estimé ajouté",
+        "addedToast_other": "{{count}} postes estimés ajoutés",
+        "failedToast": "Impossible d’ajouter les postes",
+        "title": "Estimer le coût du voyage",
+        "description": "L’IA propose des montants réalistes de milieu de gamme pour ton groupe. Coche les lignes voulues, puis ajoute-les au budget.",
+        "loading": "Calcul en cours…",
+        "error": "L’estimation a échoué. Réessaie.",
+        "empty": "Aucune suggestion. Ajoute d’abord quelques étapes.",
+        "partySize_one": "{{count}} personne",
+        "partySize_other": "{{count}} personnes",
+        "perPerson": "{{amount}} / personne",
+        "regenerate": "Recalculer",
+        "adding": "Ajout en cours…",
+        "addSelected": "Ajouter {{count}} au budget"
       }
     },
     "reservations": {
@@ -1268,7 +1290,18 @@
         "other": "Autre"
       },
       "scopeAll": "Tout le monde",
-      "scopeMine": "Les miens"
+      "scopeMine": "Les miens",
+      "smartCached": "Les suggestions sont à jour",
+      "smartReady": "Nouvelles suggestions ajoutées",
+      "smartFailed": "Impossible de charger les suggestions",
+      "noSuggestions": "Aucune suggestion pour ce voyage pour l’instant.",
+      "suggestedTitle": "Suggestions pour ce voyage",
+      "smartLoading": "Chargement des suggestions…",
+      "smartCta": "Suggérer plus",
+      "buyCta": "Voir le produit",
+      "noBuyUrl": "Pas de lien boutique pour cet article",
+      "addToChecklist": "Ajouter à la liste de bagages",
+      "addedToChecklist": "Ajouté à la liste de bagages"
     },
     "collaborate": {
       "chat": "Discussion",
@@ -1332,7 +1365,19 @@
       "noOfflineCopyHelp": "Reconnectez-vous pour ouvrir le voyage et enregistrer une copie hors ligne.",
       "title": "Aujourd’hui",
       "startingNow": "Commence maintenant",
-      "savedAt": "Enregistré {{time}}"
+      "savedAt": "Enregistré {{time}}",
+      "happeningNow": "En ce moment",
+      "nextUp": "Prochaine étape",
+      "anytime": "À tout moment",
+      "unnamedPlace": "Étape sans nom",
+      "inactiveTitle": "Ce voyage n’est pas en cours aujourd’hui",
+      "inactiveDescription": "La vue du jour n’affiche du contenu que pendant le voyage. Retourne au planificateur.",
+      "backToPlanner": "Retour au planificateur",
+      "nothingTitle": "Rien de prévu aujourd’hui.",
+      "nothingHint": "Ajoute des éléments dans le planificateur pour les voir ici.",
+      "reservationLabel": "réservation",
+      "inMinutes": "dans {{count}} min",
+      "inHours": "dans {{count}} h"
     },
     "bookingAssistant": {
       "linkStop": "Associer à une étape de l’itinéraire",
@@ -1399,7 +1444,18 @@
       "memories": "Ajouter des souvenirs",
       "itinerary": "Itinéraire",
       "people": "Participants et partage",
-      "actions": "Actions du voyage"
+      "actions": "Actions du voyage",
+      "actionsAria": "Actions du voyage",
+      "tripActions": "Actions du voyage",
+      "next": {
+        "dates": "Commence à planifier les jours",
+        "stay": "Choisis un hébergement",
+        "plan": "Planifie le premier jour",
+        "continue": "Continuer la planification"
+      },
+      "travellers_one": "{{count}} personne",
+      "travellers_other": "{{count}} personnes",
+      "travellerList": "Participants au voyage"
     },
     "phase": {
       "label": {
@@ -1803,7 +1859,22 @@
     "inbox": {
       "openThread": "Vérifier dans le chat",
       "forwardHint": "[FR] Forward Booking.com, Airbnb or airline confirmations to {{address}} — they appear in your Travel Inbox, ready to add to a trip. Or paste one here to add it straight to this trip.",
-      "forwardHintNoAddress": "[FR] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip."
+      "forwardHintNoAddress": "[FR] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip.",
+      "importConfirmation": "Importer une confirmation de réservation",
+      "label": "Boîte de réservations",
+      "title": "Boîte de réservations",
+      "cta": {
+        "title": "Transférer les e-mails de réservation",
+        "paste": "Coller plutôt la confirmation"
+      },
+      "paste": {
+        "parsed": "Confirmation lue",
+        "placeholder": "Colle ici le texte complet de l’e-mail de confirmation…",
+        "submit": "Lire la confirmation"
+      },
+      "empty": "Aucune réservation transférée pour l’instant.",
+      "parseFailed": "Impossible de lire cet e-mail.",
+      "slot": "Ajouter au programme"
     },
     "templates": {
       "heading": "Partir d’un modèle",
@@ -1816,13 +1887,50 @@
     },
     "booklet": {
       "print": "Imprimer ou enregistrer en PDF",
-      "reservationsUnavailable": "Les réservations n’ont pas pu être chargées et ne figureront pas dans cette copie."
+      "reservationsUnavailable": "Les réservations n’ont pas pu être chargées et ne figureront pas dans cette copie.",
+      "itinerary": "Itinéraire",
+      "place": "Lieu",
+      "address": "Adresse",
+      "city": "Ville",
+      "title": "Titre",
+      "dates": "Quand",
+      "loading": "Chargement de ton carnet de voyage",
+      "noDays": "Aucun jour planifié.",
+      "empty": "Journée libre",
+      "addresses": "Adresses",
+      "noPlaces": "Aucun lieu pour l’instant.",
+      "reservations": "Réservations et confirmations",
+      "noReservations": "Aucune réservation enregistrée.",
+      "type": "Type",
+      "confirmation": "Confirmation"
     },
     "view": {
       "today": "Aujourd’hui"
     },
     "invitations": {
-      "title": "Invitations au voyage"
+      "title": "Invitations au voyage",
+      "loading": "Chargement des invitations…",
+      "loadFailed": "Impossible de charger les invitations.",
+      "member": "Membre",
+      "noLongerAvailable": "Plus disponible",
+      "updated": "Invitation mise à jour",
+      "rateLimit": "Tu as atteint la limite d’invitations. Réessaie dans une heure.",
+      "failed": "Invitation indisponible. Vérifie le nom d’utilisateur et tes droits, puis réessaie.",
+      "inviteMember": "Inviter un membre",
+      "username": "Nom d’utilisateur du membre",
+      "usernameExample": "p. ex. morgan",
+      "role": "Accès après acceptation",
+      "viewer": "Voir le voyage",
+      "editor": "Modifier le voyage",
+      "send": "Envoyer l’invitation",
+      "revoke": "Annuler l’invitation",
+      "expired": "Cette invitation n’est plus disponible. Actualise la page et réessaie.",
+      "signIn": "Connecte-toi pour voir les invitations",
+      "empty": "Tu n’as aucune invitation de voyage en attente.",
+      "from": "Invitation de {{name}}",
+      "accept": "Accepter l’invitation",
+      "decline": "Refuser l’invitation",
+      "plans": "Ouvrir les projets"
     },
     "localContext": {
       "explore": "Voir le quartier"
@@ -1842,6 +1950,84 @@
       "pays": "paie",
       "markPaid": "Marquer payé",
       "markPaidAria": "Marquer comme payé : {{from}} verse {{amount}} à {{to}}"
+    },
+    "savedBridge": {
+      "defaultTitle": "Voyage à {{city}}",
+      "added": "Ajouté à {{trip}}",
+      "addToActive": "Ajouter à {{trip}}",
+      "failed": "Impossible de créer le voyage",
+      "allAdded": "Déjà dans ton voyage",
+      "allAddedDesc": "Ces lieux enregistrés sont déjà dans {{trip}}.",
+      "addedDesc_one": "{{count}} lieu enregistré ajouté.",
+      "addedDesc_other": "{{count}} lieux enregistrés ajoutés.",
+      "failedAdd": "Impossible d’ajouter au voyage",
+      "prompt_one": "Tu as enregistré {{count}} lieu à {{city}}",
+      "prompt_other": "Tu as enregistré {{count}} lieux à {{city}}",
+      "startTrip": "Planifier un voyage ici"
+    },
+    "glance": {
+      "transport": "Accès",
+      "events": "Événements",
+      "bookings": "Réservations",
+      "title": "En bref",
+      "transportCount_one": "{{count}} réservation de transport",
+      "transportCount_other": "{{count}} réservations de transport",
+      "addTransport": "Ajouter un transport",
+      "stay": "Hébergement",
+      "stayCount_one": "{{count}} hébergement",
+      "stayCount_other": "{{count}} hébergements",
+      "addStay": "Choisir un hébergement",
+      "eventCount": "Enregistrés : {{count}}",
+      "findEvents": "Trouver un événement",
+      "venues": "Lieux queers",
+      "venueCount": "Enregistrés : {{count}}",
+      "findVenues": "Ajouter un lieu",
+      "reviewBookings": "Voir les réservations",
+      "bookingCount": "Confirmées : {{count}}"
+    },
+    "chat": {
+      "send": "Envoyer",
+      "anonymous": "Quelqu’un",
+      "loading": "Chargement de la conversation…",
+      "viewing": "{{count}} en ligne ici",
+      "emptyTitle": "Lance la discussion du voyage",
+      "emptyDescription": "Tout le groupe voit cette conversation. Partagez des liens, posez des questions, organisez les arrivées.",
+      "placeholder": "Message au groupe…"
+    },
+    "banner": {
+      "open": "Ouvrir le voyage",
+      "fallbackTitle": "ton voyage",
+      "label": "Ton voyage passe par ici",
+      "withDates": "Dans ton voyage : {{trip}} · {{range}}",
+      "noDates": "Dans ton voyage : {{trip}}",
+      "savedCount": "· Enregistrés : {{count}}"
+    },
+    "preTrip": {
+      "tomorrow": "Commence demain",
+      "inDays_one": "Dans {{count}} jour",
+      "inDays_other": "Dans {{count}} jours",
+      "label": "Récapitulatif avant le départ",
+      "title": "Avant de partir",
+      "today": "Commence aujourd’hui",
+      "moreGaps": "+ {{count}} de plus",
+      "allSet": "L’itinéraire semble complet. Aucun trou détecté.",
+      "bookings_one": "{{count}} réservation",
+      "bookings_other": "{{count}} réservations",
+      "lodgingCoverage_one": "{{count}} hébergement",
+      "lodgingCoverage_other": "{{count}} hébergements",
+      "addReservation": "C’est réservé"
+    },
+    "recap": {
+      "refreshed": "Récap actualisé",
+      "generated": "Récap prêt",
+      "failed": "Impossible de créer le récap",
+      "emptyTitle": "Ton voyage en un paragraphe",
+      "emptyDescription": "Crée un récap à garder ou à partager, à partir de tes lieux, de tes jours et de ton budget.",
+      "generateCta": "Créer le récap",
+      "badge": "Récap du voyage",
+      "regenerate": "Recréer le récap",
+      "favouriteDay": "Journée la plus remplie : {{date}}",
+      "generatedAt": "Créé le {{date}}"
     }
   },
   "auth": {

@@ -2797,7 +2797,13 @@
       "deleteConfirm": "Anyone with this link will lose access. This can't be undone.",
       "expired": "Expired",
       "expiresOn": "Expires {{date}}",
-      "managePeople": "Invite or share"
+      "managePeople": "Invite or share",
+      "viewCount_one": "{{count}} view",
+      "viewCount_other": "{{count}} views",
+      "icalCopied": "Calendar URL copied",
+      "icalAria": "Copy calendar subscription URL",
+      "lastViewedAt": "Last viewed {{date}}",
+      "views7d": "{{count}} in the last 7 days"
     },
     "itinerary": {
       "add": "Add",
@@ -2998,6 +3004,22 @@
         "failed": "Couldn't record the payment",
         "samePerson": "Pick two different people.",
         "itemTitle": "{{from}} paid {{to}}"
+      },
+      "estimate": {
+        "addedToast_one": "Added {{count}} estimated item",
+        "addedToast_other": "Added {{count}} estimated items",
+        "failedToast": "Could not add items",
+        "title": "Estimate trip costs",
+        "description": "AI suggests realistic mid-range totals for your party. Tick the rows you want, then add them to the budget.",
+        "loading": "Crunching numbers…",
+        "error": "Estimate failed. Try again.",
+        "empty": "No suggestions. Add a few stops first.",
+        "partySize_one": "{{count}} traveler",
+        "partySize_other": "{{count}} travelers",
+        "perPerson": "{{amount}} / person",
+        "regenerate": "Regenerate",
+        "adding": "Adding…",
+        "addSelected": "Add {{count}} to budget"
       }
     },
     "reservations": {
@@ -3049,7 +3071,18 @@
         "other": "Other"
       },
       "scopeAll": "Everyone",
-      "scopeMine": "Mine"
+      "scopeMine": "Mine",
+      "smartCached": "Suggestions are up to date",
+      "smartReady": "New suggestions added",
+      "smartFailed": "Couldn't load suggestions",
+      "noSuggestions": "No suggestions for this trip yet.",
+      "suggestedTitle": "Suggested for this trip",
+      "smartLoading": "Loading suggestions…",
+      "smartCta": "Suggest more",
+      "buyCta": "View product",
+      "noBuyUrl": "No shop link for this item",
+      "addToChecklist": "Add to packing list",
+      "addedToChecklist": "Added to packing list"
     },
     "collaborate": {
       "chat": "Chat",
@@ -3113,7 +3146,19 @@
       "noOfflineCopyHelp": "Reconnect to open the trip and save a copy for offline use.",
       "title": "Today",
       "startingNow": "Starting now",
-      "savedAt": "Saved {{time}}"
+      "savedAt": "Saved {{time}}",
+      "happeningNow": "Happening now",
+      "nextUp": "Next up",
+      "anytime": "Any time",
+      "unnamedPlace": "Untitled stop",
+      "inactiveTitle": "This trip isn't active today",
+      "inactiveDescription": "Today-mode only shows content while you're on the trip. Head back to the planner.",
+      "backToPlanner": "Back to planner",
+      "nothingTitle": "Nothing scheduled today.",
+      "nothingHint": "Add items in the planner to see them here.",
+      "reservationLabel": "reservation",
+      "inMinutes": "in {{count}} min",
+      "inHours": "in {{count}} h"
     },
     "bookingAssistant": {
       "linkStop": "Link to itinerary stop",
@@ -3180,7 +3225,18 @@
       "memories": "Add memories",
       "itinerary": "Itinerary",
       "people": "People & sharing",
-      "actions": "Trip actions"
+      "actions": "Trip actions",
+      "actionsAria": "Trip actions",
+      "tripActions": "Trip actions",
+      "next": {
+        "dates": "Start shaping the days",
+        "stay": "Choose a place to stay",
+        "plan": "Build the first day",
+        "continue": "Continue the plan"
+      },
+      "travellers_one": "{{count}} traveller",
+      "travellers_other": "{{count}} travellers",
+      "travellerList": "Trip travellers"
     },
     "phase": {
       "label": {
@@ -3564,7 +3620,22 @@
     "inbox": {
       "openThread": "Review in chat",
       "forwardHint": "Forward Booking.com, Airbnb or airline confirmations to {{address}}. They appear in your Travel Inbox, ready to add to a trip. Or paste one here to add it straight to this trip.",
-      "forwardHintNoAddress": "Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip."
+      "forwardHintNoAddress": "Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip.",
+      "importConfirmation": "Import a booking confirmation",
+      "label": "Booking inbox",
+      "title": "Booking inbox",
+      "cta": {
+        "title": "Forward booking emails",
+        "paste": "Paste confirmation instead"
+      },
+      "paste": {
+        "parsed": "Confirmation parsed",
+        "placeholder": "Paste the full confirmation email body here…",
+        "submit": "Parse confirmation"
+      },
+      "empty": "No forwarded bookings yet.",
+      "parseFailed": "Could not parse this email.",
+      "slot": "Slot it"
     },
     "templates": {
       "heading": "Start from a template",
@@ -3577,13 +3648,50 @@
     },
     "booklet": {
       "print": "Print or save as PDF",
-      "reservationsUnavailable": "Reservations could not load and will be missing from this copy."
+      "reservationsUnavailable": "Reservations could not load and will be missing from this copy.",
+      "itinerary": "Itinerary",
+      "place": "Place",
+      "address": "Address",
+      "city": "City",
+      "title": "Title",
+      "dates": "When",
+      "loading": "Loading your trip booklet",
+      "noDays": "No days planned.",
+      "empty": "Free day",
+      "addresses": "Addresses",
+      "noPlaces": "No places yet.",
+      "reservations": "Reservations & confirmations",
+      "noReservations": "No reservations recorded.",
+      "type": "Type",
+      "confirmation": "Confirmation"
     },
     "view": {
       "today": "Today"
     },
     "invitations": {
-      "title": "Trip invitations"
+      "title": "Trip invitations",
+      "loading": "Loading invitations…",
+      "loadFailed": "Invitations could not load.",
+      "member": "Member",
+      "noLongerAvailable": "No longer available",
+      "updated": "Invitation updated",
+      "rateLimit": "You have reached the invitation limit. Try again in an hour.",
+      "failed": "Invitation unavailable. Check the username and your access, then retry.",
+      "inviteMember": "Invite a member",
+      "username": "Member username",
+      "usernameExample": "e.g. morgan",
+      "role": "Access after acceptance",
+      "viewer": "View trip",
+      "editor": "Edit trip",
+      "send": "Send invitation",
+      "revoke": "Revoke invitation",
+      "expired": "This invitation is no longer available. Refresh and retry.",
+      "signIn": "Sign in to review invitations",
+      "empty": "You have no pending trip invitations.",
+      "from": "Invited by {{name}}",
+      "accept": "Accept invitation",
+      "decline": "Decline invitation",
+      "plans": "Open plans"
     },
     "localContext": {
       "explore": "See the neighborhood"
@@ -3603,6 +3711,84 @@
       "pays": "pays",
       "markPaid": "Mark paid",
       "markPaidAria": "Mark {{from}} paying {{to}} {{amount}} as paid"
+    },
+    "savedBridge": {
+      "defaultTitle": "Trip to {{city}}",
+      "added": "Added to {{trip}}",
+      "addToActive": "Add to {{trip}}",
+      "failed": "Could not start trip",
+      "allAdded": "Already in your trip",
+      "allAddedDesc": "These saves are already on {{trip}}.",
+      "addedDesc_one": "{{count}} saved place added.",
+      "addedDesc_other": "{{count}} saved places added.",
+      "failedAdd": "Could not add to trip",
+      "prompt_one": "You saved {{count}} place in {{city}}",
+      "prompt_other": "You saved {{count}} places in {{city}}",
+      "startTrip": "Start a trip here"
+    },
+    "glance": {
+      "transport": "Getting there",
+      "events": "Events",
+      "bookings": "Bookings",
+      "title": "At a glance",
+      "transportCount_one": "{{count}} transport booking",
+      "transportCount_other": "{{count}} transport bookings",
+      "addTransport": "Add transport",
+      "stay": "Where you’ll stay",
+      "stayCount_one": "{{count}} stay",
+      "stayCount_other": "{{count}} stays",
+      "addStay": "Choose a stay",
+      "eventCount": "{{count}} saved",
+      "findEvents": "Find an event",
+      "venues": "Queer places",
+      "venueCount": "{{count}} saved",
+      "findVenues": "Add a place",
+      "reviewBookings": "Review bookings",
+      "bookingCount": "{{count}} confirmed"
+    },
+    "chat": {
+      "send": "Send",
+      "anonymous": "Someone",
+      "loading": "Loading conversation…",
+      "viewing": "{{count}} viewing now",
+      "emptyTitle": "Start the trip chat",
+      "emptyDescription": "Everyone on the trip sees this conversation. Share links, ask questions, coordinate check-ins.",
+      "placeholder": "Message the trip…"
+    },
+    "banner": {
+      "open": "Open trip",
+      "fallbackTitle": "your trip",
+      "label": "Your trip covers this destination",
+      "withDates": "You're visiting on {{trip}} · {{range}}",
+      "noDates": "On your trip {{trip}}",
+      "savedCount": "· {{count}} saved"
+    },
+    "preTrip": {
+      "tomorrow": "Starts tomorrow",
+      "inDays_one": "In {{count}} day",
+      "inDays_other": "In {{count}} days",
+      "label": "Pre-trip overview",
+      "title": "Before you go",
+      "today": "Starts today",
+      "moreGaps": "+ {{count}} more",
+      "allSet": "Itinerary looks complete. No gaps detected.",
+      "bookings_one": "{{count}} reservation",
+      "bookings_other": "{{count}} reservations",
+      "lodgingCoverage_one": "{{count}} stay",
+      "lodgingCoverage_other": "{{count}} stays",
+      "addReservation": "Booked it"
+    },
+    "recap": {
+      "refreshed": "Recap refreshed",
+      "generated": "Recap ready",
+      "failed": "Could not generate recap",
+      "emptyTitle": "Your trip, in a paragraph",
+      "emptyDescription": "Generate a recap you can save or share, based on your places, days and budget.",
+      "generateCta": "Generate recap",
+      "badge": "Trip recap",
+      "regenerate": "Regenerate recap",
+      "favouriteDay": "Fullest day: {{date}}",
+      "generatedAt": "Generated {{date}}"
     }
   },
   "help": {
