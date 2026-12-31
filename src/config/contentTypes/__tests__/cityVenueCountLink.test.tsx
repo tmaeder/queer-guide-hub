@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  *
  * The Cities list's Venues count links to the Venues list filtered on
- * `city_id` — the key `venues(count)` counts through — so the number and the
+ * `city_id` — the key the exact, count-only request counts through — so the number and the
  * list it opens agree. A zero count stays plain text: a link to an empty list
  * is a dead end.
  */
