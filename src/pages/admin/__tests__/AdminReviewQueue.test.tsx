@@ -430,6 +430,12 @@ it('shows a flat list without page-local category headers', () => {
   expect(screen.getByRole('heading', { name: 'Tenerife' })).toBeVisible();
 });
 
+it('shows the paginated list total even when the summary counts other cases', () => {
+  state.total = 120;
+  openQueue('/admin');
+  expect(screen.getByText('120 in this list')).toBeVisible();
+});
+
 it('filters the complete queue and resets pagination and selected evidence', () => {
   state.total = 120;
   openQueue('/admin?page=3&sort=age&selected=case-1');

@@ -883,11 +883,17 @@
           "title": "公開旅行をコピー",
           "description": "QGのほかの旅行者による実際の旅程です。",
           "cta": "公開旅行を見る"
+        },
+        "travel": {
+          "title": "旅行のアイデアを探す",
+          "description": "条件に合う行き先、イベント、宿から始められます。",
+          "cta": "旅行ページを開く"
         }
       },
       "discoverEyebrow": "実際の旅行者から",
       "discoverTitle": "最近の公開旅行",
-      "discoverCta": "公開旅行を見る"
+      "discoverCta": "公開旅行を見る",
+      "travelCta": "旅行ページを開く"
     },
     "filteredEmpty": {
       "title": "該当する旅がありません",
@@ -970,14 +976,23 @@
       "placeCount_one": "{{count}} 件の場所",
       "dayCount_one": "{{count}} 日",
       "memberCount_one": "{{count}} 人のメンバー",
-      "activeToday": "アクティブ · 本日"
+      "activeToday": "アクティブ · 本日",
+      "unpin": "アクティブを解除",
+      "pin": "アクティブな旅行に設定",
+      "viewToday": "今日の予定を見る",
+      "untitled": "無題の旅行"
     },
     "toast": {
       "created": "旅を作成しました",
       "createdDescription": "目的地を追加しよう。",
       "deleted": "旅を削除しました",
       "deletedDescription": "「{{title}}」を削除しました。",
-      "error": "エラーが発生しました"
+      "error": "エラーが発生しました",
+      "unpinned": "旅行の固定を解除しました",
+      "pinned": "旅行を固定しました",
+      "unpinnedDescription": "アクティブな旅行ではなくなりました。",
+      "pinnedDescription": "{{title}}がアクティブな旅行になりました。",
+      "notDeleted": "この旅行を削除できるのは所有者だけです。"
     },
     "dialog": {
       "create": {
@@ -1017,7 +1032,10 @@
       "travelBuddiesNoCity": "[JA] Let other travellers on this trip find you",
       "saveOfflineAria": "旅行をオフライン用に保存",
       "savedOffline": "オフライン用に保存しました",
-      "savedOfflineDescription": "「今日」を開くと、旅程と予約をオフラインで確認できます。"
+      "savedOfflineDescription": "「今日」を開くと、旅程と予約をオフラインで確認できます。",
+      "offlineSaved": "保存済み",
+      "saveOffline": "オフライン",
+      "booklet": "旅のしおり"
     },
     "share": {
       "title": "この旅を共有",
@@ -1047,7 +1065,8 @@
       "icalCopied": "カレンダーのURLをコピーしました",
       "icalAria": "カレンダー購読用URLをコピー",
       "lastViewedAt": "最終閲覧：{{date}}",
-      "views7d": "過去7日間に{{count}}回"
+      "views7d": "過去7日間に{{count}}回",
+      "memberAndLinkDescription": "Queer Guideのメンバーを招待するか、共有リンクを作成します。"
     },
     "itinerary": {
       "add": "追加",
@@ -1103,7 +1122,8 @@
       "showAttractions": "観光スポット",
       "showEvents": "イベント",
       "suggestedVenue": "おすすめのスポット",
-      "eventOn": "イベント · {{date}}"
+      "eventOn": "イベント · {{date}}",
+      "tripMap": "旅行マップ"
     },
     "safety": {
       "emptyTitle": "まだ安全情報がありません",
@@ -1380,7 +1400,12 @@
       "packing": "荷造り",
       "collaborate": "コラボ",
       "journal": "日記",
-      "buildDays": "日程を組む"
+      "buildDays": "日程を組む",
+      "places": "場所",
+      "suggestions": "おすすめ",
+      "ai": "AIプラン",
+      "documents": "書類",
+      "chat": "チャット"
     },
     "today": {
       "offlineBanner": "オフラインです — 最後に保存した旅程を表示しています。",
@@ -1455,7 +1480,11 @@
       "addedTitle": "{{trip}}に追加しました",
       "addedDescription": "{{name}}は未定リストに入っています。",
       "unscheduled": "予定への追加待ち",
-      "undoFailed": "追加を元に戻せませんでした"
+      "undoFailed": "追加を元に戻せませんでした",
+      "mismatchBoth": "旅行「{{trip}}」：{{tripDates}}、{{tripPlace}}。こちら：{{entityDates}}、{{entityPlace}}。",
+      "mismatchDates": "旅行「{{trip}}」：{{tripDates}}。こちら：{{entityDates}}。",
+      "mismatchPlace": "旅行「{{trip}}」：{{tripPlace}}。こちら：{{entityPlace}}。",
+      "mismatchCountry": "旅行「{{trip}}」は別の国です。"
     },
     "workspace": {
       "sections": "旅行ワークスペース",
@@ -1731,7 +1760,11 @@
         "accommodation": "宿泊",
         "transport": "交通",
         "other": "その他"
-      }
+      },
+      "eyebrow": "新しい場所",
+      "nearbyTab": "おすすめ",
+      "nearbyEmpty": "現在おすすめはありません。検索をお試しください。",
+      "nearbyNoSeed": "先にスポットかイベントを旅行に追加すると、似た場所を提案できます。"
     },
     "addTo": {
       "tripFallback": "旅行",
@@ -1752,7 +1785,9 @@
       "tripTitlePlaceholder": "例：ベルリン・プライドウィーク 2026",
       "startDate": "開始日",
       "endDate": "終了日",
-      "createAndAdd": "作成して追加"
+      "createAndAdd": "作成して追加",
+      "missingGeoTitle": "先に都市を追加してください",
+      "missingGeoDesc": "この場所には都市または国の情報がありません。旅行プランナーを開き、都市から旅行を作成してください。"
     },
     "notes": {
       "updatedToast": "メモを更新しました",
@@ -1955,7 +1990,9 @@
       "from": "{{name}}さんからの招待",
       "accept": "招待を承諾",
       "decline": "招待を断る",
-      "plans": "プランを開く"
+      "plans": "プランを開く",
+      "explainer": "ユーザー名でQueer Guideのメンバーを招待します。参加するかどうかは本人が決めます。メールは本人の設定に従います。",
+      "review": "旅行に参加するかどうかを選んでください。このページを開いただけでは招待を承諾したことになりません。"
     },
     "localContext": {
       "explore": "エリアを見る"
@@ -2053,7 +2090,28 @@
       "regenerate": "まとめを作り直す",
       "favouriteDay": "予定が一番多い日：{{date}}",
       "generatedAt": "作成日：{{date}}"
-    }
+    },
+    "timeline": {
+      "today": "今日",
+      "toggleMap": "1日の地図の表示を切り替える",
+      "addToSlot": "{{slot}}に追加",
+      "more": "その他のツール"
+    },
+    "travelIdeas": "旅行のアイデア",
+    "planFromHere": {
+      "cta": "ここから旅行を計画"
+    },
+    "travelBuddies": {
+      "title": "この旅行の旅仲間"
+    },
+    "quietAdd": {
+      "add": "旅行に追加"
+    },
+    "news": {
+      "empty": "これらの行き先の最近のニュースはありません。",
+      "heading": "行き先の最近のニュース"
+    },
+    "backToPlanner": "旅程に戻る"
   },
   "auth": {
     "welcome": "ようこそ！",
@@ -2875,7 +2933,10 @@
       "alsoPublishes": "ニュースも配信",
       "alsoSells": "オンライン販売もあり",
       "audience": "対象",
-      "languages": "言語"
+      "languages": "言語",
+      "sharedMobilityValue_one": "{{radius}}m以内に約{{count}}台",
+      "sharedMobilityValue_other": "{{radius}}m以内に約{{count}}台",
+      "sharedMobilityAge": "{{minutes}}分前 · {{source}}"
     },
     "rating": {
       "hint": "訪問はいかがでしたか？このスポットを虹0〜5個で評価してください。評価は公開されます。",
@@ -3408,7 +3469,11 @@
         "news": "ニュース"
       },
       "preferences": "旅行の設定",
-      "visibility": "旅行の公開範囲"
+      "visibility": "旅行の公開範囲",
+      "trips": "旅行",
+      "allTrips": "すべての旅行",
+      "past": "過去",
+      "noTrips": "旅行はまだありません。"
     },
     "dating": {
       "thisMember": "このメンバー",
@@ -4050,6 +4115,14 @@
     },
     "sectionError": {
       "title": "このセクションを読み込めませんでした"
+    },
+    "yourLines": {
+      "reasonInterest": "あなたの興味に一致",
+      "reasonCity": "近くのスポット",
+      "title": "あなたの路線",
+      "description": "最近見た場所やもの。",
+      "reasonFeatured": "注目",
+      "reasonIn": "{{city}}"
     }
   },
   "header": {
@@ -6993,7 +7066,25 @@
       "exploreCommunity": "コミュニティと地元の支援者",
       "exploreCommunityNote": "人と出会い、クィアが営む仕事を支えましょう。",
       "exploreNearby": "近くの似た目的地",
-      "exploreNearbyNote": "メインのガイドを繰り返さず、ここから先へ進めます。"
+      "exploreNearbyNote": "メインのガイドを繰り返さず、ここから先へ進めます。",
+      "transit": {
+        "lastTram": "最終トラム",
+        "lastMetro": "地下鉄の終電",
+        "lastTrain": "終電",
+        "lastBus": "最終バス",
+        "lastFerry": "最終フェリー",
+        "weeknight": "日〜木",
+        "weekend": "金・土",
+        "allNightLines_one": "{{nights}}：{{count}}路線が{{time}}まで",
+        "allNightLines_other": "{{nights}}：{{count}}路線が{{time}}まで",
+        "allNightNone": "{{nights}}：なし",
+        "allNight": "終夜運行",
+        "onTime": "23時以降の定時運行",
+        "onTimeValue": "トラムとバスの発車の{{pct}}%（計測期間：{{period}}）",
+        "heading": "深夜の交通",
+        "validUntil": "{{date}}まで有効",
+        "punctualitySource": "定時運行率：Stadt Zürichのオープンデータ（VBZ）。夜間路線は対象外"
+      }
     },
     "capital": "首都",
     "regionalCapital": "州都・地方中心都市",
@@ -7059,6 +7150,13 @@
         "one": "比較する2つ目の都市を選んでください。",
         "zero": "2つの都市を選んで並べて比較できます。"
       }
+    },
+    "opening": {
+      "visit": "滞在のアイデア",
+      "description": "次の旅行に向けて、クィアなスポット、イベント、都市ガイドを探せます。",
+      "upcoming": "近日イベントのある都市",
+      "events_one": "今後のイベント{{count}}件",
+      "events_other": "今後のイベント{{count}}件"
     }
   },
   "pride": {
@@ -7364,7 +7462,9 @@
       "view": "表示",
       "reviewerNotes": "レビュー担当者のメモ",
       "allSubmissions": "自分の投稿すべて",
-      "shareToChat": "チャットに共有"
+      "shareToChat": "チャットに共有",
+      "openTrip": "旅行を開く",
+      "viewEvent": "イベントを見る"
     },
     "openInbox": "受信箱を開く",
     "markAlertsRead": "アラートを既読にする",
@@ -7447,7 +7547,25 @@
       },
       "scope": "受信・送信したメール",
       "sent": "送信済み",
-      "loadError": "メッセージを読み込めませんでした。もう一度お試しください。"
+      "loadError": "メッセージを読み込めませんでした。もう一度お試しください。",
+      "reply": "返信",
+      "send": "送信",
+      "to": "宛先：{{address}}",
+      "noContent": "（内容なし）",
+      "attachments_one": "添付ファイル（{{count}}）",
+      "attachments_other": "添付ファイル（{{count}}）",
+      "attachmentDownloadFailed": "ダウンロードできませんでした。もう一度お試しください。",
+      "attachment": "添付ファイル",
+      "downloadAttachment": "{{name}}をダウンロード",
+      "previewLoading": "プレビューを読み込み中…",
+      "previewFailed": "プレビューできませんでした。ファイルをダウンロードしてください。",
+      "previewOf": "{{name}}のプレビュー、{{page}}ページ",
+      "previewPrev": "前のページ",
+      "previewPage": "{{page}}/{{total}}ページ",
+      "previewNext": "次のページ",
+      "notFound": "メールが見つかりません。",
+      "replyTo": "返信先",
+      "replyPlaceholder": "返信を入力…"
     },
     "newCount": "新着 {{count}}",
     "groupNew": "新着",
@@ -7484,7 +7602,10 @@
       "failed": "アラートを削除できませんでした。"
     },
     "deleteAlert": "{{title}}を削除",
-    "deleteAlertFailed": "アラートを削除できませんでした。"
+    "deleteAlertFailed": "アラートを削除できませんでした。",
+    "loading": "読み込み中…",
+    "empty": "新着はまだありません",
+    "notificationSettings": "通知設定"
   },
   "extension": {
     "signInGate": {
@@ -7719,6 +7840,29 @@
       "conversationTitle": "この会話を削除しますか？",
       "conversationBody": "履歴はあなたの画面からのみ削除されます。他の人には残ります。新しいメッセージが届くと、そのメッセージだけで会話が再表示されます。",
       "conversationBodyNamed": "履歴はあなたの画面からのみ削除されます。{{name}}さんには残ります。新しいメッセージが届くと、そのメッセージだけで会話が再表示されます。"
+    },
+    "itinerary": {
+      "reject": "拒否",
+      "added": "旅行に追加しました",
+      "untitled": "転送された予約",
+      "pending": "保留中：転送用アドレスに届きました。",
+      "approve": "承認",
+      "approved": "承認済み",
+      "rejected": "拒否済み",
+      "addToTrip": "旅行に追加",
+      "noTrips": "旅行はまだありません",
+      "forwardHere": "予約メールの転送先",
+      "claimFirst": "ユーザー名を決めると、転送用アドレスが使えます。",
+      "claimLink": "ユーザー名を選ぶ",
+      "forwardHint": "Booking.com、Airbnb、Lufthansaなどに対応。予約は承認するまで保存されません。"
+    },
+    "image": {
+      "uploading": "アップロード中…",
+      "add": "写真を追加",
+      "view": "写真を見る",
+      "alt": "写真",
+      "remove": "画像を削除",
+      "ready": "説明を付けるか、そのまま送信"
     }
   },
   "newsDetail": {
@@ -8148,7 +8292,11 @@
       "people": "ユーザー"
     },
     "plans": {
-      "trips": "あなたの旅行"
+      "trips": "あなたの旅行",
+      "sections": {
+        "calendar": "カレンダー"
+      },
+      "description": "予定、クィアカレンダー、旅行。"
     },
     "progress": {
       "description": "ミッション、レベル、連続記録、表彰。あなただけに表示されます。"
@@ -8160,7 +8308,8 @@
       "progressEmpty": "未完了のミッションはありません。",
       "nextMission": "次のミッション",
       "post": "投稿"
-    }
+    },
+    "moreSections": "Hubのその他の項目"
   },
   "city": {
     "rights": {
@@ -8188,11 +8337,20 @@
     "friendsGoing": "人の友達が参加",
     "going": "人が参加",
     "friendsSaved": "人の友達が保存",
-    "inTrips": "件の旅行に追加"
+    "inTrips": "件の旅行に追加",
+    "onBluesky": {
+      "hide": "非表示",
+      "title": "Blueskyでの投稿",
+      "view": "Blueskyで見る"
+    }
   },
   "discovery": {
     "nextLeg": {
-      "risk": "[JA] Legal risk"
+      "risk": "[JA] Legal risk",
+      "heading": "ここからの次の行き先",
+      "short": "フライト2時間未満",
+      "medium": "フライト2〜5時間",
+      "long": "フライト5時間以上"
     },
     "similar": {
       "reason": "説明、タグ、場所が似ているものを選びました。"
@@ -8200,6 +8358,9 @@
     "byTag": {
       "reason": "このページと共通するタグの数順です。",
       "shared": "共通タグ{{count}}件"
+    },
+    "personalities": {
+      "seeAll": "すべて見る"
     }
   },
   "safety": {
@@ -8943,7 +9104,10 @@
       "unused": "未使用",
       "withImage": "画像あり",
       "reset": "フィルターをリセット",
-      "includeAdult": "18歳以上向けの用語を表示"
+      "includeAdult": "18歳以上向けの用語を表示",
+      "usage": "使用数",
+      "kindConcept": "用語",
+      "kindDescriptor": "ラベル"
     },
     "letters": {
       "label": "頭文字へ移動",
@@ -9102,7 +9266,14 @@
       "relatedTerms": "関連用語",
       "factTopic": "トピック",
       "factTaggedItems": "タグ付きの項目",
-      "everythingTaggedBodyFormatted": "ガイド全体で{{formattedCount}}件がこのタグを持っています。"
+      "everythingTaggedBodyFormatted": "ガイド全体で{{formattedCount}}件がこのタグを持っています。",
+      "organizations": "団体",
+      "seeAllOrganizations": "すべての団体を見る",
+      "atPublisher": "{{publisher}} ↗",
+      "externalArticle": "外部記事 ↗",
+      "readAtPublisher": "{{title}}、{{publisher}}（新しいタブで開きます）",
+      "readExternal": "{{title}}（新しいタブで開きます）",
+      "relatedCatalogue": "関連コンテンツ"
     },
     "flagWall": {
       "eyebrow": "シンボル",
@@ -9256,7 +9427,10 @@
     },
     "myths": {
       "eyebrow": "事実を確かめる"
-    }
+    },
+    "filterPlaceholder": "タグを選択…",
+    "filterSearch": "タグを検索…",
+    "filterEmpty": "一致するタグはありません"
   },
   "village": {
     "eyebrow": "エリア · グリーンライン",
@@ -9515,7 +9689,14 @@
     },
     "backToPersonalities": "← 人物",
     "competedAs": "{{name}}として",
-    "backToHub": "すべての大会に戻る"
+    "backToHub": "すべての大会に戻る",
+    "map": {
+      "viewProfile": "プロフィールを見る",
+      "noWebgl": "地図の表示にはWebGLが必要ですが、このブラウザは対応していません。下の一覧に全出場者を掲載しています。",
+      "label": "出場者の出身地マップ",
+      "shown": "地図上の出場者：{{n}}人",
+      "unmapped": "{{n}}人は出身地の座標がないため非表示"
+    }
   },
   "styleguide": {
     "metaTitle": "編集スタイルガイドとトーン・オブ・ボイス",
@@ -10101,6 +10282,20 @@
       "label": "注目",
       "from": "{{when}}から",
       "all": "すべてのフェスティバル"
+    },
+    "interests": {
+      "label": "フィルター",
+      "activities": "アクティビティ",
+      "active": "適用中のフィルター",
+      "clear": "フィルターを解除",
+      "eventsOnly": "イベントのみ",
+      "groups": "対象",
+      "remove": "{{filter}}を外す"
+    },
+    "empty": {
+      "add": "場所を追加",
+      "filtered": "この条件に合うものはまだありません。",
+      "none": "{{where}}の情報はまだありません。"
     }
   },
   "emailPreferences": {
@@ -10848,6 +11043,16 @@
       "accessibility": "アクセシビリティ",
       "openMap": "地図で開く",
       "overview": "概要"
+    },
+    "landmarkKind": {
+      "beach": "ビーチ",
+      "other": "場所",
+      "park": "公園",
+      "monument": "モニュメント",
+      "memorial": "追悼の場",
+      "building": "建物",
+      "viewpoint": "展望スポット",
+      "landmark": "名所"
     }
   },
   "stiGuide": {
@@ -11513,6 +11718,14 @@
       "save": "保存",
       "dismiss": "今はしない",
       "budget": "この価格帯を既定にしますか？今後の検索に適用されます。"
+    },
+    "chips": {
+      "yours": "あなたの項目",
+      "groupLabel": "保存した設定",
+      "tapOff": "適用中：タップするとこのセッションでオフ",
+      "tapOn": "このセッションではオフ：タップで適用",
+      "options": "{{label}}のオプション",
+      "edit": "設定で編集"
     }
   },
   "observances": {
@@ -11580,6 +11793,32 @@
       "calendar": "記念日カレンダー",
       "sources": "情報源と参考資料",
       "browseEvents": "関連イベントを見る"
+    }
+  },
+  "score": {
+    "levelUp": {
+      "title": "レベル{{level}}に到達",
+      "body": "{{tier}}になりました。"
+    }
+  },
+  "places": {
+    "social": {
+      "friendsSaved_one": "友達{{count}}人が保存",
+      "friendsSaved_other": "友達{{count}}人が保存",
+      "friendsSavedTooltip": "フォロー中の人が保存",
+      "tripUsage_one": "{{count}}件の旅行に登録",
+      "tripUsage_other": "{{count}}件の旅行に登録",
+      "tripUsageTooltip": "公開されている旅行に追加済み"
+    }
+  },
+  "friends": {
+    "toast": {
+      "accepted": "友達リクエストを承認しました。",
+      "acceptFailed": "友達リクエストを承認できませんでした。",
+      "declined": "友達リクエストを断りました。",
+      "declineFailed": "友達リクエストを断れませんでした。",
+      "sent": "友達リクエストを送りました。",
+      "sendFailed": "友達リクエストを送れませんでした。"
     }
   }
 }

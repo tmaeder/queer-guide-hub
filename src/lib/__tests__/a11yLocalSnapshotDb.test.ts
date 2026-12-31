@@ -66,12 +66,13 @@ describe('isolated a11y browser jobs', () => {
     },
   );
 
-  it('keeps all 13 Lighthouse routes and the >=95 score guard', () => {
+  it('keeps all 13 original Lighthouse routes, direct travel and the >=95 score guard', () => {
     expect(a11y.jobs.lighthouse.strategy?.matrix?.route).toEqual([
       '/',
       '/events',
       '/venues',
       '/places',
+      '/travel',
       '/news',
       '/marketplace',
       '/trips/discover',

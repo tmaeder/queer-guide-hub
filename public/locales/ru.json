@@ -901,11 +901,17 @@
           "title": "Скопировать публичную поездку",
           "description": "Реальные маршруты других путешественников QG.",
           "cta": "Смотреть публичные поездки"
+        },
+        "travel": {
+          "title": "Найти идеи для поездки",
+          "description": "Подходящие направления, события и жильё для начала.",
+          "cta": "Открыть «Путешествия»"
         }
       },
       "discoverEyebrow": "От реальных путешественников",
       "discoverTitle": "Недавние публичные поездки",
-      "discoverCta": "Смотреть публичные поездки"
+      "discoverCta": "Смотреть публичные поездки",
+      "travelCta": "Открыть «Путешествия»"
     },
     "filteredEmpty": {
       "title": "Поездок не найдено",
@@ -996,14 +1002,23 @@
         "caution": "Проверьте местные условия",
         "danger": "Направление высокого риска в этой поездке"
       },
-      "activeToday": "Активна · Сегодня"
+      "activeToday": "Активна · Сегодня",
+      "unpin": "Убрать из активных",
+      "pin": "Сделать активной",
+      "viewToday": "Открыть сегодняшний день",
+      "untitled": "Поездка без названия"
     },
     "toast": {
       "created": "Поездка создана",
       "createdDescription": "Добавьте направления.",
       "deleted": "Поездка удалена",
       "deletedDescription": "\"{{title}}\" удалена.",
-      "error": "Что-то пошло не так"
+      "error": "Что-то пошло не так",
+      "unpinned": "Поездка откреплена",
+      "pinned": "Поездка закреплена",
+      "unpinnedDescription": "Это больше не активная поездка.",
+      "pinnedDescription": "Активная поездка: {{title}}.",
+      "notDeleted": "Удалить поездку может только её владелец."
     },
     "dialog": {
       "create": {
@@ -1049,7 +1064,10 @@
       "travelBuddiesNoCity": "[RU] Let other travellers on this trip find you",
       "saveOfflineAria": "Сохранить поездку для просмотра без интернета",
       "savedOffline": "Сохранено для просмотра без интернета",
-      "savedOfflineDescription": "Откройте раздел «Сегодня», чтобы посмотреть маршрут и бронирования без интернета."
+      "savedOfflineDescription": "Откройте раздел «Сегодня», чтобы посмотреть маршрут и бронирования без интернета.",
+      "offlineSaved": "Сохранено",
+      "saveOffline": "Офлайн",
+      "booklet": "Буклет"
     },
     "share": {
       "title": "Поделиться поездкой",
@@ -1083,7 +1101,8 @@
       "icalCopied": "Ссылка на календарь скопирована",
       "icalAria": "Скопировать ссылку для подписки на календарь",
       "lastViewedAt": "Последний просмотр: {{date}}",
-      "views7d": "{{count}} за последние 7 дней"
+      "views7d": "{{count}} за последние 7 дней",
+      "memberAndLinkDescription": "Пригласите участника Queer Guide или создайте ссылку."
     },
     "itinerary": {
       "add": "Добавить",
@@ -1139,7 +1158,8 @@
       "showAttractions": "Достопримечательности",
       "showEvents": "События",
       "suggestedVenue": "Рекомендуемое место",
-      "eventOn": "Событие · {{date}}"
+      "eventOn": "Событие · {{date}}",
+      "tripMap": "Карта поездки"
     },
     "safety": {
       "emptyTitle": "Нет информации о безопасности",
@@ -1432,7 +1452,12 @@
       "packing": "Сборы",
       "collaborate": "Совместная работа",
       "journal": "Дневник",
-      "buildDays": "Составить план по дням"
+      "buildDays": "Составить план по дням",
+      "places": "Места",
+      "suggestions": "Рекомендации",
+      "ai": "План ИИ",
+      "documents": "Документы",
+      "chat": "Чат"
     },
     "today": {
       "offlineBanner": "Вы не в сети — показан последний сохранённый маршрут.",
@@ -1507,7 +1532,11 @@
       "addedTitle": "Добавлено в {{trip}}",
       "addedDescription": "{{name}} ожидает в разделе «Без расписания».",
       "unscheduled": "Ожидает планирования",
-      "undoFailed": "Не удалось отменить добавление"
+      "undoFailed": "Не удалось отменить добавление",
+      "mismatchBoth": "Ваша поездка «{{trip}}»: {{tripDates}}, {{tripPlace}}. Здесь: {{entityDates}}, {{entityPlace}}.",
+      "mismatchDates": "Ваша поездка «{{trip}}»: {{tripDates}}. Здесь: {{entityDates}}.",
+      "mismatchPlace": "Ваша поездка «{{trip}}»: {{tripPlace}}. Здесь: {{entityPlace}}.",
+      "mismatchCountry": "Ваша поездка «{{trip}}» проходит в другой стране."
     },
     "workspace": {
       "sections": "Рабочее пространство поездки",
@@ -1785,7 +1814,11 @@
         "accommodation": "Жильё",
         "transport": "Транспорт",
         "other": "Другое"
-      }
+      },
+      "eyebrow": "Новое место",
+      "nearbyTab": "Рекомендации",
+      "nearbyEmpty": "Сейчас нет рекомендаций. Воспользуйтесь поиском.",
+      "nearbyNoSeed": "Сначала добавьте в поездку место или событие, и мы предложим похожие."
     },
     "addTo": {
       "tripFallback": "поездку",
@@ -1806,7 +1839,9 @@
       "tripTitlePlaceholder": "Например, Pride Week Берлин 2026",
       "startDate": "Дата начала",
       "endDate": "Дата окончания",
-      "createAndAdd": "Создать и добавить"
+      "createAndAdd": "Создать и добавить",
+      "missingGeoTitle": "Сначала добавьте город",
+      "missingGeoDesc": "У этого места не указан город или страна. Откройте планировщик и начните поездку с города."
     },
     "notes": {
       "updatedToast": "Заметка обновлена",
@@ -2013,7 +2048,9 @@
       "from": "Приглашение от {{name}}",
       "accept": "Принять приглашение",
       "decline": "Отклонить приглашение",
-      "plans": "Открыть планы"
+      "plans": "Открыть планы",
+      "explainer": "Пригласите участника Queer Guide по имени пользователя. Человек сам решит, присоединяться ли. Письма отправляются по его настройкам.",
+      "review": "Решите, присоединяться ли к поездке. Открытие этой страницы не означает принятия приглашения."
     },
     "localContext": {
       "explore": "Смотреть район"
@@ -2125,7 +2162,28 @@
       "regenerate": "Создать итоги заново",
       "favouriteDay": "Самый насыщенный день: {{date}}",
       "generatedAt": "Создано: {{date}}"
-    }
+    },
+    "timeline": {
+      "today": "Сегодня",
+      "toggleMap": "Показать или скрыть карту дня",
+      "addToSlot": "Добавить: {{slot}}",
+      "more": "Другие инструменты"
+    },
+    "travelIdeas": "Идеи для поездок",
+    "planFromHere": {
+      "cta": "Спланировать поездку отсюда"
+    },
+    "travelBuddies": {
+      "title": "Попутчики для этой поездки"
+    },
+    "quietAdd": {
+      "add": "Добавить в поездку"
+    },
+    "news": {
+      "empty": "Нет недавних новостей об этих направлениях.",
+      "heading": "Недавние новости из ваших направлений"
+    },
+    "backToPlanner": "Назад к маршруту"
   },
   "auth": {
     "welcome": "Добро пожаловать!",
@@ -2963,7 +3021,12 @@
       "alsoPublishes": "Также публикует новости",
       "alsoSells": "Также продаёт онлайн",
       "audience": "Для кого",
-      "languages": "Языки"
+      "languages": "Языки",
+      "sharedMobilityValue_one": "Примерно {{count}} в радиусе {{radius}} м",
+      "sharedMobilityValue_few": "Примерно {{count}} в радиусе {{radius}} м",
+      "sharedMobilityValue_many": "Примерно {{count}} в радиусе {{radius}} м",
+      "sharedMobilityValue_other": "Примерно {{count}} в радиусе {{radius}} м",
+      "sharedMobilityAge": "{{minutes}} мин назад · {{source}}"
     },
     "rating": {
       "hint": "Как прошёл ваш визит? Оцените место от 0 до 5 радуг. Ваша оценка публична.",
@@ -3504,7 +3567,11 @@
         "news": "новости"
       },
       "preferences": "Настройки поездок",
-      "visibility": "Видимость поездок"
+      "visibility": "Видимость поездок",
+      "trips": "Поездки",
+      "allTrips": "Все поездки",
+      "past": "Прошедшие",
+      "noTrips": "Поездок пока нет."
     },
     "dating": {
       "thisMember": "этот участник",
@@ -4150,6 +4217,14 @@
     },
     "sectionError": {
       "title": "Не удалось загрузить этот раздел"
+    },
+    "yourLines": {
+      "reasonInterest": "По вашим интересам",
+      "reasonCity": "Рядом",
+      "title": "Ваши линии",
+      "description": "То, что вы недавно смотрели.",
+      "reasonFeatured": "Стоит взглянуть",
+      "reasonIn": "Город: {{city}}"
     }
   },
   "header": {
@@ -7145,7 +7220,27 @@
       "exploreCommunity": "Сообщество и местные союзники",
       "exploreCommunityNote": "Знакомьтесь с людьми и поддерживайте бизнес квир-владельцев.",
       "exploreNearby": "Ближайшие и похожие направления",
-      "exploreNearbyNote": "Продолжайте отсюда, не возвращаясь к основному путеводителю."
+      "exploreNearbyNote": "Продолжайте отсюда, не возвращаясь к основному путеводителю.",
+      "transit": {
+        "lastTram": "Последний трамвай",
+        "lastMetro": "Последнее метро",
+        "lastTrain": "Последний поезд",
+        "lastBus": "Последний автобус",
+        "lastFerry": "Последний паром",
+        "weeknight": "Вс–Чт",
+        "weekend": "Пт и Сб",
+        "allNightLines_one": "{{nights}}: {{count}} линия до {{time}}",
+        "allNightLines_few": "{{nights}}: {{count}} линии до {{time}}",
+        "allNightLines_many": "{{nights}}: {{count}} линий до {{time}}",
+        "allNightLines_other": "{{nights}}: {{count}} линии до {{time}}",
+        "allNightNone": "{{nights}}: нет",
+        "allNight": "Ночной транспорт",
+        "onTime": "Вовремя после 23:00",
+        "onTimeValue": "{{pct}} % отправлений трамваев и автобусов, период: {{period}}",
+        "heading": "Поздний вечер",
+        "validUntil": "действует до {{date}}",
+        "punctualitySource": "Пунктуальность: открытые данные Stadt Zürich (VBZ); ночные линии не учтены"
+      }
     },
     "capital": "Столица",
     "regionalCapital": "Административный центр",
@@ -7217,6 +7312,15 @@
         "one": "Выберите второй город для сравнения.",
         "zero": "Выберите два города, чтобы сравнить их."
       }
+    },
+    "opening": {
+      "visit": "Идеи для поездки",
+      "description": "Квир-места, события и гиды по городам для вашей следующей поездки.",
+      "upcoming": "Города, где скоро события",
+      "events_one": "{{count}} предстоящее событие",
+      "events_few": "{{count}} предстоящих события",
+      "events_many": "{{count}} предстоящих событий",
+      "events_other": "{{count}} предстоящих события"
     }
   },
   "pride": {
@@ -7542,7 +7646,9 @@
       "view": "Просмотр",
       "reviewerNotes": "Заметки модератора",
       "allSubmissions": "Все мои материалы",
-      "shareToChat": "Поделиться в чате"
+      "shareToChat": "Поделиться в чате",
+      "openTrip": "Открыть поездку",
+      "viewEvent": "Посмотреть событие"
     },
     "openInbox": "Открыть входящие",
     "markAlertsRead": "Отметить оповещения прочитанными",
@@ -7625,7 +7731,27 @@
       },
       "scope": "Полученные и отправленные письма",
       "sent": "Отправлено",
-      "loadError": "Не удалось загрузить сообщения. Попробуйте ещё раз."
+      "loadError": "Не удалось загрузить сообщения. Попробуйте ещё раз.",
+      "reply": "Ответить",
+      "send": "Отправить",
+      "to": "Кому: {{address}}",
+      "noContent": "(Нет содержимого)",
+      "attachments_one": "Вложения ({{count}})",
+      "attachments_few": "Вложения ({{count}})",
+      "attachments_many": "Вложения ({{count}})",
+      "attachments_other": "Вложения ({{count}})",
+      "attachmentDownloadFailed": "Не удалось скачать. Попробуйте ещё раз.",
+      "attachment": "Вложение",
+      "downloadAttachment": "Скачать {{name}}",
+      "previewLoading": "Загрузка предпросмотра…",
+      "previewFailed": "Не удалось открыть предпросмотр. Скачайте файл.",
+      "previewOf": "Предпросмотр: {{name}}, страница {{page}}",
+      "previewPrev": "Предыдущая страница",
+      "previewPage": "Страница {{page}} из {{total}}",
+      "previewNext": "Следующая страница",
+      "notFound": "Письмо не найдено.",
+      "replyTo": "Ответить:",
+      "replyPlaceholder": "Напишите ответ…"
     },
     "newCount": "{{count}} новых",
     "groupNew": "Новые",
@@ -7662,7 +7788,10 @@
       "failed": "Не удалось удалить уведомления."
     },
     "deleteAlert": "Удалить {{title}}",
-    "deleteAlertFailed": "Не удалось удалить уведомление."
+    "deleteAlertFailed": "Не удалось удалить уведомление.",
+    "loading": "Загрузка…",
+    "empty": "Пока ничего нового",
+    "notificationSettings": "Настройки уведомлений"
   },
   "extension": {
     "signInGate": {
@@ -7897,6 +8026,29 @@
       "conversationTitle": "Удалить эту переписку?",
       "conversationBody": "История удаляется только у вас. У остальных она сохранится. Если придёт новое сообщение, переписка снова появится только с ним.",
       "conversationBodyNamed": "История удаляется только у вас. У {{name}} она сохранится. Если придёт новое сообщение, переписка снова появится только с ним."
+    },
+    "itinerary": {
+      "reject": "Отклонить",
+      "added": "Добавлено в поездку",
+      "untitled": "Пересланное бронирование",
+      "pending": "Ожидает: пришло на ваш адрес для пересылки.",
+      "approve": "Принять",
+      "approved": "Принято",
+      "rejected": "Отклонено",
+      "addToTrip": "Добавить в поездку",
+      "noTrips": "Поездок пока нет",
+      "forwardHere": "Пересылайте бронирования сюда",
+      "claimFirst": "Выберите имя пользователя, чтобы получить адрес для пересылки.",
+      "claimLink": "Выбрать имя пользователя",
+      "forwardHint": "Booking.com, Airbnb, Lufthansa и другие. Каждое бронирование сохраняется только после вашего одобрения."
+    },
+    "image": {
+      "uploading": "Загрузка…",
+      "add": "Добавить фото",
+      "view": "Открыть фото",
+      "alt": "Фото",
+      "remove": "Удалить изображение",
+      "ready": "Добавьте подпись или отправьте"
     }
   },
   "newsDetail": {
@@ -8330,7 +8482,11 @@
       "people": "Люди"
     },
     "plans": {
-      "trips": "Ваши поездки"
+      "trips": "Ваши поездки",
+      "sections": {
+        "calendar": "Календарь"
+      },
+      "description": "Ваши планы, квир-календарь и поездки."
     },
     "progress": {
       "description": "Миссии, уровень, серии и награды. Видно только вам."
@@ -8342,7 +8498,8 @@
       "progressEmpty": "Нет открытых миссий.",
       "nextMission": "Следующая миссия",
       "post": "Опубликовать"
-    }
+    },
+    "moreSections": "Ещё в вашем Hub"
   },
   "city": {
     "rights": {
@@ -8370,11 +8527,20 @@
     "friendsGoing": "друзей идут",
     "going": "идут",
     "friendsSaved": "друзей сохранили",
-    "inTrips": "в поездках"
+    "inTrips": "в поездках",
+    "onBluesky": {
+      "hide": "Скрыть",
+      "title": "В Bluesky",
+      "view": "Открыть в Bluesky"
+    }
   },
   "discovery": {
     "nextLeg": {
-      "risk": "[RU] Legal risk"
+      "risk": "[RU] Legal risk",
+      "heading": "Куда дальше отсюда",
+      "short": "< 2 ч полёта",
+      "medium": "2–5 ч полёта",
+      "long": "более 5 ч полёта"
     },
     "similar": {
       "reason": "Подобрано по сходным описаниям, тегам и местам."
@@ -8382,6 +8548,9 @@
     "byTag": {
       "reason": "Отсортировано по числу общих тегов с этой страницей.",
       "shared": "Общих тегов: {{count}}"
+    },
+    "personalities": {
+      "seeAll": "Показать все"
     }
   },
   "safety": {
@@ -9125,7 +9294,10 @@
       "unused": "Не используются",
       "withImage": "С иллюстрацией",
       "reset": "Сбросить фильтры",
-      "includeAdult": "Показать термины 18+"
+      "includeAdult": "Показать термины 18+",
+      "usage": "Использование",
+      "kindConcept": "Термины",
+      "kindDescriptor": "Метки"
     },
     "letters": {
       "label": "Перейти к букве",
@@ -9284,7 +9456,14 @@
       "relatedTerms": "Связанные термины",
       "factTopic": "Тема",
       "factTaggedItems": "Элементы с тегом",
-      "everythingTaggedBodyFormatted": "Элементов с этим тегом в путеводителе: {{formattedCount}}."
+      "everythingTaggedBodyFormatted": "Элементов с этим тегом в путеводителе: {{formattedCount}}.",
+      "organizations": "Организации",
+      "seeAllOrganizations": "Все организации",
+      "atPublisher": "Источник: {{publisher}} ↗",
+      "externalArticle": "Внешняя статья ↗",
+      "readAtPublisher": "{{title}}, {{publisher}} (откроется в новой вкладке)",
+      "readExternal": "{{title}} (откроется в новой вкладке)",
+      "relatedCatalogue": "Похожие материалы"
     },
     "flagWall": {
       "eyebrow": "Символы",
@@ -9438,7 +9617,10 @@
     },
     "myths": {
       "eyebrow": "Проверьте факты"
-    }
+    },
+    "filterPlaceholder": "Выберите теги…",
+    "filterSearch": "Поиск тегов…",
+    "filterEmpty": "Нет подходящих тегов"
   },
   "village": {
     "eyebrow": "Квартал · Зелёная линия",
@@ -9701,7 +9883,14 @@
     "hubCountCompetitions_few": "{{count}} конкурса",
     "hubCountCompetitions_many": "{{count}} конкурсов",
     "hubCountEditions_few": "{{count}} выпуска",
-    "hubCountEditions_many": "{{count}} выпусков"
+    "hubCountEditions_many": "{{count}} выпусков",
+    "map": {
+      "viewProfile": "Профиль",
+      "noWebgl": "Для карты нужен WebGL, которого нет в этом браузере. В списке ниже указаны все участники.",
+      "label": "Карта участников по родным городам",
+      "shown": "Участников на карте: {{n}}",
+      "unmapped": "Не показано: {{n}} (нет координат родного города)"
+    }
   },
   "styleguide": {
     "metaTitle": "Редакционное руководство по стилю и тону",
@@ -10299,6 +10488,20 @@
       "label": "Главное",
       "from": "С {{when}}",
       "all": "Все фестивали"
+    },
+    "interests": {
+      "label": "Фильтры",
+      "activities": "Активности",
+      "active": "Активные фильтры",
+      "clear": "Сбросить фильтры",
+      "eventsOnly": "только события",
+      "groups": "Для кого",
+      "remove": "Убрать: {{filter}}"
+    },
+    "empty": {
+      "add": "Добавить место",
+      "filtered": "По этим условиям пока ничего нет.",
+      "none": "Пока ничего нет: {{where}}."
     }
   },
   "emailPreferences": {
@@ -11062,6 +11265,16 @@
       "accessibility": "Доступность",
       "openMap": "Открыть на карте",
       "overview": "Обзор"
+    },
+    "landmarkKind": {
+      "beach": "Пляж",
+      "other": "Место",
+      "park": "Парк",
+      "monument": "Памятник",
+      "memorial": "Мемориал",
+      "building": "Здание",
+      "viewpoint": "Смотровая площадка",
+      "landmark": "Достопримечательность"
     }
   },
   "stiGuide": {
@@ -11731,6 +11944,14 @@
       "save": "Сохранить",
       "dismiss": "Не сейчас",
       "budget": "Сделать этот диапазон цен основным? Он будет применяться к следующим поискам."
+    },
+    "chips": {
+      "yours": "Ваше",
+      "groupLabel": "Ваши сохранённые предпочтения",
+      "tapOff": "Включено: нажмите, чтобы отключить на этот сеанс",
+      "tapOn": "Отключено на этот сеанс: нажмите, чтобы применить",
+      "options": "Параметры: {{label}}",
+      "edit": "Изменить в настройках"
     }
   },
   "observances": {
@@ -11810,6 +12031,36 @@
       "calendar": "Календарь памятных дней",
       "sources": "Источники и дополнительные материалы",
       "browseEvents": "Смотреть связанные события"
+    }
+  },
+  "score": {
+    "levelUp": {
+      "title": "Достигнут уровень {{level}}",
+      "body": "Ваш новый статус: {{tier}}."
+    }
+  },
+  "places": {
+    "social": {
+      "friendsSaved_one": "Сохранили друзья: {{count}}",
+      "friendsSaved_few": "Сохранили друзья: {{count}}",
+      "friendsSaved_many": "Сохранили друзья: {{count}}",
+      "friendsSaved_other": "Сохранили друзья: {{count}}",
+      "friendsSavedTooltip": "Сохранили те, на кого вы подписаны",
+      "tripUsage_one": "в {{count}} поездке",
+      "tripUsage_few": "в {{count}} поездках",
+      "tripUsage_many": "в {{count}} поездках",
+      "tripUsage_other": "в {{count}} поездки",
+      "tripUsageTooltip": "Добавлено в публичные поездки"
+    }
+  },
+  "friends": {
+    "toast": {
+      "accepted": "Запрос в друзья принят.",
+      "acceptFailed": "Не удалось принять запрос в друзья.",
+      "declined": "Запрос в друзья отклонён.",
+      "declineFailed": "Не удалось отклонить запрос в друзья.",
+      "sent": "Запрос в друзья отправлен.",
+      "sendFailed": "Не удалось отправить запрос в друзья."
     }
   }
 }

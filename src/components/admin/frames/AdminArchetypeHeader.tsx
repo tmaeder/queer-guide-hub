@@ -1,3 +1,4 @@
+import { AdminTitleBullet } from '../AdminBullet';
 import * as React from 'react';
 import { Link, useLocation } from 'react-router';
 import { ChevronRight, Home } from '@/components/icons';
@@ -8,6 +9,7 @@ import { cn } from '@/lib/utils';
 interface AdminArchetypeHeaderProps {
   /** Anton title. The only required part of the grammar. */
   title: React.ReactNode;
+  marker?: React.ReactNode;
   /**
    * Overrides the derived breadcrumb navigation. Pass a string
    * for a record whose identity is not in the URL; pass `null` to suppress it
@@ -36,6 +38,7 @@ interface AdminArchetypeHeaderProps {
  */
 export function AdminArchetypeHeader({
   title,
+  marker,
   routeLine,
   filters,
   actions,
@@ -81,7 +84,10 @@ export function AdminArchetypeHeader({
         )}
         {routeLine && <p className="mb-2 text-xs text-muted-foreground">{routeLine}</p>}
         {headingLevel === 'h1' ? (
-          <h1 className="m-0 font-display text-headline leading-tight">{title}</h1>
+          <h1 className="m-0 flex items-center gap-4 font-display text-headline leading-tight">
+            {marker ?? <AdminTitleBullet />}
+            {title}
+          </h1>
         ) : (
           <h2 className="m-0 text-title font-bold leading-tight">{title}</h2>
         )}

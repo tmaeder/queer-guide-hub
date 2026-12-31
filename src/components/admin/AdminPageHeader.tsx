@@ -1,3 +1,4 @@
+import { AdminTitleBullet } from './AdminBullet';
 import * as React from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ArrowLeft } from '@/components/icons';
@@ -68,7 +69,10 @@ export function AdminPageHeader({
           </Link>
         )}
         {resolvedEyebrow && <p className="mb-2 text-xs text-muted-foreground">{resolvedEyebrow}</p>}
-        <h1 className="m-0 font-display text-headline leading-tight text-foreground">{title}</h1>
+        <h1 className="m-0 flex items-center gap-4 font-display text-headline leading-tight text-foreground">
+          <AdminTitleBullet />
+          {title}
+        </h1>
         {subtitle && <div className="mt-2 max-w-2xl text-13 text-muted-foreground">{subtitle}</div>}
       </div>
       {actions && <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div>}

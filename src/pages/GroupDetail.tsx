@@ -220,7 +220,7 @@ export default function GroupDetail() {
                 <Image
                   src={group.image_url}
                   alt=""
-                  aspect={group.image_url ? 'card' : 'square'}
+                  aspect="square"
                   imageRole="thumb"
                   rounded="element"
                   fallbackEntityType="default"

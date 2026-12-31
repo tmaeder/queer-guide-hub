@@ -40,7 +40,7 @@ export function ContentEntityTabs({ type }: { type: string | undefined }) {
   return (
     <nav
       aria-label="Content sections"
-      className="mb-4 flex items-center gap-1 overflow-x-auto border-b border-border"
+      className="mb-4 flex w-fit max-w-full items-center gap-2 overflow-x-auto rounded-element bg-surface-container p-1"
     >
       {tabs.map((tab) => {
         const active = location.pathname === tab.route;
@@ -58,13 +58,13 @@ export function ContentEntityTabs({ type }: { type: string | undefined }) {
             to={tab.route}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              '-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-2 text-sm font-medium no-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-element px-4 py-2 text-sm font-medium no-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               active
-                ? 'border-foreground text-foreground'
-                : 'border-transparent text-muted-foreground hover:text-foreground',
+                ? 'bg-foreground text-background'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground',
             )}
           >
-            <Icon size={15} aria-hidden="true" />
+            <Icon size={16} aria-hidden="true" />
             {tab.label}
           </Link>
         );

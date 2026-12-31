@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { TrackLoader } from '@/components/transit/TrackLoader';
-import { untypedFrom } from '@/integrations/supabase/untyped';
+import { untypedRpc } from '@/integrations/supabase/untyped';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { formatFileSize } from './utils';
@@ -11,8 +11,6 @@ interface BucketStats {
   count: number;
   total_bytes: number;
   optimized_count: number;
-  pending_count: number;
-  failed_count: number;
 }
 
 interface FormatStats {
@@ -21,67 +19,18 @@ interface FormatStats {
 }
 
 export function StorageBreakdown() {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['storage-breakdown'],
     queryFn: async () => {
-      const { data: raw, error } = await untypedFrom('admin_media_unified').select(
-        'source_type, bucket_name, file_size, optimization_status, format',
-      );
-      if (error) throw error;
-
-      const rows = raw as Array<{
-        source_type: string;
-        bucket_name: string | null;
-        file_size: number;
-        optimization_status: string;
-        format: string | null;
-      }>;
-
-      const bucketMap = new Map<string, BucketStats>();
-      const formatMap = new Map<string, number>();
-      let totalFiles = 0;
-      let totalBytes = 0;
-      let totalOptimized = 0;
-
-      for (const row of rows) {
-        totalFiles++;
-        totalBytes += row.file_size || 0;
-
-        const key = `${row.source_type}:${row.bucket_name || 'external'}`;
-        if (!bucketMap.has(key)) {
-          bucketMap.set(key, {
-            source_type: row.source_type,
-            bucket_name: row.bucket_name,
-            count: 0,
-            total_bytes: 0,
-            optimized_count: 0,
-            pending_count: 0,
-            failed_count: 0,
-          });
-        }
-        const b = bucketMap.get(key)!;
-        b.count++;
-        b.total_bytes += row.file_size || 0;
-        if (
-          row.optimization_status === 'optimized' ||
-          row.optimization_status === 'cdn_optimized'
-        ) {
-          b.optimized_count++;
-          totalOptimized++;
-        }
-        if (row.optimization_status === 'pending') b.pending_count++;
-        if (row.optimization_status === 'failed') b.failed_count++;
-
-        const fmt = (row.format || 'unknown').toLowerCase();
-        formatMap.set(fmt, (formatMap.get(fmt) || 0) + 1);
-      }
-
-      const buckets = [...bucketMap.values()].sort((a, b) => b.count - a.count);
-      const formats: FormatStats[] = [...formatMap.entries()]
-        .map(([format, count]) => ({ format, count }))
-        .sort((a, b) => b.count - a.count);
-
-      return { buckets, formats, totalFiles, totalBytes, totalOptimized };
+      const { data, error } = await untypedRpc<{
+        buckets: BucketStats[];
+        formats: FormatStats[];
+        totalFiles: number;
+        totalBytes: number;
+        totalOptimized: number;
+      }>('admin_media_storage_summary');
+      if (error || !data) throw new Error(error?.message ?? 'Missing storage summary');
+      return data;
     },
     staleTime: 60_000,
   });
@@ -94,7 +43,15 @@ export function StorageBreakdown() {
     );
   }
 
-  if (!data) return null;
+  if (isError || !data)
+    return (
+      <div role="alert">
+        Could not load storage totals.{' '}
+        <button type="button" className="underline" onClick={() => void refetch()}>
+          Retry
+        </button>
+      </div>
+    );
 
   const { buckets, formats, totalFiles, totalBytes, totalOptimized } = data;
   const optimPct = totalFiles > 0 ? Math.round((totalOptimized / totalFiles) * 100) : 0;

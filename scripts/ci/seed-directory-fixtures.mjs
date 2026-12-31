@@ -46,7 +46,7 @@ with inserted as (
   insert into public.venues(id,name,slug,category,review_status,address,description,website,organization_id,city_id,country_id,hours,amenities,is_featured,data_source,images)
   select f.id::uuid,f.name,f.slug,'bar','approved','Synthetic CI address',f.description,f.website,
     case when f.slug='ci-venue-dual' then '00000000-0000-4000-a000-000000004601'::uuid else null end,
-    c.id,c.country_id,f.hours::jsonb,null,f.featured,'manual',case when f.featured then array['/images/logo.png'] else null end
+    c.id,c.country_id,f.hours::jsonb,null,f.featured,'manual',case when f.featured then array['https://rich.example.invalid/images/logo.png'] else null end
   from (values
     ('00000000-0000-4000-a000-000000004611','CI Rich Venue','ci-venue-rich','Synthetic CI rich profile','https://rich.example.invalid','{"monday":{"open":"09:00","close":"17:00"}}',true),
     ('00000000-0000-4000-a000-000000004612','CI Dual Venue','ci-venue-dual','Synthetic CI dual profile','https://dual.example.invalid',null,false),
@@ -69,7 +69,7 @@ begin
     and v.address='Synthetic CI address' and v.data_source='manual'
     and ((v.id='00000000-0000-4000-a000-000000004611' and v.slug='ci-venue-rich' and v.name='CI Rich Venue'
       and v.description='Synthetic CI rich profile' and v.website='https://rich.example.invalid'
-      and v.hours='{"monday":{"open":"09:00","close":"17:00"}}'::jsonb and v.is_featured and v.images=array['/images/logo.png'] and v.organization_id is null)
+      and v.hours='{"monday":{"open":"09:00","close":"17:00"}}'::jsonb and v.is_featured and v.images=array['https://rich.example.invalid/images/logo.png'] and v.organization_id is null)
     or (v.id='00000000-0000-4000-a000-000000004612' and v.slug='ci-venue-dual' and v.name='CI Dual Venue'
       and v.description='Synthetic CI dual profile' and v.website='https://dual.example.invalid' and v.organization_id='00000000-0000-4000-a000-000000004601')
     or (v.id='00000000-0000-4000-a000-000000004613' and v.slug='ci-venue-sparse' and v.name='CI Sparse Venue'

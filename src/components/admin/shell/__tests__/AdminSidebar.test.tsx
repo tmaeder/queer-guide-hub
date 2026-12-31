@@ -170,7 +170,7 @@ describe('AdminSidebar', () => {
     };
     at('/admin/x/deep');
     expect(screen.getByTitle('0 records')).toHaveTextContent('0');
-    expect(screen.getByTitle('About 24,500 records')).toHaveTextContent('24.5K');
+    expect(screen.getByTitle('About 24,500 records')).toHaveTextContent('≈24.5K');
     expect(screen.getByRole('link', { name: 'Deep' })).toHaveAccessibleDescription(
       'About 24,500 records',
     );

@@ -3836,18 +3836,18 @@ label a:hover {
 
 .knowledge-personality-overview > :first-child,
 .knowledge-personality-name,
-.knowledge-personality-portrait:has(img),
-.knowledge-personality-portrait img {
-  align-self: start;
-  height: auto;
-  aspect-ratio: auto;
-}
-
 .knowledge-personality-meta,
 .knowledge-personality-summary,
 .knowledge-personality-fields {
   min-width: 0;
   grid-column: 1 / -1;
+}
+
+.knowledge-personality-portrait:has(img),
+.knowledge-personality-portrait img {
+  align-self: start;
+  height: auto;
+  aspect-ratio: auto;
 }
 
 .knowledge-personality-hero {

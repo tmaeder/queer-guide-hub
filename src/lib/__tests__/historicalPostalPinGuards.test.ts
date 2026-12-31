@@ -258,6 +258,16 @@ it('retains the original reviewed event and organization location replay tests o
       { relation: 'events', digest: 'bd94004773612365d793b4e066fe0582' },
       { relation: 'organizations', digest: 'ac7673b75252afcf71939aeb06ce4f32' },
     ]);
+    await db.exec(migration('20261231091650_guard_rounded_reviewed_locations'));
+    const replay = read(
+      'src/lib/__tests__/fixtures/protect_reviewed_event_and_organization_locations.sql',
+    );
+    await db.exec(replay);
+    await db.exec(
+      replay
+        .replaceAll('set latitude=y,longitude=x;', 'set latitude=y+0.000001,longitude=x-0.000001;')
+        .replaceAll('abs(latitude-y)>0.000001', 'abs(latitude-y-0.000001)>0.0000001'),
+    );
   });
 }, 60_000);
 

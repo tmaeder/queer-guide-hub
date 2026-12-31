@@ -102,11 +102,13 @@ export default function AlertsTab() {
       header: 'Detail',
       cellClassName: 'align-top max-w-[380px]',
       render: (a) => (
-        <div className="text-xs2 font-mono space-x-4 break-words">
-          {Object.entries(a.detail).map(([k, v]) => (
-            <span key={k}>
+        <div className="text-xs2 font-mono space-y-1 break-words">
+          {Object.entries(a.detail ?? {}).map(([k, v]) => (
+            <span className="block" key={k}>
               <span className="text-muted-foreground">{k}:</span>{' '}
-              <span className="text-foreground">{String(v)}</span>
+              <span className="text-foreground whitespace-pre-wrap [overflow-wrap:anywhere]">
+                {typeof v === 'object' ? JSON.stringify(v, null, 2) : String(v)}
+              </span>
             </span>
           ))}
         </div>
