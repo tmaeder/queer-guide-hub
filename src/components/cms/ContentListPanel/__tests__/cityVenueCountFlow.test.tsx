@@ -38,6 +38,14 @@ vi.mock('@/integrations/supabase/client', () => {
                   },
                 ]
               : [];
+          // Venue counts are exact HEAD requests per city (exactRelationCounts), not
+          // embedded `venues(count)` arrays: one venue in Tinytown.
+          const headCount = call.ops.some(
+            ([op, a]) => op === 'select' && (a[1] as { head?: boolean })?.head === true,
+          );
+          if (table === 'venues' && headCount)
+            return (res: (v: unknown) => unknown) =>
+              Promise.resolve({ data: null, error: null, count: 1 }).then(res);
           return (res: (v: unknown) => unknown) =>
             Promise.resolve({ data: rows, error: null, count: rows.length }).then(res);
         }
