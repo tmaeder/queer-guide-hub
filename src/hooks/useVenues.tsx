@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { hashKey, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
+import { withLinkedVenueCityNames } from '@/hooks/withLinkedCityNames';
 import { untypedRpc } from '@/integrations/supabase/untyped';
 import type { Database } from '@/integrations/supabase/types';
 import { calculateDistanceKm } from '@/utils/calculateDistance';
@@ -122,8 +123,9 @@ export async function fetchVenuesPage(
         relevance_score: r.score,
       })) as Venue[];
 
-      if (!withTotal) return { venues: processed, count: null, hasMore: all.length > pageSize };
-      return { venues: processed, count: rows[0]?.total_count ?? processed.length };
+      const named = await withLinkedVenueCityNames(processed);
+      if (!withTotal) return { venues: named, count: null, hasMore: all.length > pageSize };
+      return { venues: named, count: rows[0]?.total_count ?? named.length };
     } catch (rpcErr) {
       // Fall through to legacy path if RPC is unavailable.
 
@@ -280,7 +282,7 @@ export async function fetchVenuesPage(
   }
 
   return {
-    venues: processedVenues as Venue[],
+    venues: await withLinkedVenueCityNames(processedVenues as Venue[]),
     count: typeof count === 'number' ? count : null,
     hasMore,
   };
