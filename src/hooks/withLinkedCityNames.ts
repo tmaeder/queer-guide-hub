@@ -33,7 +33,10 @@ function eligible(
  * Never fill absent/hidden location text or override conflicting source names.
  */
 export async function withLinkedCityNames<T extends LinkedCityRow>(rows: T[]): Promise<T[]> {
-  const ids = [...new Set(rows.filter(eligible).map((row) => row.city_id))].slice(0, 400);
+  const ids = [...new Set(rows.flatMap((row) => (eligible(row) ? [row.city_id] : [])))].slice(
+    0,
+    400,
+  );
   if (ids.length === 0) return rows;
   const names = new Map<string, { name: string; country_id: string | null }>();
   const batches = Array.from({ length: Math.ceil(ids.length / 100) }, (_, i) =>

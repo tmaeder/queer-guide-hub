@@ -20,6 +20,7 @@ import { calculateDistanceKm } from '@/utils/calculateDistance';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Sentry from '@/lib/sentryClient';
 import { supabase } from '@/integrations/supabase/client';
+import { withLinkedCityNames } from '@/hooks/withLinkedCityNames';
 import { untypedFrom } from '@/integrations/supabase/untyped';
 import type { ExploreMapFilters, LayerType } from '@/hooks/useExploreMapData';
 import { isOpenNow } from '@/utils/openingHours';
@@ -350,7 +351,7 @@ async function fetchVenuesInBbox(
 }
 
 const EVENT_POINT_COLUMNS =
-  'id, slug, title, start_date, end_date, event_type, is_featured, images, liveness_status, trust_score, latitude, longitude, city';
+  'id, slug, title, start_date, end_date, event_type, is_featured, images, liveness_status, trust_score, latitude, longitude, city, city_id, country_id, is_public, safety_gated, gated_location_private';
 
 /**
  * Future events inside `bbox`, filtered on the server.
@@ -421,7 +422,7 @@ export async function fetchEventsInBbox(
   if (a.error) throw a.error;
   if (b.error) throw b.error;
   const seen = new Set<string>();
-  const data = [...((a.data ?? []) as unknown[]), ...((b.data ?? []) as unknown[])].filter(
+  const merged = [...((a.data ?? []) as unknown[]), ...((b.data ?? []) as unknown[])].filter(
     (row) => {
       const id = String((row as { id: unknown }).id);
       if (seen.has(id)) return false;
@@ -429,6 +430,9 @@ export async function fetchEventsInBbox(
       return true;
     },
   ) as Record<string, unknown>[];
+  const data = await withLinkedCityNames(
+    merged as (Record<string, unknown> & { city?: string | null; city_id?: string | null })[],
+  );
 
   // Keep only events with a usable location inside the bbox.
   const rows = (data ?? [])
