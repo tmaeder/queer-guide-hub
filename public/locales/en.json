@@ -427,7 +427,9 @@
       "view": "View",
       "reviewerNotes": "Reviewer notes",
       "allSubmissions": "All my submissions",
-      "shareToChat": "Share to chat"
+      "shareToChat": "Share to chat",
+      "openTrip": "Open trip",
+      "viewEvent": "View event"
     },
     "openInbox": "Open inbox",
     "markAlertsRead": "Mark alerts read",
@@ -510,7 +512,25 @@
       },
       "scope": "Received and sent mail",
       "sent": "Sent",
-      "loadError": "Messages could not load. Try again."
+      "loadError": "Messages could not load. Try again.",
+      "reply": "Reply",
+      "send": "Send",
+      "to": "To: {{address}}",
+      "noContent": "(No content)",
+      "attachments_one": "Attachments ({{count}})",
+      "attachments_other": "Attachments ({{count}})",
+      "attachmentDownloadFailed": "Download failed. Try again.",
+      "attachment": "Attachment",
+      "downloadAttachment": "Download {{name}}",
+      "previewLoading": "Loading preview…",
+      "previewFailed": "Preview failed. Download the file instead.",
+      "previewOf": "Preview of {{name}}, page {{page}}",
+      "previewPrev": "Previous page",
+      "previewPage": "Page {{page}} of {{total}}",
+      "previewNext": "Next page",
+      "notFound": "Email not found.",
+      "replyTo": "Reply to",
+      "replyPlaceholder": "Write your reply…"
     },
     "newCount": "{{count}} new",
     "groupNew": "New",
@@ -547,7 +567,10 @@
       "failed": "Alerts could not be deleted."
     },
     "deleteAlert": "Delete {{title}}",
-    "deleteAlertFailed": "The alert could not be deleted."
+    "deleteAlertFailed": "The alert could not be deleted.",
+    "loading": "Loading…",
+    "empty": "Nothing new yet",
+    "notificationSettings": "Notification settings"
   },
   "eventTypes": {
     "party": "Party",
@@ -1910,7 +1933,10 @@
       "alsoPublishes": "Also publishes news",
       "alsoSells": "Also sells online",
       "audience": "For",
-      "languages": "Languages"
+      "languages": "Languages",
+      "sharedMobilityValue_one": "About {{count}} within {{radius}} m",
+      "sharedMobilityValue_other": "About {{count}} within {{radius}} m",
+      "sharedMobilityAge": "{{minutes}} min ago · {{source}}"
     },
     "rating": {
       "hint": "How was your visit? Give this place 0–5 rainbows. Your rating is public.",
@@ -2443,7 +2469,11 @@
         "news": "news"
       },
       "preferences": "Travel preferences",
-      "visibility": "Travel visibility"
+      "visibility": "Travel visibility",
+      "trips": "Trips",
+      "allTrips": "All trips",
+      "past": "Past",
+      "noTrips": "No trips yet."
     },
     "dating": {
       "thisMember": "this member",
@@ -2673,11 +2703,17 @@
           "title": "Fork a public trip",
           "description": "Real itineraries from other QG travelers.",
           "cta": "Open Discover"
+        },
+        "travel": {
+          "title": "Find travel ideas",
+          "description": "Matched destinations, events and stays to start from.",
+          "cta": "Open Travel"
         }
       },
       "discoverEyebrow": "From real travelers",
       "discoverTitle": "Recent public trips",
-      "discoverCta": "Open Discover"
+      "discoverCta": "Open Discover",
+      "travelCta": "Open Travel"
     },
     "next": {
       "live": "Active now",
@@ -2780,14 +2816,23 @@
         "caution": "Check local conditions",
         "danger": "High-risk destination on this trip"
       },
-      "activeToday": "Active · Today"
+      "activeToday": "Active · Today",
+      "unpin": "Unpin from active",
+      "pin": "Set as active trip",
+      "viewToday": "View today",
+      "untitled": "Untitled trip"
     },
     "toast": {
       "created": "Trip created",
       "createdDescription": "Start adding destinations.",
       "deleted": "Trip deleted",
       "deletedDescription": "\"{{title}}\" was removed.",
-      "error": "Something went wrong"
+      "error": "Something went wrong",
+      "unpinned": "Trip unpinned",
+      "pinned": "Trip pinned",
+      "unpinnedDescription": "No longer your active trip.",
+      "pinnedDescription": "{{title}} is now your active trip.",
+      "notDeleted": "Only the trip owner can delete this trip."
     },
     "dialog": {
       "create": {
@@ -2827,7 +2872,10 @@
       "travelBuddiesNoCity": "Let other travellers on this trip find you",
       "saveOfflineAria": "Save trip for offline use",
       "savedOffline": "Saved for offline use",
-      "savedOfflineDescription": "Open Today to view your itinerary and reservations offline."
+      "savedOfflineDescription": "Open Today to view your itinerary and reservations offline.",
+      "offlineSaved": "Saved",
+      "saveOffline": "Offline",
+      "booklet": "Booklet"
     },
     "share": {
       "title": "Share this trip",
@@ -2857,7 +2905,8 @@
       "icalCopied": "Calendar URL copied",
       "icalAria": "Copy calendar subscription URL",
       "lastViewedAt": "Last viewed {{date}}",
-      "views7d": "{{count}} in the last 7 days"
+      "views7d": "{{count}} in the last 7 days",
+      "memberAndLinkDescription": "Invite a Queer Guide member or create a share link."
     },
     "itinerary": {
       "add": "Add",
@@ -2913,7 +2962,8 @@
       "showAttractions": "Attractions",
       "showEvents": "Events",
       "suggestedVenue": "Suggested venue",
-      "eventOn": "Event · {{date}}"
+      "eventOn": "Event · {{date}}",
+      "tripMap": "Trip map"
     },
     "safety": {
       "emptyTitle": "No safety info yet",
@@ -3190,7 +3240,12 @@
       "packing": "Packing",
       "collaborate": "Collaborate",
       "journal": "Journal",
-      "buildDays": "Build the days"
+      "buildDays": "Build the days",
+      "places": "Places",
+      "suggestions": "Suggestions",
+      "ai": "AI plan",
+      "documents": "Documents",
+      "chat": "Chat"
     },
     "today": {
       "offlineBanner": "You're offline. Showing your last-saved itinerary.",
@@ -3265,7 +3320,11 @@
       "addedTitle": "Added to {{trip}}",
       "addedDescription": "{{name}} is waiting in Unscheduled.",
       "unscheduled": "Waiting to be scheduled",
-      "undoFailed": "Could not undo the addition"
+      "undoFailed": "Could not undo the addition",
+      "mismatchBoth": "Your trip “{{trip}}” is {{tripDates}} in {{tripPlace}}. This is {{entityDates}} in {{entityPlace}}.",
+      "mismatchDates": "Your trip “{{trip}}” is {{tripDates}}. This is {{entityDates}}.",
+      "mismatchPlace": "Your trip “{{trip}}” is in {{tripPlace}}. This is in {{entityPlace}}.",
+      "mismatchCountry": "Your trip “{{trip}}” is in a different country."
     },
     "workspace": {
       "sections": "Trip workspace",
@@ -3541,7 +3600,11 @@
         "accommodation": "Accommodation",
         "transport": "Transport",
         "other": "Other"
-      }
+      },
+      "eyebrow": "New place",
+      "nearbyTab": "Suggested",
+      "nearbyEmpty": "No suggestions right now. Try search instead.",
+      "nearbyNoSeed": "Add a venue or event to your trip first, then we can suggest similar places."
     },
     "addTo": {
       "tripFallback": "trip",
@@ -3562,7 +3625,9 @@
       "tripTitlePlaceholder": "e.g. Pride Week Berlin 2026",
       "startDate": "Start Date",
       "endDate": "End Date",
-      "createAndAdd": "Create & Add"
+      "createAndAdd": "Create & Add",
+      "missingGeoTitle": "Add a city first",
+      "missingGeoDesc": "This place is missing city or country data. Open the full trip planner to start a trip from a city."
     },
     "notes": {
       "updatedToast": "Note updated",
@@ -3745,7 +3810,9 @@
       "from": "Invited by {{name}}",
       "accept": "Accept invitation",
       "decline": "Decline invitation",
-      "plans": "Open plans"
+      "plans": "Open plans",
+      "explainer": "Invite an existing Queer Guide member by username. They choose whether to join. Email follows their preferences.",
+      "review": "Choose whether to join a trip. Opening this page does not accept an invitation."
     },
     "localContext": {
       "explore": "See the neighborhood"
@@ -3843,7 +3910,28 @@
       "regenerate": "Regenerate recap",
       "favouriteDay": "Fullest day: {{date}}",
       "generatedAt": "Generated {{date}}"
-    }
+    },
+    "timeline": {
+      "today": "Today",
+      "toggleMap": "Toggle day map",
+      "addToSlot": "Add to {{slot}}",
+      "more": "More tools"
+    },
+    "travelIdeas": "Travel ideas",
+    "planFromHere": {
+      "cta": "Plan a trip from here"
+    },
+    "travelBuddies": {
+      "title": "Travel buddies for this trip"
+    },
+    "quietAdd": {
+      "add": "Add to a trip"
+    },
+    "news": {
+      "empty": "No recent news for these destinations.",
+      "heading": "Recent news from your destinations"
+    },
+    "backToPlanner": "Back to itinerary"
   },
   "help": {
     "affiliation": {
@@ -4302,6 +4390,14 @@
     },
     "sectionError": {
       "title": "This section could not load"
+    },
+    "yourLines": {
+      "reasonInterest": "Matches your interests",
+      "reasonCity": "Near you",
+      "title": "Your lines",
+      "description": "Places and things you looked at recently.",
+      "reasonFeatured": "Worth a look",
+      "reasonIn": "In {{city}}"
     }
   },
   "header": {
@@ -7220,7 +7316,25 @@
       "exploreCommunity": "Community and local supporters",
       "exploreCommunityNote": "Meet people and support queer-owned work.",
       "exploreNearby": "Nearby and similar destinations",
-      "exploreNearbyNote": "Continue from here without repeating the main guide."
+      "exploreNearbyNote": "Continue from here without repeating the main guide.",
+      "transit": {
+        "lastTram": "Last tram",
+        "lastMetro": "Last metro",
+        "lastTrain": "Last train",
+        "lastBus": "Last bus",
+        "lastFerry": "Last ferry",
+        "weeknight": "Sun–Thu",
+        "weekend": "Fri & Sat",
+        "allNightLines_one": "{{nights}}: {{count}} line until {{time}}",
+        "allNightLines_other": "{{nights}}: {{count}} lines until {{time}}",
+        "allNightNone": "{{nights}}: none",
+        "allNight": "All-night service",
+        "onTime": "On time after 23:00",
+        "onTimeValue": "{{pct}}% of tram and bus departures, measured {{period}}",
+        "heading": "Late night",
+        "validUntil": "valid until {{date}}",
+        "punctualitySource": "Punctuality: Stadt Zürich open data (VBZ); night lines not covered"
+      }
     },
     "empty": "No cities are currently listed.",
     "emptyFiltered": "Try removing a filter or clearing the search.",
@@ -7306,6 +7420,13 @@
         "one": "Pick a second city to compare.",
         "zero": "Pick two cities to compare them side by side."
       }
+    },
+    "opening": {
+      "visit": "Ideas for your visit",
+      "description": "Find queer places to go, events to plan around, and city guides for your next trip.",
+      "upcoming": "Cities with something coming up",
+      "events_one": "{{count}} upcoming event",
+      "events_other": "{{count}} upcoming events"
     }
   },
   "pride": {
@@ -7788,6 +7909,29 @@
       "conversationTitle": "Delete this conversation?",
       "conversationBody": "The history is deleted for you only. The other people keep it. If a new message arrives, the conversation shows up again with only that message.",
       "conversationBodyNamed": "The history is deleted for you only. {{name}} keeps it. If a new message arrives, the conversation shows up again with only that message."
+    },
+    "itinerary": {
+      "reject": "Reject",
+      "added": "Added to trip",
+      "untitled": "Forwarded booking",
+      "pending": "Pending: arrived at your forwarding address.",
+      "approve": "Approve",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "addToTrip": "Add to a trip",
+      "noTrips": "No trips yet",
+      "forwardHere": "Forward bookings here",
+      "claimFirst": "Claim a username to get your forwarding address.",
+      "claimLink": "Choose a username",
+      "forwardHint": "Booking.com, Airbnb, Lufthansa and more. Each booking needs your approval before it is saved."
+    },
+    "image": {
+      "uploading": "Uploading…",
+      "add": "Add photo",
+      "view": "View photo",
+      "alt": "Photo",
+      "remove": "Remove image",
+      "ready": "Add a caption or send"
     }
   },
   "newsDetail": {
@@ -8212,7 +8356,11 @@
       "people": "People"
     },
     "plans": {
-      "trips": "Your trips"
+      "trips": "Your trips",
+      "sections": {
+        "calendar": "Calendar"
+      },
+      "description": "Your commitments, queer calendar and trips."
     },
     "progress": {
       "description": "Missions, level, streaks and recognition. Visible only to you."
@@ -8224,7 +8372,8 @@
       "progressEmpty": "No open missions.",
       "nextMission": "Next mission",
       "post": "Post"
-    }
+    },
+    "moreSections": "More in your Hub"
   },
   "city": {
     "rights": {
@@ -8252,11 +8401,20 @@
     "friendsGoing": "friends going",
     "going": "going",
     "friendsSaved": "friends saved",
-    "inTrips": "in trips"
+    "inTrips": "in trips",
+    "onBluesky": {
+      "hide": "Hide",
+      "title": "On Bluesky",
+      "view": "View on Bluesky"
+    }
   },
   "discovery": {
     "nextLeg": {
-      "risk": "Legal risk"
+      "risk": "Legal risk",
+      "heading": "Next leg from here",
+      "short": "< 2h flight",
+      "medium": "2–5h flight",
+      "long": "5h+ flight"
     },
     "similar": {
       "reason": "Picked for similar descriptions, tags and places."
@@ -8264,6 +8422,9 @@
     "byTag": {
       "reason": "Ranked by how many tags they share with this page.",
       "shared": "{{count}} shared tags"
+    },
+    "personalities": {
+      "seeAll": "See all"
     }
   },
   "safety": {
@@ -9007,7 +9168,10 @@
       "unused": "Unused",
       "withImage": "Illustrated",
       "reset": "Reset filters",
-      "includeAdult": "Include 18+ terms"
+      "includeAdult": "Include 18+ terms",
+      "usage": "Usage",
+      "kindConcept": "Terms",
+      "kindDescriptor": "Labels"
     },
     "letters": {
       "label": "Jump to a letter",
@@ -9166,7 +9330,14 @@
       "relatedTerms": "Related terms",
       "factTopic": "Topic",
       "factTaggedItems": "Tagged items",
-      "everythingTaggedBodyFormatted": "{{formattedCount}} items across the guide carry this tag."
+      "everythingTaggedBodyFormatted": "{{formattedCount}} items across the guide carry this tag.",
+      "organizations": "Organisations",
+      "seeAllOrganizations": "See all organisations",
+      "atPublisher": "At {{publisher}} ↗",
+      "externalArticle": "External article ↗",
+      "readAtPublisher": "{{title}}, at {{publisher}} (opens in a new tab)",
+      "readExternal": "{{title}} (opens in a new tab)",
+      "relatedCatalogue": "Related content"
     },
     "flagWall": {
       "eyebrow": "Symbols",
@@ -9320,7 +9491,10 @@
     },
     "myths": {
       "eyebrow": "Check the facts"
-    }
+    },
+    "filterPlaceholder": "Choose tags…",
+    "filterSearch": "Search tags…",
+    "filterEmpty": "No matching tags"
   },
   "village": {
     "eyebrow": "District · Green line",
@@ -9577,7 +9751,14 @@
     },
     "backToPersonalities": "← Personalities",
     "competedAs": "as {{name}}",
-    "backToHub": "Back to all competitions"
+    "backToHub": "Back to all competitions",
+    "map": {
+      "viewProfile": "View profile",
+      "noWebgl": "The map needs WebGL, which this browser does not have. The roster below lists every entrant.",
+      "label": "Map of entrants by hometown",
+      "shown": "{{n}} entrants on the map",
+      "unmapped": "{{n}} not shown: no hometown coordinates on file"
+    }
   },
   "styleguide": {
     "metaTitle": "Editorial styleguide and tone of voice",
@@ -10068,6 +10249,20 @@
       "label": "Highlights",
       "from": "From {{when}}",
       "all": "All festivals"
+    },
+    "interests": {
+      "label": "Filters",
+      "activities": "Activities",
+      "active": "Active filters",
+      "clear": "Clear filters",
+      "eventsOnly": "events only",
+      "groups": "Who it’s for",
+      "remove": "Remove {{filter}}"
+    },
+    "empty": {
+      "add": "Add a place",
+      "filtered": "Nothing listed for these choices yet.",
+      "none": "Nothing listed for {{where}} yet."
     }
   },
   "emailPreferences": {
@@ -10815,6 +11010,16 @@
       "accessibility": "Accessibility",
       "openMap": "Open on map",
       "overview": "Overview"
+    },
+    "landmarkKind": {
+      "beach": "Beach",
+      "other": "Place",
+      "park": "Park",
+      "monument": "Monument",
+      "memorial": "Memorial",
+      "building": "Building",
+      "viewpoint": "Viewpoint",
+      "landmark": "Landmark"
     }
   },
   "stiGuide": {
@@ -11480,6 +11685,14 @@
       "save": "Save",
       "dismiss": "Not now",
       "budget": "Make this price range your default? It will apply to future searches."
+    },
+    "chips": {
+      "yours": "Yours",
+      "groupLabel": "Your saved preferences",
+      "tapOff": "Applied: tap to turn off for this session",
+      "tapOn": "Off for this session: tap to apply",
+      "options": "Options for {{label}}",
+      "edit": "Edit in settings"
     }
   },
   "observances": {
@@ -11547,6 +11760,32 @@
       "calendar": "Awareness calendar",
       "sources": "Sources and further reading",
       "browseEvents": "Browse linked events"
+    }
+  },
+  "score": {
+    "levelUp": {
+      "title": "Level {{level}} reached",
+      "body": "You reached {{tier}}."
+    }
+  },
+  "places": {
+    "social": {
+      "friendsSaved_one": "{{count}} friend saved this",
+      "friendsSaved_other": "{{count}} friends saved this",
+      "friendsSavedTooltip": "Saved by people you follow",
+      "tripUsage_one": "in {{count}} trip",
+      "tripUsage_other": "in {{count}} trips",
+      "tripUsageTooltip": "Added to public trips"
+    }
+  },
+  "friends": {
+    "toast": {
+      "accepted": "Friend request accepted.",
+      "acceptFailed": "Could not accept the friend request.",
+      "declined": "Friend request declined.",
+      "declineFailed": "Could not decline the friend request.",
+      "sent": "Friend request sent.",
+      "sendFailed": "Could not send the friend request."
     }
   }
 }

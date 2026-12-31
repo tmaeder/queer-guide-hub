@@ -883,11 +883,17 @@
           "title": "Öffentliche Reise kopieren",
           "description": "Echte Reisepläne von anderen QG-Reisenden.",
           "cta": "„Route bauen“ öffnen"
+        },
+        "travel": {
+          "title": "Reiseideen finden",
+          "description": "Passende Ziele, Veranstaltungen und Unterkünfte für den Anfang.",
+          "cta": "Reisen öffnen"
         }
       },
       "discoverEyebrow": "Von echten Reisenden",
       "discoverTitle": "Neueste öffentliche Reisen",
-      "discoverCta": "„Route bauen“ öffnen"
+      "discoverCta": "„Route bauen“ öffnen",
+      "travelCta": "Reisen öffnen"
     },
     "filteredEmpty": {
       "title": "Keine Reisen gefunden",
@@ -970,14 +976,23 @@
         "caution": "Lokale Bedingungen prüfen",
         "danger": "Hochrisiko-Ziel auf dieser Reise"
       },
-      "activeToday": "Aktiv · Heute"
+      "activeToday": "Aktiv · Heute",
+      "unpin": "Nicht mehr als aktive Reise",
+      "pin": "Als aktive Reise festlegen",
+      "viewToday": "Heute ansehen",
+      "untitled": "Reise ohne Titel"
     },
     "toast": {
       "created": "Reise erstellt",
       "createdDescription": "Füge jetzt Reiseziele hinzu.",
       "deleted": "Reise gelöscht",
       "deletedDescription": "\"{{title}}\" wurde entfernt.",
-      "error": "Etwas ist schiefgelaufen"
+      "error": "Etwas ist schiefgelaufen",
+      "unpinned": "Reise nicht mehr angeheftet",
+      "pinned": "Reise angeheftet",
+      "unpinnedDescription": "Das ist nicht mehr deine aktive Reise.",
+      "pinnedDescription": "{{title}} ist jetzt deine aktive Reise.",
+      "notDeleted": "Nur wer die Reise erstellt hat, kann sie löschen."
     },
     "dialog": {
       "create": {
@@ -1017,7 +1032,10 @@
       "travelBuddiesNoCity": "[DE] Let other travellers on this trip find you",
       "saveOfflineAria": "Reise offline speichern",
       "savedOffline": "Für die Offline-Nutzung gespeichert",
-      "savedOfflineDescription": "Öffne Heute, um deinen Reiseplan und deine Buchungen offline anzusehen."
+      "savedOfflineDescription": "Öffne Heute, um deinen Reiseplan und deine Buchungen offline anzusehen.",
+      "offlineSaved": "Gespeichert",
+      "saveOffline": "Offline",
+      "booklet": "Reiseheft"
     },
     "share": {
       "title": "Reise teilen",
@@ -1047,7 +1065,8 @@
       "icalCopied": "Kalender-Link kopiert",
       "icalAria": "Link zum Kalender-Abo kopieren",
       "lastViewedAt": "Zuletzt angesehen: {{date}}",
-      "views7d": "{{count}} in den letzten 7 Tagen"
+      "views7d": "{{count}} in den letzten 7 Tagen",
+      "memberAndLinkDescription": "Lade ein Queer-Guide-Mitglied ein oder erstelle einen Link zum Teilen."
     },
     "itinerary": {
       "add": "Hinzufügen",
@@ -1103,7 +1122,8 @@
       "showAttractions": "Attraktionen",
       "showEvents": "Events",
       "suggestedVenue": "Vorschlag",
-      "eventOn": "Event · {{date}}"
+      "eventOn": "Event · {{date}}",
+      "tripMap": "Reisekarte"
     },
     "safety": {
       "emptyTitle": "Noch keine Sicherheitsinfos",
@@ -1380,7 +1400,12 @@
       "packing": "Packliste",
       "collaborate": "Zusammenarbeit",
       "journal": "Tagebuch",
-      "buildDays": "Tage planen"
+      "buildDays": "Tage planen",
+      "places": "Orte",
+      "suggestions": "Vorschläge",
+      "ai": "KI-Plan",
+      "documents": "Dokumente",
+      "chat": "Chat"
     },
     "today": {
       "offlineBanner": "Offline — zeigt deinen zuletzt gespeicherten Reiseplan.",
@@ -1455,7 +1480,11 @@
       "addedTitle": "Zu {{trip}} hinzugefügt",
       "addedDescription": "{{name}} wartet unter Nicht eingeplant.",
       "unscheduled": "Wartet auf Einplanung",
-      "undoFailed": "Hinzufügen konnte nicht rückgängig gemacht werden"
+      "undoFailed": "Hinzufügen konnte nicht rückgängig gemacht werden",
+      "mismatchBoth": "Deine Reise „{{trip}}“: {{tripDates}}, {{tripPlace}}. Das hier: {{entityDates}}, {{entityPlace}}.",
+      "mismatchDates": "Deine Reise „{{trip}}“: {{tripDates}}. Das hier: {{entityDates}}.",
+      "mismatchPlace": "Deine Reise „{{trip}}“: {{tripPlace}}. Das hier: {{entityPlace}}.",
+      "mismatchCountry": "Deine Reise „{{trip}}“ ist in einem anderen Land."
     },
     "workspace": {
       "sections": "Reise-Arbeitsbereich",
@@ -1731,7 +1760,11 @@
         "accommodation": "Unterkunft",
         "transport": "Transport",
         "other": "Sonstiges"
-      }
+      },
+      "eyebrow": "Neuer Ort",
+      "nearbyTab": "Vorschläge",
+      "nearbyEmpty": "Gerade keine Vorschläge. Nutze die Suche.",
+      "nearbyNoSeed": "Füge zuerst einen Ort oder eine Veranstaltung hinzu, dann können wir Ähnliches vorschlagen."
     },
     "addTo": {
       "tripFallback": "Reise",
@@ -1752,7 +1785,9 @@
       "tripTitlePlaceholder": "z. B. Pride Week Berlin 2026",
       "startDate": "Startdatum",
       "endDate": "Enddatum",
-      "createAndAdd": "Erstellen & Hinzufügen"
+      "createAndAdd": "Erstellen & Hinzufügen",
+      "missingGeoTitle": "Erst eine Stadt hinzufügen",
+      "missingGeoDesc": "Bei diesem Ort fehlen Stadt oder Land. Öffne die Reiseplanung und starte mit einer Stadt."
     },
     "notes": {
       "updatedToast": "Notiz aktualisiert",
@@ -1955,7 +1990,9 @@
       "from": "Eingeladen von {{name}}",
       "accept": "Einladung annehmen",
       "decline": "Einladung ablehnen",
-      "plans": "Pläne öffnen"
+      "plans": "Pläne öffnen",
+      "explainer": "Lade ein Queer-Guide-Mitglied über den Benutzernamen ein. Die Person entscheidet selbst, ob sie mitmacht. E-Mails richten sich nach ihren Einstellungen.",
+      "review": "Entscheide, ob du bei einer Reise mitmachst. Das Öffnen dieser Seite nimmt keine Einladung an."
     },
     "localContext": {
       "explore": "Zum Viertel"
@@ -2053,7 +2090,28 @@
       "regenerate": "Rückblick neu erstellen",
       "favouriteDay": "Vollster Tag: {{date}}",
       "generatedAt": "Erstellt am {{date}}"
-    }
+    },
+    "timeline": {
+      "today": "Heute",
+      "toggleMap": "Tageskarte ein- oder ausblenden",
+      "addToSlot": "Hinzufügen: {{slot}}",
+      "more": "Weitere Werkzeuge"
+    },
+    "travelIdeas": "Reiseideen",
+    "planFromHere": {
+      "cta": "Von hier aus eine Reise planen"
+    },
+    "travelBuddies": {
+      "title": "Reisebegleitung für diese Reise"
+    },
+    "quietAdd": {
+      "add": "Zu einer Reise hinzufügen"
+    },
+    "news": {
+      "empty": "Keine aktuellen Nachrichten zu diesen Zielen.",
+      "heading": "Aktuelle Nachrichten von deinen Zielen"
+    },
+    "backToPlanner": "Zurück zum Reiseplan"
   },
   "help": {
     "title": "Hilfe & Krisen-Hotlines",
@@ -3119,7 +3177,10 @@
       "alsoPublishes": "Veröffentlicht auch Nachrichten",
       "alsoSells": "Verkauft auch online",
       "audience": "Für",
-      "languages": "Sprachen"
+      "languages": "Sprachen",
+      "sharedMobilityValue_one": "Etwa {{count}} im Umkreis von {{radius}} m",
+      "sharedMobilityValue_other": "Etwa {{count}} im Umkreis von {{radius}} m",
+      "sharedMobilityAge": "vor {{minutes}} Min. · {{source}}"
     },
     "rating": {
       "hint": "Wie war dein Besuch? Gib diesem Ort 0–5 Regenbögen. Deine Bewertung ist öffentlich.",
@@ -3652,7 +3713,11 @@
         "news": "News"
       },
       "preferences": "Reise-Vorlieben",
-      "visibility": "Sichtbarkeit der Reisen"
+      "visibility": "Sichtbarkeit der Reisen",
+      "trips": "Reisen",
+      "allTrips": "Alle Reisen",
+      "past": "Vergangen",
+      "noTrips": "Noch keine Reisen."
     },
     "dating": {
       "thisMember": "dieses Mitglied",
@@ -4050,6 +4115,14 @@
     },
     "sectionError": {
       "title": "Dieser Bereich konnte nicht geladen werden"
+    },
+    "yourLines": {
+      "reasonInterest": "Passt zu deinen Interessen",
+      "reasonCity": "In deiner Nähe",
+      "title": "Deine Linien",
+      "description": "Was du dir zuletzt angesehen hast.",
+      "reasonFeatured": "Einen Blick wert",
+      "reasonIn": "In {{city}}"
     }
   },
   "header": {
@@ -6993,7 +7066,25 @@
       "exploreCommunity": "Community und lokale Unterstützer*innen",
       "exploreCommunityNote": "Lerne Leute kennen und unterstütze queere Betriebe.",
       "exploreNearby": "Nahe und ähnliche Reiseziele",
-      "exploreNearbyNote": "Weiter von hier, ohne den Hauptguide zu wiederholen."
+      "exploreNearbyNote": "Weiter von hier, ohne den Hauptguide zu wiederholen.",
+      "transit": {
+        "lastTram": "Letzte Straßenbahn",
+        "lastMetro": "Letzte U-Bahn",
+        "lastTrain": "Letzter Zug",
+        "lastBus": "Letzter Bus",
+        "lastFerry": "Letzte Fähre",
+        "weeknight": "So–Do",
+        "weekend": "Fr & Sa",
+        "allNightLines_one": "{{nights}}: {{count}} Linie bis {{time}}",
+        "allNightLines_other": "{{nights}}: {{count}} Linien bis {{time}}",
+        "allNightNone": "{{nights}}: keine",
+        "allNight": "Nachtverkehr",
+        "onTime": "Pünktlich nach 23 Uhr",
+        "onTimeValue": "{{pct}} % der Tram- und Busabfahrten, gemessen {{period}}",
+        "heading": "Spätabends",
+        "validUntil": "gültig bis {{date}}",
+        "punctualitySource": "Pünktlichkeit: Open Data der Stadt Zürich (VBZ), ohne Nachtlinien"
+      }
     },
     "capital": "Hauptstadt",
     "regionalCapital": "Landeshauptstadt",
@@ -7059,6 +7150,13 @@
         "one": "Wähle eine zweite Stadt zum Vergleichen.",
         "zero": "Wähle zwei Städte, um sie nebeneinander zu vergleichen."
       }
+    },
+    "opening": {
+      "visit": "Ideen für deinen Besuch",
+      "description": "Finde queere Orte, Veranstaltungen und Städteguides für deine nächste Reise.",
+      "upcoming": "Städte, in denen bald etwas los ist",
+      "events_one": "{{count}} kommende Veranstaltung",
+      "events_other": "{{count}} kommende Veranstaltungen"
     }
   },
   "pride": {
@@ -7364,7 +7462,9 @@
       "view": "Ansehen",
       "reviewerNotes": "Prüfhinweise",
       "allSubmissions": "Alle meine Beiträge",
-      "shareToChat": "Im Chat teilen"
+      "shareToChat": "Im Chat teilen",
+      "openTrip": "Reise öffnen",
+      "viewEvent": "Veranstaltung ansehen"
     },
     "openInbox": "Posteingang öffnen",
     "markAlertsRead": "Hinweise als gelesen markieren",
@@ -7447,7 +7547,25 @@
       },
       "scope": "Empfangene und gesendete E-Mails",
       "sent": "Gesendet",
-      "loadError": "Nachrichten konnten nicht geladen werden. Bitte versuche es erneut."
+      "loadError": "Nachrichten konnten nicht geladen werden. Bitte versuche es erneut.",
+      "reply": "Antworten",
+      "send": "Senden",
+      "to": "An: {{address}}",
+      "noContent": "(Kein Inhalt)",
+      "attachments_one": "Anhänge ({{count}})",
+      "attachments_other": "Anhänge ({{count}})",
+      "attachmentDownloadFailed": "Herunterladen fehlgeschlagen. Versuch es noch einmal.",
+      "attachment": "Anhang",
+      "downloadAttachment": "{{name}} herunterladen",
+      "previewLoading": "Vorschau wird geladen…",
+      "previewFailed": "Die Vorschau geht nicht. Lade die Datei stattdessen herunter.",
+      "previewOf": "Vorschau von {{name}}, Seite {{page}}",
+      "previewPrev": "Vorherige Seite",
+      "previewPage": "Seite {{page}} von {{total}}",
+      "previewNext": "Nächste Seite",
+      "notFound": "E-Mail nicht gefunden.",
+      "replyTo": "Antwort an",
+      "replyPlaceholder": "Schreib deine Antwort…"
     },
     "newCount": "{{count}} neu",
     "groupNew": "Neu",
@@ -7484,7 +7602,10 @@
       "failed": "Alerts konnten nicht gelöscht werden."
     },
     "deleteAlert": "{{title}} löschen",
-    "deleteAlertFailed": "Der Alert konnte nicht gelöscht werden."
+    "deleteAlertFailed": "Der Alert konnte nicht gelöscht werden.",
+    "loading": "Wird geladen…",
+    "empty": "Noch nichts Neues",
+    "notificationSettings": "Benachrichtigungen einstellen"
   },
   "extension": {
     "signInGate": {
@@ -7719,6 +7840,29 @@
       "conversationTitle": "Diese Unterhaltung löschen?",
       "conversationBody": "Der Verlauf wird nur für dich gelöscht. Die anderen behalten ihn. Kommt eine neue Nachricht, erscheint die Unterhaltung wieder, nur mit dieser Nachricht.",
       "conversationBodyNamed": "Der Verlauf wird nur für dich gelöscht. {{name}} behält ihn. Kommt eine neue Nachricht, erscheint die Unterhaltung wieder, nur mit dieser Nachricht."
+    },
+    "itinerary": {
+      "reject": "Ablehnen",
+      "added": "Zur Reise hinzugefügt",
+      "untitled": "Weitergeleitete Buchung",
+      "pending": "Offen: an deiner Weiterleitungsadresse angekommen.",
+      "approve": "Annehmen",
+      "approved": "Angenommen",
+      "rejected": "Abgelehnt",
+      "addToTrip": "Zu einer Reise hinzufügen",
+      "noTrips": "Noch keine Reisen",
+      "forwardHere": "Buchungen hierhin weiterleiten",
+      "claimFirst": "Such dir einen Benutzernamen aus, dann bekommst du deine Weiterleitungsadresse.",
+      "claimLink": "Benutzernamen wählen",
+      "forwardHint": "Booking.com, Airbnb, Lufthansa und andere. Jede Buchung wird erst gespeichert, wenn du sie annimmst."
+    },
+    "image": {
+      "uploading": "Wird hochgeladen…",
+      "add": "Foto hinzufügen",
+      "view": "Foto ansehen",
+      "alt": "Foto",
+      "remove": "Bild entfernen",
+      "ready": "Schreib etwas dazu oder sende es ab"
     }
   },
   "newsDetail": {
@@ -8148,7 +8292,11 @@
       "people": "Leute"
     },
     "plans": {
-      "trips": "Deine Reisen"
+      "trips": "Deine Reisen",
+      "sections": {
+        "calendar": "Kalender"
+      },
+      "description": "Deine Termine, dein queerer Kalender und deine Reisen."
     },
     "progress": {
       "description": "Missionen, Level, Serien und Anerkennung. Nur für dich sichtbar."
@@ -8160,7 +8308,8 @@
       "progressEmpty": "Keine offenen Missionen.",
       "nextMission": "Nächste Mission",
       "post": "Posten"
-    }
+    },
+    "moreSections": "Mehr in deinem Hub"
   },
   "city": {
     "rights": {
@@ -8188,11 +8337,20 @@
     "friendsGoing": "Freund*innen gehen hin",
     "going": "gehen hin",
     "friendsSaved": "Freund*innen haben es gespeichert",
-    "inTrips": "in Reisen"
+    "inTrips": "in Reisen",
+    "onBluesky": {
+      "hide": "Ausblenden",
+      "title": "Auf Bluesky",
+      "view": "Auf Bluesky ansehen"
+    }
   },
   "discovery": {
     "nextLeg": {
-      "risk": "[DE] Legal risk"
+      "risk": "[DE] Legal risk",
+      "heading": "Von hier aus weiter",
+      "short": "< 2 Std. Flug",
+      "medium": "2–5 Std. Flug",
+      "long": "über 5 Std. Flug"
     },
     "similar": {
       "reason": "Ausgewählt wegen ähnlicher Beschreibungen, Tags und Orte."
@@ -8200,6 +8358,9 @@
     "byTag": {
       "reason": "Sortiert danach, wie viele Tags sie mit dieser Seite teilen.",
       "shared": "{{count}} gemeinsame Tags"
+    },
+    "personalities": {
+      "seeAll": "Alle ansehen"
     }
   },
   "safety": {
@@ -8943,7 +9104,10 @@
       "unused": "Ungenutzt",
       "withImage": "Bebildert",
       "reset": "Filter zurücksetzen",
-      "includeAdult": "Begriffe ab 18 einblenden"
+      "includeAdult": "Begriffe ab 18 einblenden",
+      "usage": "Verwendung",
+      "kindConcept": "Begriffe",
+      "kindDescriptor": "Bezeichnungen"
     },
     "letters": {
       "label": "Zu einem Buchstaben springen",
@@ -9102,7 +9266,14 @@
       "relatedTerms": "Verwandte Begriffe",
       "factTopic": "Thema",
       "factTaggedItems": "Markierte Einträge",
-      "everythingTaggedBodyFormatted": "{{formattedCount}} Einträge im Guide tragen diesen Tag."
+      "everythingTaggedBodyFormatted": "{{formattedCount}} Einträge im Guide tragen diesen Tag.",
+      "organizations": "Organisationen",
+      "seeAllOrganizations": "Alle Organisationen ansehen",
+      "atPublisher": "Bei {{publisher}} ↗",
+      "externalArticle": "Externer Artikel ↗",
+      "readAtPublisher": "{{title}}, bei {{publisher}} (öffnet in einem neuen Tab)",
+      "readExternal": "{{title}} (öffnet in einem neuen Tab)",
+      "relatedCatalogue": "Ähnliche Inhalte"
     },
     "flagWall": {
       "eyebrow": "Symbole",
@@ -9256,7 +9427,10 @@
     },
     "myths": {
       "eyebrow": "Fakten prüfen"
-    }
+    },
+    "filterPlaceholder": "Tags auswählen…",
+    "filterSearch": "Tags suchen…",
+    "filterEmpty": "Keine passenden Tags"
   },
   "village": {
     "eyebrow": "Viertel · Grüne Linie",
@@ -9515,7 +9689,14 @@
     },
     "backToPersonalities": "← Persönlichkeiten",
     "competedAs": "als {{name}}",
-    "backToHub": "Zurück zu allen Wettbewerben"
+    "backToHub": "Zurück zu allen Wettbewerben",
+    "map": {
+      "viewProfile": "Profil ansehen",
+      "noWebgl": "Die Karte braucht WebGL, das dieser Browser nicht hat. Die Liste unten zeigt alle Teilnehmenden.",
+      "label": "Karte der Teilnehmenden nach Heimatort",
+      "shown": "Teilnehmende auf der Karte: {{n}}",
+      "unmapped": "{{n}} nicht gezeigt: keine Koordinaten zum Heimatort vorhanden"
+    }
   },
   "styleguide": {
     "metaTitle": "Redaktioneller Styleguide und Tonalität",
@@ -10101,6 +10282,20 @@
       "label": "Highlights",
       "from": "Ab {{when}}",
       "all": "Alle Festivals"
+    },
+    "interests": {
+      "label": "Filter",
+      "activities": "Aktivitäten",
+      "active": "Aktive Filter",
+      "clear": "Filter zurücksetzen",
+      "eventsOnly": "nur Veranstaltungen",
+      "groups": "Für wen",
+      "remove": "{{filter}} entfernen"
+    },
+    "empty": {
+      "add": "Ort hinzufügen",
+      "filtered": "Für diese Auswahl gibt es noch nichts.",
+      "none": "Für {{where}} gibt es noch nichts."
     }
   },
   "emailPreferences": {
@@ -10848,6 +11043,16 @@
       "accessibility": "Barrierefreiheit",
       "openMap": "Auf der Karte öffnen",
       "overview": "Überblick"
+    },
+    "landmarkKind": {
+      "beach": "Strand",
+      "other": "Ort",
+      "park": "Park",
+      "monument": "Denkmal",
+      "memorial": "Gedenkstätte",
+      "building": "Gebäude",
+      "viewpoint": "Aussichtspunkt",
+      "landmark": "Sehenswürdigkeit"
     }
   },
   "stiGuide": {
@@ -11513,6 +11718,14 @@
       "save": "Speichern",
       "dismiss": "Nicht jetzt",
       "budget": "Diese Preisspanne als Standard verwenden? Sie gilt dann für künftige Suchen."
+    },
+    "chips": {
+      "yours": "Deine",
+      "groupLabel": "Deine gespeicherten Vorlieben",
+      "tapOff": "Aktiv: Tippen schaltet es für diese Sitzung aus",
+      "tapOn": "Für diese Sitzung aus: Tippen schaltet es ein",
+      "options": "Optionen für {{label}}",
+      "edit": "In den Einstellungen ändern"
     }
   },
   "observances": {
@@ -11580,6 +11793,32 @@
       "calendar": "Kalender der Aktionstage",
       "sources": "Quellen und weitere Informationen",
       "browseEvents": "Passende Veranstaltungen ansehen"
+    }
+  },
+  "score": {
+    "levelUp": {
+      "title": "Level {{level}} erreicht",
+      "body": "Du hast {{tier}} erreicht."
+    }
+  },
+  "places": {
+    "social": {
+      "friendsSaved_one": "Von {{count}} Person aus deinem Kreis gespeichert",
+      "friendsSaved_other": "Von {{count}} Personen aus deinem Kreis gespeichert",
+      "friendsSavedTooltip": "Gespeichert von Leuten, denen du folgst",
+      "tripUsage_one": "in {{count}} Reise",
+      "tripUsage_other": "in {{count}} Reisen",
+      "tripUsageTooltip": "In öffentlichen Reisen enthalten"
+    }
+  },
+  "friends": {
+    "toast": {
+      "accepted": "Freundschaftsanfrage angenommen.",
+      "acceptFailed": "Die Freundschaftsanfrage konnte nicht angenommen werden.",
+      "declined": "Freundschaftsanfrage abgelehnt.",
+      "declineFailed": "Die Freundschaftsanfrage konnte nicht abgelehnt werden.",
+      "sent": "Freundschaftsanfrage gesendet.",
+      "sendFailed": "Die Freundschaftsanfrage konnte nicht gesendet werden."
     }
   }
 }
