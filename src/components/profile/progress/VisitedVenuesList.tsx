@@ -49,17 +49,18 @@ export function VisitedVenuesList() {
               <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-2">
                 {city} · {list.length}
               </h3>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <ul className="flex flex-wrap gap-4">
                 {list.map((v) => (
                   <li
                     key={v.id}
-                    className="rounded-container overflow-hidden flex bg-surface-container"
+                    className="min-w-0 flex-1 basis-80 rounded-container overflow-hidden flex items-center bg-surface-container"
                   >
                     {v.images?.[0] && (
-                      <div
-                        className="w-20 h-20 shrink-0 bg-muted bg-contain bg-no-repeat bg-center"
-                        style={{ backgroundImage: `url(${toR2ImageUrl(v.images[0])})` }}
-                        aria-hidden
+                      <img
+                        src={toR2ImageUrl(v.images[0])}
+                        alt=""
+                        loading="lazy"
+                        className="h-auto max-h-20 w-auto max-w-[35%] shrink-0 rounded-element"
                       />
                     )}
                     <div className="p-4 min-w-0">
