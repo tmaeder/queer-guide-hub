@@ -166,19 +166,22 @@ test.describe('Marketplace — discovery surface', () => {
     ).toBeLessThanOrEqual(2);
   });
 
-  test('/marketplace cards link to listing details without outbound affiliate CTAs', async ({ page }) => {
+  test('/marketplace cards link to listing details without outbound affiliate CTAs', async ({
+    page,
+  }) => {
     await page.goto('/marketplace');
-    const listing = page
-      .locator('main h3')
-      .locator(LISTING_LINK_SELECTOR)
-      .first();
+    const listing = page.locator('main h3').locator(LISTING_LINK_SELECTOR).first();
     await expect(listing).toBeVisible({ timeout: 30_000 });
     await expect(page.locator('a[data-affiliate="true"]')).toHaveCount(0);
     const href = await listing.getAttribute('href');
     expect(href).toBeTruthy();
     const destination = new URL(href!, page.url()).href;
     // Curated rows may reorder between reading the URL and clicking.
-    await page.locator('main h3').locator(`a[href=${JSON.stringify(href)}]`).first().click();
+    await page
+      .locator('main h3')
+      .locator(`a[href=${JSON.stringify(href)}]`)
+      .first()
+      .click();
     await expect(page).toHaveURL(destination);
     await expect(page.locator('main h1')).toBeVisible({ timeout: 30_000 });
   });
@@ -252,7 +255,10 @@ test.describe('Marketplace — discovery surface', () => {
     page,
   }) => {
     await page.goto(directoryRoute('/marketplace/merchants/supergayunderwear.com'));
-    await page.waitForURL((url) => url.pathname.includes(directoryRoute('/organizations/supergayunderwear')), { timeout: 30_000 });
+    await page.waitForURL(
+      (url) => url.pathname.includes(directoryRoute('/organizations/supergayunderwear')),
+      { timeout: 30_000 },
+    );
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 30_000 });
   });
 

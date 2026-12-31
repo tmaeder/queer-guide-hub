@@ -4,36 +4,90 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 import { directoryFixtureSql } from './seed-directory-fixtures.mjs';
-import { directoryRoute, directoryName } from './directory-fixture-routes.mjs';
+import {
+  directoryRoute,
+  directoryName,
+  directoryVenueSlugOverride,
+} from './directory-fixture-routes.mjs';
 import { localDirectoryAdminSeedSql } from './local-directory-admin-seed.mjs';
 import { adminSeedSql } from './snapshot-fixtures.mjs';
 
 const env = {
-  QG_CI_LOCAL_ONLY: '1', QG_CI_LOCAL_DB_PORT: '54322',
+  QG_CI_LOCAL_ONLY: '1',
+  QG_CI_LOCAL_DB_PORT: '54322',
   DB_URL: 'postgresql://local:synthetic@127.0.0.1:54322/postgres',
   E2E_TAXONOMY_DB_URL: 'postgresql://local:synthetic@127.0.0.1:54322/postgres',
-  E2E_BASE_URL: 'http://127.0.0.1:4173', VITE_SUPABASE_URL: 'http://127.0.0.1:54321',
-  VITE_SEARCH_PROXY_URL: 'http://127.0.0.1:4175', VITE_ASSISTANT_URL: 'http://127.0.0.1:4176',
-  VITE_SUPABASE_ANON_KEY: 'synthetic', QG_CI_LOCAL_ANON_SHA256: createHash('sha256').update('synthetic').digest('hex'),
-  E2E_ADMIN_EMAIL: 'ci-admin@example.test', E2E_ADMIN_PASSWORD: 'a'.repeat(32),
+  E2E_BASE_URL: 'http://127.0.0.1:4173',
+  VITE_SUPABASE_URL: 'http://127.0.0.1:54321',
+  VITE_SEARCH_PROXY_URL: 'http://127.0.0.1:4175',
+  VITE_ASSISTANT_URL: 'http://127.0.0.1:4176',
+  VITE_SUPABASE_ANON_KEY: 'synthetic',
+  QG_CI_LOCAL_ANON_SHA256: createHash('sha256').update('synthetic').digest('hex'),
+  E2E_ADMIN_EMAIL: 'ci-admin@example.test',
+  E2E_ADMIN_PASSWORD: 'a'.repeat(32),
   CI_DIRECTORY_ADMIN_ID: '00000000-0000-4000-a000-000000004699',
 };
 
 test('local route mapping and fixture preflight are fail-closed, nightly real routes unchanged', () => {
-  for (const change of [{ QG_CI_LOCAL_ONLY: '' }, { DB_URL: 'postgres://db.example.invalid/postgres' },
-    { QG_CI_LOCAL_DB_PORT: '54323' }, { CI_DIRECTORY_ADMIN_ID: 'invalid' }, { PROD_DB_URL: 'synthetic' }])
+  for (const change of [
+    { QG_CI_LOCAL_ONLY: '' },
+    { DB_URL: 'postgres://db.example.invalid/postgres' },
+    { QG_CI_LOCAL_DB_PORT: '54323' },
+    { CI_DIRECTORY_ADMIN_ID: 'invalid' },
+    { PROD_DB_URL: 'synthetic' },
+  ])
     assert.throws(() => directoryFixtureSql({ ...env, ...change }));
-  for (const change of [{ QG_CI_LOCAL_ONLY: '' }, { E2E_BASE_URL: 'https://example.invalid' },
-    { VITE_SUPABASE_URL: 'https://example.invalid' }, { VITE_SEARCH_PROXY_URL: 'https://example.invalid' }])
+  for (const change of [
+    { QG_CI_LOCAL_ONLY: '' },
+    { E2E_BASE_URL: 'https://example.invalid' },
+    { VITE_SUPABASE_URL: 'https://example.invalid' },
+    { VITE_SEARCH_PROXY_URL: 'https://example.invalid' },
+  ])
     assert.throws(() => directoryRoute('/venues/le-mistral', { ...env, ...change }));
   assert.equal(directoryRoute('/venues/le-mistral', env), '/venues/ci-venue-rich');
-  assert.equal(directoryRoute('/venues/le-mistral', { E2E_BASE_URL: 'https://queer.guide' }), '/venues/le-mistral');
-  assert.equal(directoryRoute('/marketplace/merchants/supergayunderwear.com', env), '/marketplace/merchants/dual.example.invalid');
+  assert.equal(
+    directoryRoute('/venues/le-mistral', { E2E_BASE_URL: 'https://queer.guide' }),
+    '/venues/le-mistral',
+  );
+  assert.equal(
+    directoryRoute('/marketplace/merchants/supergayunderwear.com', env),
+    '/marketplace/merchants/dual.example.invalid',
+  );
   assert.equal(directoryName('demask.com', env), 'dual.example.invalid');
+  assert.throws(
+    () => directoryVenueSlugOverride({ ...env, E2E_VENUE_SLUG: 'scum-and-villainy-cantina' }),
+    /rich synthetic/,
+  );
+  assert.equal(
+    directoryVenueSlugOverride({ ...env, E2E_VENUE_SLUG: 'ci-venue-rich' }),
+    'ci-venue-rich',
+  );
+  assert.equal(
+    directoryVenueSlugOverride({
+      E2E_BASE_URL: 'https://queer.guide',
+      E2E_VENUE_SLUG: 'scum-and-villainy-cantina',
+    }),
+    'scum-and-villainy-cantina',
+  );
   const original = adminSeedSql();
   const actual = localDirectoryAdminSeedSql(env, original);
-  assert.equal(actual.replace("('ci-venue-rich','ci-venue-ordinary','ci-venue-dual','ci-venue-sparse')", "('scum-and-villainy-cantina','checkpoint-zuerich','demask','lehighton')").replace("where slug='ci-organization-dual'", "where slug='supergayunderwear'"), original);
-  assert.throws(() => localDirectoryAdminSeedSql(env, original.replace("where slug='supergayunderwear'", "where slug='changed'")), /anchor/);
+  assert.equal(
+    actual
+      .replace(
+        "('ci-venue-rich','ci-venue-ordinary','ci-venue-dual','ci-venue-sparse')",
+        "('scum-and-villainy-cantina','checkpoint-zuerich','demask','lehighton')",
+      )
+      .replace("where slug='ci-organization-dual'", "where slug='supergayunderwear'"),
+    original,
+  );
+  assert.throws(
+    () =>
+      localDirectoryAdminSeedSql(
+        env,
+        original.replace("where slug='supergayunderwear'", "where slug='changed'"),
+      ),
+    /anchor/,
+  );
   assert.throws(() => localDirectoryAdminSeedSql(env, original + original), /anchor/);
 });
 
@@ -65,24 +119,43 @@ test('independent synthetic controls use real admission trigger/RPC and anonymou
       create policy venue_base on venues for select to anon,authenticated using(review_status='approved' and not safety_gated);
       create policy org_base on organizations for select to anon,authenticated using(status='active' and not safety_gated);
     `);
-    const native = readFileSync(new URL('../../supabase/migrations/99991798623981_directory_access.sql', import.meta.url), 'utf8');
+    const native = readFileSync(
+      new URL('../../supabase/migrations/99991798623981_directory_access.sql', import.meta.url),
+      'utf8',
+    );
     const begin = native.indexOf('create table if not exists api_private.directory_decisions');
     const end = native.indexOf('-- This definer RPC bypasses table RLS');
     const adminStart = native.indexOf('create or replace function api_private.directory_admin');
     const adminEnd = native.indexOf('-- Bounds and ordering', adminStart);
     assert.ok(begin >= 0 && end > begin && adminStart >= 0 && adminEnd > adminStart);
-    await db.exec(native.slice(begin,end) + native.slice(adminStart,adminEnd));
+    await db.exec(native.slice(begin, end) + native.slice(adminStart, adminEnd));
     const sql = directoryFixtureSql(env);
-    assert.doesNotMatch(sql, /session_replication_role|supergayunderwear|scum-and-villainy|le-mistral|checkpoint-zuerich|demask|lehighton/);
+    assert.doesNotMatch(
+      sql,
+      /session_replication_role|supergayunderwear|scum-and-villainy|le-mistral|checkpoint-zuerich|demask|lehighton/,
+    );
     await db.exec(sql);
-    const before = (await db.query('select * from api_private.directory_decisions order by kind,entity_id')).rows;
-    assert.equal(before.length,5);
-    assert.ok(before.every(r => r.verdict==='supported' && r.revision===2));
+    const before = (
+      await db.query('select * from api_private.directory_decisions order by kind,entity_id')
+    ).rows;
+    assert.equal(before.length, 5);
+    assert.ok(before.every((r) => r.verdict === 'supported' && r.revision === 2));
     await db.exec(sql);
-    assert.deepEqual((await db.query('select * from api_private.directory_decisions order by kind,entity_id')).rows,before);
-    assert.equal((await db.query("select count(*)::int n from venues where slug='lehighton' and name='Existing'")).rows[0].n,1);
+    assert.deepEqual(
+      (await db.query('select * from api_private.directory_decisions order by kind,entity_id'))
+        .rows,
+      before,
+    );
+    assert.equal(
+      (
+        await db.query(
+          "select count(*)::int n from venues where slug='lehighton' and name='Existing'",
+        )
+      ).rows[0].n,
+      1,
+    );
     await db.exec("update venues set hours=null where slug='ci-venue-rich'");
-    await assert.rejects(()=>db.exec(sql),/shape or identity mismatch/);
+    await assert.rejects(() => db.exec(sql), /shape or identity mismatch/);
     await db.exec('rollback');
   } finally {
     await db.close();

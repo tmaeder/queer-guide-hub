@@ -7,8 +7,16 @@ import { test, expect } from '@playwright/test';
  * so both pages must identify their own kind and link to the counterpart.
  */
 const PAGES = [
-  { path: directoryRoute('/organizations/demask'), other: directoryRoute('/venues/demask'), ownChip: false },
-  { path: directoryRoute('/venues/demask'), other: directoryRoute('/organizations/demask'), ownChip: true },
+  {
+    path: directoryRoute('/organizations/demask'),
+    other: directoryRoute('/venues/demask'),
+    ownChip: false,
+  },
+  {
+    path: directoryRoute('/venues/demask'),
+    other: directoryRoute('/organizations/demask'),
+    ownChip: true,
+  },
 ];
 
 for (const { path, other, ownChip } of PAGES) {

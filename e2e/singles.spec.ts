@@ -30,7 +30,11 @@ const ROUTES = [
   // Venue and event joined the singles after the geo three. The venue is one
   // of the 626 (2.7%) that actually have opening hours, so its OWNER module
   // renders; pick another and the `hours` section is legitimately absent.
-  { path: directoryRoute('/venues/scum-and-villainy-cantina'), name: directoryName('Scum & Villainy'), eyebrow: /Venue/ },
+  {
+    path: directoryRoute('/venues/scum-and-villainy-cantina'),
+    name: directoryName('Scum & Villainy'),
+    eyebrow: /Venue/,
+  },
   // The SPARSE venue, deliberately. Without a thin record in this list the
   // empty-section test above passes vacuously — every rich page fills its
   // sections. Lehighton has no hours, no amenities and no organisation, so it
@@ -39,7 +43,11 @@ const ROUTES = [
   // Organisations moved onto the same single as venues. DeMask is both — an
   // organisation (seller) that runs one venue — so the pair below is the case
   // the unified layout exists for: the same frame from either side.
-  { path: directoryRoute('/organizations/demask'), name: directoryName('DeMask'), eyebrow: /Organization/ },
+  {
+    path: directoryRoute('/organizations/demask'),
+    name: directoryName('DeMask'),
+    eyebrow: /Organization/,
+  },
   // The venue row is spelled "Demask", the organisation "DeMask".
   { path: directoryRoute('/venues/demask'), name: directoryName('Demask'), eyebrow: /Venue/ },
   { path: '/events/kaohsiung-pride-2027', name: 'Kaohsiung Pride', eyebrow: /Event/ },
@@ -239,7 +247,10 @@ for (const route of ROUTES) {
   });
 }
 
-for (const path of [directoryRoute('/venues/scum-and-villainy-cantina'), directoryRoute('/organizations/demask')]) {
+for (const path of [
+  directoryRoute('/venues/scum-and-villainy-cantina'),
+  directoryRoute('/organizations/demask'),
+]) {
   test(`${path} keeps desktop section navigation without sidebar cards`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await open(page, path);

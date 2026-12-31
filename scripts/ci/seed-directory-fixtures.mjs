@@ -6,7 +6,11 @@ export function assertDirectorySeedEnvironment(env) {
   rejectRemoteEnvironment(env);
   if (env.QG_CI_LOCAL_ONLY !== '1') throw new Error('Directory fixtures require the local marker');
   assertLocalDatabase(env.DB_URL, env.QG_CI_LOCAL_DB_PORT);
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(env.CI_DIRECTORY_ADMIN_ID || ''))
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(
+      env.CI_DIRECTORY_ADMIN_ID || '',
+    )
+  )
     throw new Error('Directory fixtures require the exact synthetic admin ID');
 }
 
