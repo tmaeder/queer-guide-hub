@@ -1,4 +1,5 @@
 import { PGlite } from '@electric-sql/pglite';
+import { unaccent } from '@electric-sql/pglite/contrib/unaccent';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
@@ -6,10 +7,10 @@ const read = (path: string) => readFileSync(path, 'utf8');
 const migration = (name: string) => read('supabase/migrations/' + name + '.sql');
 const fixture = (name: string) => read('src/lib/__tests__/fixtures/' + name + '.sql');
 
-it('retains the six already-applied legacy-region regressions in a disposable database only', async () => {
+it('retains the seven already-applied legacy-region regressions in a disposable database only', async () => {
   // No URL, credentials, external network, cron, or actual directory data.
   // The original tests redirect helper definitions to their own synthetic temporary tables.
-  const db = new PGlite();
+  const db = new PGlite({ extensions: { unaccent } });
   try {
     await db.exec(`
       create schema api_private;
@@ -220,6 +221,69 @@ it('retains the six already-applied legacy-region regressions in a disposable da
     ]) {
       await db.exec(replay.replace('district_igac_287', rule));
     }
+    expect((await db.query('select count(*)::int as count from public.venues')).rows).toEqual([
+      { count: 0 },
+    ]);
+    // Seventh historical geography-only repair, after all six previous assertions.
+    // Load only the exact established public resolver definitions, not the seed/backfills.
+    const cityKeySource = migration('20261001110000_capital_scope_columns');
+    const cityKeyStart = cityKeySource.indexOf('CREATE OR REPLACE FUNCTION public.city_name_key');
+    const cityKeyEnd = cityKeySource.indexOf(
+      'COMMENT ON FUNCTION public.city_name_key',
+      cityKeyStart,
+    );
+    expect(cityKeyStart).toBeGreaterThan(-1);
+    expect(cityKeyEnd).toBeGreaterThan(cityKeyStart);
+    const resolverSource = migration('99991790994947_geo_subdivisions_region_code');
+    const resolverStart = resolverSource.indexOf(
+      'create or replace function public.geo_subdivision_norm',
+    );
+    const resolverEnd = resolverSource.indexOf(
+      'grant execute on function public.resolve_region_code',
+      resolverStart,
+    );
+    expect(resolverStart).toBeGreaterThan(-1);
+    expect(resolverEnd).toBeGreaterThan(resolverStart);
+    await db.exec(`
+      create schema extensions;
+      create extension unaccent with schema extensions;
+      alter table public.geo_subdivisions add primary key(code),add column subdivision_type text,add column parent_code text,add column fips_code text,add column wikidata_qid text,add column latitude numeric,add column longitude numeric,add column aliases text[] not null default '{}',add column name_keys text[] not null default '{}',add column core_keys text[] not null default '{}';
+      create table public.country_subdivisions(country_id uuid,code text,name text,type text,source text,primary key(country_id,code));
+      alter table public.cities add column updated_at timestamptz;
+      insert into public.countries values('00000000-0000-0000-0000-000000000001','BM');
+      insert into public.geo_subdivisions(code,country_code,name,subdivision_type,fips_code,wikidata_qid,aliases,name_keys,core_keys)
+        values('BM-HA','BM','Hamilton','parish','02','Q289876',array['Hamilton'],array['hamilton'],array['hamilton']);
+      insert into public.country_subdivisions values('00000000-0000-0000-0000-000000000001','BM-HA','Hamilton','parish','fixture');
+      insert into public.cities(id,country_id,name,latitude,longitude,region_code,region_name,shell_status)
+        values('32e64568-4c5a-43e3-bb50-2ee7bcd27f7e','00000000-0000-0000-0000-000000000001','City of Hamilton',32.2944433,-64.7833228,'BM-HA','Hamilton','real'),
+          ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001','Hamilton Parish',32.2944433,-64.7833228,'BM-HA','Hamilton','real');
+    `);
+    await db.exec(cityKeySource.slice(cityKeyStart, cityKeyEnd));
+    await db.exec(resolverSource.slice(resolverStart, resolverEnd));
+    expect(
+      (
+        await db.query(
+          `select proname,md5(pg_get_functiondef(p.oid)) digest from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and proname in ('city_name_key','geo_subdivision_norm','geo_subdivision_core','geo_subdivision_root','resolve_region_code') order by proname`,
+        )
+      ).rows,
+    ).toEqual([
+      { proname: 'city_name_key', digest: 'ebd3b833f0bfbf4ecf244e1b1a597088' },
+      { proname: 'geo_subdivision_core', digest: '40294285132aacd1a4a62b26567df2c6' },
+      { proname: 'geo_subdivision_norm', digest: '43f17cbd7f645fd773a3f4bb45ad89bc' },
+      { proname: 'geo_subdivision_root', digest: '14f69c0e6bba50ff9422ad52c8721619' },
+      { proname: 'resolve_region_code', digest: '6f9e29a88f7cb344f66d562722d8bb1f' },
+    ]);
+    expect(
+      (await db.query("select public.resolve_region_code('BM','Hamilton') as code")).rows,
+    ).toEqual([{ code: 'BM-HA' }]);
+    await db.exec(migration('20261231082942_distinguish_hamilton_city_and_parish'));
+    await db.exec(fixture('hamilton_municipality'));
+    expect(
+      (await db.query('select name,region_code from public.cities order by name')).rows,
+    ).toEqual([
+      { name: 'City of Hamilton', region_code: 'BM-HC' },
+      { name: 'Hamilton Parish', region_code: 'BM-HA' },
+    ]);
     expect((await db.query('select count(*)::int as count from public.venues')).rows).toEqual([
       { count: 0 },
     ]);
