@@ -151,6 +151,35 @@ jobs:
           python3 supabase/tests/isolated/run_listing_owner_management.py
           python3 scripts/test-supabase-function-config-changes.py
           node --test scripts/lib/person-provenance-gate.test.mjs
+      - name: Private personality receipt review synthetic guards
+        run: node --test supabase/tests/isolated/run_personality_manual_receipt_review_synthetic.mjs
+
+  # Same PostgreSQL major as the production instance. This job is separate
+  # from the existing PG16 merge-policy fixtures and never connects to a DB
+  # service, receives secrets, or starts a network listener.
+  personality-receipt-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Prepare disposable PostgreSQL 17 test image
+        run: |
+          docker build --pull -t qg-receipt-pg17 - <<'DOCKERFILE'
+          FROM postgres:17
+          RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
+          DOCKERFILE
+      - name: Native multi-session private receipt review
+        run: |
+          docker run --rm --network none --user postgres \
+            --read-only --tmpfs /tmp:rw,exec,nosuid,nodev,mode=1777 \
+            --cap-drop ALL --security-opt no-new-privileges \
+            --cpus=2 --memory=1g --pids-limit=128 \
+            --volume "$GITHUB_WORKSPACE/supabase:/fixture/supabase:ro" \
+            --env PG_BIN=/usr/lib/postgresql/17/bin \
+            --entrypoint python3 qg-receipt-pg17 \
+            /fixture/supabase/tests/isolated/run_personality_manual_receipt_review.py
 
   typecheck:
     runs-on: ubuntu-latest
