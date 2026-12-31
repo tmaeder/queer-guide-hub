@@ -87,6 +87,7 @@ export const SLUG_SOURCES: readonly SlugSource[] = [
 ];
 
 type Row = Record<string, unknown>;
+type InventoryPage = { data: Row[] | null; count: number | null; error: { message: string } | null };
 export type ReadInventoryRows = (
   table: string,
   select: string,
@@ -98,7 +99,7 @@ export type ReadInventoryRows = (
 export async function readInventoryPages(
   read: (
     offset: number,
-  ) => Promise<{ data: Row[] | null; count: number | null; error: { message: string } | null }>,
+  ) => Promise<InventoryPage>,
 ): Promise<Row[]> {
   const rows: Row[] = [];
   for (;;) {
@@ -109,6 +110,42 @@ export async function readInventoryPages(
     if (result.count === null) throw new Error('Redirect source returned no row count');
     if (rows.length >= result.count) return rows;
     if (!page.length) throw new Error('Redirect source ended before all records were loaded');
+  }
+}
+
+// Four disjoint ranges of the old_slug primary key avoid joining and discarding
+// every earlier venue on each page. Bounds affect load balance, never coverage.
+export async function readVenuePages(
+  read: (after?: string, through?: string, count?: number) =>
+    Promise<InventoryPage>,
+  progress: (sample: Row[], loaded: number, total: number) => void,
+) {
+  const ends = ['d', 'm', 'r', undefined];
+  const parts = ends.map((through, i) => ({
+    after: ends[i - 1], through, count: undefined as number | undefined, rows: [] as Row[],
+  }));
+  let sample: Row[] | undefined;
+  for (;;) {
+    await Promise.all(parts.map(async part => {
+      if (part.rows.length === part.count) return;
+      const { data, count, error } = await read(part.after, part.through, part.count);
+      if (error) throw new Error(error.message);
+      if (count == null) throw new Error('Missing venue alias count');
+      part.count = count;
+      if (count === 0 && !data?.length) return;
+      const last = data?.at(-1)?.old_slug;
+      if (!data?.length || typeof last !== 'string' || last === part.after ||
+          part.rows.length + data.length > count) {
+        throw new Error('Venue aliases changed. Refresh to retry.');
+      }
+      part.after = last;
+      part.rows.push(...data);
+    }));
+    const loaded = parts.reduce((n, p) => n + p.rows.length, 0);
+    const total = parts.reduce((n, p) => n + (p.count ?? 0), 0);
+    if (loaded === total) return parts.flatMap(p => p.rows);
+    sample ??= parts.flatMap(p => p.rows);
+    progress(sample, loaded, total);
   }
 }
 
@@ -328,8 +365,9 @@ export async function loadDatabaseInventory(read: ReadInventoryRows, scope = 'al
   const rows: InventoryRedirect[] = [];
   const errors: string[] = [];
   results.forEach((result, index) => {
-    if (result.status === 'fulfilled') rows.push(...result.value);
-    else
+    if (result.status === 'fulfilled') {
+      for (const row of result.value) rows.push(row);
+    } else
       errors.push(
         `${sources[index].name}: ${result.reason instanceof Error ? result.reason.message : 'Could not load source'}`,
       );
