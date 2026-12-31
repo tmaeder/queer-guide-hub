@@ -142,13 +142,13 @@ for f in $(ls /tmp/migrations/*.sql | sort); do
   # Anonymous snapshots omit private scheduler rows. Restore only the paused
   # predecessor expected at this point, leaving unexpected commands to fail.
   case "$v" in
-    99991798620543|99991798623001|99991798680534)
+    99991798620543|99991798623001|99991798716834)
       psql "$DB_URL" -X -v ON_ERROR_STOP=1 -v version="$v" <<'SQL'
 insert into public.content_rule_guards(slug, command, mode)
 values ('venue_premises_dedup', case :'version'
   when '99991798620543' then 'select public.run_venue_premises_dedup(false, 30)'
   when '99991798623001' then 'select api_private.place_identity_sweep(false,30-(r->>''merged'')::int) from public.run_venue_premises_dedup(false,30) r where not (r ? ''skipped'')'
-  when '99991798680534' then $cmd$select case when s ? 'skipped' then null else api_private.place_alias_review() end from (select api_private.place_identity_sweep(false,30-(r->>'merged')::int) s from public.run_venue_premises_dedup(false,30) r where not (r ? 'skipped')) runs$cmd$
+  when '99991798716834' then $cmd$select case when s ? 'skipped' then null else api_private.place_alias_review() end from (select api_private.place_identity_sweep(false,30-(r->>'merged')::int) s from public.run_venue_premises_dedup(false,30) r where not (r ? 'skipped')) runs$cmd$
 end, 'halted')
 on conflict (slug) do nothing;
 SQL
