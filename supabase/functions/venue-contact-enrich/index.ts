@@ -157,6 +157,8 @@ Deno.serve(async (req: Request) => {
   const dailyCap: number = body.daily_cap ?? DEFAULT_DAILY_CAP
   const dryRun: boolean = body.dry_run ?? false
 
+  if (body.table === 'organizations') return await crawlOrganizations(supabase, req, limit, dryRun)
+
   const doneToday = await countDoneToday(supabase, STEP)
   if (doneToday >= dailyCap) {
     return jsonResponse({ items_processed: 0, capped: true, done_today: doneToday, daily_cap: dailyCap }, 200, req)
@@ -337,6 +339,13 @@ Deno.serve(async (req: Request) => {
       if (toQueue.length) update.needs_attention = true
       await supabase.from('venues').update(update).eq('id', v.id)
 
+      // The org the spine minted for this venue is the same business, so its
+      // missing email is filled with the same value (fill-if-empty).
+      const autoEmail = autoApply.find(p => p.field === 'email')
+      if (autoEmail) {
+        await supabase.from('organizations').update({ email: autoEmail.value })
+          .eq('primary_venue_id', v.id).is('email', null).then(() => {}, () => {})
+      }
       for (const p of autoApply) {
         // venues has no field_provenance jsonb column — provenance is the
         // venue_field_provenance table (UNIQUE venue_id/field/source).
@@ -426,4 +435,79 @@ async function logStep(supabase: ReturnType<typeof getServiceClient>, venueId: s
   await supabase.from('enrichment_log').insert({
     entity_type: 'venue', entity_id: venueId, step: STEP, status, duration_ms: Date.now() - started,
   }).then(() => {}, () => {})
+}
+
+// Organizations: same crawl, deterministic hits only (mailto:/tel: on the
+// org's own site, email MX-checked). No LLM and no review queue — orgs have
+// no review registry row for these fields, so only certain values are written.
+// Venue-identity orgs are skipped: they get the venue's email (see above).
+const ORG_STEP = 'org-contact-enrich'
+async function crawlOrganizations(
+  supabase: ReturnType<typeof getServiceClient>, req: Request, limit: number, dryRun: boolean,
+) {
+  const cutoff = Date.now() - RECRAWL_DAYS * 86_400_000
+  const { data: rows, error } = await supabase
+    .from('organizations')
+    .select('id, name, website, email, phone, enrichment_status, field_provenance')
+    .is('duplicate_of_id', null)
+    .is('primary_venue_id', null) // venue-identity orgs: filtered here, not in JS, or they pin the cursor
+    .not('website', 'is', null)
+    .or('email.is.null,phone.is.null')
+    .order('updated_at', { ascending: true })
+    .limit(limit * 4)
+  if (error) return jsonResponse({ error: error.message, success: false }, 500, req)
+  const orgs = (rows ?? []).filter(o => {
+    const at = ((o.enrichment_status ?? {}) as Record<string, { at?: string }>).contact_crawl?.at
+    return !at || new Date(at).getTime() < cutoff
+  }).slice(0, limit)
+
+  let applied = 0, skipped = 0
+  const results: Array<Record<string, unknown>> = []
+  for (const o of orgs) {
+    const started = Date.now()
+    let outcome = 'none_found'
+    const set: Record<string, string> = {}
+    try {
+      const base = assertPublicHttpUrl(normalizeUrl(o.website))
+      let fetchedAny = false
+      for (const pageUrl of [base.toString(), ...CONTACT_PATHS.map(p => new URL(p, base.origin).toString())]) {
+        const html = await fetchHtml(pageUrl)
+        if (!html) continue
+        fetchedAny = true
+        const text = htmlToText(html)
+        if (o.email == null && !set.email) {
+          const e = extractEmails(html, text)[0]
+          if (e && await hasMxRecords(e.split('@')[1] ?? '')) set.email = e
+        }
+        if (o.phone == null && !set.phone) {
+          const p = extractPhones(html, text)[0]
+          if (p) set.phone = p
+        }
+        if ((o.email != null || set.email) && (o.phone != null || set.phone)) break
+      }
+      outcome = !fetchedAny ? 'no_page' : Object.keys(set).length ? 'applied' : 'none_found'
+    } catch {
+      outcome = 'blocked_url'
+    }
+    if (outcome === 'applied') applied++; else skipped++
+    results.push({ id: o.id, name: o.name, outcome, ...set })
+    if (dryRun) continue
+
+    const at = new Date().toISOString()
+    const fp = { ...((o.field_provenance ?? {}) as Record<string, unknown>) }
+    for (const [field, value] of Object.entries(set)) {
+      fp[field] = { value, source: 'website', confidence: DETERMINISTIC_CONFIDENCE, by: ORG_STEP, at }
+    }
+    await supabase.from('organizations').update({
+      ...set,
+      field_provenance: fp,
+      enrichment_status: { ...((o.enrichment_status ?? {}) as Record<string, unknown>), contact_crawl: { at, outcome } },
+      updated_at: at,
+    }).eq('id', o.id).then(() => {}, () => {})
+    await supabase.from('enrichment_log').insert({
+      entity_type: 'organization', entity_id: o.id, step: ORG_STEP,
+      status: outcome === 'applied' ? 'done' : 'skipped', duration_ms: Date.now() - started,
+    }).then(() => {}, () => {})
+  }
+  return jsonResponse({ table: 'organizations', items_processed: results.length, applied, skipped, dry_run: dryRun, results }, 200, req)
 }
