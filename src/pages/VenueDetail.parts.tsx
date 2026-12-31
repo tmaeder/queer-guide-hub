@@ -43,7 +43,8 @@ import { buildPlaceChain } from '@/config/breadcrumbs';
 import type { TFunction } from 'i18next';
 import type { useVenueSocialSignals } from '@/hooks/useVenueSocialSignals';
 import type { Database } from '@/integrations/supabase/types';
-import { fetchVenueWithReviews } from '@/hooks/usePageFetchers';
+import { countOrganizationVenues, fetchVenueWithReviews } from '@/hooks/usePageFetchers';
+import { withOptionalVenueOrganizationCount } from '@/lib/exactRelationCounts';
 import { useTranslation } from 'react-i18next';
 import { GlossaryLinkedText } from '@/components/tags/GlossaryLinkedText';
 import { localizedField, type I18nMap } from '@/lib/localizeContent';
@@ -89,7 +90,7 @@ export type VenueWithRelations = Venue & {
     email?: string | null;
     phone?: string | null;
     social?: Record<string, string> | null;
-    /** PostgREST embedded count of the organisation's venues (RLS-visible). */
+    /** Exact count of the organisation's venues (RLS-visible), if available. */
     venues?: { count: number }[] | null;
   } | null;
 };
@@ -99,7 +100,7 @@ export type SocialSignals = ReturnType<typeof useVenueSocialSignals>['data'];
 // Geo embeds are BARE (no :city_id column hints): after the P2 FK re-point they
 // resolve via PostgREST computed relationships, which column hints bypass.
 export const VENUE_SELECT_FIELDS =
-  '*, cities(id, slug, name, region_code, timezone), countries(id, slug, name, code, equality_score, lgbti_criminalization), organizations:organization_id(slug, name, roles, website, phone, social, venues!venues_organization_id_fkey(count))';
+  '*, cities(id, slug, name, region_code, timezone), countries(id, slug, name, code, equality_score, lgbti_criminalization), organizations:organization_id(slug, name, roles, website, phone, social)';
 
 export interface FetchVenueResult {
   venue: VenueWithRelations | null;
@@ -109,7 +110,13 @@ export interface FetchVenueResult {
 }
 
 export async function fetchVenue(slug: string): Promise<FetchVenueResult> {
-  return fetchVenueWithReviews<VenueWithRelations, VenueReview>(slug, VENUE_SELECT_FIELDS);
+  const result = await fetchVenueWithReviews<VenueWithRelations, VenueReview>(
+    slug,
+    VENUE_SELECT_FIELDS,
+  );
+  if (!result.venue) return result;
+  const venue = await withOptionalVenueOrganizationCount(result.venue, countOrganizationVenues);
+  return venue === result.venue ? result : { ...result, venue };
 }
 
 export function getPriceRange(range: number | null) {
