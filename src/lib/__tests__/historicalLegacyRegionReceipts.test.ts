@@ -138,7 +138,19 @@ it('retains the three already-applied legacy-region regressions in a disposable 
       await db.exec(replay.replace('district_igac_287', rule));
     }
     await db.exec(migration('20261231085332_keep_verified_location_replays'));
-    await db.exec(fixture('verified_location_replay'));
+    await db.exec(migration('20261231094359_keep_verified_municipality_replays'));
+    const locationReplay = fixture('verified_location_replay');
+    await db.exec(locationReplay);
+    const municipality = locationReplay
+      .replace('verified_location_221', 'verified_municipality_202')
+      .replaceAll("'Wrong'", "'Right'");
+    await db.exec(municipality);
+    await db.exec(
+      municipality
+        .replaceAll('30,40', '10,20')
+        .replaceAll('latitude=30', 'latitude=10')
+        .replaceAll('longitude=40', 'longitude=20'),
+    );
   } finally {
     await db.close();
   }
