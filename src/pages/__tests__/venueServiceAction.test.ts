@@ -13,6 +13,10 @@ const base = {
   url_status: null,
 } as const;
 
+type ContactInput = Parameters<typeof venueContactAction>[0];
+/** A row that still carries an email (as service-role reads do), which must be ignored. */
+const withEmail = (row: ContactInput, email: string) => ({ ...row, email }) as ContactInput;
+
 describe('service-aware venue action', () => {
   it('treats a support-run or community venue as a service', () => {
     expect(
@@ -31,12 +35,12 @@ describe('service-aware venue action', () => {
   });
 
   it('prefers phone, then the website, and never offers email (backend-only)', () => {
-    expect(venueContactAction({ ...base, phone: '+41 44 545 20 55', email: 'a@b.ch' })?.kind).toBe(
+    expect(venueContactAction(withEmail({ ...base, phone: '+41 44 545 20 55' }, 'a@b.ch'))?.kind).toBe(
       'phone',
     );
-    expect(venueContactAction({ ...base, email: 'info@haz.ch' })).toBeNull();
+    expect(venueContactAction(withEmail(base, 'info@haz.ch'))).toBeNull();
     expect(
-      venueContactAction({ ...base, email: 'info@haz.ch', website: 'https://triq.org' })?.kind,
+      venueContactAction(withEmail({ ...base, website: 'https://triq.org' }, 'info@haz.ch'))?.kind,
     ).toBe('website');
     expect(venueContactAction({ ...base })).toBeNull();
   });

@@ -63,6 +63,10 @@ vi.mock('@/lib/cms/organisationLocations', () => ({
 }));
 vi.mock('@/config/contentTypeRegistry', () => ({ getContentType: () => fixture.config }));
 vi.mock('@/integrations/supabase/untyped', () => ({ untypedRpc: vi.fn(), untypedFrom: vi.fn() }));
+// The staff email read is its own RPC; these tests are about the pin.
+vi.mock('@/lib/cms/privateEmail', () => ({
+  withPrivateEmail: async (_table: string, row: Record<string, unknown>) => row,
+}));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: (table: string) => {

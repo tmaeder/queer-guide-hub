@@ -99,7 +99,7 @@ export type SocialSignals = ReturnType<typeof useVenueSocialSignals>['data'];
 // Geo embeds are BARE (no :city_id column hints): after the P2 FK re-point they
 // resolve via PostgREST computed relationships, which column hints bypass.
 export const VENUE_SELECT_FIELDS =
-  '*, cities(id, slug, name, region_code, timezone), countries(id, slug, name, code, equality_score, lgbti_criminalization), organizations:organization_id(slug, name, roles, website, email, phone, social, venues!venues_organization_id_fkey(count))';
+  '*, cities(id, slug, name, region_code, timezone), countries(id, slug, name, code, equality_score, lgbti_criminalization), organizations:organization_id(slug, name, roles, website, phone, social, venues!venues_organization_id_fkey(count))';
 
 export interface FetchVenueResult {
   venue: VenueWithRelations | null;
