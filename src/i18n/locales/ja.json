@@ -781,7 +781,19 @@
     "saving": "保存中",
     "filters": "フィルター",
     "stepOf": "ステップ {{n}}/{{total}}",
-    "notSet": "未設定"
+    "notSet": "未設定",
+    "unknownUser": "誰か",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "showLess": "表示を減らす",
+    "dismiss": "閉じる",
+    "clearAll": "すべてクリア",
+    "counting": "集計中…",
+    "previous": "前へ",
+    "undo": "元に戻す",
+    "video": "動画",
+    "loadingPage": "この駅を読み込み中",
+    "loadingSlow": "予想より時間がかかっています。"
   },
   "navigation": {
     "home": "ホーム",
@@ -1882,7 +1894,16 @@
       "directions": "この日をGoogle マップで開く"
     },
     "suggestions": {
-      "accessMatch": "ニーズに一致"
+      "accessMatch": "ニーズに一致",
+      "stayTitle": "宿泊先",
+      "bookCta": "見て予約する",
+      "getToTitle": "行き方",
+      "searchCta": "交通手段を検索",
+      "mode": {
+        "flight": "飛行機",
+        "rail": "鉄道",
+        "bus": "バス"
+      }
     },
     "journal": {
       "placeholder": "今日は何がありましたか？小さな出来事も大切に。",
@@ -3095,7 +3116,26 @@
     "shipping": "配送",
     "listingsHeading": "出品一覧",
     "preorder": "予約注文",
-    "backorder": "取り寄せ"
+    "backorder": "取り寄せ",
+    "showMoreMakers": "さらに{{count}}件を表示",
+    "variantsGrouped": "サイズや色など、同じ商品の種類は1枚のカードにまとめています。",
+    "variantCount": "{{n}}種類",
+    "makersTitle": "ブランド。",
+    "makersLede": "マーケットプレイスに商品がある全ブランド。",
+    "brandsInView_one": "{{count}}ブランドを表示中",
+    "brandsInView_other": "{{count}}ブランドを表示中",
+    "searchMakers": "ブランドを検索",
+    "viewMakers": "ブランドの表示方法",
+    "viewGallery": "ギャラリー",
+    "viewAz": "A–Z索引",
+    "makersCounterEyebrow": "カウンター",
+    "makersCounterTitle": "今日のカウンター",
+    "makersCounterSubtitle": "写真付きの商品があるブランドから、毎日違う顔ぶれを表示します。ランキングではありません。",
+    "noMakers": "一致するブランドはありません。",
+    "browseAll": "マーケットプレイスを見る",
+    "makersFloorTitle": "その他のブランド",
+    "showMoreWithPhotos": "写真付きをさらに{{count}}件表示",
+    "makersNonAlpha": "数字と記号で始まるブランド"
   },
   "profile": {
     "username": {
@@ -4124,7 +4164,8 @@
       "empty": "現在利用できる都市ガイドはありません。"
     },
     "sectionError": {
-      "title": "このセクションを読み込めませんでした"
+      "title": "このセクションを読み込めませんでした",
+      "description": "ページ上の位置は保たれています。いつでもこのセクションを再試行できます。"
     },
     "yourLines": {
       "reasonInterest": "あなたの興味に一致",
@@ -4316,7 +4357,8 @@
       "tripsBadge": "確認が必要な旅行項目が {{count}} 件",
       "hub": "ハブ",
       "openHub": "ハブを開く",
-      "admin": "管理"
+      "admin": "管理",
+      "more": "もっと見る"
     },
     "primaryNavigation": "メイン",
     "signInToContribute": "ログインして参加する",
@@ -7919,7 +7961,12 @@
     "minReadFull": "全文: {{count}}分で読めます",
     "readAtNamedSource": "{{source}}で読む",
     "excerptFrom": "{{source}}からの抜粋",
-    "excerpt": "抜粋"
+    "excerpt": "抜粋",
+    "aboutShow": "番組について",
+    "sourceEpisodes_one": "Queer Guideに{{count}}エピソード",
+    "sourceEpisodes_other": "Queer Guideに{{count}}エピソード",
+    "backToShow": "{{show}}に戻る",
+    "audioUnavailable": "ここでは音声を再生できません。配信元のサイトをご覧ください。"
   },
   "pwa": {
     "updateAvailable": {
@@ -8321,7 +8368,8 @@
       "nextMission": "次のミッション",
       "post": "投稿"
     },
-    "moreSections": "Hubのその他の項目"
+    "moreSections": "Hubのその他の項目",
+    "vibeHint": "今の気分と、ここに来た目的"
   },
   "city": {
     "rights": {
@@ -8418,7 +8466,8 @@
       "heading": "年表を絞り込む",
       "categoryGroup": "カテゴリ",
       "scopeGroup": "詳しさ",
-      "impactGroup": "影響"
+      "impactGroup": "影響",
+      "refine": "絞り込む"
     },
     "category": {
       "uprising-movement": "蜂起・運動",
@@ -8658,7 +8707,8 @@
     "rail": {
       "title": "ガイド",
       "seeAll": "すべてのガイド",
-      "titleWorldwide": "世界中のガイド"
+      "titleWorldwide": "世界中のガイド",
+      "empty": "コミュニティが書いたリストと買い物ガイド。"
     },
     "filters": {
       "label": "ガイドを絞り込む",
@@ -9853,7 +9903,8 @@
     "listenOn": "配信先",
     "applePodcasts": "Apple Podcasts",
     "spotify": "Spotify",
-    "youtube": "YouTube"
+    "youtube": "YouTube",
+    "follow": "フォロー"
   },
   "audio": {
     "playerLabel": "ポッドキャストプレーヤー",
@@ -11138,6 +11189,9 @@
       "building": "建物",
       "viewpoint": "展望スポット",
       "landmark": "名所"
+    },
+    "landmarks": {
+      "railTitle": "公園、ビーチ、名所"
     }
   },
   "stiGuide": {
@@ -11368,7 +11422,14 @@
       "private": "自分だけ",
       "unlisted": "リンクを知っている人",
       "public": "誰でも"
-    }
+    },
+    "itemCount_one": "{{count}}点",
+    "itemCount_other": "{{count}}点",
+    "description": "好きなものをまとめて、あとで見返したり共有したりできます。",
+    "new": "新しいほしい物リスト",
+    "name": "リスト名",
+    "nameExample": "例：プライドの週末",
+    "creating": "作成中…"
   },
   "venueCategories": {
     "other": "その他"
@@ -11952,5 +12013,57 @@
         "cta": "法的情報"
       }
     }
+  },
+  "claimOrRegister": {
+    "signInAction": "ログイン",
+    "event": "イベント",
+    "registerAction": "新しい情報を追加",
+    "step": "ステップ",
+    "metaTitle": "管理権の申請・新規登録 | Queer Guide",
+    "metaDescription": "既存の掲載情報の管理権を申請する方法と、新しい店舗、団体、イベント、商品をQueer Guideに送って確認を受ける方法。",
+    "title": "管理権の申請、または新規登録",
+    "helpLink": "管理権の申請と新規登録の方法",
+    "intro": "すでにQueer Guideに載っていますか？関係を確認すると、管理権を申請して情報を管理できます。まだ載っていない場合は、新しい店舗、団体、イベント、商品を送ってください。",
+    "accountReady": "アカウントの準備ができました",
+    "accountStart": "まずはアカウントから",
+    "accountReadyBody": "ログインしています。下から方法を選んでください。投稿と確認済みの掲載情報をまとめて管理できます。",
+    "accountBody": "始める前に、Queer Guideに登録するかログインしてください。1つのアカウントで投稿と確認済みの掲載情報をまとめられます。",
+    "checkingAccount": "アカウントを確認中…",
+    "chooseRoute": "方法を選ぶ",
+    "join": "Queer Guideに登録",
+    "claimTitle": "既存の掲載情報の管理権を申請",
+    "claimIntro": "所有者と正式な代理人は、既存の店舗、団体、イベント、宿泊施設、マーケットプレイスの掲載情報への権限を申請できます。",
+    "findStep": "地図で自分の場所を見つける",
+    "find": "掲載情報を探す",
+    "findProcess": "名前と都市で検索し、ページを開いて「掲載情報の管理権を申請・管理」を選びます。",
+    "verifyStep": "関係を示す",
+    "verifyProcess": "メールのドメイン、メールで届くリンク、サイトに置くコードのうち、使える方法を選びます。使える方法は掲載情報によって異なります。",
+    "evidence": "どれも使えない場合は、申請フォームに公式な証拠のURLを入れ、自分の役割を説明して「確認を申請」を選んでください。管理者が確認したあとで編集権限が付与されます。",
+    "manageStep": "情報を整える",
+    "claimNote": "メールやサイトでの確認後も、管理者の確認が必要な場合があります。状況は「管理する掲載情報」で確認でき、確認後は「掲載情報を編集」から更新できます。",
+    "claimAction": "申請する掲載情報を探す",
+    "signInClaim": "ログインして管理権を申請",
+    "myListings": "管理する掲載情報",
+    "claimHelp": "申請についてのヘルプ",
+    "registerTitle": "新しく登録する",
+    "registerIntro": "新しい場所、集まり、自分で作っているもの。情報を加えて、見つけてもらいましょう。",
+    "chooseTypeStep": "追加するものを選ぶ",
+    "checkFirst": "重複を避けるため、先にガイド内を検索してください。",
+    "types": "新規登録の種類",
+    "venue": "店舗または宿泊施設",
+    "organization": "団体",
+    "product": "商品またはサービス",
+    "detailsStep": "役立つ情報を加える",
+    "details": "種類を選んでフォームに記入してください。名前、説明、場所、公式の連絡先を入れます。イベントの場合は日程と、あればチケットやサイトのリンクも加えてください。",
+    "reviewStep": "確認に送る",
+    "submit": "内容を見直して確認に送ってください。送信しても、すぐに公開されたり、管理権が確認されたりするわけではありません。",
+    "signInRegister": "ログインして新しい情報を追加",
+    "photos": {
+      "gathering": "ボードゲームをしながら笑い合う友人たち。",
+      "owners": "カフェのカウンターの中でほほえむ二人。"
+    }
+  },
+  "news": {
+    "podcastEpisode": "ポッドキャストのエピソード"
   }
 }
