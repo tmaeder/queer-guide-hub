@@ -461,7 +461,76 @@ const replacementDigests: Readonly<Record<string, string>> = {
 };
 
 const held = new Set<string>(HELD_KNOWLEDGE_COVERS);
-const activeAdditions = Object.entries(candidateDigests).filter(([slug]) => !held.has(slug));
+// Previously excluded source assets and Envato-only assets remain out of the public tree.
+const sourceExcluded = new Set<string>([
+  'angel',
+  'auralism',
+  'auralist',
+  'boot-licking',
+  'bromance',
+  'chain-switch',
+  'chain-top',
+  'chew-toy',
+  'clown',
+  'companion',
+  'deadnaming',
+  'don-t-ask-don-t-tell',
+  'duck',
+  'dungeon',
+  'femininity',
+  'fidget-toy',
+  'figging',
+  'fire-play',
+  'frog',
+  'gaslighting',
+  'gatekeeping',
+  'gay-liberation-front-glf',
+  'gentleman',
+  'ghosting',
+  'graphoerotica',
+  'hammer',
+  'heterosexuality',
+  'homosexuality',
+  'human-ashtray',
+  'katoptronophilia',
+  'lavender-scare',
+  'leather-daddy',
+  'leather-mistress',
+  'lesbian-feminism',
+  'melolagnia',
+  'minority-stress',
+  'needle-play',
+  'open-marriage',
+  'operation-soap',
+  'oppression',
+  'panic-disorder',
+  'plushie',
+  'pride-history',
+  'psychrocism',
+  'puddle',
+  'red-flag-green-flag',
+  'relationship',
+  'reparations',
+  'rope-bunny',
+  'rope-dressing',
+  'ropetober',
+  'section-28',
+  'self-efficacy',
+  'sensory-play',
+  'shackler',
+  'shaving',
+  'testosterone-replacement-therapy',
+  'theanine',
+  'tiger',
+  'transmasculine',
+  'wax-bottom',
+  'white-night-riots',
+  'wireplay',
+  'xylophilia',
+]);
+const activeAdditions = Object.entries(candidateDigests).filter(
+  ([slug]) => !held.has(slug) && !sourceExcluded.has(slug),
+);
 
 describe('Knowledge article photos', () => {
   it('excludes the exact release-held entries from every public cover registry', () => {
@@ -481,7 +550,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 73);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 73 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
@@ -507,41 +576,20 @@ describe('Knowledge article photos', () => {
       25 + activeAdditions.length + Object.keys(replacementDigests).length,
     );
   });
-  it('lists only the approved licensed Envato photos', () => {
+  it('keeps the exact 64 source exclusions out of the public registry and source tree', () => {
+    expect(sourceExcluded.size).toBe(64);
+    for (const slug of sourceExcluded) {
+      expect(candidateDigests[slug as keyof typeof candidateDigests], slug).toBeDefined();
+      expect(held.has(slug), slug).toBe(false);
+      expect(ARTICLE_PHOTOS[slug], slug).toBeUndefined();
+      expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
+      expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
+      expect(existsSync(`public/images/knowledge/articles/${slug}.webp`), slug).toBe(false);
+    }
     const stock = [...Object.values(ARTICLE_PHOTOS), ...Object.values(OBSERVANCE_PHOTOS)]
       .filter((photo) => photo !== undefined)
-      .filter((photo) => new URL(photo.source).hostname === 'app.envato.com')
-      .map((photo) => [photo.file, photo.source]);
-    expect(Object.fromEntries(stock)).toEqual({
-      'articles/angel': 'https://app.envato.com/photos/e91d9d25-261d-4428-8dc0-18dfadfb46bb',
-      'articles/shackler': 'https://app.envato.com/photos/cb888f17-4ab3-48e3-81e0-dec73f039fe0',
-      'articles/leather-daddy':
-        'https://app.envato.com/photos/f90db67d-bbe9-47fa-8396-648d65466efc',
-      'articles/leather-mistress':
-        'https://app.envato.com/photos/c459cb9e-78e9-4662-aef8-62bb70444a35',
-      'articles/ghosting': 'https://app.envato.com/photos/38137d2e-9fb4-4f82-8750-7d9f3842abdf',
-      'articles/tiger': 'https://app.envato.com/photos/22c22c52-f580-4a1f-be3a-4fd4ca68c592',
-      'articles/deadnaming': 'https://app.envato.com/photos/6433eb2e-b969-455a-a675-ff7f8f309e53',
-      'articles/heterosexuality':
-        'https://app.envato.com/photos/edb20031-01be-42b9-bfb1-2ce74e252008',
-      'articles/testosterone-replacement-therapy':
-        'https://app.envato.com/photos/83a087e8-45f3-442f-b886-d67907e0ba54',
-      'articles/femininity': 'https://app.envato.com/photos/8ff686c4-c07f-4690-b0ec-f03fdd7e8c79',
-      'articles/don-t-ask-don-t-tell':
-        'https://app.envato.com/photos/1885f6f5-f2f3-4527-a7ec-f7a34ed6ce7e',
-      'articles/gatekeeping': 'https://app.envato.com/photos/df8e2379-40e3-493c-a281-b0f12f78e28b',
-      'articles/gaslighting': 'https://app.envato.com/photos/d3525136-9a10-4fdf-8f6a-18ef3c6054a7',
-      'articles/red-flag-green-flag':
-        'https://app.envato.com/photos/7b977883-4ad2-403a-9289-8234821cd541',
-      'articles/panic-disorder':
-        'https://app.envato.com/photos/30e89789-68b3-4833-8657-445913b748a3',
-      'articles/clown': 'https://app.envato.com/photos/026baddb-d50b-4fd4-b69d-4180ab5c2e76',
-      'articles/gentleman': 'https://app.envato.com/photos/ac68da26-9ac9-44ed-bbc4-2307d302ee77',
-      'articles/chew-toy': 'https://app.envato.com/photos/46e0ba43-b064-4055-8e79-59bbd2558334',
-      'articles/dungeon': 'https://app.envato.com/photos/03c17259-65bd-45ca-be93-0ec67793bdc2',
-      'articles/fidget-toy': 'https://app.envato.com/photos/a0642a0c-0228-4f23-ab7b-957d45b51062',
-      'articles/plushie': 'https://app.envato.com/photos/b1cbfd54-f478-469a-91e1-739c55cb65fb',
-    });
+      .filter((photo) => new URL(photo.source).hostname === 'app.envato.com');
+    expect(stock).toEqual([]);
   });
   it('serves the exact approved WebP for each additional article', () => {
     for (const [slug, digest] of activeAdditions) {

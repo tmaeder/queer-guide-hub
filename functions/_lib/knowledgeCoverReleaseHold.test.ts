@@ -26,5 +26,5 @@ it('blocks held covers before a stale asset can be served and passes through act
     }
   }
   expect(next).not.toHaveBeenCalled();
-  expect(await (await fetchCover('ghosting', '?v=2')).text()).toBe('photo');
+  expect(await (await fetchCover('bi-visibility-day', '?v=2')).text()).toBe('photo');
 });
