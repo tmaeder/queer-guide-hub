@@ -30,14 +30,38 @@ vi.mock('@/hooks/useGranularRoles', () => ({
   }),
 }));
 vi.mock('@/components/cms/editor/CMSEditorLayout', () => ({
-  CMSEditorLayout: () => <div data-testid="editor" />,
+  CMSEditorLayout: () => {
+    throw new Error('Editor fixture failed');
+  },
 }));
 
-import { AdminShell } from '../AdminShell';
+import { AdminShell, useAdminShell } from '../AdminShell';
 
 describe('AdminShell', () => {
   beforeEach(() => {
     viewport.isMobile = false;
+  });
+  it('keeps navigation and restores the list when the editor crashes', async () => {
+    function List() {
+      const { openEditor } = useAdminShell();
+      return <button onClick={() => openEditor('events', 'fixture')}>Edit event</button>;
+    }
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={['/admin/dashboard']}>
+          <Routes>
+            <Route path="/admin/*" element={<AdminShell />}>
+              <Route path="dashboard" element={<List />} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    fireEvent.click(screen.getByText('Edit event'));
+    const close = await screen.findByRole('button', { name: 'Close editor' });
+    expect(screen.getByTestId('sidebar')).toBeVisible();
+    fireEvent.click(close);
+    expect(screen.getByText('Edit event')).toBeVisible();
   });
   it('renders sidebar + outlet content', () => {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });

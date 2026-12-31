@@ -9,6 +9,7 @@
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { fetchRows, SITEMAP_MAX_URLS, partFilter, partUrls, withEdgeCache } from './sitemap';
+import { DirectoryUnavailable } from './directoryVisibility';
 
 const SERVER_MAX_ROWS = 1000; // what PostgREST will actually return per request
 
@@ -33,7 +34,11 @@ function mockPostgrest(totalRows: number) {
   return calls;
 }
 
-const env = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_ANON_KEY: 'public' } as never;
+const env = {
+  SUPABASE_URL: 'https://x.supabase.co',
+  SUPABASE_SERVICE_ROLE_KEY: 'k',
+  SUPABASE_ANON_KEY: 'anon',
+} as never;
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -42,7 +47,9 @@ describe('fetchRows pagination', () => {
     const service = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'admin' };
     const request = vi.fn(async (_url: string, _options: RequestInit) => new Response('[]'));
     vi.stubGlobal('fetch', request);
-    await fetchRows(service as never, table, 'slug');
+    await expect(fetchRows(service as never, table, 'slug')).rejects.toBeInstanceOf(
+      DirectoryUnavailable,
+    );
     expect(request).not.toHaveBeenCalled();
     await fetchRows({ ...service, SUPABASE_ANON_KEY: 'public' } as never, table, 'slug');
     expect(request.mock.calls[0][1].headers).toMatchObject({
@@ -128,7 +135,7 @@ describe('fetchRows pagination', () => {
     warn.mockRestore();
   });
 
-  it('surfaces a mid-pagination failure instead of silently returning a short list', async () => {
+  it('retains the pre-existing non-directory partial-result warning', async () => {
     let n = 0;
     vi.stubGlobal(
       'fetch',
@@ -142,7 +149,7 @@ describe('fetchRows pagination', () => {
       }),
     );
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const rows = await fetchRows(env, 'venues', 'slug');
+    const rows = await fetchRows(env, 'personalities', 'slug');
     expect(rows).toHaveLength(1000);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('failed: 500'));
     warn.mockRestore();

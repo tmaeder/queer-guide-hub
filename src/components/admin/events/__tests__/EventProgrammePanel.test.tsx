@@ -60,6 +60,12 @@ beforeEach(() => {
 });
 
 describe('EventProgrammePanel', () => {
+  it('keeps malformed programme results inside the panel', async () => {
+    rpc.mockResolvedValue({ data: { umbrella: null }, error: null });
+    mountPanel('missing-children');
+    expect(await screen.findByText('Could not load the programme.')).toBeVisible();
+  });
+
   it('lists the children when opened on the umbrella', async () => {
     rpc.mockImplementation((fn: string) =>
       fn === 'event_programme'

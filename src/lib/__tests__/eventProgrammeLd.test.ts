@@ -5,6 +5,24 @@ import { programmeLd } from '@/lib/eventProgrammeLd';
 
 const CRAWLER = readFileSync(join(process.cwd(), 'functions/_lib/detail.ts'), 'utf8');
 
+// PostgREST embeds relation selects in parentheses. Commas inside an embedded
+// relation do not delimit columns of the event row supplied to the emitter.
+function topLevelSelectColumns(select: string): string[] {
+  const columns: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < select.length; i++) {
+    if (select[i] === '(') depth++;
+    if (select[i] === ')') depth--;
+    if (select[i] === ',' && depth === 0) {
+      columns.push(select.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  columns.push(select.slice(start).trim());
+  return columns;
+}
+
 const umbrella = { id: 'u1', slug: 'lila-queer-festival', title: 'lila Queer Festival' };
 const child = (
   over: Partial<{
@@ -110,10 +128,36 @@ describe('the crawler emitter does not drift from this one', () => {
     expect(CRAWLER).toMatch(/if \(parentId\) \{[\s\S]{0,600}?return;\n {2}\}/);
   });
 
-  it('selects the columns the relation needs', () => {
-    // parent_event_id and id were in neither the select nor the row before this;
-    // without them attachProgrammeLd silently does nothing.
-    const select = CRAWLER.slice(CRAWLER.indexOf("'id,parent_event_id,title,slug,description"));
-    expect(select.slice(0, 60)).toContain('id,parent_event_id');
+  it('selects the columns the relation needs on the row supplied to attachProgrammeLd', () => {
+    // Match the event detail query and its own row, not an unrelated select or
+    // a particular order of columns that can change when fields are added.
+    const detail = CRAWLER.match(/^async function eventDetail\([^\n]*\n([\s\S]*?)^\}/m)?.[1];
+    expect(detail).toBeDefined();
+    const query = detail!.match(
+      /const rows = await fetchRows\(\s*env,\s*'events',\s*'([^']+)',\s*`([^`]+)`,\s*1,\s*\);\s*const row = rows\[0\] \?\? null;/,
+    );
+    expect(query).not.toBeNull();
+    const columns = topLevelSelectColumns(query![1]);
+    expect(columns).toEqual(expect.arrayContaining(['id', 'parent_event_id']));
+    expect(query![2]).toContain('is_public=eq.true');
+    expect(query![2]).toContain('duplicate_of_id=is.null');
+    expect(query![2]).toContain('review_status.neq.archived');
+    const gated = detail!.indexOf('if (row.safety_gated === true) return gatedDetailResult();');
+    const attach = detail!.indexOf('await attachProgrammeLd(env, row, eventLd);');
+    expect(gated).toBeGreaterThan(-1);
+    expect(attach).toBeGreaterThan(gated);
+  });
+
+  it('does not confuse related-table columns with the event relation columns', () => {
+    expect(
+      topLevelSelectColumns('venue_id,title,cities(id,parent_event_id,states(id)),slug'),
+    ).toEqual(['venue_id', 'title', 'cities(id,parent_event_id,states(id))', 'slug']);
+    expect(topLevelSelectColumns('venue_id,parent_event_id,title,id,cities(slug)')).toEqual([
+      'venue_id',
+      'parent_event_id',
+      'title',
+      'id',
+      'cities(slug)',
+    ]);
   });
 });

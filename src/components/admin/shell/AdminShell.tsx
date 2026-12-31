@@ -15,7 +15,6 @@ import {
   useState,
   useCallback,
   useEffect,
-  lazy,
   Suspense,
   createContext,
   useContext,
@@ -38,6 +37,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { Menu, Search } from '@/components/icons';
 import { AdminSidebar } from './AdminSidebar';
 import { OPEN_COMMAND_PALETTE_EVENT } from '@/components/admin/command-palette/commandPaletteBus';
+import { lazyRetry } from '@/utils/lazyRetry';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import { getBreadcrumbsForRoute, getRouteMinRole } from '@/config/adminNavigation';
 import { hasAdoptedFrame } from '@/config/adminArchetypes';
@@ -90,45 +90,11 @@ export function useAdminShell(): AdminShellContextValue {
 
 // ── Lazy-load the CMS editor ─────────────────────────────────────────────────
 
-const CMSEditorLayout = lazy(() =>
+const CMSEditorLayout = lazyRetry(() =>
   import('@/components/cms/editor/CMSEditorLayout').then((m) => ({
     default: m.CMSEditorLayout,
   })),
 );
-
-// ── Shell Skeleton ───────────────────────────────────────────────────────────
-
-/** Skeleton loading placeholder that mimics the sidebar + content layout */
-function ShellSkeleton() {
-  return (
-    <div style={{ minHeight: 'var(--admin-content-min-h)' }}>
-      <LoadingRegion className="flex w-full">
-        {/* Skeleton sidebar */}
-        <div className="hidden md:block w-[260px] flex-shrink-0 border-r border-border bg-background p-4">
-          <Skeleton className="w-40 h-6 mb-2" />
-          <Skeleton className="w-24 h-4 mb-6" />
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-4 mb-2">
-              <Skeleton className="h-7 w-7 rounded-element" />
-              <Skeleton className="h-5" style={{ width: 80 + (i % 3) * 20 }} />
-            </div>
-          ))}
-        </div>
-
-        {/* Skeleton main content */}
-        <div className="flex-1 p-6">
-          <Skeleton className="w-[200px] h-8 mb-2" />
-          <Skeleton className="w-[300px] h-5 mb-6" />
-          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-[120px] rounded-container" />
-            ))}
-          </div>
-        </div>
-      </LoadingRegion>
-    </div>
-  );
-}
 
 // ── Main Component ───────────────────────────────────────────────────────────
 
@@ -356,16 +322,38 @@ export function AdminShell() {
               >
                 {/* Editor overlay takes priority when open */}
                 {editor ? (
-                  <Suspense fallback={<ShellSkeleton />}>
-                    <CMSEditorLayout
-                      contentType={editor.contentType}
-                      itemId={editor.itemId}
-                      queue={editor.queue}
-                      onNavigate={navigateQueue}
-                      onClose={closeEditor}
-                      onSaved={handleEditorSaved}
-                    />
-                  </Suspense>
+                  <ErrorBoundary
+                    section="cms-editor"
+                    key={editor.contentType + (editor.itemId ?? 'new')}
+                    fallback={({ onRetry }) => (
+                      <div role="alert" className="space-y-4 rounded-container bg-card p-6">
+                        <p>The editor could not load. Unsaved changes may be lost.</p>
+                        <div className="flex flex-wrap gap-2">
+                          <Button onClick={onRetry}>Try again</Button>
+                          <Button variant="outline" onClick={closeEditor}>
+                            Close editor
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  >
+                    <Suspense
+                      fallback={
+                        <LoadingRegion className="min-h-40">
+                          <Skeleton className="h-16 w-full" />
+                        </LoadingRegion>
+                      }
+                    >
+                      <CMSEditorLayout
+                        contentType={editor.contentType}
+                        itemId={editor.itemId}
+                        queue={editor.queue}
+                        onNavigate={navigateQueue}
+                        onClose={closeEditor}
+                        onSaved={handleEditorSaved}
+                      />
+                    </Suspense>
+                  </ErrorBoundary>
                 ) : (
                   <ErrorBoundary>
                     <div

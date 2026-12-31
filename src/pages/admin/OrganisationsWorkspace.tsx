@@ -1,9 +1,9 @@
-import { ContentBullet } from '@/components/cms/ContentBullet';
 import { ContentListPanel } from '@/components/cms/ContentListPanel';
 import { exportContentType } from '@/components/cms/ContentListPanel/exportContentList';
 import { ExportExcelButton } from '@/components/admin/ExportExcelButton';
 import { venueContentType } from '@/config/contentTypes/venue';
 import { lazy, Suspense } from 'react';
+import { ErrorBoundary, SectionErrorFallback } from '@/components/error/ErrorBoundary';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Navigate, useSearchParams } from 'react-router';
 
@@ -60,14 +60,7 @@ export default function OrganisationsWorkspace() {
           against the other four. */}
       <div>
         {/* No eyebrow: the route line is derived from the registry. */}
-        <AdminArchetypeHeader
-          title={
-            <span className="flex items-center gap-4">
-              <ContentBullet id="organizations" size={38} />
-              Organisations
-            </span>
-          }
-        />
+        <AdminArchetypeHeader title="Organisations" />
 
         <div className="mb-6">
           <TabsList className="max-w-full overflow-x-auto justify-start">
@@ -83,24 +76,30 @@ export default function OrganisationsWorkspace() {
         </div>
       </div>
 
-      <Suspense fallback={<TrackLoader size={24} label="Loading tools" />}>
-        {/* HotelsManager brings its own AdminEntityTable page shell. */}
-        <TabsContent value="hotels">
-          <HotelsManager />
-        </TabsContent>
+      <ErrorBoundary
+        key={tab}
+        section={'organisations-' + tab}
+        fallback={({ onRetry }) => <SectionErrorFallback label={tab} onRetry={onRetry} />}
+      >
+        <Suspense fallback={<TrackLoader size={24} label="Loading tools" />}>
+          {/* HotelsManager brings its own AdminEntityTable page shell. */}
+          <TabsContent value="hotels">
+            <HotelsManager />
+          </TabsContent>
 
-        <TabsContent value="merchants">
-          <MerchantsManager />
-        </TabsContent>
+          <TabsContent value="merchants">
+            <MerchantsManager />
+          </TabsContent>
 
-        <TabsContent value="brands">
-          <BrandsManager />
-        </TabsContent>
+          <TabsContent value="brands">
+            <BrandsManager />
+          </TabsContent>
 
-        <TabsContent value="partners">
-          <AffiliatePartnersManager embedded />
-        </TabsContent>
-      </Suspense>
+          <TabsContent value="partners">
+            <AffiliatePartnersManager embedded />
+          </TabsContent>
+        </Suspense>
+      </ErrorBoundary>
       <TabsContent
         value="directory"
         forceMount

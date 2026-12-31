@@ -62,7 +62,7 @@ const SECTIONS: { id: Section; path: string; label: string; hint: string; adminO
 export default function AdminAutomation({ section }: { section: Section }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { isAdmin } = useAdminRoles();
+  const { isAdmin, loading: rolesLoading } = useAdminRoles();
 
   useEffect(() => {
     document.title = 'Automation · Admin · Queer Guide';
@@ -114,7 +114,9 @@ export default function AdminAutomation({ section }: { section: Section }) {
         </ul>
       </nav>
 
-      {current.adminOnly && !isAdmin ? (
+      {current.adminOnly && rolesLoading ? (
+        <AdminTextSkeleton lines={3} />
+      ) : current.adminOnly && !isAdmin ? (
         <p role="alert" className="m-0 rounded-container bg-muted p-4 text-13">
           This section is only available to administrators.
         </p>

@@ -70,6 +70,8 @@ interface CardImageProps {
   src?: string | null;
   alt: string;
   height?: number;
+  /** Opt in on public catalogue cards only. Explicit height and missing-source slots still win. */
+  intrinsicPhoto?: boolean;
   fallbackIcon?: LucideIcon;
   children?: React.ReactNode;
   className?: string;
@@ -92,7 +94,8 @@ interface CardImageProps {
 const CardImage = ({
   src,
   alt,
-  height = 200,
+  height,
+  intrinsicPhoto = false,
   fallbackIcon: _FallbackIcon,
   children,
   className,
@@ -101,7 +104,7 @@ const CardImage = ({
   <Image
     src={src ?? undefined}
     alt={alt}
-    heightPx={src ? undefined : height}
+    heightPx={height ?? (intrinsicPhoto && src ? undefined : 200)}
     imageRole="cover"
     rounded="top"
     priority={priority}

@@ -5,7 +5,7 @@ import * as React from 'react';
 import type { LucideIcon } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { buildCfSrcSet } from '@/utils/cloudflareOptimizations';
-import { imageCrossOrigin, imageReferrerPolicy } from '@/utils/imageHost';
+import { imageCrossOrigin, imageReferrerPolicy, isTrustedSrc } from '@/utils/imageHost';
 import { getFallbackImage, type FallbackTheme } from '@/utils/fallbackImages';
 
 /**
@@ -64,6 +64,8 @@ interface ImageProps {
   aspect?: AspectToken;
   /** Photos use all available space. Contained logos get extra padding and an optional plate. */
   fit?: 'photo' | 'contain';
+  /** Opt-in fixed contextual frame; never reuse a backdrop from another image request. */
+  backdrop?: boolean;
   /**
    * Pin a CONTAINED image's ground to a mode-independent literal instead of the
    * themed `bg-muted`. Logo artwork has a polarity of its own: on a ground that
@@ -207,6 +209,7 @@ export const Image = ({
   alt,
   aspect = 'card',
   fit = 'photo',
+  backdrop = false,
   heightPx,
   imageRole = 'cover',
   objectPosition,
@@ -239,6 +242,10 @@ export const Image = ({
 
   const [rung, setRung] = React.useState(0);
   const [loaded, setLoaded] = React.useState(false);
+  const [loadedBackdrop, setLoadedBackdrop] = React.useState<{
+    request: string;
+    src: string;
+  } | null>(null);
   // Rung whose CF-wrapped srcset failed: that rung retries with the raw URL
   // before the ladder advances. Any host CF's fetcher can't pull (unknown
   // hotlink protection) must degrade to the original URL, not burn the source.
@@ -274,6 +281,7 @@ export const Image = ({
 
   // Reserve the usual shape until the browser knows the actual photo dimensions.
   const natural =
+    !backdrop &&
     !showingFallback &&
     !useContain &&
     heightPx == null &&
@@ -307,12 +315,39 @@ export const Image = ({
       ? `${thumbnailUrl} 400w, ${optimizedUrl} 1600w`
       : undefined;
   const srcSet = cfSrcSet ?? externalSrcSet;
+  // Keep the current public foreground lifecycle; only an explicitly requested
+  // contextual backdrop is tied to the exact loaded source and srcset.
+  const requestKey = backdrop ? JSON.stringify([effectiveSrc, srcSet]) : '';
+  const loadedSrc = loadedBackdrop?.request === requestKey ? loadedBackdrop.src : '';
+  const recordLoaded = React.useCallback(
+    (source: string) => {
+      setLoaded(true);
+      if (!backdrop) return;
+      const candidates = [
+        effectiveSrc,
+        ...(srcSet ?? '').split(', ').map((x) => x.replace(/ \d+w$/, '')),
+      ];
+      const belongs = candidates.some((candidate) => {
+        if (!candidate || !source) return false;
+        try {
+          return (
+            new URL(candidate, document.baseURI).href === new URL(source, document.baseURI).href
+          );
+        } catch {
+          return false;
+        }
+      });
+      setLoadedBackdrop({ request: requestKey, src: belongs ? source : '' });
+    },
+    [backdrop, effectiveSrc, srcSet, requestKey],
+  );
 
   // An error while a CF-wrapped srcset is live blames the wrap first: retry
   // this rung raw. Only a raw failure moves the ladder down — the texture
   // stays a last resort.
   const onImgError = () => {
     setLoaded(false);
+    setLoadedBackdrop(null);
     if (cfSrcSet) setCfFailedRung(rung);
     else onSourceError();
   };
@@ -330,8 +365,8 @@ export const Image = ({
     cancelReveal.current = null;
     const el = imgRef.current;
     if (!el?.complete || el.naturalWidth === 0) return;
-    cancelReveal.current = queueImageReveal(el, () => setLoaded(true));
-  }, [effectiveSrc, srcSet]);
+    cancelReveal.current = queueImageReveal(el, () => recordLoaded(el.currentSrc || el.src));
+  }, [effectiveSrc, srcSet, recordLoaded]);
 
   React.useEffect(() => () => cancelReveal.current?.(), []);
 
@@ -341,7 +376,7 @@ export const Image = ({
     const reveal = () => {
       if (imgRef.current !== image || image.currentSrc !== source || !image.isConnected) return;
       cancelReveal.current?.();
-      cancelReveal.current = queueImageReveal(image, () => setLoaded(true));
+      cancelReveal.current = queueImageReveal(image, () => recordLoaded(source || image.src));
     };
     if (typeof image.decode === 'function') void image.decode().then(reveal, () => {});
     else reveal();
@@ -357,12 +392,12 @@ export const Image = ({
       // Ask the element, never the missable event: an image that finished
       // without firing onLoad must not be replaced by the fallback.
       const el = imgRef.current;
-      if (el?.complete && el.naturalWidth > 0) setLoaded(true);
+      if (el?.complete && el.naturalWidth > 0) recordLoaded(el.currentSrc || el.src);
       else onImgError();
     }, 8000);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- setState updaters are stable; re-arm on source/priority change and on the CF→raw retry (cfFailedRung) so the raw attempt gets its own 8s window
-  }, [resolved, priority, error, cfFailedRung]);
+  }, [resolved, priority, error, cfFailedRung, recordLoaded]);
   const referrerPolicy =
     referrerPolicyOverride ?? (effectiveSrc ? imageReferrerPolicy(effectiveSrc) : undefined);
 
@@ -402,6 +437,7 @@ export const Image = ({
         // measured as 580 ms of "element render delay" on the homepage hero.
         priority ? 'h-full w-full' : 'img-lazy-fade h-full w-full',
         'object-contain',
+        backdrop && 'relative',
         natural && 'block h-auto max-h-[75svh]',
         natural && (aspect === 'portrait' ? 'aspect-[auto_3/4]' : 'aspect-[auto_16/10]'),
         useContain && 'p-4',
@@ -421,7 +457,7 @@ export const Image = ({
           ? 'bg-logo-plate-ink'
           : useContain && plate === 'paper'
             ? 'bg-logo-plate'
-            : showingFallback || useContain
+            : showingFallback || useContain || backdrop
               ? 'bg-muted'
               : 'bg-transparent',
         heightPx == null && !natural && ASPECT_CLASS[aspect],
@@ -430,6 +466,13 @@ export const Image = ({
       )}
       style={heightPx != null ? { height: heightPx } : undefined}
     >
+      {backdrop && loadedSrc && !showingFallback && !useContain && isTrustedSrc(loadedSrc) && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -inset-6 bg-cover bg-center blur-xl brightness-75"
+          style={{ backgroundImage: `url(${JSON.stringify(loadedSrc)})` }}
+        />
+      )}
       {showIconTile ? (
         iconSlug(FallbackIcon) ? (
           <StationPlate icon={iconSlug(FallbackIcon)} fallbackKey={fallbackKey} />
