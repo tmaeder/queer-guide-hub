@@ -11530,8 +11530,8 @@
     "index": {
       "loadFailed": "Al momento non è stato possibile caricare questo elenco.",
       "next": "Prossimamente",
-      "count_one": "{{count}} evento per il {{year}}",
-      "count_other": "{{count}} eventi per il {{year}}",
+      "count_one": "{{count}} evento in elenco per il {{year}}",
+      "count_other": "{{count}} eventi in elenco per il {{year}}",
       "metaTitle": "Giornate LGBTQ+ di sensibilizzazione e commemorazione",
       "title": "Giornate di sensibilizzazione e commemorazione"
     },
@@ -11545,7 +11545,7 @@
     "thisYear": "Eventi {{year}}",
     "lastTime": "Eventi {{year}}",
     "loadError": "Impossibile caricare gli eventi.",
-    "empty": "Ancora nessun evento per il {{year}}.",
+    "empty": "Ancora nessun evento in elenco per il {{year}}.",
     "unknownCountry": "Luogo non indicato",
     "notFound": "Giornata non trovata",
     "home": {

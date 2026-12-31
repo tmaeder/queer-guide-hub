@@ -11534,8 +11534,8 @@
     "index": {
       "loadFailed": "Cette liste n’a pas pu être chargée pour le moment.",
       "next": "Prochainement",
-      "count_one": "{{count}} événement pour {{year}}",
-      "count_other": "{{count}} événements pour {{year}}",
+      "count_one": "{{count}} événement répertorié pour {{year}}",
+      "count_other": "{{count}} événements répertoriés pour {{year}}",
       "metaTitle": "Journées LGBTQ+ de sensibilisation et de commémoration",
       "title": "Journées de sensibilisation et de commémoration"
     },
@@ -11549,7 +11549,7 @@
     "thisYear": "Événements {{year}}",
     "lastTime": "Événements {{year}}",
     "loadError": "Impossible de charger les événements.",
-    "empty": "Aucun événement pour {{year}} pour l’instant.",
+    "empty": "Aucun événement répertorié pour {{year}} pour l’instant.",
     "unknownCountry": "Lieu non précisé",
     "notFound": "Journée introuvable",
     "home": {
@@ -11561,7 +11561,7 @@
       "history": "Histoire queer",
       "events": "Trouver des événements",
       "loading": "Chargement des journées",
-      "empty": "Aucune journée pour l’instant.",
+      "empty": "Aucune journée de sensibilisation n’est encore répertoriée.",
       "nextHint": "Journées en cours et à venir, les plus proches d’abord.",
       "title": "Au fil de l’année",
       "count_one": "{{count}} date",

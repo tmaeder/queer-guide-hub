@@ -11530,8 +11530,8 @@
     "index": {
       "loadFailed": "このリストを読み込めませんでした。",
       "next": "次の記念日",
-      "count_one": "{{year}}年のイベント{{count}}件",
-      "count_other": "{{year}}年のイベント{{count}}件",
+      "count_one": "{{year}}年の掲載イベント{{count}}件",
+      "count_other": "{{year}}年の掲載イベント{{count}}件",
       "metaTitle": "LGBTQ+の記念日・啓発デー",
       "title": "記念日・啓発デー"
     },
@@ -11545,7 +11545,7 @@
     "thisYear": "{{year}}年のイベント",
     "lastTime": "{{year}}年のイベント",
     "loadError": "イベントを読み込めませんでした。",
-    "empty": "{{year}}年のイベントはまだありません。",
+    "empty": "{{year}}年のイベントはまだ掲載されていません。",
     "unknownCountry": "場所の記載なし",
     "notFound": "記念日が見つかりません",
     "home": {

@@ -11530,8 +11530,8 @@
     "index": {
       "loadFailed": "No se pudo cargar esta lista en este momento.",
       "next": "Lo próximo",
-      "count_one": "{{count}} evento para {{year}}",
-      "count_other": "{{count}} eventos para {{year}}",
+      "count_one": "{{count}} evento registrado para {{year}}",
+      "count_other": "{{count}} eventos registrados para {{year}}",
       "metaTitle": "Días LGBTQ+ de concienciación y conmemoración",
       "title": "Días de concienciación y conmemoración"
     },
@@ -11545,7 +11545,7 @@
     "thisYear": "Eventos de {{year}}",
     "lastTime": "Eventos de {{year}}",
     "loadError": "No se pudieron cargar los eventos.",
-    "empty": "Aún no hay eventos para {{year}}.",
+    "empty": "Aún no hay eventos registrados para {{year}}.",
     "unknownCountry": "Lugar no indicado",
     "notFound": "Día no encontrado",
     "home": {

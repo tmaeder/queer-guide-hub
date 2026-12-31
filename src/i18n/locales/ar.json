@@ -11848,12 +11848,12 @@
     "index": {
       "loadFailed": "تعذّر تحميل هذه القائمة الآن.",
       "next": "التالي",
-      "count_zero": "لا فعاليات لعام {{year}}",
-      "count_one": "فعالية واحدة لعام {{year}}",
-      "count_two": "فعاليتان لعام {{year}}",
-      "count_few": "{{count}} فعاليات لعام {{year}}",
-      "count_many": "{{count}} فعالية لعام {{year}}",
-      "count_other": "{{count}} فعالية لعام {{year}}",
+      "count_zero": "لا فعاليات مدرجة لعام {{year}}",
+      "count_one": "فعالية واحدة مدرجة لعام {{year}}",
+      "count_two": "فعاليتان مدرجتان لعام {{year}}",
+      "count_few": "{{count}} فعاليات مدرجة لعام {{year}}",
+      "count_many": "{{count}} فعالية مدرجة لعام {{year}}",
+      "count_other": "{{count}} فعالية مدرجة لعام {{year}}",
       "metaTitle": "أيام التوعية والمناسبات لمجتمع LGBTQ+",
       "title": "أيام التوعية والمناسبات"
     },
@@ -11879,7 +11879,7 @@
     "thisYear": "فعاليات {{year}}",
     "lastTime": "فعاليات {{year}}",
     "loadError": "تعذّر تحميل الفعاليات.",
-    "empty": "لا توجد فعاليات لعام {{year}} بعد.",
+    "empty": "لا توجد فعاليات مدرجة لعام {{year}} بعد.",
     "unknownCountry": "المكان غير مذكور",
     "notFound": "المناسبة غير موجودة",
     "home": {

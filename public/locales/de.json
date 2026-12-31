@@ -11530,8 +11530,8 @@
     "index": {
       "loadFailed": "Diese Liste konnte gerade nicht geladen werden.",
       "next": "Als Nächstes",
-      "count_one": "{{count}} Veranstaltung für {{year}}",
-      "count_other": "{{count}} Veranstaltungen für {{year}}",
+      "count_one": "{{count}} eingetragene Veranstaltung für {{year}}",
+      "count_other": "{{count}} eingetragene Veranstaltungen für {{year}}",
       "metaTitle": "LGBTQ+ Aktionstage und Gedenktage",
       "title": "Aktionstage und Gedenktage"
     },
@@ -11545,7 +11545,7 @@
     "thisYear": "Veranstaltungen {{year}}",
     "lastTime": "Veranstaltungen {{year}}",
     "loadError": "Veranstaltungen konnten nicht geladen werden.",
-    "empty": "Noch keine Veranstaltungen für {{year}}.",
+    "empty": "Noch keine Veranstaltungen für {{year}} eingetragen.",
     "unknownCountry": "Ort nicht angegeben",
     "notFound": "Aktionstag nicht gefunden",
     "home": {
@@ -11563,7 +11563,7 @@
       "count_one": "{{count}} Tag",
       "count_other": "{{count}} Tage",
       "months": "Zu einem Monat springen",
-      "regionalNote": "Manche Termine sind je nach Land verschieden. Der Kalender zeigt alle regionalen Termine. Auf der Seite eines Tages findest du die nächsten Termine, die Geschichte und passende Veranstaltungen."
+      "regionalNote": "Manche Termine sind je nach Land verschieden. Der Kalender zeigt die eingetragenen regionalen Termine. Auf der Seite eines Tages findest du die nächsten Termine, die Geschichte und passende Veranstaltungen."
     },
     "guide": {
       "sections": "Auf dieser Seite",
@@ -11574,7 +11574,7 @@
       "back": "Alle Aktionstage",
       "dates": "Termine",
       "datesFailed": "Die Termine konnten nicht geladen werden. Lade die Seite neu.",
-      "noDates": "Der nächste Termin steht noch nicht fest.",
+      "noDates": "Der nächste Termin ist noch nicht eingetragen.",
       "resources": "Mehr dazu und Quellen",
       "organizations": "Organisationen aus der Community",
       "calendar": "Kalender der Aktionstage",

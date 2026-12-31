@@ -11530,8 +11530,8 @@
     "index": {
       "loadFailed": "暂时无法加载此列表。",
       "next": "接下来",
-      "count_one": "{{year}} 年有 {{count}} 场活动",
-      "count_other": "{{year}} 年有 {{count}} 场活动",
+      "count_one": "{{year}} 年已收录 {{count}} 场活动",
+      "count_other": "{{year}} 年已收录 {{count}} 场活动",
       "metaTitle": "LGBTQ+ 主题日与纪念日",
       "title": "主题日与纪念日"
     },
@@ -11545,7 +11545,7 @@
     "thisYear": "{{year}} 年活动",
     "lastTime": "{{year}} 年活动",
     "loadError": "无法加载活动。",
-    "empty": "{{year}} 年暂无活动。",
+    "empty": "{{year}} 年暂未收录活动。",
     "unknownCountry": "未注明地点",
     "notFound": "未找到该纪念日",
     "home": {
@@ -11557,7 +11557,7 @@
       "history": "酷儿历史",
       "events": "查找活动",
       "loading": "正在加载主题日",
-      "empty": "暂无主题日。",
+      "empty": "暂未收录主题日。",
       "nextHint": "当前及即将到来的纪念日，按时间先后排列。",
       "title": "全年一览",
       "count_one": "{{count}} 个纪念日",

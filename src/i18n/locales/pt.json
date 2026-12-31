@@ -11530,8 +11530,8 @@
     "index": {
       "loadFailed": "Não foi possível carregar esta lista agora.",
       "next": "A seguir",
-      "count_one": "{{count}} evento para {{year}}",
-      "count_other": "{{count}} eventos para {{year}}",
+      "count_one": "{{count}} evento listado para {{year}}",
+      "count_other": "{{count}} eventos listados para {{year}}",
       "metaTitle": "Dias LGBTQ+ de conscientização e memória",
       "title": "Dias de conscientização e memória"
     },
@@ -11545,7 +11545,7 @@
     "thisYear": "Eventos de {{year}}",
     "lastTime": "Eventos de {{year}}",
     "loadError": "Não foi possível carregar os eventos.",
-    "empty": "Ainda não há eventos para {{year}}.",
+    "empty": "Ainda não há eventos listados para {{year}}.",
     "unknownCountry": "Local não informado",
     "notFound": "Data não encontrada",
     "home": {
