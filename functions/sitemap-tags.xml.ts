@@ -1,4 +1,4 @@
-import { knowledgeFormat } from '../src/lib/knowledge/indexPolicy';
+import { includeKnowledgeSitemapEntry } from '../src/lib/knowledge/indexPolicy';
 import {
   withEdgeCache,
   fetchRows,
@@ -21,7 +21,7 @@ export const onRequest: PagesFunction<Env> = withEdgeCache(async ({ env }) => {
   const entries: SitemapEntry[] = rows
     .filter(
       (r) =>
-        typeof r.slug === 'string' && r.slug.length > 0 && knowledgeFormat(r.slug) !== 'hidden',
+        typeof r.slug === 'string' && r.slug.length > 0 && includeKnowledgeSitemapEntry(r.slug),
     )
     .map((r) => ({
       loc: `${ORIGIN}/tags/${encodeURIComponent(r.slug as string)}`,
