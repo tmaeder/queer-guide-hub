@@ -38,7 +38,12 @@ for (const width of [390, 1365]) {
     if (railRequests.includes('featured')) {
       await expect(editors).toHaveAttribute('data-entered-viewport', 'true');
     }
-    await editors.scrollIntoViewIfNeeded();
+    // The previous rail can resize after its first link appears. Keep the
+    // second rail in view through that reflow before asserting the request.
+    await expect(async () => {
+      await editors.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await expect(editors).toBeInViewport({ ratio: 0.25, timeout: 750 });
+    }).toPass({ timeout: 5000 });
     await expect.poll(() => railRequests.includes('featured')).toBe(true);
     await expect(editors.locator('a[href^="/venues/"]').first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(

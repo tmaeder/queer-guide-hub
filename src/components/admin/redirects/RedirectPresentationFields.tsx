@@ -136,7 +136,7 @@ export function RedirectPresentationFields({
           {policy.preview.image && (
             <div className="space-y-2">
               <img
-                className="aspect-[1200/630] w-full rounded-element object-cover"
+                className="h-auto w-full rounded-element"
                 src={policy.preview.image}
                 alt="Social preview artwork"
                 referrerPolicy="no-referrer"

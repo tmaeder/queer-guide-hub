@@ -140,7 +140,8 @@ export const eventFields: FieldConfig[] = [
     group: 'location',
     resolverType: 'address',
     clearCoordinatesOnAddressChange: true,
-    helpText: 'Changing the address clears the previous map pin until the new address is validated.',
+    helpText:
+      'Changing the address clears the previous map pin until the new address is validated.',
     relatedFields: {
       city: 'city',
       state: 'state',
@@ -476,6 +477,13 @@ export const eventContentType: ContentTypeConfig = {
 export const eventCollectionContentTypes: Record<string, ContentTypeConfig> = Object.fromEntries(
   [
     { id: 'tours', singular: 'Tour', plural: 'Tours', type: 'tour', scope: 'event_type.eq.tour' },
+    {
+      id: 'retreats',
+      singular: 'Retreat',
+      plural: 'Retreats',
+      type: 'retreat',
+      scope: 'event_type.eq.retreat',
+    },
     {
       id: 'cruises',
       singular: 'Cruise',

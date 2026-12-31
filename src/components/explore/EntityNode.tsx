@@ -50,7 +50,7 @@ function EntityNode({ data: d, id }: NodeProps<EgoFlowNode>) {
   const { t } = useTranslation();
   return (
     <div
-      className={`w-44 cursor-pointer overflow-hidden rounded-element bg-background shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-soft-hover ${
+      className={`w-44 ${d.imageUrl ? 'flex items-center' : ''} cursor-pointer overflow-hidden rounded-element bg-background shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-soft-hover ${
         d.isCenter ? 'ring-2 ring-ring border border-border-hairline' : ''
       } ${d.expanded ? '' : 'border-dashed'}`}
       data-testid={`ego-node-${id}`}
@@ -71,11 +71,11 @@ function EntityNode({ data: d, id }: NodeProps<EgoFlowNode>) {
         rounded="none"
         fallbackEntityType={fallbackTheme(d.entityType)}
         fallbackKey={id}
-        className="h-20"
-        heightPx={80}
+        frameClassName={d.imageUrl ? 'w-14 shrink-0' : undefined}
+        heightPx={d.imageUrl ? undefined : 80}
       />
 
-      <div className="p-2">
+      <div className="min-w-0 flex-1 p-2">
         <div className="flex items-start gap-1">
           <span className="text-13 font-medium leading-tight line-clamp-2 flex-1">
             {d.loading ? <TrackLoader size={14} className="inline" /> : d.title}

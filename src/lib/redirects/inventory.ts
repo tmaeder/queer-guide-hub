@@ -87,6 +87,7 @@ export const SLUG_SOURCES: readonly SlugSource[] = [
 ];
 
 type Row = Record<string, unknown>;
+type InventoryPage = { data: Row[] | null; count: number | null; error: { message: string } | null };
 export type ReadInventoryRows = (
   table: string,
   select: string,
@@ -94,11 +95,28 @@ export type ReadInventoryRows = (
   ids?: { column: string; values: string[] },
 ) => Promise<Row[]>;
 
+export async function readRedirectPage<T>(signal: AbortSignal, read: (request: AbortSignal) => Promise<T>) {
+  const attempt = async (ms: number) => {
+    signal.throwIfAborted();
+    const request = AbortSignal.any([signal, AbortSignal.timeout(ms)]);
+    const result = await read(request);
+    // PostgREST can resolve with an error object when the fetch is aborted.
+    request.throwIfAborted();
+    return result;
+  };
+  try {
+    return await attempt(15000);
+  } catch (error) {
+    if (signal.aborted || !(error instanceof DOMException) || error.name !== 'TimeoutError') throw error;
+    return attempt(25000);
+  }
+}
+
 /** Count-driven paging also works when the API caps responses below our batch size. */
 export async function readInventoryPages(
   read: (
     offset: number,
-  ) => Promise<{ data: Row[] | null; count: number | null; error: { message: string } | null }>,
+  ) => Promise<InventoryPage>,
 ): Promise<Row[]> {
   const rows: Row[] = [];
   for (;;) {
@@ -109,6 +127,42 @@ export async function readInventoryPages(
     if (result.count === null) throw new Error('Redirect source returned no row count');
     if (rows.length >= result.count) return rows;
     if (!page.length) throw new Error('Redirect source ended before all records were loaded');
+  }
+}
+
+// Four disjoint ranges of the old_slug primary key avoid joining and discarding
+// every earlier venue on each page. Bounds affect load balance, never coverage.
+export async function readVenuePages(
+  read: (after?: string, through?: string, count?: number) =>
+    Promise<InventoryPage>,
+  progress: (sample: Row[], loaded: number, total: number) => void,
+) {
+  const ends = ['d', 'm', 'r', undefined];
+  const parts = ends.map((through, i) => ({
+    after: ends[i - 1], through, count: undefined as number | undefined, rows: [] as Row[],
+  }));
+  let sample: Row[] | undefined;
+  for (;;) {
+    await Promise.all(parts.map(async part => {
+      if (part.rows.length === part.count) return;
+      const { data, count, error } = await read(part.after, part.through, part.count);
+      if (error) throw new Error(error.message);
+      if (count == null) throw new Error('Missing venue alias count');
+      part.count = count;
+      if (count === 0 && !data?.length) return;
+      const last = data?.at(-1)?.old_slug;
+      if (!data?.length || typeof last !== 'string' || last === part.after ||
+          part.rows.length + data.length > count) {
+        throw new Error('Venue aliases changed. Refresh to retry.');
+      }
+      part.after = last;
+      part.rows.push(...data);
+    }));
+    const loaded = parts.reduce((n, p) => n + p.rows.length, 0);
+    const total = parts.reduce((n, p) => n + (p.count ?? 0), 0);
+    if (loaded === total) return parts.flatMap(p => p.rows);
+    sample ??= parts.flatMap(p => p.rows);
+    progress(sample, loaded, total);
   }
 }
 
@@ -218,10 +272,21 @@ export function manualRedirect(row: Row, now = Date.now()): InventoryRedirect {
   };
 }
 
+export function venueAliases(rows: Row[]) {
+  return rows.map(row => {
+    const venue = row.venue as { slug?: string } | null;
+    return automatic('venue_slug_redirects', String(row.old_slug), '/venues/' + row.old_slug,
+      venue?.slug ? '/venues/' + venue.slug : null, row.created_at);
+  });
+}
+
 export async function loadSlugSource(
   source: SlugSource,
   read: ReadInventoryRows,
 ): Promise<InventoryRedirect[]> {
+  if (source.table === 'venue_slug_redirects') {
+    return venueAliases(await read(source.table, 'old_slug,created_at,venue:venues(slug)', 'old_slug'));
+  }
   const extra = source.table === 'tag_slug_redirects' ? ',new_slug' : '';
   const rows = await read(
     source.table,
@@ -313,16 +378,24 @@ export async function loadDatabaseInventory(read: ReadInventoryRows, scope = 'al
         })),
     },
   ].filter(({ name }) => scope === 'all' || name === scope);
-  const results = await Promise.allSettled(sources.map((source) => source.load()));
-  const rows: InventoryRedirect[] = [];
+  // Venue aliases use four cursors. Leave room for two other sources without
+  // starting every source's timeout while the browser still queues its request.
+  const results: InventoryRedirect[][] = [];
   const errors: string[] = [];
-  results.forEach((result, index) => {
-    if (result.status === 'fulfilled') rows.push(...result.value);
-    else
-      errors.push(
-        `${sources[index].name}: ${result.reason instanceof Error ? result.reason.message : 'Could not load source'}`,
-      );
-  });
+  let next = 0;
+  async function loadNext() {
+    while (next < sources.length) {
+      const index = next++;
+      const source = sources[index];
+      try {
+        results[index] = await source.load();
+      } catch (reason) {
+        errors.push(`${source.name}: ${reason instanceof Error ? reason.message : 'Could not load source'}`);
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(3, sources.length) }, loadNext));
+  const rows = results.flat();
   return { rows, errors };
 }
 
