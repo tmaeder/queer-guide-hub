@@ -1422,3 +1422,11 @@ export function useNewsSources() {
     { staleTime: STALE },
   );
 }
+
+/** Exact count of live venues under one organisation (RLS-visible). */
+export function countOrganizationVenues(organizationId: string) {
+  return supabase
+    .from('venues')
+    .select('id', { count: 'exact', head: true })
+    .eq('organization_id', organizationId);
+}

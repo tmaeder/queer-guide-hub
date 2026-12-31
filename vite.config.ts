@@ -351,6 +351,9 @@ export default defineConfig(({ mode }) => ({
             // a page loads only the buckets of the cities it draws.
             ...cityNetworkChunkGroups(CITY_NETWORK_BUCKETS),
             // Let the signed-in review entry read start while the React startup chunk loads.
+            // Every static import of client.ts must be listed: includeDependenciesRecursively
+            // is false, so a missing one lands in app-startup and the two chunks import each
+            // other. privateColumns.ts did, and /admin intermittently never mounted.
             {
               name: 'session-data',
               test: /\/src\/(?:integrations\/supabase\/(?:client|untyped|privateColumns)|utils\/queryOptimizations|lib\/(?:mfa|sentryClient|analyticsConsent))\.ts$/,

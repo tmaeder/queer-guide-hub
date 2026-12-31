@@ -919,11 +919,17 @@
           "title": "نسخ رحلة عامة",
           "description": "برامج رحلات حقيقية من مسافري QG.",
           "cta": "تصفّح الرحلات العامة"
+        },
+        "travel": {
+          "title": "ابحث عن أفكار للسفر",
+          "description": "وجهات وفعاليات وأماكن إقامة مناسبة للبداية.",
+          "cta": "افتح السفر"
         }
       },
       "discoverEyebrow": "من مسافرين حقيقيين",
       "discoverTitle": "أحدث الرحلات العامة",
-      "discoverCta": "تصفّح الرحلات العامة"
+      "discoverCta": "تصفّح الرحلات العامة",
+      "travelCta": "افتح السفر"
     },
     "filteredEmpty": {
       "title": "لا توجد رحلات مطابقة",
@@ -1006,14 +1012,23 @@
       "placeCount_one": "{{count}} مكان",
       "dayCount_one": "{{count}} يوم",
       "memberCount_one": "{{count}} عضو",
-      "activeToday": "نشطة · اليوم"
+      "activeToday": "نشطة · اليوم",
+      "unpin": "إلغاء التنشيط",
+      "pin": "تعيين كرحلة نشطة",
+      "viewToday": "عرض اليوم",
+      "untitled": "رحلة بلا عنوان"
     },
     "toast": {
       "created": "تم إنشاء الرحلة",
       "createdDescription": "ابدأ بإضافة الوجهات.",
       "deleted": "تم حذف الرحلة",
       "deletedDescription": "تمت إزالة \"{{title}}\".",
-      "error": "حدث خطأ ما"
+      "error": "حدث خطأ ما",
+      "unpinned": "أُلغي تثبيت الرحلة",
+      "pinned": "ثُبّتت الرحلة",
+      "unpinnedDescription": "لم تعد رحلتك النشطة.",
+      "pinnedDescription": "رحلتك النشطة الآن: {{title}}.",
+      "notDeleted": "يمكن لصاحب الرحلة فقط حذفها."
     },
     "dialog": {
       "create": {
@@ -1053,7 +1068,10 @@
       "travelBuddiesNoCity": "[AR] Let other travellers on this trip find you",
       "saveOfflineAria": "حفظ الرحلة للاستخدام دون اتصال",
       "savedOffline": "تم الحفظ للاستخدام دون اتصال",
-      "savedOfflineDescription": "افتح «اليوم» للاطّلاع على برنامج الرحلة والحجوزات دون اتصال."
+      "savedOfflineDescription": "افتح «اليوم» للاطّلاع على برنامج الرحلة والحجوزات دون اتصال.",
+      "offlineSaved": "المحفوظات",
+      "saveOffline": "دون اتصال",
+      "booklet": "كتيّب"
     },
     "share": {
       "title": "مشاركة هذه الرحلة",
@@ -1087,7 +1105,8 @@
       "icalCopied": "تم نسخ رابط التقويم",
       "icalAria": "نسخ رابط الاشتراك في التقويم",
       "lastViewedAt": "آخر مشاهدة: {{date}}",
-      "views7d": "{{count}} خلال آخر 7 أيام"
+      "views7d": "{{count}} خلال آخر 7 أيام",
+      "memberAndLinkDescription": "ادعُ عضوًا في Queer Guide أو أنشئ رابط مشاركة."
     },
     "itinerary": {
       "add": "إضافة",
@@ -1143,7 +1162,8 @@
       "showAttractions": "المعالم",
       "showEvents": "الفعاليات",
       "suggestedVenue": "مكان مقترح",
-      "eventOn": "فعالية · {{date}}"
+      "eventOn": "فعالية · {{date}}",
+      "tripMap": "خريطة الرحلة"
     },
     "safety": {
       "emptyTitle": "لا توجد معلومات أمان بعد",
@@ -1428,7 +1448,12 @@
       "packing": "التعبئة",
       "collaborate": "التعاون",
       "journal": "اليوميات",
-      "buildDays": "خطّط الأيام"
+      "buildDays": "خطّط الأيام",
+      "places": "الوجهات",
+      "suggestions": "اقتراحات",
+      "ai": "خطة الذكاء الاصطناعي",
+      "documents": "المستندات",
+      "chat": "الدردشة"
     },
     "today": {
       "offlineBanner": "أنت غير متصل — نعرض آخر خط سير محفوظ.",
@@ -1503,7 +1528,11 @@
       "addedTitle": "تمت الإضافة إلى {{trip}}",
       "addedDescription": "{{name}} بانتظار الجدولة.",
       "unscheduled": "بانتظار الجدولة",
-      "undoFailed": "تعذر التراجع عن الإضافة"
+      "undoFailed": "تعذر التراجع عن الإضافة",
+      "mismatchBoth": "رحلتك «{{trip}}»: {{tripDates}}، {{tripPlace}}. هذا: {{entityDates}}، {{entityPlace}}.",
+      "mismatchDates": "رحلتك «{{trip}}»: {{tripDates}}. هذا: {{entityDates}}.",
+      "mismatchPlace": "رحلتك «{{trip}}»: {{tripPlace}}. هذا: {{entityPlace}}.",
+      "mismatchCountry": "رحلتك «{{trip}}» في بلد آخر."
     },
     "workspace": {
       "sections": "مساحة عمل الرحلة",
@@ -1783,7 +1812,11 @@
         "accommodation": "إقامة",
         "transport": "مواصلات",
         "other": "أخرى"
-      }
+      },
+      "eyebrow": "مكان جديد",
+      "nearbyTab": "مقترحة",
+      "nearbyEmpty": "لا اقتراحات الآن. جرّب البحث.",
+      "nearbyNoSeed": "أضف مكانًا أو فعالية إلى رحلتك أولًا لنقترح أماكن مشابهة."
     },
     "addTo": {
       "tripFallback": "الرحلة",
@@ -1804,7 +1837,9 @@
       "tripTitlePlaceholder": "مثل: أسبوع الفخر برلين 2026",
       "startDate": "تاريخ البدء",
       "endDate": "تاريخ الانتهاء",
-      "createAndAdd": "إنشاء وإضافة"
+      "createAndAdd": "إنشاء وإضافة",
+      "missingGeoTitle": "أضف مدينة أولًا",
+      "missingGeoDesc": "تنقص هذا المكان بيانات المدينة أو البلد. افتح مخطط الرحلات الكامل لبدء رحلة من مدينة."
     },
     "notes": {
       "updatedToast": "تم تحديث الملاحظة",
@@ -2013,7 +2048,9 @@
       "from": "دعوة من {{name}}",
       "accept": "قبول الدعوة",
       "decline": "رفض الدعوة",
-      "plans": "فتح الخطط"
+      "plans": "فتح الخطط",
+      "explainer": "ادعُ عضوًا في Queer Guide باسم المستخدم. القرار له في الانضمام، ويتبع البريد تفضيلاته.",
+      "review": "اختر ما إذا كنت تريد الانضمام إلى رحلة. فتح هذه الصفحة لا يعني قبول الدعوة."
     },
     "localContext": {
       "explore": "عرض الحي"
@@ -2139,7 +2176,28 @@
       "regenerate": "إعادة إنشاء الملخص",
       "favouriteDay": "أكثر الأيام ازدحامًا: {{date}}",
       "generatedAt": "أُنشئ في {{date}}"
-    }
+    },
+    "timeline": {
+      "today": "اليوم",
+      "toggleMap": "إظهار خريطة اليوم أو إخفاؤها",
+      "addToSlot": "إضافة إلى: {{slot}}",
+      "more": "أدوات أخرى"
+    },
+    "travelIdeas": "أفكار للسفر",
+    "planFromHere": {
+      "cta": "خطط لرحلة من هنا"
+    },
+    "travelBuddies": {
+      "title": "رفقة لهذه الرحلة"
+    },
+    "quietAdd": {
+      "add": "أضف إلى رحلة"
+    },
+    "news": {
+      "empty": "لا أخبار حديثة عن هذه الوجهات.",
+      "heading": "أخبار حديثة من وجهاتك"
+    },
+    "backToPlanner": "العودة إلى خط الرحلة"
   },
   "auth": {
     "welcome": "أهلاً وسهلاً!",
@@ -2985,7 +3043,14 @@
       "alsoPublishes": "ينشر الأخبار أيضاً",
       "alsoSells": "يبيع عبر الإنترنت أيضاً",
       "audience": "لِمَن",
-      "languages": "اللغات"
+      "languages": "اللغات",
+      "sharedMobilityValue_zero": "نحو {{count}} ضمن {{radius}} م",
+      "sharedMobilityValue_one": "نحو {{count}} ضمن {{radius}} م",
+      "sharedMobilityValue_two": "نحو {{count}} ضمن {{radius}} م",
+      "sharedMobilityValue_few": "نحو {{count}} ضمن {{radius}} م",
+      "sharedMobilityValue_many": "نحو {{count}} ضمن {{radius}} م",
+      "sharedMobilityValue_other": "نحو {{count}} ضمن {{radius}} م",
+      "sharedMobilityAge": "قبل {{minutes}} د · {{source}}"
     },
     "rating": {
       "hint": "كيف كانت زيارتك؟ قيّم هذا المكان من 0 إلى 5 أقواس قزح. تقييمك علني.",
@@ -3518,7 +3583,11 @@
         "news": "أخبار"
       },
       "preferences": "تفضيلات السفر",
-      "visibility": "ظهور السفر"
+      "visibility": "ظهور السفر",
+      "trips": "الرحلات",
+      "allTrips": "كل الرحلات",
+      "past": "السابقة",
+      "noTrips": "لا توجد رحلات بعد."
     },
     "dating": {
       "thisMember": "هذا العضو",
@@ -4172,6 +4241,14 @@
     },
     "sectionError": {
       "title": "تعذّر تحميل هذا القسم"
+    },
+    "yourLines": {
+      "reasonInterest": "يطابق اهتماماتك",
+      "reasonCity": "بالقرب منك",
+      "title": "خطوطك",
+      "description": "أماكن وأشياء اطّلعت عليها مؤخرًا.",
+      "reasonFeatured": "يستحق نظرة",
+      "reasonIn": "في {{city}}"
     }
   },
   "header": {
@@ -7211,7 +7288,29 @@
       "exploreCommunity": "المجتمع والداعمون المحليون",
       "exploreCommunityNote": "تعرّف على الناس وادعم الأعمال التي يملكها كويريون.",
       "exploreNearby": "وجهات قريبة ومشابهة",
-      "exploreNearbyNote": "تابع من هنا دون تكرار الدليل الرئيسي."
+      "exploreNearbyNote": "تابع من هنا دون تكرار الدليل الرئيسي.",
+      "transit": {
+        "lastTram": "آخر ترام",
+        "lastMetro": "آخر مترو",
+        "lastTrain": "آخر قطار",
+        "lastBus": "آخر حافلة",
+        "lastFerry": "آخر عبّارة",
+        "weeknight": "الأحد–الخميس",
+        "weekend": "الجمعة والسبت",
+        "allNightLines_zero": "{{nights}}: {{count}} من الخطوط حتى {{time}}",
+        "allNightLines_one": "{{nights}}: {{count}} من الخطوط حتى {{time}}",
+        "allNightLines_two": "{{nights}}: {{count}} من الخطوط حتى {{time}}",
+        "allNightLines_few": "{{nights}}: {{count}} من الخطوط حتى {{time}}",
+        "allNightLines_many": "{{nights}}: {{count}} من الخطوط حتى {{time}}",
+        "allNightLines_other": "{{nights}}: {{count}} من الخطوط حتى {{time}}",
+        "allNightNone": "{{nights}}: لا يوجد",
+        "allNight": "خدمة طوال الليل",
+        "onTime": "الالتزام بالمواعيد بعد 23:00",
+        "onTimeValue": "{{pct}}% من رحلات الترام والحافلات، فترة القياس: {{period}}",
+        "heading": "في وقت متأخر من الليل",
+        "validUntil": "صالح حتى {{date}}",
+        "punctualitySource": "الالتزام بالمواعيد: بيانات Stadt Zürich المفتوحة (VBZ)، ولا تشمل الخطوط الليلية"
+      }
     },
     "capital": "العاصمة",
     "regionalCapital": "عاصمة إقليمية",
@@ -7289,6 +7388,17 @@
         "one": "اختر مدينة ثانية للمقارنة.",
         "zero": "اختر مدينتين لمقارنتهما جنبًا إلى جنب."
       }
+    },
+    "opening": {
+      "visit": "أفكار لزيارتك",
+      "description": "اعثر على أماكن كويرية وفعاليات وأدلة مدن لرحلتك القادمة.",
+      "upcoming": "مدن فيها فعاليات قريبة",
+      "events_zero": "لا فعاليات قادمة",
+      "events_one": "فعالية قادمة واحدة",
+      "events_two": "فعاليتان قادمتان",
+      "events_few": "{{count}} فعاليات قادمة",
+      "events_many": "{{count}} فعالية قادمة",
+      "events_other": "{{count}} فعالية قادمة"
     }
   },
   "pride": {
@@ -7630,7 +7740,9 @@
       "view": "عرض",
       "reviewerNotes": "ملاحظات المراجع",
       "allSubmissions": "كل مساهماتي",
-      "shareToChat": "مشاركة في المحادثة"
+      "shareToChat": "مشاركة في المحادثة",
+      "openTrip": "فتح الرحلة",
+      "viewEvent": "عرض الفعالية"
     },
     "openInbox": "فتح صندوق الوارد",
     "markAlertsRead": "وضع علامة مقروء على التنبيهات",
@@ -7713,7 +7825,29 @@
       },
       "scope": "البريد الوارد والمرسل",
       "sent": "مرسل",
-      "loadError": "تعذر تحميل الرسائل. حاول مرة أخرى."
+      "loadError": "تعذر تحميل الرسائل. حاول مرة أخرى.",
+      "reply": "رد",
+      "send": "إرسال",
+      "to": "إلى: {{address}}",
+      "noContent": "(لا يوجد محتوى)",
+      "attachments_zero": "المرفقات ({{count}})",
+      "attachments_one": "المرفقات ({{count}})",
+      "attachments_two": "المرفقات ({{count}})",
+      "attachments_few": "المرفقات ({{count}})",
+      "attachments_many": "المرفقات ({{count}})",
+      "attachments_other": "المرفقات ({{count}})",
+      "attachmentDownloadFailed": "تعذّر التنزيل. حاول مرة أخرى.",
+      "attachment": "مرفق",
+      "downloadAttachment": "تنزيل {{name}}",
+      "previewLoading": "جارٍ تحميل المعاينة…",
+      "previewFailed": "تعذّرت المعاينة. نزّل الملف بدلًا من ذلك.",
+      "previewOf": "معاينة {{name}}، الصفحة {{page}}",
+      "previewPrev": "الصفحة السابقة",
+      "previewPage": "الصفحة {{page}} من {{total}}",
+      "previewNext": "الصفحة التالية",
+      "notFound": "الرسالة غير موجودة.",
+      "replyTo": "الرد على",
+      "replyPlaceholder": "اكتب ردك…"
     },
     "newCount": "{{count}} جديدة",
     "groupNew": "جديد",
@@ -7750,7 +7884,10 @@
       "failed": "تعذّر حذف التنبيهات."
     },
     "deleteAlert": "حذف {{title}}",
-    "deleteAlertFailed": "تعذّر حذف التنبيه."
+    "deleteAlertFailed": "تعذّر حذف التنبيه.",
+    "loading": "جارٍ التحميل…",
+    "empty": "لا جديد بعد",
+    "notificationSettings": "إعدادات الإشعارات"
   },
   "extension": {
     "signInGate": {
@@ -7985,6 +8122,29 @@
       "conversationTitle": "حذف هذه المحادثة؟",
       "conversationBody": "يُحذف السجل لديك فقط. يحتفظ به الآخرون. إذا وصلت رسالة جديدة، تظهر المحادثة مجددًا بتلك الرسالة فقط.",
       "conversationBodyNamed": "يُحذف السجل لديك فقط. يحتفظ به {{name}}. إذا وصلت رسالة جديدة، تظهر المحادثة مجددًا بتلك الرسالة فقط."
+    },
+    "itinerary": {
+      "reject": "رفض",
+      "added": "تمت الإضافة إلى الرحلة",
+      "untitled": "حجز مُعاد توجيهه",
+      "pending": "قيد الانتظار: وصل إلى عنوان إعادة التوجيه الخاص بك.",
+      "approve": "قبول",
+      "approved": "مقبول",
+      "rejected": "مرفوض",
+      "addToTrip": "أضف إلى رحلة",
+      "noTrips": "لا توجد رحلات بعد",
+      "forwardHere": "أعد توجيه الحجوزات إلى هنا",
+      "claimFirst": "اختر اسم مستخدم للحصول على عنوان إعادة التوجيه.",
+      "claimLink": "اختيار اسم مستخدم",
+      "forwardHint": "Booking.com وAirbnb وLufthansa وغيرها. يحتاج كل حجز إلى موافقتك قبل حفظه."
+    },
+    "image": {
+      "uploading": "جارٍ الرفع…",
+      "add": "إضافة صورة",
+      "view": "عرض الصورة",
+      "alt": "صورة",
+      "remove": "إزالة الصورة",
+      "ready": "أضف تعليقًا أو أرسل"
     }
   },
   "newsDetail": {
@@ -8418,7 +8578,11 @@
       "people": "الأشخاص"
     },
     "plans": {
-      "trips": "رحلاتك"
+      "trips": "رحلاتك",
+      "sections": {
+        "calendar": "التقويم"
+      },
+      "description": "مواعيدك وتقويمك الكويري ورحلاتك."
     },
     "progress": {
       "description": "المهام والمستوى والسلاسل والتقدير. لا يراها غيرك."
@@ -8430,7 +8594,8 @@
       "progressEmpty": "لا توجد مهام مفتوحة.",
       "nextMission": "المهمة التالية",
       "post": "نشر"
-    }
+    },
+    "moreSections": "المزيد في Hub"
   },
   "city": {
     "rights": {
@@ -8458,11 +8623,20 @@
     "friendsGoing": "أصدقاء ذاهبون",
     "going": "ذاهبون",
     "friendsSaved": "أصدقاء حفظوه",
-    "inTrips": "في رحلات"
+    "inTrips": "في رحلات",
+    "onBluesky": {
+      "hide": "إخفاء",
+      "title": "على Bluesky",
+      "view": "عرض على Bluesky"
+    }
   },
   "discovery": {
     "nextLeg": {
-      "risk": "[AR] Legal risk"
+      "risk": "[AR] Legal risk",
+      "heading": "المحطة التالية من هنا",
+      "short": "أقل من ساعتين طيران",
+      "medium": "من 2 إلى 5 ساعات طيران",
+      "long": "أكثر من 5 ساعات طيران"
     },
     "similar": {
       "reason": "اختيرت لتشابه الأوصاف والوسوم والأماكن."
@@ -8470,6 +8644,9 @@
     "byTag": {
       "reason": "مرتبة حسب عدد الوسوم المشتركة مع هذه الصفحة.",
       "shared": "{{count}} وسوم مشتركة"
+    },
+    "personalities": {
+      "seeAll": "عرض الكل"
     }
   },
   "safety": {
@@ -9213,7 +9390,10 @@
       "unused": "غير مستخدمة",
       "withImage": "مع صورة",
       "reset": "إعادة ضبط الفلاتر",
-      "includeAdult": "إظهار مصطلحات +18"
+      "includeAdult": "إظهار مصطلحات +18",
+      "usage": "الاستخدام",
+      "kindConcept": "المصطلحات",
+      "kindDescriptor": "التصنيفات"
     },
     "letters": {
       "label": "الانتقال إلى حرف",
@@ -9372,7 +9552,14 @@
       "relatedTerms": "مصطلحات ذات صلة",
       "factTopic": "الموضوع",
       "factTaggedItems": "العناصر الموسومة",
-      "everythingTaggedBodyFormatted": "{{formattedCount}} عنصراً في الدليل يحمل هذا الوسم."
+      "everythingTaggedBodyFormatted": "{{formattedCount}} عنصراً في الدليل يحمل هذا الوسم.",
+      "organizations": "المنظمات",
+      "seeAllOrganizations": "عرض كل المنظمات",
+      "atPublisher": "على {{publisher}} ↗",
+      "externalArticle": "مقال خارجي ↗",
+      "readAtPublisher": "{{title}}، {{publisher}} (يُفتح في علامة تبويب جديدة)",
+      "readExternal": "{{title}} (يُفتح في علامة تبويب جديدة)",
+      "relatedCatalogue": "محتوى ذو صلة"
     },
     "flagWall": {
       "eyebrow": "رموز",
@@ -9526,7 +9713,10 @@
     },
     "myths": {
       "eyebrow": "تحقق من الحقائق"
-    }
+    },
+    "filterPlaceholder": "اختر الوسوم…",
+    "filterSearch": "ابحث في الوسوم…",
+    "filterEmpty": "لا توجد وسوم مطابقة"
   },
   "village": {
     "eyebrow": "حي · الخط الأخضر",
@@ -9793,7 +9983,14 @@
     "hubCountEditions_zero": "لا نسخ",
     "hubCountEditions_two": "نسختان",
     "hubCountEditions_few": "{{count}} نسخ",
-    "hubCountEditions_many": "{{count}} نسخة"
+    "hubCountEditions_many": "{{count}} نسخة",
+    "map": {
+      "viewProfile": "عرض الملف الشخصي",
+      "noWebgl": "تحتاج الخريطة إلى WebGL غير المتوفر في هذا المتصفح. تعرض القائمة أدناه كل المشاركين.",
+      "label": "خريطة المشاركين حسب مدينتهم",
+      "shown": "المشاركون على الخريطة: {{n}}",
+      "unmapped": "غير معروض: {{n}} (لا توجد إحداثيات للمدينة)"
+    }
   },
   "styleguide": {
     "metaTitle": "دليل الأسلوب التحريري ونبرة الكتابة",
@@ -10379,6 +10576,20 @@
       "label": "أبرز المهرجانات",
       "from": "من {{when}}",
       "all": "كل المهرجانات"
+    },
+    "interests": {
+      "label": "المرشحات",
+      "activities": "الأنشطة",
+      "active": "الفلاتر النشطة",
+      "clear": "مسح الفلاتر",
+      "eventsOnly": "للفعاليات فقط",
+      "groups": "لمن",
+      "remove": "إزالة {{filter}}"
+    },
+    "empty": {
+      "add": "أضف مكانًا",
+      "filtered": "لا شيء مُدرج لهذه الخيارات بعد.",
+      "none": "لا شيء مُدرج بعد: {{where}}."
     }
   },
   "emailPreferences": {
@@ -11158,6 +11369,16 @@
       "accessibility": "إمكانية الوصول",
       "openMap": "افتح على الخريطة",
       "overview": "نظرة عامة"
+    },
+    "landmarkKind": {
+      "beach": "شاطئ",
+      "other": "المكان",
+      "park": "حديقة",
+      "monument": "معلم أثري",
+      "memorial": "نصب تذكاري",
+      "building": "مبنى",
+      "viewpoint": "نقطة مشاهدة",
+      "landmark": "مَعلم"
     }
   },
   "stiGuide": {
@@ -11831,6 +12052,14 @@
       "save": "حفظ",
       "dismiss": "ليس الآن",
       "budget": "هل تجعل هذا النطاق السعري افتراضيًا؟ سيُطبَّق على عمليات البحث القادمة."
+    },
+    "chips": {
+      "yours": "الخاصة بك",
+      "groupLabel": "تفضيلاتك المحفوظة",
+      "tapOff": "مُطبَّق: اضغط لإيقافه في هذه الجلسة",
+      "tapOn": "متوقف في هذه الجلسة: اضغط لتطبيقه",
+      "options": "خيارات {{label}}",
+      "edit": "تعديل في الإعدادات"
     }
   },
   "observances": {
@@ -11922,6 +12151,40 @@
       "calendar": "تقويم أيام التوعية",
       "sources": "المصادر وقراءات إضافية",
       "browseEvents": "تصفّح الفعاليات المرتبطة"
+    }
+  },
+  "score": {
+    "levelUp": {
+      "title": "بلغت المستوى {{level}}",
+      "body": "وصلت إلى {{tier}}."
+    }
+  },
+  "places": {
+    "social": {
+      "friendsSaved_zero": "حفظه من أصدقائك: {{count}}",
+      "friendsSaved_one": "حفظه من أصدقائك: {{count}}",
+      "friendsSaved_two": "حفظه من أصدقائك: {{count}}",
+      "friendsSaved_few": "حفظه من أصدقائك: {{count}}",
+      "friendsSaved_many": "حفظه من أصدقائك: {{count}}",
+      "friendsSaved_other": "حفظه من أصدقائك: {{count}}",
+      "friendsSavedTooltip": "حفظه أشخاص تتابعهم",
+      "tripUsage_zero": "في الرحلات: {{count}}",
+      "tripUsage_one": "في الرحلات: {{count}}",
+      "tripUsage_two": "في الرحلات: {{count}}",
+      "tripUsage_few": "في الرحلات: {{count}}",
+      "tripUsage_many": "في الرحلات: {{count}}",
+      "tripUsage_other": "في الرحلات: {{count}}",
+      "tripUsageTooltip": "أُضيف إلى رحلات عامة"
+    }
+  },
+  "friends": {
+    "toast": {
+      "accepted": "قُبل طلب الصداقة.",
+      "acceptFailed": "تعذّر قبول طلب الصداقة.",
+      "declined": "رُفض طلب الصداقة.",
+      "declineFailed": "تعذّر رفض طلب الصداقة.",
+      "sent": "أُرسل طلب الصداقة.",
+      "sendFailed": "تعذّر إرسال طلب الصداقة."
     }
   }
 }

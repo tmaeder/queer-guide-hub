@@ -91,3 +91,70 @@ Deno.test('the wait budget is clamped below the platform wall clock', () => {
   assertEquals(waitBudgetMs(120_000), 120_000)
   assertEquals(waitBudgetMs('x'), 120_000)
 })
+
+const validDeferral = {
+  success: false, partial: true, reason: 'verifier_deadline_deferred',
+  processed: 2, examined: 2, changed: 1, deferred: 3,
+  tally: { grounded: 1, deferred: 1 },
+  results: [{ state: 'grounded' }, { state: 'deferred' }],
+}
+const sourceVerifier = 'personality-source-verify'
+const classifyDeferral = (body: unknown, status = 200, target = sourceVerifier) =>
+  classifyResponse({ status, bodyText: JSON.stringify(body) }, target)
+
+Deno.test('verified verifier deferral is partial with exact confirmed counts, no retry', () => {
+  const actual = classifyDeferral(validDeferral)
+  assertEquals(actual, {
+    status: 'partial', retryable: false, examined: 2, changed: 1,
+    error: 'verifier deadline reached; remaining candidates deferred',
+    result: { http_status: 200, body: { partial: true, reason: validDeferral.reason,
+      examined: 2, processed: 2, changed: 1, deferred: 3 } },
+  })
+})
+
+Deno.test('all unexamined candidates deferred is truthful even at zero processed', () => {
+  const actual = classifyDeferral({ ...validDeferral, processed: 0, examined: 0,
+    changed: 0, deferred: 20, tally: {}, results: [] })
+  assertEquals([actual.status, actual.examined, actual.changed, actual.retryable], ['partial', 0, 0, false])
+})
+
+Deno.test('contradictory or malformed verifier deferral fails closed without untrusted counts', () => {
+  const patches: Record<string, unknown>[] = [
+    { success: true }, { partial: false }, { partial: undefined }, { reason: 'wrong' },
+    { deferred: 0 }, { deferred: -1 }, { deferred: 1.2 }, { deferred: '3' },
+    { deferred: 20 }, { examined: -1 }, { examined: '2' }, { processed: 1 },
+    { changed: 2 }, { changed: 2.5 }, { results: [] }, { results: {} },
+    { tally: null }, { tally: { grounded: 1, deferred: 2 } },
+    { tally: { grounded: 1, deferred: 0 } },
+    { tally: { grounded: 1, deferred: 1, extra: -1 } },
+    { results: [{ state: 'grounded' }, { state: 'grounded' }] },
+    { tally: { grounded: 1, deferred: '1' } },
+  ]
+  for (const patch of patches) {
+    const actual = classifyDeferral({ ...validDeferral, ...patch })
+    assertEquals([actual.status, actual.retryable, actual.examined, actual.changed],
+      ['failed', false, null, null], JSON.stringify(patch))
+  }
+  assertEquals(classifyDeferral(validDeferral, 206).status, 'failed')
+  assertEquals(classifyDeferral(validDeferral, 503).retryable, false)
+  assertEquals(classifyDeferral({ success: true, deferred: 2 }).status, 'failed')
+})
+
+Deno.test('verifier ordinary responses retain original mapping; other targets cannot claim partial', () => {
+  for (const [status, body] of [
+    [200, { success: true, examined: 2, changed: 1 }],
+    [200, { success: true, examined: 2, changed: 1, deferred: 0 }],
+    [200, { success: false, error: 'bad feed' }],
+    [429, { error: 'rate limit' }], [503, { error: 'upstream' }],
+    [504, { code: 'IDLE_TIMEOUT' }],
+  ] as const) {
+    const res = { status, bodyText: JSON.stringify(body) }
+    assertEquals(classifyResponse(res, sourceVerifier), classifyResponse(res))
+  }
+  for (const target of ['source-haz-ch', 'personality-source-verify-copy', 'job-runner', 'other']) {
+    for (const status of [200, 206, 429, 503, 504]) {
+      const res = { status, bodyText: JSON.stringify(validDeferral) }
+      assertEquals(classifyResponse(res, target), classifyResponse(res))
+    }
+  }
+})

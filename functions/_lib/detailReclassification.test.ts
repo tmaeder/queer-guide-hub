@@ -22,6 +22,9 @@ describe('venue reclassification redirects', () => {
           expect(request.searchParams.get('old_slug')).toBe('eq.sample-pride');
           return Response.json([{ target_kind, target_slug }]);
         }
+        if (request.pathname.endsWith('/organizations') && target_kind === 'organizations') {
+          return Response.json([{ slug: target_slug }]);
+        }
         return Response.json([]);
       }),
     );

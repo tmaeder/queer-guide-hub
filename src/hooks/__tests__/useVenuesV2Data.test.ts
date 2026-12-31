@@ -13,7 +13,7 @@ vi.mock('@/hooks/useAuth', () => ({ useAuth: () => auth }));
 vi.mock('@/integrations/supabase/untyped', () => ({ untypedFrom: vi.fn(), untypedRpc: vi.fn() }));
 vi.mock('@/integrations/supabase/client', () => {
   const builder: Record<string, unknown> = {};
-  for (const m of ['select', 'eq', 'neq', 'is', 'not', 'order', 'limit', 'ilike'])
+  for (const m of ['select', 'eq', 'neq', 'or', 'is', 'not', 'order', 'limit', 'ilike'])
     builder[m] = () => builder;
   builder.maybeSingle = () => {
     fetches.count += 1;

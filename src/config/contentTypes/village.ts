@@ -213,7 +213,7 @@ export const queerVillageContentType: ContentTypeConfig = {
   fields: queerVillageFields,
   listSelect: '*,cities(name,population),countries(name,population),venues(count),events(count)',
   // The Venues count links to the Venues list; count what that list shows.
-  listEmbedScopes: [{ embed: 'venues', type: venueContentType }],
+  listEmbedScopes: [{ embed: 'venues', type: venueContentType, venueCountForeignKey: 'queer_village_id' }],
   defaults: { featured: false },
   fieldGroupOrder: ['basic', 'details', 'location', 'media', 'settings'],
   fieldGroupLabels: {
