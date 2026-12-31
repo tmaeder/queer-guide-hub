@@ -17,7 +17,7 @@ function fixture(
     outArticles: string,
   ) => void,
 ): void {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'qg-knowledge-cover-test-'));
+  const root = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'qg-knowledge-cover-test-'));
   try {
     const source = path.join(root, 'public');
     const out = path.join(root, 'dist');
