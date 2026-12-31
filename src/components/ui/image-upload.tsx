@@ -11,6 +11,7 @@ import { useSecurityValidation } from '@/hooks/useSecurityValidation';
 
 interface ImageUploadProps {
   value?: string;
+  alt?: string;
   onValueChange: (url: string) => void;
   label?: string;
   required?: boolean;
@@ -21,6 +22,7 @@ interface ImageUploadProps {
 
 export function ImageUpload({
   value,
+  alt = 'Preview',
   onValueChange,
   label = 'Upload Image',
   required,
@@ -32,7 +34,6 @@ export function ImageUpload({
   const { toast } = useToast();
   const { validateFileUpload } = useSecurityValidation();
   const [uploading, setUploading] = useState(false);
-  const [preview, setPreview] = useState<string | null>(value || null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -79,7 +80,6 @@ export function ImageUpload({
 
       const publicUrl = await uploadImageToR2(file, 'cms-media');
 
-      setPreview(publicUrl);
       onValueChange(publicUrl);
 
       toast({
@@ -116,7 +116,6 @@ export function ImageUpload({
       return;
     }
 
-    setPreview(null);
     onValueChange('');
   };
 
@@ -143,57 +142,32 @@ export function ImageUpload({
         id={id}
       />
 
-      {preview ? (
-        <Card className="relative">
-          <CardContent className="p-4">
-            <div
-              role="presentation"
-              className="relative"
-              onMouseEnter={(e) => {
-                const overlay = e.currentTarget.querySelector('[data-overlay]') as HTMLElement;
-                if (overlay) overlay.style.opacity = '1';
-              }}
-              onMouseLeave={(e) => {
-                const overlay = e.currentTarget.querySelector('[data-overlay]') as HTMLElement;
-                if (overlay) overlay.style.opacity = '0';
-              }}
+      {value ? (
+        <div className="flex flex-wrap items-center gap-4">
+          <img src={value} alt={alt} className="h-auto max-h-40 max-w-full rounded-element" />
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={handleClick}
+              disabled={uploading}
             >
-              <img
-                src={preview}
-                alt="Preview"
-                style={{
-                  width: '100%',
-                  height: 192,
-                  objectFit: 'contain',
-                  borderRadius: 'var(--radius-element)',
-                }}
-              />
-              <div
-                data-overlay=""
-                className="absolute flex transition-opacity duration-fast"
-                style={{
-                  inset: 0,
-                  backgroundColor: 'hsl(var(--foreground) / 0.5)',
-                  opacity: 0,
-                  borderRadius: 'var(--radius-element)',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <div className="flex gap-2">
-                  <Button variant="secondary" size="sm" onClick={handleClick} disabled={uploading}>
-                    <Upload size={16} className="mr-2" />
-                    Replace
-                  </Button>
-                  <Button variant="destructive" size="sm" onClick={handleRemove}>
-                    <X size={16} className="mr-2" />
-                    Remove
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+              <Upload size={16} className="mr-2" />
+              Replace
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              onClick={handleRemove}
+              disabled={uploading}
+            >
+              <X size={16} className="mr-2" />
+              Remove
+            </Button>
+          </div>
+        </div>
       ) : (
         <Card
           style={{ borderStyle: 'dashed' }}
