@@ -123,6 +123,12 @@ it('retains the three already-applied legacy-region regressions in a disposable 
     expect((await db.query('select count(*)::int as count from public.venues')).rows).toEqual([
       { count: 0 },
     ]);
+    await db.exec(migration('20261230201153_verify_municipal_boundaries_and_district_receipts'));
+    await db.exec(migration('20261231080712_keep_verified_administrative_regions'));
+    const replay = fixture('keep_verified_region_on_identical_reimport');
+    for (const rule of ['district_igac_287', 'verified_district_267', 'verified_admin_263']) {
+      await db.exec(replay.replace('district_igac_287', rule));
+    }
   } finally {
     await db.close();
   }
