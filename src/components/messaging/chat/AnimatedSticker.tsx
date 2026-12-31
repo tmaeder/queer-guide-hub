@@ -25,6 +25,13 @@ interface AnimatedStickerProps {
 const PARTS = STICKER_PARTS as Record<string, Part[]>;
 const LAYER = 'absolute inset-0 h-full w-full';
 
+function playParts(root: HTMLElement | null, animate: ReturnType<typeof useAnimate>[1]) {
+  root?.querySelectorAll<HTMLImageElement>('[data-move]').forEach((el) => {
+    const m = PART_MOVES[el.dataset.move ?? ''];
+    if (m) void animate(el, m.k, { ...m.t, delay: Number(el.dataset.delay) || 0 });
+  });
+}
+
 /**
  * A chat sticker whose motif moves part by part (a flogger's falls swing, a
  * candle flickers), once when it arrives and again on tap or hover. Documented
@@ -39,21 +46,14 @@ export function AnimatedSticker({ src, label, fresh, className, style }: Animate
   const parts = PARTS[key];
   const dir = `/stickers/${key}`;
 
-  const play = () => {
-    if (!scope.current) return;
-    scope.current.querySelectorAll<HTMLImageElement>('[data-move]').forEach((el) => {
-      const m = PART_MOVES[el.dataset.move ?? ''];
-      if (m) void animate(el, m.k, { ...m.t, delay: Number(el.dataset.delay) || 0 });
-    });
-  };
+  const play = () => playParts(scope.current, animate);
 
   useEffect(() => {
-    if (still || !parts || !fresh || !scope.current) return;
+    const root = scope.current;
+    if (still || !parts || !fresh || !root) return;
     const e = stickerEntrance(key.split('/')[0]);
-    void animate(scope.current, e.k, e.t).then(play);
-    // play only when the sticker first mounts
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    void animate(root, e.k, e.t).then(() => playParts(root, animate));
+  }, [still, parts, fresh, key, scope, animate]);
 
   if (still || !parts)
     return <img src={src} alt={label} title={label} className={className} style={style} />;
