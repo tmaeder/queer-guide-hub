@@ -115,7 +115,7 @@ export function TripChatTab({ tripId }: Props) {
             title={t('trips.chat.emptyTitle', 'Start the trip chat')}
             description={t(
               'trips.chat.emptyDescription',
-              'Everyone on the trip sees this conversation. Share links, pin questions, coordinate check-ins.',
+              'Everyone on the trip sees this conversation. Share links, ask questions, coordinate check-ins.',
             )}
           />
         )}

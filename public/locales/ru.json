@@ -1,5 +1,12 @@
 {
   "knowledge": {
+    "usageOnly": "Только употребление термина · FetLife 18+",
+    "formats": {
+      "all": "Все",
+      "article": "Статьи",
+      "glossary": "Глоссарий",
+      "reference": "Справочник"
+    },
     "directory": {
       "personal": "Личная жизнь",
       "culture": "Культура и история",
@@ -505,7 +512,11 @@
       "people": "Найти людей…",
       "news": "Читать новости…",
       "resources": "Ресурсы…",
-      "personalities": "Личности…"
+      "personalities": "Личности…",
+      "generic": "Поиск…",
+      "hotels": "Поиск отелей…",
+      "universalShort": "Поиск…",
+      "universal": "Заведения, события, люди, места…"
     },
     "trending": "Популярное",
     "browse": "Обзор",
@@ -546,7 +557,8 @@
       "history": "История",
       "countries": "Страны",
       "organizations": "Организации",
-      "guides": "Гиды"
+      "guides": "Гиды",
+      "shop": "Магазин"
     },
     "quickLinks": {
       "places": "Места",
@@ -588,7 +600,116 @@
     "cityOnly": "Только результаты в городе {{city}}.",
     "cityEverywhere": "Результаты отовсюду.",
     "searchEverywhere": "Искать везде",
-    "searchInCity": "Только этот город"
+    "searchInCity": "Только этот город",
+    "filter": {
+      "freeOnly": "Только бесплатные",
+      "price": "Цена",
+      "audience": "Аудитория",
+      "category": "Категория",
+      "topics": "Темы",
+      "featuredOnly": "Только рекомендуемые",
+      "city": "Город",
+      "location": "Место",
+      "dates": "Даты",
+      "cityPlaceholder": "Название города…",
+      "tags": "Теги",
+      "findIn": "Найти: {{what}}",
+      "noMatch": "Нет подходящих значений.",
+      "showLess": "Показать меньше",
+      "showMore": "Показать ещё {{count}}",
+      "clearPrice": "Сбросить цену"
+    },
+    "nearMe": "Рядом со мной",
+    "ask": {
+      "send": "Отправить",
+      "back": "Назад к поиску",
+      "title": "Спросить гид",
+      "thinking": "Думаю…",
+      "placeholder": "Спросите о местах, событиях, безопасности или обо всём, что касается ЛГБТК+ путешествий.",
+      "input": "Задайте вопрос…",
+      "entry": "Задать вопрос гиду",
+      "cta": "Спросить гид: «{{query}}»",
+      "cta2": "Спросить гид"
+    },
+    "forYou": "Для вас",
+    "quick": {
+      "today": "Сегодня",
+      "weekend": "В эти выходные",
+      "near": "Рядом со мной",
+      "free": "Бесплатно",
+      "nearFailed": "Геолокация выключена",
+      "budget": "До {{max}} $"
+    },
+    "popoverFilters": {
+      "show": "Показать результаты",
+      "toggle": "Фильтры",
+      "activeCount": "Активно: {{count}}",
+      "clear": "Сбросить",
+      "showOne": "Показать 1 результат",
+      "showCount": "Показать результаты: {{formatted}}"
+    },
+    "allLabel": "Все",
+    "date": {
+      "today": "Сегодня",
+      "weekend": "В эти выходные",
+      "week": "Следующие 7 дней",
+      "month": "В этом месяце"
+    },
+    "members": "Участники",
+    "member": "Участник",
+    "resultsTitle": "Поиск",
+    "sort": {
+      "oldestFirst": "Сначала старые",
+      "newestFirst": "Сначала новые"
+    },
+    "retry": "Повторить",
+    "error": "Что-то пошло не так",
+    "unavailableTitle": "Поиск временно недоступен",
+    "calendar": {
+      "jump": "Перейти к дате",
+      "empty": "Нет результатов с датой.",
+      "undated": "Без даты"
+    },
+    "suggestionsUnavailable": "Подсказки недоступны, но искать можно.",
+    "noSuggestions": "Быстрых совпадений нет",
+    "noScopeSuggestions": "Нет подсказок по запросу «{{query}}» ({{scope}})",
+    "noQuerySuggestions": "Нет подсказок по запросу «{{query}}»",
+    "tryAll": "Искать везде",
+    "suggestionsLabel": "Поисковые подсказки",
+    "viewAllResults": "Смотреть все результаты",
+    "searchIn": "Искать в",
+    "scopeLabel": "Область поиска",
+    "heroLandmark": "Поиск по сети",
+    "landmark": "Поиск по сайту",
+    "backToSearch": "Назад к поиску",
+    "close": "Закрыть поиск",
+    "searching": "Поиск…",
+    "clearQuery": "Очистить поиск",
+    "seeAllMembers": "Все участники",
+    "resultsCount_one": "Результатов по запросу «{{q}}»: {{count, number}}",
+    "resultsCount_few": "Результатов по запросу «{{q}}»: {{count, number}}",
+    "resultsCount_many": "Результатов по запросу «{{q}}»: {{count, number}}",
+    "resultsCount_other": "Результатов по запросу «{{q}}»: {{count, number}}",
+    "resultsCountPlain_one": "Результатов: {{count, number}}",
+    "resultsCountPlain_few": "Результатов: {{count, number}}",
+    "resultsCountPlain_many": "Результатов: {{count, number}}",
+    "resultsCountPlain_other": "Результатов: {{count, number}}",
+    "locationDenied": "Геолокация выключена. Выберите город в фильтрах.",
+    "view": "Вид результатов",
+    "keepTyping": "Продолжайте вводить",
+    "minChars": "Введите не менее 2 символов, чтобы начать поиск.",
+    "seeAll": "Смотреть все ({{count, number}})",
+    "someSectionsFailed": "Не загрузилось: {{types}}.",
+    "showResults_one": "Показать результаты: {{count, number}}",
+    "showResults_few": "Показать результаты: {{count, number}}",
+    "showResults_many": "Показать результаты: {{count, number}}",
+    "showResults_other": "Показать результаты: {{count, number}}",
+    "trySearching": "Попробуйте поискать…",
+    "orBrowse": "Или выберите категорию:",
+    "unavailableBody": "Попробуйте ещё раз.",
+    "noFilterResults": "По этим фильтрам ничего не найдено.",
+    "adjustFilters": "Изменить фильтры",
+    "orTry": "Или попробуйте одно из этого:"
   },
   "common": {
     "contentInLanguage": "На языке: {{lang}}",
@@ -923,7 +1044,15 @@
       "deleteConfirm": "Все, у кого есть эта ссылка, потеряют доступ. Отменить нельзя.",
       "expired": "Истекла",
       "expiresOn": "Истекает {{date}}",
-      "managePeople": "Пригласить или поделиться"
+      "managePeople": "Пригласить или поделиться",
+      "viewCount_one": "{{count}} просмотр",
+      "viewCount_few": "{{count}} просмотра",
+      "viewCount_many": "{{count}} просмотров",
+      "viewCount_other": "{{count}} просмотра",
+      "icalCopied": "Ссылка на календарь скопирована",
+      "icalAria": "Скопировать ссылку для подписки на календарь",
+      "lastViewedAt": "Последний просмотр: {{date}}",
+      "views7d": "{{count}} за последние 7 дней"
     },
     "itinerary": {
       "add": "Добавить",
@@ -1136,6 +1265,26 @@
         "failed": "Не удалось записать платёж",
         "samePerson": "Выберите двух разных людей.",
         "itemTitle": "{{from}} заплатил(а) {{to}}"
+      },
+      "estimate": {
+        "addedToast_one": "Добавлена {{count}} статья расходов",
+        "addedToast_few": "Добавлено {{count}} статьи расходов",
+        "addedToast_many": "Добавлено {{count}} статей расходов",
+        "addedToast_other": "Добавлено {{count}} статьи расходов",
+        "failedToast": "Не удалось добавить статьи",
+        "title": "Оценить расходы на поездку",
+        "description": "ИИ предлагает реалистичные суммы среднего уровня для вашей группы. Отметьте нужные строки и добавьте их в бюджет.",
+        "loading": "Считаем…",
+        "error": "Не удалось выполнить оценку. Попробуйте ещё раз.",
+        "empty": "Предложений нет. Сначала добавьте несколько остановок.",
+        "partySize_one": "{{count}} человек",
+        "partySize_few": "{{count}} человека",
+        "partySize_many": "{{count}} человек",
+        "partySize_other": "{{count}} человека",
+        "perPerson": "{{amount}} / чел.",
+        "regenerate": "Пересчитать",
+        "adding": "Добавление…",
+        "addSelected": "Добавить в бюджет: {{count}}"
       }
     },
     "reservations": {
@@ -1187,7 +1336,18 @@
         "other": "Другое"
       },
       "scopeAll": "Все",
-      "scopeMine": "Мои"
+      "scopeMine": "Мои",
+      "smartCached": "Предложения актуальны",
+      "smartReady": "Добавлены новые предложения",
+      "smartFailed": "Не удалось загрузить предложения",
+      "noSuggestions": "Предложений для этой поездки пока нет.",
+      "suggestedTitle": "Предложения для этой поездки",
+      "smartLoading": "Загрузка предложений…",
+      "smartCta": "Предложить ещё",
+      "buyCta": "Посмотреть товар",
+      "noBuyUrl": "Нет ссылки на магазин для этого товара",
+      "addToChecklist": "Добавить в список вещей",
+      "addedToChecklist": "Добавлено в список вещей"
     },
     "collaborate": {
       "chat": "Чат",
@@ -1251,7 +1411,19 @@
       "noOfflineCopyHelp": "Подключитесь к интернету, чтобы открыть поездку и сохранить копию для просмотра без интернета.",
       "title": "Сегодня",
       "startingNow": "Начинается сейчас",
-      "savedAt": "Сохранено {{time}}"
+      "savedAt": "Сохранено {{time}}",
+      "happeningNow": "Идёт сейчас",
+      "nextUp": "Ближайшее",
+      "anytime": "В любое время",
+      "unnamedPlace": "Остановка без названия",
+      "inactiveTitle": "Сегодня эта поездка не активна",
+      "inactiveDescription": "Вид «Сегодня» показывает данные только во время поездки. Вернитесь к планированию.",
+      "backToPlanner": "Назад к планированию",
+      "nothingTitle": "На сегодня ничего не запланировано.",
+      "nothingHint": "Добавьте пункты в план, и они появятся здесь.",
+      "reservationLabel": "бронь",
+      "inMinutes": "через {{count}} мин",
+      "inHours": "через {{count}} ч"
     },
     "bookingAssistant": {
       "linkStop": "Связать с остановкой маршрута",
@@ -1318,7 +1490,20 @@
       "memories": "Добавить воспоминания",
       "itinerary": "Маршрут",
       "people": "Участники и доступ",
-      "actions": "Действия с поездкой"
+      "actions": "Действия с поездкой",
+      "actionsAria": "Действия с поездкой",
+      "tripActions": "Действия с поездкой",
+      "next": {
+        "dates": "Распланируйте дни",
+        "stay": "Выберите жильё",
+        "plan": "Составьте план первого дня",
+        "continue": "Продолжить планирование"
+      },
+      "travellers_one": "{{count}} участник",
+      "travellers_few": "{{count}} участника",
+      "travellers_many": "{{count}} участников",
+      "travellers_other": "{{count}} участника",
+      "travellerList": "Участники поездки"
     },
     "phase": {
       "label": {
@@ -1726,7 +1911,22 @@
     "inbox": {
       "openThread": "Проверить в чате",
       "forwardHint": "[RU] Forward Booking.com, Airbnb or airline confirmations to {{address}} — they appear in your Travel Inbox, ready to add to a trip. Or paste one here to add it straight to this trip.",
-      "forwardHintNoAddress": "[RU] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip."
+      "forwardHintNoAddress": "[RU] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip.",
+      "importConfirmation": "Импортировать подтверждение брони",
+      "label": "Входящие брони",
+      "title": "Входящие брони",
+      "cta": {
+        "title": "Пересылка писем о бронировании",
+        "paste": "Вставить текст подтверждения"
+      },
+      "paste": {
+        "parsed": "Подтверждение распознано",
+        "placeholder": "Вставьте полный текст письма с подтверждением…",
+        "submit": "Распознать подтверждение"
+      },
+      "empty": "Пересланных броней пока нет.",
+      "parseFailed": "Не удалось распознать это письмо.",
+      "slot": "Добавить в план"
     },
     "templates": {
       "heading": "Начать с шаблона",
@@ -1739,13 +1939,50 @@
     },
     "booklet": {
       "print": "Распечатать или сохранить в PDF",
-      "reservationsUnavailable": "Не удалось загрузить бронирования. Их не будет в этой копии."
+      "reservationsUnavailable": "Не удалось загрузить бронирования. Их не будет в этой копии.",
+      "itinerary": "Маршрут",
+      "place": "Место",
+      "address": "Адрес",
+      "city": "Город",
+      "title": "Название",
+      "dates": "Когда",
+      "loading": "Загрузка буклета поездки",
+      "noDays": "Дни не распланированы.",
+      "empty": "Свободный день",
+      "addresses": "Адреса",
+      "noPlaces": "Мест пока нет.",
+      "reservations": "Брони и подтверждения",
+      "noReservations": "Брони не указаны.",
+      "type": "Тип",
+      "confirmation": "Подтверждение"
     },
     "view": {
       "today": "Сегодня"
     },
     "invitations": {
-      "title": "Приглашения в поездки"
+      "title": "Приглашения в поездки",
+      "loading": "Загрузка приглашений…",
+      "loadFailed": "Не удалось загрузить приглашения.",
+      "member": "Участник",
+      "noLongerAvailable": "Больше недоступно",
+      "updated": "Приглашение обновлено",
+      "rateLimit": "Вы достигли лимита приглашений. Попробуйте через час.",
+      "failed": "Приглашение недоступно. Проверьте имя пользователя и свои права и попробуйте снова.",
+      "inviteMember": "Пригласить участника",
+      "username": "Имя пользователя участника",
+      "usernameExample": "например, morgan",
+      "role": "Доступ после принятия",
+      "viewer": "Просмотр поездки",
+      "editor": "Редактирование поездки",
+      "send": "Отправить приглашение",
+      "revoke": "Отозвать приглашение",
+      "expired": "Это приглашение больше недоступно. Обновите страницу и попробуйте снова.",
+      "signIn": "Войдите, чтобы посмотреть приглашения",
+      "empty": "У вас нет ожидающих приглашений в поездки.",
+      "from": "Приглашение от {{name}}",
+      "accept": "Принять приглашение",
+      "decline": "Отклонить приглашение",
+      "plans": "Открыть планы"
     },
     "localContext": {
       "explore": "Смотреть район"
@@ -1765,6 +2002,98 @@
       "pays": "платит",
       "markPaid": "Отметить оплату",
       "markPaidAria": "Отметить, что {{from}} заплатил(а) {{to}} {{amount}}"
+    },
+    "savedBridge": {
+      "defaultTitle": "Поездка в {{city}}",
+      "added": "Добавлено в {{trip}}",
+      "addToActive": "Добавить в {{trip}}",
+      "failed": "Не удалось создать поездку",
+      "allAdded": "Уже в вашей поездке",
+      "allAddedDesc": "Эти сохранённые места уже есть в поездке {{trip}}.",
+      "addedDesc_one": "Добавлено {{count}} сохранённое место.",
+      "addedDesc_few": "Добавлено {{count}} сохранённых места.",
+      "addedDesc_many": "Добавлено {{count}} сохранённых мест.",
+      "addedDesc_other": "Добавлено {{count}} сохранённого места.",
+      "failedAdd": "Не удалось добавить в поездку",
+      "prompt_one": "{{city}}: сохранено {{count}} место",
+      "prompt_few": "{{city}}: сохранено {{count}} места",
+      "prompt_many": "{{city}}: сохранено {{count}} мест",
+      "prompt_other": "{{city}}: сохранено {{count}} места",
+      "startTrip": "Спланировать поездку сюда"
+    },
+    "glance": {
+      "transport": "Как добраться",
+      "events": "События",
+      "bookings": "Бронирования",
+      "title": "Коротко",
+      "transportCount_one": "{{count}} бронь транспорта",
+      "transportCount_few": "{{count}} брони транспорта",
+      "transportCount_many": "{{count}} броней транспорта",
+      "transportCount_other": "{{count}} брони транспорта",
+      "addTransport": "Добавить транспорт",
+      "stay": "Где вы остановитесь",
+      "stayCount_one": "{{count}} вариант жилья",
+      "stayCount_few": "{{count}} варианта жилья",
+      "stayCount_many": "{{count}} вариантов жилья",
+      "stayCount_other": "{{count}} варианта жилья",
+      "addStay": "Выбрать жильё",
+      "eventCount": "Сохранено: {{count}}",
+      "findEvents": "Найти событие",
+      "venues": "Квир-места",
+      "venueCount": "Сохранено: {{count}}",
+      "findVenues": "Добавить место",
+      "reviewBookings": "Посмотреть брони",
+      "bookingCount": "Подтверждено: {{count}}"
+    },
+    "chat": {
+      "send": "Отправить",
+      "anonymous": "Кто-то",
+      "loading": "Загрузка беседы…",
+      "viewing": "Сейчас смотрят: {{count}}",
+      "emptyTitle": "Начните чат поездки",
+      "emptyDescription": "Эту беседу видят все участники поездки. Делитесь ссылками, задавайте вопросы, договаривайтесь о заселении.",
+      "placeholder": "Сообщение группе…"
+    },
+    "banner": {
+      "open": "Открыть поездку",
+      "fallbackTitle": "ваша поездка",
+      "label": "Это место входит в вашу поездку",
+      "withDates": "В вашей поездке: {{trip}} · {{range}}",
+      "noDates": "В вашей поездке: {{trip}}",
+      "savedCount": "· Сохранено: {{count}}"
+    },
+    "preTrip": {
+      "tomorrow": "Начало завтра",
+      "inDays_one": "Через {{count}} день",
+      "inDays_few": "Через {{count}} дня",
+      "inDays_many": "Через {{count}} дней",
+      "inDays_other": "Через {{count}} дня",
+      "label": "Обзор перед поездкой",
+      "title": "Перед поездкой",
+      "today": "Начало сегодня",
+      "moreGaps": "+ ещё {{count}}",
+      "allSet": "Маршрут выглядит полным. Пробелов не найдено.",
+      "bookings_one": "{{count}} бронь",
+      "bookings_few": "{{count}} брони",
+      "bookings_many": "{{count}} броней",
+      "bookings_other": "{{count}} брони",
+      "lodgingCoverage_one": "{{count}} вариант жилья",
+      "lodgingCoverage_few": "{{count}} варианта жилья",
+      "lodgingCoverage_many": "{{count}} вариантов жилья",
+      "lodgingCoverage_other": "{{count}} варианта жилья",
+      "addReservation": "Забронировано"
+    },
+    "recap": {
+      "refreshed": "Итоги обновлены",
+      "generated": "Итоги готовы",
+      "failed": "Не удалось подготовить итоги",
+      "emptyTitle": "Ваша поездка в одном абзаце",
+      "emptyDescription": "Создайте итоги по местам, дням и бюджету, чтобы сохранить их или поделиться.",
+      "generateCta": "Создать итоги",
+      "badge": "Итоги поездки",
+      "regenerate": "Создать итоги заново",
+      "favouriteDay": "Самый насыщенный день: {{date}}",
+      "generatedAt": "Создано: {{date}}"
     }
   },
   "auth": {
@@ -2111,7 +2440,9 @@
       "officialDetails": "Официальные сведения о мероприятии",
       "admission": "Вход",
       "dressCode": "Дресс-код",
-      "priceUpTo": "До {{price}}"
+      "priceUpTo": "До {{price}}",
+      "entryInDescription": "Цены указаны в описании",
+      "dateExpected": "Ожидается: {{month}} · дата не подтверждена"
     },
     "typeLegend": "Значки и типы событий",
     "card": {
@@ -2374,7 +2705,53 @@
       "moreError": "Не удалось загрузить больше ретритов.",
       "past": "Прошедшие ретриты",
       "checkOperator": "Цены и наличие мест проверены при импорте и могут измениться. Уточняйте условия, номера и наличие мест у организатора."
-    }
+    },
+    "timeUntil": {
+      "past": "Прошедшие",
+      "now": "Идёт сейчас",
+      "today": "Сегодня",
+      "tomorrow": "Завтра",
+      "inDays_one": "через {{count}} день",
+      "inDays_few": "через {{count}} дня",
+      "inDays_many": "через {{count}} дней",
+      "inDays_other": "через {{count}} дня",
+      "inWeeks_one": "через {{count}} неделю",
+      "inWeeks_few": "через {{count}} недели",
+      "inWeeks_many": "через {{count}} недель",
+      "inWeeks_other": "через {{count}} недели",
+      "inMonths_one": "через {{count}} месяц",
+      "inMonths_few": "через {{count}} месяца",
+      "inMonths_many": "через {{count}} месяцев",
+      "inMonths_other": "через {{count}} месяца",
+      "inYears_one": "через {{count}} год",
+      "inYears_few": "через {{count}} года",
+      "inYears_many": "через {{count}} лет",
+      "inYears_other": "через {{count}} года"
+    },
+    "rsvpStatus": {
+      "going": "Пойду",
+      "interested": "Интересует"
+    },
+    "programme": {
+      "free": "Бесплатно",
+      "today": "Сегодня",
+      "satellite": "Сопутствующее событие",
+      "localTime": "Указано местное время события ({{zone}}).",
+      "yourTime": "Указано время в вашем часовом поясе ({{zone}}).",
+      "yourTimeBare": "Указано время в вашем часовом поясе.",
+      "parade": "Шествие",
+      "byDay": "По дням",
+      "byType": "По типу",
+      "addToCalendar": "Добавить программу в календарь",
+      "festival": "Фестиваль",
+      "week": "Неделя прайда"
+    },
+    "removeFromTrip": "Убрать из поездки",
+    "saveToTrip": "Сохранить в поездку",
+    "partOfEdition": "В рамках: {{name}}",
+    "dateExpected": "Ожидается: {{month}}",
+    "festivalBreadcrumb": "Фестиваль и выпуск",
+    "editionBreadcrumb": "Выпуск {{year}}"
   },
   "venues": {
     "title": "Места",
@@ -3774,7 +4151,8 @@
       },
       "cruises": "Круизы",
       "tours": "Туры",
-      "retreats": "Ретриты"
+      "retreats": "Ретриты",
+      "festivals": "Фестивали"
     },
     "intents": {
       "knowledge": {
@@ -4086,7 +4464,42 @@
       "age21Plus": "21+",
       "filterAge": "Возраст: {{value}}",
       "clearFilterAge": "Сбросить фильтр по возрасту",
-      "calendarView": "Вид календарём"
+      "calendarView": "Вид календарём",
+      "filterFree": "Бесплатно",
+      "filterFeatured": "Рекомендуем",
+      "filterWhen": "Когда",
+      "filterWhere": "Где",
+      "cities": "Города",
+      "searchCities": "Поиск городов…",
+      "selectEventTypes": "Все типы",
+      "showResultsGeneric": "Показать результаты",
+      "clearFilterFree": "Убрать фильтр «Бесплатно»",
+      "clearFilterFeatured": "Убрать фильтр «Рекомендуем»",
+      "dateFrom": "С",
+      "dateTo": "По",
+      "anyDate": "Любая дата",
+      "selectCities": "Любой город",
+      "noCities": "Города не найдены.",
+      "filterWhat": "Что",
+      "searchEventTypes": "Поиск типа…",
+      "noTypes": "Типы не найдены.",
+      "filterWho": "Для кого и доступность",
+      "anyAudience": "Любая аудитория",
+      "anyLanguage": "Любой язык",
+      "anyAge": "Без фильтра по возрасту",
+      "filtersAriaLabel": "Фильтр событий",
+      "showResults_one": "Показать события: {{count}}",
+      "showResults_few": "Показать события: {{count}}",
+      "showResults_many": "Показать события: {{count}}",
+      "showResults_other": "Показать события: {{count}}",
+      "resultsNearOfTotal_one": "Показано событий рядом: {{count}} из {{total}} ({{city}})",
+      "resultsNearOfTotal_few": "Показано событий рядом: {{count}} из {{total}} ({{city}})",
+      "resultsNearOfTotal_many": "Показано событий рядом: {{count}} из {{total}} ({{city}})",
+      "resultsNearOfTotal_other": "Показано событий рядом: {{count}} из {{total}} ({{city}})",
+      "resultsCountOfTotal_one": "Показано событий: {{count}} из {{total}}",
+      "resultsCountOfTotal_few": "Показано событий: {{count}} из {{total}}",
+      "resultsCountOfTotal_many": "Показано событий: {{count}} из {{total}}",
+      "resultsCountOfTotal_other": "Показано событий: {{count}} из {{total}}"
     },
     "eventDetail": {
       "loadFailed": "Не удалось загрузить информацию о мероприятии.",
@@ -4656,7 +5069,20 @@
       "filterRight": "Право",
       "refresh": "Обновить",
       "emptyBrowseEvents": "Смотреть мероприятия",
-      "loadMore": "Загрузить ещё статьи"
+      "loadMore": "Загрузить ещё статьи",
+      "editorsPick": "Выбор редакции",
+      "latestHeadlines": "Последние заголовки",
+      "browseNews": "Смотреть новости",
+      "searchArchive": "Поиск по всем новостям",
+      "refreshError": "Часть новостей не загрузилась. Попробуйте ещё раз.",
+      "noStories": "Материалов пока нет. Загляните позже или откройте архив.",
+      "loadingStories": "Загрузка новостей",
+      "archiveEyebrow": "Читать дальше",
+      "archiveBody": "Завоёванные права, борьба за права, ночная жизнь и люди, которые всё это создали. Ищите по всему архиву: по теме, месту или дате.",
+      "openArchive": "Открыть архив",
+      "articlesByAuthor": "Статьи автора: {{author}}",
+      "authorArchiveLede": "Материалы за этой подписью на Queer Guide.",
+      "showAllNews": "Показать все новости"
     },
     "newsDetail": {
       "notFound": "Статья не найдена",
@@ -5101,7 +5527,13 @@
       "productsCount": "Товаров: {{count}}",
       "roleSeller": "Магазин",
       "kindVenue": "Место",
-      "noArticles": "Статей пока нет."
+      "noArticles": "Статей пока нет.",
+      "nearbyPlace": "1 место рядом",
+      "nearbyPlaces": "Мест рядом: {{count}}",
+      "nearbyEvent": "1 событие рядом",
+      "nearbyEvents": "Событий рядом: {{count}}",
+      "nearbyStay": "1 вариант жилья рядом",
+      "nearbyStays": "Вариантов жилья рядом: {{count}}"
     },
     "professions": {
       "notFound": "Профессия не найдена",
@@ -6353,7 +6785,8 @@
       "stackListLabel": "Места в этой точке",
       "showOnMap": "Показать на карте: {{name}}",
       "inView_few": "{{count}} места на экране",
-      "inView_many": "{{count}} мест на экране"
+      "inView_many": "{{count}} мест на экране",
+      "show": "Показать места рядом"
     },
     "firstRun": {
       "spotsInView_one": "{{count}} квир-место на экране",
@@ -6393,7 +6826,8 @@
       "hotelCount_few": "{{count}} отеля",
       "hotelCount_many": "{{count}} отелей",
       "placeCount_few": "{{count}} места",
-      "placeCount_many": "{{count}} мест"
+      "placeCount_many": "{{count}} мест",
+      "noLines": "Все линии выключены. Включите одну в разделе «Линии»."
     },
     "layers": {
       "venues": "Места",
@@ -6429,10 +6863,41 @@
       "T": "Поездки и жильё"
     },
     "key": {
-      "saved": "Значок = сохранено вами"
+      "saved": "Значок = сохранено вами",
+      "areas": "Районы",
+      "live": "Пульсирует = открыто сейчас / идёт сейчас",
+      "density": "Плотность квир-жизни",
+      "fewer": "Меньше",
+      "lines": "Линии",
+      "more": "Больше",
+      "featured": "Двойное кольцо = рекомендуем"
     },
     "notice": {
       "noRoute": "Здесь пока нет маршрута."
+    },
+    "bar": {
+      "filters": "Фильтры",
+      "search": "Искать на карте",
+      "lines": "Линии"
+    },
+    "controls": {
+      "when": "Когда",
+      "gettingAround": "Транспорт",
+      "view": "Вид",
+      "yours": "Ваше",
+      "narrow": "Уточнить",
+      "actions": "Эта карта"
+    },
+    "filters": {
+      "openNow": "Открыто сейчас",
+      "customDates": "Выбрать точные даты",
+      "saved": "Только сохранённые",
+      "sharedMobility": "Прокат велосипедов и самокатов"
+    },
+    "actions": {
+      "locate": "Моё местоположение",
+      "fit": "Показать все результаты",
+      "share": "Поделиться этим видом"
     }
   },
   "cities": {
@@ -9640,6 +10105,20 @@
     }
   },
   "goingOut": {
+    "when": {
+      "tonight": "Сегодня вечером",
+      "this-weekend": "Выходные",
+      "next-7-days": "7 дней",
+      "pickDay": "Выбрать день",
+      "label": "Когда",
+      "any": "В любое время",
+      "short": {
+        "any": "Любое время",
+        "tonight": "Сегодня вечером",
+        "this-weekend": "Выходные",
+        "next-7-days": "7 дней"
+      }
+    },
     "events": {
       "filterLabel": "Тип события",
       "all": "Все события",
@@ -9679,6 +10158,12 @@
       "noOrgs": "Для {{where}} пока нет организаций.",
       "noNeighbourhoods": "Для {{where}} пока нет районов.",
       "noneForFilter": "Для {{where}} по этому фильтру пока ничего нет."
+    },
+    "festivals": {
+      "here": "в вашем городе",
+      "label": "Главное",
+      "from": "С {{when}}",
+      "all": "Все фестивали"
     }
   },
   "emailPreferences": {
@@ -9978,7 +10463,9 @@
       "inDays_other": "Через {{count}} дня",
       "explore": "Открыть фестиваль",
       "inDays_few": "Через {{count}} дня",
-      "inDays_many": "Через {{count}} дней"
+      "inDays_many": "Через {{count}} дней",
+      "now": "Идёт сейчас",
+      "tomorrow": "Завтра"
     },
     "directoryIntro": "Найдите следующий прайд, фестиваль или поездку на выходные. Узнайте даты и программу и включите их в путешествие.",
     "exploreCities": "Открыть города",
@@ -9989,7 +10476,34 @@
       "destination": "Запланируйте путешествие",
       "destinationHint": "Откройте {{city}} за пределами фестиваля: интересные места и другие события во время вашей поездки.",
       "exploreCity": "Открыть {{city}}",
-      "cityEvents": "Другие события: {{city}}"
+      "cityEvents": "Другие события: {{city}}",
+      "website": "Сайт",
+      "factLength": "Длительность",
+      "factWhere": "Где",
+      "editions": "Выпуски",
+      "metaEdition": "{{name}}, {{place}}: следующий выпуск {{dates}}, даты и программа.",
+      "metaPast": "{{name}}, {{place}}: прошедшие выпуски.",
+      "notFound": "Фестиваль не найден",
+      "back": "Все фестивали",
+      "statusNone": "Даты не объявлены",
+      "factDates": "Даты",
+      "factProgramme": "Программа",
+      "openEdition": "Выпуск {{year}}",
+      "tickets": "Билеты",
+      "addCalendar": "Добавить в календарь",
+      "about": "О фестивале",
+      "readOn": "Подробнее на странице выпуска {{year}}",
+      "programmePreview": "Обзор программы",
+      "allSessions_one": "Программа {{year}} (пунктов: {{count}})",
+      "allSessions_few": "Программа {{year}} (пунктов: {{count}})",
+      "allSessions_many": "Программа {{year}} (пунктов: {{count}})",
+      "allSessions_other": "Программа {{year}} (пунктов: {{count}})",
+      "noProgramme": "Программа пока не указана.",
+      "noProgrammeExplanation": "Пунктов программы пока нет. Следите за анонсами на официальном сайте. Сведения о выпуске и билеты по-прежнему доступны.",
+      "noNext": "Следующий выпуск пока не указан.",
+      "past": "Прошедший",
+      "upcoming": "Предстоящий",
+      "around": "Примерно в то же время"
     },
     "days_few": "{{count}} дня",
     "days_many": "{{count}} дней",
@@ -9998,7 +10512,58 @@
     "summaryNow_few": "{{count}} идут сейчас",
     "summaryNow_many": "{{count}} идут сейчас",
     "count_few": "{{count}} фестиваля",
-    "count_many": "{{count}} фестивалей"
+    "count_many": "{{count}} фестивалей",
+    "type": {
+      "fetish": "Кожа и фетиш",
+      "bear": "Медведь",
+      "sports": "Спорт",
+      "other": "Другое",
+      "all": "Все",
+      "pride": "Прайд",
+      "festival": "Фестиваль",
+      "circuit": "Circuit",
+      "film": "Кино"
+    },
+    "cityFilter": "Город",
+    "loadFailed": "Сейчас не удалось загрузить эти данные.",
+    "onNow": "Идёт сейчас",
+    "coverage": {
+      "listed_one": "Пунктов программы: {{count}}",
+      "listed_few": "Пунктов программы: {{count}}",
+      "listed_many": "Пунктов программы: {{count}}",
+      "listed_other": "Пунктов программы: {{count}}",
+      "loading": "Проверяем программу…",
+      "error": "Не удалось загрузить сведения о программе.",
+      "partial": "Программа загружена не полностью. Остальное смотрите в официальной программе.",
+      "notFound": "При последней проверке программа не найдена. Объявлена ли она, не подтверждено.",
+      "unverified": "Полнота программы не проверена. Сверьтесь с официальной программой, прежде чем планировать.",
+      "checked": "Последняя проверка: {{date}}"
+    },
+    "datesUnannounced": "Даты не объявлены",
+    "lastEdition": "Последний выпуск: {{year}}",
+    "programmeLoading": "Загрузка программы…",
+    "programmeError": "Не удалось загрузить программу.",
+    "eyebrow": "Фестивали",
+    "metaTitle": "ЛГБТК+ фестивали и прайды | Queer Guide",
+    "directoryMeta": "Прайды, кожаные уикенды, медвежьи недели, кинофестивали и квир-фестивали по всему миру, с датами и программой.",
+    "title": "Фестивали и прайды",
+    "searchPlaceholder": "Фестиваль, город или страна",
+    "searchLabel": "Поиск фестивалей",
+    "editionStatus": "Даты выпуска",
+    "upcoming": "Предстоящие",
+    "cityPlaceholder": "Город или несколько через запятую",
+    "from": "С",
+    "to": "По",
+    "filterLabel": "Тип",
+    "monthNav": "Перейти к месяцу",
+    "onNowShort": "Сейчас",
+    "undatedSummary_one": "Фестивалей без дат: {{count}}",
+    "undatedSummary_few": "Фестивалей без дат: {{count}}",
+    "undatedSummary_many": "Фестивалей без дат: {{count}}",
+    "undatedSummary_other": "Фестивалей без дат: {{count}}",
+    "clearFilters": "Сбросить фильтры",
+    "emptyFiltered": "По этому запросу фестивалей нет.",
+    "empty": "Фестивалей этого типа пока нет."
   },
   "nearby": {
     "layers": {
@@ -11018,5 +11583,25 @@
     "decline": "Отклонить",
     "endedNotice": "Видеозвонок · {{minutes}} мин",
     "endedNoticeShort": "Видеозвонок завершён"
+  },
+  "nav": {
+    "events": "События",
+    "personalities": "Личности",
+    "news": "Новости",
+    "venues": "Заведения",
+    "places": "Места"
+  },
+  "prefs": {
+    "saveDefault": {
+      "save": "Сохранить",
+      "dismiss": "Не сейчас",
+      "budget": "Сделать этот диапазон цен основным? Он будет применяться к следующим поискам."
+    }
+  },
+  "observances": {
+    "partOf": "В рамках: {{name}}",
+    "facet": {
+      "label": "Памятный день"
+    }
   }
 }
