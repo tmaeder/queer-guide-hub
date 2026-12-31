@@ -52,12 +52,14 @@ export function inlineEntryCss(): Plugin {
   let outDir: string;
   let preloadHelperPatched = false;
   let bundlingFailed = false;
+  let outputWritten = false;
   return {
     name: 'inline-entry-css',
     apply: 'build',
     enforce: 'post',
     buildStart() {
       bundlingFailed = false;
+      outputWritten = false;
     },
     buildEnd(error) {
       if (error) bundlingFailed = true;
@@ -73,12 +75,15 @@ export function inlineEntryCss(): Plugin {
       preloadHelperPatched = true;
       return { code: reuseInlinedCss(code), map: null };
     },
+    writeBundle() {
+      outputWritten = true;
+    },
     closeBundle() {
-      // Preserve the original compiler failure when no HTML was emitted. A
-      // generateBundle error reaches neither buildEnd nor renderError.
-      if (bundlingFailed) return;
+      // A generateBundle failure can skip buildEnd/renderError. Do not run
+      // cleanup until the bundler actually wrote output; once it did, missing
+      // index.html must still fail rather than silently skip entry CSS.
+      if (bundlingFailed || !outputWritten) return;
       const htmlPath = path.join(outDir, 'index.html');
-      if (!fs.existsSync(htmlPath)) return;
       if (!preloadHelperPatched) throw new Error('Vite preload helper was not transformed');
       const html = fs.readFileSync(htmlPath, 'utf8');
       const inlined = inlineEntryCssHtml(html, (href) =>
