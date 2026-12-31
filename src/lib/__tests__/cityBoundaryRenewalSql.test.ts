@@ -8,7 +8,7 @@ it('checks exact city boundary receipt schema, trusted renewal, roles, drift and
     [join(process.cwd(), 'src/lib/__tests__/fixtures/city-boundary-renewal-sql.mjs')],
     { encoding: 'utf8', timeout: 60_000 },
   );
-  expect(output).toContain('PASS 69');
+  expect(output).toContain('PASS 71');
 }, 65_000);
 
 it('checks default-JWT scheduler uses only existing nonprivileged gateway provisioning and no HTTP on malformed or elevated tokens', () => {
