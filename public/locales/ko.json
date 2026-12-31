@@ -2184,7 +2184,9 @@
       "officialDetails": "공식 행사 정보",
       "admission": "입장 조건",
       "dressCode": "드레스 코드",
-      "priceUpTo": "최대 {{price}}"
+      "priceUpTo": "최대 {{price}}",
+      "entryInDescription": "가격은 소개를 확인하세요",
+      "dateExpected": "{{month}} 예정 · 날짜 미확정"
     },
     "typeLegend": "이벤트 아이콘 및 유형",
     "card": {
@@ -2473,7 +2475,11 @@
       "week": "프라이드 위크"
     },
     "removeFromTrip": "여행에서 삭제",
-    "saveToTrip": "여행에 저장"
+    "saveToTrip": "여행에 저장",
+    "partOfEdition": "{{name}}의 일부",
+    "dateExpected": "{{month}} 예정",
+    "festivalBreadcrumb": "축제 및 에디션",
+    "editionBreadcrumb": "{{year}} 에디션"
   },
   "venues": {
     "title": "장소",
@@ -3863,7 +3869,8 @@
       },
       "cruises": "크루즈",
       "tours": "투어",
-      "retreats": "리트릿"
+      "retreats": "리트릿",
+      "festivals": "축제"
     },
     "intents": {
       "knowledge": {
@@ -4750,7 +4757,20 @@
       "filterRight": "권리",
       "refresh": "새로고침",
       "emptyBrowseEvents": "행사 보기",
-      "loadMore": "기사 더 불러오기"
+      "loadMore": "기사 더 불러오기",
+      "editorsPick": "편집자 추천",
+      "latestHeadlines": "최신 헤드라인",
+      "browseNews": "뉴스 둘러보기",
+      "searchArchive": "모든 뉴스 검색",
+      "refreshError": "일부 뉴스를 불러오지 못했어요. 다시 시도하세요.",
+      "noStories": "아직 기사가 없어요. 나중에 다시 오거나 보관함을 둘러보세요.",
+      "loadingStories": "뉴스 불러오는 중",
+      "archiveEyebrow": "계속 읽기",
+      "archiveBody": "쟁취한 권리, 지켜 온 권리, 밤의 문화와 그것을 만든 사람들. 주제, 장소, 날짜로 전체 보관함을 검색하세요.",
+      "openArchive": "보관함 열기",
+      "articlesByAuthor": "{{author}}의 기사",
+      "authorArchiveLede": "Queer Guide에서 이 이름으로 실린 기사.",
+      "showAllNews": "모든 뉴스 보기"
     },
     "newsDetail": {
       "notFound": "기사를 찾을 수 없음",
@@ -5195,7 +5215,13 @@
       "productsCount": "상품 {{count}}개",
       "roleSeller": "상점",
       "kindVenue": "장소",
-      "noArticles": "아직 기사가 없습니다."
+      "noArticles": "아직 기사가 없습니다.",
+      "nearbyPlace": "근처 장소 1곳",
+      "nearbyPlaces": "근처 장소 {{count}}곳",
+      "nearbyEvent": "근처 이벤트 1개",
+      "nearbyEvents": "근처 이벤트 {{count}}개",
+      "nearbyStay": "근처 숙소 1곳",
+      "nearbyStays": "근처 숙소 {{count}}곳"
     },
     "professions": {
       "notFound": "직업을 찾을 수 없습니다",
@@ -6445,7 +6471,8 @@
       "atSpot_other": "이 지점의 장소 {{count}} 곳",
       "showAll": "보이는 모든 장소",
       "stackListLabel": "이 지점의 장소",
-      "showOnMap": "{{name}} 지도에서 보기"
+      "showOnMap": "{{name}} 지도에서 보기",
+      "show": "근처 장소 보기"
     },
     "firstRun": {
       "spotsInView_one": "보이는 범위에 퀴어 장소 {{count}} 곳",
@@ -6471,7 +6498,8 @@
       "emptyOpenNow": "지금 보이는 범위에는 영업 중인 곳이 없어요. ‘지금 영업 중’을 끄거나 나중에 다시 보세요.",
       "emptyTimeRange": "이 기간에 여기서 열리는 이벤트가 없어요. 날짜 범위를 넓히거나 지도를 옮겨 보세요.",
       "emptySearch": "여기엔 ‘{{query}}’ 검색 결과가 없어요. 검색어를 지우거나 지도를 옮겨 보세요.",
-      "emptyDefault": "아직 이곳엔 장소가 없어요. 지도를 옮기거나 축소해 보세요. 없는 장소는 직접 추가할 수도 있어요."
+      "emptyDefault": "아직 이곳엔 장소가 없어요. 지도를 옮기거나 축소해 보세요. 없는 장소는 직접 추가할 수도 있어요.",
+      "noLines": "모든 노선이 꺼져 있어요. ‘노선’에서 하나를 켜세요."
     },
     "layers": {
       "venues": "장소",
@@ -6505,10 +6533,41 @@
       "T": "여행 및 숙박"
     },
     "key": {
-      "saved": "배지 = 저장함"
+      "saved": "배지 = 저장함",
+      "areas": "지역",
+      "live": "깜빡임 = 지금 영업 중 / 실시간",
+      "density": "퀴어 삶의 밀도",
+      "fewer": "적음",
+      "lines": "노선",
+      "more": "많음",
+      "featured": "이중 고리 = 추천"
     },
     "notice": {
       "noRoute": "아직 표시할 경로가 없어요."
+    },
+    "bar": {
+      "filters": "필터",
+      "search": "이 지도에서 검색",
+      "lines": "노선"
+    },
+    "controls": {
+      "when": "시기",
+      "gettingAround": "돌아다니기",
+      "view": "보기",
+      "yours": "내 항목",
+      "narrow": "범위 좁히기",
+      "actions": "이 지도"
+    },
+    "filters": {
+      "openNow": "지금 영업 중",
+      "customDates": "정확한 날짜 선택",
+      "saved": "저장한 항목만",
+      "sharedMobility": "공유 자전거 및 전동 킥보드"
+    },
+    "actions": {
+      "locate": "내 위치",
+      "fit": "결과에 맞추기",
+      "share": "이 화면 공유"
     }
   },
   "cities": {
@@ -9723,6 +9782,12 @@
       "noOrgs": "{{where}}에 등록된 단체가 아직 없습니다.",
       "noNeighbourhoods": "{{where}}에 등록된 동네가 아직 없습니다.",
       "noneForFilter": "이 필터로 {{where}}에 등록된 항목이 아직 없습니다."
+    },
+    "festivals": {
+      "here": "내 도시에서",
+      "label": "하이라이트",
+      "from": "{{when}}부터",
+      "all": "모든 축제"
     }
   },
   "emailPreferences": {
@@ -10020,7 +10085,9 @@
     "card": {
       "inDays_one": "In {{count}} day",
       "inDays_other": "In {{count}} days",
-      "explore": "축제 둘러보기"
+      "explore": "축제 둘러보기",
+      "now": "진행 중",
+      "tomorrow": "내일"
     },
     "directoryIntro": "다음 프라이드, 축제, 주말 여행을 찾아보세요. 날짜와 프로그램을 확인하고 여행 계획에 추가하세요.",
     "exploreCities": "도시 둘러보기",
@@ -10031,8 +10098,80 @@
       "destination": "여행으로 즐겨보세요",
       "destinationHint": "축제 밖의 {{city}}도 발견하세요. 방문할 장소와 머무는 동안 열리는 다른 이벤트를 찾아보세요.",
       "exploreCity": "{{city}} 둘러보기",
-      "cityEvents": "{{city}}의 다른 이벤트"
-    }
+      "cityEvents": "{{city}}의 다른 이벤트",
+      "website": "웹사이트",
+      "factLength": "기간",
+      "factWhere": "장소",
+      "editions": "에디션",
+      "metaEdition": "{{place}} {{name}}: 다음 개최 {{dates}}, 일정과 프로그램 안내.",
+      "metaPast": "{{place}} {{name}}: 지난 에디션.",
+      "notFound": "축제를 찾을 수 없어요",
+      "back": "모든 축제",
+      "statusNone": "발표된 날짜 없음",
+      "factDates": "날짜",
+      "factProgramme": "프로그램",
+      "openEdition": "{{year}} 에디션",
+      "tickets": "티켓",
+      "addCalendar": "캘린더에 추가",
+      "about": "축제 소개",
+      "readOn": "{{year}} 에디션 페이지에서 더 읽기",
+      "programmePreview": "프로그램 미리보기",
+      "allSessions_one": "{{year}} 프로그램 보기 ({{count}}개)",
+      "allSessions_other": "{{year}} 프로그램 보기 ({{count}}개)",
+      "noProgramme": "아직 등록된 프로그램이 없어요.",
+      "noProgrammeExplanation": "아직 등록된 프로그램이 없어요. 공지는 공식 웹사이트를 확인하세요. 에디션 정보와 티켓은 계속 볼 수 있어요.",
+      "noNext": "아직 등록된 다음 에디션이 없어요.",
+      "past": "지난 에디션",
+      "upcoming": "예정",
+      "around": "비슷한 시기"
+    },
+    "type": {
+      "fetish": "레더 & 페티시",
+      "bear": "곰",
+      "sports": "스포츠",
+      "other": "기타",
+      "all": "전체",
+      "pride": "프라이드",
+      "festival": "축제",
+      "circuit": "서킷",
+      "film": "영화"
+    },
+    "cityFilter": "도시",
+    "loadFailed": "지금은 이 데이터를 불러올 수 없어요.",
+    "onNow": "진행 중",
+    "coverage": {
+      "listed_one": "등록된 프로그램 {{count}}개",
+      "listed_other": "등록된 프로그램 {{count}}개",
+      "loading": "프로그램 등록 현황 확인 중…",
+      "error": "등록 현황을 불러오지 못했어요.",
+      "partial": "가져오기가 완료되지 않았어요. 나머지는 공식 프로그램을 확인하세요.",
+      "notFound": "지난번 확인에서 프로그램을 찾지 못했어요. 발표 여부는 확인되지 않았어요.",
+      "unverified": "프로그램이 모두 등록됐는지 확인되지 않았어요. 계획하기 전에 공식 프로그램을 확인하세요.",
+      "checked": "마지막 확인: {{date}}"
+    },
+    "datesUnannounced": "날짜 미정",
+    "lastEdition": "최근 개최: {{year}}",
+    "programmeLoading": "프로그램 불러오는 중…",
+    "programmeError": "프로그램을 불러오지 못했어요.",
+    "eyebrow": "축제",
+    "metaTitle": "LGBTQ+ 축제와 프라이드 | Queer Guide",
+    "directoryMeta": "전 세계 프라이드, 레더 위켄드, 베어 위크, 영화제, 퀴어 축제의 날짜와 프로그램.",
+    "title": "축제와 프라이드",
+    "searchPlaceholder": "축제, 도시 또는 국가",
+    "searchLabel": "축제 검색",
+    "editionStatus": "개최 날짜",
+    "upcoming": "예정",
+    "cityPlaceholder": "도시(여러 개는 쉼표로 구분)",
+    "from": "시작일",
+    "to": "종료일",
+    "filterLabel": "유형",
+    "monthNav": "월로 이동",
+    "onNowShort": "지금",
+    "undatedSummary_one": "날짜 미정 축제 {{count}}개",
+    "undatedSummary_other": "날짜 미정 축제 {{count}}개",
+    "clearFilters": "필터 지우기",
+    "emptyFiltered": "검색과 일치하는 축제가 없어요.",
+    "empty": "아직 이 유형의 축제가 없어요."
   },
   "nearby": {
     "layers": {
@@ -11055,5 +11194,18 @@
     "news": "뉴스",
     "venues": "장소",
     "places": "지역"
+  },
+  "prefs": {
+    "saveDefault": {
+      "save": "저장",
+      "dismiss": "나중에",
+      "budget": "이 가격대를 기본값으로 할까요? 다음 검색부터 적용돼요."
+    }
+  },
+  "observances": {
+    "partOf": "{{name}}의 일부",
+    "facet": {
+      "label": "기념일"
+    }
   }
 }
