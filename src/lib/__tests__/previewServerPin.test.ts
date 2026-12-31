@@ -43,7 +43,8 @@ type Step = {
 };
 type Job = { steps: Step[] };
 type Workflow = { jobs: Record<string, Job> };
-const browserJobs = ['axe-playwright', 'axe-route-sweep', 'lighthouse'];
+const lighthouseJobs = ['lighthouse-a', 'lighthouse-b', 'lighthouse-c'];
+const browserJobs = ['axe-playwright', 'axe-route-sweep', ...lighthouseJobs];
 const localBuildJobs = ['build', ...browserJobs];
 const readWorkflow = () => parse(workflow) as Workflow;
 
@@ -149,26 +150,28 @@ describe('the a11y preview server is pinned, not fetched at job runtime', () => 
     expect(commands).not.toMatch(/\bnpm\s+exec\s+(?:--\s+)?(?:vite|serve)(?:@|\s|$)/);
   });
 
-  it.each([
-    'mutable-install',
-    'global-vite',
-    'npx-preview',
-    'remote-listener',
-    'serve-before-build',
-  ] as const)('rejects %s in one runner', (mutation) => {
-    const parsed = readWorkflow();
-    const steps = parsed.jobs.lighthouse.steps;
-    const install = steps.findIndex((s) => s.run?.trim() === 'npm ci');
-    const serve = steps.findIndex((s) => s.name === 'Serve dist on :4173');
-    const build = steps.findIndex((s) => s.name === 'Build against the local database');
-    if (mutation === 'mutable-install') steps[install].run = 'npm install';
-    if (mutation === 'global-vite') steps.push({ run: `npm i -g vite@${locked}` });
-    if (mutation === 'npx-preview')
-      steps[serve].run = steps[serve].run?.replace('./node_modules/.bin/vite', 'npx vite');
-    if (mutation === 'remote-listener')
-      steps[serve].run = steps[serve].run?.replace('--host 127.0.0.1', '--host 0.0.0.0');
-    if (mutation === 'serve-before-build')
-      [steps[serve], steps[build]] = [steps[build], steps[serve]];
-    expect(() => assertPinnedLocalPreview(parsed)).toThrow();
+  describe.each(lighthouseJobs)('%s', (job) => {
+    it.each([
+      'mutable-install',
+      'global-vite',
+      'npx-preview',
+      'remote-listener',
+      'serve-before-build',
+    ] as const)('rejects %s in one runner', (mutation) => {
+      const parsed = readWorkflow();
+      const steps = parsed.jobs[job].steps;
+      const install = steps.findIndex((s) => s.run?.trim() === 'npm ci');
+      const serve = steps.findIndex((s) => s.name === 'Serve dist on :4173');
+      const build = steps.findIndex((s) => s.name === 'Build against the local database');
+      if (mutation === 'mutable-install') steps[install].run = 'npm install';
+      if (mutation === 'global-vite') steps.push({ run: `npm i -g vite@${locked}` });
+      if (mutation === 'npx-preview')
+        steps[serve].run = steps[serve].run?.replace('./node_modules/.bin/vite', 'npx vite');
+      if (mutation === 'remote-listener')
+        steps[serve].run = steps[serve].run?.replace('--host 127.0.0.1', '--host 0.0.0.0');
+      if (mutation === 'serve-before-build')
+        [steps[serve], steps[build]] = [steps[build], steps[serve]];
+      expect(() => assertPinnedLocalPreview(parsed)).toThrow();
+    });
   });
 });
