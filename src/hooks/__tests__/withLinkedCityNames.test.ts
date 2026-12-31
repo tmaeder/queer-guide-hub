@@ -41,7 +41,7 @@ vi.mock('@/integrations/supabase/client', () => ({
     },
   },
 }));
-import { withLinkedCityNames } from '../withLinkedCityNames';
+import { withLinkedCityNames, withLinkedVenueCityNames } from '../withLinkedCityNames';
 const ordinary = {
   city: 'Zürich',
   city_id: 'z',
@@ -113,5 +113,38 @@ describe('canonical spelling without broadening location visibility', () => {
     const hidden = { ...ordinary, safety_gated: true };
     expect(await withLinkedCityNames([...rows, hidden])).toEqual([...rows, hidden]);
     expect(fixture.ids.map((ids) => ids.length)).toEqual([100, 100, 100, 100]);
+  });
+});
+
+describe('venues: only approved rows, without adding an is_public field', () => {
+  beforeEach(() => {
+    fixture.ids = [];
+    fixture.filters = [];
+    fixture.data = [{ id: 'z', name: 'Zurich', country_id: 'ch' }];
+    fixture.error = null;
+    fixture.throws = false;
+  });
+  const venue = {
+    city: 'Zürich',
+    city_id: 'z',
+    country_id: 'ch',
+    review_status: 'approved',
+    safety_gated: false,
+    gated_location_private: false,
+  };
+  it('respells approved venues and returns the original row shape', async () => {
+    const [out] = await withLinkedVenueCityNames([venue]);
+    expect(out).toEqual({ ...venue, city: 'Zurich' });
+    expect(out).not.toHaveProperty('is_public');
+  });
+  it('leaves pending, archived and gated venues untouched', async () => {
+    const rows = [
+      { ...venue, review_status: 'pending' },
+      { ...venue, review_status: 'archived' },
+      { ...venue, safety_gated: true },
+    ];
+    const out = await withLinkedVenueCityNames(rows);
+    expect(out).toEqual(rows);
+    expect(fixture.ids).toEqual([]);
   });
 });
