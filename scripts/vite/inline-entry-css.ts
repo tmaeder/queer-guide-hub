@@ -74,10 +74,11 @@ export function inlineEntryCss(): Plugin {
       return { code: reuseInlinedCss(code), map: null };
     },
     closeBundle() {
-      // Preserve the original compiler failure when no HTML was emitted.
-      if (bundlingFailed) return;
-      if (!preloadHelperPatched) throw new Error('Vite preload helper was not transformed');
       const htmlPath = path.join(outDir, 'index.html');
+      // Preserve the original compiler failure when no HTML was emitted. A
+      // generateBundle error reaches neither buildEnd nor renderError.
+      if (bundlingFailed || !fs.existsSync(htmlPath)) return;
+      if (!preloadHelperPatched) throw new Error('Vite preload helper was not transformed');
       const html = fs.readFileSync(htmlPath, 'utf8');
       const inlined = inlineEntryCssHtml(html, (href) =>
         fs.readFileSync(path.join(outDir, href.replace(/^\//, '')), 'utf8'),
