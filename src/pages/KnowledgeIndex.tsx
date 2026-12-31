@@ -37,6 +37,7 @@ const GROUPS = [
 ] as const;
 
 const BROWSE_PARAMS = [
+  'format',
   'q',
   'cat',
   'category',
@@ -127,6 +128,21 @@ function KnowledgeLanding() {
         </KnowledgeCover>
       </PageContainer>
       <PageContainer>
+        <div className="mb-6 flex flex-wrap gap-4">
+          {(['article', 'glossary', 'reference'] as const).map((key) => (
+            <LocalizedLink
+              key={key}
+              className="inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"
+              to={'/tags?format=' + key}
+            >
+              {t(
+                'knowledge.formats.' + key,
+                { article: 'Articles', glossary: 'Glossary', reference: 'Reference' }[key],
+              )}
+              <TransitIcon name="arrow-right" size={16} />
+            </LocalizedLink>
+          ))}
+        </div>
         <nav
           id="knowledge-sections"
           aria-label={t('knowledge.navigation', 'Knowledge sections')}

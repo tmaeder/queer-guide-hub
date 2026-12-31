@@ -1,14 +1,11 @@
+import { isKnowledgeArticle } from '@/lib/knowledge/indexPolicy';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { KNOWLEDGE_CATEGORY_PHOTOS } from '../knowledgeCategoryPhotos';
 import { KNOWLEDGE_PHOTOS_BY_SECTION } from '../knowledgeEditorial';
 import { describe, expect, it } from 'vitest';
-import {
-  KNOWLEDGE_SECTIONS,
-  knowledgeSectionForCategory,
-  isKnowledgeArticle,
-} from '../knowledgeSections';
+import { KNOWLEDGE_SECTIONS, knowledgeSectionForCategory } from '../knowledgeSections';
 import { STATIC_ROUTE_BODY } from '../../../functions/_lib/routeBody';
 import { STATIC_ROUTE_META } from '../../../functions/_lib/routeMeta';
 
