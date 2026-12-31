@@ -10,7 +10,12 @@ interface Part {
   ox: number;
   oy: number;
   delay: number;
-  z: 'under' | 'over';
+}
+
+/** Layers bottom to top: "b<n>" still art, "p<n>" moving part, in the sticker's drawing order. */
+interface StickerLayers {
+  order: string[];
+  parts: Part[];
 }
 
 interface AnimatedStickerProps {
@@ -22,7 +27,7 @@ interface AnimatedStickerProps {
   style?: CSSProperties;
 }
 
-const PARTS = STICKER_PARTS as Record<string, Part[]>;
+const LAYERS = STICKER_PARTS as Record<string, StickerLayers>;
 const LAYER = 'absolute inset-0 h-full w-full';
 
 function playParts(root: HTMLElement | null, animate: ReturnType<typeof useAnimate>[1]) {
@@ -43,32 +48,37 @@ export function AnimatedSticker({ src, label, fresh, className, style }: Animate
   const [still] = useState(() => reduced || isLowEndDevice());
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const key = src.match(/\/stickers\/(.+)\.webp$/)?.[1] ?? '';
-  const parts = PARTS[key];
+  const layers = LAYERS[key];
   const dir = `/stickers/${key}`;
 
   const play = () => playParts(scope.current, animate);
 
   useEffect(() => {
     const root = scope.current;
-    if (still || !parts || !fresh || !root) return;
+    if (still || !layers || !fresh || !root) return;
     const e = stickerEntrance(key.split('/')[0]);
     void animate(root, e.k, e.t).then(() => playParts(root, animate));
-  }, [still, parts, fresh, key, scope, animate]);
+  }, [still, layers, fresh, key, scope, animate]);
 
-  if (still || !parts)
+  if (still || !layers)
     return <img src={src} alt={label} title={label} className={className} style={style} />;
 
-  const layer = (p: Part, i: number) => (
-    <img
-      key={i}
-      src={`${dir}/p${i}.webp`}
-      alt=""
-      className={LAYER}
-      data-move={p.move}
-      data-delay={p.delay}
-      style={{ transformOrigin: `${p.ox}% ${p.oy}%`, ...PART_MOVES[p.move]?.rest }}
-    />
-  );
+  const layer = (name: string) => {
+    if (name[0] === 'b')
+      return <img key={name} src={`${dir}/${name}.webp`} alt="" className={LAYER} />;
+    const p = layers.parts[Number(name.slice(1))];
+    return (
+      <img
+        key={name}
+        src={`${dir}/${name}.webp`}
+        alt=""
+        className={LAYER}
+        data-move={p.move}
+        data-delay={p.delay}
+        style={{ transformOrigin: `${p.ox}% ${p.oy}%`, ...PART_MOVES[p.move]?.rest }}
+      />
+    );
+  };
   return (
     <motion.div
       ref={scope}
@@ -81,9 +91,7 @@ export function AnimatedSticker({ src, label, fresh, className, style }: Animate
       onTap={play}
     >
       <img src={`${dir}/paper.webp`} alt="" className={LAYER} />
-      {parts.map((p, i) => (p.z === 'under' ? layer(p, i) : null))}
-      <img src={`${dir}/base.webp`} alt="" className={LAYER} />
-      {parts.map((p, i) => (p.z === 'under' ? null : layer(p, i)))}
+      {layers.order.map(layer)}
     </motion.div>
   );
 }
