@@ -174,7 +174,7 @@ describe('AdminMarketing hub', () => {
         .getAllByRole('img')
         .map((img) => img.getAttribute('src')!),
     ];
-    expect(files).toHaveLength(18);
+    expect(files).toHaveLength(20);
     for (const set of [
       'pride-flags',
       'queer-symbols',
@@ -182,6 +182,7 @@ describe('AdminMarketing hub', () => {
       'scene-icons',
       'kink-symbols',
       'kink-symbols-2',
+      'kink-symbols-3',
     ])
       expect(files).toContain(`/downloads/${set}/${set}-sheet.pdf`);
     for (const side of ['left', 'right'])

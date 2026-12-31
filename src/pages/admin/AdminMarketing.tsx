@@ -86,6 +86,7 @@ const PRINT_FILES = [
       ['scene-icons', 'Scene icons', 20],
       ['kink-symbols', 'Kink symbols · set 1', 20],
       ['kink-symbols-2', 'Kink symbols · set 2', 20],
+      ['kink-symbols-3', 'Kink symbols · set 3', 20],
     ] as const
   ).map(([id, label, count]) => ({
     id,
