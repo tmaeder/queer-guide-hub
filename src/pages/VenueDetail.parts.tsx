@@ -43,8 +43,7 @@ import { buildPlaceChain } from '@/config/breadcrumbs';
 import type { TFunction } from 'i18next';
 import type { useVenueSocialSignals } from '@/hooks/useVenueSocialSignals';
 import type { Database } from '@/integrations/supabase/types';
-import { fetchVenueWithReviews } from '@/hooks/usePageFetchers';
-import { supabase } from '@/integrations/supabase/client';
+import { countOrganizationVenues, fetchVenueWithReviews } from '@/hooks/usePageFetchers';
 import { withOptionalVenueOrganizationCount } from '@/lib/exactRelationCounts';
 import { useTranslation } from 'react-i18next';
 import { GlossaryLinkedText } from '@/components/tags/GlossaryLinkedText';
@@ -112,15 +111,11 @@ export interface FetchVenueResult {
 
 export async function fetchVenue(slug: string): Promise<FetchVenueResult> {
   const result = await fetchVenueWithReviews<VenueWithRelations, VenueReview>(
-    slug, VENUE_SELECT_FIELDS,
+    slug,
+    VENUE_SELECT_FIELDS,
   );
   if (!result.venue) return result;
-  const venue = await withOptionalVenueOrganizationCount(result.venue, (organizationId) =>
-    supabase
-      .from('venues')
-      .select('id', { count: 'exact', head: true })
-      .eq('organization_id', organizationId),
-  );
+  const venue = await withOptionalVenueOrganizationCount(result.venue, countOrganizationVenues);
   return venue === result.venue ? result : { ...result, venue };
 }
 
