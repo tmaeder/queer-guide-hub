@@ -23,6 +23,17 @@ vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 import { ImageUpload } from '../image-upload';
 
 describe('ImageUpload', () => {
+  it('shows only the current photo and keeps actions outside the image', () => {
+    const onValueChange = vi.fn();
+    const { getByAltText, getByText, queryByAltText, rerender } = render(
+      <ImageUpload value="/first.jpg" onValueChange={onValueChange} />,
+    );
+    expect(getByAltText('Preview').getAttribute('src')).toBe('/first.jpg');
+    expect(getByText('Replace').closest('button')?.type).toBe('button');
+    rerender(<ImageUpload value="" onValueChange={onValueChange} />);
+    expect(queryByAltText('Preview')).toBeNull();
+  });
+
   it('renders', () => {
     const { container } = render(<ImageUpload value="" onValueChange={vi.fn()} />);
     expect(container).toBeTruthy();

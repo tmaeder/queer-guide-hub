@@ -143,3 +143,35 @@ it('fills a short result set and clears the single-card layout on cleanup', () =
   release?.();
   expect(grid).not.toHaveAttribute('data-single-photo');
 });
+
+it('fits a fifth compact result when the container has room for it', () => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  const grid = document.createElement('div');
+  grid.setAttribute('data-flexible-columns', '');
+  grid.style.columnGap = '16px';
+  const css = document.createElement('style');
+  css.textContent =
+    '[data-flexible-columns]{display:grid;grid-template-columns:220px 220px 220px 220px}';
+  document.head.append(css);
+  document.body.append(grid);
+  Object.defineProperty(grid, 'clientWidth', { value: 928 });
+  for (let i = 0; i < 5; i++) {
+    const card = document.createElement('article');
+    Object.defineProperties(card, { offsetWidth: { value: 220 }, offsetHeight: { value: 180 } });
+    grid.append(card);
+  }
+  const release = packPhotoGrid(grid);
+  try {
+    expect(grid.lastElementChild).toHaveStyle({ gridColumnStart: '5' });
+  } finally {
+    release?.();
+    grid.remove();
+    css.remove();
+  }
+});
