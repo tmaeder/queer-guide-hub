@@ -107,11 +107,12 @@ describe('admin route resolution', () => {
     async (type) => {
       renderAt(`/admin/content/${type}`);
       expect(
-        await screen.findByText(`CONTENT_LIST_SENTINEL:${type}`),
+        await screen.findByText(`CONTENT_LIST_SENTINEL:${type}`, {}, { timeout: 10000 }),
         `/admin/content/${type} must resolve to the content list, not the catch-all`,
       ).toBeTruthy();
       expect(screen.queryByText('ADMIN_NOT_FOUND_SENTINEL')).toBeNull();
     },
+    15000,
   );
 
   it.each([

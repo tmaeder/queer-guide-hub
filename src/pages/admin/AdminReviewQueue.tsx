@@ -653,6 +653,7 @@ function StandardReviewQueue() {
   const focus = !!round || (!mobile && params.get('focus') === '1' && !!selected);
   const reviewed = (round?.saved.length ?? 0) + (round?.skipped.length ?? 0) + (round?.closed ?? 0);
 
+  const humanTotal = summary?.human_total ?? query.data?.human_total;
   const filterCount = [
     queue || family,
     filters.content,
@@ -977,7 +978,15 @@ function StandardReviewQueue() {
               </span>
             ) : (
               <span className="ml-auto hidden shrink-0 text-sm tabular-nums text-muted-foreground md:inline">
-                {fmtCount(query.data?.total)} {filterCount || search ? 'matches' : 'in this list'}
+                {!filterCount &&
+                  !search &&
+                  humanTotal != null &&
+                  humanTotal !== query.data?.total && (
+                    <span className="block">{fmtCount(humanTotal)} need review overall</span>
+                  )}
+                <span>
+                  {fmtCount(query.data?.total)} {filterCount || search ? 'matches' : 'in this list'}
+                </span>
               </span>
             )}
           </>
