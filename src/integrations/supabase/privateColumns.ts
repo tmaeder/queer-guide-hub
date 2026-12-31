@@ -60,6 +60,35 @@ export function rewriteSelect(table: string, select: string, readable: readonly 
   return [...new Set(out)].join(',');
 }
 
+/**
+ * An embedded count of a private table (`venues(count)`, `org:organizations!fk(count)`)
+ * also fails: PostgREST counts it over the whole embedded row, and aggregates such as
+ * `id.count()` are disabled. Embed the ids instead and count them in the response.
+ * Returns the rewritten select and the response keys that now hold id lists.
+ */
+const COUNT_EMBED = /(^|[,(]\s*)(?:([A-Za-z_][\w]*):)?(venues|organizations|hotels)(![\w]+)?\(\s*count\s*\)/g;
+export function rewriteCountEmbeds(select: string): { select: string; keys: string[] } {
+  const keys: string[] = [];
+  const out = select.replace(COUNT_EMBED, (_m, pre: string, alias: string | undefined, table: string, hint = '') => {
+    keys.push(alias ?? table);
+    return `${pre}${alias ? `${alias}:` : ''}${table}${hint}(id)`;
+  });
+  return { select: out, keys };
+}
+
+/** Turn each id list under `keys` back into PostgREST's `[{ count }]` shape. */
+export function restoreCounts(data: unknown, keys: readonly string[]): unknown {
+  if (Array.isArray(data)) return data.map((d) => restoreCounts(d, keys));
+  if (!data || typeof data !== 'object') return data;
+  const obj = data as Record<string, unknown>;
+  for (const [k, v] of Object.entries(obj)) {
+    if (keys.includes(k) && Array.isArray(v) && v.every((x) => x && typeof x === 'object' && Object.keys(x).length === 1 && 'id' in x))
+      obj[k] = [{ count: v.length }];
+    else if (v && typeof v === 'object') obj[k] = restoreCounts(v, keys);
+  }
+  return obj;
+}
+
 type FetchFn = typeof fetch;
 
 export function createPrivateColumnFetch(baseFetch: FetchFn = (...args) => fetch(...args)): FetchFn {
@@ -92,19 +121,37 @@ export function createPrivateColumnFetch(baseFetch: FetchFn = (...args) => fetch
     const href = typeof input === 'string' ? input : input instanceof URL ? input.href : null;
     if (!href) return baseFetch(input, init);
     const url = new URL(href);
+    if (!url.pathname.includes('/rest/v1/')) return baseFetch(input, init);
     const table = url.pathname.match(TABLE_PATH)?.[1];
-    const select = url.searchParams.get('select');
-    if (!table || select == null || !selectNeedsRewrite(table, select)) return baseFetch(input, init);
+    let select = url.searchParams.get('select');
+    if (select == null) return baseFetch(input, init);
+    let changed = false;
 
-    let readable: string[];
-    try {
-      readable = await readableColumns(url, table, new Headers(init?.headers));
-    } catch {
-      // Before the migration (or if the RPC is unreachable) the request as written is
-      // still the best attempt; it fails loudly rather than silently losing columns.
-      return baseFetch(input, init);
+    const counts = rewriteCountEmbeds(select);
+    if (counts.keys.length) {
+      select = counts.select;
+      changed = true;
     }
-    url.searchParams.set('select', rewriteSelect(table, select, readable));
-    return baseFetch(url.href, init);
+    if (table && selectNeedsRewrite(table, select)) {
+      try {
+        select = rewriteSelect(table, select, await readableColumns(url, table, new Headers(init?.headers)));
+        changed = true;
+      } catch {
+        // Before the migration (or if the RPC is unreachable) the request as written is
+        // still the best attempt; it fails loudly rather than silently losing columns.
+      }
+    }
+    if (!changed) return baseFetch(input, init);
+    url.searchParams.set('select', select);
+    const res = await baseFetch(url.href, init);
+    if (!counts.keys.length || !res.ok || !(res.headers.get('content-type') ?? '').includes('json'))
+      return res;
+    const text = await res.text();
+    if (!text) return new Response(text, { status: res.status, statusText: res.statusText, headers: res.headers });
+    const body = JSON.stringify(restoreCounts(JSON.parse(text), counts.keys));
+    const headers = new Headers(res.headers);
+    headers.delete('content-length');
+    headers.delete('content-encoding');
+    return new Response(body, { status: res.status, statusText: res.statusText, headers });
   };
 }
