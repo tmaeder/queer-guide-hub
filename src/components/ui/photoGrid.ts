@@ -7,8 +7,8 @@ function photoTile(event: SyntheticEvent<HTMLElement>) {
   let tile: HTMLElement = photo;
   while (tile.parentElement && tile.parentElement !== event.currentTarget)
     tile = tile.parentElement;
-  if (tile.parentElement === event.currentTarget)
-    return { tile, ratio: photo.naturalWidth / photo.naturalHeight };
+  if (tile.parentElement !== event.currentTarget) return;
+  return { tile, ratio: photo.naturalWidth / photo.naturalHeight };
 }
 
 export function fitPhotoStrip(event: SyntheticEvent<HTMLElement>) {
