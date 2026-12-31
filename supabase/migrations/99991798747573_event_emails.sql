@@ -6,12 +6,13 @@
 --
 -- Sources, best first: an email the event itself names (organizer_contact),
 -- the organizer organization, the venue. A row with source 'manual' is never
--- replaced by the refresh.
+-- replaced by the refresh. 'website' rows (found on the event's own site by a
+-- crawl) are replaced only by an email the event itself names.
 
 create table if not exists public.event_emails (
   event_id uuid primary key references public.events(id) on delete cascade,
   email text not null,
-  source text not null check (source in ('manual', 'event', 'organizer', 'venue')),
+  source text not null check (source in ('manual', 'event', 'website', 'organizer', 'venue')),
   updated_at timestamptz not null default now()
 );
 
@@ -54,6 +55,7 @@ as $$
     on conflict (event_id) do update
        set email = excluded.email, source = excluded.source, updated_at = now()
      where event_emails.source <> 'manual'
+       and (event_emails.source <> 'website' or excluded.source = 'event')
        and (event_emails.email, event_emails.source) is distinct from (excluded.email, excluded.source)
     returning 1
   )
