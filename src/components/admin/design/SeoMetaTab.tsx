@@ -71,7 +71,7 @@ export function SeoMetaTab({ controller }: { controller: DesignSettingsControlle
   const sameas = (meta.org_sameas ?? []).join('\n');
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-title">Site identity</CardTitle>
@@ -142,7 +142,7 @@ export function SeoMetaTab({ controller }: { controller: DesignSettingsControlle
           </div>
         </CardContent>
       </Card>
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-title">Search result preview</CardTitle>
@@ -163,19 +163,11 @@ export function SeoMetaTab({ controller }: { controller: DesignSettingsControlle
           </CardHeader>
           <CardContent>
             <div className="overflow-hidden rounded-element bg-muted">
-              <div className="flex aspect-[1200/630] items-center justify-center bg-muted">
-                {meta.og_image_url ? (
-                  <img
-                    src={meta.og_image_url}
-                    alt="OG preview"
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <span className="text-13 text-muted-foreground">
-                    Default OG image (/images/og-image.png)
-                  </span>
-                )}
-              </div>
+              <img
+                src={meta.og_image_url || '/images/og-image.png'}
+                alt="OG preview"
+                className="block h-auto w-full"
+              />
               <div className="border-t p-4">
                 <p className="text-2xs uppercase tracking-wide text-muted-foreground">
                   {effective.site_name}

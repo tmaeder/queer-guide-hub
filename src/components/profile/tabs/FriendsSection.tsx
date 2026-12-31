@@ -63,11 +63,11 @@ export function FriendsSection({ userId, isOwnProfile, display, previewing }: Fr
 
   return (
     <div className="flex flex-col gap-2">
-      <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      <ul className="flex flex-wrap gap-4">
         {friends.map((f) => {
           const name = f.display_name || f.username || '';
           return (
-            <li key={f.user_id}>
+            <li key={f.user_id} className="min-w-0 flex-1 basis-40">
               <LocalizedLink
                 to={`/user/${f.user_id}`}
                 className="flex min-w-0 items-center gap-2 rounded-element text-15 no-underline hover:underline underline-offset-4"

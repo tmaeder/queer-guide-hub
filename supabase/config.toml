@@ -872,3 +872,7 @@ verify_jwt = false
 
 [functions.directory-evidence]
 verify_jwt = false
+
+[functions.cms-web-relevance]
+# Runtime jobs authenticate with the internal secret inside the handler.
+verify_jwt = false

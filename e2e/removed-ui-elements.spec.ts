@@ -1,3 +1,4 @@
+import { directoryRoute } from '../scripts/ci/directory-fixture-routes.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
 /**
@@ -61,7 +62,7 @@ test.describe('removed: the equality score on the Pride scroller', () => {
 
 test.describe('removed: the Venue Activity card', () => {
   test('a venue single has no check-in activity panel', async ({ page }) => {
-    await open(page, '/venues/checkpoint-zuerich');
+    await open(page, directoryRoute('/venues/checkpoint-zuerich'));
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: BOOT });
     await expect(page.getByText(/venue activity/i)).toHaveCount(0);
     await expect(page.getByText(/no recent activity/i)).toHaveCount(0);

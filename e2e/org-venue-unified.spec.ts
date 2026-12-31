@@ -1,3 +1,4 @@
+import { directoryRoute, directoryName } from '../scripts/ci/directory-fixture-routes.mjs';
 import { test, expect } from '@playwright/test';
 
 /**
@@ -6,8 +7,16 @@ import { test, expect } from '@playwright/test';
  * so both pages must identify their own kind and link to the counterpart.
  */
 const PAGES = [
-  { path: '/organizations/demask', other: '/venues/demask', ownChip: false },
-  { path: '/venues/demask', other: '/organizations/demask', ownChip: true },
+  {
+    path: directoryRoute('/organizations/demask'),
+    other: directoryRoute('/venues/demask'),
+    ownChip: false,
+  },
+  {
+    path: directoryRoute('/venues/demask'),
+    other: directoryRoute('/organizations/demask'),
+    ownChip: true,
+  },
 ];
 
 for (const { path, other, ownChip } of PAGES) {
@@ -33,7 +42,7 @@ for (const { path, other, ownChip } of PAGES) {
     // Positive control first: the contact section rendered at all, or "one
     // link" below is equally true of a page that shows none.
     await expect(page.locator('#location')).toBeVisible();
-    const websiteLinks = page.locator('a[href^="http"][href*="demask.com"]');
+    const websiteLinks = page.locator(`a[href^="http"][href*="${directoryName('demask.com')}"]`);
     await expect(websiteLinks).toHaveCount(1);
     await expect(websiteLinks.first()).toHaveAttribute('rel', /nofollow/);
   });

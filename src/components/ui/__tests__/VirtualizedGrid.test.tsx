@@ -41,6 +41,26 @@ describe('VirtualizedGrid', () => {
     expect(document.querySelectorAll('[data-index]').length).toBeGreaterThan(0);
   });
 
+  it('windows photo groups with each item once, including a lone final result', () => {
+    render(
+      <VirtualizedGrid
+        packPhotos
+        items={items.slice(0, 49)}
+        columns={4}
+        rowClassName="grid grid-cols-4 gap-4 pb-4"
+        estimateRowHeight={300}
+        overscan={20}
+        itemKey={(it) => it.id}
+        renderItem={(it) => <div>{it.label}</div>}
+      />,
+    );
+    const groups = Array.from(document.querySelectorAll('[data-index] > .grid'));
+    expect(groups.map((g) => g.childElementCount)).toEqual([12, 12, 12, 13]);
+    expect(screen.getAllByText(/^Item \d+$/).map((el) => el.textContent)).toEqual(
+      items.slice(0, 49).map((it) => it.label),
+    );
+  });
+
   it('renders a contiguous run of items in order', () => {
     render(
       <VirtualizedGrid
