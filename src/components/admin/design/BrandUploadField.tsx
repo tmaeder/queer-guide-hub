@@ -21,7 +21,7 @@ export function BrandUploadField({
   hint,
   value,
   onChange,
-  previewClassName = 'h-12 w-auto max-w-40',
+  previewClassName = 'max-h-12 h-auto w-auto max-w-40',
   accept = IMAGE_ACCEPTED,
   contentType,
   pathPrefix = '',

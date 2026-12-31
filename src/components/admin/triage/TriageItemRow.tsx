@@ -147,7 +147,7 @@ export function TriageItemRow({
           src={news.thumbnail}
           alt=""
           loading="lazy"
-          className="h-12 w-12 shrink-0 rounded-badge object-contain"
+          className="h-auto w-auto max-h-12 max-w-12 shrink-0 rounded-element"
           onError={() => setThumbBroken(true)}
         />
       )}

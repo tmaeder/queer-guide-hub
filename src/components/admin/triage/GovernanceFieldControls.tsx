@@ -455,8 +455,8 @@ export function GovernanceLocationField({
   }
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,1.15fr)]">
-      <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+    <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,1.15fr)]">
+      <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-1 sm:col-span-2">
           <span className="text-2xs font-medium text-muted-foreground">Address</span>
           <Input
