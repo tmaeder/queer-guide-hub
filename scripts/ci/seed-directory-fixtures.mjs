@@ -8,8 +8,8 @@ export function directoryFixtureSql(url) {
   assertLocalDatabase(url);
   return `begin;
 set local session_replication_role='replica';
-insert into public.organizations(id,name,slug,status,website,website_domain,address,description)
-select id::uuid,name,slug,'active','https://'||domain,domain,'Synthetic CI address','CI organization profile'
+insert into public.organizations(id,name,slug,status,website,website_domain,address,description,editorial_long)
+select id::uuid,name,slug,'active','https://'||domain,domain,'Synthetic CI address','CI organization profile','Synthetic details for the separate About section.'
 from (values
  ('00000000-0000-4000-a000-000000004601','DeMask','demask','demask.com'),
  ('00000000-0000-4000-a000-000000004602','CI shop','supergayunderwear','supergayunderwear.com')
