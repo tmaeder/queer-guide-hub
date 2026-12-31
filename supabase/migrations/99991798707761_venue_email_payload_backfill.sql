@@ -1,4 +1,4 @@
--- Email backfill, part 2 (follows 99991798706662, measured 2026-12-31 on a
+-- Email backfill, part 2 (companion of 99991798711043, measured 2026-12-31 on a
 -- full rolled-back dry run: +362 venue emails, +296 websites, +164 org emails).
 
 set local app.actor = 'migration:99991798707761_venue_email_payload_backfill';
