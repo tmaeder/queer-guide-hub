@@ -17,6 +17,7 @@ import { fetchSimilar, fetchTrending, type SearchHit } from '@/lib/searchClient'
 import { fetchRelatedByTagsClient } from '@/hooks/useRelatedByTags';
 import { isValidImageUrl } from '@/lib/images/resolveEntityImage';
 import { useEventDates } from '@/hooks/useEventDates';
+import { linkedEventCities } from '@/hooks/linkedEventCities';
 import {
   dropUnavailableEvents,
   eventDateLine,
@@ -115,7 +116,9 @@ async function fetchMergedEvents(
   }
 
   // A few spare: merged events and duplicates of the current one are dropped once the rows load.
-  return out.slice(0, limit + 3);
+  const cards = out.slice(0, limit + 3);
+  const cities = await linkedEventCities(cards.map((c) => c.id));
+  return cards.map((c) => (cities.has(c.id) ? { ...c, city: cities.get(c.id) } : c));
 }
 
 interface Props {

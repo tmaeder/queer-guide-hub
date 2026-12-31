@@ -9,6 +9,8 @@ on:
       - 'supabase/migrations/**'
       - 'supabase/config.toml'
       - '.github/workflows/deploy-supabase-functions.yml'
+      - 'scripts/deploy-supabase-release-guard.mjs'
+      - 'scripts/deploy-supabase-release-guard.test.mjs'
   workflow_dispatch:
     inputs:
       redeploy_all:
@@ -67,11 +69,12 @@ jobs:
           for sha in $SHAS; do
             status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$sha...$HEAD_SHA" --jq .status) || continue
             COMPARED=true
-            if [ "$status" = "ahead" ]; then BASE=$sha; break; fi
+            if [ "$status" = "ahead" ] || { [ "$status" = "identical" ] && [ "$sha" = "$HEAD_SHA" ]; }; then BASE=$sha; break; fi
           done
           if [ -n "$BASE" ] && git fetch --no-tags --depth=1 origin "$BASE"; then
             echo "Diff base: $BASE (last successful deploy that HEAD is ahead of)."
             echo "DIFF_BASE=$BASE" >> "$GITHUB_ENV"
+            echo "DIFF_BASE_VERIFIED=true" >> "$GITHUB_ENV"
           elif [ -z "$BASE" ] && [ "$COMPARED" = "true" ]; then
             echo "::warning::No successful deploy is an ancestor of HEAD (re-run of an older commit?); diffing HEAD~1."
             echo "DIFF_BASE=HEAD~1" >> "$GITHUB_ENV"
@@ -149,83 +152,49 @@ jobs:
             "MANAGEMENT_ACCESS_TOKEN=$SUPABASE_ACCESS_TOKEN" \
             --project-ref "$SUPABASE_PROJECT_REF"
 
-      - name: Push migrations
+      - name: Test release guard
+        run: node --test scripts/deploy-supabase-release-guard.test.mjs
+
+      - name: Verify complete migration release scope
         if: env.SUPABASE_ACCESS_TOKEN != ''
         run: |
-          if [ "${FORCE_REDEPLOY_ALL:-}" != "true" ] && ! git diff --name-only "$DIFF_BASE" HEAD | grep -q "^supabase/migrations/"; then
-            echo "No migration changes. Skipping db push."
-            exit 0
-          fi
-
-          echo "Migration changes detected. Pushing to remote project..."
-          supabase link --project-ref "$SUPABASE_PROJECT_REF"
-
-          # Capture `db push` output so we can tell a drift error apart from
-          # a real migration failure. Remote-only migration versions (someone
-          # applied a migration without committing the file, or a branch was
-          # rolled back) are surfaced as a ::warning:: so the deploy-functions
-          # step can still run — the repo owner resolves the drift manually
-          # with either `supabase db pull` or `supabase migration repair`.
-          set +e
-          # Plain `db push` (NOT --include-all). The one-time out-of-order
-          # backlog that accumulated while the pipeline was drift-skipping has
-          # been reconciled (remote history == repo, 0 pending), so normal
-          # migrations — which always carry the newest timestamp — apply in
-          # order. --include-all was deliberately reverted: it would apply
-          # *out-of-order* migrations regardless of order, which is dangerous
-          # when an old pending migration has since been superseded (it errors on
-          # a return-type change, or silently reverts the newer definition). With
-          # plain push, a future out-of-order migration ERRORS loudly here (caught
-          # by the failure branch below) instead of silently corrupting state.
-          push_output=$(supabase db push 2>&1)
-          push_exit=$?
           set -e
-          echo "$push_output"
+          # The Deno steps above can rewrite deno.lock (a newer Deno upgrades
+          # the lock format). The guard requires the release scope to equal the
+          # committed tree, so restore the lockfile and say what was dirty.
+          git diff --stat HEAD -- supabase deno.json deno.jsonc deno.lock import_map.json package.json package-lock.json || true
+          git checkout -- deno.lock 2>/dev/null || true
+          state="$RUNNER_TEMP/qg-supabase-release-state.json"
+          decision=$(node scripts/deploy-supabase-release-guard.mjs preflight "$state")
+          case "$decision" in
+            push|unchanged|blocked) ;;
+            *) echo "::error::Invalid release preflight result."; exit 1 ;;
+          esac
+          echo "RELEASE_MIGRATION_DECISION=$decision" >> "$GITHUB_ENV"
 
-          if [ $push_exit -eq 0 ]; then
+      - name: Push migrations
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.RELEASE_MIGRATION_DECISION == 'push'
+        run: |
+          set -e
+          state="$RUNNER_TEMP/qg-supabase-release-state.json"
+          # Whole active migration tree and exact pending set were checked.
+          # Ordinary ordered push only. Never repair history or include-all.
+          if ! supabase link --project-ref "$SUPABASE_PROJECT_REF"; then
+            node scripts/deploy-supabase-release-guard.mjs failed "$state"
+            echo "::error::Could not link project; migration release remains unverified."
             exit 0
           fi
-
-          if echo "$push_output" | grep -q "Remote migration versions not found in local migrations directory"; then
-            {
-              echo "::warning title=Supabase migration drift::The remote project has migration versions that don't exist in this repo."
-              echo "::warning::Fix locally with \`supabase db pull\` (to commit the remote schema as new migration files)"
-              echo "::warning::or \`supabase migration repair --status reverted <version(s)>\` if those migrations were rolled back."
-              echo "::warning::Skipping \`db push\` for this run so edge functions can still deploy — the run is FAILED at the end to flag the drift."
-            }
-            # Do NOT exit 0 silently here: a silent skip is exactly how drift went
-            # unnoticed for days (merged migrations never applied to prod). Record
-            # the drift and continue so functions still deploy; the final step
-            # fails the run so the drift is loud and gets fixed the same day.
-            echo "DRIFT_DETECTED=true" >> "$GITHUB_ENV"
+          decision=$(node scripts/deploy-supabase-release-guard.mjs recheck "$state")
+          if [ "$decision" != "push" ]; then
+            echo "::error::Pending migration scope changed after preflight; no db push."
             exit 0
           fi
-
-          # Any OTHER push failure gets the same treatment as drift: record it,
-          # let the functions deploy, fail the run at the end. Exiting 1 here
-          # skipped the deploy step entirely, and that is strictly worse — the
-          # migration half of a merge can still land (someone reruns `db push`
-          # by hand) while the code half silently never ships, leaving prod in a
-          # state no commit describes. That is exactly what happened on #2515:
-          # an out-of-order migration failed this step, "Deploy changed edge
-          # functions" was skipped, the cleanup migration was then applied
-          # manually — so the data fix went live while the guard meant to
-          # PREVENT the bug sat undeployed. Both halves failing is recoverable;
-          # half-shipping is the trap.
-          if echo "$push_output" | grep -q "to be inserted before the last migration"; then
-            {
-              echo "::warning title=Out-of-order migration::A migration in this repo sorts BEFORE the newest version already applied to prod."
-              echo "::warning::This happens when another PR merges a migration while yours is open."
-              echo "::warning::Fix: rename your file to a version ABOVE the remote max (see \`supabase_migrations.schema_migrations\`), then re-run."
-              echo "::warning::Do NOT add --include-all here — see the comment above; it applies out-of-order migrations and can silently revert a newer definition."
-            }
+          if ! supabase db push; then
+            node scripts/deploy-supabase-release-guard.mjs failed "$state"
+            echo "::error::Migration push failed; only explicitly proven independent edge hotfixes are eligible."
+            exit 0
           fi
-          {
-            echo "::warning title=Supabase db push failed::\`supabase db push\` failed for a reason other than drift. See log above."
-            echo "::warning::Continuing so edge functions still deploy — the run is FAILED at the end."
-          }
-          echo "PUSH_FAILED=true" >> "$GITHUB_ENV"
-          exit 0
+          node scripts/deploy-supabase-release-guard.mjs postflight "$state"
 
       - name: Deploy changed edge functions
         if: env.SUPABASE_ACCESS_TOKEN != ''
@@ -295,8 +264,14 @@ jobs:
             CHANGED=$(printf '%s\n%s\n' "$CHANGED" "$CONFIG_CHANGED" | sort -u)
           fi
 
+          # Apply the release contract AFTER every force/shared/config selection.
+          # Owner-pinned targets retain the verified current deployment; unknown schema permits
+          # only explicitly reviewed, exact independent dual-schema artifacts.
+          # Also evaluate an empty target set so the final status cannot be
+          # accidentally green on blocked migration preflight.
+          CHANGED=$(printf '%s\n' "$CHANGED" | node scripts/deploy-supabase-release-guard.mjs filter "$RUNNER_TEMP/qg-supabase-release-state.json") || exit 1
           if [ -z "$CHANGED" ]; then
-            echo "No edge function changes detected."
+            echo "No eligible edge function changes detected."
             exit 0
           fi
 
@@ -317,21 +292,11 @@ jobs:
           echo "::warning::SUPABASE_ACCESS_TOKEN secret is not configured."
           echo "::warning::Add it under repo Settings to Secrets to enable automatic deploys."
           echo "::warning::Generate a token at https://supabase.com/dashboard/account/tokens"
-
-      # Runs after functions have deployed, so a migration problem never blocks an
-      # edge-function deploy — but such a run is a FAILED run (loud + notified)
-      # instead of a green run with a buried warning. Deploying the code while the
-      # schema lags is the deliberate trade: a stale schema under new code is
-      # visible and re-runnable, whereas skipping the deploy produces a prod state
-      # that no commit describes and that nothing flags once someone applies the
-      # migration by hand.
-      - name: Fail the run on migration problems
-        if: env.DRIFT_DETECTED == 'true' || env.PUSH_FAILED == 'true'
-        run: |
-          if [ "$DRIFT_DETECTED" = "true" ]; then
-            echo "::error title=Supabase migration drift::db push was skipped due to remote-only migration versions, so MERGED MIGRATIONS DID NOT APPLY. Edge functions still deployed. Resolve the drift, then re-run."
-          fi
-          if [ "$PUSH_FAILED" = "true" ]; then
-            echo "::error title=Supabase db push failed::MERGED MIGRATIONS DID NOT APPLY. Edge functions still deployed, so prod runs new code against the OLD schema. Fix the migration and re-run this workflow — do not hand-apply the migration and leave the run red."
-          fi
+          echo "::error::No release authority; cannot advance the last-success baseline."
           exit 1
+
+      # A held/unknown/failed/partial release must not advance the last-success
+      # baseline. Existing compatible hotfixes may deploy only when proven.
+      - name: Fail the run on unverified release
+        if: always() && env.SUPABASE_ACCESS_TOKEN != ''
+        run: node scripts/deploy-supabase-release-guard.mjs final "$RUNNER_TEMP/qg-supabase-release-state.json"
