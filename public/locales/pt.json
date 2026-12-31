@@ -1012,7 +1012,13 @@
       "deleteConfirm": "Quem tiver este link perderá o acesso. Esta ação não pode ser desfeita.",
       "expired": "Expirado",
       "expiresOn": "Expira em {{date}}",
-      "managePeople": "Convidar ou partilhar"
+      "managePeople": "Convidar ou partilhar",
+      "viewCount_one": "{{count}} visualização",
+      "viewCount_other": "{{count}} visualizações",
+      "icalCopied": "Link do calendário copiado",
+      "icalAria": "Copiar o link de assinatura do calendário",
+      "lastViewedAt": "Última visualização: {{date}}",
+      "views7d": "{{count}} nesta semana"
     },
     "itinerary": {
       "add": "Adicionar",
@@ -1213,6 +1219,22 @@
         "failed": "Não foi possível registrar o pagamento",
         "samePerson": "Escolha duas pessoas diferentes.",
         "itemTitle": "{{from}} pagou {{to}}"
+      },
+      "estimate": {
+        "addedToast_one": "{{count}} item estimado adicionado",
+        "addedToast_other": "{{count}} itens estimados adicionados",
+        "failedToast": "Não foi possível adicionar os itens",
+        "title": "Estimar os custos da viagem",
+        "description": "A IA sugere totais realistas de faixa média para o seu grupo. Marque as linhas desejadas e adicione ao orçamento.",
+        "loading": "Calculando…",
+        "error": "Não foi possível estimar. Tente novamente.",
+        "empty": "Nenhuma sugestão. Adicione algumas paradas primeiro.",
+        "partySize_one": "{{count}} pessoa",
+        "partySize_other": "{{count}} pessoas",
+        "perPerson": "{{amount}} / pessoa",
+        "regenerate": "Recalcular",
+        "adding": "Adicionando…",
+        "addSelected": "Adicionar {{count}} ao orçamento"
       }
     },
     "reservations": {
@@ -1264,7 +1286,18 @@
         "other": "Outros"
       },
       "scopeAll": "Todos",
-      "scopeMine": "Meus"
+      "scopeMine": "Meus",
+      "smartCached": "As sugestões estão atualizadas",
+      "smartReady": "Novas sugestões adicionadas",
+      "smartFailed": "Não foi possível carregar as sugestões",
+      "noSuggestions": "Ainda não há sugestões para esta viagem.",
+      "suggestedTitle": "Sugestões para esta viagem",
+      "smartLoading": "Carregando sugestões…",
+      "smartCta": "Sugerir mais",
+      "buyCta": "Ver produto",
+      "noBuyUrl": "Este item não tem link da loja",
+      "addToChecklist": "Adicionar à lista de bagagem",
+      "addedToChecklist": "Adicionado à lista de bagagem"
     },
     "collaborate": {
       "chat": "Chat",
@@ -1328,7 +1361,19 @@
       "noOfflineCopyHelp": "Volta a ligar-te para abrir a viagem e guardar uma cópia offline.",
       "title": "Hoje",
       "startingNow": "Começa agora",
-      "savedAt": "Salvo {{time}}"
+      "savedAt": "Salvo {{time}}",
+      "happeningNow": "Acontecendo agora",
+      "nextUp": "Próxima",
+      "anytime": "A qualquer hora",
+      "unnamedPlace": "Parada sem nome",
+      "inactiveTitle": "Esta viagem não está ativa hoje",
+      "inactiveDescription": "A visão do dia só mostra conteúdo durante a viagem. Volte ao planejador.",
+      "backToPlanner": "Voltar ao planejador",
+      "nothingTitle": "Nada programado para hoje.",
+      "nothingHint": "Adicione itens no planejador para vê-los aqui.",
+      "reservationLabel": "reserva",
+      "inMinutes": "em {{count}} min",
+      "inHours": "em {{count}} h"
     },
     "bookingAssistant": {
       "linkStop": "Associar a uma paragem do itinerário",
@@ -1395,7 +1440,18 @@
       "memories": "Adicionar memórias",
       "itinerary": "Itinerário",
       "people": "Pessoas e partilha",
-      "actions": "Ações da viagem"
+      "actions": "Ações da viagem",
+      "actionsAria": "Ações da viagem",
+      "tripActions": "Ações da viagem",
+      "next": {
+        "dates": "Comece a planejar os dias",
+        "stay": "Escolha onde ficar",
+        "plan": "Planeje o primeiro dia",
+        "continue": "Continuar o planejamento"
+      },
+      "travellers_one": "{{count}} pessoa",
+      "travellers_other": "{{count}} pessoas",
+      "travellerList": "Pessoas na viagem"
     },
     "phase": {
       "label": {
@@ -1799,7 +1855,22 @@
     "inbox": {
       "openThread": "Revisar no chat",
       "forwardHint": "[PT] Forward Booking.com, Airbnb or airline confirmations to {{address}} — they appear in your Travel Inbox, ready to add to a trip. Or paste one here to add it straight to this trip.",
-      "forwardHintNoAddress": "[PT] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip."
+      "forwardHintNoAddress": "[PT] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip.",
+      "importConfirmation": "Importar uma confirmação de reserva",
+      "label": "Caixa de reservas",
+      "title": "Caixa de reservas",
+      "cta": {
+        "title": "Encaminhar e-mails de reserva",
+        "paste": "Colar a confirmação"
+      },
+      "paste": {
+        "parsed": "Confirmação lida",
+        "placeholder": "Cole aqui o texto completo do e-mail de confirmação…",
+        "submit": "Ler a confirmação"
+      },
+      "empty": "Ainda não há reservas encaminhadas.",
+      "parseFailed": "Não foi possível ler este e-mail.",
+      "slot": "Adicionar ao plano"
     },
     "templates": {
       "heading": "Começar com um modelo",
@@ -1812,13 +1883,50 @@
     },
     "booklet": {
       "print": "Imprimir ou guardar como PDF",
-      "reservationsUnavailable": "Não foi possível carregar as reservas, que não aparecerão nesta cópia."
+      "reservationsUnavailable": "Não foi possível carregar as reservas, que não aparecerão nesta cópia.",
+      "itinerary": "Itinerário",
+      "place": "Local",
+      "address": "Endereço",
+      "city": "Cidade",
+      "title": "Título",
+      "dates": "Quando",
+      "loading": "Carregando seu livreto de viagem",
+      "noDays": "Nenhum dia planejado.",
+      "empty": "Dia livre",
+      "addresses": "Endereços",
+      "noPlaces": "Ainda não há locais.",
+      "reservations": "Reservas e confirmações",
+      "noReservations": "Nenhuma reserva registrada.",
+      "type": "Tipo",
+      "confirmation": "Confirmação"
     },
     "view": {
       "today": "Hoje"
     },
     "invitations": {
-      "title": "Convites de viagem"
+      "title": "Convites de viagem",
+      "loading": "Carregando convites…",
+      "loadFailed": "Não foi possível carregar os convites.",
+      "member": "Membro",
+      "noLongerAvailable": "Não está mais disponível",
+      "updated": "Convite atualizado",
+      "rateLimit": "Você atingiu o limite de convites. Tente novamente em uma hora.",
+      "failed": "Convite indisponível. Verifique o nome de usuário e seu acesso e tente novamente.",
+      "inviteMember": "Convidar um membro",
+      "username": "Nome de usuário do membro",
+      "usernameExample": "ex.: morgan",
+      "role": "Acesso após aceitar",
+      "viewer": "Ver a viagem",
+      "editor": "Editar a viagem",
+      "send": "Enviar convite",
+      "revoke": "Revogar convite",
+      "expired": "Este convite não está mais disponível. Atualize a página e tente novamente.",
+      "signIn": "Entre para ver os convites",
+      "empty": "Você não tem convites de viagem pendentes.",
+      "from": "Convite de {{name}}",
+      "accept": "Aceitar convite",
+      "decline": "Recusar convite",
+      "plans": "Abrir planos"
     },
     "localContext": {
       "explore": "Ver o bairro"
@@ -1838,6 +1946,84 @@
       "pays": "paga",
       "markPaid": "Marcar como pago",
       "markPaidAria": "Marcar como pago: {{from}} paga {{amount}} a {{to}}"
+    },
+    "savedBridge": {
+      "defaultTitle": "Viagem para {{city}}",
+      "added": "Adicionado a {{trip}}",
+      "addToActive": "Adicionar a {{trip}}",
+      "failed": "Não foi possível criar a viagem",
+      "allAdded": "Já está na sua viagem",
+      "allAddedDesc": "Estes locais salvos já estão em {{trip}}.",
+      "addedDesc_one": "{{count}} local salvo adicionado.",
+      "addedDesc_other": "{{count}} locais salvos adicionados.",
+      "failedAdd": "Não foi possível adicionar à viagem",
+      "prompt_one": "Você salvou {{count}} local em {{city}}",
+      "prompt_other": "Você salvou {{count}} locais em {{city}}",
+      "startTrip": "Planejar uma viagem aqui"
+    },
+    "glance": {
+      "transport": "Como chegar",
+      "events": "Eventos",
+      "bookings": "Reservas",
+      "title": "Resumo",
+      "transportCount_one": "{{count}} reserva de transporte",
+      "transportCount_other": "{{count}} reservas de transporte",
+      "addTransport": "Adicionar transporte",
+      "stay": "Onde você vai ficar",
+      "stayCount_one": "{{count}} hospedagem",
+      "stayCount_other": "{{count}} hospedagens",
+      "addStay": "Escolher hospedagem",
+      "eventCount": "Salvos: {{count}}",
+      "findEvents": "Encontrar um evento",
+      "venues": "Lugares queer",
+      "venueCount": "Salvos: {{count}}",
+      "findVenues": "Adicionar um local",
+      "reviewBookings": "Ver reservas",
+      "bookingCount": "Confirmadas: {{count}}"
+    },
+    "chat": {
+      "send": "Enviar",
+      "anonymous": "Alguém",
+      "loading": "Carregando a conversa…",
+      "viewing": "{{count}} vendo agora",
+      "emptyTitle": "Comece o chat da viagem",
+      "emptyDescription": "Todo mundo na viagem vê esta conversa. Compartilhem links, fixem perguntas e combinem os check-ins.",
+      "placeholder": "Mensagem para o grupo…"
+    },
+    "banner": {
+      "open": "Abrir viagem",
+      "fallbackTitle": "sua viagem",
+      "label": "Sua viagem inclui este destino",
+      "withDates": "Na sua viagem: {{trip}} · {{range}}",
+      "noDates": "Na sua viagem: {{trip}}",
+      "savedCount": "· Salvos: {{count}}"
+    },
+    "preTrip": {
+      "tomorrow": "Começa amanhã",
+      "inDays_one": "Em {{count}} dia",
+      "inDays_other": "Em {{count}} dias",
+      "label": "Resumo antes da viagem",
+      "title": "Antes de partir",
+      "today": "Começa hoje",
+      "moreGaps": "+ mais {{count}}",
+      "allSet": "O itinerário parece completo. Nenhuma lacuna encontrada.",
+      "bookings_one": "{{count}} reserva",
+      "bookings_other": "{{count}} reservas",
+      "lodgingCoverage_one": "{{count}} hospedagem",
+      "lodgingCoverage_other": "{{count}} hospedagens",
+      "addReservation": "Já reservei"
+    },
+    "recap": {
+      "refreshed": "Resumo atualizado",
+      "generated": "Resumo pronto",
+      "failed": "Não foi possível criar o resumo",
+      "emptyTitle": "Sua viagem em um parágrafo",
+      "emptyDescription": "Crie um resumo para salvar ou compartilhar, com base nos seus locais, dias e orçamento.",
+      "generateCta": "Criar resumo",
+      "badge": "Resumo da viagem",
+      "regenerate": "Refazer o resumo",
+      "favouriteDay": "Dia mais cheio: {{date}}",
+      "generatedAt": "Criado em {{date}}"
     }
   },
   "auth": {

@@ -1012,7 +1012,13 @@
       "expired": "期限切れ",
       "expiresOn": "{{date}} に期限切れ",
       "activeLinks_one": "{{count}} 件のアクティブリンク",
-      "managePeople": "招待または共有"
+      "managePeople": "招待または共有",
+      "viewCount_one": "{{count}}回表示",
+      "viewCount_other": "{{count}}回表示",
+      "icalCopied": "カレンダーのURLをコピーしました",
+      "icalAria": "カレンダー購読用URLをコピー",
+      "lastViewedAt": "最終閲覧：{{date}}",
+      "views7d": "今週{{count}}回"
     },
     "itinerary": {
       "add": "追加",
@@ -1213,6 +1219,22 @@
         "failed": "支払いを記録できませんでした",
         "samePerson": "異なる2人を選んでください。",
         "itemTitle": "{{from}}が{{to}}に支払い"
+      },
+      "estimate": {
+        "addedToast_one": "見積もり項目を{{count}}件追加しました",
+        "addedToast_other": "見積もり項目を{{count}}件追加しました",
+        "failedToast": "項目を追加できませんでした",
+        "title": "旅行費用を見積もる",
+        "description": "AIが人数に合わせて中価格帯の現実的な金額を提案します。必要な行にチェックを入れて予算に追加してください。",
+        "loading": "計算中…",
+        "error": "見積もりに失敗しました。もう一度お試しください。",
+        "empty": "提案はありません。先に立ち寄り先を追加してください。",
+        "partySize_one": "{{count}}人",
+        "partySize_other": "{{count}}人",
+        "perPerson": "{{amount}} / 人",
+        "regenerate": "再計算",
+        "adding": "追加中…",
+        "addSelected": "{{count}}件を予算に追加"
       }
     },
     "reservations": {
@@ -1264,7 +1286,18 @@
         "other": "その他"
       },
       "scopeAll": "全員",
-      "scopeMine": "自分"
+      "scopeMine": "自分",
+      "smartCached": "提案は最新です",
+      "smartReady": "新しい提案を追加しました",
+      "smartFailed": "提案を読み込めませんでした",
+      "noSuggestions": "この旅行への提案はまだありません。",
+      "suggestedTitle": "この旅行への提案",
+      "smartLoading": "提案を読み込み中…",
+      "smartCta": "ほかの提案を見る",
+      "buyCta": "商品を見る",
+      "noBuyUrl": "この商品のショップリンクはありません",
+      "addToChecklist": "持ち物リストに追加",
+      "addedToChecklist": "持ち物リストに追加しました"
     },
     "collaborate": {
       "chat": "チャット",
@@ -1328,7 +1361,19 @@
       "noOfflineCopyHelp": "再接続して旅行を開き、オフライン用のコピーを保存してください。",
       "title": "今日",
       "startingNow": "まもなく開始",
-      "savedAt": "保存日時 {{time}}"
+      "savedAt": "保存日時 {{time}}",
+      "happeningNow": "開催中",
+      "nextUp": "次の予定",
+      "anytime": "時間指定なし",
+      "unnamedPlace": "名称未設定の立ち寄り先",
+      "inactiveTitle": "この旅行は今日は期間外です",
+      "inactiveDescription": "「今日」の表示は旅行中のみ利用できます。プランナーに戻ってください。",
+      "backToPlanner": "プランナーに戻る",
+      "nothingTitle": "今日の予定はありません。",
+      "nothingHint": "プランナーで追加した予定がここに表示されます。",
+      "reservationLabel": "予約",
+      "inMinutes": "{{count}}分後",
+      "inHours": "{{count}}時間後"
     },
     "bookingAssistant": {
       "linkStop": "旅程の立ち寄り先にリンク",
@@ -1395,7 +1440,18 @@
       "memories": "思い出を追加",
       "itinerary": "旅程",
       "people": "メンバーと共有",
-      "actions": "旅行の操作"
+      "actions": "旅行の操作",
+      "actionsAria": "旅行の操作",
+      "tripActions": "旅行の操作",
+      "next": {
+        "dates": "日ごとの予定を立てる",
+        "stay": "宿泊先を選ぶ",
+        "plan": "1日目の予定を立てる",
+        "continue": "計画を続ける"
+      },
+      "travellers_one": "{{count}}人",
+      "travellers_other": "{{count}}人",
+      "travellerList": "旅行の参加者"
     },
     "phase": {
       "label": {
@@ -1799,7 +1855,22 @@
     "inbox": {
       "openThread": "チャットで確認",
       "forwardHint": "[JA] Forward Booking.com, Airbnb or airline confirmations to {{address}} — they appear in your Travel Inbox, ready to add to a trip. Or paste one here to add it straight to this trip.",
-      "forwardHintNoAddress": "[JA] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip."
+      "forwardHintNoAddress": "[JA] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip.",
+      "importConfirmation": "予約確認を取り込む",
+      "label": "予約の受信箱",
+      "title": "予約の受信箱",
+      "cta": {
+        "title": "予約メールを転送",
+        "paste": "確認メールを貼り付ける"
+      },
+      "paste": {
+        "parsed": "確認メールを読み取りました",
+        "placeholder": "確認メールの本文をすべて貼り付けてください…",
+        "submit": "確認メールを読み取る"
+      },
+      "empty": "転送された予約はまだありません。",
+      "parseFailed": "このメールを読み取れませんでした。",
+      "slot": "予定に入れる"
     },
     "templates": {
       "heading": "テンプレートから始める",
@@ -1812,13 +1883,50 @@
     },
     "booklet": {
       "print": "印刷またはPDFで保存",
-      "reservationsUnavailable": "予約情報を読み込めなかったため、このコピーには含まれません。"
+      "reservationsUnavailable": "予約情報を読み込めなかったため、このコピーには含まれません。",
+      "itinerary": "旅程",
+      "place": "場所",
+      "address": "住所",
+      "city": "都市",
+      "title": "タイトル",
+      "dates": "日程",
+      "loading": "旅のしおりを読み込み中",
+      "noDays": "予定の日はありません。",
+      "empty": "自由行動の日",
+      "addresses": "住所一覧",
+      "noPlaces": "場所はまだありません。",
+      "reservations": "予約と確認番号",
+      "noReservations": "登録された予約はありません。",
+      "type": "種類",
+      "confirmation": "確認番号"
     },
     "view": {
       "today": "今日"
     },
     "invitations": {
-      "title": "旅行への招待"
+      "title": "旅行への招待",
+      "loading": "招待を読み込み中…",
+      "loadFailed": "招待を読み込めませんでした。",
+      "member": "メンバー",
+      "noLongerAvailable": "現在は利用できません",
+      "updated": "招待を更新しました",
+      "rateLimit": "招待の上限に達しました。1時間後にもう一度お試しください。",
+      "failed": "招待できません。ユーザー名と自分の権限を確認して、もう一度お試しください。",
+      "inviteMember": "メンバーを招待",
+      "username": "メンバーのユーザー名",
+      "usernameExample": "例：morgan",
+      "role": "承諾後の権限",
+      "viewer": "旅行を閲覧",
+      "editor": "旅行を編集",
+      "send": "招待を送信",
+      "revoke": "招待を取り消す",
+      "expired": "この招待は利用できなくなりました。再読み込みしてもう一度お試しください。",
+      "signIn": "ログインして招待を確認",
+      "empty": "保留中の旅行の招待はありません。",
+      "from": "{{name}}さんからの招待",
+      "accept": "招待を承諾",
+      "decline": "招待を断る",
+      "plans": "プランを開く"
     },
     "localContext": {
       "explore": "エリアを見る"
@@ -1838,6 +1946,84 @@
       "pays": "→",
       "markPaid": "支払済みにする",
       "markPaidAria": "{{from}}から{{to}}への{{amount}}を支払済みにする"
+    },
+    "savedBridge": {
+      "defaultTitle": "{{city}}への旅",
+      "added": "{{trip}}に追加しました",
+      "addToActive": "{{trip}}に追加",
+      "failed": "旅行を作成できませんでした",
+      "allAdded": "すでに旅行に含まれています",
+      "allAddedDesc": "保存した場所はすでに{{trip}}に含まれています。",
+      "addedDesc_one": "保存した場所を{{count}}件追加しました。",
+      "addedDesc_other": "保存した場所を{{count}}件追加しました。",
+      "failedAdd": "旅行に追加できませんでした",
+      "prompt_one": "{{city}}で{{count}}件の場所を保存しています",
+      "prompt_other": "{{city}}で{{count}}件の場所を保存しています",
+      "startTrip": "ここへの旅行を計画"
+    },
+    "glance": {
+      "transport": "アクセス",
+      "events": "イベント",
+      "bookings": "予約",
+      "title": "概要",
+      "transportCount_one": "交通の予約{{count}}件",
+      "transportCount_other": "交通の予約{{count}}件",
+      "addTransport": "交通手段を追加",
+      "stay": "宿泊先",
+      "stayCount_one": "宿泊先{{count}}件",
+      "stayCount_other": "宿泊先{{count}}件",
+      "addStay": "宿泊先を選ぶ",
+      "eventCount": "保存済み{{count}}件",
+      "findEvents": "イベントを探す",
+      "venues": "クィアな場所",
+      "venueCount": "保存済み{{count}}件",
+      "findVenues": "場所を追加",
+      "reviewBookings": "予約を確認",
+      "bookingCount": "確定済み{{count}}件"
+    },
+    "chat": {
+      "send": "送信",
+      "anonymous": "誰か",
+      "loading": "会話を読み込み中…",
+      "viewing": "{{count}}人が閲覧中",
+      "emptyTitle": "旅行のチャットを始めよう",
+      "emptyDescription": "この会話は旅行の参加者全員に表示されます。リンクの共有、質問のピン留め、チェックインの調整に使えます。",
+      "placeholder": "メンバーにメッセージ…"
+    },
+    "banner": {
+      "open": "旅行を開く",
+      "fallbackTitle": "あなたの旅行",
+      "label": "あなたの旅行にこの目的地が含まれています",
+      "withDates": "旅行の訪問先：{{trip}} · {{range}}",
+      "noDates": "旅行の訪問先：{{trip}}",
+      "savedCount": "· 保存済み{{count}}件"
+    },
+    "preTrip": {
+      "tomorrow": "明日開始",
+      "inDays_one": "{{count}}日後",
+      "inDays_other": "{{count}}日後",
+      "label": "出発前の確認",
+      "title": "出発の前に",
+      "today": "本日開始",
+      "moreGaps": "ほか{{count}}件",
+      "allSet": "旅程に抜けは見つかりませんでした。",
+      "bookings_one": "予約{{count}}件",
+      "bookings_other": "予約{{count}}件",
+      "lodgingCoverage_one": "宿泊先{{count}}件",
+      "lodgingCoverage_other": "宿泊先{{count}}件",
+      "addReservation": "予約済み"
+    },
+    "recap": {
+      "refreshed": "まとめを更新しました",
+      "generated": "まとめができました",
+      "failed": "まとめを作成できませんでした",
+      "emptyTitle": "旅行をひとつの文章に",
+      "emptyDescription": "場所、日程、予算をもとに、保存や共有ができるまとめを作成します。",
+      "generateCta": "まとめを作成",
+      "badge": "旅行のまとめ",
+      "regenerate": "まとめを作り直す",
+      "favouriteDay": "予定が一番多い日：{{date}}",
+      "generatedAt": "作成日：{{date}}"
     }
   },
   "auth": {

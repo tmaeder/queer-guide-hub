@@ -1012,7 +1012,13 @@
       "expired": "已过期",
       "expiresOn": "于 {{date}} 过期",
       "activeLinks_one": "{{count}} 个活跃链接",
-      "managePeople": "邀请或分享"
+      "managePeople": "邀请或分享",
+      "viewCount_one": "{{count}} 次浏览",
+      "viewCount_other": "{{count}} 次浏览",
+      "icalCopied": "日历链接已复制",
+      "icalAria": "复制日历订阅链接",
+      "lastViewedAt": "上次浏览：{{date}}",
+      "views7d": "本周 {{count}} 次"
     },
     "itinerary": {
       "add": "添加",
@@ -1213,6 +1219,22 @@
         "failed": "无法记录付款",
         "samePerson": "请选择两个不同的人。",
         "itemTitle": "{{from}} 付给 {{to}}"
+      },
+      "estimate": {
+        "addedToast_one": "已添加 {{count}} 个预估项目",
+        "addedToast_other": "已添加 {{count}} 个预估项目",
+        "failedToast": "无法添加项目",
+        "title": "估算行程费用",
+        "description": "AI 会为您的团队给出中等价位的合理总额。勾选所需行，然后添加到预算。",
+        "loading": "正在计算…",
+        "error": "估算失败，请重试。",
+        "empty": "暂无建议。请先添加几个站点。",
+        "partySize_one": "{{count}} 位旅行者",
+        "partySize_other": "{{count}} 位旅行者",
+        "perPerson": "{{amount}} / 人",
+        "regenerate": "重新估算",
+        "adding": "正在添加…",
+        "addSelected": "将 {{count}} 项添加到预算"
       }
     },
     "reservations": {
@@ -1264,7 +1286,18 @@
         "other": "其他"
       },
       "scopeAll": "所有人",
-      "scopeMine": "我的"
+      "scopeMine": "我的",
+      "smartCached": "建议已是最新",
+      "smartReady": "已添加新建议",
+      "smartFailed": "无法加载建议",
+      "noSuggestions": "此行程暂无建议。",
+      "suggestedTitle": "此行程的建议",
+      "smartLoading": "正在加载建议…",
+      "smartCta": "更多建议",
+      "buyCta": "查看商品",
+      "noBuyUrl": "此商品没有购买链接",
+      "addToChecklist": "添加到行李清单",
+      "addedToChecklist": "已添加到行李清单"
     },
     "collaborate": {
       "chat": "聊天",
@@ -1328,7 +1361,19 @@
       "noOfflineCopyHelp": "请重新联网，打开行程并保存离线副本。",
       "title": "今天",
       "startingNow": "现在开始",
-      "savedAt": "保存于 {{time}}"
+      "savedAt": "保存于 {{time}}",
+      "happeningNow": "正在进行",
+      "nextUp": "下一项",
+      "anytime": "任何时间",
+      "unnamedPlace": "未命名站点",
+      "inactiveTitle": "此行程今天未进行",
+      "inactiveDescription": "“今日”视图仅在行程期间显示内容。请返回规划页面。",
+      "backToPlanner": "返回规划",
+      "nothingTitle": "今天没有安排。",
+      "nothingHint": "在规划中添加项目后会显示在这里。",
+      "reservationLabel": "预订",
+      "inMinutes": "{{count}} 分钟后",
+      "inHours": "{{count}} 小时后"
     },
     "bookingAssistant": {
       "linkStop": "关联到行程站点",
@@ -1395,7 +1440,18 @@
       "memories": "添加回忆",
       "itinerary": "行程",
       "people": "成员与分享",
-      "actions": "行程操作"
+      "actions": "行程操作",
+      "actionsAria": "行程操作",
+      "tripActions": "行程操作",
+      "next": {
+        "dates": "开始安排每一天",
+        "stay": "选择住宿",
+        "plan": "安排第一天",
+        "continue": "继续规划"
+      },
+      "travellers_one": "{{count}} 位旅行者",
+      "travellers_other": "{{count}} 位旅行者",
+      "travellerList": "同行者"
     },
     "phase": {
       "label": {
@@ -1799,7 +1855,22 @@
     "inbox": {
       "openThread": "在聊天中核对",
       "forwardHint": "[ZH] Forward Booking.com, Airbnb or airline confirmations to {{address}} — they appear in your Travel Inbox, ready to add to a trip. Or paste one here to add it straight to this trip.",
-      "forwardHintNoAddress": "[ZH] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip."
+      "forwardHintNoAddress": "[ZH] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip.",
+      "importConfirmation": "导入预订确认",
+      "label": "预订收件箱",
+      "title": "预订收件箱",
+      "cta": {
+        "title": "转发预订邮件",
+        "paste": "改为粘贴确认信息"
+      },
+      "paste": {
+        "parsed": "已读取确认信息",
+        "placeholder": "在此粘贴确认邮件的完整内容…",
+        "submit": "读取确认信息"
+      },
+      "empty": "还没有转发的预订。",
+      "parseFailed": "无法读取此邮件。",
+      "slot": "加入日程"
     },
     "templates": {
       "heading": "从模板开始",
@@ -1812,13 +1883,50 @@
     },
     "booklet": {
       "print": "打印或另存为 PDF",
-      "reservationsUnavailable": "预订信息未能加载，因此不会出现在此副本中。"
+      "reservationsUnavailable": "预订信息未能加载，因此不会出现在此副本中。",
+      "itinerary": "行程",
+      "place": "地点",
+      "address": "地址",
+      "city": "城市",
+      "title": "标题",
+      "dates": "时间",
+      "loading": "正在加载行程手册",
+      "noDays": "尚未安排日期。",
+      "empty": "自由活动日",
+      "addresses": "地址",
+      "noPlaces": "还没有地点。",
+      "reservations": "预订与确认",
+      "noReservations": "没有预订记录。",
+      "type": "类型",
+      "confirmation": "确认信息"
     },
     "view": {
       "today": "今天"
     },
     "invitations": {
-      "title": "行程邀请"
+      "title": "行程邀请",
+      "loading": "正在加载邀请…",
+      "loadFailed": "无法加载邀请。",
+      "member": "成员",
+      "noLongerAvailable": "已不可用",
+      "updated": "邀请已更新",
+      "rateLimit": "您已达到邀请上限，请一小时后再试。",
+      "failed": "无法邀请。请检查用户名和您的权限后重试。",
+      "inviteMember": "邀请成员",
+      "username": "成员用户名",
+      "usernameExample": "例如 morgan",
+      "role": "接受后的权限",
+      "viewer": "查看行程",
+      "editor": "编辑行程",
+      "send": "发送邀请",
+      "revoke": "撤回邀请",
+      "expired": "此邀请已失效。请刷新后重试。",
+      "signIn": "登录以查看邀请",
+      "empty": "您没有待处理的行程邀请。",
+      "from": "邀请人：{{name}}",
+      "accept": "接受邀请",
+      "decline": "拒绝邀请",
+      "plans": "打开计划"
     },
     "localContext": {
       "explore": "查看街区"
@@ -1838,6 +1946,84 @@
       "pays": "付给",
       "markPaid": "标记为已付",
       "markPaidAria": "将 {{from}} 付给 {{to}} 的 {{amount}} 标记为已付"
+    },
+    "savedBridge": {
+      "defaultTitle": "前往{{city}}的行程",
+      "added": "已添加到{{trip}}",
+      "addToActive": "添加到{{trip}}",
+      "failed": "无法创建行程",
+      "allAdded": "已在您的行程中",
+      "allAddedDesc": "这些已保存的地点已在{{trip}}中。",
+      "addedDesc_one": "已添加 {{count}} 个保存的地点。",
+      "addedDesc_other": "已添加 {{count}} 个保存的地点。",
+      "failedAdd": "无法添加到行程",
+      "prompt_one": "您在{{city}}保存了 {{count}} 个地点",
+      "prompt_other": "您在{{city}}保存了 {{count}} 个地点",
+      "startTrip": "规划到此的行程"
+    },
+    "glance": {
+      "transport": "交通",
+      "events": "活动",
+      "bookings": "预订",
+      "title": "概览",
+      "transportCount_one": "{{count}} 项交通预订",
+      "transportCount_other": "{{count}} 项交通预订",
+      "addTransport": "添加交通",
+      "stay": "住宿",
+      "stayCount_one": "{{count}} 处住宿",
+      "stayCount_other": "{{count}} 处住宿",
+      "addStay": "选择住宿",
+      "eventCount": "已保存 {{count}} 个",
+      "findEvents": "查找活动",
+      "venues": "酷儿场所",
+      "venueCount": "已保存 {{count}} 个",
+      "findVenues": "添加地点",
+      "reviewBookings": "查看预订",
+      "bookingCount": "已确认 {{count}} 项"
+    },
+    "chat": {
+      "send": "发送",
+      "anonymous": "某人",
+      "loading": "正在加载对话…",
+      "viewing": "{{count}} 人正在查看",
+      "emptyTitle": "开始行程聊天",
+      "emptyDescription": "行程中的所有人都能看到此对话。可以分享链接、置顶问题、协调入住。",
+      "placeholder": "给同行者留言…"
+    },
+    "banner": {
+      "open": "打开行程",
+      "fallbackTitle": "您的行程",
+      "label": "您的行程包含此目的地",
+      "withDates": "在您的行程中：{{trip}} · {{range}}",
+      "noDates": "在您的行程中：{{trip}}",
+      "savedCount": "· 已保存 {{count}} 个"
+    },
+    "preTrip": {
+      "tomorrow": "明天开始",
+      "inDays_one": "{{count}} 天后",
+      "inDays_other": "{{count}} 天后",
+      "label": "出发前概览",
+      "title": "出发之前",
+      "today": "今天开始",
+      "moreGaps": "另有 {{count}} 项",
+      "allSet": "行程看起来很完整，未发现空缺。",
+      "bookings_one": "{{count}} 项预订",
+      "bookings_other": "{{count}} 项预订",
+      "lodgingCoverage_one": "{{count}} 处住宿",
+      "lodgingCoverage_other": "{{count}} 处住宿",
+      "addReservation": "已预订"
+    },
+    "recap": {
+      "refreshed": "回顾已更新",
+      "generated": "回顾已生成",
+      "failed": "无法生成回顾",
+      "emptyTitle": "用一段话回顾行程",
+      "emptyDescription": "根据您的地点、日期和预算生成回顾，可保存或分享。",
+      "generateCta": "生成回顾",
+      "badge": "行程回顾",
+      "regenerate": "重新生成回顾",
+      "favouriteDay": "最充实的一天：{{date}}",
+      "generatedAt": "生成于 {{date}}"
     }
   },
   "auth": {
