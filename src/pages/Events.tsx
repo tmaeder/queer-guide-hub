@@ -301,7 +301,9 @@ const Events = () => {
         {/* Status region for screen readers */}
         {!loading && (
           <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-            {error ? error : `${events.length} events found`}
+            {error
+              ? error
+              : t('pages.events.resultCount', '{{count}} events found', { count: events.length })}
           </div>
         )}
 
