@@ -78,6 +78,7 @@ const PRINT_FILES = [
       { label: 'Sheet 1 · 15 stickers', href: `${HANKY_DIR}/hanky-codes-${side}-sheet-1.pdf` },
       { label: 'Sheet 2 · 11 stickers', href: `${HANKY_DIR}/hanky-codes-${side}-sheet-2.pdf` },
     ],
+    adminOnly: false,
   })),
   ...(
     [
