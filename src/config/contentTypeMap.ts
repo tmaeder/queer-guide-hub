@@ -31,6 +31,7 @@ const GROUPS: Record<string, string[]> = {
     'events',
     'tours',
     'cruises',
+    'retreats',
     'festival_events',
     'festivals',
     'event_types',
