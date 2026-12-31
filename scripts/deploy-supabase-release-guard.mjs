@@ -91,12 +91,14 @@ export const FROZEN_ABSENT_DESCRIPTORS = Object.freeze([
   'supabase/import_map.json',
 ]);
 export const OSM_FROZEN_DEPLOYMENT = Object.freeze({
+  // v2019 (2026-12-31 15:16Z) is the #7760 batch redeploy from 2282096d29,
+  // whose 22 pinned source blobs equal OSM_FROZEN_SOURCE_BLOBS byte for byte.
   slug: 'source-osm-venue',
   status: 'ACTIVE',
-  version: 2018,
-  updated_at: 1798717912462,
+  version: 2019,
+  updated_at: 1798730205252,
   verify_jwt: false,
-  ezbr_sha256: 'bdcf8a3cf1170559299961afad50832dd0653de2d6a079e4b23bc2b0b1df7ec8',
+  ezbr_sha256: '749b837e8406cad7741c919fe6fc36666f0c41921e501dc26c5ee70a00e03bef',
 });
 export const OSM_FROZEN_SOURCE_BLOBS = Object.freeze({
   'supabase/functions/source-osm-venue/index.ts': '01108012aaeb20e5cf91077358a65818d504f15e',
