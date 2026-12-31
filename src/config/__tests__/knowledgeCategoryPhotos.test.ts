@@ -92,6 +92,19 @@ const candidateDigests = {
   slasher: '3c4e0d986b4f5d4ea428ca195ef3c6463b2122f623d30d75615ce11a9288c90c',
   wizard: 'e50596c0ad2a557f4e537156cdbd17b4d5ecbe100a1225f8082d9ab3ee162400',
   zucchini: 'b198223016a4ce3cda80e8e6ad34c696a39a8820c5202e3894d7cf494e9b570f',
+  'aftercare-buddy': '9f033c3d4e4b744375ed2d6b5468993b73ad448bd746923d28b7cbd7110e5e75',
+  bootblack: 'be9383a5469f6b6783213f73bdd25a1ea75a81904073dd6a5fea85673a407219',
+  'cowboy-cowgirl': 'c792c23e6c75a8324d676a93b233d67e43af743601ca36118fb9a606f4b8bfca',
+  'domestic-service-sub': 'ad78078c91dbbcf425d3fb3e6279b1abfdf94c83779ec994610ba271a7f9d58a',
+  'escape-artist': '2287feca3681eb2a45f5547d4316d50384beda2a2c0cc7382c557d0227c09008',
+  'ownership-kink': '9e150d6c2bf4aca23f7e91e2b81e6b3f35976306ba548f0dc277ed1cc5672a64',
+  sovereign: '903edb9a44fe5cc42f6ab73c3d6062e4b20d9c7c8c657f86404e1ea552b957dc',
+  'bottom-surgery': '13b6f241de2077f52aa46cb20ef5fce7cec42f6801c4f36ffe4b45b7723e2aee',
+  'breast-reduction': '04e2391a8e8f9ed652eaa1d3e14fa25ce84677573887168f0b746463b69f4533',
+  'breast-self-examination': '6004d0ad3a7af61dd73f671400de686a17924cda122778de291099012df6befc',
+  'cuddle-buddy': '89ad2472a1e11af129adbc0ef99841aa92a47638f1ce44aeeba1bc85d309f12a',
+  'kindred-spirit': 'a76d70e701a0d3892ac91f629eefc970ffa0049dbf9d1a502266fe355090102f',
+  vegansexual: 'aec9895350decd33af2dc4f0465b14a7c60c73265791c90f38b580c42ffb3771',
   exclusive: '027c8fda5d9dbce032ae14fa9911056b540c51bf550e6ad06a94997ae2d36b80',
   romantic: '19124e33215d0fc895dbc8005f9d2ae2689c0432da304637375a278036d738ff',
   soulmate: '5f9d6bd8edd95ac0be21c910a3f2fe9bff5b3514b5eaa3a8f43026ae5f2cd3fc',
@@ -427,6 +440,8 @@ const replacementDigests: Readonly<Record<string, string>> = {
   handfasted: '38366b123655fd9c83de3d04997052ec5ef6dd5441e82bb523db5fec02723bec',
   'key-jewellery': 'f8e6cd474accbf76c4a9636b7c4e4616fc9dfa4eb4ada4cfe9048f23333754bd',
   'phone-sex': 'ce4e5403fe419f461eb09af07d459247781f4d41230a624a27408eb994579a98',
+  intimate: '21fc4f26db1480c626f827147e7c715975386295e48befbce63f20f5757f1751',
+  lover: '5aa6f801618e17bb30827870a7db38b2bfc39ff3bfd263b96bf7bb3b61f3df80',
 };
 
 const held = new Set<string>(HELD_KNOWLEDGE_COVERS);
@@ -450,7 +465,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 44);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 57);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
