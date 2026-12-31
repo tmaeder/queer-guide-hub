@@ -1,3 +1,4 @@
+import { directoryRoute } from '../scripts/ci/directory-fixture-routes.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
 /**
@@ -30,7 +31,7 @@ const DEEP_ROUTES = [
   '/tags/transgender',
   // Venues / Country / City / Name — the trail that was already correct, so a
   // regression here means the shared builder broke rather than one page.
-  '/venues/scum-and-villainy-cantina',
+  directoryRoute('/venues/scum-and-villainy-cantina'),
 ];
 
 const NAV = 'nav[aria-label="Breadcrumb"]';

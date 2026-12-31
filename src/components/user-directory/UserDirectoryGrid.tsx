@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
@@ -112,7 +113,10 @@ export const UserDirectoryGrid = ({
         // The same tile and grid as the Dating list, so turning the Dating
         // filter on or off keeps the page's shape. The tile shows name, gender,
         // pronouns, age, place and occupation; the rest is on the profile.
-        <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 sm:grid-cols-4 lg:grid-cols-6">
+        <ul
+          ref={packPhotoGrid}
+          className="m-0 grid list-none grid-cols-3 gap-2 p-0 sm:grid-cols-4 lg:grid-cols-6"
+        >
           {profiles.map((profile) => {
             const dating = !!datingIds?.has(profile.user_id);
             const name = profile.display_name || 'Anonymous member';

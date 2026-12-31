@@ -125,12 +125,21 @@ export function useReviewContext(
       let candidate: Record<string, unknown> | null = null;
       if (candidateId) {
         const result = await untypedFrom('organizations')
-          .select('name,address,website,email,phone,description,status')
+          .select('name,address,website,phone,description,status')
           .eq('id', candidateId)
           .abortSignal(signal)
           .maybeSingle();
         if (result.error) throw new Error(result.error.message);
         candidate = result.data as Record<string, unknown> | null;
+        // Emails are not readable through the table; staff read them through this RPC.
+        if (candidate) {
+          const email = await untypedRpc<string>('admin_entity_email', {
+            p_table: 'organizations',
+            p_id: candidateId,
+          });
+          if (email.error) throw new Error(email.error.message);
+          candidate = { ...candidate, email: email.data ?? null };
+        }
       }
       let claims: Record<string, unknown>[] | undefined;
       let related: ReviewContext['related'];

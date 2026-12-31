@@ -8,6 +8,7 @@ import { invalidateManagedOptions } from '@/hooks/useManagedOptions';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { untypedFrom, untypedRpc } from '@/integrations/supabase/untyped';
+import { withPrivateEmail } from '@/lib/cms/privateEmail';
 import { toast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { getContentType } from '@/config/contentTypeRegistry';
@@ -149,7 +150,12 @@ export function useCMSEditor({
       if (error) throw error;
       if (!isCurrent()) return;
       if (!loaded) throw new Error('Content not found');
-      const data = loaded as Record<string, unknown>;
+      // Direct table reads come back without private columns; RPC editors return them.
+      const data =
+        config.editorApi || config.editorRpc
+          ? (loaded as Record<string, unknown>)
+          : await withPrivateEmail(config.tableName, loaded as Record<string, unknown>);
+      if (!isCurrent()) return;
 
       serverUpdatedAt.current = (data.updated_at as string) || null;
       dirtyFieldsRef.current = new Set();
@@ -208,7 +214,10 @@ export function useCMSEditor({
       }));
       return;
     }
-    const server = data as Record<string, unknown>;
+    const server =
+      config.editorApi || config.editorRpc
+        ? (data as Record<string, unknown>)
+        : await withPrivateEmail(config.tableName, data as Record<string, unknown>);
     serverUpdatedAt.current = server.updated_at as string;
     if (server._cms_metadata) setMetadata(server._cms_metadata as CMSContentMetadata);
     else if (contentType === 'guides')
@@ -495,6 +504,9 @@ export function useCMSEditor({
           }
         }
       }
+
+      if (serverRow && !config.editorApi && !config.editorRpc)
+        serverRow = await withPrivateEmail(config.tableName, serverRow);
 
       // Detect silently-dropped fields (e.g. sanitize_website_field nulls
       // blocked-domain URLs). Warn the user instead of pretending the save
