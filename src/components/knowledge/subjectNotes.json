@@ -1,0 +1,630 @@
+{
+  "ace": {
+    "de": "Das Ace- und Aro-Projekt TAAAP unterscheidet Anziehung, den Wunsch nach Nähe und die Bereitschaft zu einer Handlung. Die Antwort auf eine dieser Fragen lässt die anderen offen.",
+    "en": "TAAAP distinguishes attraction, interest in intimacy and willingness to take part. Knowing one answer leaves the others open.",
+    "sources": ["https://taaap.org/learn/identity-terminology/"]
+  },
+  "activity": {
+    "de": "Wer eine Handlung ausführt und wer über Tempo und Grenzen entscheidet, sind verschiedene Fragen. In der Forschung beschreiben auch empfangende Personen, wie sie den Ablauf mitbestimmen.",
+    "en": "Doing an activity and deciding its pace are separate questions. Participants in an identity study described directing the pace even while receiving.",
+    "sources": [
+      "https://link.springer.com/article/10.1007/s10508-026-03569-0",
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"
+    ]
+  },
+  "aftercare": {
+    "de": "Der Verhandlungsleitfaden der NCSF führt Nachsorge als eigenen Punkt auf. Klärt vorab, wer nach dem Treffen ansprechbar sein möchte und ob Nähe oder Ruhe gewünscht ist.",
+    "en": "The NCSF negotiation guide treats aftercare as a separate topic. Agree in advance who wants to be available afterwards and whether company or quiet would help.",
+    "sources": ["https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"]
+  },
+  "ageplay": {
+    "de": "In Studien zu Rollenspiel unter Erwachsenen kommen fürsorgliche und jüngere Rollen vor. Die Befragten beschreiben unterschiedliche Motive. Ein Rollenname sagt weder etwas über das tatsächliche Alter noch über die Zustimmung zu einer Handlung aus.",
+    "en": "Studies of adult role play describe caregiving and younger roles with different motivations. A role name cannot establish anyone’s age or consent.",
+    "sources": [
+      "https://link.springer.com/article/10.1007/s10508-026-03569-0",
+      "https://pubmed.ncbi.nlm.nih.gov/24473941/"
+    ]
+  },
+  "agewords": {
+    "de": "Forschung zum subjektiven Alter fragt, wie alt sich Menschen fühlen. Das unterscheidet sich vom Geburtsdatum. Für Altersgrenzen zählt das tatsächliche Alter.",
+    "en": "Research on subjective age asks how old someone feels. That can differ from chronological age. Age restrictions concern actual age.",
+    "sources": ["https://pubmed.ncbi.nlm.nih.gov/33829847/"]
+  },
+  "alone": {
+    "de": "Forschung zur Selbststimulation unterscheidet verschiedene Formen und Situationen. Ein einzelnes Verhalten erlaubt keinen Schluss auf Beziehungsstatus oder sexuelle Orientierung.",
+    "en": "Research on masturbation distinguishes several forms and settings. One behaviour cannot establish relationship status or sexual orientation.",
+    "sources": ["https://pubmed.ncbi.nlm.nih.gov/41769729/"]
+  },
+  "anal": {
+    "de": "Bei Analsex unterscheiden sich die Übertragungsrisiken für HIV je nach Art des Kontakts und Schutz. Ein Rollenname liefert dafür zu wenig Information. Sprecht konkret über Zustimmung und Prävention.",
+    "en": "HIV transmission risk during anal sex depends on the contact and prevention used. A role name alone leaves those questions open. Discuss consent and protection specifically.",
+    "sources": [
+      "https://www.cdc.gov/hiv/causes/index.html",
+      "https://rainn.org/share-the-facts/consent-101-respect-boundaries-and-building-trust/"
+    ]
+  },
+  "animalpersona": {
+    "de": "Das Leather Archives & Museum beschreibt Tierrollen als eine Form des Rollenspiels. Klärt, ob es um eine Figur, ein Bewegungsmuster oder eine bestimmte Interaktion geht. Das kann auch ohne sexuellen Kontakt stattfinden.",
+    "en": "The Leather Archives & Museum documents animal roles as a form of role play. Discuss whether the focus is a character, movement or interaction. Sexual contact need not be involved.",
+    "sources": [
+      "https://leatherarchives.org/about/what-is-leather/",
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"
+    ]
+  },
+  "animals": {
+    "de": "In einer Befragung von 733 Menschen aus der Pup-Play-Community spielten eigene Namen und die Wahl einer Hunderasse für manche eine Rolle bei der Selbstbeschreibung. Auch die soziale Bedeutung war Thema.",
+    "en": "In a survey of 733 pup play participants, some used distinctive names and breed identifications to express individuality. The study also examined the social side of participation.",
+    "sources": ["https://pubmed.ncbi.nlm.nih.gov/35467172/"]
+  },
+  "anticipation": {
+    "de": "Auch eine vorab vereinbarte Verzögerung lässt sich jederzeit beenden. Vereinbart, wie eine Pause angezeigt wird und wie ihr danach klärt, ob beide weitermachen wollen.",
+    "en": "An agreed delay can still end at any point. Decide how to signal a pause and how to check whether both people want to continue.",
+    "sources": [
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf",
+      "https://rainn.org/share-the-facts/consent-101-respect-boundaries-and-building-trust/"
+    ]
+  },
+  "aro": {
+    "de": "AUREA unterscheidet den Wunsch nach platonischer Nähe von romantischer Anziehung. Wie verbindlich eine Beziehung sein soll, müssen die Beteiligten gesondert klären.",
+    "en": "AUREA distinguishes a wish for platonic closeness from romantic attraction. The people involved decide separately what commitment means to them.",
+    "sources": ["https://www.aromanticism.org/en/attraction-relationship-terms"]
+  },
+  "authors": {
+    "de": "Die Leather Hall of Fame dokumentiert John Willies Arbeit an der Zeitschrift Bizarre. Seine Zeichnungen und Fotografien prägten Bildwelten der BDSM-Kultur in der Mitte des 20. Jahrhunderts.",
+    "en": "The Leather Hall of Fame documents John Willie’s work on Bizarre magazine. His illustrations and photographs helped shape mid-twentieth-century BDSM imagery.",
+    "sources": ["https://leatherhalloffame.com/inductees-list/4-john-willie"]
+  },
+  "bear": {
+    "de": "Die Bear-Bewegung ist Teil der Geschichte schwuler Communities. Forschung dazu untersucht, welche Vorstellungen von Körper und Männlichkeit in der Szene verhandelt werden. Aus Körpermerkmalen lässt sich keine Zugehörigkeit ablesen.",
+    "en": "The bear movement is part of gay community history. Research examines the ideals of body and masculinity negotiated in that scene. Appearance alone cannot establish membership.",
+    "sources": ["https://pubmed.ncbi.nlm.nih.gov/18689193/"]
+  },
+  "bodysafety": {
+    "de": "Bei Verletzungen durch scharfe Gegenstände kann es zu Blutkontakt kommen. Die CDC beschreibt diesen Übertragungsweg anhand beruflicher Expositionen. Daraus folgt keine Sicherheitsfreigabe für eine private Praxis.",
+    "en": "A sharps injury can expose someone to blood. CDC evidence concerns occupational exposure. It cannot establish that a private practice is safe.",
+    "sources": [
+      "https://www.cdc.gov/niosh/healthcare/risk-factors/bloodborne-infectious-diseases.html"
+    ]
+  },
+  "brat": {
+    "de": "Bei gespieltem Widerspruch muss ein echter Widerruf eindeutig erkennbar bleiben. Vereinbart ausserhalb der Rolle, welche Worte oder Gesten die Interaktion sofort beenden.",
+    "en": "When resistance is scripted, a real withdrawal of consent must remain clear. Agree outside the role on words or gestures that end the interaction immediately.",
+    "sources": [
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf",
+      "https://pubmed.ncbi.nlm.nih.gov/31010393/"
+    ]
+  },
+  "chat": {
+    "de": "Die australische eSafety-Behörde beschreibt am Beispiel Chai, welche Datenschutzfragen bei KI-Chats entstehen. Überlege vor einer Eingabe, ob sie dich oder eine andere Person erkennbar macht.",
+    "en": "Australia’s eSafety Commissioner uses Chai to illustrate privacy issues in AI chats. Consider whether a message could identify you or another person before entering it.",
+    "sources": ["https://www.esafety.gov.au/key-topics/esafety-guide/chai-ai"]
+  },
+  "clothes": {
+    "de": "Die Ausstellung des Museum at FIT zeigt anhand historischer Kleidung, wie queere Gruppen Materialien und Motiven eigene Bedeutungen geben. Ein einzelnes Kleidungsstück reicht nicht aus, um jemandem eine Identität zuzuschreiben.",
+    "en": "The Museum at FIT documents how queer groups have given clothing and motifs particular meanings. A garment alone cannot establish the wearer’s identity.",
+    "sources": ["https://sites.fitnyc.edu/depts/museum/queer-fashion-history/"]
+  },
+  "collars": {
+    "de": "Ein sichtbares Symbol und eine private Absprache erfüllen unterschiedliche Aufgaben. Klärt, ob das Symbol Zugehörigkeit ausdrückt und welche Entscheidungen die Beteiligten tatsächlich gemeinsam treffen.",
+    "en": "A visible symbol and a private agreement serve different purposes. Ask whether the symbol expresses belonging and which decisions the people involved have actually agreed to share.",
+    "sources": [
+      "https://link.springer.com/article/10.1007/s10508-026-03569-0",
+      "https://pubmed.ncbi.nlm.nih.gov/31010393/"
+    ]
+  },
+  "cuddle": {
+    "de": "Die Forschung untersucht liebevolle Berührung auch als Ausdruck von Verbundenheit. Eine Zustimmung zum Kuscheln bezieht sich auf die vereinbarte Nähe. Für einen Wechsel braucht es eine neue Frage.",
+    "en": "Research examines affectionate touch as a form of connection. Agreeing to cuddle covers the closeness discussed. Ask before changing the contact.",
+    "sources": [
+      "https://pubmed.ncbi.nlm.nih.gov/35440257/",
+      "https://rainn.org/share-the-facts/consent-101-respect-boundaries-and-building-trust/"
+    ]
+  },
+  "curious": {
+    "de": "Die Wahl einer Selbstbezeichnung ist eine eigene Frage. Eine Person kann Erfahrungen oder Anziehung beschreiben und die Entscheidung für ein festes Wort offenlassen.",
+    "en": "Choosing an identity label is a separate question. A person can describe attraction or experience while leaving the choice of a label open.",
+    "sources": ["https://link.springer.com/article/10.1007/s10508-022-02465-7"]
+  },
+  "digital": {
+    "de": "Für digitale Intimität sind mehrere Absprachen nötig. Zustimmung zu einem privaten Austausch gilt nicht automatisch für Aufnahmen, Screenshots oder die Weitergabe an andere.",
+    "en": "Digital intimacy involves several decisions. Consent to a private exchange does not automatically extend to recording, screenshots or sharing with others.",
+    "sources": ["https://www.esafety.gov.au/key-topics/staying-safe/consent"]
+  },
+  "dog": {
+    "de": "Bei Tierrollenspielen können Darstellung und Betreuung verschiedene Aufgaben sein. Klärt, wer die Figur spielt, wer begleitet und welche Handlungen beide wirklich wünschen.",
+    "en": "Animal role play can involve distinct performance and support roles. Discuss who plays the character, who provides support and which interactions each person wants.",
+    "sources": [
+      "https://leatherarchives.org/about/what-is-leather/",
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"
+    ]
+  },
+  "dynamics": {
+    "de": "Die Forschung unterscheidet Fesselung, Machtverteilung und den Umgang mit Empfindungen. Wer eine dieser Dimensionen benennt, legt damit die anderen nicht fest.",
+    "en": "Research distinguishes restraint, power exchange and sensation. Naming one dimension leaves the others open.",
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC6525106/",
+      "https://link.springer.com/article/10.1007/s10508-026-03569-0"
+    ]
+  },
+  "economy": {
+    "de": "Die Forschung zur finanziellen Dominanz untersucht auch bezahlte Onlinearbeit. Bei professionellen Kontakten sollten Leistung, Kosten und persönliche Grenzen getrennt vereinbart werden.",
+    "en": "Research on financial domination examines paid online work. In a professional arrangement, agree separately on services, costs and personal boundaries.",
+    "sources": [
+      "https://pubmed.ncbi.nlm.nih.gov/34512812/",
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"
+    ]
+  },
+  "events": {
+    "de": "Der NCSF-Leitfaden für Veranstaltungen unterscheidet die Teilnahme an einem Treffen von der Zustimmung zu einzelnen Kontakten. Erkundige dich vor Ort auch nach Regeln für Beobachtung und Privatsphäre.",
+    "en": "NCSF event guidance distinguishes attendance from consent to a particular interaction. Ask organisers about observation and privacy rules too.",
+    "sources": [
+      "https://ncsfreedom.org/wp-content/uploads/2015/10/Guidelines_for_community_members_attending_partiesevents.pdf"
+    ]
+  },
+  "exposure": {
+    "de": "Eine Absprache über Risiken ersetzt keine fachliche Beurteilung der Gefahren. Der NCSF-Leitfaden trennt Erfahrung, Ausrüstung, gesundheitliche Einschränkungen und Notfallplanung.",
+    "en": "Discussing risk cannot substitute for expert assessment of hazards. The NCSF guide treats experience, equipment, health concerns and emergency planning as separate questions.",
+    "sources": [
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf",
+      "https://pubmed.ncbi.nlm.nih.gov/31010393/"
+    ]
+  },
+  "family": {
+    "de": "Studien zu sozialen Netzwerken sexueller Minderheiten fragen, wer im Alltag tatsächlich Unterstützung leistet. Ein Gruppenname allein sagt wenig darüber aus, wer in einer Krise erreichbar ist.",
+    "en": "Research on sexual minority support networks asks who actually provides help. A group name alone says little about who will be available in a crisis.",
+    "sources": ["https://pubmed.ncbi.nlm.nih.gov/26752447/"]
+  },
+  "fan": {
+    "de": "Literaturwissenschaftliche Forschung zum Omegaverse untersucht, wie fiktionale Rangordnungen Geschlecht und Macht inszenieren. Die Regeln unterscheiden sich von Geschichte zu Geschichte.",
+    "en": "Literary research on the Omegaverse examines how fictional hierarchies stage gender and power. Conventions vary between stories.",
+    "sources": ["https://stax.strath.ac.uk/concern/theses/db78tc655?locale=en"]
+  },
+  "fantasy": {
+    "de": "Die Forschung zu sexuellen Fantasien unterscheidet zwischen einer Vorstellung, einem tatsächlichen Wunsch und einer Handlung. Eine beschriebene Fantasie ist keine Einladung zur Umsetzung.",
+    "en": "Sexual fantasy research distinguishes imagining a scenario, wanting it and acting on it. Describing a fantasy is not an invitation to enact it.",
+    "sources": ["https://pubmed.ncbi.nlm.nih.gov/36436469/"]
+  },
+  "fiction": {
+    "de": "Eine vergleichende Analyse von Fifty Shades of Grey und Geschichte der O untersucht die Darstellung von Zustimmung. Wie ein Roman Macht inszeniert, lässt sich getrennt von den Absprachen realer Menschen lesen.",
+    "en": "A comparative study of Fifty Shades of Grey and Story of O examines how the novels portray consent. The staging of power in fiction is separate from agreements between real people.",
+    "sources": ["https://journals.sagepub.com/doi/10.1177/1363460713508903"]
+  },
+  "fluid": {
+    "de": "Eine Studie mit 202 Fragebögen und 25 Interviews untersuchte Rollenwechsel je nach Zeitpunkt, Ort und Gegenüber. Eine bevorzugte Rolle und die Bereitschaft zum Wechsel können nebeneinander bestehen.",
+    "en": "A study using 202 surveys and 25 interviews explored how roles vary across time, settings and partners. A preferred role can coexist with openness to switching.",
+    "sources": ["https://pubmed.ncbi.nlm.nih.gov/28854056/"]
+  },
+  "food": {
+    "de": "Das Leather Archives & Museum nennt Lebensmittel als mögliches Element von Kink. Ob dabei Geschmack, Material oder eine soziale Rolle im Vordergrund steht, hängt von den Beteiligten ab.",
+    "en": "The Leather Archives & Museum documents food as one possible element of kink. Taste, texture and the interaction itself can have different meanings to participants.",
+    "sources": ["https://leatherarchives.org/about/what-is-leather/"]
+  },
+  "foot": {
+    "de": "Eine Auswertung von Interessengruppen unterscheidet ein Interesse an Körperteilen von einem Interesse an dazugehörigen Gegenständen. Füsse und Schuhe sind dafür ein Beispiel. Die Zahlen beschreiben die untersuchten Gruppen.",
+    "en": "A study of interest groups distinguishes body parts from associated objects. Feet and footwear illustrate the distinction. The estimates describe the groups studied.",
+    "sources": [
+      "https://pubmed.ncbi.nlm.nih.gov/17304204/",
+      "https://leatherarchives.org/about/what-is-leather/"
+    ]
+  },
+  "gear": {
+    "de": "Der NCSF-Leitfaden empfiehlt, neue Ausrüstung und offene Fragen dazu vorab zu besprechen. Ein Gegenstandsname erklärt weder die konkrete Verwendung noch die damit verbundenen Risiken.",
+    "en": "NCSF guidance calls for discussing unfamiliar equipment and questions about it in advance. An object’s name cannot establish how it is used or what risks are involved.",
+    "sources": ["https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"]
+  },
+  "gender": {
+    "de": "Die Forschung des Trevor Project dokumentiert vielfältige Selbstbezeichnungen für Geschlecht. Frage nach dem Wort, das die Person selbst verwendet, und separat nach der gewünschten Anrede.",
+    "en": "Trevor Project research documents diverse ways of naming gender. Ask which word the person uses and separately how they want to be addressed.",
+    "sources": [
+      "https://www.thetrevorproject.org/research-briefs/diversity-of-youth-gender-identity/"
+    ]
+  },
+  "grow": {
+    "de": "Gemeinsame Ausdrücke können eine besondere Bedeutung innerhalb einer Beziehung haben. Welche Bindung oder Verpflichtung gemeint ist, lässt sich nur im persönlichen Kontext klären.",
+    "en": "Shared expressions can have a private meaning within a relationship. The kind of commitment intended depends on the people involved.",
+    "sources": [
+      "https://manifold.open.umn.edu/read/chapter-20-interpersonal-communication/section/0c0e6c29-02a7-4a2e-a92f-7e2ff5d6402f"
+    ]
+  },
+  "holiday": {
+    "de": "Der 20. April wird vor allem in Nordamerika mit Cannabiskultur verbunden. Die Schreibweise 4/20 folgt der US-Reihenfolge von Monat und Tag.",
+    "en": "April 20 is associated with cannabis culture, especially in North America. The form 4/20 follows US month-day ordering.",
+    "sources": ["https://apnews.com/article/07ecdd87c4756cc4a1dbd4ad3b1f682c"]
+  },
+  "identity": {
+    "de": "In einer offenen Befragung benutzten Menschen mehrere Bezeichnungen gleichzeitig. Manche beschrieben eine Vorliebe, andere ihre Zugehörigkeit oder eine Rolle bei einem bestimmten Treffen.",
+    "en": "Participants in qualitative research used multiple labels together. Some described interests, others a sense of belonging or a role in a specific encounter.",
+    "sources": ["https://link.springer.com/article/10.1007/s10508-026-03569-0"]
+  },
+  "impact": {
+    "de": "Eine Übersichtsarbeit ordnet Schläge und ähnliche Reize als eine Gruppe von Praktiken ein. Intensität, mögliche Spuren und die Möglichkeit zum Abbruch müssen eigens besprochen werden.",
+    "en": "A research review groups striking and related sensations as a family of practices. Intensity, possible marks and how to stop need separate discussion.",
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC6525106/",
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"
+    ]
+  },
+  "interest": {
+    "de": "Untersuchungen zu Vorlieben und Fantasien unterscheiden, worauf die Aufmerksamkeit gerichtet ist und was jemand tatsächlich erleben möchte. Aus einem Interesse lässt sich kein Verhalten vorhersagen.",
+    "en": "Research on preferences and fantasies separates what attracts attention from what someone wants to experience. An interest alone does not predict behaviour.",
+    "sources": [
+      "https://pubmed.ncbi.nlm.nih.gov/36436469/",
+      "https://pubmed.ncbi.nlm.nih.gov/17304204/"
+    ]
+  },
+  "language": {
+    "de": "In der Kommunikationsforschung heissen Ausdrücke mit einer nur gemeinsam verständlichen Bedeutung persönliche Idiome. Aussenstehende können bei einem solchen Spitznamen leicht etwas anderes verstehen.",
+    "en": "Communication researchers call expressions with a shared private meaning personal idioms. An outsider may understand a nickname quite differently.",
+    "sources": [
+      "https://manifold.open.umn.edu/read/chapter-20-interpersonal-communication/section/0c0e6c29-02a7-4a2e-a92f-7e2ff5d6402f"
+    ]
+  },
+  "leather": {
+    "de": "Das Leather Archives & Museum verortet wichtige Wurzeln der Leather-Kultur in schwulen Bars und Motorradclubs der 1950er- und 1960er-Jahre. Kleidung, Gemeinschaft und individuelle Rollen sind unterschiedliche Aspekte dieser Geschichte.",
+    "en": "The Leather Archives & Museum traces important roots of leather culture to gay bars and motorcycle clubs of the 1950s and 1960s. Clothing, community and personal roles are distinct parts of that history.",
+    "sources": ["https://leatherarchives.org/about/what-is-leather/"]
+  },
+  "longterm": {
+    "de": "Eine Studie zu dauerhaften Machtbeziehungen beschreibt eigenständige Entscheidungen auch bei weitreichender Unterordnung. Titel übertragen keine unbegrenzte Verfügung über eine andere Person.",
+    "en": "A study of ongoing power-exchange relationships documents independent choices even within extensive submission. Titles do not confer unlimited authority over another person.",
+    "sources": [
+      "https://pubmed.ncbi.nlm.nih.gov/16803760/",
+      "https://link.springer.com/article/10.1007/s10508-026-03569-0"
+    ]
+  },
+  "material": {
+    "de": "Queere Modegeschichte zeigt, wie Material und Schnitt zur Darstellung einer Figur beitragen. Die Bedeutung eines Outfits hängt auch von Anlass und Umfeld ab.",
+    "en": "Queer fashion history illustrates how materials and silhouette contribute to a persona. The meaning of an outfit also depends on occasion and setting.",
+    "sources": ["https://sites.fitnyc.edu/depts/museum/queer-fashion-history/"]
+  },
+  "mind": {
+    "de": "Der NCSF-Leitfaden berücksichtigt psychische Belastungen und mögliche Auslöser. Besprecht vor einem Rollenspiel auch Themen, die selbst in einer fiktiven Situation ausgeschlossen bleiben sollen.",
+    "en": "NCSF guidance includes psychological triggers. Discuss which themes remain off limits even in an imaginary scenario before beginning.",
+    "sources": ["https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"]
+  },
+  "missing": {
+    "de": "Bei Befragungen ist eine unzutreffende Frage etwas anderes als eine verweigerte oder unbekannte Antwort. Diese Unterscheidung verhindert falsche Rückschlüsse auf die Person.",
+    "en": "In survey data an inapplicable question differs from refusal or an unknown answer. Keeping those categories apart prevents misleading conclusions.",
+    "sources": ["https://dam.ukdataservice.ac.uk/media/455510/using-survey-data.pdf#page=30"]
+  },
+  "mouth": {
+    "de": "Die CDC beschreibt, wie sich verschiedene Infektionen beim Oralverkehr übertragen können. Welche Körperstellen bei einem Test relevant sind, hängt von der Art des Kontakts ab.",
+    "en": "CDC guidance explains that several infections can spread through oral sex. Which sites to test depends on the kind of contact.",
+    "sources": ["https://www.cdc.gov/sti/about/about-sti-risk-and-oral-sex.html"]
+  },
+  "names": {
+    "de": "In einer Befragung unterscheiden Menschen, wie sie sich selbst verstehen, von Aufgaben, die sie gelegentlich übernehmen. Frag nach, was die Bezeichnung für die Person bedeutet.",
+    "en": "Respondents distinguish how they see themselves from tasks they sometimes take on. Ask what the name means to the person.",
+    "sources": ["https://link.springer.com/article/10.1007/s10508-026-03569-0"]
+  },
+  "negotiation": {
+    "de": "Absprachen können für eine einzelne Begegnung oder für wiederkehrende Situationen gelten. Klärt Dauer, Ausnahmen und ein eindeutiges Signal zum Beenden.",
+    "en": "Agreements can concern one encounter or recurring situations. Discuss duration, exceptions and a clear way to stop.",
+    "sources": [
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf",
+      "https://pubmed.ncbi.nlm.nih.gov/31010393/"
+    ]
+  },
+  "object": {
+    "de": "Eine Studie zu Fetischinteressen unterscheidet Gegenstände von Körperteilen. Eine Vorliebe für ein Material oder einen Gegenstand allein begründet keine klinische Diagnose.",
+    "en": "Research on fetish interests distinguishes objects from body parts. A preference for a material or object alone does not establish a clinical diagnosis.",
+    "sources": [
+      "https://pubmed.ncbi.nlm.nih.gov/17304204/",
+      "https://www.merckmanuals.com/professional/psychiatric-disorders/paraphilias-and-paraphilic-disorders/fetishistic-disorder?query=Fetishistic+Disorder"
+    ]
+  },
+  "objectify": {
+    "de": "Die Sexualethik fragt, wann jemand nur als Mittel für andere behandelt wird. Auch wenn eine Rolle Passivität darstellt, entscheidet die Person weiterhin selbst über ihre Teilnahme.",
+    "en": "Sexual ethics asks when someone is treated solely as a means to another's ends. Someone portraying a passive role still decides whether to participate.",
+    "sources": [
+      "https://plato.stanford.edu/entries/sex-sexuality/",
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"
+    ]
+  },
+  "orientation": {
+    "de": "Die Forschung zu sexueller Identität unterscheidet Selbstbezeichnung und Anziehung. Eine Angabe darüber, wen jemand daten möchte, beschreibt nur einen Ausschnitt davon.",
+    "en": "Sexual identity research distinguishes labels from attraction. A dating preference conveys only part of this information.",
+    "sources": ["https://link.springer.com/article/10.1007/s10508-022-02465-7"]
+  },
+  "otherpets": {
+    "de": "In einem Tierrollenspiel kann ein Name eine Figur bezeichnen. Welche Bewegungen oder Berührungen dazugehören, vereinbaren die Beteiligten eigens.",
+    "en": "In animal role play a name can describe a character. Participants agree separately on movements and touch.",
+    "sources": [
+      "https://leatherarchives.org/about/what-is-leather/",
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"
+    ]
+  },
+  "pain": {
+    "de": "Erwartungen und Situation beeinflussen, wie Menschen Schmerz erleben. Aus der Reaktion bei einer früheren Begegnung lässt sich keine heutige Grenze ableiten.",
+    "en": "Expectations and context affect how people experience pain. A previous response does not establish today's limits.",
+    "sources": [
+      "https://pubmed.ncbi.nlm.nih.gov/31044619/",
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"
+    ]
+  },
+  "partners": {
+    "de": "In einvernehmlicher Nichtmonogamie werden Zeit, Verbindlichkeit und Grenzen ausgehandelt. Zusammenwohnen und Vorrang bei gemeinsamen Entscheidungen sind getrennte Fragen.",
+    "en": "Consensual non-monogamy involves negotiating time, commitment and boundaries. Sharing a home and having priority in decisions are separate questions.",
+    "sources": [
+      "https://pubmed.ncbi.nlm.nih.gov/34100142/",
+      "https://journals.sagepub.com/doi/10.1177/1363460718756569"
+    ]
+  },
+  "parts": {
+    "de": "Eine Auswertung von Interessengruppen erfasste, welche Körperteile im Mittelpunkt standen. Aus der Anzahl der Gruppen lässt sich keine Häufigkeit in der Gesamtbevölkerung ableiten.",
+    "en": "Researchers classified online groups by the body parts they focused on. Group counts cannot establish prevalence in the general population.",
+    "sources": ["https://pubmed.ncbi.nlm.nih.gov/17304204/"]
+  },
+  "persona": {
+    "de": "Die Forschung zu Fantasy-Rollenspielen unterscheidet Person und Figur. Übertragen auf eine vereinbarte Szene heisst das etwa, dass ein Befehl der Figur ausserhalb des Spiels keine Geltung hat.",
+    "en": "Fantasy role-playing research distinguishes person from character. Applied to a negotiated scene, a character's command carries no authority outside the game.",
+    "sources": [
+      "https://compass.onlinelibrary.wiley.com/doi/10.1525/si.2004.27.3.333",
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"
+    ]
+  },
+  "piercing": {
+    "de": "Die Association of Professional Piercers beschreibt, warum sich die Eignung für ein Piercing nach der individuellen Anatomie richtet. Bei anderen Körpermodifikationen gelten eigene Voraussetzungen.",
+    "en": "The Association of Professional Piercers explains why suitability depends on individual anatomy. Other body modifications have their own requirements.",
+    "sources": ["https://safepiercing.org/piercing-faq/"]
+  },
+  "positions": {
+    "de": "Eine Studie in Bogotá verglich sexuelle Rollenbezeichnungen mit tatsächlichem Verhalten. Für ein Gespräch über Schutz ist die konkrete Art des Kontakts aussagekräftiger.",
+    "en": "A Bogotá study compared sexual role labels with reported behaviour. For a conversation about protection, ask about the specific contact involved.",
+    "sources": ["https://pubmed.ncbi.nlm.nih.gov/35080994/"]
+  },
+  "power": {
+    "de": "Forschung zu langfristigen Machtbeziehungen beschreibt, wie Beteiligte Entscheidungsspielraum vereinbaren. Auch eine weitreichende Vereinbarung lässt sich widerrufen.",
+    "en": "Research on long-term power exchange describes how participants negotiate decision-making. Even extensive agreements remain revocable.",
+    "sources": [
+      "https://pubmed.ncbi.nlm.nih.gov/16803760/",
+      "https://pubmed.ncbi.nlm.nih.gov/31010393/"
+    ]
+  },
+  "puppet": {
+    "de": "Bei einer kostümierten Rolle können Sicht und Verständigung eingeschränkt sein. Klärt vorab, wie die begleitende Person ein Pausensignal erkennt.",
+    "en": "A costume can limit vision and communication. Agree on how the supporting person will recognise a request for a break.",
+    "sources": [
+      "https://leatherarchives.org/about/what-is-leather/",
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"
+    ]
+  },
+  "rank": {
+    "de": "Eine Rangordnung im Rollenspiel gilt innerhalb vereinbarter Grenzen. Besprecht, wer welche Entscheidungen trifft und wann die Rolle endet.",
+    "en": "A hierarchy in role play operates within agreed boundaries. Discuss who decides what and when the role ends.",
+    "sources": ["https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"]
+  },
+  "restraint": {
+    "de": "Die Forschung fasst unterschiedliche Formen der Bewegungseinschränkung unter Bondage zusammen. Klärt vorab, wie alle Beteiligten einen Abbruch signalisieren können.",
+    "en": "Research groups several forms of restricted movement under bondage. Discuss how everyone can signal a stop beforehand.",
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC6525106/",
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"
+    ]
+  },
+  "role": {
+    "de": "Bei Rollenspielen unter Erwachsenen sind die fiktive Handlung und die tatsächliche Zustimmung getrennt zu klären. Ein Wunsch nach einer Geschichte ist keine Einwilligung in ihre Umsetzung.",
+    "en": "In adult role play, discuss the fictional situation and actual consent separately. Interest in a story is not permission to act it out.",
+    "sources": [
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf",
+      "https://pubmed.ncbi.nlm.nih.gov/36436469/"
+    ]
+  },
+  "romantic": {
+    "de": "Die Forschung zu romantischer Liebe untersucht unter anderem intensive Aufmerksamkeit für eine Person. Das Gefühl allein sagt wenig darüber aus, ob beide eine Beziehung wünschen.",
+    "en": "Research on romantic love examines intense attention towards another person. The feeling alone says little about whether both want a relationship.",
+    "sources": ["https://pubmed.ncbi.nlm.nih.gov/17118931/"]
+  },
+  "rope": {
+    "de": "Studien beschreiben emotionale Erfahrungen bei Rope Bondage. Medizinische Fallberichte dokumentieren auch Nervenschäden durch Druck. Ein Rollenname belegt keine Sicherheitsausbildung.",
+    "en": "Studies describe emotional experiences in rope bondage. Clinical reports also document nerve injuries from compression. A role label does not certify safety training.",
+    "sources": [
+      "https://revistas.udistrital.edu.co/index.php/CORPO/article/view/14228",
+      "https://pubmed.ncbi.nlm.nih.gov/37384078/"
+    ]
+  },
+  "ropeculture": {
+    "de": "Forschung zu Rope Bondage untersucht soziale und emotionale Aspekte. Wer bindet, wer gebunden wird und wer Wissen vermittelt, kann je nach Begegnung wechseln.",
+    "en": "Rope bondage research examines social and emotional experiences. Who ties, receives or teaches can vary between encounters.",
+    "sources": [
+      "https://revistas.udistrital.edu.co/index.php/CORPO/article/view/14228",
+      "https://link.springer.com/article/10.1007/s10508-026-03569-0"
+    ]
+  },
+  "safer": {
+    "de": "Wer wegen eines Rauschs nicht frei und informiert entscheiden kann, kann nicht einwilligen. Eine frühere Absprache hebt diese Grenze nicht auf.",
+    "en": "Someone too intoxicated to make a free and informed decision cannot consent. A prior agreement does not override this limit.",
+    "sources": [
+      "https://rainn.org/share-the-facts/consent-101-respect-boundaries-and-building-trust/",
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"
+    ]
+  },
+  "self": {
+    "de": "JSTOR Daily beschreibt symbolische Hochzeiten mit sich selbst. Was eine solche Zeremonie persönlich bedeutet, lässt sich unabhängig vom rechtlichen Familienstand besprechen.",
+    "en": "JSTOR Daily discusses symbolic weddings to oneself. Personal meaning can be considered separately from legal marital status.",
+    "sources": ["https://daily.jstor.org/why-pay-the-costs-of-a-wedding-for-one/"]
+  },
+  "semen": {
+    "de": "Die Fachgesellschaft ISSM unterscheidet Orgasmus und Ejakulation. Beide können zusammen oder getrennt auftreten. Eine körperliche Reaktion allein zeigt keine Zustimmung an.",
+    "en": "ISSM distinguishes orgasm from ejaculation. They can occur together or separately. A physical response alone does not indicate consent.",
+    "sources": ["https://www.issm.info/sexual-health-qa/why-don-t-i-ejaculate-when-i-orgasm"]
+  },
+  "sensory": {
+    "de": "Der NCSF-Leitfaden fragt nach Art und Intensität von Sinnesreizen. Besprecht getrennt, welche Empfindung erwünscht ist und ab wann sie unangenehm wird.",
+    "en": "The NCSF guide asks about the kind and intensity of sensation. Discuss which sensations are wanted and when they become uncomfortable.",
+    "sources": ["https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"]
+  },
+  "service": {
+    "de": "In einer Befragung beschreiben Menschen Dienst und Unterstützung als Teil ihrer Rolle. Eine konkrete Aufgabe, ihre Dauer und mögliche Ausnahmen gehören zur Absprache.",
+    "en": "Respondents describe service and support as aspects of their roles. Agree on the specific task, duration and exceptions.",
+    "sources": [
+      "https://link.springer.com/article/10.1007/s10508-026-03569-0",
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"
+    ]
+  },
+  "several": {
+    "de": "Eine Studie zu Begegnungen zu dritt untersuchte Absprachen über Grenzen. Für grössere Gruppen gilt ebenfalls, dass jede Person selbst entscheidet, an welchen Kontakten sie teilnehmen will.",
+    "en": "A study of threesomes examined boundaries. In larger groups too, each person decides which interactions to take part in.",
+    "sources": [
+      "https://www.tandfonline.com/doi/full/10.1080/14681994.2025.2595425",
+      "https://rainn.org/share-the-facts/consent-101-respect-boundaries-and-building-trust/"
+    ]
+  },
+  "sexualfriends": {
+    "de": "Forschung zu Freundschaften mit sexueller Nähe untersucht Erwartungen an die Beziehung. Fragt getrennt nach Freundschaft, körperlicher Nähe und romantischen Wünschen.",
+    "en": "Research on friends with benefits examines relationship expectations. Ask separately about friendship, physical intimacy and romantic interest.",
+    "sources": ["https://pubmed.ncbi.nlm.nih.gov/17851750/"]
+  },
+  "shame": {
+    "de": "Studien unterscheiden verbale Demütigung von körperlichen Reizen. Vereinbart ausdrücklich, welche Wörter und persönlichen Themen ausgeschlossen bleiben.",
+    "en": "Studies distinguish verbal humiliation from physical sensations. Explicitly agree on words and personal topics that remain off limits.",
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC6525106/",
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"
+    ]
+  },
+  "slurs": {
+    "de": "Forschung zur Wiederaneignung abwertender Wörter zeigt, dass die Selbstbezeichnung eine eigene Wirkung haben kann. Daraus folgt keine Erlaubnis für andere, jemanden so anzusprechen.",
+    "en": "Research on reclaiming slurs shows that self-labelling can have a distinct effect. It does not give others permission to use that name for someone.",
+    "sources": [
+      "https://pubmed.ncbi.nlm.nih.gov/23955354/",
+      "https://link.springer.com/article/10.1007/s12136-020-00445-x"
+    ]
+  },
+  "sport": {
+    "de": "Bei einem körperlichen Kräftemessen im Spiel brauchen beide eine eindeutige Möglichkeit zum Abbruch. Besprecht ein Signal, das auch bei eingeschränkter Bewegung funktioniert.",
+    "en": "Physical contests in play require a clear way for both people to stop. Discuss a signal that works even with restricted movement.",
+    "sources": ["https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"]
+  },
+  "spouses": {
+    "de": "Eine Fantasie über weitere Beteiligte und eine vereinbarte Öffnung der Beziehung sind verschiedene Dinge. Besprecht, was privat bleibt und wer welche Kontakte wünscht.",
+    "en": "A fantasy about other people differs from an agreement to open a relationship. Discuss privacy and who wants which interactions.",
+    "sources": [
+      "https://journals.sagepub.com/doi/10.1177/1363460718756569",
+      "https://pubmed.ncbi.nlm.nih.gov/36436469/"
+    ]
+  },
+  "state": {
+    "de": "Eine kleine Vorstudie untersuchte veränderte Bewusstseinszustände während einer BDSM-Szene. Daraus lässt sich kein allgemeiner Verlauf vorhersagen.",
+    "en": "A small preliminary study examined altered states of consciousness during a BDSM scene. It does not predict a universal sequence of experiences.",
+    "sources": ["https://doi.org/10.1037/cns0000097"]
+  },
+  "story": {
+    "de": "Die Forschung zu Fantasien unterscheidet den Reiz einer fiktiven Situation vom Wunsch, sie selbst zu erleben. Eine Vorliebe für ein Erzählmotiv lässt offen, was jemand im Alltag möchte.",
+    "en": "Fantasy research distinguishes the appeal of an imagined situation from wanting to experience it. Enjoying a narrative theme leaves real-life wishes open.",
+    "sources": ["https://pubmed.ncbi.nlm.nih.gov/36436469/"]
+  },
+  "swing": {
+    "de": "Forschung zu Swinging ordnet es der einvernehmlichen Nichtmonogamie zu. Vereinbarungen eines Paars betreffen nur dieses Paar. Weitere Beteiligte entscheiden selbst.",
+    "en": "Research places swinging within consensual non-monogamy. A couple's agreement concerns that couple alone. Others decide for themselves.",
+    "sources": [
+      "https://pubmed.ncbi.nlm.nih.gov/37402123/",
+      "https://journals.sagepub.com/doi/10.1177/1363460718756569"
+    ]
+  },
+  "terms": {
+    "de": "Sexuelle Umgangssprache kann verspielt oder abwertend wirken. Klärt vorab, ob die Anrede erwünscht ist und ob sie auch im Beisein anderer passt.",
+    "en": "Sexual slang can sound playful or derogatory. Ask whether the form of address is welcome and whether it is appropriate around others.",
+    "sources": [
+      "https://academic.oup.com/reference/62381/reference-article-abstract/555013291",
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"
+    ]
+  },
+  "theme": {
+    "de": "Qualitative Forschung beschreibt, dass manche Menschen Kink als spirituelle Erfahrung oder Ritual verstehen. Diese Deutung ist persönlich und kein Nachweis einer Heilwirkung.",
+    "en": "Qualitative research describes how some people understand kink as spiritual experience or ritual. This personal meaning does not establish a therapeutic effect.",
+    "sources": ["https://digitalcommons.ciis.edu/ijts-transpersonalstudies/vol38/iss1/15/"]
+  },
+  "titles": {
+    "de": "In einer Befragung erscheinen Titel als Teil der Selbstbeschreibung. Fragt nach der gewünschten Anrede und ob sie nur im Spiel oder auch ausserhalb verwendet werden soll.",
+    "en": "Titles appear in respondents' self-descriptions. Ask which form of address to use and whether it applies only in play or elsewhere too.",
+    "sources": [
+      "https://link.springer.com/article/10.1007/s10508-026-03569-0",
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"
+    ]
+  },
+  "touch": {
+    "de": "Zustimmung gilt für die konkrete Berührung. Wer Nähe möchte, kann einzelne Körperstellen ausnehmen oder die Berührung jederzeit beenden.",
+    "en": "Consent is specific to the touch involved. Someone who wants closeness can exclude particular areas or end contact at any time.",
+    "sources": [
+      "https://rainn.org/share-the-facts/consent-101-respect-boundaries-and-building-trust/"
+    ]
+  },
+  "toy": {
+    "de": "Eine deutsche Studie untersuchte die Nutzung von Sexspielzeug allein und zu zweit. Bei gemeinsamer Nutzung gehört auch die Auswahl des Gegenstands zur Absprache.",
+    "en": "A German study examined solo and partnered toy use. When using toys with a partner, include the choice of object in the discussion.",
+    "sources": [
+      "https://www.nicola-doering.de/wp-content/uploads/2019/06/D%C3%B6ring_Poeschl_2019_Experiences_Sex_Toys.pdf#page=11",
+      "https://rainn.org/share-the-facts/consent-101-respect-boundaries-and-building-trust/"
+    ]
+  },
+  "venue": {
+    "de": "British Naturism beschreibt gemeinschaftliche Nacktheit als Teil der Freizeitkultur. Nacktheit allein ist keine Einladung zu sexuellem Kontakt.",
+    "en": "British Naturism describes social nudity as recreation. Nudity alone is not an invitation to sexual contact.",
+    "sources": ["https://bn.org.uk/aboutnaturism/"]
+  },
+  "visibility": {
+    "de": "Bei sichtbaren Handlungen sind auch die Grenzen unbeteiligter Personen wichtig. Ein öffentlicher Ort bietet keine Gewähr, dass alle Anwesenden zugestimmt haben.",
+    "en": "Visible activity can affect bystanders. Being in a public place does not establish the consent of everyone present.",
+    "sources": [
+      "https://rainn.org/share-the-facts/consent-101-respect-boundaries-and-building-trust/",
+      "https://ncsfreedom.org/wp-content/uploads/2015/10/Guidelines_for_community_members_attending_partiesevents.pdf"
+    ]
+  },
+  "wolff": {
+    "de": "Das medizinische Schlagwortverzeichnis MeSH dokumentiert den Wolff-Gang als embryonale Struktur. Eine anatomische Bezeichnung gibt keine Geschlechtsidentität vor.",
+    "en": "The medical vocabulary MeSH describes the Wolffian duct as an embryonic structure. An anatomical term does not determine gender identity.",
+    "sources": ["https://www.ncbi.nlm.nih.gov/mesh/68014928"]
+  },
+  "words": {
+    "de": "Die Sprachwissenschaft untersucht, wie Umschreibungen und derbe Ausdrücke die Wirkung einer Aussage verändern. Im Gespräch hilft es, die gemeinte Handlung in eigenen Worten zu benennen.",
+    "en": "Linguistics studies how indirect and blunt expressions change the effect of a statement. In conversation, clarify the intended action in your own words.",
+    "sources": ["https://academic.oup.com/reference/62381/reference-article-abstract/555013291"]
+  },
+  "observance": {
+    "de": "Die National Coalition for Sexual Freedom nennt den 24. Juli als International BDSM Day. Die Schreibweise 24/7 spielt auf eine rund um die Uhr bestehende Dynamik an.",
+    "en": "The National Coalition for Sexual Freedom marks International BDSM Day on 24 July. The date 24/7 alludes to an ongoing, round-the-clock dynamic.",
+    "sources": ["https://ncsfreedom.org/2025/07/24/july-24-is-international-bdsm-day/"]
+  },
+  "october": {
+    "de": "Das Fanarchiv Fanlore dokumentiert Kinktober als kreative Aktion mit wechselnden Themenlisten. Welche Motive jemand fiktional bearbeitet, lässt keine sicheren Schlüsse auf persönliche Wünsche zu.",
+    "en": "The fan archive Fanlore documents Kinktober as a creative challenge with different prompt lists. Fictional themes do not reliably reveal personal wishes.",
+    "sources": ["https://fanlore.org/wiki/Kinktober", "https://pubmed.ncbi.nlm.nih.gov/36436469/"]
+  },
+  "pearl": {
+    "de": "Ein urologischer Fallbericht dokumentiert, dass sich ein eingesetzter Gegenstand von selbst durch die Haut nach aussen verlagern kann. Aus einem Einzelfall lässt sich keine Häufigkeit ableiten.",
+    "en": "A urological case report documents spontaneous extrusion of an implant through the skin. A single case cannot tell us how often this occurs.",
+    "sources": ["https://pubmed.ncbi.nlm.nih.gov/34094880/"]
+  },
+  "squish": {
+    "de": "AUREA beschreibt einen Squish als intensiven Wunsch nach platonischer Nähe, vergleichbar mit einem Crush. Romantische Anziehung ist dafür keine Voraussetzung.",
+    "en": "AUREA describes a squish as an intense platonic attraction analogous to a crush. It need not involve romantic attraction.",
+    "sources": ["https://www.aromanticism.org/en/attraction-relationship-terms"]
+  },
+  "nebu": {
+    "de": "TAAAP beschreibt die Vorsilbe nebula- für Menschen, denen die Einordnung ihrer Anziehung aufgrund von Neurodivergenz schwerfällt. Ob das Wort passt, entscheidet die Person selbst.",
+    "en": "TAAAP describes the prefix nebula- for people who find it hard to distinguish attraction because of neurodivergence. Individuals decide whether the term fits them.",
+    "sources": ["https://taaap.org/learn/identity-terminology/"]
+  },
+  "selected": {
+    "de": "In einer Onlinebefragung nannten Befragte diese Bezeichnung für sich selbst. Manche verwendeten je nach Situation mehrere Rollennamen. Welche Handlungen dazugehören, bleibt individuell.",
+    "en": "Participants in a qualitative study used this label for themselves. Some used several role names depending on context. Individual practices still vary.",
+    "sources": ["https://link.springer.com/article/10.1007/s10508-026-03569-0"]
+  },
+  "bloodcontact": {
+    "de": "Blutkontakt kann Hepatitis C übertragen. Die CDC beschreibt Risiken bei gemeinsam benutzten Gegenständen mit Blutspuren. Einwilligung allein beseitigt diese Risiken nicht.",
+    "en": "Blood exposure can transmit hepatitis C. CDC guidance describes risks from sharing items bearing traces of blood. Consent alone cannot remove those risks.",
+    "sources": [
+      "https://www.cdc.gov/hepatitis-c/prevention/index.html",
+      "https://ncsfreedom.org/wp-content/uploads/2023/06/Negotiation-Guide.pdf"
+    ]
+  },
+  "prostate": {
+    "de": "Die ISSM erklärt, was mit dem Ausdruck P-Punkt anatomisch gemeint ist. Ob eine Berührung dort angenehm oder erwünscht ist, ist individuell.",
+    "en": "ISSM explains the anatomy behind the term P-spot. Whether touch there is pleasant or wanted is individual.",
+    "sources": [
+      "https://www.issm.info/sexual-health-qa/what-is-the-p-spot",
+      "https://rainn.org/share-the-facts/consent-101-respect-boundaries-and-building-trust/"
+    ]
+  }
+}

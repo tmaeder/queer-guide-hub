@@ -455,8 +455,13 @@ export function EventActions({
   );
 }
 
-export function eventStatusLabel(event: EventWithRelations): string | undefined {
-  return eventStateLabel(event) ?? (isEventPast(event) ? 'Ended' : undefined);
+export function eventStatusLabel(
+  event: EventWithRelations,
+  t: (key: string, fallback: string) => string = (_, fallback) => fallback,
+): string | undefined {
+  return (
+    eventStateLabel(event, t) ?? (isEventPast(event) ? t('events.state.ended', 'Ended') : undefined)
+  );
 }
 
 /**

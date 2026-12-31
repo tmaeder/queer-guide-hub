@@ -8,25 +8,28 @@ export function eventState({ status, liveness_status }: EventState) {
   return status;
 }
 
-export function eventStateLabel(event: EventState) {
+type Translate = (key: string, fallback: string) => string;
+
+/** English without `t`, translated with it. */
+export function eventStateLabel(event: EventState, t: Translate = (_, fallback) => fallback) {
   switch (eventState(event)) {
     case 'active':
-      return 'Active';
+      return t('events.state.active', 'Active');
     case 'cancelled':
-      return 'Cancelled';
+      return t('events.state.cancelled', 'Cancelled');
     case 'postponed':
-      return 'Postponed';
+      return t('events.state.postponed', 'Postponed');
     case 'completed':
-      return 'Completed';
+      return t('events.state.completed', 'Completed');
     case 'unconfirmed':
-      return 'Unconfirmed';
+      return t('events.state.unconfirmed', 'Unconfirmed');
     case 'sold_out':
-      return 'Sold out';
+      return t('events.state.soldOut', 'Sold out');
     case 'online':
     case 'moved_online':
-      return 'Moved online';
+      return t('events.state.movedOnline', 'Moved online');
     default:
-      return event.status === 'active' ? 'Active' : undefined;
+      return event.status === 'active' ? t('events.state.active', 'Active') : undefined;
   }
 }
 
