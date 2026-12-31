@@ -78,15 +78,20 @@ const PRINT_FILES = [
       { label: 'Sheet 2 · 11 stickers', href: `${HANKY_DIR}/hanky-codes-${side}-sheet-2.pdf` },
     ],
   })),
-  {
-    id: 'pride-flags',
-    label: 'Pride flags · waving',
-    alt: 'Sheet of 24 waving pride flag stickers',
-    preview: '/downloads/pride-flags/pride-flags-preview.webp',
-    sheets: [
-      { label: 'Sheet · 24 stickers', href: '/downloads/pride-flags/pride-flags-sheet.pdf' },
-    ],
-  },
+  ...(
+    [
+      ['pride-flags', 'Pride flags · waving', 24],
+      ['queer-symbols', 'Historical queer symbols', 20],
+      ['gender-symbols', 'Gender symbols', 20],
+      ['scene-icons', 'Scene icons', 20],
+    ] as const
+  ).map(([id, label, count]) => ({
+    id,
+    label,
+    alt: `Sheet of ${count} ${label.toLowerCase()} stickers`,
+    preview: `/downloads/${id}/${id}-preview.webp`,
+    sheets: [{ label: `Sheet · ${count} stickers`, href: `/downloads/${id}/${id}-sheet.pdf` }],
+  })),
 ];
 
 const dateFormat = new Intl.DateTimeFormat('en', {
@@ -158,9 +163,9 @@ export default function AdminMarketing() {
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Die-cut stickers for FLYERALARM &ldquo;Etiketten auf A4 Bogen &ndash; Freiform&rdquo;:
-          PDF/X-4 with the &ldquo;Cutkontur&rdquo; spot colour. Hanky codes: all 26 on two sheets
-          (15 + 11). Pride flags: all 17 plus 7 repeats on one sheet. Order each sheet as its own
-          design.
+          PDF/X-4 with the &ldquo;Cutkontur&rdquo; spot colour. Hanky codes need two sheets; every
+          other set fits on one, with the most popular designs repeated to fill it. Order each sheet
+          as its own design.
         </p>
         <ul className="mt-4 grid gap-4 sm:grid-cols-2">
           {PRINT_FILES.map((set) => (

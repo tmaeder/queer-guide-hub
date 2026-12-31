@@ -163,7 +163,7 @@ describe('AdminMarketing hub', () => {
     expect(refetch).toHaveBeenCalled();
   });
 
-  it('offers the print-ready hanky and flag sticker files, and every file ships', () => {
+  it('offers the print-ready hanky, flag, symbol and scene sticker files, and every file ships', () => {
     show();
     const section = screen.getByRole('region', { name: 'Print-ready files' });
     const files = [
@@ -174,8 +174,9 @@ describe('AdminMarketing hub', () => {
         .getAllByRole('img')
         .map((img) => img.getAttribute('src')!),
     ];
-    expect(files).toHaveLength(8);
-    expect(files).toContain('/downloads/pride-flags/pride-flags-sheet.pdf');
+    expect(files).toHaveLength(14);
+    for (const set of ['pride-flags', 'queer-symbols', 'gender-symbols', 'scene-icons'])
+      expect(files).toContain(`/downloads/${set}/${set}-sheet.pdf`);
     for (const side of ['left', 'right'])
       for (const sheet of [1, 2])
         expect(files).toContain(`/downloads/hanky-codes/hanky-codes-${side}-sheet-${sheet}.pdf`);
