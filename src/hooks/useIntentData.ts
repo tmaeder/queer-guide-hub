@@ -302,8 +302,9 @@ export const HIGHLIGHT_EVENT_TYPES = ['pride', 'festival', 'fair'] as const;
 const HIGHLIGHT_HORIZON_DAYS = 60;
 const HIGHLIGHT_MAX_SPAN_DAYS = 45;
 /** Countries too large for "same country" to mean nearby: highlights stay
- *  within this many km of the city. New York otherwise showed Seattle and LA. */
-const HIGHLIGHT_RADIUS_KM: Record<string, number> = { US: 500 };
+ *  within this many km of the city. New York otherwise showed Seattle and LA,
+ *  Vancouver showed Toronto, Sydney showed Perth. */
+const HIGHLIGHT_RADIUS_KM: Record<string, number> = { US: 500, CA: 500, AU: 500 };
 
 /**
  * Prides, festivals and fairs worth travelling for, in any city.

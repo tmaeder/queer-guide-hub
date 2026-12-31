@@ -44,6 +44,83 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  farmer: 'acd758688f8f1c1ae58fddb9230e7b8d0c2e361b49bc998f96bba85d28305881',
+  'high-protocol': 'd7674dab2e8f441c37e9c5f27d308cc3f8670eb449ef89bcfd2e125dbf8922b0',
+  'hopeless-romantic': '0cb4ff010e82bf7848dbf8afe4fd44b240d803aa5cd3441fa2f2338659205f98',
+  ichinawa: '07cab2af8c9706337e2ec6467e6d4e6d9fd2d86c59c9095747a5e1feb95547ee',
+  knight: 'a8fdafc2e1ab7a8fd945036893751b36a6c07496c76a81f63584b351c672901b',
+  marionette: '5fa674f968d12f55c227c6d49e2ea34bb66b6a225dd2ac5f699749b209d06bde',
+  'morning-sex': '9ceec5c884e42cdea53d7935a44d2238fdc4132c49bb4e7a25852524a95c4160',
+  'percussion-play': '909b080cfdaa4e43b8b15b52de8fa42c2f1ec117178ebea34695083fd29ec487',
+  urinal: '6a283e070c4694b6e51ab616e10728aa65e474840c62aaecb5e096862710d2b5',
+  'don-t-ask-don-t-tell-dadt': '740280b39fafc5c11d3882f94d6f82404f24c421be53ba7faabd36da28896bd5',
+  homophile: '65ebb2564035a768991a8f70499d13b858cfcf4a2246ceaa82f37bde72db66bc',
+  'black-queer-history': '9e07a0d8c9db619cf006eb70f762a032753e7b97a8e7250d7656a1c96e41451a',
+  angel: 'e361490d89f251f0939a9fe05ee7f23f56f925bc883d05df19ee86601bbffdef',
+  shackler: '908944087625f9a9a10d8dc4454dc7396a158569a835479791952bd3ba0d8eb8',
+  'leather-daddy': '5b317f7343560f65f681609ff1eb0288719d1d19f2b077967f9c9bba31ec63ce',
+  'leather-mistress': '2f67dd90cfc09be4235b6afe4ee88cccef40cd6e16f3af3635f24e9b1d030941',
+  'cervical-cancer-screening': '4dbc830edd8fe89696d819e58969ba65785a20ff28e1bb7d0fbb4d449aa99212',
+  'fear-of-commitment': '52ec0ca1deb67987bb560d672e5e456fa74ad226f5262f86732e92a0a9dac88a',
+  'gender-responsive-budgeting': 'd1475bd22b356b49163f8b9de8977aefdef947647585f9e208f23d3d4ce32d3f',
+  kinktober: '382e7f1dbfb2dae09c3d2f85508c72ab7df0d727307a67ceef551f692033757d',
+  munch: '5e601f41906980ed4520f37773de4ee5a22fe6dd20efa32220fc4ed93a71c5b2',
+  'new-relationship-energy-nre': '28e0cd41e4885eb2227e81f02cc700a28b6cd05e915d8a0925e2bab983b58d21',
+  stonewalling: 'fb50a7a011fc59c76145481263ad60009874844c5ce4a23f5359cab09ec2ab6c',
+  'aids-memorials': 'f31bfa2be9e0f7c15fa25415c365a6c54fd3d31f96081f8172c4b78de12393b3',
+  'section-377-india': 'e356303a82e16773e36b0af2bbd296b3692479b174c770c7fefdf7bdb0a1a8ce',
+  'lgbt-history-of-germany': '6456ecbed47373815cdd5b77da37a912ecbdb61fa55e6f5d248e1f452c578022',
+  'florida-legislative-investigation-committee':
+    '72bee9e91638f4745749c02ced3372023f4221320f284c767543c0be1492451e',
+  'homosexuality-in-ancient-egypt':
+    '249aac471a29e0392133f0fa1af0a40690f6af802e81200e19061a6f9c1a4f6e',
+  'gay-liberation': '98f4b76f63b3fa341c876dad2c41d0cbcaad96cf343d39b0038e69045157e505',
+  'leather-gloves-fetish': '3df086fd785175dfcf6e26276779b869b9e3bf8ccab862785fdcadc21c5e13c6',
+  'cake-and-cunnilingus-day': 'ecdbcc6b77fdbf03b7c241220e6beefeda686f6571231d0e5b4815a7bad66699',
+  'common-knots-and-frictions-for-rope-bondage':
+    'ff43dfcb7d9b83be354eb21c9092cd0bb8b763efa099e95a9390d9c2e9aea260',
+  'facial-feminization-surgery': 'd65cf655880480edd67b5c58abf305d2b7e372a2447bd599254170c439d1630f',
+  genealogy: '9d0226cad6989ea795440825c1ca6e3f87141a1340988e1782d55b7a563603ce',
+  'hear-me-out-cake': '881d071c562037890e9976adf4c56d3e29294ce62bb8eaa72a0e527b02569e57',
+  'homosexuality-in-medieval-europe':
+    'bb0b0b49bf50c0d893d1515d40333a0dfe978d3b21fe7140456d27999fb534e8',
+  'leather-family': 'dc3277b8172a92fe858f4983edd9d635f44139f0612d0e6dff02671eee8e5fea',
+  leatherman: '8d1f051d2014c68afcb72a49acae9020fc872f4a6aa3fd00b47e7c0d7787d136',
+  'malta-declaration': '1218e685826417b05d580ab77e9725121f1bb68c52028ad11337760368664661',
+  'mental-health-parity': '0a45edbafa929ad883abedbed7a2f66ebf2b6cbfc9e1a4842de262ea44ce833e',
+  'rope-social': '98df31f0b20909302457414a660fe762a06976e253ce71ed5a44ad9e59e08da8',
+  sologamous: '352cf7482eea1e20cc4fdaf438684ce4199c6ec920c4a14027ad74fcfa9b6ce9',
+  'steak-and-a-blowjob-day': 'e70876dde8121fc30117be856526305a3f2c4666a1f9f3910afbb48ca57030e6',
+  'tasty-nightclub-raid': '4138e683438e12ddb473ae1bc8e41150ebc9b796faeadb79bf0dfd0adb409257',
+  'leather-lover': 'fb1d358a3f6e2cb5cb7fa49bab955cdfd87f00f7360b3012d7ea122832603abe',
+  leatherperson: '36d74b0a3bce4fb7cc1f662c642fe8f3982da1c656b923e6efa4c79e5542b57b',
+  priest: 'af2cccf3b1d41aa1216cc9adce3790e8a03e93295e73d37f56c485d39ef79f46',
+  'sober-kink': '07f4580219f607fd380932b9c227264cf324dbe65cf07c07ed6ff4a7f0ac8aba',
+  'anchor-partner': '78789d7985be6e16038661d35888a2551ebf086a9bf085c99641ea8379647477',
+  constellation: 'a38687abfabed52e28057e53c577e3878f24155732024790cca9135ec8a2c3d5',
+  'cowboy-fetish': 'be907380965df743bc8f58c3a8b8bf6ade368e391063c5f566f153315ca2e15b',
+  'lady-of-the-manor': '26913af4d41ad3ad464b063533a162feee171e220baafbe05208260ede537dad',
+  'long-distance-dynamic': '87a5533ea5734fc489effc8602e34d9af561be65607d1f03adb8d6436c055933',
+  'nesting-partner': '7c9780f21960dc106edb840b1983034d99493eca2dc151e1aa921cf80a53ea76',
+  'plumbing-fetish': 'efd3997b19965304066b9208f382d34566c36490ecefdc9e6870faac3a1fe1c3',
+  'pony-play': '38d8d4a75b0842057bc6b971ea8460d15fb9853e19550e064492e4fc727173be',
+  'satellite-partner': 'caee818d3e877cfb7b1c5a3d1021ea5648499d18676bd71c71629ec837efd155',
+  slasher: '3c4e0d986b4f5d4ea428ca195ef3c6463b2122f623d30d75615ce11a9288c90c',
+  wizard: 'e50596c0ad2a557f4e537156cdbd17b4d5ecbe100a1225f8082d9ab3ee162400',
+  zucchini: 'b198223016a4ce3cda80e8e6ad34c696a39a8820c5202e3894d7cf494e9b570f',
+  'aftercare-buddy': '9f033c3d4e4b744375ed2d6b5468993b73ad448bd746923d28b7cbd7110e5e75',
+  bootblack: 'be9383a5469f6b6783213f73bdd25a1ea75a81904073dd6a5fea85673a407219',
+  'cowboy-cowgirl': 'c792c23e6c75a8324d676a93b233d67e43af743601ca36118fb9a606f4b8bfca',
+  'domestic-service-sub': 'ad78078c91dbbcf425d3fb3e6279b1abfdf94c83779ec994610ba271a7f9d58a',
+  'escape-artist': '2287feca3681eb2a45f5547d4316d50384beda2a2c0cc7382c557d0227c09008',
+  'ownership-kink': '9e150d6c2bf4aca23f7e91e2b81e6b3f35976306ba548f0dc277ed1cc5672a64',
+  sovereign: '903edb9a44fe5cc42f6ab73c3d6062e4b20d9c7c8c657f86404e1ea552b957dc',
+  'bottom-surgery': '13b6f241de2077f52aa46cb20ef5fce7cec42f6801c4f36ffe4b45b7723e2aee',
+  'breast-reduction': '04e2391a8e8f9ed652eaa1d3e14fa25ce84677573887168f0b746463b69f4533',
+  'breast-self-examination': '6004d0ad3a7af61dd73f671400de686a17924cda122778de291099012df6befc',
+  'cuddle-buddy': '89ad2472a1e11af129adbc0ef99841aa92a47638f1ce44aeeba1bc85d309f12a',
+  'kindred-spirit': 'a76d70e701a0d3892ac91f629eefc970ffa0049dbf9d1a502266fe355090102f',
+  vegansexual: 'aec9895350decd33af2dc4f0465b14a7c60c73265791c90f38b580c42ffb3771',
   exclusive: '027c8fda5d9dbce032ae14fa9911056b540c51bf550e6ad06a94997ae2d36b80',
   romantic: '19124e33215d0fc895dbc8005f9d2ae2689c0432da304637375a278036d738ff',
   soulmate: '5f9d6bd8edd95ac0be21c910a3f2fe9bff5b3514b5eaa3a8f43026ae5f2cd3fc',
@@ -357,8 +434,36 @@ const removedEnvato = [
   'workplace-discrimination',
 ] as const;
 
-// Previously excluded new source files: 17 Envato, 42 Pexels and one Commons file.
-const separatelyExcluded = [
+const replacementDigests: Readonly<Record<string, string>> = {
+  'aftercare-room': '16e81f4d3316178025d0b96c5ed431da0538d3baa9f3425d2ee256209148e5c0',
+  aquaphilia: '9ea71ee767da1a00bfd095acab2f9959affbe7de4dd284ff33c0e83c157ee356',
+  'boot-fetish': 'e8ca0b7f38bf399df9c3b9add058ee6e946bbfdf2a78b78012a6cf7eb1cded24',
+  'chain-bondage': '365b1f201550cb5b94f4fec7cf7997f1aed533cc842384a4219dfb99528125d0',
+  'cigarette-top': '6ddd61d6ef1112041db42bcee9420703267d952e1f99d26002d8d3e8ee79a67b',
+  dandy: 'ed330ccfd4ce1985918c1c51b998ae675b62a2e711b4a5d85b2a6c112c15f1f3',
+  'decorative-rope': 'af0ac454be8057195059cde54bee0dbe35028f5e38c7e448d53ba8600a12598c',
+  decriminalization: '6e900228ddd13ffc9caa9468e893fa22ee86672ce959899597c7d056f68ac92e',
+  hermit: 'a5c0454427efd1c13540af63204e2b2f47d05ede4f715aecd9ad78b11e35f8b7',
+  'lavender-marriage': '00b6f01f48aed318c8c3b56bf42326ac5d483766f0f769010407480f2f583055',
+  'leather-fetish': '18207904560f15869505369950ecfea98c643caa1f2decec62b3c3d04dae12f2',
+  robot: '23c7ecd7d05d85490f7e42a278d8ade11f9ac7ca8d31fa43bdeb29c4c4b32673',
+  'rope-jam': '255b87fc6e673e28ae993897701b41e64627a1cd92fffaf1945fa7182d1277cb',
+  'wet-room': '3a54b6f13e64f8b50adce688179f7ee3f32a73a215a750615ca2c0afde88e806',
+  'white-knight': 'd883e8fb7d19082381127920867a1562e5f081ef974f333bd86d72ff21d31c31',
+  'fear-of-intimacy': '2b2ad82c06df6132843a5591ed0a11de771cd1e8fc94da7f65dace0e29b266e0',
+  'menorrhagia-heavy-periods': 'fc7f566a228a569ade22f503ec657807dcbbcd86ca2b95d47963b98d8d7c47df',
+  'safety-shears': '8985822b803f77bcc86a15d9cd68d62a0ed18cf0edd8cd1e19e22699501ed897',
+  handfasted: '38366b123655fd9c83de3d04997052ec5ef6dd5441e82bb523db5fec02723bec',
+  'key-jewellery': 'f8e6cd474accbf76c4a9636b7c4e4616fc9dfa4eb4ada4cfe9048f23333754bd',
+  'phone-sex': 'ce4e5403fe419f461eb09af07d459247781f4d41230a624a27408eb994579a98',
+  intimate: '21fc4f26db1480c626f827147e7c715975386295e48befbce63f20f5757f1751',
+  lover: '5aa6f801618e17bb30827870a7db38b2bfc39ff3bfd263b96bf7bb3b61f3df80',
+};
+
+const held = new Set<string>(HELD_KNOWLEDGE_COVERS);
+// Previously excluded source assets and Envato-only assets remain out of the public tree.
+const sourceExcluded = new Set<string>([
+  'angel',
   'auralism',
   'auralist',
   'boot-licking',
@@ -389,6 +494,8 @@ const separatelyExcluded = [
   'human-ashtray',
   'katoptronophilia',
   'lavender-scare',
+  'leather-daddy',
+  'leather-mistress',
   'lesbian-feminism',
   'melolagnia',
   'minority-stress',
@@ -410,6 +517,7 @@ const separatelyExcluded = [
   'section-28',
   'self-efficacy',
   'sensory-play',
+  'shackler',
   'shaving',
   'testosterone-replacement-therapy',
   'theanine',
@@ -419,22 +527,30 @@ const separatelyExcluded = [
   'white-night-riots',
   'wireplay',
   'xylophilia',
-] as const;
-const excluded = new Set<string>(separatelyExcluded);
-
-const held = new Set<string>(HELD_KNOWLEDGE_COVERS);
-const activeAdditions = Object.entries(candidateDigests).filter(([slug]) => !held.has(slug) && !excluded.has(slug));
+]);
+const activeAdditions = Object.entries(candidateDigests).filter(
+  ([slug]) => !held.has(slug) && !sourceExcluded.has(slug),
+);
 
 describe('Knowledge article photos', () => {
   it('excludes the exact release-held entries from every public cover registry', () => {
     expect(held.size).toBe(72);
     for (const slug of held) {
       expect(candidateDigests[slug as keyof typeof candidateDigests], slug).toBeDefined();
-      expect(ARTICLE_PHOTOS[slug], slug).toBeUndefined();
+      const digest = replacementDigests[slug];
+      if (digest) {
+        const file = `articles/${slug}-${digest.slice(0, 10)}`;
+        expect(ARTICLE_PHOTOS[slug]?.file, slug).toBe(file);
+        const bytes = readFileSync(`public/images/knowledge/${file}.webp`);
+        expect(createHash('sha256').update(bytes).digest('hex'), slug).toBe(digest);
+        expect(Object.values(candidateDigests)).not.toContain(digest);
+      } else {
+        expect(ARTICLE_PHOTOS[slug], slug).toBeUndefined();
+      }
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 7);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 73 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
@@ -449,16 +565,6 @@ describe('Knowledge article photos', () => {
       }
     }
   });
-  it('keeps all sixty separately excluded source files and their registry entries absent', () => {
-    expect(excluded.size).toBe(60);
-    for (const slug of excluded) {
-      expect(candidateDigests[slug as keyof typeof candidateDigests], slug).toBeDefined();
-      expect(ARTICLE_PHOTOS[slug], slug).toBeUndefined();
-      expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
-      expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
-      expect(existsSync(`public/images/knowledge/articles/${slug}.webp`), slug).toBe(false);
-    }
-  });
   it('keeps unverified assets out of the public cover registry and candidate tree', () => {
     for (const slug of pendingRights) {
       expect(ARTICLE_PHOTOS[slug], slug).toBeUndefined();
@@ -467,10 +573,25 @@ describe('Knowledge article photos', () => {
       expect(existsSync(`public/images/knowledge/articles/${slug}.webp`), slug).toBe(false);
     }
     expect(Object.keys(ARTICLE_PHOTOS).length + Object.keys(OBSERVANCE_PHOTOS).length).toBe(
-      25 + activeAdditions.length,
+      25 + activeAdditions.length + Object.keys(replacementDigests).length,
     );
   });
-  it('checks the exact candidate WebP for each retained additional article', () => {
+  it('keeps the exact 64 source exclusions out of the public registry and source tree', () => {
+    expect(sourceExcluded.size).toBe(64);
+    for (const slug of sourceExcluded) {
+      expect(candidateDigests[slug as keyof typeof candidateDigests], slug).toBeDefined();
+      expect(held.has(slug), slug).toBe(false);
+      expect(ARTICLE_PHOTOS[slug], slug).toBeUndefined();
+      expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
+      expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
+      expect(existsSync(`public/images/knowledge/articles/${slug}.webp`), slug).toBe(false);
+    }
+    const stock = [...Object.values(ARTICLE_PHOTOS), ...Object.values(OBSERVANCE_PHOTOS)]
+      .filter((photo) => photo !== undefined)
+      .filter((photo) => new URL(photo.source).hostname === 'app.envato.com');
+    expect(stock).toEqual([]);
+  });
+  it('serves the exact approved WebP for each additional article', () => {
     for (const [slug, digest] of activeAdditions) {
       expect(ARTICLE_PHOTOS[slug]?.file).toBe('articles/' + slug);
       const bytes = readFileSync(`public/images/knowledge/articles/${slug}.webp`);
@@ -501,7 +622,8 @@ describe('Knowledge article photos', () => {
         expect(source.pathname).toMatch(/^\/photo\/(?:[^/]+-)?\d+\/$/);
         expect(photo.credit).toContain('Pexels');
       } else if (source.hostname === 'app.envato.com') {
-        throw new Error('Envato sources must remain outside the public cover registry');
+        expect(source.pathname).toMatch(/^\/photos\/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/);
+        expect(photo.credit).toContain('Envato Elements');
       } else if (source.hostname === 'unsplash.com') {
         expect(source.pathname).toMatch(/^\/photos\/[A-Za-z0-9_-]+$/);
         expect(photo.credit).toContain('Unsplash');
