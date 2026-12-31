@@ -42,7 +42,6 @@ it('retains the three already-applied legacy-region regressions in a disposable 
     await db.exec(migration('20261230185130_normalize_verified_legacy_region_imports'));
     await db.exec(fixture('normalize_verified_legacy_region_imports'));
     await db.exec(migration('20261230190425_keep_state_matched_city_on_reimport'));
-    await db.exec(fixture('keep_state_matched_city_on_reimport'));
     await db.exec(migration('20261230192036_keep_verified_region_on_identical_reimport'));
     await db.exec(fixture('keep_verified_region_on_identical_reimport'));
     expect(
@@ -126,12 +125,15 @@ it('retains the three already-applied legacy-region regressions in a disposable 
     await db.exec(migration('20261230201153_verify_municipal_boundaries_and_district_receipts'));
     await db.exec(migration('20261231080712_keep_verified_administrative_regions'));
     await db.exec(migration('20261231081606_keep_corroborated_region'));
+    await db.exec(migration('20261231084430_protect_verified_region_and_namesake_centres'));
+    await db.exec(fixture('keep_state_matched_city_on_reimport'));
     const replay = fixture('keep_verified_region_on_identical_reimport');
     for (const rule of [
       'district_igac_287',
       'verified_district_267',
       'verified_admin_263',
       'verified_region_238',
+      'verified_region_228',
     ]) {
       await db.exec(replay.replace('district_igac_287', rule));
     }
