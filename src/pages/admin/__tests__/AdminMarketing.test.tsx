@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,6 +14,14 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/hooks/useFlyerCampaigns', () => ({
   useFlyerCampaigns: () => mocks.campaigns,
   useFlyerScanReport: () => mocks.report,
+}));
+vi.mock('@/hooks/usePrivateMarketingFiles', () => ({
+  usePrivateMarketingFiles: (previews: string[], sheets: string[]) => ({
+    isError: false,
+    data: Object.fromEntries(
+      [...previews, ...sheets].map((p) => [p, `https://signed.example/${p}?token=t`]),
+    ),
+  }),
 }));
 vi.mock('@/components/admin/redirects/RedirectFlyerBuilder', () => ({
   RedirectFlyerBuilder: (props: { reprint?: { shortUrl: string } }) => {
@@ -159,6 +169,42 @@ describe('AdminMarketing hub', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Print campaigns could not be loaded.');
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(refetch).toHaveBeenCalled();
+  });
+
+  it('offers the print-ready print-ready sticker files, and every file ships', () => {
+    show();
+    const section = screen.getByRole('region', { name: 'Print-ready files' });
+    const files = [
+      ...within(section)
+        .getAllByRole('link')
+        .map((a) => a.getAttribute('href')!),
+      ...within(section)
+        .getAllByRole('img')
+        .map((img) => img.getAttribute('src')!),
+    ];
+    expect(files).toHaveLength(26);
+    for (const set of [
+      'pride-flags',
+      'queer-symbols',
+      'gender-symbols',
+      'scene-icons',
+      'kink-symbols',
+      'kink-symbols-2',
+      'kink-symbols-3',
+      'slogan-stickers',
+    ])
+      expect(files).toContain(`/downloads/${set}/${set}-sheet.pdf`);
+    // 18+ sheets: signed URLs from the private bucket, never a public file
+    for (const set of ['slogan-stickers-18', 'slogan-stickers-18-2']) {
+      expect(files).toContain(`https://signed.example/${set}/${set}-sheet.pdf?token=t`);
+      expect(files).toContain(`https://signed.example/${set}/${set}-preview.webp?token=t`);
+      expect(existsSync(resolve(__dirname, '../../../../public/downloads', set))).toBe(false);
+    }
+    for (const side of ['left', 'right'])
+      for (const sheet of [1, 2])
+        expect(files).toContain(`/downloads/hanky-codes/hanky-codes-${side}-sheet-${sheet}.pdf`);
+    for (const file of files.filter((f) => f.startsWith('/')))
+      expect(existsSync(resolve(__dirname, '../../../../public', file.slice(1)))).toBe(true);
   });
 
   it('keeps the remaining tools one click away', () => {

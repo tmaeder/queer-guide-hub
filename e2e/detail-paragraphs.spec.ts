@@ -61,12 +61,10 @@ const SPLIT_CASES = [
     first: 'named after Spanish composer and author Federico Chueca.',
     second: 'It is located in the administrative ward',
   },
-  {
-    path: '/venue/omaha-public-library-benson-branch',
-    why: 'CRLF row — `[ \\t]*` does not match `\\r`, so before the fix every lookbehind arm saw `\\r` and never fired on the 61 of 189 CRLF venue rows',
-    first: 'Hours: Monday-Thursday 9am-8pm',
-    second: 'Friday-Saturday 9am-5pm',
-  },
+  // The CRLF case (was /venue/omaha-public-library-benson-branch) is gone: no
+  // public venue or event row carries CRLF any more, and that venue now sits
+  // behind the directory evidence hold (404 to crawlers). CRLF normalisation
+  // stays covered by functions/_lib/detailParagraphs.test.ts.
   {
     // Was /tags/prep. That tag is now publication_role='utility' — demoted by
     // the correctness-first gate for want of an authoritative source — so it
@@ -135,7 +133,8 @@ test.describe('@smoke crawler detail pages keep their paragraphs', () => {
    * success. Assert the coverage itself.
    */
   test('the fingerprint table still covers every split arm', () => {
-    expect(SPLIT_CASES.length).toBeGreaterThanOrEqual(5);
+    // 4, not 5: the CRLF arm moved to the unit test (see the table above).
+    expect(SPLIT_CASES.length).toBeGreaterThanOrEqual(4);
     expect(new Set(SPLIT_CASES.map((c) => c.path.split('/')[1])).size).toBeGreaterThanOrEqual(4);
   });
 });
