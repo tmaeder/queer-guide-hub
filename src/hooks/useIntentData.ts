@@ -313,6 +313,7 @@ export function useHighlightEvents({
     queryKey: [
       'intent-highlights',
       user?.id ?? 'anon',
+      countryId ?? null,
       startMs,
       endMs,
       limit,
@@ -336,12 +337,13 @@ export function useHighlightEvents({
         .is('parent_event_id', null)
         .not('liveness_status', 'in', '(dead,cancelled,dead_link)')
         .in('event_type', [...HIGHLIGHT_EVENT_TYPES]);
-      const { data, error } = await applyInterests(base, interests)
+      // Scoped to the visitor's country. One worldwide page re-ranked by city
+      // filled Zürich's highlights with Miami, Bangkok and Provincetown.
+      const scoped = countryId ? base.eq('country_id', countryId) : base;
+      const { data, error } = await applyInterests(scoped, interests)
         .lte('start_date', end.toISOString())
         .or(endsAtOrAfter(start.toISOString()))
         .order('start_date', { ascending: true })
-        // ponytail: one worldwide page, then ranked; a city's own festival past the
-        // first 40 worldwide is missed. Add a city-scoped query if that shows up.
         .limit(40);
       if (error) throw error;
       // A "festival" running for months is a listing artefact (one source
@@ -355,7 +357,7 @@ export function useHighlightEvents({
       return rows;
     },
     // Ranking reads the current city, which is deliberately not in the key:
-    // the worldwide list is the same for every city.
+    // the country list is the same for every city in it.
     select: (rows) => sortHighlights(rows, cityId, countryId).slice(0, limit),
   });
 }
