@@ -2111,4 +2111,59 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
   },
+
+  farmer: {
+    file: 'articles/farmer',
+    alt: 'Wide-brimmed hat on a hay bale in a harvested field',
+    source: 'https://www.pexels.com/photo/14214607/',
+    credit: 'Igor Kocka · Pexels · WebP rendition',
+  },
+  'high-protocol': {
+    file: 'articles/high-protocol',
+    alt: 'Formal place setting with a folded napkin and glass',
+    source: 'https://www.pexels.com/photo/17110942/',
+    credit: 'Ihsan Adityawarman · Pexels · WebP rendition',
+  },
+  'hopeless-romantic': {
+    file: 'articles/hopeless-romantic',
+    alt: 'White rose resting on a wax-sealed envelope',
+    source: 'https://www.pexels.com/photo/4491568/',
+    credit: 'Katie Goertzen · Pexels · WebP rendition',
+  },
+  ichinawa: {
+    file: 'articles/ichinawa',
+    alt: 'A single length of natural fibre rope against white',
+    source: 'https://www.pexels.com/photo/4554334/',
+    credit: 'Engin Akyurt · Pexels · WebP rendition',
+  },
+  knight: {
+    file: 'articles/knight',
+    alt: 'Rows of polished metal helmets in an armoury',
+    source: 'https://www.pexels.com/photo/15301240/',
+    credit: 'Jürgen Knappitsch · Pexels · WebP rendition',
+  },
+  marionette: {
+    file: 'articles/marionette',
+    alt: 'Wooden marionettes suspended by strings',
+    source: 'https://www.pexels.com/photo/34034849/',
+    credit: 'Tahir Xəlfəquliyev · Pexels · WebP rendition',
+  },
+  'morning-sex': {
+    file: 'articles/morning-sex',
+    alt: 'Morning sunlight falling across an unmade bed',
+    source: 'https://www.pexels.com/photo/41340969/',
+    credit: 'Dương Nhân · Pexels · WebP rendition',
+  },
+  'percussion-play': {
+    file: 'articles/percussion-play',
+    alt: 'A pair of drumsticks on a snare drum',
+    source: 'https://www.pexels.com/photo/8198071/',
+    credit: 'RDNE Stock project · Pexels · WebP rendition',
+  },
+  urinal: {
+    file: 'articles/urinal',
+    alt: 'Row of white porcelain urinals in an empty tiled restroom',
+    source: 'https://www.pexels.com/photo/38321075/',
+    credit: 'Ramon Karolan · Pexels · WebP rendition',
+  },
 };

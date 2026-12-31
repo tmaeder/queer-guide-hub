@@ -44,6 +44,15 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  farmer: 'acd758688f8f1c1ae58fddb9230e7b8d0c2e361b49bc998f96bba85d28305881',
+  'high-protocol': 'd7674dab2e8f441c37e9c5f27d308cc3f8670eb449ef89bcfd2e125dbf8922b0',
+  'hopeless-romantic': '0cb4ff010e82bf7848dbf8afe4fd44b240d803aa5cd3441fa2f2338659205f98',
+  ichinawa: '07cab2af8c9706337e2ec6467e6d4e6d9fd2d86c59c9095747a5e1feb95547ee',
+  knight: 'a8fdafc2e1ab7a8fd945036893751b36a6c07496c76a81f63584b351c672901b',
+  marionette: '5fa674f968d12f55c227c6d49e2ea34bb66b6a225dd2ac5f699749b209d06bde',
+  'morning-sex': '9ceec5c884e42cdea53d7935a44d2238fdc4132c49bb4e7a25852524a95c4160',
+  'percussion-play': '909b080cfdaa4e43b8b15b52de8fa42c2f1ec117178ebea34695083fd29ec487',
+  urinal: '6a283e070c4694b6e51ab616e10728aa65e474840c62aaecb5e096862710d2b5',
   'don-t-ask-don-t-tell-dadt': '740280b39fafc5c11d3882f94d6f82404f24c421be53ba7faabd36da28896bd5',
   homophile: '65ebb2564035a768991a8f70499d13b858cfcf4a2246ceaa82f37bde72db66bc',
   'black-queer-history': '9e07a0d8c9db619cf006eb70f762a032753e7b97a8e7250d7656a1c96e41451a',
@@ -472,7 +481,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 73);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
