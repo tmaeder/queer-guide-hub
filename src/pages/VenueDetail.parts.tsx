@@ -597,7 +597,7 @@ export type VenueContactAction = { kind: 'phone' | 'website'; href: string };
 
 /** The most direct verified contact route: phone, then a live website. Emails are backend-only. */
 export function venueContactAction(
-  venue: Pick<VenueWithRelations, 'phone' | 'website' | 'url_status'>,
+  venue: Pick<VenueWithRelations, 'phone' | 'email' | 'website' | 'url_status'>,
 ): VenueContactAction | null {
   const tel = formatPhoneHref(venue.phone);
   if (tel) return { kind: 'phone', href: tel };
