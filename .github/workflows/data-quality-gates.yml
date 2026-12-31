@@ -75,6 +75,13 @@ jobs:
         if: ${{ !cancelled() && env.SUPABASE_URL != '' && env.SUPABASE_SERVICE_ROLE_KEY != '' }}
         run: node scripts/check-profile-column-grants.mjs
 
+      # Entity emails (venues/organizations/hotels) are backend-only. Same failure mode
+      # as profiles: a table-level grant re-exposes them; a missing column grant breaks
+      # every select that names the new column.
+      - name: anon cannot read venue/organisation/hotel emails
+        if: ${{ !cancelled() && env.SUPABASE_URL != '' && env.SUPABASE_SERVICE_ROLE_KEY != '' }}
+        run: node scripts/check-entity-email-grants.mjs
+
       # Stock ALTER DEFAULT PRIVILEGES also grants EXECUTE on every new FUNCTION to anon —
       # how 97 admin/cron RPCs became anon-callable (20260822100000). The database cannot
       # be made fail-closed here: ALTER DEFAULT PRIVILEGES cannot subtract the built-in
