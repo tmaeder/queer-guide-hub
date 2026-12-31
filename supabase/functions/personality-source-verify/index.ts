@@ -45,6 +45,8 @@ import {
   usableSourceUrl,
 } from '../_shared/personality-grounding.ts'
 
+import { applyOnce } from './confirmed-apply.ts'
+
 const CALLER = 'personality-source-verify'
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
 const STRONG_MODEL = 'gpt-4.1'
@@ -260,6 +262,7 @@ Deno.serve(async (req) => {
   const results: unknown[] = []
   const tally: Record<string, number> = {}
   let llmFailures = 0
+  let changed = 0
   for (const c of candidates) {
     let out: Outcome
     try {
@@ -268,22 +271,26 @@ Deno.serve(async (req) => {
     } catch (e) {
       // Provider outage is not evidence about the person: record nothing.
       results.push({ id: c.id, name: c.name, state: 'error', detail: String((e as Error).message ?? e) })
+      tally.error = (tally.error ?? 0) + 1
       if (++llmFailures >= 3) break
       continue
     }
     if (!dryRun) {
-      const { error: applyErr } = await supabase.rpc('personality_source_verify_apply', {
-        p_id: c.id, p_result: { ...out, fingerprint: c.fingerprint },
-      })
-      if (applyErr) {
-        out = { state: 'unsupported', detail: `apply refused: ${applyErr.message}` }
-        await supabase.rpc('personality_source_verify_apply', {
-          p_id: c.id, p_result: { state: out.state, detail: out.detail, fingerprint: c.fingerprint },
+      const disposition = await applyOnce(out.state, () =>
+        supabase.rpc('personality_source_verify_apply', {
+          p_id: c.id, p_result: { ...out, fingerprint: c.fingerprint },
         })
+      )
+      if (disposition === 'applied') changed++
+      else {
+        out = {
+          state: disposition === 'refused' ? 'apply_refused' : 'apply_unknown',
+          detail: disposition === 'refused' ? 'guarded apply refused' : 'guarded apply outcome unknown',
+        }
       }
     }
     tally[out.state] = (tally[out.state] ?? 0) + 1
     results.push({ id: c.id, name: c.name, ...out })
   }
-  return jsonResponse({ success: true, dry_run: dryRun, processed: results.length, tally, results }, 200, req)
+  return jsonResponse({ success: true, dry_run: dryRun, processed: results.length, examined: results.length, changed, tally, results }, 200, req)
 })

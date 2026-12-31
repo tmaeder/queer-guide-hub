@@ -31,6 +31,7 @@ export const CORE_EN_KEYS = [
   'breadcrumb',
   'common',
   'errorToast',
+  'events.state',
   'footer',
   'header',
   'help',

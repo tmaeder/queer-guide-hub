@@ -60,10 +60,10 @@ function PagePreview({ url }: { url: string }) {
           src={image}
           alt=""
           loading="lazy"
-          className="size-16 shrink-0 rounded-badge object-contain"
+          className="h-auto w-auto max-h-16 max-w-20 shrink-0 self-start rounded-badge"
         />
       )}
-      <span className="min-w-0 text-xs">
+      <span className="min-w-0 break-words text-xs">
         <span className="block font-semibold">{title || 'Untitled page'}</span>
         {description && (
           <span className="line-clamp-2 block text-muted-foreground">{description}</span>
