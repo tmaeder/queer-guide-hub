@@ -11932,6 +11932,25 @@
       "messageOk": "Tamanho suficiente. Detalhes ajudam.",
       "messageMin": "Pelo menos {{n}} caracteres.",
       "submit": "Enviar mensagem"
+    },
+    "line": {
+      "support": {
+        "label": "Suporte",
+        "goes": "Sua conta ou algo que você não encontra no site."
+      },
+      "partnerships": {
+        "label": "Parcerias",
+        "goes": "Imprensa, locais, organizações ou patrocínio."
+      },
+      "other": {
+        "label": "Outro assunto",
+        "goes": "Tudo o que as duas linhas acima não cobrem."
+      }
+    },
+    "elsewhere": {
+      "legal": {
+        "cta": "Informações legais"
+      }
     }
   }
 }

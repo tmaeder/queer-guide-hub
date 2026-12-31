@@ -11899,6 +11899,25 @@
       "messageOk": "Long enough. Detail helps.",
       "messageMin": "At least {{n}} characters.",
       "submit": "Send message"
+    },
+    "line": {
+      "support": {
+        "label": "Support",
+        "goes": "Your account or something on the site you cannot find."
+      },
+      "partnerships": {
+        "label": "Partnerships",
+        "goes": "Press, venues, organisations, or sponsorship."
+      },
+      "other": {
+        "label": "Something else",
+        "goes": "Anything the two lines above do not cover."
+      }
+    },
+    "elsewhere": {
+      "legal": {
+        "cta": "Legal hub"
+      }
     }
   }
 }

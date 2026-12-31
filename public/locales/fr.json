@@ -11936,6 +11936,25 @@
       "messageOk": "Assez long. Les détails aident.",
       "messageMin": "Au moins {{n}} caractères.",
       "submit": "Envoyer le message"
+    },
+    "line": {
+      "support": {
+        "label": "Assistance",
+        "goes": "Ton compte ou quelque chose que tu ne trouves pas sur le site."
+      },
+      "partnerships": {
+        "label": "Partenariats",
+        "goes": "Presse, lieux, organisations ou parrainage."
+      },
+      "other": {
+        "label": "Autre chose",
+        "goes": "Tout ce que les deux lignes ci-dessus ne couvrent pas."
+      }
+    },
+    "elsewhere": {
+      "legal": {
+        "cta": "Informations légales"
+      }
     }
   }
 }

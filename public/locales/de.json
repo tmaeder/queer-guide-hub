@@ -11932,6 +11932,25 @@
       "messageOk": "Lang genug. Einzelheiten helfen.",
       "messageMin": "Mindestens {{n}} Zeichen.",
       "submit": "Nachricht senden"
+    },
+    "line": {
+      "support": {
+        "label": "Hilfe",
+        "goes": "Dein Konto oder etwas auf der Seite, das du nicht findest."
+      },
+      "partnerships": {
+        "label": "Partnerschaften",
+        "goes": "Presse, Locations, Organisationen oder Sponsoring."
+      },
+      "other": {
+        "label": "Etwas anderes",
+        "goes": "Alles, was nicht zu den zwei Linien oben passt."
+      }
+    },
+    "elsewhere": {
+      "legal": {
+        "cta": "Rechtliches"
+      }
     }
   }
 }

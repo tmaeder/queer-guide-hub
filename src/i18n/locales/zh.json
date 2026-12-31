@@ -11932,6 +11932,25 @@
       "messageOk": "长度足够。细节会有帮助。",
       "messageMin": "至少 {{n}} 个字符。",
       "submit": "发送消息"
+    },
+    "line": {
+      "support": {
+        "label": "支持",
+        "goes": "你的账号，或在网站上找不到的内容。"
+      },
+      "partnerships": {
+        "label": "合作",
+        "goes": "媒体、场所、组织或赞助。"
+      },
+      "other": {
+        "label": "其他",
+        "goes": "以上两条线路未涵盖的内容。"
+      }
+    },
+    "elsewhere": {
+      "legal": {
+        "cta": "法律信息"
+      }
     }
   }
 }

@@ -11932,6 +11932,25 @@
       "messageOk": "Abbastanza lungo. I dettagli aiutano.",
       "messageMin": "Almeno {{n}} caratteri.",
       "submit": "Invia messaggio"
+    },
+    "line": {
+      "support": {
+        "label": "Assistenza",
+        "goes": "Il tuo account o qualcosa che non trovi sul sito."
+      },
+      "partnerships": {
+        "label": "Collaborazioni",
+        "goes": "Stampa, locali, organizzazioni o sponsorizzazioni."
+      },
+      "other": {
+        "label": "Altro",
+        "goes": "Tutto ciò che non rientra nelle due linee sopra."
+      }
+    },
+    "elsewhere": {
+      "legal": {
+        "cta": "Informazioni legali"
+      }
     }
   }
 }

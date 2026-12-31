@@ -11932,6 +11932,25 @@
       "messageOk": "길이는 충분합니다. 자세할수록 도움이 됩니다.",
       "messageMin": "{{n}}자 이상.",
       "submit": "메시지 보내기"
+    },
+    "line": {
+      "support": {
+        "label": "지원",
+        "goes": "계정 문제나 사이트에서 찾지 못한 것."
+      },
+      "partnerships": {
+        "label": "제휴",
+        "goes": "언론, 장소, 단체, 후원 관련."
+      },
+      "other": {
+        "label": "기타",
+        "goes": "위 두 노선에 해당하지 않는 내용."
+      }
+    },
+    "elsewhere": {
+      "legal": {
+        "cta": "법적 정보"
+      }
     }
   }
 }
