@@ -77,7 +77,7 @@ export function DiscoveryPhotoCard({
   return (
     <LocalizedLink
       to={item.href}
-      className="group block min-w-0 rounded-container bg-surface-container p-2 no-underline transition-colors hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group flex flex-col min-w-0 rounded-container bg-surface-container p-2 no-underline transition-colors hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="relative overflow-hidden rounded-element">
         <Image
@@ -100,7 +100,7 @@ export function DiscoveryPhotoCard({
           </span>
         )}
       </div>
-      <div className="pb-2 pt-2 [overflow-wrap:anywhere] sm:px-2 sm:pt-4">
+      <div className="flex flex-1 flex-col justify-evenly pb-2 pt-2 [overflow-wrap:anywhere] sm:px-2 sm:pt-4">
         <div className="flex items-start justify-between gap-2">
           <h3 className="min-w-0 [overflow-wrap:anywhere] text-15 font-bold leading-tight sm:text-title">
             {item.name}

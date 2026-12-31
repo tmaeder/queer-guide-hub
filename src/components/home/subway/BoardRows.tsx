@@ -31,7 +31,7 @@ function BoardCard({ row, locale }: { row: NearYouRow; locale: string }) {
         fallbackKey={row.id}
         sizes="(min-width: 1024px) 30vw, 50vw"
       />
-      <span className="flex flex-col items-start gap-1 p-2.5 sm:p-4 max-[360px]:p-2">
+      <span className="flex grow flex-col items-start justify-evenly gap-1 p-2.5 sm:p-4 max-[360px]:p-2">
         {row.kind === 'event' && date && row.startDate ? (
           <time
             className="transit-marker rounded-badge bg-track-blue px-2 py-1 text-xs font-bold leading-none tabular-nums text-black"
@@ -46,7 +46,9 @@ function BoardCard({ row, locale }: { row: NearYouRow; locale: string }) {
         ) : (
           row.kind !== 'event' && <RouteBullet type={row.kind} size={28} decorative />
         )}
-        <span className="break-words text-15 font-bold leading-tight">{row.title}</span>
+        <span className="break-words text-15 font-bold leading-tight sm:text-body-lg">
+          {row.title}
+        </span>
         {row.via && ' '}
         {row.via && (
           <span className="break-words text-13 leading-tight text-muted-foreground">{row.via}</span>

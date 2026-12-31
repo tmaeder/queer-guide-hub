@@ -7,6 +7,7 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { inlineEntryCss } from './scripts/vite/inline-entry-css.ts';
+import { knowledgeCoverReleaseHold } from './scripts/vite/knowledge-cover-release-hold.ts';
 import { startupChunk } from './scripts/vite/startup-chunk.ts';
 import { enLocaleSplit } from './scripts/vite/en-locale-split.ts';
 import { CORE_EN_KEYS } from './src/i18n/coreNamespaces.ts';
@@ -218,6 +219,7 @@ export default defineConfig(({ mode }) => ({
     tailwindcss(),
     cfRocketLoaderBypass(),
     emitBuildIdFile(),
+    knowledgeCoverReleaseHold(),
     injectBuildIdMeta(),
     inlineEntryCss(),
     enLocaleSplit({

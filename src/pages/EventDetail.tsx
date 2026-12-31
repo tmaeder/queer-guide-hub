@@ -570,7 +570,7 @@ export default function EventDetail() {
             ? localizedField(tourDeparture.title, tourDeparture.title_i18n, i18n.language)
             : localizedField(event.title, event.title_i18n as I18nMap, i18n.language)
         }
-        status={eventStatusLabel(event)}
+        status={eventStatusLabel(event, t)}
         tags={
           <EventMasthead
             event={event}

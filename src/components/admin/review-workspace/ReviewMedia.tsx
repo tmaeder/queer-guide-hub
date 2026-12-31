@@ -10,10 +10,6 @@ const initials = (name: string) =>
     .map((part) => part[0]?.toUpperCase() ?? '')
     .join('') || '?';
 
-/**
- * Fixed-size square image with an initials fallback. The size never depends on the file, so a
- * list or card keeps its rhythm whether the image loads, fails or is missing.
- */
 export function ReviewThumb({
   src,
   name,
@@ -25,7 +21,22 @@ export function ReviewThumb({
   size?: 'sm' | 'md';
   className?: string;
 }) {
-  const [broken, setBroken] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string>();
+  if (src && src !== failedSrc) {
+    return (
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        className={cn(
+          'h-auto w-auto shrink-0 rounded-element',
+          size === 'md' ? 'max-h-14 max-w-14' : 'max-h-8 max-w-8',
+          className,
+        )}
+        onError={() => setFailedSrc(src)}
+      />
+    );
+  }
   const box = size === 'md' ? 'size-14' : 'size-8';
   return (
     <span
@@ -37,15 +48,6 @@ export function ReviewThumb({
       )}
     >
       {initials(name)}
-      {src && !broken && (
-        <img
-          src={src}
-          alt=""
-          loading="lazy"
-          className="absolute inset-0 size-full bg-muted object-contain"
-          onError={() => setBroken(true)}
-        />
-      )}
     </span>
   );
 }
