@@ -3,6 +3,7 @@ import { hashKey, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { mirrorRsvp } from '@/hooks/blueskyActivity';
 import { supabase } from '@/integrations/supabase/client';
+import { withLinkedCityNames } from '@/hooks/withLinkedCityNames';
 import type { Database } from '@/integrations/supabase/types';
 import { calculateDistanceKm } from '@/utils/calculateDistance';
 import { queryWithRetry } from '@/utils/fetchWithRetry';
@@ -442,7 +443,7 @@ export async function fetchEventsPage(
       );
   }
 
-  return { events: eventsData, count, hasMore };
+  return { events: await withLinkedCityNames(eventsData), count, hasMore };
 }
 
 /** RSVP: upsert the viewer's attendance and auto-favourite on going/interested. */

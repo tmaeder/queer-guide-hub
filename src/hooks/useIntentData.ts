@@ -7,6 +7,7 @@ import {
 } from '@/hooks/usePersonalizedCities';
 import { useAuth } from '@/hooks/useAuth';
 import { endsAtOrAfter } from '@/hooks/useEvents';
+import { withLinkedCityNames } from '@/hooks/withLinkedCityNames';
 import { haversineKm } from '@/lib/lines/generateLine';
 
 /**
@@ -158,6 +159,7 @@ export interface IntentEvent {
   slug: string | null;
   start_date: string;
   city: string | null;
+  city_id?: string | null;
   images: string[] | null;
   timezone: string | null;
   date_precision?: string | null;
@@ -233,7 +235,7 @@ export function useEventsWithFallback(
         const q = supabase
           .from('events')
           .select(
-            'id, title, slug, start_date, city, images, timezone, date_precision:enrichment_status->date_confirmation->>precision, age_restriction, liveness_status, venue_name, event_type, description, tags, is_free, price_min, price_max, currency',
+            'id, title, slug, start_date, city, city_id, images, timezone, date_precision:enrichment_status->date_confirmation->>precision, age_restriction, liveness_status, venue_name, event_type, description, tags, is_free, price_min, price_max, currency',
           )
           .eq('status', 'active')
           .is('duplicate_of_id', null)
@@ -253,7 +255,10 @@ export function useEventsWithFallback(
           .lte('start_date', range.end.toISOString());
         const { data, error } = await (cityId ? q.eq('city_id', cityId) : q);
         if (error) throw error;
-        return { events: (data ?? []) as IntentEvent[], window: 'selected' };
+        return {
+          events: await withLinkedCityNames((data ?? []) as IntentEvent[]),
+          window: 'selected',
+        };
       }
 
       if (cityId) {
@@ -261,7 +266,8 @@ export function useEventsWithFallback(
           const until = new Date(Date.now() + WINDOW_DAYS[w] * 86_400_000).toISOString();
           const { data, error } = await upcoming().eq('city_id', cityId).lte('start_date', until);
           if (error) throw error;
-          if (data && data.length > 0) return { events: data as IntentEvent[], window: w };
+          if (data && data.length > 0)
+            return { events: await withLinkedCityNames(data as IntentEvent[]), window: w };
         }
       }
 
@@ -269,7 +275,10 @@ export function useEventsWithFallback(
       // soonest events anywhere instead of an empty state.
       const { data, error } = await upcoming();
       if (error) throw error;
-      return { events: (data ?? []) as IntentEvent[], window: 'anywhere' };
+      return {
+        events: await withLinkedCityNames((data ?? []) as IntentEvent[]),
+        window: 'anywhere',
+      };
     },
   });
 }
@@ -395,7 +404,7 @@ export function useHighlightEvents({
                 longitude: Number(e.longitude),
               }) <= radiusKm!)),
       );
-      return rows;
+      return withLinkedCityNames(rows);
     },
     // Ranking reads the current city, which is deliberately not in the key:
     // the country list is the same for every city in it.
