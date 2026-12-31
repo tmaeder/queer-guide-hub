@@ -1,4 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import {
   inlineEntryCss,
   inlineCssUrls,
@@ -16,6 +19,49 @@ describe('entry stylesheet delivery', () => {
         throw new Error('Expected build lifecycle handlers');
       Reflect.apply(handler, {}, [new Error('Original compiler error')]);
       expect(() => Reflect.apply(close, {}, [])).not.toThrow();
+    }
+  });
+  it('preserves a generateBundle failure before output is written', () => {
+    const close = inlineEntryCss().closeBundle;
+    if (typeof close !== 'function') throw new Error('Expected closeBundle hook');
+    expect(() => Reflect.apply(close, {}, [])).not.toThrow();
+  });
+
+  it('still fails a successful output write that omits index.html', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'entry-css-missing-'));
+    try {
+      const plugin = inlineEntryCss();
+      const { configResolved, transform, writeBundle, closeBundle } = plugin;
+      if (typeof configResolved !== 'function' || typeof transform !== 'function' ||
+          typeof writeBundle !== 'function' || typeof closeBundle !== 'function')
+        throw new Error('Expected build lifecycle handlers');
+      Reflect.apply(configResolved, {}, [{ root, build: {outDir: 'dist'} }]);
+      Reflect.apply(transform, {}, ['const links = document.getElementsByTagName("link");', '\0vite/preload-helper.js']);
+      Reflect.apply(writeBundle, {}, [{}, {}]);
+      expect(() => Reflect.apply(closeBundle, {}, [])).toThrow(/ENOENT/);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+  it('inlines the stylesheet after output is actually written', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'entry-css-generated-'));
+    try {
+      const outDir = path.join(root, 'dist');
+      fs.mkdirSync(path.join(outDir, 'assets/css'), { recursive: true });
+      const htmlPath = path.join(outDir, 'index.html');
+      fs.writeFileSync(htmlPath, '<link rel="stylesheet" href="/assets/css/index-a.css">');
+      fs.writeFileSync(path.join(outDir, 'assets/css/index-a.css'), 'body{color:red}');
+      const { configResolved, transform, writeBundle, closeBundle } = inlineEntryCss();
+      if (typeof configResolved !== 'function' || typeof transform !== 'function' ||
+          typeof writeBundle !== 'function' || typeof closeBundle !== 'function')
+        throw new Error('Expected build lifecycle handlers');
+      Reflect.apply(configResolved, {}, [{ root, build: { outDir: 'dist' } }]);
+      Reflect.apply(transform, {}, ['const links = document.getElementsByTagName("link");', '\0vite/preload-helper.js']);
+      Reflect.apply(writeBundle, {}, [{}, {}]);
+      Reflect.apply(closeBundle, {}, []);
+      expect(fs.readFileSync(htmlPath, 'utf8')).toContain('<style data-inlined-entry-css="/assets/css/index-a.css">body{color:red}</style>');
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
     }
   });
   it('registers actual inline styles with the preload helper and rejects unknown helpers', () => {
