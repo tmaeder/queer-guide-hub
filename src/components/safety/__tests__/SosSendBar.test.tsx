@@ -79,7 +79,8 @@ beforeEach(() => {
 describe('SosSendBar', () => {
   it('asks first and sends only after the confirmation', async () => {
     show();
-    expect(bar()).toHaveTextContent('Alerts 2 people');
+    expect(bar()).toHaveAccessibleName('Send SOS, Alerts 2 people');
+    expect(bar()).toHaveTextContent(/^SOS$/);
     await userEvent.click(bar());
     expect(h.sendSOS).not.toHaveBeenCalled();
     await userEvent.click(await screen.findByRole('button', { name: 'Send SOS' }));
@@ -90,7 +91,7 @@ describe('SosSendBar', () => {
     h.off = ['alex'];
     show();
     expect(h.recipients).toEqual(['sam']);
-    expect(bar()).toHaveTextContent('Alerts 1 person');
+    expect(bar()).toHaveAccessibleName('Send SOS, Alerts 1 person');
     await userEvent.click(bar());
     expect(await screen.findByText(/This alerts Sam right away/)).toBeInTheDocument();
   });
@@ -132,5 +133,6 @@ describe('SosSendBar', () => {
     show();
     expect(bar()).toBeDisabled();
     expect(bar()).toHaveTextContent('4:32');
+    expect(bar()).toHaveAccessibleName('Send SOS, 4:32');
   });
 });
