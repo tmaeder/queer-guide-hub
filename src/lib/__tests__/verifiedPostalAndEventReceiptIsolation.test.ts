@@ -20,7 +20,7 @@ function exactDefinition(source: string, signature: string, delimiter: string) {
     // Revokes also mention FUNCTION <signature>; only CREATE lines count.
     const matches = source.match(
       new RegExp(
-        '^create (?:or replace )?function ' + signature.replace(/[.]/g, '\\.') + '\\(',
+        '^create (?:or replace )?function ' + signature.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\(',
         'gim',
       ),
     );
