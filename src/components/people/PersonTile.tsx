@@ -82,9 +82,9 @@ export function PersonTile({
   );
 
   return (
-    <li className="group relative h-full">
+    <li className={cn('group relative', layout === 'row' && 'h-full')}>
       {layout === 'photo' ? (
-        <Card className="flex h-full flex-col overflow-hidden p-0 transition-colors group-hover:bg-muted/40">
+        <Card className="photo-summary flex flex-col overflow-hidden p-0 transition-colors group-hover:bg-muted/40">
           {media}
           <div className="flex min-w-0 flex-1 flex-col gap-0.5 px-2 pb-2 pt-1.5">
             {nameLine}
