@@ -52,6 +52,8 @@ export const PART_MOVES: Record<string, StickerMove> = {
   'flutter-r': mv({ skewY: [0, -8, 6, -4, 0], rotate: [0, 6, -4, 0] }, t(0.9)),
   wiggle: mv({ rotate: [0, -12, 10, -6, 3, 0] }, t(0.7)),
   'wiggle-r': mv({ rotate: [0, 12, -10, 6, -3, 0] }, t(0.7)),
+  tilt: mv({ rotate: [0, -7, 5, -3, 0] }, t(1)),
+  throb: mv({ scale: [1, 1.07, 1, 1.04, 1] }, t(0.9)),
   nod: mv({ rotate: [0, 6, 0, 4, 0] }, t(0.8)),
   slosh: mv({ rotate: [0, 6, -5, 3, 0] }, t(0.9)),
   tip: mv({ rotate: [0, -14, -14, 0], y: ['0%', '-5%', '-5%', '0%'] }, t(0.8)),
