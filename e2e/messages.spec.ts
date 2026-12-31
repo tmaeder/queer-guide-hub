@@ -554,7 +554,9 @@ test.describe('/messages — unified inbox (signed in)', () => {
     await gotoSeedConversation(page);
     await page.getByRole('button', { name: /^message tools$/i }).click();
     await page.getByRole('button', { name: /^stickers$/i }).click();
-    await expect(page.getByText(/^stickers$/i).first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByRole('searchbox', { name: /^search stickers$/i })).toBeVisible({
+      timeout: 10_000,
+    });
   });
 
   test('chat: free-to-meet toggle reveals the ribbon', async ({ page }) => {

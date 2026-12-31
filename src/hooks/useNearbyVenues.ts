@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { withLinkedVenueCityNames } from '@/hooks/withLinkedCityNames';
 import type { Database } from '@/integrations/supabase/types';
 
 type VenueRow = Database['public']['Tables']['venues']['Row'];
@@ -93,7 +94,10 @@ export async function fetchNearbyVenues(id: string) {
   const [same, other] = await Promise.all([sameQ, otherQ]);
   if (same.error) throw same.error;
   if (other.error) throw other.error;
-  return rankNearbyVenues(source, [...(same.data ?? []), ...(other.data ?? [])]);
+  return rankNearbyVenues(
+    source,
+    await withLinkedVenueCityNames([...(same.data ?? []), ...(other.data ?? [])]),
+  );
 }
 
 export function useNearbyVenues(id: string) {

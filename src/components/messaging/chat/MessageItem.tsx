@@ -27,6 +27,7 @@ import { formatDistanceToNow } from 'date-fns';
 import type { Message } from '@/hooks/useMessaging';
 import { EmojiPicker } from '@/components/messaging/EmojiPicker';
 import { ReactionBurst } from '@/components/messaging/ReactionBurst';
+import { AnimatedSticker } from './AnimatedSticker';
 import { QUICK_REACTIONS } from '@/lib/emojiData';
 import { jumboTier } from '@/lib/messageRender';
 import { resolveSticker, stickerPreview } from '@/lib/chatStickers';
@@ -136,6 +137,11 @@ export const MessageItem = ({
   const jumbo =
     isDeleted || locked ? 0 : message.message_type === 'sticker' ? 2 : jumboTier(message.content);
   const sticker = locked ? null : resolveSticker(message.content);
+  // Stick-on entrance only for stickers that arrive while the chat is open, not for history.
+  const [freshSticker] = useState(
+    () =>
+      message.status === 'sending' || Date.now() - new Date(message.created_at).getTime() < 10_000,
+  );
 
   const react = (emoji: string) => {
     onReaction(message.id, emoji);
@@ -305,10 +311,10 @@ export const MessageItem = ({
             isSubmissionMeta(message.metadata) ? (
             <SubmissionChatCard messageId={message.id} meta={message.metadata} />
           ) : !isDeleted && message.message_type === 'sticker' && sticker ? (
-            <img
+            <AnimatedSticker
               src={sticker.src}
-              alt={sticker.label}
-              title={sticker.label}
+              label={sticker.label}
+              fresh={freshSticker}
               className="h-36 w-36"
               style={{
                 marginLeft: isOwn ? 'auto' : undefined,

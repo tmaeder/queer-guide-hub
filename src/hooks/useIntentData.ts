@@ -7,7 +7,7 @@ import {
 } from '@/hooks/usePersonalizedCities';
 import { useAuth } from '@/hooks/useAuth';
 import { endsAtOrAfter } from '@/hooks/useEvents';
-import { withLinkedCityNames } from '@/hooks/withLinkedCityNames';
+import { withLinkedCityNames, withLinkedVenueCityNames } from '@/hooks/withLinkedCityNames';
 import { haversineKm } from '@/lib/lines/generateLine';
 
 /**
@@ -51,6 +51,10 @@ export interface IntentVenue {
   slug: string | null;
   category: string | null;
   city: string | null;
+  city_id?: string | null;
+  country_id?: string | null;
+  review_status?: string | null;
+  gated_location_private?: boolean | null;
   description: string | null;
   /** `venues.images` is text[]; there is no `image_url` column on this table. */
   images: string[] | null;
@@ -139,7 +143,7 @@ export function useNightlifeVenues(
       const base = supabase
         .from('venues')
         .select(
-          'id, name, slug, category, city, state, country, description, images, hours, tags, price_range, verified, closed_at, closure_status, safety_gated, logo_url, logo_on_ink',
+          'id, name, slug, category, city, city_id, country_id, review_status, gated_location_private, state, country, description, images, hours, tags, price_range, verified, closed_at, closure_status, safety_gated, logo_url, logo_on_ink',
         )
         .eq('city_id', cityId!)
         .is('duplicate_of_id', null)
@@ -148,7 +152,7 @@ export function useNightlifeVenues(
         .order('quality_score', { ascending: false, nullsFirst: false })
         .limit(limit);
       if (error) throw error;
-      return (data ?? []) as IntentVenue[];
+      return withLinkedVenueCityNames((data ?? []) as IntentVenue[]);
     },
   });
 }
@@ -298,8 +302,9 @@ export const HIGHLIGHT_EVENT_TYPES = ['pride', 'festival', 'fair'] as const;
 const HIGHLIGHT_HORIZON_DAYS = 60;
 const HIGHLIGHT_MAX_SPAN_DAYS = 45;
 /** Countries too large for "same country" to mean nearby: highlights stay
- *  within this many km of the city. New York otherwise showed Seattle and LA. */
-const HIGHLIGHT_RADIUS_KM: Record<string, number> = { US: 500 };
+ *  within this many km of the city. New York otherwise showed Seattle and LA,
+ *  Vancouver showed Toronto, Sydney showed Perth. */
+const HIGHLIGHT_RADIUS_KM: Record<string, number> = { US: 500, CA: 500, AU: 500 };
 
 /**
  * Prides, festivals and fairs worth travelling for, in any city.
