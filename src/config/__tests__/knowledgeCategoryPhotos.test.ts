@@ -236,6 +236,79 @@ const candidateDigests = {
   'social-anxiety-disorder': '4e3766b40e9ab2d5704502d645f55f180b1945c1e89282af1f00a7c3307fa851',
   whip: 'c9d3f54b04a59271c04df07f9c293c50f5fdce6041c4e7215d91de0985c15684',
   'white-knight': '7e3931ea596818ce80e0d076575c5dbb277714d53e1ea120d3106722ff5c5e7a',
+
+  bromance: '0c55e05ab89b7383712f68c4fe3367a5d5397c8b288228e1315bce637e1b1840',
+  companion: 'd0454c4c3f36cd191b53717cab104220a8811e8fbd53583992b96e0ad991c434',
+  homosexuality: '39c48d707f126bcc2499de93e9bca5ddc568a6bf8ba2f0c600ab06a066051c68',
+  'lesbian-feminism': '5ec0f799844480c153eb81522a2324b78c8e87e1df4a67b2595783c19ce00a59',
+  'minority-stress': 'c1d15395324bd268f4428acb493361a340d56505adc65e37b38503b2abfbecc7',
+  oppression: '26497f42010b8282586b0b05ca077098e296d7beac63ef2c7937533dacdb8e2e',
+  relationship: '66637684425dd8e75035de27e557a4f62bc1262ff6e014430afc49041db9585c',
+  transmasculine: '051a277faf205c9a0f442bf2fd7bf680b71901652d0c762ac528892d6224428f',
+  cruising: '0f5ab5c450cbc546c310b9f2f592f5305638f1dc0f5a6b3bb7910ad389b7497f',
+  melatonin: 'aab5b6503903476494b2420157e2fbd9d6804a434d03001a195c406af079b433',
+  'jennings-gag': '2617b2349acc4d788d9729a5bd88bf07608713216642c27595f846fd94daf2dd',
+  'spanking-horse': 'a87e17445e8efd5939862c6e861161b21560a98a253276dc33c4c57df42a1aca',
+  'boston-marriage': '0458d5377a40f076539a40f71d3f663faa11b876e40836bb93cb0bcb990a7761',
+  'women-s-liberation': 'f33da119e0a9a29564f4cd07c7060464b7079e707b6a6ec5726fabecf535f1d9',
+  'pride-history': 'd8d069be2a8c020d342134a83004d4b2a419af841db3d5941e7d80e755b0439d',
+  'homosexuality-in-ancient-rome':
+    '659dfe8d80b192a470b9ecff66237bb12517857703b4af4ef56918f60f1a3013',
+
+  ghosting: 'b863ba77c67624bbbeb1a1c8037239ee06652fef49a8c91992dc54aa1f805917',
+  tiger: '5e75e92217b4a3b4acbdbe079777f1855886872e52c197b00fcdb4eb250c54bc',
+  deadnaming: '6b9d4b342205aeab105526fa64b90000ef27fe67a92bd23e63657f03352a19f0',
+  heterosexuality: '77e029f9f41455d150ee55d8179b5938da36fdd675611cf3d26eb635f951bba3',
+  'testosterone-replacement-therapy':
+    '82f31b0421b960333ac2750bb2317a7e2b6f7b74151392979248671729899ac6',
+  femininity: 'b4dbad23be027801f6f15828cbe99ca52302e05bddbcc6e31059a2625c5b33f9',
+  'don-t-ask-don-t-tell': 'd83c562ee0fecc6bfc76353ed086e9a7b49a5675b11fc0d2333e2c08dc1169b7',
+  gatekeeping: '7a831a7ce93b9c098cc04bc2d0eb6f8117afddbfbc5c11112e33f0d8efe98f12',
+  gaslighting: '0b97357803578ba3367f252f953707fc587766d61d859c9fa124a04b4c7f8cd8',
+  'red-flag-green-flag': '1f3758917744339223395eb63c0571c81bbcb3b739d03ac01fe93847aa627469',
+  'panic-disorder': '42271f24d10926c260299e146f3f0d2225884bd4895c952be6aa846836109651',
+  clown: '9f13fd954e63a60b68e2caf6fe24fdb208f7b1dd65bfee0bb3657403e59a863c',
+  gentleman: '57f7004c321ec607d55535d22b86546146ae7d9ec68dafa6a45fa1cf55a249c5',
+  'chew-toy': 'eb7444f757c33dcfc174bb150ec8ab60d8cb5fc3412d90b6727d7d4657937fdf',
+  dungeon: 'f1cc054090f4330411a9b98a601c449cd285b653ee29abd63753fb08688d1319',
+  'fidget-toy': '853186c59ec70cc9f323886686ecfd7eb7f21ae845fed8ddf1b339a21e87058b',
+  plushie: '1356edb1013e38a5ed0ac9fccc42d89c0e78399e5ddd4f6eb651cabb6fb500b3',
+
+  'boot-licking': '8aa2755e6dfb7bac5b561e1447995fac5e043ca9a8a10872957069bd0332fba8',
+  'chain-switch': '67aef55da0876f7f15bedc4774d9bfaf0739f73a50b141e9c546fe3d41ea2f34',
+  'chain-top': '5f684040a214ea6886decae608644b24ab3785ff2b00553c81eb325dd69dfb44',
+  duck: '5a001bfc278321ee2fb3ffa07b479baf5f2465f1a1c2e988e1db66259979f7f8',
+  frog: 'a090910ef55dc469d90be6dfca6bb3da5251588fd5486d4790f0599bbd9f7b20',
+  puddle: '213c5cf15595a3604c649f26a7acd849e6908e37cb64ee9d7398887cca6e4e2b',
+  reparations: 'c031a27883861b62b364de7510f59b5dee42c13f48f0eb9f59fbe81e522d3aca',
+  'rope-bunny': '149cc8dda5afdfe62c5bda46ba82a5926e809e45455d15e50d877755eeed0608',
+  'rope-dressing': '07b2a739695fede86f568625475c9c68d351092c02a5331b3739b0ec9634789a',
+  ropetober: '272912c772b5b6c09037aa806719b459fc3ec29281c620d7790f1f9e2b3d3317',
+  'section-28': '1f5843128b6c463a8f9080fbc0cba5eb16dd87f72bdaca7d8ef98939efe6b945',
+  theanine: 'de467357822b208928e4d63f4bf223a93fbdef6cff0decfd07c2a4df45b5fc87',
+  auralist: '46af0f344bff47fdfbc88a5514a6e3d512dfecc6229e3b809eecf589aaae7d05',
+  'fire-play': '318725003648bf21bb07e15c97f130e2a058dcd6b3a88fc8dfd47db3b29fc40a',
+  'open-marriage': 'f0f8a56509ca9289f4114888429873fa6c669e4ef5a6d25b79a7545d95ad8196',
+  'white-night-riots': 'e8502249b1a415c241db41fe62a1c21677c427590fb90985d85358c95af407c9',
+  'operation-soap': '27178a4d3d43f32b839a4639599256bcae4f808e880430617917d7a187e2537d',
+  'lavender-scare': '2393fc9b930930246cbeef89e46a4829e86cd79e870b9e080c21adbdf72781ff',
+  'gay-liberation-front-glf': '40ad9eb89287d8bbc8e6be3367c3f5ec6c64441260f2d749e56349d31fc143d0',
+  'human-ashtray': '890dcb17af273e89b92fad4d94aa6eb855421b222ec3ec0393f3ef90972d6a0b',
+  'wax-bottom': '2afbbc294ea5495c07685094485229e8b13aa8cf31b72096560ae4b8ba9bab72',
+  'self-efficacy': '308c82dbce946a0473d0e08e817a623d8a79375510f0225116b8b29406d9cf4c',
+  'needle-play': 'd92cd14a7ae198a762de1f7064f8a31ec037eefa90d682db80a378d3d006af5e',
+
+  auralism: '6f11dcd5e4f5ab934b23b046a7b32fabe37ae0455f289055a9f53664ee2ea4b5',
+  figging: '8f4f5a985b5b7ff01d033fea86c3eb0f9af717234932a4568bdfc28ffb0b7941',
+  graphoerotica: '5138afec3d26c32b4d95b3e9cc09d21933d1e34fda474876def45a2232e022f7',
+  hammer: '24de2556158f3bb96bf5e2f9c7698b892bab2c6010b335808ce0a5bf2eb3933a',
+  katoptronophilia: '241c12274a5884bf9ebab66eee075dc83bc4458537d450ae606120e3f4c1dffe',
+  melolagnia: '301ba318c363bdf2bf08c49364aae04a0b65d433c2c77b4df5d5e15b5d94b364',
+  psychrocism: '4e54010a576a78e14dca3706a8309db8326064887fa174b519111f3aabcb9702',
+  'sensory-play': '807ff4e21af2c9d550a18cab42fda14cd3c0a9a4fba8743bd7a888931ee062de',
+  shaving: '2778c42923b7cc3c3ba047b17c8cf93f05a79b78e5b688be72df472309692686',
+  wireplay: '6e80bd340a29897b94cd5999cf7f63b0b39d2a397955a19a2605b40885a544a1',
+  xylophilia: '4401c40caa0e6561546e4a899ab95d1aa27f7945c2042b86b4ed4b2fa69b2459',
 };
 
 // Exact source-tree removal authorized separately from the website release hold.
@@ -284,6 +357,26 @@ const removedEnvato = [
   'workplace-discrimination',
 ] as const;
 
+const approvedEnvato = new Map([
+  ['articles/ghosting', '38137d2e-9fb4-4f82-8750-7d9f3842abdf'],
+  ['articles/tiger', '22c22c52-f580-4a1f-be3a-4fd4ca68c592'],
+  ['articles/deadnaming', '6433eb2e-b969-455a-a675-ff7f8f309e53'],
+  ['articles/heterosexuality', 'edb20031-01be-42b9-bfb1-2ce74e252008'],
+  ['articles/testosterone-replacement-therapy', '83a087e8-45f3-442f-b886-d67907e0ba54'],
+  ['articles/femininity', '8ff686c4-c07f-4690-b0ec-f03fdd7e8c79'],
+  ['articles/don-t-ask-don-t-tell', '1885f6f5-f2f3-4527-a7ec-f7a34ed6ce7e'],
+  ['articles/gatekeeping', 'df8e2379-40e3-493c-a281-b0f12f78e28b'],
+  ['articles/gaslighting', 'd3525136-9a10-4fdf-8f6a-18ef3c6054a7'],
+  ['articles/red-flag-green-flag', '7b977883-4ad2-403a-9289-8234821cd541'],
+  ['articles/panic-disorder', '30e89789-68b3-4833-8657-445913b748a3'],
+  ['articles/clown', '026baddb-d50b-4fd4-b69d-4180ab5c2e76'],
+  ['articles/gentleman', 'ac68da26-9ac9-44ed-bbc4-2307d302ee77'],
+  ['articles/chew-toy', '46e0ba43-b064-4055-8e79-59bbd2558334'],
+  ['articles/dungeon', '03c17259-65bd-45ca-be93-0ec67793bdc2'],
+  ['articles/fidget-toy', 'a0642a0c-0228-4f23-ab7b-957d45b51062'],
+  ['articles/plushie', 'b1cbfd54-f478-469a-91e1-739c55cb65fb'],
+]);
+
 const held = new Set<string>(HELD_KNOWLEDGE_COVERS);
 const activeAdditions = Object.entries(candidateDigests).filter(([slug]) => !held.has(slug));
 
@@ -296,7 +389,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
@@ -352,6 +445,10 @@ describe('Knowledge article photos', () => {
       if (source.hostname === 'www.pexels.com') {
         expect(source.pathname).toMatch(/^\/photo\/(?:[^/]+-)?\d+\/$/);
         expect(photo.credit).toContain('Pexels');
+      } else if (source.hostname === 'app.envato.com') {
+        expect(approvedEnvato.has(photo.file)).toBe(true);
+        expect(source.href).toBe('https://app.envato.com/photos/' + approvedEnvato.get(photo.file));
+        expect(photo.credit).toContain('Envato Elements');
       } else if (source.hostname === 'unsplash.com') {
         expect(source.pathname).toMatch(/^\/photos\/[A-Za-z0-9_-]+$/);
         expect(photo.credit).toContain('Unsplash');

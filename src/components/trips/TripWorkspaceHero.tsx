@@ -59,11 +59,11 @@ export function TripWorkspaceHero({ trip, dateRange, statusLabel }: Props) {
   return (
     <header className="relative overflow-hidden rounded-container bg-track-ring text-white">
       {image && (
-        <div className="w-full overflow-hidden bg-background" aria-hidden="true">
+        <div className="relative h-[22rem] w-full overflow-hidden" aria-hidden="true">
           <img
             src={image}
             alt=""
-            className="block h-auto max-h-[70svh] w-full object-contain"
+            className="absolute inset-0 h-full w-full object-cover"
             aria-hidden="true"
           />
         </div>
