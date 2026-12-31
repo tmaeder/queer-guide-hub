@@ -134,8 +134,8 @@ export const EventCard = memo(function EventCard({
       {loading || !event ? (
         <PageLoadingState count={1} />
       ) : (
-        <CardHoverEffect>
-          <Card hoverable="group" className="overflow-hidden">
+        <CardHoverEffect className="h-full">
+          <Card hoverable="group" className="h-full overflow-hidden">
             <Image
               src={resolvedImage}
               alt={title}

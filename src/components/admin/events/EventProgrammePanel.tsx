@@ -117,6 +117,13 @@ export function EventProgrammePanel({ eventId }: { eventId: string }) {
   );
 }
 
+// Keep the JSON-alias projection on the untyped client without invoking the
+// PostgREST type-level projection parser against the loose index-signature row.
+interface ProgrammeSnapshotRead {
+  eq(column: 'id' | 'parent_event_id', value: string): ProgrammeSnapshotRead;
+  single(): PromiseLike<{ data: Record<string, unknown> | null; error: unknown }>;
+}
+
 function GuardedProgrammeDetachPanel({
   eventId,
   expectedParentId,
@@ -128,7 +135,10 @@ function GuardedProgrammeDetachPanel({
   const current = useQuery({
     queryKey: ['admin-event-programme-child-snapshot', eventId, expectedParentId],
     queryFn: async (): Promise<ProgrammeChildSnapshot> => {
-      const { data, error } = await untypedFrom('events')
+      const snapshotTable = untypedFrom('events') as unknown as {
+        select(fields: string): ProgrammeSnapshotRead;
+      };
+      const { data, error } = await snapshotTable
         .select(PROGRAMME_CHILD_SNAPSHOT_FIELDS)
         .eq('id', eventId)
         .eq('parent_event_id', expectedParentId)
