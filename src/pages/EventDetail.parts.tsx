@@ -81,7 +81,6 @@ import { type I18nMap } from '@/lib/localizeContent';
 import { MachineTranslatedText } from '@/components/content/MachineTranslatedText';
 import { useVisitedPlaceLookup } from '@/hooks/useVisitedPlaceLookup';
 import { TripAction } from '@/components/trips/TripAction';
-import { contactEmail } from '@/lib/entityContact';
 
 export type EventWithRelations = Database['public']['Tables']['events']['Row'] & {
   social_links?: Record<string, string> | null;
@@ -97,7 +96,6 @@ export type EventWithRelations = Database['public']['Tables']['events']['Row'] &
     country: string;
     phone: string | null;
     website: string | null;
-    email: string | null;
     latitude: number | null;
     longitude: number | null;
   } | null;
@@ -136,7 +134,6 @@ export type EventWithRelations = Database['public']['Tables']['events']['Row'] &
     slug?: string;
     name: string;
     website: string | null;
-    email: string | null;
     instagram: string | null;
     phone: string | null;
     organizer_handles: Record<string, string> | null;
@@ -168,12 +165,12 @@ export type EventWithRelations = Database['public']['Tables']['events']['Row'] &
  */
 export const EVENT_SELECT_FIELDS = `
   *,
-  venues!venue_id(id, slug, name, address, city, state, country, phone, website, email, latitude, longitude),
+  venues!venue_id(id, slug, name, address, city, state, country, phone, website, latitude, longitude),
   cities(id, slug, name, country_id, countries:country_id(id, slug, name, equality_score, lgbti_criminalization)),
   countries(id, slug, name, equality_score, lgbti_criminalization),
   festivals:festival_id(id, name, slug),
   parent:parent_event_id(id, slug, title, start_date, end_date, festivals:festival_id(id, name, slug)),
-  organizer:venues!organizer_id(id, slug, name, website, email, instagram, phone, organizer_handles)
+  organizer:venues!organizer_id(id, slug, name, website, instagram, phone, organizer_handles)
 `;
 
 export function resolveEventCountry(
@@ -449,8 +446,13 @@ export function EventActions({
   );
 }
 
-export function eventStatusLabel(event: EventWithRelations): string | undefined {
-  return eventStateLabel(event) ?? (isEventPast(event) ? 'Ended' : undefined);
+export function eventStatusLabel(
+  event: EventWithRelations,
+  t: (key: string, fallback: string) => string = (_, fallback) => fallback,
+): string | undefined {
+  return (
+    eventStateLabel(event, t) ?? (isEventPast(event) ? t('events.state.ended', 'Ended') : undefined)
+  );
 }
 
 /**
@@ -1317,8 +1319,6 @@ export function EventWhere({ event, venueRef, onOrganizerClick, sailing }: Where
     if (insta) orgSocialLinks.instagram = buildProfileUrl('instagram', insta);
     if (handles.telegram) orgSocialLinks.telegram = buildProfileUrl('telegram', handles.telegram);
     if (handles.bluesky) orgSocialLinks.bluesky = buildProfileUrl('bluesky', handles.bluesky);
-    const orgEmail = contactEmail(org.email);
-    if (orgEmail) contacts.push({ label: 'Email', href: `mailto:${orgEmail}` });
     const orgTel = formatPhoneHref(org.phone);
     if (orgTel) contacts.push({ label: 'Call', href: orgTel });
   }

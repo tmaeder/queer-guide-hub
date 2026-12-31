@@ -1,3 +1,5 @@
+import { useRelevance } from '@/components/cms/useRelevance';
+import { ContentBullet } from '@/components/cms/ContentBullet';
 import { Link } from 'react-router';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { useKnowledgeReviewIndex } from '@/hooks/knowledge/useKnowledgeReviewIndex';
@@ -123,7 +125,11 @@ function EmptyState({
           </h6>
           {config?.canCreate !== false && (
             <p className="text-sm text-muted-foreground mb-6 max-w-[360px]">
-              {config
+              {config?.id === 'cultural_edges'
+                ? 'Link two cultural records and describe how they relate. Only add documented relationships.'
+                : config?.id === 'cultural_assignments'
+                ? 'Choose a cultural record and where it appears, then explain why it belongs there.'
+                : config
                 ? `Create your first ${config.label.singular.toLowerCase()} to get started.`
                 : 'Content you create will appear here.'}
             </p>
@@ -374,6 +380,7 @@ function ContentListTableBody({
   editorial?: ReturnType<typeof useKnowledgeReviewIndex>;
   showEditorial?: boolean;
 }) {
+  const relevance = useRelevance(items);
   const editorialByEntity = new Map(
     (editorial?.data?.items ?? [])
       .filter((item) => item.entry.entity_type === contentTypeId)
@@ -581,6 +588,7 @@ function ContentListTableBody({
                             <span>{item.title}</span>
                           </Editable>
                         )}
+                        {relevance(item.contentType, item.id)}
                         {isHidden && (
                           <span className="inline-block rounded-badge bg-muted px-1.5 align-middle text-2xs uppercase tracking-wide text-muted-foreground">
                             {rawVisibility && rawVisibility !== 'public' ? rawVisibility : 'hidden'}
@@ -669,15 +677,10 @@ function ContentListTableBody({
 
                     {!contentTypeId && (
                       <TableCell data-label="Type">
-                        <Badge
-                          className="h-5 text-xs2 font-semibold"
-                          style={{
-                            backgroundColor: tintOf(item.contentTypeColor),
-                            color: item.contentTypeColor,
-                          }}
-                        >
+                        <span className="inline-flex items-center gap-2 text-xs font-semibold">
+                          <ContentBullet id={item.contentType} size={24} icon={rowConfig?.icon} />
                           {item.contentTypeLabel}
-                        </Badge>
+                        </span>
                       </TableCell>
                     )}
 

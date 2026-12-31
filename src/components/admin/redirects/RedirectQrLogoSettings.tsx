@@ -160,7 +160,7 @@ export function RedirectQrLogoSettings({
           alt="QR logo preview"
           width={64}
           height={64}
-          className="size-16 object-contain"
+          className="h-auto w-auto max-h-16 max-w-16"
         />
       )}
       {preview.isError && !draft?.file && (

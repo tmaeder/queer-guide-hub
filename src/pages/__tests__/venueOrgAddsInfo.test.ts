@@ -43,7 +43,8 @@ describe('venueOrgAddsInfo — circular venue ↔ organisation links', () => {
   });
 
   it('links when the organisation has a contact route the venue lacks', () => {
-    expect(venueOrgAddsInfo(venue({ email: 'hi@example.org' }))).toBe(true);
+    // An email is backend-only, so it never makes the organisation page worth a link.
+    expect(venueOrgAddsInfo(venue({ email: 'hi@example.org' }))).toBe(false);
     expect(venueOrgAddsInfo(venue({ phone: '+61200000000' }))).toBe(true);
     expect(venueOrgAddsInfo(venue({ social: { instagram: 'https://instagram.com/x' } }))).toBe(
       true,
