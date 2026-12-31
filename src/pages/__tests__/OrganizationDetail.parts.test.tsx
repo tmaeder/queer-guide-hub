@@ -127,18 +127,20 @@ describe('organization page — contact lines', () => {
     expect(container.querySelector('a[href^="tel:"]')).toBeNull();
   });
 
-  it('puts the phone directly under the email', () => {
+  it('never shows the email (backend-only), phone before website', () => {
     const { container } = renderPage(withVenuePhone);
+    expect(container.querySelector('a[href^="mailto:"]')).toBeNull();
+    expect(container.textContent).not.toContain('hi@acme.example');
     const order = [...container.querySelectorAll('a')]
       .map((a) => a.getAttribute('href') ?? '')
-      .filter((h) => /^(mailto:|tel:|https:\/\/acme)/.test(h))
+      .filter((h) => /^(tel:|https:\/\/acme)/.test(h))
       .map((h) => h.split(':')[0]);
-    expect(order).toEqual(['mailto', 'tel', 'https']);
+    expect(order).toEqual(['tel', 'https']);
   });
 
   it('centres each contact link on its icon (links are 44px-tall blocks)', () => {
     const { container } = renderPage(withVenuePhone);
-    for (const sel of ['a[href^="mailto:"]', 'a[href^="tel:"]', 'a[href^="https://acme"]']) {
+    for (const sel of ['a[href^="tel:"]', 'a[href^="https://acme"]']) {
       const cls = container.querySelector(sel)?.className ?? '';
       expect(cls).toMatch(/\bflex\b/);
       expect(cls).toMatch(/\bitems-center\b/);

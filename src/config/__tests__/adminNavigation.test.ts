@@ -352,6 +352,7 @@ describe('getRouteMinRole', () => {
       'news_articles',
       'personalities',
       'queer_villages',
+      'retreats',
       'tours',
       'unified_tags',
     ]);
