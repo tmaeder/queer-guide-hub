@@ -31,6 +31,13 @@ function renderTile(
 }
 
 describe('PersonTile', () => {
+  it('lets the grid measure the intrinsic height before stretching photo cards', () => {
+    renderTile('photo');
+    const tile = screen.getByRole('listitem');
+    expect(tile).not.toHaveClass('h-full');
+    expect(tile.firstElementChild).not.toHaveClass('h-full');
+  });
+
   it.each(['photo', 'row'] as const)(
     '%s: one card link, with the corner action and child links outside it',
     (layout) => {

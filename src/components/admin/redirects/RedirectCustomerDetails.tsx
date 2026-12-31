@@ -24,7 +24,7 @@ function Avatar({ src }: { src: string | null }) {
       width={48}
       height={48}
       alt="Customer avatar"
-      className="size-12 rounded-full object-cover"
+      className="h-auto w-auto max-h-12 max-w-12 rounded-element"
       crossOrigin="anonymous"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}

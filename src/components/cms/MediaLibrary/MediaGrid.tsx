@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useSignedMediaUrl } from '@/hooks/useSignedMediaUrl';
 import { sanitizeSvg } from '@/lib/sanitize';
 import { useNavigate } from 'react-router';
@@ -132,11 +133,14 @@ export function MediaGrid(props: MediaGridProps) {
 
   if (viewMode === 'grid') {
     return (
-      <div className="columns-2 gap-4 sm:columns-3 md:columns-4 lg:columns-5 xl:columns-6">
+      <div
+        ref={packPhotoGrid}
+        className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
+      >
         {items.map((item) => (
           <Card
             key={item.id}
-            className="mb-4 break-inside-avoid cursor-pointer group overflow-hidden"
+            className="cursor-pointer group overflow-hidden photo-summary"
             onClick={() => navigate(`/admin/media/${item.id}`)}
           >
             <div className="relative aspect-square bg-muted has-[img]:aspect-auto has-[img]:bg-transparent">

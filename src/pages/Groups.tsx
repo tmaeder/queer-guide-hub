@@ -181,7 +181,7 @@ export default function Groups() {
   return (
     <PageContainer flush className="relative flex flex-col gap-6 pb-8 pt-6 md:pb-12">
       <header className="grid gap-4">
-        <div className="grid items-center gap-6 lg:grid-cols-2 lg:gap-12">
+        <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_min(30%,16rem)] sm:gap-6">
           <div>
             <h1 className="font-display text-4xl leading-tight tracking-tight sm:text-5xl">
               {t('pages.groups.title', 'Groups')}
@@ -192,22 +192,22 @@ export default function Groups() {
                 'Find a queer group, show up to a meetup, or start something of your own.',
               )}
             </p>
+            {/* Signed out, every group card carries its own "Sign in to join", so a
+            header copy of it only repeated the cards. The empty state keeps one. */}
+            {user && (
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <CreateGroupDialog
+                  onCreateGroup={createGroup}
+                  isCreating={isCreating}
+                  open={createOpen}
+                  onOpenChange={setCreateOpen}
+                />
+              </div>
+            )}
           </div>
-          <PublicPagePhoto slug="meet/groups" className="my-0 [&_img]:aspect-[8/5]" />
+          <PublicPagePhoto slug="meet/groups" className="my-0 w-full sm:max-w-64" />
         </div>
         {activeTab === 'discover' && <GroupDiscoveryOpening />}
-        {/* Signed out, every group card carries its own "Sign in to join", so a
-            header copy of it only repeated the cards. The empty state keeps one. */}
-        {user && (
-          <div className="flex flex-wrap items-center gap-2">
-            <CreateGroupDialog
-              onCreateGroup={createGroup}
-              isCreating={isCreating}
-              open={createOpen}
-              onOpenChange={setCreateOpen}
-            />
-          </div>
-        )}
       </header>
       <GroupInvitationReview />
 

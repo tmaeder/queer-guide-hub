@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { useMyIntimateProfile, useIntimateDiscovery } from '@/hooks/useIntimateProfile';
@@ -368,7 +369,7 @@ export default function IntimateDiscovery({
           onPass={(id) => passMutation.mutate(id)}
         />
       ) : (
-        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+        <ul ref={packPhotoGrid} className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
           {rankedCards.map((c) => (
             <DatingTile
               key={c.user_id}

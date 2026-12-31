@@ -1,9 +1,9 @@
-import { Star, MapPin, Phone, Globe, Mail, Navigation2, BedDouble } from '@/components/icons';
+import { Star, MapPin, Phone, Globe, Navigation2, BedDouble } from '@/components/icons';
 import { bookingProviderName } from '@/lib/bookingProvider';
 import { Card, CardContent } from '@/components/ui/card';
 import { EntitySocialLinks } from '@/components/entity/EntitySocialLinks';
 import { buildProfileUrl, normalizeHandle } from '@/lib/social/registry';
-import { contactEmail, displayWebsite, hasSocialLinks } from '@/lib/entityContact';
+import { displayWebsite, hasSocialLinks } from '@/lib/entityContact';
 import { ShareMenu } from '@/components/share/ShareMenu';
 import { EntityTagGroups } from '@/components/tags/EntityTagGroups';
 import { Button } from '@/components/ui/button';
@@ -472,16 +472,12 @@ export function VenueActions({
       >
         {contact.kind === 'phone' ? (
           <Phone size={16} className="mr-2" aria-hidden="true" />
-        ) : contact.kind === 'email' ? (
-          <Mail size={16} className="mr-2" aria-hidden="true" />
         ) : (
           <Globe size={16} className="mr-2" aria-hidden="true" />
         )}
         {contact.kind === 'phone'
           ? t('venues.detail.contactCall', 'Call')
-          : contact.kind === 'email'
-            ? t('venues.detail.contactEmail', 'Email')
-            : t('venues.detail.contactWebsite', 'Contact via website')}
+          : t('venues.detail.contactWebsite', 'Contact via website')}
       </a>
     </Button>
   ) : hasCoords ? (
@@ -597,16 +593,14 @@ export function isServiceVenue(
   );
 }
 
-export type VenueContactAction = { kind: 'phone' | 'email' | 'website'; href: string };
+export type VenueContactAction = { kind: 'phone' | 'website'; href: string };
 
-/** The most direct verified contact route: phone, then email, then a live website. */
+/** The most direct verified contact route: phone, then a live website. Emails are backend-only. */
 export function venueContactAction(
   venue: Pick<VenueWithRelations, 'phone' | 'email' | 'website' | 'url_status'>,
 ): VenueContactAction | null {
   const tel = formatPhoneHref(venue.phone);
   if (tel) return { kind: 'phone', href: tel };
-  const email = contactEmail(venue.email);
-  if (email) return { kind: 'email', href: `mailto:${email}` };
   if (venue.website && isPublishableLink(venue.url_status as VenueUrlStatus)) {
     return { kind: 'website', href: venue.website };
   }
@@ -960,7 +954,6 @@ export function venueOrgAddsInfo(
   const count = org.venues?.[0]?.count;
   if (typeof count !== 'number' || count > 1) return true;
   if (hasText(org.website) && !hasText(venue.website)) return true;
-  if (hasText(org.email) && !hasText(venue.email)) return true;
   if (hasText(org.phone) && !hasText(venue.phone)) return true;
   if (hasLinks(org.social) && !hasLinks(venue.social_links)) return true;
   return false;
@@ -1224,7 +1217,6 @@ export function VenueLocationContact({
   const hasContact = Boolean(
     addressLines.length > 0 ||
     venue.phone ||
-    contactEmail(venue.email) ||
     venue.website ||
     venue.booking_url ||
     hasSocialLinks(socialLinks),
@@ -1336,28 +1328,6 @@ export function VenueLocationContact({
                 ) : (
                   formatPhoneDisplay(venue.phone)
                 )}
-              </Editable>
-            </span>
-          </div>
-        )}
-
-        {contactEmail(venue.email) && (
-          <div className="flex items-center gap-4">
-            <Mail size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
-            <span className="min-w-0 truncate text-15">
-              <Editable
-                contentType="venues"
-                recordId={venue.id}
-                field="email"
-                value={venue.email}
-                onSaved={onContentUpdated}
-              >
-                <a
-                  href={`mailto:${contactEmail(venue.email)}`}
-                  className="text-primary hover:underline"
-                >
-                  {contactEmail(venue.email)}
-                </a>
               </Editable>
             </span>
           </div>
