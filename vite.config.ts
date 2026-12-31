@@ -353,7 +353,7 @@ export default defineConfig(({ mode }) => ({
             // Let the signed-in review entry read start while the React startup chunk loads.
             {
               name: 'session-data',
-              test: /\/src\/(?:integrations\/supabase\/(?:client|untyped)|utils\/queryOptimizations|lib\/(?:mfa|sentryClient|analyticsConsent))\.ts$/,
+              test: /\/src\/(?:integrations\/supabase\/(?:client|untyped|privateColumns)|utils\/queryOptimizations|lib\/(?:mfa|sentryClient|analyticsConsent))\.ts$/,
               priority: 2,
               includeDependenciesRecursively: false,
             },
