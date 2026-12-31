@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import type { ReactNode } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import type { PeopleMode } from '@/hooks/usePeopleDiscovery';
@@ -47,7 +48,11 @@ export function PeopleModeView({
   }
   if (cards.length === 0) return <>{emptyState}</>;
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+    <div
+      data-flexible-columns=""
+      ref={packPhotoGrid}
+      className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4"
+    >
       {cards.map((person) => (
         <PersonCard key={person.userId} person={person} fullWidth />
       ))}

@@ -43,11 +43,12 @@ export function packPhotoGrid(grid: HTMLElement | null) {
       return;
     }
     const home = grid.hasAttribute('data-board');
+    const minWidth = grid.hasAttribute('data-flexible-columns') ? 156 : 208;
     let count = Math.min(visible.length, tracks);
     if (
       !home &&
       visible.length === count + 1 &&
-      grid.clientWidth >= visible.length * 208 + gap * count
+      grid.clientWidth >= visible.length * minWidth + gap * count
     )
       count++;
     if (!home && count === 4 && visible.length === 6) count = 3;
@@ -94,6 +95,8 @@ function balanceBoard(
   gap: number,
   home: boolean,
 ) {
+  // Short, mixed-format lists have few cards to absorb unused height.
+  const flexibleWidths = grid.hasAttribute('data-flexible-columns') && cards.length < count * 2;
   const available = grid.clientWidth - gap * (count - 1);
   const width = available / count;
   const columns = Array.from({ length: count }, () => ({
@@ -140,6 +143,8 @@ function balanceBoard(
     const candidate = template(
       columns.map((col, i) => {
         const ideal = width + (factor * (target - start[i])) / col.ratio;
+        if (flexibleWidths)
+          return Math.max(Math.min(width * 0.72, 116), Math.min(width * 1.65, ideal));
         return home
           ? Math.max(Math.min(width * 0.85, 152), ideal)
           : Math.max(width * 0.8, Math.min(width * 1.25, ideal));

@@ -163,19 +163,11 @@ export function SeoMetaTab({ controller }: { controller: DesignSettingsControlle
           </CardHeader>
           <CardContent>
             <div className="overflow-hidden rounded-element bg-muted">
-              <div className="flex aspect-[1200/630] items-center justify-center bg-muted">
-                {meta.og_image_url ? (
-                  <img
-                    src={meta.og_image_url}
-                    alt="OG preview"
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <span className="text-13 text-muted-foreground">
-                    Default OG image (/images/og-image.png)
-                  </span>
-                )}
-              </div>
+              <img
+                src={meta.og_image_url || '/images/og-image.png'}
+                alt="OG preview"
+                className="block h-auto w-full"
+              />
               <div className="border-t p-4">
                 <p className="text-2xs uppercase tracking-wide text-muted-foreground">
                   {effective.site_name}
