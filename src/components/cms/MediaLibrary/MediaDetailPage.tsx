@@ -43,7 +43,6 @@ import {
   Copy,
   Zap,
   Flag,
-  Image as ImageIcon,
   X,
   Crown,
 } from '@/components/icons';
@@ -154,10 +153,21 @@ export function MediaDetailPage() {
       <AdminArchetypeHeader
         title={detail.display_name}
         filters={
-          <span className="text-13 text-muted-foreground">
+          <span className="flex flex-wrap items-center gap-2 text-13 text-muted-foreground">
             {detail.source_type === 'image_asset' ? 'Image Asset' : 'CMS Media'}
             {detail.format && ` · ${detail.format.toUpperCase()}`}
             {detail.file_size ? ` · ${formatFileSize(detail.file_size)}` : ''}
+            {detail.is_flagged && (
+              <Badge variant="destructive" className="max-w-full whitespace-normal break-words">
+                <Flag size={12} className="mr-1" />
+                Flagged{detail.flagged_reason && `: ${detail.flagged_reason}`}
+              </Badge>
+            )}
+            {detail.width && detail.height && (
+              <Badge variant="outline">
+                {detail.width} × {detail.height}
+              </Badge>
+            )}
           </span>
         }
         actions={
@@ -197,104 +207,81 @@ export function MediaDetailPage() {
         }
       />
 
-      {/* Preview */}
-      <Card>
-        <CardContent className="p-0">
-          {detail.mime_type.startsWith('image/') && imageUrl ? (
-            <div
-              className="relative bg-muted flex items-center justify-center"
-              style={{ minHeight: 200, maxHeight: 500 }}
-            >
-              <img
-                src={imageUrl}
-                alt={detail.alt_text || detail.display_name}
-                className="max-w-full max-h-[500px] object-contain"
-              />
-              {detail.is_flagged && (
-                <Badge variant="destructive" className="absolute top-3 right-3">
-                  <Flag size={12} className="mr-1" />
-                  Flagged{detail.flagged_reason && `: ${detail.flagged_reason}`}
-                </Badge>
-              )}
-              {detail.width && detail.height && (
-                <Badge variant="outline" className="absolute bottom-3 right-3 bg-background/80">
-                  {detail.width} × {detail.height}
-                </Badge>
-              )}
+      <div className="flex flex-wrap items-start gap-4">
+        {detail.mime_type.startsWith('image/') && imageUrl && (
+          <img
+            src={imageUrl}
+            alt={detail.alt_text || detail.display_name}
+            width={detail.width || undefined}
+            height={detail.height || undefined}
+            className="mx-auto block h-auto max-h-[65svh] w-auto max-w-full rounded-container lg:max-w-[55%]"
+          />
+        )}
+        <Card className="min-w-0 flex-1 basis-80">
+          <CardHeader>
+            <CardTitle className="text-base">Metadata</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <p className="text-sm font-medium mb-1">Alt Text</p>
+                <Input
+                  value={editAltText}
+                  onChange={(e) => {
+                    setAltText(e.target.value);
+                    setMetaDirty(true);
+                  }}
+                  placeholder="Describe this image..."
+                />
+              </div>
+              <div>
+                <p className="text-sm font-medium mb-1">Attribution</p>
+                <Input
+                  value={editAttribution}
+                  onChange={(e) => {
+                    setAttribution(e.target.value);
+                    setMetaDirty(true);
+                  }}
+                  placeholder="Photo by..."
+                />
+              </div>
+              <div>
+                <p className="text-sm font-medium mb-1">License</p>
+                <Select
+                  value={editLicense || 'none'}
+                  onValueChange={(v) => {
+                    setLicense(v === 'none' ? '' : v);
+                    setMetaDirty(true);
+                  }}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">No license</SelectItem>
+                    <SelectItem value="CC0">CC0 (Public Domain)</SelectItem>
+                    <SelectItem value="CC-BY">CC BY</SelectItem>
+                    <SelectItem value="CC-BY-SA">CC BY-SA</SelectItem>
+                    <SelectItem value="CC-BY-NC">CC BY-NC</SelectItem>
+                    <SelectItem value="all-rights-reserved">All Rights Reserved</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
-          ) : (
-            <div className="flex items-center justify-center py-16 bg-muted">
-              <ImageIcon size={48} className="text-muted-foreground" />
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Metadata */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Metadata</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <p className="text-sm font-medium mb-1">Alt Text</p>
-              <Input
-                value={editAltText}
-                onChange={(e) => {
-                  setAltText(e.target.value);
-                  setMetaDirty(true);
-                }}
-                placeholder="Describe this image..."
-              />
-            </div>
-            <div>
-              <p className="text-sm font-medium mb-1">Attribution</p>
-              <Input
-                value={editAttribution}
-                onChange={(e) => {
-                  setAttribution(e.target.value);
-                  setMetaDirty(true);
-                }}
-                placeholder="Photo by..."
-              />
-            </div>
-            <div>
-              <p className="text-sm font-medium mb-1">License</p>
-              <Select
-                value={editLicense || 'none'}
-                onValueChange={(v) => {
-                  setLicense(v === 'none' ? '' : v);
-                  setMetaDirty(true);
-                }}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">No license</SelectItem>
-                  <SelectItem value="CC0">CC0 (Public Domain)</SelectItem>
-                  <SelectItem value="CC-BY">CC BY</SelectItem>
-                  <SelectItem value="CC-BY-SA">CC BY-SA</SelectItem>
-                  <SelectItem value="CC-BY-NC">CC BY-NC</SelectItem>
-                  <SelectItem value="all-rights-reserved">All Rights Reserved</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          {metaDirty && (
-            <div className="flex justify-end">
-              <Button
-                size="sm"
-                onClick={handleSaveMetadata}
-                disabled={mutations.updateMetadata.isPending}
-              >
-                {mutations.updateMetadata.isPending ? 'Saving...' : 'Save Changes'}
-              </Button>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            {metaDirty && (
+              <div className="flex justify-end">
+                <Button
+                  size="sm"
+                  onClick={handleSaveMetadata}
+                  disabled={mutations.updateMetadata.isPending}
+                >
+                  {mutations.updateMetadata.isPending ? 'Saving...' : 'Save Changes'}
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
 
       {/* DAM governance */}
       <GovernancePanel detail={detail} />

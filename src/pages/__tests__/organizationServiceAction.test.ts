@@ -76,11 +76,10 @@ describe('orgPrimaryAction', () => {
       )?.kind,
     ).toBe('phone');
   });
-  it('an invalid email is skipped, not linked', () => {
+  it('an email is never linked (backend-only)', () => {
     expect(
-      orgPrimaryAction(
-        org({ roles: ['support'], email: 'info@x.chmailto ', website: 'https://x.ch' }),
-      )?.kind,
+      orgPrimaryAction(org({ roles: ['support'], email: 'info@x.ch', website: 'https://x.ch' }))
+        ?.kind,
     ).toBe('website');
   });
   it('a seller arriving from the marketplace gets View products', () => {
@@ -95,8 +94,9 @@ describe('orgPrimaryAction', () => {
       href: '#shop',
     });
   });
-  it('falls back to the contact anchor', () => {
-    expect(orgPrimaryAction(org({ email: 'a@b.ch' }))?.kind).toBe('location');
+  it('falls back to the contact anchor; an email alone is not public contact', () => {
+    expect(orgPrimaryAction(org({ phone: '+41216310148' }))?.kind).toBe('location');
+    expect(orgPrimaryAction(org({ email: 'a@b.ch' }))).toBeNull();
     expect(orgPrimaryAction(org({}))).toBeNull();
   });
   it('reads the shop arrival from query or hash', () => {

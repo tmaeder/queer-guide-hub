@@ -1,3 +1,4 @@
+import { fitPhotoRows } from '@/components/ui/photoGrid';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, X } from '@/components/icons';
 import { ImageUpload } from '@/components/ui/image-upload';
@@ -11,7 +12,6 @@ function toArray(value: unknown): string[] {
 
 export function ImageArrayEditor({ field, initialValue, onSave, onCancel, saving }: EditorProps) {
   const [items, setItems] = useState<string[]>(toArray(initialValue));
-  const [adding, setAdding] = useState<string>('');
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -32,14 +32,14 @@ export function ImageArrayEditor({ field, initialValue, onSave, onCancel, saving
 
   return (
     <div className="block p-4 rounded-element bg-muted max-w-2xl">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+      <div className="flex flex-wrap items-start gap-2" onLoadCapture={fitPhotoRows}>
         {items.map((src, idx) => (
           <div
             key={`${src}-${idx}`}
-            className="relative aspect-square overflow-hidden rounded-element bg-muted"
+            className="relative min-w-0 flex-[1_1_7rem] overflow-hidden rounded-element"
           >
-            <img src={src} alt="" role="presentation" className="w-full h-full object-contain" />
-            <div className="absolute inset-0 flex flex-col justify-between p-1 opacity-0 hover:opacity-100 transition-opacity bg-foreground/30">
+            <img src={src} alt="" role="presentation" className="block h-auto w-full" />
+            <div className="absolute inset-0 flex flex-col justify-between p-1 opacity-0 hover:opacity-100 focus-within:opacity-100 transition-opacity bg-foreground/30">
               <div className="flex justify-end">
                 <button
                   type="button"
@@ -79,11 +79,9 @@ export function ImageArrayEditor({ field, initialValue, onSave, onCancel, saving
       </div>
       <div className="mt-4">
         <ImageUpload
-          value={adding}
           onValueChange={(url) => {
             if (url) {
-              setItems([...items, url]);
-              setAdding('');
+              setItems((current) => [...current, url]);
             }
           }}
           label={`Add to ${field.label}`}

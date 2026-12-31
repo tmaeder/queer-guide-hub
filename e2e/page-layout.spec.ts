@@ -1,3 +1,4 @@
+import { directoryRoute } from '../scripts/ci/directory-fixture-routes.mjs';
 import { test, expect } from '@playwright/test';
 import { neutralizeVisitorGeo } from './support/visitorGeo';
 import { loadHomeContent } from './support/homeContent';
@@ -57,7 +58,7 @@ const ROUTES = [
   '/city/berlin',
   '/country/germany',
   '/villages/chueca',
-  '/venues/scum-and-villainy-cantina',
+  directoryRoute('/venues/scum-and-villainy-cantina'),
   '/events/kaohsiung-pride-2027',
 ];
 

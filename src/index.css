@@ -4854,6 +4854,13 @@ label a:hover {
   align-self: stretch;
   margin-block-end: var(--photo-end-gap, var(--photo-gap));
 }
+/* A percentage height would otherwise measure against the 1px grid track. */
+[data-photo-grid='measure'] > .card-lift > .group\/card {
+  height: auto;
+}
+
+[data-photo-grid=''] > .card-lift > .group\/card,
+[data-photo-grid=''] > li > .photo-summary,
 [data-photo-grid=''] > :is(li, div) > :is(article, .card-lift, .group):only-child {
   height: 100%;
 }
@@ -4862,7 +4869,8 @@ label a:hover {
   grid-column: 1 / -1;
 }
 @media (min-width: 48rem) {
-  [data-single-photo] > .photo-summary {
+  [data-single-photo] > .photo-summary,
+  [data-single-photo] > li > .photo-summary {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
