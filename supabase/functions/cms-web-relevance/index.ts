@@ -4,7 +4,8 @@ import {
   jsonResponse,
   requireInternalOrAdmin,
 } from '../_shared/supabase-client.ts'
-import { type Item, type Page, verify } from './evidence.ts'
+import { check, webLookup } from './discovery.ts'
+import { type Item, type Page } from './evidence.ts'
 
 Deno.serve(async (req) => {
   const db = getServiceClient()
@@ -20,7 +21,7 @@ Deno.serve(async (req) => {
   const until = Date.now() + 71000
   const pages = new Map<string, Promise<Page>>()
   const hosts = new Set<string>()
-  async function fetchPage(url: URL): Promise<Page> {
+  async function extract(url: URL, raw = false) {
     const host = url.hostname.replace(/^www\./, '')
     while (hosts.has(host) && Date.now() < until) {
       await new Promise((resolve) => setTimeout(resolve, 300))
@@ -28,7 +29,7 @@ Deno.serve(async (req) => {
     if (Date.now() >= until) throw Error('Budget')
     hosts.add(host)
     try {
-      // A new extraction per batch. Never use search, stored pages, render or crawl.
+      // Fresh direct extraction. Search results never enter the evidence evaluator.
       const response = await fetch(base + '/extract', {
         method: 'POST',
         redirect: 'error',
@@ -40,6 +41,7 @@ Deno.serve(async (req) => {
         },
         body: JSON.stringify({
           url: url.href,
+          raw,
           allowedHosts: [host, 'www.' + host],
           render: false,
           crawl: false,
@@ -50,8 +52,15 @@ Deno.serve(async (req) => {
         throw Error('Extractor failed')
       }
       const page = await response.json()
-      if (page.method !== 'fetch' || !page.markdown || !page.finalUrl) throw Error('No direct content')
+      if (page.method !== 'fetch' || !page.finalUrl || !(raw ? page.rawHtml : page.markdown)) {
+        throw Error('No direct content')
+      }
+      if (raw) return { xml: String(page.rawHtml) }
+      const event = Array.isArray(page.jsonLd)
+        ? page.jsonLd.find((x: Record<string, unknown>) => x?.['@type'] === 'Event')
+        : null
       return {
+        eventDate: typeof event?.startDate === 'string' ? event.startDate.slice(0, 10) : undefined,
         markdown: page.markdown.slice(0, 60000),
         meta: { title: page.meta?.title },
         finalUrl: page.finalUrl,
@@ -61,9 +70,28 @@ Deno.serve(async (req) => {
     }
   }
   function read(url: URL) {
-    if (!pages.has(url.href)) pages.set(url.href, fetchPage(url))
+    if (!pages.has(url.href)) {
+      pages.set(
+        url.href,
+        extract(url).then((result) => {
+          if (!result.markdown) throw Error('No page')
+          return {
+            markdown: result.markdown as string,
+            meta: result.meta,
+            finalUrl: result.finalUrl as string,
+            eventDate: result.eventDate,
+          }
+        }),
+      )
+    }
     return pages.get(url.href)!
   }
+  const feeds = new Map<string, Promise<string>>()
+  const feed = (url: URL) => {
+    if (!feeds.has(url.href)) feeds.set(url.href, extract(url, true).then((r) => r.xml ?? ''))
+    return feeds.get(url.href)!
+  }
+  const search = webLookup(Deno.env.get('FIRECRAWL_API_KEY'))
   const results = []
   while (todo.length && Date.now() < until) {
     const rows = await Promise.all(
@@ -71,7 +99,7 @@ Deno.serve(async (req) => {
         t: item.table,
         id: item.id,
         lease: item.lease,
-        ...await verify(item, read),
+        ...await check(item, read, feed, search),
       })),
     )
     results.push(...rows)

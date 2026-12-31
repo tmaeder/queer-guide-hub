@@ -9,8 +9,15 @@ export type Item = {
   city?: string | null
   links: string[]
   utility: boolean
+  discover?: boolean
+  noSearch?: boolean
+  feed?: string
+  guid?: string
+  publisher?: string
+  qid?: string
+  day?: string
 }
-export type Page = { finalUrl: string; markdown: string; meta?: { title?: string } }
+export type Page = { finalUrl: string; markdown: string; eventDate?: string; meta?: { title?: string } }
 type Result = {
   verdict: 'confirmed' | 'unclear' | 'mismatch' | 'unavailable' | 'unsafe'
   url?: string
@@ -87,6 +94,24 @@ export function assess(item: Item, page: Page, requested: URL): Result {
     return { verdict: 'mismatch', url }
   }
   const heading = matches(title, name)
+  if (item.discover) {
+    if (!heading || (place && !item.city)) return { verdict: 'mismatch', url }
+    if (item.day && page.eventDate && page.eventDate !== item.day) return { verdict: 'mismatch', url }
+    if (item.day && !page.eventDate) {
+      const [year, month, day] = item.day.split('-')
+      const dates = text.slice(0, 1200).match(/\b(?:\d{4}-\d{2}-\d{2}|\d{2}[./-]\d{2}[./-]\d{4})\b/g)
+      if (
+        dates?.length &&
+        !dates.some((d) =>
+          [item.day, [day, month, year].join('-'), [month, day, year].join('-')].includes(
+            d.replace(/[./]/g, '-'),
+          )
+        )
+      ) {
+        return { verdict: 'mismatch', url }
+      }
+    }
+  }
   const lines = text.match(/[^.!?。！？\n]{12,250}[.!?。！？]?/gu) ?? []
   for (const excerpt of lines) {
     const section = normalize(excerpt)
