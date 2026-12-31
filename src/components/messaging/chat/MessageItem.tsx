@@ -29,6 +29,7 @@ import { EmojiPicker } from '@/components/messaging/EmojiPicker';
 import { ReactionBurst } from '@/components/messaging/ReactionBurst';
 import { QUICK_REACTIONS } from '@/lib/emojiData';
 import { jumboTier } from '@/lib/messageRender';
+import { resolveSticker, stickerPreview } from '@/lib/chatStickers';
 import { EntityShareCard } from '@/components/messaging/chat/EntityShareCard';
 import { isEntityShareMeta } from '@/components/messaging/chat/entityShare';
 import { SubmissionChatCard } from '@/components/messaging/chat/SubmissionChatCard';
@@ -134,6 +135,7 @@ export const MessageItem = ({
   const locked = !isDeleted && (message.e2ee === 'pending' || message.e2ee === 'failed');
   const jumbo =
     isDeleted || locked ? 0 : message.message_type === 'sticker' ? 2 : jumboTier(message.content);
+  const sticker = locked ? null : resolveSticker(message.content);
 
   const react = (emoji: string) => {
     onReaction(message.id, emoji);
@@ -277,7 +279,7 @@ export const MessageItem = ({
               <span className="line-clamp-1 text-xs text-muted-foreground">
                 {replyingTo.deleted_at
                   ? t('chat.deleted', { defaultValue: 'Message deleted' })
-                  : replyingTo.content}
+                  : stickerPreview(replyingTo.content)}
               </span>
             </button>
           )}
@@ -302,6 +304,23 @@ export const MessageItem = ({
             message.message_type === 'submission' &&
             isSubmissionMeta(message.metadata) ? (
             <SubmissionChatCard messageId={message.id} meta={message.metadata} />
+          ) : !isDeleted && message.message_type === 'sticker' && sticker ? (
+            <img
+              src={sticker.src}
+              alt={sticker.label}
+              title={sticker.label}
+              className="h-36 w-36"
+              style={{
+                marginLeft: isOwn ? 'auto' : undefined,
+                opacity: message.status === 'sending' ? 0.6 : 1,
+                ...(highlighted
+                  ? {
+                      outline: '2px solid hsl(var(--foreground))',
+                      borderRadius: 'var(--radius-element)',
+                    }
+                  : {}),
+              }}
+            />
           ) : jumbo > 0 && !isDeleted ? (
             <div
               className="leading-none"
