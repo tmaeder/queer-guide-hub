@@ -271,10 +271,14 @@
     "editorial": {
       "startReading": "Trova da dove iniziare",
       "readNext": "Leggi anche",
-      "allTopics": "Vedi tutti gli argomenti"
+      "allTopics": "Vedi tutti gli argomenti",
+      "history": {
+        "stonewall": "Moti di Stonewall"
+      }
     },
     "readingLinks": "Guide e risorse correlate",
-    "categoryNavigation": "Navigazione per categoria"
+    "categoryNavigation": "Navigazione per categoria",
+    "overviewPhotoAlt": "Persone sedute insieme in una stanza piena di librerie"
   },
   "eventTypes": {
     "party": "Festa",
@@ -1461,7 +1465,10 @@
       "hotelIn": "Hotel a {{city}}",
       "hotelBooked": "Hotel prenotato",
       "hotelsIn": "Hotel a {{city}}",
-      "noHotelsFound": "Nessun hotel trovato"
+      "noHotelsFound": "Nessun hotel trovato",
+      "partnerPayment": "Completa il pagamento presso il partner di viaggio.",
+      "placesToBook": "Luoghi da prenotare ({{count}})",
+      "markBooked": "Segna come prenotato"
     },
     "contextBar": {
       "openTrip": "Apri viaggio",
@@ -2854,7 +2861,8 @@
         "viewAll": "Vedi tutti",
         "anon": "Esploratore anonimo",
         "you": "Tu"
-      }
+      },
+      "viewAll": "Vedi la top 100"
     },
     "passport": {
       "title": "Il tuo passaporto",
@@ -2950,7 +2958,9 @@
     },
     "filters": {
       "allTypes": "Tutti",
-      "categoryGroup": "Tipo di locale"
+      "categoryGroup": "Tipo di locale",
+      "fewerTypes": "Meno",
+      "moreTypes": "+{{count}} altri"
     },
     "events": {
       "max": "Max {{count}}",
@@ -5603,13 +5613,15 @@
       "aboutArchive": "Informazioni su questo archivio",
       "birthplaces": "Luoghi di nascita registrati",
       "ageRange": "Fascia di età",
-      "ageAtDeath": "Età alla morte, se nota"
+      "ageAtDeath": "Età alla morte, se nota",
+      "peopleCount": "{{formatted}} persone nell’archivio di Queer Guide"
     },
     "nav": {
       "feed": "Feed"
     },
     "goingOut": {
-      "titleCity": "Uscire a {{city}}"
+      "titleCity": "Uscire a {{city}}",
+      "intro": "Trova bar, club, caffè e saune queer e guarda quali eventi sono in arrivo."
     }
   },
   "settings": {
@@ -8360,7 +8372,9 @@
       "shared": "{{count}} tag in comune"
     },
     "personalities": {
-      "seeAll": "Vedi tutto"
+      "seeAll": "Vedi tutto",
+      "cityHeading": "Voci queer da {{city}}",
+      "heading": "Voci queer di qui"
     }
   },
   "safety": {
@@ -8904,7 +8918,8 @@
       "lede": "Ogni parte della piattaforma viaggia sulla sua linea. Prendi quella che ti serve.",
       "action": "Apri",
       "venues": {
-        "name": "Locali"
+        "name": "Locali",
+        "description": "Bar, caffè, club e attività queer-friendly, ciascuno con la propria fonte registrata."
       },
       "events": {
         "name": "Eventi",
@@ -8926,7 +8941,8 @@
     "story": {
       "kicker": "La nostra storia",
       "title": "Come è iniziata",
-      "p1": "Trovare un bar queer-friendly non dovrebbe richiedere una chat di gruppo, tre thread di forum e un atto di fede. Abbiamo iniziato Queer Guide perché eravamo stanchi di indovinare quali spazi fossero davvero sicuri — e quali a giugno si limitassero a mettere un arcobaleno sul logo."
+      "p1": "Trovare un bar queer-friendly non dovrebbe richiedere una chat di gruppo, tre thread di forum e un atto di fede. Abbiamo iniziato Queer Guide perché eravamo stanchi di indovinare quali spazi fossero davvero sicuri — e quali a giugno si limitassero a mettere un arcobaleno sul logo.",
+      "p2": "Quella lista è diventata un elenco nell’unico modo in cui una persona sola può crearne uno mondiale: attingendo a ogni dataset aperto e feed pubblico che contenga un locale queer, e citandoli tutti. Se viaggi per conto tuo, cambi città o cerchi solo dove andare il venerdì sera, inizia da qui."
     },
     "legend": {
       "kicker": "Legenda",
@@ -8936,6 +8952,10 @@
       },
       "free": {
         "label": "Sempre gratuito"
+      },
+      "sourced": {
+        "label": "Con le fonti, non a parole",
+        "body": "Quasi ogni locale ed evento riporta da dove proviene. L’elenco delle fonti è in questa pagina."
       }
     },
     "history": {
@@ -8955,7 +8975,8 @@
         "body": "Decine di migliaia di locali in ogni continente. Mercato, pianificatore di viaggi, briefing di sicurezza e diritti Paese per Paese."
       },
       "y2026": {
-        "year": "2026"
+        "year": "2026",
+        "body": "Sei qui. Aggiungi un luogo o dicci dove abbiamo sbagliato."
       }
     },
     "values": {
@@ -8988,7 +9009,23 @@
     },
     "people": {
       "kicker": "Chi lo porta avanti",
-      "title": "Le persone dietro"
+      "title": "Le persone dietro",
+      "team": {
+        "name": "Un piccolo team",
+        "role": "Costruisce e verifica",
+        "description": "Poche persone scrivono il codice, stabiliscono le regole di sicurezza e smaltiscono le code di revisione. Nessuna redazione, nessun call center."
+      },
+      "machine": {
+        "name": "Tanta automazione",
+        "role": "Gestisce la mole di lavoro",
+        "description": "Processi automatici leggono dataset aperti e feed pubblici, poi uniformano, eliminano i duplicati e valutano ogni voce prima che compaia."
+      },
+      "you": {
+        "name": "E tu, se vuoi",
+        "role": "Corregge i dati",
+        "description": "Segnalazioni e correzioni passano dalla stessa coda di revisione dei processi automatici. Nulla la salta."
+      },
+      "lede": "Nessuna multinazionale e nemmeno un esercito di volontari. Solo un piccolo team e tanta automazione."
     },
     "cta": {
       "title": "Aiutaci ad allungare la linea.",
@@ -9006,6 +9043,10 @@
       "support": {
         "title": "Sostienici",
         "desc": "Perché la piattaforma resti gratuita per tutti."
+      },
+      "fixSomething": {
+        "title": "Correggi qualcosa",
+        "desc": "Orari sbagliati, locale chiuso, scheda errata. Faccelo sapere."
       }
     },
     "protections": {
@@ -9052,6 +9093,50 @@
         "privacy": "Informativa sulla privacy",
         "security": "Le tue impostazioni di sicurezza",
         "help": "Linee di crisi e supporto"
+      }
+    },
+    "lede": "Queer Guide raccoglie i luoghi, gli eventi e le persone che formano la vita queer. Costruito con dati aperti e feed pubblici, con ogni fonte citata, gratis per tutti, ovunque nel mondo.",
+    "sources": {
+      "kicker": "Da dove vengono i dati",
+      "title": "Dati e fonti",
+      "lede": "Qui i dati aperti fanno gran parte del lavoro. I progetti seguenti hanno una licenza che chiede di essere citata; tutto il resto da cui nasce la guida è indicato sotto.",
+      "osm": "Gli schemi dei trasporti sulle schede delle città derivano dai percorsi di OSM. Da OSM vengono anche le mappe, la geocodifica e parte dei dati sui locali.",
+      "wikidata": "Dati su città e paesi, gerarchie del glossario, gran parte dei dettagli biografici nelle pagine delle persone e le schede di spiagge e luoghi naturisti tratte da articoli di Wikipedia.",
+      "geonames": "Città, coordinate e fusi orari, compresa la ricerca della città più vicina che assegna a un evento l’ora locale.",
+      "overture": "Punti indirizzo verificati completano coordinate e codici postali mancanti. Per ogni correzione si conservano il dataset originale, la licenza della fonte e l’identificativo della versione.",
+      "swisstopo": "Punti indirizzo in Svizzera.",
+      "nad": "Punti indirizzo negli Stati Uniti.",
+      "worldbank": "Statistiche per paese: PIL, aspettativa di vita, alfabetizzazione.",
+      "factbook": "Informazioni pratiche sui paesi: prefissi telefonici, senso di marcia, lingue, feste nazionali.",
+      "publicDomain": "Pubblico dominio",
+      "csc": "Prefissi telefonici, valute e fusi orari, e i nomi delle suddivisioni usati nel campo regione.",
+      "mledoze": "Lingue ufficiali per paese.",
+      "ourairports": "Nomi degli aeroporti e codici IATA nelle schede di viaggio di paesi e città.",
+      "groups": {
+        "guides": {
+          "title": "Guide ed elenchi della community",
+          "note": "Da qui viene la maggior parte delle schede di locali, eventi e hotel. Guide queer di città, molte curate da volontari per decenni prima che questo sito esistesse."
+        },
+        "places": {
+          "title": "Mappe, luoghi e geocodifica",
+          "note": "Indirizzi convertiti in coordinate, orari di apertura e loghi sulle schede di locali e negozi."
+        },
+        "events": {
+          "title": "Eventi e biglietti",
+          "note": "Annunci e link ai biglietti. La pagina di un evento rimanda sempre a chi vende; qui non si vende nulla."
+        },
+        "shops": {
+          "title": "Negozi e feed di prodotti",
+          "note": "Il marketplace nasce dai feed pubblici di negozi gestiti da persone queer o rivolti a loro. Ogni annuncio indica il negozio e vi rimanda per l’acquisto."
+        },
+        "news": {
+          "title": "Notizie",
+          "note": "I titoli arrivano da queste API e da oltre 300 feed RSS di testate queer. Ogni articolo indica la testata che lo ha scritto e rimanda all’originale."
+        },
+        "images": {
+          "title": "Fotografia",
+          "note": "Immagini di stock e d’archivio quando un luogo non ha una propria foto. Chi ha scattato è indicato sull’immagine."
+        }
       }
     }
   },
@@ -11819,6 +11904,53 @@
       "declineFailed": "Impossibile rifiutare la richiesta di amicizia.",
       "sent": "Richiesta di amicizia inviata.",
       "sendFailed": "Impossibile inviare la richiesta di amicizia."
+    }
+  },
+  "contact": {
+    "toast": {
+      "sentTitle": "Messaggio inviato",
+      "sentBody": "Ora è nelle mani di una persona.",
+      "errorTitle": "Non inviato"
+    },
+    "sent": {
+      "title": "Inviato.",
+      "body": "È nella casella del team con la linea che hai scelto. Le risposte arrivano all’indirizzo che hai indicato.",
+      "again": "Inviane un altro"
+    },
+    "lines": {
+      "title": "Dove deve andare?",
+      "subtitle": "Scegline una, poi scrivi. Serve solo a indirizzare il messaggio."
+    },
+    "form": {
+      "title": "Scrivilo.",
+      "lineChosen": "Linea: {{line}}",
+      "linePending": "Nessuna linea scelta",
+      "name": "Nome",
+      "email": "E-mail",
+      "emailHint": "L’unico posto a cui possiamo rispondere.",
+      "message": "Messaggio",
+      "messageOk": "Abbastanza lungo. I dettagli aiutano.",
+      "messageMin": "Almeno {{n}} caratteri.",
+      "submit": "Invia messaggio"
+    },
+    "line": {
+      "support": {
+        "label": "Assistenza",
+        "goes": "Il tuo account o qualcosa che non trovi sul sito."
+      },
+      "partnerships": {
+        "label": "Collaborazioni",
+        "goes": "Stampa, locali, organizzazioni o sponsorizzazioni."
+      },
+      "other": {
+        "label": "Altro",
+        "goes": "Tutto ciò che non rientra nelle due linee sopra."
+      }
+    },
+    "elsewhere": {
+      "legal": {
+        "cta": "Informazioni legali"
+      }
     }
   }
 }
