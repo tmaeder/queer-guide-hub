@@ -30,6 +30,13 @@ cross join (select id,country_id from public.cities where country_id is not null
  order by (slug='los-angeles') desc, id limit 1) c
 where not exists(select from public.venues v where v.slug=f.slug);
 
+-- The offscreen discovery checks need a visible hero before either rail enters the viewport.
+insert into public.venues(id,name,slug,category,review_status,address,is_featured,data_source,images,city_id,country_id)
+select '00000000-0000-4000-a000-000000004615','CI featured venue','ci-featured-venue',
+ 'bar','approved','Synthetic CI address',true,'manual',array['https://queer.guide/images/logo.png'],id,country_id
+from public.cities where country_id is not null order by id limit 1
+on conflict(id) do nothing;
+
 update public.organizations set primary_venue_id=(select id from public.venues where slug='demask')
 where id='00000000-0000-4000-a000-000000004601' and slug='demask';
 commit;`;
