@@ -172,6 +172,7 @@ export default function GoingOut() {
   const { data: festivals } = useHighlightEvents({
     cityId,
     countryId,
+    countryCode,
     range,
     interests: interestFilters,
   });

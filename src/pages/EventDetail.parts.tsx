@@ -96,7 +96,6 @@ export type EventWithRelations = Database['public']['Tables']['events']['Row'] &
     country: string;
     phone: string | null;
     website: string | null;
-    email: string | null;
     latitude: number | null;
     longitude: number | null;
   } | null;
@@ -135,7 +134,6 @@ export type EventWithRelations = Database['public']['Tables']['events']['Row'] &
     slug?: string;
     name: string;
     website: string | null;
-    email: string | null;
     instagram: string | null;
     phone: string | null;
     organizer_handles: Record<string, string> | null;
@@ -167,12 +165,12 @@ export type EventWithRelations = Database['public']['Tables']['events']['Row'] &
  */
 export const EVENT_SELECT_FIELDS = `
   *,
-  venues!venue_id(id, slug, name, address, city, state, country, phone, website, email, latitude, longitude),
+  venues!venue_id(id, slug, name, address, city, state, country, phone, website, latitude, longitude),
   cities(id, slug, name, country_id, countries:country_id(id, slug, name, equality_score, lgbti_criminalization)),
   countries(id, slug, name, equality_score, lgbti_criminalization),
   festivals:festival_id(id, name, slug),
   parent:parent_event_id(id, slug, title, start_date, end_date, festivals:festival_id(id, name, slug)),
-  organizer:venues!organizer_id(id, slug, name, website, email, instagram, phone, organizer_handles)
+  organizer:venues!organizer_id(id, slug, name, website, instagram, phone, organizer_handles)
 `;
 
 export function resolveEventCountry(
