@@ -1,3 +1,4 @@
+import { directoryRoute } from '../../scripts/ci/directory-fixture-routes.mjs';
 import { test, expect } from '@playwright/test';
 
 // Venues audit Phase 7 (P1): detail page content rendering + website link.
@@ -33,7 +34,7 @@ test.describe('Venue detail — content blocks', () => {
   });
 
   test('website link is a real <a> with target=_blank and nofollow', async ({ page }) => {
-    const slug = process.env.E2E_VENUE_SLUG || 'scum-and-villainy-cantina';
+    const slug = process.env.E2E_VENUE_SLUG || directoryRoute('/venues/scum-and-villainy-cantina').split('/').at(-1)!;
     await page.goto(`/venues/${slug}`);
     const website = page.locator('#location a[href^="http"]:not([href*="google.com"]):not([href*="instagram.com"])').first();
     await expect(website).toBeVisible({ timeout: 30_000 });

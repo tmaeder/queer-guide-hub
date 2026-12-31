@@ -1,3 +1,4 @@
+import { directoryRoute } from '../scripts/ci/directory-fixture-routes.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
 // Smoke spec for the marketplace discovery surface shipped in PR #935.
@@ -250,8 +251,8 @@ test.describe('Marketplace — discovery surface', () => {
   test('/marketplace/merchants/:domain redirects to the org profile when one exists', async ({
     page,
   }) => {
-    await page.goto('/marketplace/merchants/supergayunderwear.com');
-    await page.waitForURL(/\/organizations\/supergayunderwear/, { timeout: 30_000 });
+    await page.goto(directoryRoute('/marketplace/merchants/supergayunderwear.com'));
+    await page.waitForURL((url) => url.pathname.includes(directoryRoute('/organizations/supergayunderwear')), { timeout: 30_000 });
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 30_000 });
   });
 
