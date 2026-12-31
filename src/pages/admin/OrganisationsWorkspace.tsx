@@ -1,3 +1,4 @@
+import { ContentBullet } from '@/components/cms/ContentBullet';
 import { ContentListPanel } from '@/components/cms/ContentListPanel';
 import { exportContentType } from '@/components/cms/ContentListPanel/exportContentList';
 import { ExportExcelButton } from '@/components/admin/ExportExcelButton';
@@ -59,7 +60,14 @@ export default function OrganisationsWorkspace() {
           against the other four. */}
       <div>
         {/* No eyebrow: the route line is derived from the registry. */}
-        <AdminArchetypeHeader title="Organisations" />
+        <AdminArchetypeHeader
+          title={
+            <span className="flex items-center gap-4">
+              <ContentBullet id="organizations" size={38} />
+              Organisations
+            </span>
+          }
+        />
 
         <div className="mb-6">
           <TabsList className="max-w-full overflow-x-auto justify-start">
