@@ -160,6 +160,10 @@ export interface IntentEvent {
   start_date: string;
   city: string | null;
   city_id?: string | null;
+  country_id?: string | null;
+  is_public?: boolean | null;
+  safety_gated?: boolean | null;
+  gated_location_private?: boolean | null;
   images: string[] | null;
   timezone: string | null;
   date_precision?: string | null;
@@ -235,7 +239,7 @@ export function useEventsWithFallback(
         const q = supabase
           .from('events')
           .select(
-            'id, title, slug, start_date, city, city_id, images, timezone, date_precision:enrichment_status->date_confirmation->>precision, age_restriction, liveness_status, venue_name, event_type, description, tags, is_free, price_min, price_max, currency',
+            'id, title, slug, start_date, city, city_id, country_id, is_public, safety_gated, gated_location_private, images, timezone, date_precision:enrichment_status->date_confirmation->>precision, age_restriction, liveness_status, venue_name, event_type, description, tags, is_free, price_min, price_max, currency',
           )
           .eq('status', 'active')
           .is('duplicate_of_id', null)
@@ -348,7 +352,7 @@ export function useHighlightEvents({
       const base = supabase
         .from('events')
         .select(
-          'id, title, slug, start_date, end_date, city, city_id, country_id, latitude, longitude, images, timezone, date_precision:enrichment_status->date_confirmation->>precision, age_restriction, liveness_status, venue_name, event_type, description, tags, is_free, price_min, price_max, currency',
+          'id, title, slug, start_date, end_date, city, city_id, country_id, is_public, safety_gated, gated_location_private, latitude, longitude, images, timezone, date_precision:enrichment_status->date_confirmation->>precision, age_restriction, liveness_status, venue_name, event_type, description, tags, is_free, price_min, price_max, currency',
         )
         .eq('status', 'active')
         .is('duplicate_of_id', null)
