@@ -176,12 +176,13 @@ Deno.serve(async (req: Request) => {
   const cutoff = Date.now() - RECRAWL_DAYS * 86_400_000
   const { data: rows, error } = await supabase
     .from('venues')
-    .select('id, name, website, email, phone, instagram, enrichment_status')
+    .select('id, name, website, email, phone, instagram, safety_gated, enrichment_status')
     .is('duplicate_of_id', null)
     .is('closed_at', null)
-    .eq('safety_gated', false) // contact enrichment is withheld on gated venues (withhold_gated_website_enrichment)
     .not('website', 'is', null)
-    .or('email.is.null,phone.is.null')
+    // Gated venues get EMAIL only: it is backend-only (99991798713605), while phone and
+    // Instagram are shown to members and stay withheld (withhold_gated_website_enrichment).
+    .or('email.is.null,and(safety_gated.eq.false,phone.is.null)')
     .or('url_status.is.null,url_status.neq.broken')
     .order('updated_at', { ascending: true })
     .limit(remaining * 3)
@@ -239,7 +240,7 @@ Deno.serve(async (req: Request) => {
       }
 
       const needEmail = v.email == null
-      const needPhone = v.phone == null
+      const needPhone = v.phone == null && !v.safety_gated
 
       // Homepage first, then contact pages; stop as soon as every missing
       // field has a deterministic candidate.
@@ -310,7 +311,7 @@ Deno.serve(async (req: Request) => {
         if (needPhone && aiPhone) {
           proposals.push({ field: 'phone', value: aiPhone, confidence: conf, source: 'llm', url: baseUrl.toString(), model: res.model })
         }
-        if (typeof ai?.instagram === 'string' && ai.instagram.trim() && v.instagram == null) {
+        if (typeof ai?.instagram === 'string' && ai.instagram.trim() && v.instagram == null && !v.safety_gated) {
           instagramCandidate = { value: ai.instagram.trim(), confidence: conf, model: res.model }
         }
       }
@@ -449,12 +450,12 @@ async function crawlOrganizations(
   const cutoff = Date.now() - RECRAWL_DAYS * 86_400_000
   const { data: rows, error } = await supabase
     .from('organizations')
-    .select('id, name, website, email, phone, enrichment_status, field_provenance')
+    .select('id, name, website, email, phone, safety_gated, enrichment_status, field_provenance')
     .is('duplicate_of_id', null)
-    .eq('safety_gated', false)
     .is('primary_venue_id', null) // venue-identity orgs: filtered here, not in JS, or they pin the cursor
     .not('website', 'is', null)
-    .or('email.is.null,phone.is.null')
+    // Gated orgs: email only (backend-only); phone stays withheld.
+    .or('email.is.null,and(safety_gated.eq.false,phone.is.null)')
     .order('updated_at', { ascending: true })
     .limit(limit * 4)
   if (error) return jsonResponse({ error: error.message, success: false }, 500, req)
@@ -481,11 +482,11 @@ async function crawlOrganizations(
           const e = extractEmails(html, text)[0]
           if (e && await hasMxRecords(e.split('@')[1] ?? '')) set.email = e
         }
-        if (o.phone == null && !set.phone) {
+        if (o.phone == null && !o.safety_gated && !set.phone) {
           const p = extractPhones(html, text)[0]
           if (p) set.phone = p
         }
-        if ((o.email != null || set.email) && (o.phone != null || set.phone)) break
+        if ((o.email != null || set.email) && (o.phone != null || o.safety_gated || set.phone)) break
       }
       outcome = !fetchedAny ? 'no_page' : Object.keys(set).length ? 'applied' : 'none_found'
     } catch {
