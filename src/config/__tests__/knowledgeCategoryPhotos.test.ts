@@ -357,28 +357,73 @@ const removedEnvato = [
   'workplace-discrimination',
 ] as const;
 
-const approvedEnvato = new Map([
-  ['articles/ghosting', '38137d2e-9fb4-4f82-8750-7d9f3842abdf'],
-  ['articles/tiger', '22c22c52-f580-4a1f-be3a-4fd4ca68c592'],
-  ['articles/deadnaming', '6433eb2e-b969-455a-a675-ff7f8f309e53'],
-  ['articles/heterosexuality', 'edb20031-01be-42b9-bfb1-2ce74e252008'],
-  ['articles/testosterone-replacement-therapy', '83a087e8-45f3-442f-b886-d67907e0ba54'],
-  ['articles/femininity', '8ff686c4-c07f-4690-b0ec-f03fdd7e8c79'],
-  ['articles/don-t-ask-don-t-tell', '1885f6f5-f2f3-4527-a7ec-f7a34ed6ce7e'],
-  ['articles/gatekeeping', 'df8e2379-40e3-493c-a281-b0f12f78e28b'],
-  ['articles/gaslighting', 'd3525136-9a10-4fdf-8f6a-18ef3c6054a7'],
-  ['articles/red-flag-green-flag', '7b977883-4ad2-403a-9289-8234821cd541'],
-  ['articles/panic-disorder', '30e89789-68b3-4833-8657-445913b748a3'],
-  ['articles/clown', '026baddb-d50b-4fd4-b69d-4180ab5c2e76'],
-  ['articles/gentleman', 'ac68da26-9ac9-44ed-bbc4-2307d302ee77'],
-  ['articles/chew-toy', '46e0ba43-b064-4055-8e79-59bbd2558334'],
-  ['articles/dungeon', '03c17259-65bd-45ca-be93-0ec67793bdc2'],
-  ['articles/fidget-toy', 'a0642a0c-0228-4f23-ab7b-957d45b51062'],
-  ['articles/plushie', 'b1cbfd54-f478-469a-91e1-739c55cb65fb'],
-]);
+// Previously excluded new source files: 17 Envato, 42 Pexels and one Commons file.
+const separatelyExcluded = [
+  'auralism',
+  'auralist',
+  'boot-licking',
+  'bromance',
+  'chain-switch',
+  'chain-top',
+  'chew-toy',
+  'clown',
+  'companion',
+  'deadnaming',
+  'don-t-ask-don-t-tell',
+  'duck',
+  'dungeon',
+  'femininity',
+  'fidget-toy',
+  'figging',
+  'fire-play',
+  'frog',
+  'gaslighting',
+  'gatekeeping',
+  'gay-liberation-front-glf',
+  'gentleman',
+  'ghosting',
+  'graphoerotica',
+  'hammer',
+  'heterosexuality',
+  'homosexuality',
+  'human-ashtray',
+  'katoptronophilia',
+  'lavender-scare',
+  'lesbian-feminism',
+  'melolagnia',
+  'minority-stress',
+  'needle-play',
+  'open-marriage',
+  'operation-soap',
+  'oppression',
+  'panic-disorder',
+  'plushie',
+  'pride-history',
+  'psychrocism',
+  'puddle',
+  'red-flag-green-flag',
+  'relationship',
+  'reparations',
+  'rope-bunny',
+  'rope-dressing',
+  'ropetober',
+  'section-28',
+  'self-efficacy',
+  'sensory-play',
+  'shaving',
+  'testosterone-replacement-therapy',
+  'theanine',
+  'tiger',
+  'transmasculine',
+  'wax-bottom',
+  'white-night-riots',
+  'wireplay',
+  'xylophilia',
+] as const;
+const excluded = new Set<string>(separatelyExcluded);
 
 const held = new Set<string>(HELD_KNOWLEDGE_COVERS);
-const activeAdditions = Object.entries(candidateDigests).filter(([slug]) => !held.has(slug));
+const activeAdditions = Object.entries(candidateDigests).filter(([slug]) => !held.has(slug) && !excluded.has(slug));
 
 describe('Knowledge article photos', () => {
   it('excludes the exact release-held entries from every public cover registry', () => {
@@ -389,7 +434,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67);
+    expect(activeAdditions).toHaveLength(39 + 74 + 7);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
@@ -404,6 +449,16 @@ describe('Knowledge article photos', () => {
       }
     }
   });
+  it('keeps all sixty separately excluded source files and their registry entries absent', () => {
+    expect(excluded.size).toBe(60);
+    for (const slug of excluded) {
+      expect(candidateDigests[slug as keyof typeof candidateDigests], slug).toBeDefined();
+      expect(ARTICLE_PHOTOS[slug], slug).toBeUndefined();
+      expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
+      expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
+      expect(existsSync(`public/images/knowledge/articles/${slug}.webp`), slug).toBe(false);
+    }
+  });
   it('keeps unverified assets out of the public cover registry and candidate tree', () => {
     for (const slug of pendingRights) {
       expect(ARTICLE_PHOTOS[slug], slug).toBeUndefined();
@@ -415,7 +470,7 @@ describe('Knowledge article photos', () => {
       25 + activeAdditions.length,
     );
   });
-  it('serves the exact approved WebP for each additional article', () => {
+  it('checks the exact candidate WebP for each retained additional article', () => {
     for (const [slug, digest] of activeAdditions) {
       expect(ARTICLE_PHOTOS[slug]?.file).toBe('articles/' + slug);
       const bytes = readFileSync(`public/images/knowledge/articles/${slug}.webp`);
@@ -446,9 +501,7 @@ describe('Knowledge article photos', () => {
         expect(source.pathname).toMatch(/^\/photo\/(?:[^/]+-)?\d+\/$/);
         expect(photo.credit).toContain('Pexels');
       } else if (source.hostname === 'app.envato.com') {
-        expect(approvedEnvato.has(photo.file)).toBe(true);
-        expect(source.href).toBe('https://app.envato.com/photos/' + approvedEnvato.get(photo.file));
-        expect(photo.credit).toContain('Envato Elements');
+        throw new Error('Envato sources must remain outside the public cover registry');
       } else if (source.hostname === 'unsplash.com') {
         expect(source.pathname).toMatch(/^\/photos\/[A-Za-z0-9_-]+$/);
         expect(photo.credit).toContain('Unsplash');
