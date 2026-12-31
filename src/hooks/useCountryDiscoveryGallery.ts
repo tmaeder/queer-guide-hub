@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { withLinkedCityNames } from '@/hooks/withLinkedCityNames';
 import { resolveEntityImage, isValidImageUrl } from '@/lib/images/resolveEntityImage';
 import { longRunningCutoff } from '@/lib/eventTiming';
 
@@ -130,7 +129,7 @@ export async function fetchCountryDiscovery(
     .order('id')
     .range(offset, offset + DISCOVERY_PAGE_SIZE - 1);
   if (error) throw error;
-  const items: DiscoveryItem[] = (await withLinkedCityNames(data ?? [])).map((event) => ({
+  const items: DiscoveryItem[] = (data ?? []).map((event) => ({
     id: event.id,
     name: event.title,
     href: `/events/${event.slug || event.id}`,

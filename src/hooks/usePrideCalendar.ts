@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { withLinkedCityNames } from '@/hooks/withLinkedCityNames';
 
 export interface PrideCalendarEvent {
   id: string;
@@ -44,7 +43,7 @@ export function usePrideCalendar({ year, enabled = true }: UsePrideCalendarOptio
           `id, slug, title, start_date, end_date, timezone, date_status,
            start_precision:field_provenance->start_date->>precision,
            end_precision:field_provenance->end_date->>precision,
-           city, city_id, country, country_id, is_public, safety_gated, gated_location_private,
+           city, city_id, country, country_id,
            latitude, longitude, images,
            is_featured, verification_status, description, pride_subtypes`,
         )
@@ -60,7 +59,7 @@ export function usePrideCalendar({ year, enabled = true }: UsePrideCalendarOptio
         .order('start_date', { ascending: true });
 
       if (error) throw error;
-      return (await withLinkedCityNames(data ?? [])).map((row) => ({
+      return (data ?? []).map((row) => ({
         ...row,
         latitude: row.latitude == null ? null : Number(row.latitude),
         longitude: row.longitude == null ? null : Number(row.longitude),

@@ -1,7 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { mirrorRsvp } from '@/hooks/blueskyActivity';
 import { supabase } from '@/integrations/supabase/client';
-import { withLinkedCityNames } from '@/hooks/withLinkedCityNames';
 import { useAuth } from './useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { DISCOVERY_EVENT_WINDOW_MS } from '@/lib/discoveryEvent';
@@ -75,7 +74,7 @@ export function usePublicGroupMeetup(groupId?: string, enabled = true) {
       const query = supabase
         .from('events')
         .select(
-          'id, slug, title, start_date, end_date, venue_name, city, city_id, country_id, is_public, safety_gated, gated_location_private, timezone, group:community_groups!events_group_id_fkey!inner(name)',
+          'id, slug, title, start_date, end_date, venue_name, city, timezone, group:community_groups!events_group_id_fkey!inner(name)',
         )
         .eq('group.is_private', false)
         .is('group.archived_at', null)
@@ -96,7 +95,7 @@ export function usePublicGroupMeetup(groupId?: string, enabled = true) {
       const { data, error } = await query;
 
       if (error) throw error;
-      return data?.[0] ? (await withLinkedCityNames([data[0]]))[0] : null;
+      return data?.[0] ?? null;
     },
   });
 }
@@ -108,12 +107,7 @@ export const useGroupEvents = (groupId: string) => {
   const eventsKey = ['group-events', groupId, user?.id ?? null] as const;
 
   // Fetch group events
-  const {
-    data: events = [],
-    isLoading,
-    isError,
-    refetch,
-  } = useQuery({
+  const { data: events = [], isLoading, isError, refetch } = useQuery({
     queryKey: eventsKey,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -125,7 +119,7 @@ export const useGroupEvents = (groupId: string) => {
         .order('start_date', { ascending: true });
 
       if (error) throw error;
-      const rows = await withLinkedCityNames(data ?? []);
+      const rows = data ?? [];
       if (rows.length === 0) return [];
 
       const ids = rows.map((e) => e.id);

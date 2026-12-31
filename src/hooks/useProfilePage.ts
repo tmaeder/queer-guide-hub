@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { withLinkedCityNames } from '@/hooks/withLinkedCityNames';
 import { untypedFrom, untypedRpc } from '@/integrations/supabase/untyped';
 import { useAuth } from '@/hooks/useAuth';
 import type { Track } from '@/components/transit/routeBulletMap';
@@ -88,15 +87,10 @@ export function useFeaturedEvents(ids: string[] | undefined) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('events')
-        .select(
-          'id, title, slug, start_date, city, city_id, country_id, is_public, safety_gated, gated_location_private',
-        )
+        .select('id, title, slug, start_date, city')
         .in('id', ids!);
       if (error) throw error;
-      const named = await withLinkedCityNames(
-        data as (FeaturedEvent & { city_id: string | null })[],
-      );
-      const byId = new Map<string, FeaturedEvent>(named.map((e) => [e.id, e]));
+      const byId = new Map((data as FeaturedEvent[]).map((e) => [e.id, e]));
       return ids!.map((id) => byId.get(id)).filter((e): e is FeaturedEvent => !!e);
     },
   });

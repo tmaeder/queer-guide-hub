@@ -6,7 +6,6 @@ import { useQuery } from '@tanstack/react-query';
 import { mirrorRsvp } from '@/hooks/blueskyActivity';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { withLinkedCityNames } from '@/hooks/withLinkedCityNames';
 import { fetchMemberLocations } from '@/hooks/memberLocations';
 import { untypedFrom } from '@/integrations/supabase/untyped';
 import { useAbortableQuery } from '@/hooks/useAbortableQuery';
@@ -220,7 +219,7 @@ export async function fetchEventBySlugOrId<T extends { id: string }>(
     throw error;
   }
   if (!data) return null;
-  const [event] = await withLinkedCityNames([data as T & { city_id?: string | null }]);
+  const event = data as T;
 
   // Aggregate counts via SECURITY DEFINER RPC (event_attendees has restricted
   // SELECT — individual rows are not publicly readable).
@@ -1222,7 +1221,7 @@ export async function fetchAllUserFavorites(userId: string) {
             // which is why `useViewportPoints` has no server-side bbox filter.
             // Without the fallback, a saved event anchored to a venue has no
             // location at all.
-            'id, slug, title, description, images, city, city_id, country_id, is_public, safety_gated, gated_location_private, state, country, start_date, price_min, event_type, latitude, longitude, venues(latitude, longitude)',
+            'id, slug, title, description, images, city, state, country, start_date, price_min, event_type, latitude, longitude, venues(latitude, longitude)',
           )
           .in('id', eventIds)
       : Promise.resolve({ data: [] as unknown[] }),
@@ -1242,9 +1241,7 @@ export async function fetchAllUserFavorites(userId: string) {
 
   return {
     venues: (venueData.data ?? []) as Array<Record<string, unknown>>,
-    events: await withLinkedCityNames(
-      (eventData.data ?? []) as Array<Record<string, unknown> & { city_id?: string | null }>,
-    ),
+    events: (eventData.data ?? []) as Array<Record<string, unknown>>,
     marketplace: (marketplaceData.data ?? []) as Array<Record<string, unknown>>,
     news: (newsData.data ?? []) as Array<Record<string, unknown>>,
   };
