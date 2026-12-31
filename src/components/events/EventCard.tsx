@@ -94,7 +94,7 @@ export const EventCard = memo(function EventCard({
       { start_date: activeTrip.start_date, end_date: activeTrip.end_date },
     );
   const isPast = !!event && new Date(event.end_date ?? event.start_date) < new Date();
-  const status = event && eventStateLabel(event);
+  const status = event && eventStateLabel(event, t);
   const resolvedImage = resolveEntityImage('event', event ?? null).url;
 
   const priceDisplay = formatEventPrice(event);
@@ -137,7 +137,6 @@ export const EventCard = memo(function EventCard({
         <CardHoverEffect>
           <Card hoverable="group" className="overflow-hidden">
             <Image
-              backdrop
               src={resolvedImage}
               alt={title}
               aspect="card"
@@ -146,8 +145,8 @@ export const EventCard = memo(function EventCard({
               fallbackIcon={typeIcon}
               fallbackKey={event.id}
             />
-            <div className="flex flex-wrap items-center gap-2 px-4 pt-4">
-              {resolvedImage && <StationBadge glyph={glyph} className="size-10" />}
+            <div className="flex flex-wrap items-center gap-2 px-2 pt-2 sm:px-4 sm:pt-4">
+              {resolvedImage && <StationBadge glyph={glyph} className="hidden size-10 sm:flex" />}
               {overlay && (
                 <div
                   className={`px-2 py-0.5 rounded-badge text-2xs font-semibold uppercase tracking-wider ${overlayClass}`}
@@ -189,14 +188,14 @@ export const EventCard = memo(function EventCard({
               </div>
             </div>
 
-            <div className="px-4 pb-4 pt-2">
+            <div className="px-2 pb-2 pt-2 sm:px-4 sm:pb-4">
               {eventTypeTag && (
                 <p className="mb-1 text-2xs font-semibold uppercase tracking-wide text-muted-foreground truncate">
                   {eventTypeLabel}
                 </p>
               )}
-              <div className="flex items-baseline gap-2 min-w-0">
-                <h3 className="text-title font-bold leading-tight truncate flex-1 min-w-0">
+              <div className="flex flex-wrap items-baseline gap-2 min-w-0">
+                <h3 className="text-15 sm:text-title font-bold leading-tight break-words flex-auto min-w-0">
                   {title}
                 </h3>
                 {priceDisplay && (
@@ -211,9 +210,9 @@ export const EventCard = memo(function EventCard({
                   {t('events.partOfEdition', 'Part of {{name}}', { name: event.parent.title })}
                 </p>
               )}
-              <p className="mt-1 flex min-w-0 items-center gap-1 whitespace-nowrap text-xs text-muted-foreground">
+              <p className="mt-1 flex min-w-0 flex-wrap items-center gap-1 break-words text-xs text-muted-foreground">
                 <Calendar size={12} className="shrink-0" aria-hidden />
-                <span className="shrink-0">
+                <span className="min-w-0">
                   {isDateProjected(event)
                     ? t('events.dateExpected', 'Expected {{month}}', {
                         month: formatExpectedMonth(event.start_date, i18n.language || 'en'),
@@ -235,7 +234,7 @@ export const EventCard = memo(function EventCard({
                 {locationLabel && (
                   <>
                     <MapPin size={12} className="ms-1.5 shrink-0" aria-hidden />
-                    <span className="min-w-0 truncate">{locationLabel}</span>
+                    <span className="min-w-0">{locationLabel}</span>
                   </>
                 )}
               </p>

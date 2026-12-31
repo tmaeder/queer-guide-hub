@@ -186,14 +186,13 @@ export const PostCard = ({ post, onLike, onUnlike, onDelete, moderation }: PostC
               {post.images.slice(0, 4).map((image, index) => (
                 <div
                   key={index}
-                  className="relative bg-muted rounded-element overflow-hidden"
-                  style={{ aspectRatio: '16/9' }}
+                  className="relative self-start rounded-element overflow-hidden sm:only:col-span-2"
                 >
                   <img
                     src={image}
                     alt=""
                     role="presentation"
-                    className="w-full h-full object-contain"
+                    className="block w-full h-auto max-h-[65svh] object-contain"
                     onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
                       const target = e.target as HTMLImageElement;
                       target.style.display = 'none';

@@ -126,12 +126,12 @@ export function MoreLikeThisByTag({
               to={href}
               className="group flex flex-col overflow-hidden rounded-element bg-surface-container no-underline text-inherit transition-colors"
             >
-              <div className="relative aspect-[4/3] w-full bg-muted">
+              <div className="relative w-full [&:has(img:not([hidden]))>span]:hidden">
                 {isPerson && (
                   <span
                     aria-hidden="true"
                     data-testid="person-monogram"
-                    className="absolute inset-0 flex items-center justify-center font-display text-display text-muted-foreground"
+                    className="flex aspect-[4/3] items-center justify-center font-display text-display text-muted-foreground"
                   >
                     {personInitials(item.title ?? '')}
                   </span>
@@ -140,13 +140,13 @@ export function MoreLikeThisByTag({
                   <img
                     src={img}
                     srcSet={buildCfSrcSet(img, [320, 480, 640])}
-                    sizes="auto, (max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+                    sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
                     alt=""
                     role="presentation"
                     loading="lazy"
                     decoding="async"
                     referrerPolicy="no-referrer"
-                    className="absolute inset-0 h-full w-full object-contain"
+                    className="relative block aspect-[auto_4/3] h-auto max-h-96 w-full object-contain"
                     onError={(e) => {
                       if (e.currentTarget.srcset) {
                         e.currentTarget.removeAttribute('srcset');
@@ -156,16 +156,16 @@ export function MoreLikeThisByTag({
                         e.currentTarget.src = fallback;
                       } else if (!fallback) {
                         // A broken photo of a person: show the initials beneath.
-                        e.currentTarget.style.display = 'none';
+                        e.currentTarget.hidden = true;
                       }
                     }}
                   />
                 )}
-                <Badge variant="soft" className="absolute left-2 top-2 text-2xs">
-                  {t(`map.entityType.${item.type}`, TYPE_LABEL[item.type] ?? item.type)}
-                </Badge>
               </div>
               <div className="flex flex-col gap-1.5 p-4">
+                <Badge variant="soft" className="w-fit text-2xs">
+                  {t(`map.entityType.${item.type}`, TYPE_LABEL[item.type] ?? item.type)}
+                </Badge>
                 <span className="line-clamp-2 text-15 font-medium leading-snug">
                   {item.type === 'country'
                     ? localizedCountryName(item.title || undefined, locale)

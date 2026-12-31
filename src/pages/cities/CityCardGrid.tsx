@@ -86,6 +86,7 @@ export function CityCardGrid({
   return (
     <VirtualizedGrid
       items={cities}
+      packPhotos
       columns={columns}
       rowClassName={GRID_CLASS}
       estimateRowHeight={ESTIMATE_ROW_HEIGHT}
