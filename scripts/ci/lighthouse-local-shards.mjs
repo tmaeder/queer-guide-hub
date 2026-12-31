@@ -10,6 +10,7 @@ export const ROUTES = [
   '/events',
   '/venues',
   '/places',
+  '/travel',
   '/news',
   '/marketplace',
   '/trips/discover',
@@ -22,7 +23,7 @@ export const ROUTES = [
 ];
 export const SHARDS = {
   a: ['/', '/events', '/news', '/submit', '/help'],
-  b: ['/venues', '/places', '/marketplace', '/pride'],
+  b: ['/venues', '/places', '/travel', '/marketplace', '/pride'],
   c: ['/trips/discover', '/cities', '/hotels', '/personalities'],
 };
 const excluded = new Set(['link-in-text-block', 'target-size']);
@@ -35,7 +36,15 @@ export function scoreReport(report, route) {
   const expected = urlFor(route);
   if (report.requestedUrl !== expected) throw new Error('Wrong Lighthouse requested URL');
   const finals = [report.finalDisplayedUrl, report.finalUrl].filter((value) => value != null);
-  if (!finals.length || finals.some((value) => value !== expected))
+  // /places and /trips/discover explicitly redirect to /travel in src/routes.tsx.
+  // Require the displayed canonical destination; retain strict final URL checks for all routes.
+  const isTravelAlias = route === '/places' || route === '/trips/discover';
+  const expectedFinal = isTravelAlias ? urlFor('/travel') : expected;
+  if (
+    (isTravelAlias && report.finalDisplayedUrl !== expectedFinal) ||
+    !finals.length ||
+    finals.some((value) => value !== expectedFinal)
+  )
     throw new Error('Wrong Lighthouse final URL');
   const refs = report.categories?.accessibility?.auditRefs;
   if (!Array.isArray(refs) || !refs.length)
