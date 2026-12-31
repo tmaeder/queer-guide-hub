@@ -94,6 +94,7 @@ export const FestivalCard = memo(function FestivalCard({
           alt=""
           aspect="card"
           imageRole="cover"
+          frameClassName="has-[[data-fallback=station]]:grow"
           priority={priority}
           fallbackEntityType="event"
           fallbackIcon={FESTIVAL_TYPE_ICON[typeKey]}
@@ -136,8 +137,8 @@ export const FestivalCard = memo(function FestivalCard({
         <div
           className={
             image
-              ? 'flex flex-1 flex-col px-4 pb-4 group-has-[[data-fallback=station]]/card:pt-4'
-              : 'flex flex-1 flex-col p-4'
+              ? 'flex flex-1 flex-col justify-between px-4 pb-4 group-has-[[data-fallback=station]]/card:pt-4'
+              : 'flex flex-col p-4'
           }
         >
           {image && (
@@ -179,7 +180,7 @@ export const FestivalCard = memo(function FestivalCard({
               <span className="min-w-0 break-words">{place}</span>
             </p>
           )}
-          <div className="mt-auto flex items-center justify-between gap-2 pt-4 text-13 font-bold">
+          <div className="flex items-center justify-between gap-2 pt-4 text-13 font-bold">
             <span>
               {!datesUnannounced && edition?.programme_size
                 ? t('festivals.editionEvents', { count: edition.programme_size })
