@@ -41,7 +41,7 @@ it('atomically guards the relationship against stale, ABA, or ineligible snapsho
     ]);
     let before = (await db.query<FixtureRow>('select * from events order by id')).rows;
     let snap = before[0]!;
-    let revision = snap.field_provenance.parent_event_id.at;
+    const revision = snap.field_provenance.parent_event_id.at;
     const cas =
       "update events set parent_event_id=null where id=$1 and parent_event_id=$2 and updated_at=$3 and field_provenance->'parent_event_id'->>'at'=$4 and field_provenance->'parent_event_id'->>'value'=$2::text and field_provenance->'parent_event_id'->>'source'='manual' and is_public=true and seo_indexable=true and safety_gated=false and gated_location_private=false and duplicate_of_id is null and age_restriction is null and review_status='approved' returning id,parent_event_id";
     const params = [child, parent, snap.updated_at, revision];
