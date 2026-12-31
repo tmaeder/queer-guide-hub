@@ -91,7 +91,7 @@ it('prioritizes complete pending city translation receipts within the original b
     await db.exec(
       "create table before_meta as select proacl,proowner,proconfig,prosecdef from pg_proc where oid='api_private.reconcile_dead_review_groups(integer,boolean)'::regprocedure",
     );
-    await db.exec(read('99991798670027_city_translation_review_priority.sql'));
+    await db.exec(read('99991798670025_city_translation_review_priority.sql'));
     assert.equal(
       await count(
         "select count(*) n from before_meta b join pg_proc p on p.oid='api_private.reconcile_dead_review_groups(integer,boolean)'::regprocedure where b.proacl is distinct from p.proacl or b.proowner is distinct from p.proowner or b.proconfig is distinct from p.proconfig or b.prosecdef is distinct from p.prosecdef",
