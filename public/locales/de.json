@@ -1018,7 +1018,7 @@
       "icalCopied": "Kalender-Link kopiert",
       "icalAria": "Link zum Kalender-Abo kopieren",
       "lastViewedAt": "Zuletzt angesehen: {{date}}",
-      "views7d": "{{count}} diese Woche"
+      "views7d": "{{count}} in den letzten 7 Tagen"
     },
     "itinerary": {
       "add": "Hinzufügen",
@@ -1987,7 +1987,7 @@
       "loading": "Unterhaltung wird geladen…",
       "viewing": "{{count}} gerade hier",
       "emptyTitle": "Starte den Reise-Chat",
-      "emptyDescription": "Alle Mitreisenden sehen diese Unterhaltung. Teilt Links, haltet Fragen fest und stimmt den Check-in ab.",
+      "emptyDescription": "Alle Mitreisenden sehen diese Unterhaltung. Teilt Links, stellt Fragen und stimmt den Check-in ab.",
       "placeholder": "Nachricht an die Gruppe…"
     },
     "banner": {

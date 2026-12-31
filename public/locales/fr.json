@@ -1021,7 +1021,7 @@
       "icalCopied": "Lien du calendrier copié",
       "icalAria": "Copier le lien d’abonnement au calendrier",
       "lastViewedAt": "Dernière consultation : {{date}}",
-      "views7d": "{{count}} cette semaine"
+      "views7d": "{{count}} au cours des 7 derniers jours"
     },
     "itinerary": {
       "add": "Ajouter",
@@ -1991,7 +1991,7 @@
       "loading": "Chargement de la conversation…",
       "viewing": "{{count}} en ligne ici",
       "emptyTitle": "Lance la discussion du voyage",
-      "emptyDescription": "Tout le groupe voit cette conversation. Partagez des liens, épinglez des questions, organisez les arrivées.",
+      "emptyDescription": "Tout le groupe voit cette conversation. Partagez des liens, posez des questions, organisez les arrivées.",
       "placeholder": "Message au groupe…"
     },
     "banner": {

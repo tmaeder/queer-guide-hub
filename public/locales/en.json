@@ -2803,7 +2803,7 @@
       "icalCopied": "Calendar URL copied",
       "icalAria": "Copy calendar subscription URL",
       "lastViewedAt": "Last viewed {{date}}",
-      "views7d": "{{count}} this week"
+      "views7d": "{{count}} in the last 7 days"
     },
     "itinerary": {
       "add": "Add",
@@ -3752,7 +3752,7 @@
       "loading": "Loading conversation…",
       "viewing": "{{count}} viewing now",
       "emptyTitle": "Start the trip chat",
-      "emptyDescription": "Everyone on the trip sees this conversation. Share links, pin questions, coordinate check-ins.",
+      "emptyDescription": "Everyone on the trip sees this conversation. Share links, ask questions, coordinate check-ins.",
       "placeholder": "Message the trip…"
     },
     "banner": {

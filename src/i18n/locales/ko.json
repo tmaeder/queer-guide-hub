@@ -1018,7 +1018,7 @@
       "icalCopied": "캘린더 URL을 복사했습니다",
       "icalAria": "캘린더 구독 URL 복사",
       "lastViewedAt": "마지막 조회: {{date}}",
-      "views7d": "이번 주 {{count}}회"
+      "views7d": "지난 7일간 {{count}}회"
     },
     "itinerary": {
       "add": "추가",
@@ -1987,7 +1987,7 @@
       "loading": "대화를 불러오는 중…",
       "viewing": "{{count}}명이 보는 중",
       "emptyTitle": "여행 채팅을 시작하세요",
-      "emptyDescription": "여행에 참여한 모두가 이 대화를 볼 수 있습니다. 링크를 공유하고, 질문을 고정하고, 체크인을 조율하세요.",
+      "emptyDescription": "여행에 참여한 모두가 이 대화를 볼 수 있습니다. 링크를 공유하고, 질문하고, 체크인을 조율하세요.",
       "placeholder": "일행에게 메시지…"
     },
     "banner": {

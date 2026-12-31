@@ -1018,7 +1018,7 @@
       "icalCopied": "日历链接已复制",
       "icalAria": "复制日历订阅链接",
       "lastViewedAt": "上次浏览：{{date}}",
-      "views7d": "本周 {{count}} 次"
+      "views7d": "过去 7 天 {{count}} 次"
     },
     "itinerary": {
       "add": "添加",
@@ -1987,7 +1987,7 @@
       "loading": "正在加载对话…",
       "viewing": "{{count}} 人正在查看",
       "emptyTitle": "开始行程聊天",
-      "emptyDescription": "行程中的所有人都能看到此对话。可以分享链接、置顶问题、协调入住。",
+      "emptyDescription": "行程中的所有人都能看到此对话。可以分享链接、提问、协调入住。",
       "placeholder": "给同行者留言…"
     },
     "banner": {
