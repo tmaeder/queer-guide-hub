@@ -1,3 +1,4 @@
+import { useRelevance } from '@/components/cms/useRelevance';
 import { ContentBullet } from '@/components/cms/ContentBullet';
 import { Link } from 'react-router';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
@@ -379,6 +380,7 @@ function ContentListTableBody({
   editorial?: ReturnType<typeof useKnowledgeReviewIndex>;
   showEditorial?: boolean;
 }) {
+  const relevance = useRelevance(items);
   const editorialByEntity = new Map(
     (editorial?.data?.items ?? [])
       .filter((item) => item.entry.entity_type === contentTypeId)
@@ -586,6 +588,7 @@ function ContentListTableBody({
                             <span>{item.title}</span>
                           </Editable>
                         )}
+                        {relevance(item.contentType, item.id)}
                         {isHidden && (
                           <span className="inline-block rounded-badge bg-muted px-1.5 align-middle text-2xs uppercase tracking-wide text-muted-foreground">
                             {rawVisibility && rawVisibility !== 'public' ? rawVisibility : 'hidden'}

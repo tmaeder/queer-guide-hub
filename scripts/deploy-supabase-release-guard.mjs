@@ -15,31 +15,41 @@ const MD5 = /^[a-f0-9]{32}$/;
 const SLUG = /^[a-z0-9][a-z0-9-]{1,62}$/;
 const BASELINE = '00000000000000';
 const PREFIX = 'supabase/migrations/';
-const HOLD_NAME = 'org_contact_crawl_and_email_sync';
-const HOLD_VERSIONS = new Set(['99991798706662', '99991798711043', '99991798716830']);
+const HOLD_NAMES = new Set([
+  'org_contact_crawl_and_email_sync',
+  'venue_email_payload_backfill',
+  'entity_email_column_lockdown',
+  'email_backfill_gated_and_freemail',
+]);
+const HOLD_VERSIONS = new Set([
+  '99991798706662',
+  '99991798711043',
+  '99991798716830',
+  '99991798707761',
+  '99991798713605',
+  '99991798716184',
+]);
 const HOLD_BLOBS = new Set([
   '04afc5a59065a5ec36bd842b0906dcccde27b594',
   'ec9c606be281f2903b2883272ab55e51007b227c',
+  '6d2cd6c3d875502917acfd3cbf3f3ad419b1af05',
+  '332e8b4ec526f30676fe0f1b843e3392aa643420',
+  '4cf2ae301acf5f6ffe3b0456d4ff8d614e756569',
 ]);
-const DEFERRAL = {
-  version: '99991798706662',
-  path: PREFIX + '99991798706662_org_contact_crawl_and_email_sync.sql',
-  blob: '04afc5a59065a5ec36bd842b0906dcccde27b594',
-};
-const FROZEN_TARGETS = new Set(['venue-contact-enrich']);
-// Owner-approved intentional live retention. These are independently observed
+const FROZEN_TARGETS = new Set(['venue-contact-enrich', 'source-osm-venue']);
+// Intentional retention proposal for current externally deployed workers; no endorsement of the source behavior. These are independently observed
 // deployed metadata (not inferred Git hashes), and separately the exact
 // intended current repository source/import closure and default config.
 export const FROZEN_DEPLOYMENT = Object.freeze({
   slug: 'venue-contact-enrich',
   status: 'ACTIVE',
-  version: 93,
-  updated_at: 1798707545337,
+  version: 95,
+  updated_at: 1798717574585,
   verify_jwt: true,
-  ezbr_sha256: 'e94fc3ddaeb316f00b5c7a81d6f97f85b84d69f06b47fdc308bab54a3cdde141',
+  ezbr_sha256: '309c3702ee6c6b5c44e237c5b9851cfb179c828df9060f92e59fef1b96c4587f',
 });
 export const FROZEN_SOURCE_BLOBS = Object.freeze({
-  'supabase/functions/venue-contact-enrich/index.ts': '3bc82d7dce3c630e106121b83fcaaca9356037b8',
+  'supabase/functions/venue-contact-enrich/index.ts': 'eb79060bdf5315cd215f3aa6e6302fe1adb607f4',
   'supabase/functions/_shared/supabase-client.ts': '2952c83db481137f3cd5fca666d856b580a15020',
   'supabase/functions/_shared/circuit-breaker.ts': 'dd9319301b8e3a90216f0cc33095ea2df7d5752c',
   'supabase/functions/_shared/llm-client.ts': '3dc9b92da2d9b06a0e193cef87c23868b5e5ab71',
@@ -57,7 +67,7 @@ export const FROZEN_SOURCE_BLOBS = Object.freeze({
   'supabase/functions/_shared/llm-rate-limit.ts': 'c725515ea24c6af8ee964026dd0757f1b0697ea9',
   'supabase/functions/_shared/nvidia-model-map.ts': 'b7e50a5c16d1fa13710fd072e9f3f434489802d4',
   'supabase/functions/_shared/pg-rpc.ts': '8e4e3255466cf80c7bd2440e1555c29b7ef207d1',
-  'deno.lock': '74ee3cf35083b5836c701ebf1d2fedb7a1340af7',
+  'deno.lock': 'ced55b9663cda064a20f7499999073b8be7612e5',
 });
 export const FROZEN_ABSENT_DESCRIPTORS = Object.freeze([
   'deno.json',
@@ -80,16 +90,62 @@ export const FROZEN_ABSENT_DESCRIPTORS = Object.freeze([
   'supabase/functions/venue-contact-enrich/import_map.json',
   'supabase/import_map.json',
 ]);
+export const OSM_FROZEN_DEPLOYMENT = Object.freeze({
+  slug: 'source-osm-venue',
+  status: 'ACTIVE',
+  version: 2018,
+  updated_at: 1798717912462,
+  verify_jwt: false,
+  ezbr_sha256: 'bdcf8a3cf1170559299961afad50832dd0653de2d6a079e4b23bc2b0b1df7ec8',
+});
+export const OSM_FROZEN_SOURCE_BLOBS = Object.freeze({
+  'supabase/functions/source-osm-venue/index.ts': '01108012aaeb20e5cf91077358a65818d504f15e',
+  'supabase/functions/_shared/supabase-client.ts': '2952c83db481137f3cd5fca666d856b580a15020',
+  'supabase/functions/_shared/timing-safe.ts': '303e167c8929f7828b8d52a8c94863cbe39f5af9',
+  'supabase/functions/_shared/source-adapter.ts': 'a74d5865f4877eeed83efceaf4a09ea65ec75a3f',
+  'supabase/functions/_shared/rss-podcast-capture-replay.ts':
+    '81531aaf41da73218bbfba4803b087f0ae20319d',
+  'supabase/functions/_shared/series-anomaly.ts': 'aae6f3006ad018bc9b6cb82f807510e9808bb72d',
+  'supabase/functions/_shared/event-source-contract.ts': '1989311cc95bce5661af7fa7eea5e28f7cf99b04',
+  'supabase/functions/_shared/ssrf-guard.ts': '7f9398842a3764a26ff8ebb5922d3d32d9a9e589',
+  'supabase/functions/_shared/r2-mirror-warm.ts': '5e9d171bf64453dcd21a1f8b71ebfe4e6d11c9ae',
+  'supabase/functions/_shared/report-api-error.ts': '670fefe512d69dc0d069fc2b869435863c588c5a',
+  'supabase/functions/_shared/sentry.ts': '47d6e8291556886d3dc4a2b2b7522d2ee2f0219f',
+  'supabase/functions/_shared/venue-category.ts': '71f35828c159bda41f2dac8d28e79d7edae15af1',
+  'supabase/functions/_shared/osm-accessibility.ts': '92bed91060653a2a41f3add280cb2cf6f056fdc5',
+  'supabase/functions/_shared/overpass-fetch.ts': 'bd74b58e2410e6b9ed4c47c3c7589dcd03d74065',
+  'supabase/functions/_shared/overpass.ts': '12fdc89788b562912de0d50aa542c34f2685f9fe',
+  'supabase/functions/_shared/venue-pipeline-utils.ts': '8ad4c4070ec545160b09c4870e35daa5fececd6b',
+  'supabase/functions/_shared/city-scalar-bounds.ts': '97e43fa53b1db48f5b59270448aa7eef3fc6b783',
+  'supabase/functions/source-osm-venue/endpoint.ts': '083202a9b5632199dea7f5a04ea79c96dad74c0a',
+  'supabase/functions/source-osm-venue/live-fallback.ts':
+    'ce4fa2ceeebcb80b6f49e9685f99a98a2903201d',
+  'supabase/functions/source-osm-venue/verified-seeds.ts':
+    'c21829233297d7c903b8f5c8037c06a2e2919de0',
+  'supabase/functions/source-osm-venue/osm-address.ts': 'bc7760ece48caf306643b612ff2240450d5f2a43',
+  'deno.lock': 'ced55b9663cda064a20f7499999073b8be7612e5',
+});
+export const OSM_FROZEN_ABSENT_DESCRIPTORS = Object.freeze(
+  FROZEN_ABSENT_DESCRIPTORS.map((path) => path.replace('venue-contact-enrich', 'source-osm-venue')),
+);
 export const FROZEN_GLOBAL_CONFIG_DIGEST =
   'a1803328c527c9b735e7b43c3b47df2e7382a772274129f1bf20f39d6e1839a2';
-export function plannedPinMatches(entries, configDigest, targetConfigAbsent) {
+export function plannedPinMatches(
+  entries,
+  configDigest,
+  targetConfigMatches,
+  slug = 'venue-contact-enrich',
+) {
   if (
     !Array.isArray(entries) ||
     configDigest !== FROZEN_GLOBAL_CONFIG_DIGEST ||
-    targetConfigAbsent !== true
+    targetConfigMatches !== true ||
+    !FROZEN_TARGETS.has(slug)
   )
     return false;
-  const expected = Object.entries(FROZEN_SOURCE_BLOBS);
+  const expected = Object.entries(
+    slug === 'source-osm-venue' ? OSM_FROZEN_SOURCE_BLOBS : FROZEN_SOURCE_BLOBS,
+  );
   return (
     entries.length === expected.length &&
     expected.every(
@@ -100,16 +156,32 @@ export function plannedPinMatches(entries, configDigest, targetConfigAbsent) {
     )
   );
 }
-export function deploymentPinMatches(metadata) {
-  return !!metadata && Object.entries(FROZEN_DEPLOYMENT).every(([k, v]) => metadata[k] === v);
+export function deploymentPinMatches(metadata, slug = 'venue-contact-enrich') {
+  return (
+    FROZEN_TARGETS.has(slug) &&
+    !!metadata &&
+    Object.entries(slug === 'source-osm-venue' ? OSM_FROZEN_DEPLOYMENT : FROZEN_DEPLOYMENT).every(
+      ([k, v]) => metadata[k] === v,
+    )
+  );
 }
-export async function fetchPinnedDeployment(token, project, fetcher = fetch) {
+export async function fetchPinnedDeployment(
+  token,
+  project,
+  fetcher = fetch,
+  slug = 'venue-contact-enrich',
+) {
   // Official metadata GET, never the adjacent /body endpoint. Existing
   // deployment Management token only; no raw bundle/source/response logging.
-  if (typeof token !== 'string' || !token.trim() || project !== 'xqeacpakadqfxjxjcewc')
+  if (
+    typeof token !== 'string' ||
+    !token.trim() ||
+    project !== 'xqeacpakadqfxjxjcewc' ||
+    !FROZEN_TARGETS.has(slug)
+  )
     throw new Error('pin authority unavailable');
   const response = await fetcher(
-    'https://api.supabase.com/v1/projects/' + project + '/functions/venue-contact-enrich',
+    'https://api.supabase.com/v1/projects/' + project + '/functions/' + slug,
     {
       method: 'GET',
       headers: { Authorization: 'Bearer ' + token },
@@ -118,7 +190,7 @@ export async function fetchPinnedDeployment(token, project, fetcher = fetch) {
     },
   );
   if (!response.ok) throw new Error('pin metadata unavailable');
-  return deploymentPinMatches(await response.json());
+  return deploymentPinMatches(await response.json(), slug);
 }
 // Exact owner-approved already-applied originals, independently verified
 // against native statement MD5 (newline-joined statement array). They may
@@ -214,6 +286,42 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     blob: 'b47733113d37b869016e32b20f2b26b47f33514f',
     digest: '6c89c06252ebf13784fbffe80ca3ea84',
   },
+  {
+    version: '99991798707761',
+    path: PREFIX + '99991798707761_venue_email_payload_backfill.sql',
+    blob: '6d2cd6c3d875502917acfd3cbf3f3ad419b1af05',
+    digest: 'd59f3302b7df1ff17264295a43b4f29e',
+  },
+  {
+    version: '99991798711043',
+    path: PREFIX + '99991798711043_org_contact_crawl_and_email_sync.sql',
+    blob: 'ec9c606be281f2903b2883272ab55e51007b227c',
+    digest: 'b0fbb8f8fbb7f8d18794b66bb48a4c1b',
+  },
+  {
+    version: '99991798713605',
+    path: PREFIX + '99991798713605_entity_email_column_lockdown.sql',
+    blob: '332e8b4ec526f30676fe0f1b843e3392aa643420',
+    digest: 'db3de12246c6bbb15eef864e448a3bf6',
+  },
+  {
+    version: '99991798714773',
+    path: PREFIX + '99991798714773_venues_ranked_city_text_unaccent.sql',
+    blob: 'aa7443aef09fc325f7579a945c505b734b829df1',
+    digest: '6291dbc378b2a8971a7c23443038c389',
+  },
+  {
+    version: '99991798716184',
+    path: PREFIX + '99991798716184_email_backfill_gated_and_freemail.sql',
+    blob: '4cf2ae301acf5f6ffe3b0456d4ff8d614e756569',
+    digest: '4c6e2c01def41c79d01b92f126afed3e',
+  },
+  {
+    version: '99991798716830',
+    path: PREFIX + '99991798716830_org_contact_crawl_and_email_sync.sql',
+    blob: '04afc5a59065a5ec36bd842b0906dcccde27b594',
+    digest: '648b9d811613d328bbb816087685ed9e',
+  },
 ]);
 // No prospective/coupled/compatible exceptions approved. Never accept
 // caller-provided proof/authorization flags.
@@ -262,14 +370,16 @@ export function ledger(rows, count) {
   return map;
 }
 const heldIdentity = (f) =>
-  HOLD_VERSIONS.has(f.version) || normalizedName(f.name) === HOLD_NAME || HOLD_BLOBS.has(f.blob);
+  HOLD_VERSIONS.has(f.version) || HOLD_NAMES.has(normalizedName(f.name)) || HOLD_BLOBS.has(f.blob);
 export function heldSql(sql) {
   if (typeof sql !== 'string' || !sql.trim()) return true;
   const s = sql.toLowerCase();
   return (
     s.includes('org_contact_enrich') ||
     s.includes('venue-contact-enrich') ||
-    s.includes(HOLD_NAME) ||
+    [...HOLD_NAMES].some((name) => s.includes(name)) ||
+    s.includes('venue_contact_enrich') ||
+    (s.includes('venue_sources') && /\bset\s+email\s*=/.test(s)) ||
     (s.includes('primary_venue_id') &&
       s.includes('organizations') &&
       /\bvenues\b/.test(s) &&
@@ -297,13 +407,13 @@ export function planMigrations({
 }) {
   if (![current, previous, successful, remote].every((m) => m instanceof Map))
     return bad('inventory_unknown');
-  // Preserve exact held identities even under a future renumber or reintroduction.
-  for (const version of HOLD_VERSIONS)
-    if (remote.has(version)) return bad('held_version_already_applied');
-  for (const row of remote.values())
-    if (normalizedName(row.name) === HOLD_NAME) return bad('held_name_already_applied');
-  for (const f of current.values())
-    if (heldIdentity(f)) return bad('held_execution_identity_present');
+  // Historical externally applied held identities are permitted ONLY when exact
+  // repository and native receipts match. This records facts, not permission
+  // to apply or repeat the behavior. Pending/reintroduced variants still fail closed.
+  const historicalReceipt = (version) =>
+    Array.isArray(reviewed.documentary) && reviewed.documentary.find((r) => r.version === version);
+  const exactHistorical = (version) =>
+    exactReceipt(current.get(version), remote.get(version), historicalReceipt(version));
   // Mandatory reviewed historical package: both source and exact native
   // receipt must exist and match, even if it is already on the base.
   if (!Array.isArray(reviewed.documentary)) return bad('documentary_inventory_unknown');
@@ -319,14 +429,22 @@ export function planMigrations({
       return bad('documentary_receipt_missing_or_mismatch');
     docSeen.add(receipt.version);
   }
-  // No changes/deletions of already-on-base migrations, except this exact
-  // owner-approved never-applied original. Check both latest parent and
+  for (const version of HOLD_VERSIONS)
+    if (remote.has(version) && !exactHistorical(version))
+      return bad('held_version_already_applied');
+  for (const row of remote.values())
+    if (HOLD_NAMES.has(normalizedName(row.name)) && !exactHistorical(row.version))
+      return bad('held_name_already_applied');
+  for (const f of current.values())
+    if (heldIdentity(f) && !exactHistorical(f.version))
+      return bad('held_execution_identity_present');
+  // No changes/deletions of already-on-base migrations. The old deferral is
+  // obsolete because the later versions were applied externally. Check both latest parent and
   // last successful release so a multi-commit red run cannot hide a move.
   for (const prior of [previous, successful]) {
     for (const f of prior.values()) {
       const next = current.get(f.version);
       if (exact(next, f)) continue;
-      if (!next && exact(f, DEFERRAL) && !remote.has(f.version)) continue;
       return bad('base_migration_identity_changed');
     }
   }
@@ -459,51 +577,46 @@ function migrationTree(ref) {
     throw new Error('unknown migration tree');
   return inventory(files);
 }
-function verifyPlannedPin(head) {
-  // The pinned entrypoint is the only admitted runtime file in this worker
-  // directory. Existing/new test files do not participate in the bundle.
-  const workerFiles = gitEntries(head, ['supabase/functions/venue-contact-enrich']).filter(
+function verifyPlannedPin(head, slug) {
+  const prefix = 'supabase/functions/' + slug;
+  const expected = slug === 'source-osm-venue' ? OSM_FROZEN_SOURCE_BLOBS : FROZEN_SOURCE_BLOBS;
+  const absent =
+    slug === 'source-osm-venue' ? OSM_FROZEN_ABSENT_DESCRIPTORS : FROZEN_ABSENT_DESCRIPTORS;
+  // Each direct runtime file must belong to the pin. No unnoticed extra runtime sources.
+  const workerFiles = gitEntries(head, [prefix]).filter(
     (e) => !/\.(?:test|spec)\.tsx?$/.test(e.path),
   );
+  const wanted = Object.keys(expected).filter((path) => path.startsWith(prefix + '/'));
   if (
-    workerFiles.length !== 1 ||
-    workerFiles[0].path !== 'supabase/functions/venue-contact-enrich/index.ts'
+    workerFiles.length !== wanted.length ||
+    !wanted.every((path) => workerFiles.some((e) => e.path === path))
   )
     return false;
-  if (
-    git([
-      'status',
-      '--porcelain',
-      '--untracked-files=all',
-      '--',
-      'supabase/functions/venue-contact-enrich',
-    ]).trim()
-  )
-    return false;
-  const entries = gitEntries(head, [
-    ...Object.keys(FROZEN_SOURCE_BLOBS),
-    ...FROZEN_ABSENT_DESCRIPTORS,
-  ]);
+  if (git(['status', '--porcelain', '--untracked-files=all', '--', prefix]).trim()) return false;
+  const entries = gitEntries(head, [...Object.keys(expected), ...absent]);
   const config = git(['show', head + ':supabase/config.toml']);
-  // Parse TOML rather than relying on a string grep for effective settings.
-  // Only the canonical global digest and absence of target-specific config
-  // leave this subprocess; any other function stanza is unrelated.
   const py =
-    "import sys,tomllib,json,hashlib; c=tomllib.loads(sys.stdin.read()); f=c.pop('functions',{}); print(json.dumps([hashlib.sha256(json.dumps(c,sort_keys=True,separators=(',',':')).encode()).hexdigest(),'venue-contact-enrich' not in f]))";
-  const [digest, absent] = JSON.parse(
-    execFileSync('python3', ['-c', py], { input: config, encoding: 'utf8' }),
+    "import sys,tomllib,json,hashlib; c=tomllib.loads(sys.stdin.read()); f=c.pop('functions',{}); slug=sys.argv[1]; valid=(f.get(slug)=={'verify_jwt':False}) if slug=='source-osm-venue' else slug not in f; print(json.dumps([hashlib.sha256(json.dumps(c,sort_keys=True,separators=(',',':')).encode()).hexdigest(),valid]))";
+  const [digest, matches] = JSON.parse(
+    execFileSync('python3', ['-c', py, slug], { input: config, encoding: 'utf8' }),
   );
-  return plannedPinMatches(entries, digest, absent);
+  return plannedPinMatches(entries, digest, matches, slug);
 }
 async function verifyPin(context) {
   try {
-    return (
-      verifyPlannedPin(context.head) &&
-      (await fetchPinnedDeployment(
-        process.env.SUPABASE_ACCESS_TOKEN,
-        process.env.SUPABASE_PROJECT_REF,
-      ))
-    );
+    for (const slug of FROZEN_TARGETS) {
+      if (
+        !verifyPlannedPin(context.head, slug) ||
+        !(await fetchPinnedDeployment(
+          process.env.SUPABASE_ACCESS_TOKEN,
+          process.env.SUPABASE_PROJECT_REF,
+          fetch,
+          slug,
+        ))
+      )
+        return false;
+    }
+    return true;
   } catch {
     return false;
   }
@@ -738,7 +851,7 @@ async function run() {
       );
     else if (pinVerified)
       console.error(
-        'Owner-retained deployment verified unchanged (not selected): venue-contact-enrich',
+        'Owner-retained deployments verified unchanged (not selected): venue-contact-enrich, source-osm-venue',
       );
     if (!pinVerified)
       console.error('Owner-retained deployment/source pin unverified; no release success.');
