@@ -8,7 +8,7 @@
 --     (deterministic mailto:/tel: only, MX-checked, no LLM); schedule it.
 -- Events have no email column; their contact is the venue/organizer.
 
-set local app.actor = 'migration:99991798706662_org_contact_crawl_and_email_sync';
+set local app.actor = 'migration:99991798711043_org_contact_crawl_and_email_sync';
 
 update public.organizations o
    set email = v.email
