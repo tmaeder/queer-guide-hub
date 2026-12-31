@@ -181,8 +181,7 @@ export async function fetchEventsPage(
           state,
           country,
           phone,
-          website,
-          email
+          website
         )
       `,
         // No `count: 'exact'`: the feed only needs "is there another page",

@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { defaultUserFilters, useUserDirectoryQuery } from '@/hooks/useUserDirectoryQuery';
@@ -39,19 +40,18 @@ export function MemberMatches({ query }: { query: string }) {
           {t('search.seeAllMembers', 'See all members')}
         </LocalizedLink>
       </div>
-      <ul className="grid grid-cols-3 gap-4 sm:grid-cols-6">
+      <ul ref={packPhotoGrid} className="grid grid-cols-3 gap-4 sm:grid-cols-6">
         {members.slice(0, SHOWN).map((p) => {
           const name = p.display_name || t('search.member', 'Member');
           return (
-            <li key={p.user_id}>
-              <PersonTile
-                layout="photo"
-                name={name}
-                href={`/user/${p.user_id}`}
-                meta={formatLocation(p.location) || null}
-                media={<PersonPhoto name={name} src={p.avatar_url} decorUserId={p.user_id} />}
-              />
-            </li>
+            <PersonTile
+              key={p.user_id}
+              layout="photo"
+              name={name}
+              href={`/user/${p.user_id}`}
+              meta={formatLocation(p.location) || null}
+              media={<PersonPhoto name={name} src={p.avatar_url} decorUserId={p.user_id} />}
+            />
           );
         })}
       </ul>
