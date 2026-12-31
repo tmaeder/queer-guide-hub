@@ -275,6 +275,12 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     digest: '51d0263dd4b4c8a91f5432e8600d312e',
   },
   {
+    version: '20261231120620',
+    path: 'supabase/migrations/20261231120620_entity_email_lockdown_fk_relationships.sql',
+    blob: '195dc1d6600522b90d9a9e8d4c79db3f35239f0d',
+    digest: '527b9fccd3ed69c69e2e0b3a5e31447f',
+  },
+  {
     version: '99991798680531',
     path: 'supabase/migrations/99991798680531_cms_source_discovery.sql',
     blob: '32edf7624a8c8ae94b518c88789a296280f55dce',
