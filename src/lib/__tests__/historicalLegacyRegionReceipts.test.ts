@@ -6,7 +6,7 @@ const read = (path: string) => readFileSync(path, 'utf8');
 const migration = (name: string) => read('supabase/migrations/' + name + '.sql');
 const fixture = (name: string) => read('src/lib/__tests__/fixtures/' + name + '.sql');
 
-it('retains the five already-applied legacy-region regressions in a disposable database only', async () => {
+it('retains the six already-applied legacy-region regressions in a disposable database only', async () => {
   // No URL, credentials, external network, cron, or actual directory data.
   // The original tests redirect helper definitions to their own synthetic temporary tables.
   const db = new PGlite();
@@ -205,6 +205,19 @@ it('retains the five already-applied legacy-region regressions in a disposable d
     await db.exec(migration('20261231080712_keep_verified_administrative_regions'));
     const replay = fixture('keep_verified_region_on_identical_reimport');
     for (const rule of ['district_igac_287', 'verified_district_267', 'verified_admin_263']) {
+      await db.exec(replay.replace('district_igac_287', rule));
+    }
+    expect((await db.query('select count(*)::int as count from public.venues')).rows).toEqual([
+      { count: 0 },
+    ]);
+    // Replay the sixth historical patch after the fifth-stage checks.
+    await db.exec(migration('20261231081606_keep_corroborated_region'));
+    for (const rule of [
+      'district_igac_287',
+      'verified_district_267',
+      'verified_admin_263',
+      'verified_region_238',
+    ]) {
       await db.exec(replay.replace('district_igac_287', rule));
     }
     expect((await db.query('select count(*)::int as count from public.venues')).rows).toEqual([
