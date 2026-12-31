@@ -140,6 +140,8 @@ it('retains the three already-applied legacy-region regressions in a disposable 
     await db.exec(migration('20261231085332_keep_verified_location_replays'));
     await db.exec(migration('20261231094359_keep_verified_municipality_replays'));
     await db.exec(migration('20261231095320_keep_verified_city_state_replays'));
+    await db.exec(migration('20261231100807_guard_verified_local_city_names'));
+    await db.exec(fixture('verified_local_name'));
     const locationReplay = fixture('verified_location_replay');
     await db.exec(locationReplay);
     const stateReplay = locationReplay.replace(
