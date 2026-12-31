@@ -74,13 +74,17 @@ export const PersonCard = memo(function PersonCard({
   return (
     <CardHoverEffect className={width}>
       <Card hoverable="group" className="h-full overflow-hidden p-4">
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 [[data-single-photo]_&]:flex-row [[data-single-photo]_&]:items-center">
           {person.avatarUrl ? (
             <img
               src={person.avatarUrl}
               alt=""
               loading="lazy"
-              className="h-16 w-16 rounded-full bg-muted object-contain"
+              className={
+                fullWidth
+                  ? 'h-auto max-h-[60svh] w-auto max-w-full self-center rounded-element [[data-single-photo]_&]:max-w-[40%]'
+                  : 'h-auto max-h-16 w-auto max-w-16 self-start rounded-element'
+              }
             />
           ) : (
             <div

@@ -40,9 +40,15 @@ export function BlockedUsersSettings() {
                   key={p.user_id}
                   className="flex items-center gap-2.5 border-b border-border py-2 last:border-b-0"
                 >
-                  <Avatar style={{ height: 32, width: 32 }}>
-                    <AvatarImage src={p.avatar_url ?? undefined} alt="" />
-                    <AvatarFallback>{name.replace('@', '').charAt(0).toUpperCase()}</AvatarFallback>
+                  <Avatar className="h-auto w-auto max-h-8 max-w-8 rounded-element">
+                    <AvatarImage
+                      src={p.avatar_url ?? undefined}
+                      alt=""
+                      className="aspect-auto h-auto w-auto max-h-8 max-w-8"
+                    />
+                    <AvatarFallback className="size-8">
+                      {name.replace('@', '').charAt(0).toUpperCase()}
+                    </AvatarFallback>
                   </Avatar>
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{name}</span>
                   <Button
