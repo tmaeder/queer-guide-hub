@@ -1,4 +1,4 @@
-// @vitest-environment node
+// @vitest-environment jsdom
 import { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
 import { it } from 'vitest';
