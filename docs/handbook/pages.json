@@ -111,9 +111,9 @@
       }
     ],
     "reviewed": {
-      "src/components/safety/sosGuideContent.ts": "761379e61b02bf56cceb0e5b23deafafa44cef16",
+      "src/components/safety/sosGuideContent.ts": "e17b226f8777dbec1e110733fbaaae4ecba11d94",
       "src/components/community/FriendsPanel.tsx": "55a9c619697abb8e7c3a3c72241b8fa478faccca",
-      "src/components/safety/SosSendBar.tsx": "bbc49781d258ce953f03dc87b446956cc96bbd67",
+      "src/components/safety/SosSendBar.tsx": "131c69c2714e680d4e6f5fee67002f3587079f18",
       "src/components/profile/settings/SosContactsSettings.tsx": "bd33a926d9b651780bc9d6ea74f46c9544892373",
       "src/hooks/useSOS.tsx": "b7015f5254e6197395d33232362e2f23600d888d",
       "src/hooks/useSosContacts.ts": "d33e505f874b953c7098905c7a635e5f47bdb3d3",
