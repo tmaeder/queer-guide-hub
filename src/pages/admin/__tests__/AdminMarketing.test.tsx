@@ -15,6 +15,14 @@ vi.mock('@/hooks/useFlyerCampaigns', () => ({
   useFlyerCampaigns: () => mocks.campaigns,
   useFlyerScanReport: () => mocks.report,
 }));
+vi.mock('@/hooks/usePrivateMarketingFiles', () => ({
+  usePrivateMarketingFiles: (previews: string[], sheets: string[]) => ({
+    isError: false,
+    data: Object.fromEntries(
+      [...previews, ...sheets].map((p) => [p, `https://signed.example/${p}?token=t`]),
+    ),
+  }),
+}));
 vi.mock('@/components/admin/redirects/RedirectFlyerBuilder', () => ({
   RedirectFlyerBuilder: (props: { reprint?: { shortUrl: string } }) => {
     mocks.flyerProps.push(props);
@@ -184,14 +192,18 @@ describe('AdminMarketing hub', () => {
       'kink-symbols-2',
       'kink-symbols-3',
       'slogan-stickers',
-      'slogan-stickers-18',
-      'slogan-stickers-18-2',
     ])
       expect(files).toContain(`/downloads/${set}/${set}-sheet.pdf`);
+    // 18+ sheets: signed URLs from the private bucket, never a public file
+    for (const set of ['slogan-stickers-18', 'slogan-stickers-18-2']) {
+      expect(files).toContain(`https://signed.example/${set}/${set}-sheet.pdf?token=t`);
+      expect(files).toContain(`https://signed.example/${set}/${set}-preview.webp?token=t`);
+      expect(existsSync(resolve(__dirname, '../../../../public/downloads', set))).toBe(false);
+    }
     for (const side of ['left', 'right'])
       for (const sheet of [1, 2])
         expect(files).toContain(`/downloads/hanky-codes/hanky-codes-${side}-sheet-${sheet}.pdf`);
-    for (const file of files)
+    for (const file of files.filter((f) => f.startsWith('/')))
       expect(existsSync(resolve(__dirname, '../../../../public', file.slice(1)))).toBe(true);
   });
 

@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { BarChart3, Handshake, Link2, QrCode, Search, Send, StickyNote } from '@/components/icons';
 import type { LucideIcon } from '@/components/icons';
 import { useFlyerCampaigns, useFlyerScanReport } from '@/hooks/useFlyerCampaigns';
+import { usePrivateMarketingFiles } from '@/hooks/usePrivateMarketingFiles';
 import {
   FLYER_KIND_LABEL,
   type FlyerCampaign,
@@ -88,8 +89,6 @@ const PRINT_FILES = [
       ['kink-symbols-2', 'Kink symbols · set 2', 20],
       ['kink-symbols-3', 'Kink symbols · set 3', 20],
       ['slogan-stickers', 'Slogan stickers', 20],
-      ['slogan-stickers-18', 'Slogan stickers · 18+ · set 1', 20],
-      ['slogan-stickers-18-2', 'Slogan stickers · 18+ · set 2', 20],
     ] as const
   ).map(([id, label, count]) => ({
     id,
@@ -97,8 +96,27 @@ const PRINT_FILES = [
     alt: `Sheet of ${count} ${label.toLowerCase()} stickers`,
     preview: `/downloads/${id}/${id}-preview.webp`,
     sheets: [{ label: `Sheet · ${count} stickers`, href: `/downloads/${id}/${id}-sheet.pdf` }],
+    adminOnly: false,
+  })),
+  // 18+ sheets live in the private bucket: admins get signed URLs, nobody gets a public one.
+  ...(
+    [
+      ['slogan-stickers-18', 'Slogan stickers · 18+ · set 1'],
+      ['slogan-stickers-18-2', 'Slogan stickers · 18+ · set 2'],
+    ] as const
+  ).map(([id, label]) => ({
+    id,
+    label,
+    alt: `Sheet of 20 ${label.toLowerCase()} stickers`,
+    preview: `${id}/${id}-preview.webp`,
+    sheets: [{ label: 'Sheet · 20 stickers', href: `${id}/${id}-sheet.pdf` }],
+    adminOnly: true,
   })),
 ];
+const PRIVATE_PREVIEWS = PRINT_FILES.filter((f) => f.adminOnly).map((f) => f.preview);
+const PRIVATE_SHEETS = PRINT_FILES.filter((f) => f.adminOnly).flatMap((f) =>
+  f.sheets.map((s) => s.href),
+);
 
 const dateFormat = new Intl.DateTimeFormat('en', {
   day: 'numeric',
@@ -108,6 +126,9 @@ const dateFormat = new Intl.DateTimeFormat('en', {
 
 export default function AdminMarketing() {
   const campaigns = useFlyerCampaigns();
+  const privateFiles = usePrivateMarketingFiles(PRIVATE_PREVIEWS, PRIVATE_SHEETS);
+  const fileUrl = (path: string, adminOnly: boolean) =>
+    adminOnly ? privateFiles.data?.[path] : path;
   const rows = useMemo(() => campaigns.data ?? [], [campaigns.data]);
   const ids = useMemo(() => rows.map((row) => row.id), [rows]);
   const report = useFlyerScanReport(ids);
@@ -176,21 +197,37 @@ export default function AdminMarketing() {
         <ul className="mt-4 grid gap-4 sm:grid-cols-2">
           {PRINT_FILES.map((set) => (
             <li key={set.id} className="rounded-container bg-card p-4">
-              <img
-                src={set.preview}
-                alt={set.alt}
-                loading="lazy"
-                className="w-full rounded-element"
-              />
+              {fileUrl(set.preview, set.adminOnly) ? (
+                <img
+                  src={fileUrl(set.preview, set.adminOnly)}
+                  alt={set.alt}
+                  loading="lazy"
+                  className="w-full rounded-element"
+                />
+              ) : (
+                <Skeleton className="aspect-[1/1.4] w-full rounded-element" />
+              )}
               <h3 className="mt-4 font-sans font-bold">{set.label}</h3>
+              {set.adminOnly && privateFiles.isError && (
+                <p role="alert" className="mt-1 text-sm text-destructive">
+                  This file could not be loaded.
+                </p>
+              )}
               <div className="mt-2 flex flex-wrap gap-2">
-                {set.sheets.map((sheet) => (
-                  <Button key={sheet.href} variant="outline" asChild>
-                    <a href={sheet.href} download>
+                {set.sheets.map((sheet) => {
+                  const href = fileUrl(sheet.href, set.adminOnly);
+                  return href ? (
+                    <Button key={sheet.href} variant="outline" asChild>
+                      <a href={href} download>
+                        {sheet.label}
+                      </a>
+                    </Button>
+                  ) : (
+                    <Button key={sheet.href} variant="outline" disabled>
                       {sheet.label}
-                    </a>
-                  </Button>
-                ))}
+                    </Button>
+                  );
+                })}
               </div>
             </li>
           ))}
