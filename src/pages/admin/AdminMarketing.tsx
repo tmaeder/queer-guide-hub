@@ -67,16 +67,27 @@ const MORE_TOOLS: Array<{ label: string; description: string; to: string; icon: 
 ];
 
 const HANKY_DIR = '/downloads/hanky-codes';
-const PRINT_FILES = (['left', 'right'] as const).map((side) => ({
-  id: `hanky-${side}`,
-  side,
-  label: `Hanky codes · hanky on the ${side}`,
-  preview: `${HANKY_DIR}/hanky-codes-${side}-preview.webp`,
-  sheets: [
-    { label: 'Sheet 1 · 15 stickers', href: `${HANKY_DIR}/hanky-codes-${side}-sheet-1.pdf` },
-    { label: 'Sheet 2 · 11 stickers', href: `${HANKY_DIR}/hanky-codes-${side}-sheet-2.pdf` },
-  ],
-}));
+const PRINT_FILES = [
+  ...(['left', 'right'] as const).map((side) => ({
+    id: `hanky-${side}`,
+    label: `Hanky codes · hanky on the ${side}`,
+    alt: `All 26 hanky code stickers, hanky on the ${side}`,
+    preview: `${HANKY_DIR}/hanky-codes-${side}-preview.webp`,
+    sheets: [
+      { label: 'Sheet 1 · 15 stickers', href: `${HANKY_DIR}/hanky-codes-${side}-sheet-1.pdf` },
+      { label: 'Sheet 2 · 11 stickers', href: `${HANKY_DIR}/hanky-codes-${side}-sheet-2.pdf` },
+    ],
+  })),
+  {
+    id: 'pride-flags',
+    label: 'Pride flags · waving',
+    alt: 'Sheet of 24 waving pride flag stickers',
+    preview: '/downloads/pride-flags/pride-flags-preview.webp',
+    sheets: [
+      { label: 'Sheet · 24 stickers', href: '/downloads/pride-flags/pride-flags-sheet.pdf' },
+    ],
+  },
+];
 
 const dateFormat = new Intl.DateTimeFormat('en', {
   day: 'numeric',
@@ -146,16 +157,17 @@ export default function AdminMarketing() {
           Print-ready files
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Hanky code die-cut stickers for FLYERALARM &ldquo;Etiketten auf A4 Bogen &ndash;
-          Freiform&rdquo;: PDF/X-4 with the &ldquo;Cutkontur&rdquo; spot colour, 26 codes on two
-          sheets (15 + 11). Order each sheet as its own design.
+          Die-cut stickers for FLYERALARM &ldquo;Etiketten auf A4 Bogen &ndash; Freiform&rdquo;:
+          PDF/X-4 with the &ldquo;Cutkontur&rdquo; spot colour. Hanky codes: all 26 on two sheets
+          (15 + 11). Pride flags: all 17 plus 7 repeats on one sheet. Order each sheet as its own
+          design.
         </p>
         <ul className="mt-4 grid gap-4 sm:grid-cols-2">
           {PRINT_FILES.map((set) => (
             <li key={set.id} className="rounded-container bg-card p-4">
               <img
                 src={set.preview}
-                alt={`All 26 hanky code stickers, hanky on the ${set.side}`}
+                alt={set.alt}
                 loading="lazy"
                 className="w-full rounded-element"
               />
