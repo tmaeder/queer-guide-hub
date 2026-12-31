@@ -95,6 +95,23 @@ export type ReadInventoryRows = (
   ids?: { column: string; values: string[] },
 ) => Promise<Row[]>;
 
+export async function readRedirectPage<T>(signal: AbortSignal, read: (request: AbortSignal) => Promise<T>) {
+  const attempt = async (ms: number) => {
+    signal.throwIfAborted();
+    const request = AbortSignal.any([signal, AbortSignal.timeout(ms)]);
+    const result = await read(request);
+    // PostgREST can resolve with an error object when the fetch is aborted.
+    request.throwIfAborted();
+    return result;
+  };
+  try {
+    return await attempt(15000);
+  } catch (error) {
+    if (signal.aborted || !(error instanceof DOMException) || error.name !== 'TimeoutError') throw error;
+    return attempt(25000);
+  }
+}
+
 /** Count-driven paging also works when the API caps responses below our batch size. */
 export async function readInventoryPages(
   read: (
@@ -361,17 +378,24 @@ export async function loadDatabaseInventory(read: ReadInventoryRows, scope = 'al
         })),
     },
   ].filter(({ name }) => scope === 'all' || name === scope);
-  const results = await Promise.allSettled(sources.map((source) => source.load()));
-  const rows: InventoryRedirect[] = [];
+  // Venue aliases use four cursors. Leave room for two other sources without
+  // starting every source's timeout while the browser still queues its request.
+  const results: InventoryRedirect[][] = [];
   const errors: string[] = [];
-  results.forEach((result, index) => {
-    if (result.status === 'fulfilled') {
-      for (const row of result.value) rows.push(row);
-    } else
-      errors.push(
-        `${sources[index].name}: ${result.reason instanceof Error ? result.reason.message : 'Could not load source'}`,
-      );
-  });
+  let next = 0;
+  async function loadNext() {
+    while (next < sources.length) {
+      const index = next++;
+      const source = sources[index];
+      try {
+        results[index] = await source.load();
+      } catch (reason) {
+        errors.push(`${source.name}: ${reason instanceof Error ? reason.message : 'Could not load source'}`);
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(3, sources.length) }, loadNext));
+  const rows = results.flat();
   return { rows, errors };
 }
 
