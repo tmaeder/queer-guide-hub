@@ -1,5 +1,3 @@
-import { mapWithConcurrency } from '../scanResilience';
-
 export interface InventoryRedirect {
   clicks?: number;
   campaign?: Record<string, string>;
@@ -382,23 +380,22 @@ export async function loadDatabaseInventory(read: ReadInventoryRows, scope = 'al
   ].filter(({ name }) => scope === 'all' || name === scope);
   // Venue aliases use four cursors. Leave room for two other sources without
   // starting every source's timeout while the browser still queues its request.
-  const results = await mapWithConcurrency(sources, 3, async (source) => {
-    try {
-      return { status: 'fulfilled' as const, value: await source.load() };
-    } catch (reason) {
-      return { status: 'rejected' as const, reason };
-    }
-  });
-  const rows: InventoryRedirect[] = [];
+  const results: InventoryRedirect[][] = [];
   const errors: string[] = [];
-  results.forEach((result, index) => {
-    if (result.status === 'fulfilled') {
-      for (const row of result.value) rows.push(row);
-    } else
-      errors.push(
-        `${sources[index].name}: ${result.reason instanceof Error ? result.reason.message : 'Could not load source'}`,
-      );
-  });
+  let next = 0;
+  async function loadNext() {
+    while (next < sources.length) {
+      const index = next++;
+      const source = sources[index];
+      try {
+        results[index] = await source.load();
+      } catch (reason) {
+        errors.push(`${source.name}: ${reason instanceof Error ? reason.message : 'Could not load source'}`);
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(3, sources.length) }, loadNext));
+  const rows = results.flat();
   return { rows, errors };
 }
 
