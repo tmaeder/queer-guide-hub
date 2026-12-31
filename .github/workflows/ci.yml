@@ -150,6 +150,7 @@ jobs:
           python3 supabase/tests/isolated/run_weekly_source_sync.py
           python3 supabase/tests/isolated/run_listing_owner_management.py
           python3 scripts/test-supabase-function-config-changes.py
+          node --test scripts/deploy-supabase-release-guard.test.mjs
           node --test scripts/lib/person-provenance-gate.test.mjs
       - name: Private personality receipt review synthetic guards
         run: node --test supabase/tests/isolated/run_personality_manual_receipt_review_synthetic.mjs

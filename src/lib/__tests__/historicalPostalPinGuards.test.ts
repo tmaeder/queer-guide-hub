@@ -258,6 +258,43 @@ it('retains the original reviewed event and organization location replay tests o
       { relation: 'events', digest: 'bd94004773612365d793b4e066fe0582' },
       { relation: 'organizations', digest: 'ac7673b75252afcf71939aeb06ce4f32' },
     ]);
+    await db.exec(migration('20261231091650_guard_rounded_reviewed_locations'));
+    const replay = read(
+      'src/lib/__tests__/fixtures/protect_reviewed_event_and_organization_locations.sql',
+    );
+    await db.exec(replay);
+    await db.exec(
+      replay
+        .replaceAll('set latitude=y,longitude=x;', 'set latitude=y+0.000001,longitude=x-0.000001;')
+        .replaceAll('abs(latitude-y)>0.000001', 'abs(latitude-y-0.000001)>0.0000001'),
+    );
+    expect(
+      (
+        await db.query(`select md5(prosrc) as body,md5(pg_get_functiondef(oid)) as definition,prosecdef,
+          has_function_privilege('anon',oid,'EXECUTE') as anon_execute,
+          has_function_privilege('authenticated',oid,'EXECUTE') as auth_execute,
+          has_function_privilege('service_role',oid,'EXECUTE') as service_execute
+        from pg_proc where oid=to_regprocedure('api_private.keep_reviewed_location()')`)
+      ).rows,
+    ).toEqual([
+      {
+        body: 'dc32f1f48669541b17bd6d40937aaf88',
+        definition: 'b8016b7aee7b14ebaccc9b8cba37da9e',
+        prosecdef: false,
+        anon_execute: false,
+        auth_execute: false,
+        service_execute: false,
+      },
+    ]);
+    expect(
+      (
+        await db.query(`select tgrelid::regclass::text as relation,md5(pg_get_triggerdef(oid)) as digest,tgenabled
+          from pg_trigger where tgname='a00_keep_reviewed_location' order by 1`)
+      ).rows,
+    ).toEqual([
+      { relation: 'events', digest: 'bd94004773612365d793b4e066fe0582', tgenabled: 'O' },
+      { relation: 'organizations', digest: 'ac7673b75252afcf71939aeb06ce4f32', tgenabled: 'O' },
+    ]);
   });
 }, 60_000);
 
