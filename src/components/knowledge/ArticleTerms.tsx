@@ -1,3 +1,4 @@
+import { ReadingNote } from './ReadingNote';
 import { isAdultVocabulary } from '@/lib/knowledge/adultVocabulary';
 import { contentLocaleKey, type I18nMap } from '@/lib/localizeContent';
 import { useEffect } from 'react';
@@ -31,6 +32,7 @@ function Reading({
   ];
   return (
     <div className="pb-4" lang="en">
+      <ReadingNote slug={slug} references={data} />
       <TagWikiContent currentSlug={slug} html={body} />
       {urls.map((url) => (
         <a
