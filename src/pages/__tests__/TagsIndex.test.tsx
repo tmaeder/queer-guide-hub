@@ -437,6 +437,31 @@ describe('TagsIndex', () => {
     expect(screen.queryByRole('link', { name: /Bear/ })).not.toBeInTheDocument();
   });
 
+  it('resolves aliases of two grouped terms to one article', () => {
+    corpus = [
+      ...PLAIN,
+      tag({ id: '4', slug: 'makeup', name: 'Makeup' }),
+      tag({ id: '5', slug: 'rhinestones', name: 'Rhinestones' }),
+    ];
+    aliasHits = [
+      { id: '4', match_via: 'alias' },
+      { id: '5', match_via: 'alias' },
+    ];
+    renderAt('/tags?q=cosmetics');
+    expect(screen.getAllByRole('link', { name: /Drag/ })).toHaveLength(1);
+  });
+
+  it.each([
+    { is_adult: true },
+    { publication_role: 'utility' },
+    { restoration_review_required: true },
+  ])('keeps hidden child aliases out of public search %o', (flags) => {
+    corpus = [...PLAIN, tag({ id: '4', slug: 'makeup', name: 'Makeup', ...flags })];
+    aliasHits = [{ id: '4', match_via: 'alias' }];
+    renderAt('/tags?q=cosmetics');
+    expect(screen.queryByRole('link', { name: /Drag/ })).not.toBeInTheDocument();
+  });
+
   it('renders alias-only hits under their own heading, never interleaved', () => {
     // A fuzzy trigram hit must not be presented as a direct match.
     aliasHits = [{ id: '1', name: 'Bear', slug: 'bear', match_via: 'alias', match_score: 0.9 }];

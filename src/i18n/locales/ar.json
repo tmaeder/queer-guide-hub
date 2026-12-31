@@ -1,5 +1,12 @@
 {
   "knowledge": {
+    "usageOnly": "لاستخدام المصطلح فقط · FetLife 18+",
+    "formats": {
+      "all": "الكل",
+      "article": "مقالات",
+      "glossary": "مسرد",
+      "reference": "مراجع"
+    },
     "directory": {
       "personal": "الحياة الشخصية",
       "culture": "الثقافة والتاريخ",
@@ -515,7 +522,11 @@
       "people": "اكتشف أشخاصاً…",
       "news": "قراءة الأخبار…",
       "resources": "استكشاف الموارد…",
-      "personalities": "التعرف على شخصيات…"
+      "personalities": "التعرف على شخصيات…",
+      "generic": "بحث…",
+      "hotels": "ابحث عن فنادق…",
+      "universalShort": "بحث…",
+      "universal": "ابحث عن أماكن وفعاليات وأشخاص ووجهات…"
     },
     "trending": "رائج",
     "browse": "تصفّح",
@@ -556,7 +567,8 @@
       "history": "التاريخ",
       "countries": "الدول",
       "organizations": "المنظمات",
-      "guides": "الأدلة"
+      "guides": "الأدلة",
+      "shop": "المتجر"
     },
     "quickLinks": {
       "places": "الوجهات",
@@ -598,7 +610,122 @@
     "cityOnly": "النتائج في {{city}} فقط.",
     "cityEverywhere": "نتائج من كل مكان.",
     "searchEverywhere": "البحث في كل مكان",
-    "searchInCity": "هذه المدينة فقط"
+    "searchInCity": "هذه المدينة فقط",
+    "filter": {
+      "freeOnly": "المجانية فقط",
+      "price": "السعر",
+      "audience": "الجمهور",
+      "category": "الفئة",
+      "topics": "المواضيع",
+      "featuredOnly": "المميّزة فقط",
+      "city": "المدينة",
+      "location": "الموقع",
+      "dates": "التواريخ",
+      "cityPlaceholder": "اسم المدينة…",
+      "tags": "الوسوم",
+      "findIn": "ابحث: {{what}}",
+      "noMatch": "لا توجد قيم مطابقة.",
+      "showLess": "عرض أقل",
+      "showMore": "عرض {{count}} أخرى",
+      "clearPrice": "مسح السعر"
+    },
+    "nearMe": "بالقرب مني",
+    "ask": {
+      "send": "إرسال",
+      "back": "العودة إلى البحث",
+      "title": "اسأل الدليل",
+      "thinking": "جارٍ التفكير…",
+      "placeholder": "اسأل عن الأماكن أو الفعاليات أو السلامة أو أي شيء عن سفر مجتمع LGBTQ+.",
+      "input": "اطرح سؤالاً…",
+      "entry": "اطرح سؤالاً على الدليل",
+      "cta": "اسأل الدليل: «{{query}}»",
+      "cta2": "اسأل الدليل"
+    },
+    "forYou": "لك",
+    "quick": {
+      "today": "اليوم",
+      "weekend": "نهاية هذا الأسبوع",
+      "near": "بالقرب مني",
+      "free": "مجاني",
+      "nearFailed": "الموقع متوقف",
+      "budget": "أقل من {{max}} دولار"
+    },
+    "popoverFilters": {
+      "show": "عرض النتائج",
+      "toggle": "المرشحات",
+      "activeCount": "النشطة: {{count}}",
+      "clear": "مسح",
+      "showOne": "عرض نتيجة واحدة",
+      "showCount": "عرض النتائج: {{formatted}}"
+    },
+    "allLabel": "الكل",
+    "date": {
+      "today": "اليوم",
+      "weekend": "نهاية هذا الأسبوع",
+      "week": "الأيام السبعة القادمة",
+      "month": "هذا الشهر"
+    },
+    "members": "الأعضاء",
+    "member": "عضو",
+    "resultsTitle": "بحث",
+    "sort": {
+      "oldestFirst": "الأقدم أولاً",
+      "newestFirst": "الأحدث أولاً"
+    },
+    "retry": "إعادة المحاولة",
+    "error": "حدث خطأ ما",
+    "unavailableTitle": "البحث غير متاح مؤقتًا",
+    "calendar": {
+      "jump": "الانتقال إلى تاريخ",
+      "empty": "لا توجد نتائج مؤرخة.",
+      "undated": "بلا تاريخ"
+    },
+    "suggestionsUnavailable": "الاقتراحات غير متاحة، لكن يمكنك البحث.",
+    "noSuggestions": "لا توجد نتائج سريعة",
+    "noScopeSuggestions": "لا اقتراحات لـ«{{query}}» في {{scope}}",
+    "noQuerySuggestions": "لا اقتراحات لـ«{{query}}»",
+    "tryAll": "البحث في الكل",
+    "suggestionsLabel": "اقتراحات البحث",
+    "viewAllResults": "عرض كل النتائج",
+    "searchIn": "البحث في",
+    "scopeLabel": "نطاق البحث",
+    "heroLandmark": "البحث في الشبكة",
+    "landmark": "البحث في الموقع",
+    "backToSearch": "العودة إلى البحث",
+    "close": "إغلاق البحث",
+    "searching": "جارٍ البحث…",
+    "clearQuery": "مسح البحث",
+    "seeAllMembers": "عرض كل الأعضاء",
+    "resultsCount_zero": "نتائج «{{q}}»: {{count, number}}",
+    "resultsCount_one": "نتائج «{{q}}»: {{count, number}}",
+    "resultsCount_two": "نتائج «{{q}}»: {{count, number}}",
+    "resultsCount_few": "نتائج «{{q}}»: {{count, number}}",
+    "resultsCount_many": "نتائج «{{q}}»: {{count, number}}",
+    "resultsCount_other": "نتائج «{{q}}»: {{count, number}}",
+    "resultsCountPlain_zero": "النتائج: {{count, number}}",
+    "resultsCountPlain_one": "النتائج: {{count, number}}",
+    "resultsCountPlain_two": "النتائج: {{count, number}}",
+    "resultsCountPlain_few": "النتائج: {{count, number}}",
+    "resultsCountPlain_many": "النتائج: {{count, number}}",
+    "resultsCountPlain_other": "النتائج: {{count, number}}",
+    "locationDenied": "الموقع متوقف. اختر مدينة من المرشحات بدلاً من ذلك.",
+    "view": "طريقة عرض النتائج",
+    "keepTyping": "واصل الكتابة",
+    "minChars": "أدخل حرفين على الأقل لبدء البحث.",
+    "seeAll": "عرض الكل ({{count, number}})",
+    "someSectionsFailed": "لم يُحمَّل: {{types}}.",
+    "showResults_zero": "عرض النتائج: {{count, number}}",
+    "showResults_one": "عرض النتائج: {{count, number}}",
+    "showResults_two": "عرض النتائج: {{count, number}}",
+    "showResults_few": "عرض النتائج: {{count, number}}",
+    "showResults_many": "عرض النتائج: {{count, number}}",
+    "showResults_other": "عرض النتائج: {{count, number}}",
+    "trySearching": "جرّب البحث عن…",
+    "orBrowse": "أو تصفّح حسب الفئة:",
+    "unavailableBody": "يرجى المحاولة مرة أخرى.",
+    "noFilterResults": "لا نتائج تطابق هذه المرشحات.",
+    "adjustFilters": "تعديل المرشحات",
+    "orTry": "أو جرّب أحد هذه:"
   },
   "common": {
     "contentInLanguage": "باللغة {{lang}}",
@@ -2095,7 +2222,9 @@
       "officialDetails": "التفاصيل الرسمية للفعالية",
       "admission": "شروط الدخول",
       "dressCode": "قواعد اللباس",
-      "priceUpTo": "حتى {{price}}"
+      "priceUpTo": "حتى {{price}}",
+      "entryInDescription": "الأسعار في قسم «نبذة»",
+      "dateExpected": "متوقع: {{month}} · التاريخ غير مؤكد"
     },
     "typeLegend": "رموز الفعاليات وأنواعها",
     "card": {
@@ -2358,7 +2487,61 @@
       "moreError": "تعذر تحميل المزيد من الخلوات.",
       "past": "الخلوات السابقة",
       "checkOperator": "تم التحقق من الأسعار والتوفر عند الاستيراد وقد تتغير. تأكد من الشروط والغرف والتوفر مع المنظم."
-    }
+    },
+    "timeUntil": {
+      "past": "السابقة",
+      "now": "جارية الآن",
+      "today": "اليوم",
+      "tomorrow": "غدًا",
+      "inDays_zero": "بعد {{count}} يوم",
+      "inDays_one": "بعد يوم واحد",
+      "inDays_two": "بعد يومين",
+      "inDays_few": "بعد {{count}} أيام",
+      "inDays_many": "بعد {{count}} يومًا",
+      "inDays_other": "بعد {{count}} يوم",
+      "inWeeks_zero": "بعد {{count}} أسبوع",
+      "inWeeks_one": "بعد أسبوع واحد",
+      "inWeeks_two": "بعد أسبوعين",
+      "inWeeks_few": "بعد {{count}} أسابيع",
+      "inWeeks_many": "بعد {{count}} أسبوعًا",
+      "inWeeks_other": "بعد {{count}} أسبوع",
+      "inMonths_zero": "بعد {{count}} شهر",
+      "inMonths_one": "بعد شهر واحد",
+      "inMonths_two": "بعد شهرين",
+      "inMonths_few": "بعد {{count}} أشهر",
+      "inMonths_many": "بعد {{count}} شهرًا",
+      "inMonths_other": "بعد {{count}} شهر",
+      "inYears_zero": "بعد {{count}} سنة",
+      "inYears_one": "بعد سنة واحدة",
+      "inYears_two": "بعد سنتين",
+      "inYears_few": "بعد {{count}} سنوات",
+      "inYears_many": "بعد {{count}} سنة",
+      "inYears_other": "بعد {{count}} سنة"
+    },
+    "rsvpStatus": {
+      "going": "سأحضر",
+      "interested": "مهتم"
+    },
+    "programme": {
+      "free": "مجاني",
+      "today": "اليوم",
+      "satellite": "فعالية مرافقة",
+      "localTime": "الأوقات بالتوقيت المحلي للفعالية ({{zone}}).",
+      "yourTime": "الأوقات حسب منطقتك الزمنية ({{zone}}).",
+      "yourTimeBare": "الأوقات حسب منطقتك الزمنية.",
+      "parade": "مسيرة",
+      "byDay": "حسب اليوم",
+      "byType": "حسب النوع",
+      "addToCalendar": "إضافة البرنامج إلى التقويم",
+      "festival": "مهرجان",
+      "week": "أسبوع الفخر"
+    },
+    "removeFromTrip": "إزالة من الرحلة",
+    "saveToTrip": "حفظ في الرحلة",
+    "partOfEdition": "جزء من {{name}}",
+    "dateExpected": "متوقع: {{month}}",
+    "festivalBreadcrumb": "المهرجان والنسخة",
+    "editionBreadcrumb": "نسخة {{year}}"
   },
   "venues": {
     "title": "الأماكن",
@@ -3756,7 +3939,8 @@
       },
       "cruises": "رحلات بحرية",
       "tours": "جولات",
-      "retreats": "الخلوات"
+      "retreats": "الخلوات",
+      "festivals": "المهرجانات"
     },
     "intents": {
       "knowledge": {
@@ -4070,7 +4254,48 @@
       "age21Plus": "21+",
       "filterAge": "العمر: {{value}}",
       "clearFilterAge": "مسح فلتر العمر",
-      "calendarView": "عرض التقويم"
+      "calendarView": "عرض التقويم",
+      "filterFree": "مجاني",
+      "filterFeatured": "مميّزة",
+      "filterWhen": "الموعد",
+      "filterWhere": "أين",
+      "cities": "المدن",
+      "searchCities": "ابحث عن مدن…",
+      "selectEventTypes": "كل الأنواع",
+      "showResultsGeneric": "عرض النتائج",
+      "clearFilterFree": "إزالة مرشح المجاني",
+      "clearFilterFeatured": "إزالة مرشح المميّزة",
+      "dateFrom": "من",
+      "dateTo": "إلى",
+      "anyDate": "أي تاريخ",
+      "selectCities": "أي مدينة",
+      "noCities": "لم يُعثر على مدن.",
+      "filterWhat": "ماذا",
+      "searchEventTypes": "ابحث عن نوع…",
+      "noTypes": "لم يُعثر على أنواع.",
+      "filterWho": "الجمهور وإمكانية الوصول",
+      "anyAudience": "أي جمهور",
+      "anyLanguage": "أي لغة",
+      "anyAge": "بدون تصفية حسب العمر",
+      "filtersAriaLabel": "تصفية الفعاليات",
+      "showResults_zero": "عرض الفعاليات: {{count}}",
+      "showResults_one": "عرض الفعاليات: {{count}}",
+      "showResults_two": "عرض الفعاليات: {{count}}",
+      "showResults_few": "عرض الفعاليات: {{count}}",
+      "showResults_many": "عرض الفعاليات: {{count}}",
+      "showResults_other": "عرض الفعاليات: {{count}}",
+      "resultsNearOfTotal_zero": "عرض {{count}} من {{total}} فعالية بالقرب من {{city}}",
+      "resultsNearOfTotal_one": "عرض {{count}} من {{total}} فعالية بالقرب من {{city}}",
+      "resultsNearOfTotal_two": "عرض {{count}} من {{total}} فعالية بالقرب من {{city}}",
+      "resultsNearOfTotal_few": "عرض {{count}} من {{total}} فعالية بالقرب من {{city}}",
+      "resultsNearOfTotal_many": "عرض {{count}} من {{total}} فعالية بالقرب من {{city}}",
+      "resultsNearOfTotal_other": "عرض {{count}} من {{total}} فعالية بالقرب من {{city}}",
+      "resultsCountOfTotal_zero": "عرض {{count}} من {{total}} فعالية",
+      "resultsCountOfTotal_one": "عرض {{count}} من {{total}} فعالية",
+      "resultsCountOfTotal_two": "عرض {{count}} من {{total}} فعالية",
+      "resultsCountOfTotal_few": "عرض {{count}} من {{total}} فعالية",
+      "resultsCountOfTotal_many": "عرض {{count}} من {{total}} فعالية",
+      "resultsCountOfTotal_other": "عرض {{count}} من {{total}} فعالية"
     },
     "eventDetail": {
       "loadFailed": "تعذّر تحميل تفاصيل الفعالية.",
@@ -4654,7 +4879,20 @@
       "filterRight": "الحق",
       "refresh": "تحديث",
       "emptyBrowseEvents": "تصفح الفعاليات",
-      "loadMore": "تحميل المزيد من المقالات"
+      "loadMore": "تحميل المزيد من المقالات",
+      "editorsPick": "اختيار المحررين",
+      "latestHeadlines": "أحدث العناوين",
+      "browseNews": "تصفّح الأخبار",
+      "searchArchive": "البحث في كل الأخبار",
+      "refreshError": "تعذّر تحميل بعض الأخبار. حاول مرة أخرى.",
+      "noStories": "لا مقالات بعد. عد قريبًا أو تصفّح الأرشيف.",
+      "loadingStories": "جارٍ تحميل الأخبار",
+      "archiveEyebrow": "تابع القراءة",
+      "archiveBody": "حقوق انتُزعت وحقوق ناضل الناس من أجلها وسهرات ومن صنعوها. ابحث في الأرشيف كاملاً حسب الموضوع أو المكان أو التاريخ.",
+      "openArchive": "فتح الأرشيف",
+      "articlesByAuthor": "مقالات {{author}}",
+      "authorArchiveLede": "مواد منشورة بهذا الاسم على Queer Guide.",
+      "showAllNews": "عرض كل الأخبار"
     },
     "newsDetail": {
       "notFound": "المقال غير موجود",
@@ -5099,7 +5337,13 @@
       "productsCount": "{{count}} منتجاً",
       "roleSeller": "متجر",
       "kindVenue": "مكان",
-      "noArticles": "لا توجد مقالات بعد."
+      "noArticles": "لا توجد مقالات بعد.",
+      "nearbyPlace": "مكان واحد قريب",
+      "nearbyPlaces": "أماكن قريبة: {{count}}",
+      "nearbyEvent": "فعالية واحدة قريبة",
+      "nearbyEvents": "فعاليات قريبة: {{count}}",
+      "nearbyStay": "مكان إقامة واحد قريب",
+      "nearbyStays": "أماكن إقامة قريبة: {{count}}"
     },
     "professions": {
       "notFound": "المهنة غير موجودة",
@@ -6353,7 +6597,8 @@
       "inView_zero": "لا أماكن معروضة",
       "inView_two": "مكانان معروضان",
       "inView_few": "{{count}} أماكن معروضة",
-      "inView_many": "{{count}} مكانًا معروضًا"
+      "inView_many": "{{count}} مكانًا معروضًا",
+      "show": "إظهار الأماكن القريبة"
     },
     "firstRun": {
       "spotsInView_one": "مكان كويري واحد معروض",
@@ -6407,7 +6652,8 @@
       "placeCount_zero": "لا أماكن",
       "placeCount_two": "مكانان",
       "placeCount_few": "{{count}} أماكن",
-      "placeCount_many": "{{count}} مكانًا"
+      "placeCount_many": "{{count}} مكانًا",
+      "noLines": "كل الخطوط متوقفة. شغّل أحدها من «الخطوط»."
     },
     "layers": {
       "venues": "الأماكن",
@@ -6445,10 +6691,41 @@
       "T": "السفر والإقامة"
     },
     "key": {
-      "saved": "الشعار = محفوظ لديك"
+      "saved": "الشعار = محفوظ لديك",
+      "areas": "المناطق",
+      "live": "نابض = مفتوح الآن / جارٍ الآن",
+      "density": "كثافة الحياة الكويرية",
+      "fewer": "أقل",
+      "lines": "الخطوط",
+      "more": "أكثر",
+      "featured": "حلقة مزدوجة = مميّز"
     },
     "notice": {
       "noRoute": "لا يوجد مسار لعرضه هنا بعد."
+    },
+    "bar": {
+      "filters": "المرشحات",
+      "search": "ابحث في هذه الخريطة",
+      "lines": "الخطوط"
+    },
+    "controls": {
+      "when": "الموعد",
+      "gettingAround": "التنقل",
+      "view": "العرض",
+      "yours": "الخاصة بك",
+      "narrow": "تضييق النطاق",
+      "actions": "هذه الخريطة"
+    },
+    "filters": {
+      "openNow": "مفتوح الآن",
+      "customDates": "اختيار تواريخ محددة",
+      "saved": "المحفوظة فقط",
+      "sharedMobility": "دراجات وسكوترات مشتركة"
+    },
+    "actions": {
+      "locate": "موقعي",
+      "fit": "ملاءمة النتائج",
+      "share": "مشاركة هذا العرض"
     }
   },
   "cities": {
@@ -9675,7 +9952,14 @@
       "this-weekend": "عطلة نهاية الأسبوع",
       "next-7-days": "٧ أيام",
       "pickDay": "اختر يومًا",
-      "label": "متى"
+      "label": "متى",
+      "any": "أي وقت",
+      "short": {
+        "any": "أي وقت",
+        "tonight": "الليلة",
+        "this-weekend": "نهاية الأسبوع",
+        "next-7-days": "٧ أيام"
+      }
     },
     "events": {
       "filterLabel": "نوع الفعالية",
@@ -9716,6 +10000,12 @@
       "noOrgs": "لا توجد منظمات مدرجة في {{where}} بعد.",
       "noNeighbourhoods": "لا توجد أحياء مدرجة في {{where}} بعد.",
       "noneForFilter": "لا يوجد شيء مدرج في {{where}} ضمن هذا الفلتر بعد."
+    },
+    "festivals": {
+      "here": "في مدينتك",
+      "label": "أبرز المهرجانات",
+      "from": "من {{when}}",
+      "all": "كل المهرجانات"
     }
   },
   "emailPreferences": {
@@ -10017,7 +10307,9 @@
       "inDays_zero": "اليوم",
       "inDays_two": "بعد يومين",
       "inDays_few": "بعد {{count}} أيام",
-      "inDays_many": "بعد {{count}} يومًا"
+      "inDays_many": "بعد {{count}} يومًا",
+      "now": "جارٍ الآن",
+      "tomorrow": "غدًا"
     },
     "directoryIntro": "اعثر على احتفال الفخر أو المهرجان أو رحلة نهاية الأسبوع القادمة. اكتشف المواعيد والبرنامج وأضفها إلى رحلتك.",
     "exploreCities": "استكشف المدن",
@@ -10028,7 +10320,36 @@
       "destination": "اجعلها رحلة",
       "destinationHint": "اكتشف {{city}} خارج المهرجان: أماكن للخروج وفعاليات أخرى أثناء إقامتك.",
       "exploreCity": "استكشف {{city}}",
-      "cityEvents": "فعاليات أخرى في {{city}}"
+      "cityEvents": "فعاليات أخرى في {{city}}",
+      "website": "الموقع الإلكتروني",
+      "factLength": "المدة",
+      "factWhere": "أين",
+      "editions": "النسخ",
+      "metaEdition": "{{name}} في {{place}}: النسخة القادمة {{dates}}، مع التواريخ والبرنامج.",
+      "metaPast": "{{name}} في {{place}}: النسخ السابقة.",
+      "notFound": "المهرجان غير موجود",
+      "back": "كل المهرجانات",
+      "statusNone": "لم تُعلن تواريخ",
+      "factDates": "التواريخ",
+      "factProgramme": "البرنامج",
+      "openEdition": "نسخة {{year}}",
+      "tickets": "التذاكر",
+      "addCalendar": "إضافة إلى التقويم",
+      "about": "عن المهرجان",
+      "readOn": "اقرأ المزيد في صفحة نسخة {{year}}",
+      "programmePreview": "لمحة عن البرنامج",
+      "allSessions_zero": "عرض برنامج {{year}} (الفقرات: {{count}})",
+      "allSessions_one": "عرض برنامج {{year}} (الفقرات: {{count}})",
+      "allSessions_two": "عرض برنامج {{year}} (الفقرات: {{count}})",
+      "allSessions_few": "عرض برنامج {{year}} (الفقرات: {{count}})",
+      "allSessions_many": "عرض برنامج {{year}} (الفقرات: {{count}})",
+      "allSessions_other": "عرض برنامج {{year}} (الفقرات: {{count}})",
+      "noProgramme": "لا برنامج مدرجًا بعد.",
+      "noProgrammeExplanation": "لا فقرات مدرجة هنا بعد. راجع الموقع الرسمي للإعلانات. تفاصيل النسخة والتذاكر ما زالت متاحة.",
+      "noNext": "لا نسخة قادمة مدرجة بعد.",
+      "past": "سابقة",
+      "upcoming": "قادمة",
+      "around": "في الفترة نفسها"
     },
     "days_zero": "{{count}} يوم",
     "days_two": "يومان",
@@ -10045,7 +10366,62 @@
     "count_zero": "لا مهرجانات",
     "count_two": "مهرجانان",
     "count_few": "{{count}} مهرجانات",
-    "count_many": "{{count}} مهرجانًا"
+    "count_many": "{{count}} مهرجانًا",
+    "type": {
+      "fetish": "الجلد والفيتيش",
+      "bear": "دب",
+      "sports": "رياضة",
+      "other": "أخرى",
+      "all": "الكل",
+      "pride": "فخر",
+      "festival": "مهرجان",
+      "circuit": "سيركت",
+      "film": "أفلام"
+    },
+    "cityFilter": "المدينة",
+    "loadFailed": "تعذّر تحميل هذه البيانات الآن.",
+    "onNow": "جارٍ الآن",
+    "coverage": {
+      "listed_zero": "فقرات البرنامج المدرجة: {{count}}",
+      "listed_one": "فقرات البرنامج المدرجة: {{count}}",
+      "listed_two": "فقرات البرنامج المدرجة: {{count}}",
+      "listed_few": "فقرات البرنامج المدرجة: {{count}}",
+      "listed_many": "فقرات البرنامج المدرجة: {{count}}",
+      "listed_other": "فقرات البرنامج المدرجة: {{count}}",
+      "loading": "جارٍ التحقق من البرنامج…",
+      "error": "تعذّر تحميل حالة البرنامج.",
+      "partial": "الاستيراد غير مكتمل. راجع البرنامج الرسمي لبقية الفقرات.",
+      "notFound": "لم يُعثر على برنامج في آخر تحقق. ولم نتأكد مما إذا كان قد أُعلن.",
+      "unverified": "لم نتحقق من اكتمال البرنامج. راجع البرنامج الرسمي قبل التخطيط.",
+      "checked": "آخر تحقق: {{date}}"
+    },
+    "datesUnannounced": "لم تُعلن التواريخ",
+    "lastEdition": "آخر نسخة: {{year}}",
+    "programmeLoading": "جارٍ تحميل البرنامج…",
+    "programmeError": "تعذّر تحميل البرنامج.",
+    "eyebrow": "المهرجانات",
+    "metaTitle": "مهرجانات وفعاليات فخر LGBTQ+ | Queer Guide",
+    "directoryMeta": "فعاليات فخر وعطلات جلد وأسابيع دببة ومهرجانات أفلام ومهرجانات كويرية حول العالم، مع التواريخ والبرامج.",
+    "title": "المهرجانات وفعاليات الفخر",
+    "searchPlaceholder": "مهرجان أو مدينة أو بلد",
+    "searchLabel": "البحث في المهرجانات",
+    "editionStatus": "تواريخ النسخة",
+    "upcoming": "القادمة",
+    "cityPlaceholder": "مدينة، أو عدة مدن تفصلها فواصل",
+    "from": "من",
+    "to": "إلى",
+    "filterLabel": "النوع",
+    "monthNav": "الانتقال إلى شهر",
+    "onNowShort": "الآن",
+    "undatedSummary_zero": "مهرجانات بلا تواريخ بعد: {{count}}",
+    "undatedSummary_one": "مهرجانات بلا تواريخ بعد: {{count}}",
+    "undatedSummary_two": "مهرجانات بلا تواريخ بعد: {{count}}",
+    "undatedSummary_few": "مهرجانات بلا تواريخ بعد: {{count}}",
+    "undatedSummary_many": "مهرجانات بلا تواريخ بعد: {{count}}",
+    "undatedSummary_other": "مهرجانات بلا تواريخ بعد: {{count}}",
+    "clearFilters": "مسح المرشحات",
+    "emptyFiltered": "لا مهرجانات تطابق هذا البحث.",
+    "empty": "لا مهرجانات من هذا النوع بعد."
   },
   "nearby": {
     "layers": {
@@ -11069,5 +11445,25 @@
     "decline": "رفض",
     "endedNotice": "مكالمة فيديو · {{minutes}} د",
     "endedNoticeShort": "انتهت مكالمة الفيديو"
+  },
+  "nav": {
+    "events": "الفعاليات",
+    "personalities": "الشخصيات",
+    "news": "الأخبار",
+    "venues": "الأماكن",
+    "places": "الوجهات"
+  },
+  "prefs": {
+    "saveDefault": {
+      "save": "حفظ",
+      "dismiss": "ليس الآن",
+      "budget": "هل تجعل هذا النطاق السعري افتراضيًا؟ سيُطبَّق على عمليات البحث القادمة."
+    }
+  },
+  "observances": {
+    "partOf": "جزء من {{name}}",
+    "facet": {
+      "label": "يوم توعية"
+    }
   }
 }
