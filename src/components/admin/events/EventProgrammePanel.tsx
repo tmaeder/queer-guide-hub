@@ -16,6 +16,12 @@ import {
   type ProgrammeRole,
 } from '@/lib/programmeRoles';
 import { untypedFrom, untypedSupabase } from '@/integrations/supabase/untyped';
+import {
+  canDetachProgrammeChild,
+  detachProgrammeChild,
+  PROGRAMME_CHILD_SNAPSHOT_FIELDS,
+  type ProgrammeChildSnapshot,
+} from './guardedProgrammeDetach';
 import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
 import { AdminCardSkeleton, AdminInlineSpinner } from '@/components/admin/primitives/AdminLoading';
 
@@ -87,6 +93,127 @@ function whenLabel(iso: string, precision?: ProgrammeChild['date_precision']): s
 }
 
 export function EventProgrammePanel({ eventId }: { eventId: string }) {
+  // Explicit opt-in for an independently evidenced, exact child relationship.
+  // Leave the existing programme editor untouched in the normal path.
+  const params = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search);
+  const actions = params.getAll('programme-action');
+  if (!actions.includes('guarded-detach')) {
+    return <LegacyProgrammePanel eventId={eventId} />;
+  }
+  const expectedParentId = params.get('expected-parent') ?? '';
+  if (
+    actions.length !== 1 ||
+    params.getAll('expected-parent').length !== 1 ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(expectedParentId)
+  ) {
+    return <p className="text-destructive text-13">An exact expected programme ID is required.</p>;
+  }
+  return (
+    <GuardedProgrammeDetachPanel
+      key={`${eventId}:${expectedParentId}`}
+      eventId={eventId}
+      expectedParentId={expectedParentId}
+    />
+  );
+}
+
+// Keep the JSON-alias projection on the untyped client without invoking the
+// PostgREST type-level projection parser against the loose index-signature row.
+interface ProgrammeSnapshotRead {
+  eq(column: 'id' | 'parent_event_id', value: string): ProgrammeSnapshotRead;
+  single(): PromiseLike<{ data: Record<string, unknown> | null; error: unknown }>;
+}
+
+function GuardedProgrammeDetachPanel({
+  eventId,
+  expectedParentId,
+}: {
+  eventId: string;
+  expectedParentId: string;
+}) {
+  const qc = useQueryClient();
+  const current = useQuery({
+    queryKey: ['admin-event-programme-child-snapshot', eventId, expectedParentId],
+    queryFn: async (): Promise<ProgrammeChildSnapshot> => {
+      const snapshotTable = untypedFrom('events') as unknown as {
+        select(fields: string): ProgrammeSnapshotRead;
+      };
+      const { data, error } = await snapshotTable
+        .select(PROGRAMME_CHILD_SNAPSHOT_FIELDS)
+        .eq('id', eventId)
+        .eq('parent_event_id', expectedParentId)
+        .single();
+      if (error || !data || data.id !== eventId || data.parent_event_id !== expectedParentId)
+        throw new Error('Could not load event relationship.');
+      return data as unknown as ProgrammeChildSnapshot;
+    },
+    staleTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+  const detach = useMutation({
+    mutationFn: detachProgrammeChild,
+    retry: false,
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['admin-event-programme'] });
+      void qc.invalidateQueries({ queryKey: ['admin-event-programme-candidates'] });
+    },
+    onError: (error: Error) =>
+      toast({ title: 'Detach not confirmed', description: error.message, variant: 'destructive' }),
+  });
+
+  if (detach.isSuccess) return <p className="text-13">Programme link detached.</p>;
+  if (current.isLoading) return <AdminCardSkeleton />;
+  if (current.isError || !current.data || current.data.id !== eventId) {
+    return <p className="text-destructive text-13">Could not load the event relationship.</p>;
+  }
+
+  const snapshot = current.data;
+  if (snapshot.parent_event_id !== expectedParentId) {
+    return (
+      <p className="text-destructive text-13">The expected relationship is no longer current.</p>
+    );
+  }
+
+  // A child-only edit must not read the parent's programme or any sibling records.
+  return (
+    <div className="border-border-hairline rounded-element border p-4">
+      <p className="text-13">This event belongs to programme ID {snapshot.parent_event_id}.</p>
+      <p className="text-muted-foreground mt-2 text-13">
+        Detaching only removes this event’s programme link and updates the programme count.
+      </p>
+      <Button
+        variant="outline"
+        size="sm"
+        className="mt-4"
+        disabled={
+          current.isFetching ||
+          detach.isPending ||
+          detach.isSuccess ||
+          detach.isError ||
+          !canDetachProgrammeChild(snapshot)
+        }
+        onClick={() => detach.mutate(snapshot)}
+      >
+        <Link2Off className="mr-2 h-4 w-4" />
+        Detach this event
+      </Button>
+      {detach.isError && (
+        <p role="alert" className="text-destructive mt-2 text-13">
+          Detach not confirmed. Reload the event before reviewing its current relationship.
+        </p>
+      )}
+      {!canDetachProgrammeChild(snapshot) && (
+        <p className="text-muted-foreground mt-2 text-13">
+          This event does not meet the requirements for guarded detachment.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function LegacyProgrammePanel({ eventId }: { eventId: string }) {
   const qc = useQueryClient();
   const [search, setSearch] = useState('');
   const requestedSearch = search.trim();
