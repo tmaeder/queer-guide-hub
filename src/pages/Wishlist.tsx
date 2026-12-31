@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -194,11 +195,14 @@ const Wishlist = () => {
         ) : (
           <div
             id="wishlist-items"
+            data-flexible-columns=""
+            ref={packPhotoGrid}
             className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
           >
             {listings.map((listing, i) => (
               <MarketplaceCard
                 key={listing.id}
+                variant={listings.length === 1 ? 'row' : 'grid'}
                 listing={listing}
                 imageAsset={assets.get(listing.id)}
                 showFavoriteButton={!!user}

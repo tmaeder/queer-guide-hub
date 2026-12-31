@@ -40,10 +40,10 @@ export const VIEW_META: Record<
   SearchViewMode,
   { Icon: ComponentType<{ className?: string }>; labelKey: string; label: string }
 > = {
-  list: { Icon: List, labelKey: 'search.view.list', label: 'List view' },
-  grid: { Icon: Grid, labelKey: 'search.view.grid', label: 'Grid view' },
-  map: { Icon: MapPin, labelKey: 'search.view.map', label: 'Map view' },
-  calendar: { Icon: CalendarDays, labelKey: 'search.view.calendar', label: 'Calendar view' },
+  list: { Icon: List, labelKey: 'search.viewMode.list', label: 'List view' },
+  grid: { Icon: Grid, labelKey: 'search.viewMode.grid', label: 'Grid view' },
+  map: { Icon: MapPin, labelKey: 'search.viewMode.map', label: 'Map view' },
+  calendar: { Icon: CalendarDays, labelKey: 'search.viewMode.calendar', label: 'Calendar view' },
 };
 
 export const SORT_META: Record<

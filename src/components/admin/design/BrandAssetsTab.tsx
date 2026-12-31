@@ -64,7 +64,7 @@ export function BrandAssetsTab({ controller }: { controller: DesignSettingsContr
             hint="1200×630 social sharing card for pages without their own image. Default: /images/og-image.png"
             value={meta.og_image_url ?? ''}
             onChange={(v) => controller.setField('meta', 'og_image_url', v)}
-            previewClassName="aspect-[1200/630] w-full max-w-80"
+            previewClassName="h-auto w-auto max-w-full sm:max-w-80"
             error={controller.validationErrors['meta.og_image_url']}
           />
         </CardContent>

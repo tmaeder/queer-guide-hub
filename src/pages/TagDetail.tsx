@@ -1,3 +1,8 @@
+import { isAdultVocabulary } from '@/lib/knowledge/adultVocabulary';
+import { knowledgeRedirect, termsByArticle } from '@/lib/knowledge/indexPolicy';
+import { ArticleTerms } from '@/components/knowledge/ArticleTerms';
+import { ArticleGuide } from '@/components/knowledge/ArticleGuide';
+import { ReadingNote } from '@/components/knowledge/ReadingNote';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 import { KnowledgeCover, COVER_CONTENT } from '@/components/knowledge/KnowledgeSectionIntro';
 import { SEX_RELATIONSHIP_SECTIONS } from '@/lib/sexRelationshipPhotos';
@@ -235,7 +240,7 @@ export default function TagDetail() {
   //
   // It runs BEFORE the query rather than after it: firing on the result would fetch a tag we are
   // about to leave, and would flash its page first.
-  const placeRedirect = placeTagRedirect(slug);
+  const placeRedirect = knowledgeRedirect(slug, window.location.search) ?? placeTagRedirect(slug);
   useEffect(() => {
     if (placeRedirect) navigate(placeRedirect, { replace: true });
   }, [placeRedirect, navigate]);
@@ -401,7 +406,9 @@ export default function TagDetail() {
   // band. A reference is just a link, so it belongs in the Elsewhere rail next
   // to Wikipedia.
   const { data: referenceLinks } = useTagReferenceLinks(tag?.id ?? null);
-  const references = referenceLinks ?? [];
+  const references = (referenceLinks ?? []).filter(
+    (s) => ageAffirmation.affirmed || !isAdultVocabulary(s.source_url),
+  );
 
   // Parses the document with the DOM, so it must not run in the render body.
   const wiki = useMemo(() => {
@@ -821,6 +828,8 @@ export default function TagDetail() {
         />
       )}
 
+      <ReadingNote slug={tag.slug} references={references} />
+      <ArticleGuide slug={tag.slug} />
       {tag.long_description && (
         <section id="about" className={`${SECTION_SCROLL_MARGIN} knowledge-bento-prose`}>
           {wiki ? (
@@ -835,6 +844,9 @@ export default function TagDetail() {
             />
           ) : null}
         </section>
+      )}
+      {termsByArticle.has(tag.slug) && (
+        <ArticleTerms key={tag.slug} slug={tag.slug} affirmed={ageAffirmation.affirmed} />
       )}
     </>
   );
@@ -930,7 +942,11 @@ export default function TagDetail() {
           {references.map((s) => (
             <SidebarRow
               key={s.source_url}
-              label={sourceHost(s.source_url)}
+              label={
+                isAdultVocabulary(s.source_url)
+                  ? t('knowledge.usageOnly', 'Term usage only · FetLife 18+')
+                  : sourceHost(s.source_url)
+              }
               value={
                 <a href={s.source_url} target="_blank" rel="noopener noreferrer">
                   {t('tags.detail.readThere', 'Read')}

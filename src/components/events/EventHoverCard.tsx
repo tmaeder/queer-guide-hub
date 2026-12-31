@@ -210,7 +210,7 @@ export function EventHoverCard({
                   aria-pressed={attendStatus === 'going'}
                 >
                   <Users className="size-3 mr-1" />
-                  {t('events.rsvp.going', 'Going')}
+                  {t('events.rsvpStatus.going', 'Going')}
                 </Button>
                 <Button
                   type="button"
@@ -222,7 +222,7 @@ export function EventHoverCard({
                   aria-pressed={attendStatus === 'interested'}
                 >
                   <Star className="size-3 mr-1" />
-                  {t('events.rsvp.interested', 'Interested')}
+                  {t('events.rsvpStatus.interested', 'Interested')}
                 </Button>
               </>
             )}

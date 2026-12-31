@@ -286,7 +286,7 @@ export function TravelMeetExperience({ resolvedCityId }: { resolvedCityId?: stri
         <form
           id="meet-search"
           onSubmit={search}
-          className="min-w-0 space-y-6 rounded-container bg-card p-4 shadow-soft sm:p-6"
+          className="flex min-w-0 flex-col justify-between gap-6 self-stretch rounded-container bg-card p-4 shadow-soft sm:p-6"
           aria-label={t('meetCompany.searchLabel', 'Find company')}
         >
           <MeetupActivities value={activityEdit} onChange={setActivityEdit} />
