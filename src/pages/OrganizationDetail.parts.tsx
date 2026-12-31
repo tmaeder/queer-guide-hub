@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { ArrowRight, Globe, Mail, Phone, Newspaper, ShoppingBag } from '@/components/icons';
+import { ArrowRight, Globe, Phone, Newspaper, ShoppingBag } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { NestedEntityCard } from '@/components/transit/NestedEntityCard';
@@ -11,7 +11,7 @@ import { orgRoleLabel } from '@/lib/entityKindLabels';
 import { ShareMenu } from '@/components/share/ShareMenu';
 import { ReportButton } from '@/components/moderation/ReportButton';
 import { AdminEditButton } from '@/components/admin/AdminEditButton';
-import { contactEmail, displayWebsite, hasSocialLinks } from '@/lib/entityContact';
+import { displayWebsite, hasSocialLinks } from '@/lib/entityContact';
 import { EntityMap } from '@/components/map/EntityMap';
 import { NearbyMapLegend } from '@/components/map/NearbyMapLegend';
 import { NewsCard } from '@/components/news/NewsCard';
@@ -57,8 +57,6 @@ export function orgAboutText(
   return descriptionToText(description) === orgLeadText(org) ? null : description;
 }
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
-
 /** True when the role describes a service you contact rather than a place you visit. */
 export function orgIsService(org: Pick<Organization, 'roles'>): boolean {
   return org.roles.includes('support') || org.roles.includes('advocacy');
@@ -67,7 +65,7 @@ export function orgIsService(org: Pick<Organization, 'roles'>): boolean {
 export type OrgPrimaryAction =
   | { kind: 'products'; href: '#shop' }
   | { kind: 'publication' | 'website'; href: string }
-  | { kind: 'phone' | 'email'; href: string }
+  | { kind: 'phone'; href: string }
   | { kind: 'location'; href: '#location' };
 
 /**
@@ -90,9 +88,6 @@ export function orgPrimaryAction(
   if (orgIsService(org)) {
     const tel = formatPhoneHref(orgPhone(org));
     if (tel) return { kind: 'phone', href: tel };
-    const email = org.email?.trim();
-    if (email && EMAIL_RE.test(email) && !/mailto/i.test(email))
-      return { kind: 'email', href: `mailto:${email}` };
     if (org.website) return { kind: 'website', href: org.website };
   }
   if (shop) return { kind: 'products', href: '#shop' };
@@ -118,19 +113,15 @@ export function OrgPrimaryActionButton({ action }: { action: OrgPrimaryAction })
           ? t('pages.entityDetail.contactWebsite', 'Contact via website')
           : action.kind === 'phone'
             ? t('pages.entityDetail.contactCall', 'Call')
-            : action.kind === 'email'
-              ? t('pages.entityDetail.contactEmail', 'Email')
-              : t('venues.detail.section.location', 'Location & contact');
+            : t('venues.detail.section.location', 'Location & contact');
   const Icon =
     action.kind === 'products'
       ? ShoppingBag
       : action.kind === 'phone'
         ? Phone
-        : action.kind === 'email'
-          ? Mail
-          : external
-            ? Globe
-            : ArrowRight;
+        : external
+          ? Globe
+          : ArrowRight;
   return (
     <Button asChild variant={action.kind === 'location' ? 'soft' : 'default'}>
       <a
@@ -429,7 +420,6 @@ export function orgHasLocationOrContact(org: Organization): boolean {
   return Boolean(
     org.venues.length > 0 ||
     org.website ||
-    contactEmail(org.email) ||
     formatPhoneHref(orgPhone(org)) ||
     hasSocialLinks(org.social),
   );
@@ -461,8 +451,8 @@ export function OrgLocationContact({ org }: { org: Organization }) {
   });
   const phone = orgPhone(org);
   const phoneHref = formatPhoneHref(phone);
-  const email = contactEmail(org.email);
-  const hasContact = Boolean(org.website || email || phoneHref || hasSocialLinks(org.social));
+  // Emails are kept for the backend only and never shown on public pages.
+  const hasContact = Boolean(org.website || phoneHref || hasSocialLinks(org.social));
   if (!center && !hasContact && org.venues.length === 0) return null;
 
   return (
@@ -475,17 +465,6 @@ export function OrgLocationContact({ org }: { org: Organization }) {
             {/* `flex items-center` on the link, not just the row: the base layer
                 gives every <a> min-height 44px, so a bare link is a 44px block
                 whose text sits at its top while the icon is centred. */}
-            {email && (
-              <div className="flex items-center gap-2">
-                <Mail size={16} className="shrink-0 text-muted-foreground" aria-hidden="true" />
-                <a
-                  href={`mailto:${email}`}
-                  className="flex min-w-0 items-center text-sm text-primary hover:underline"
-                >
-                  <span className="truncate">{email}</span>
-                </a>
-              </div>
-            )}
             {phoneHref && (
               <div className="flex items-center gap-2">
                 <Phone size={16} className="shrink-0 text-muted-foreground" aria-hidden="true" />

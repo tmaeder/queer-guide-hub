@@ -30,16 +30,13 @@ describe('service-aware venue action', () => {
     ).toBe(false);
   });
 
-  it('prefers phone, then a valid email, then the website', () => {
+  it('prefers phone, then the website, and never offers email (backend-only)', () => {
     expect(venueContactAction({ ...base, phone: '+41 44 545 20 55', email: 'a@b.ch' })?.kind).toBe(
       'phone',
     );
-    expect(venueContactAction({ ...base, email: 'info@haz.ch' })).toEqual({
-      kind: 'email',
-      href: 'mailto:info@haz.ch',
-    });
+    expect(venueContactAction({ ...base, email: 'info@haz.ch' })).toBeNull();
     expect(
-      venueContactAction({ ...base, email: 'not-an-email', website: 'https://triq.org' })?.kind,
+      venueContactAction({ ...base, email: 'info@haz.ch', website: 'https://triq.org' })?.kind,
     ).toBe('website');
     expect(venueContactAction({ ...base })).toBeNull();
   });
