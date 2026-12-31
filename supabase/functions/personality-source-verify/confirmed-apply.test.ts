@@ -55,7 +55,8 @@ Deno.test('a rejected or ambiguous apply is not repeated', async () => {
 Deno.test('handler retains guarded primary arguments and never calls again for unknown', async () => {
   const source = await Deno.readTextFile(new URL('./index.ts', import.meta.url))
   assertEquals((source.match(/rpc\('personality_source_verify_apply'/g) ?? []).length, 1)
-  assertMatch(source, /if \(!dryRun\) \{\s*const disposition = await applyOnce\(out\.state, \(\) =>\s*supabase\.rpc\('personality_source_verify_apply', \{\s*p_id: c\.id, p_result: \{ \.\.\.out, fingerprint: c\.fingerprint \},\s*\}\)\s*\)/)
+  // Before dispatch, reserve the finishing window; a budget error defers without writing.
+  assertMatch(source, /if \(!dryRun\) \{\s*let applyTimeout: number\s*try \{\s*requireBudget\(finishDeadline, APPLY_RESERVE_MS\)\s*applyTimeout = requireBudget\(finishDeadline\)\s*\} catch \{\s*deferred = candidates\.length - i\s*tally\.deferred = \(tally\.deferred \?\? 0\) \+ 1\s*results\.push\(\{ id: c\.id, name: c\.name, state: 'deferred', detail: 'apply not dispatched' \}\)\s*break\s*\}\s*const disposition = await applyOnce\(out\.state, \(\) =>\s*supabase\.rpc\('personality_source_verify_apply', \{\s*p_id: c\.id, p_result: \{ \.\.\.out, fingerprint: c\.fingerprint \},\s*\}\)\.abortSignal\(AbortSignal\.timeout\(applyTimeout\)\)\s*\)/)
   assertMatch(source, /if \(disposition === 'applied'\) changed\+\+/)
   assertMatch(source, /state: disposition === 'refused' \? 'apply_refused' : 'apply_unknown'/)
   assertMatch(source, /processed: results\.length, examined: results\.length, changed, tally, results/)

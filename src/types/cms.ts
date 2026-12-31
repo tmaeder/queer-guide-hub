@@ -413,6 +413,8 @@ export interface ContentTypeConfig {
   listCountsAfterPagination?: boolean;
   listEmbedScopes?: Array<{
     embed: string;
+    /** Count venues through the original FK with exact HEAD, without whole-row aggregates. */
+    venueCountForeignKey?: 'city_id' | 'queer_village_id';
     type: Pick<ContentTypeConfig, 'merge' | 'lifecycle'>;
   }>;
   /** Default values for new items */

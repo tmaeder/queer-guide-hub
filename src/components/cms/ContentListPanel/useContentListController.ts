@@ -9,6 +9,7 @@ import type { WorkspaceListOptions } from './workspaceTypes';
 import { queryLocalRows } from './localRows';
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { loadExactRelationCounts } from '@/lib/exactRelationCounts';
 import { untypedSupabase } from '@/integrations/supabase/untyped';
 import {
   applyFilters,
@@ -280,7 +281,9 @@ export function useContentListController({
       return ct.fields.find((f) => f.name === name)?.virtual ? 'updated_at' : name;
     };
 
-    const pageCounts = ct.listCountsAfterPagination ? (ct.listEmbedScopes ?? []) : [];
+    const pageCounts = (ct.listEmbedScopes ?? []).filter(
+      (scope) => ct.listCountsAfterPagination || scope.venueCountForeignKey,
+    );
     // Embedded aggregate counts can make PostgREST aggregate the entire city
     // list before applying its range. Load those counts for page IDs instead.
     const select = pageCounts.reduce(
@@ -336,9 +339,9 @@ export function useContentListController({
       query = applyMergedView(query as never, ct.merge, mergedView) as typeof query;
       // Scope count embeds (e.g. a city's `venues(count)`) to the embedded
       // type's default slice, so the number matches the list it links to.
-      for (const { embed, type } of ct.listCountsAfterPagination
-        ? []
-        : (ct.listEmbedScopes ?? [])) {
+      for (const { embed, type } of (ct.listEmbedScopes ?? []).filter(
+        (scope) => !pageCounts.includes(scope),
+      )) {
         query = applyEmbeddedLiveScope(query as never, embed, type) as typeof query;
       }
       return query;
@@ -380,7 +383,24 @@ export function useContentListController({
     if (rows.length && pageCounts.length) {
       const ids = rows.map((row) => row[ct.primaryKey]);
       const counts = await Promise.all(
-        pageCounts.map(async ({ embed, type }) => {
+        pageCounts.map(async ({ embed, type, venueCountForeignKey }) => {
+          if (venueCountForeignKey) {
+            const byId = await loadExactRelationCounts(
+              ids,
+              (id) => {
+                let query = supabase
+                  .from('venues')
+                  .select('id', { count: 'exact', head: true })
+                  .eq(venueCountForeignKey, id);
+                query = applyArchivedView(
+                  query as never, type.lifecycle?.archive, 'live',
+                ) as typeof query;
+                return applyMergedView(query as never, type.merge, 'unmerged') as typeof query;
+              },
+              () => request === loadVersion.current,
+            );
+            return { embed, byId };
+          }
           let countsQuery = supabase
             .from(ct.tableName as 'events')
             .select(`${ct.primaryKey},${embed}(count)`)

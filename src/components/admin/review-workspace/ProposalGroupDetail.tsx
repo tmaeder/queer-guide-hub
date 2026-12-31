@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ExternalLink, SkipForward } from '@/components/icons';
+import { SkipForward } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { StructuredValue } from '@/components/admin/triage/StructuredDataView';
@@ -11,7 +11,7 @@ import {
 } from '@/hooks/useReviewProposalGroup';
 import type { ReviewDecision, ReviewItem } from '@/hooks/useAdminReview';
 import { decodeHtmlEntities } from '@/lib/decodeHtmlEntities';
-import { reviewCitations } from './reviewEvidence';
+import { reviewCitations, type ReviewCitation } from './reviewEvidence';
 import { RecordPreview } from './RecordPreview';
 import { ReviewTaskDetail } from './ReviewTaskDetail';
 
@@ -29,6 +29,26 @@ const object = (value: unknown): Record<string, unknown> =>
     ? (value as Record<string, unknown>)
     : {};
 const source = (item: ReviewItem) => object(item.meta.group_source);
+
+function ReferenceLinks({ label, citations }: { label: string; citations: ReviewCitation[] }) {
+  const unique = [...new Map(citations.map((entry) => [entry.url, entry])).values()];
+  if (!unique.length) return null;
+  return (
+    <nav aria-label={label} className="flex flex-wrap gap-2">
+      {unique.map(({ url }) => (
+        <a
+          key={url}
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="min-h-10 break-all text-sm text-muted-foreground hover:text-foreground"
+        >
+          {new URL(url).hostname}
+        </a>
+      ))}
+    </nav>
+  );
+}
 const field = (item: ReviewItem) =>
   String(item.meta.field ?? object(source(item).proposed_value).field ?? 'description');
 const proposed = (item: ReviewItem): unknown => {
@@ -169,12 +189,6 @@ function GroupSelection({
   const isPlace = (member: ReviewItem) => object(member.meta.group_tag).entity_kind === 'place';
   const onlyPlaces = tagOptions.length > 0 && tagOptions.every(isPlace);
   const placeSelected = kind === 'tags' && selected.some(isPlace);
-  const citations = tagOptions.length
-    ? reviewCitations(
-        { sources: data.members.map((member) => object(source(member).metadata)) },
-        context.data?.record,
-      )
-    : [];
   const submit = (action: 'approve' | 'reject', payload?: Record<string, unknown>) => {
     if (action === 'approve' && placeSelected) return;
     const members = action === 'reject' ? [] : selected;
@@ -241,21 +255,6 @@ function GroupSelection({
                 </p>
               )
             )}
-            {citations.length > 0 && (
-              <nav aria-label="Tag sources" className="flex flex-wrap gap-2">
-                {citations.map(({ url, label }, index) => (
-                  <a
-                    key={url + index}
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-10 items-center gap-2 break-all text-sm underline underline-offset-4"
-                  >
-                    {label} <ExternalLink size={14} aria-hidden="true" />
-                  </a>
-                ))}
-              </nav>
-            )}
           </>
         ) : (
           <p className="text-sm text-muted-foreground">
@@ -294,6 +293,17 @@ function GroupSelection({
                   {context.data.record.description}
                 </p>
               )}
+            {kind === 'tags' && (
+              <div className="space-y-1">
+                <p className="text-xs text-muted-foreground">
+                  Record references are not evidence for an individual tag.
+                </p>
+                <ReferenceLinks
+                  label="Record references"
+                  citations={reviewCitations({}, context.data.record)}
+                />
+              </div>
+            )}
             {!!context.data.record.tags && (
               <div className="text-sm">
                 <span className="text-muted-foreground">Current tags: </span>
@@ -307,6 +317,10 @@ function GroupSelection({
             ? tagOptions.map((member) => {
                 const key = optionKey(member);
                 const excluded = removed.has(key);
+                const sources = data.members
+                  .filter((copy) => optionKey(copy) === key)
+                  .map((copy) => reviewCitations(object(source(copy).metadata)));
+                const missing = sources.filter((references) => references.length === 0).length;
                 const name = String(
                   object(member.meta.group_tag).name ??
                     source(member).suggested_tag_name ??
@@ -323,6 +337,18 @@ function GroupSelection({
                       >
                         {name}
                       </p>
+                      <p className="text-xs text-muted-foreground">
+                        Proposal source references (not yet verified).
+                      </p>
+                      <ReferenceLinks
+                        label={`Source references for ${name}`}
+                        citations={sources.flat()}
+                      />
+                      {missing > 0 && (
+                        <p className="text-xs text-muted-foreground">
+                          No source URL attached to {missing} of {sources.length} proposals.
+                        </p>
+                      )}
                       {isPlace(member) && !excluded && !onlyPlaces && (
                         <p className="text-sm">
                           Place names cannot be assigned as tags. Remove this suggestion to

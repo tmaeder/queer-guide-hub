@@ -252,7 +252,7 @@ export const cityContentType: ContentTypeConfig = {
   listCountsAfterPagination: true,
   // The Venues/Events counts link to those lists; count what the lists show.
   listEmbedScopes: [
-    { embed: 'venues', type: venueContentType },
+    { embed: 'venues', type: venueContentType, venueCountForeignKey: 'city_id' },
     { embed: 'events', type: eventContentType },
   ],
   fieldGroupOrder: ['basic', 'location', 'details', 'lgbtq', 'media', 'external'],

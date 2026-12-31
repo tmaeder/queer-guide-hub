@@ -61,7 +61,7 @@ describe('CityLateNightPanel', () => {
     expectNoPlaceholderLeaks(container);
     expect(screen.getByText('Last tram')).toBeInTheDocument();
     expect(screen.getByText(/Sun–Thu 01:28/)).toBeInTheDocument();
-    expect(screen.getByText(/Fri & Sat: 1 lines until 05:00/)).toBeInTheDocument();
+    expect(screen.getByText(/Fri & Sat: 1 line until 05:00/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /opentransportdata\.swiss/ })).toHaveAttribute(
       'href',
       'https://example.org',

@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { BarChart3, Handshake, Link2, QrCode, Search, Send, StickyNote } from '@/components/icons';
 import type { LucideIcon } from '@/components/icons';
 import { useFlyerCampaigns, useFlyerScanReport } from '@/hooks/useFlyerCampaigns';
+import { usePrivateMarketingFiles } from '@/hooks/usePrivateMarketingFiles';
 import {
   FLYER_KIND_LABEL,
   type FlyerCampaign,
@@ -66,6 +67,58 @@ const MORE_TOOLS: Array<{ label: string; description: string; to: string; icon: 
   },
 ];
 
+const HANKY_DIR = '/downloads/hanky-codes';
+const PRINT_FILES = [
+  ...(['left', 'right'] as const).map((side) => ({
+    id: `hanky-${side}`,
+    label: `Hanky codes · hanky on the ${side}`,
+    alt: `All 26 hanky code stickers, hanky on the ${side}`,
+    preview: `${HANKY_DIR}/hanky-codes-${side}-preview.webp`,
+    sheets: [
+      { label: 'Sheet 1 · 15 stickers', href: `${HANKY_DIR}/hanky-codes-${side}-sheet-1.pdf` },
+      { label: 'Sheet 2 · 11 stickers', href: `${HANKY_DIR}/hanky-codes-${side}-sheet-2.pdf` },
+    ],
+    adminOnly: false,
+  })),
+  ...(
+    [
+      ['pride-flags', 'Pride flags · waving', 24],
+      ['queer-symbols', 'Historical queer symbols', 20],
+      ['gender-symbols', 'Gender symbols', 20],
+      ['scene-icons', 'Scene icons', 20],
+      ['kink-symbols', 'Kink symbols · set 1', 20],
+      ['kink-symbols-2', 'Kink symbols · set 2', 20],
+      ['kink-symbols-3', 'Kink symbols · set 3', 20],
+      ['slogan-stickers', 'Slogan stickers', 20],
+    ] as const
+  ).map(([id, label, count]) => ({
+    id,
+    label,
+    alt: `Sheet of ${count} ${label.toLowerCase()} stickers`,
+    preview: `/downloads/${id}/${id}-preview.webp`,
+    sheets: [{ label: `Sheet · ${count} stickers`, href: `/downloads/${id}/${id}-sheet.pdf` }],
+    adminOnly: false,
+  })),
+  // 18+ sheets live in the private bucket: admins get signed URLs, nobody gets a public one.
+  ...(
+    [
+      ['slogan-stickers-18', 'Slogan stickers · 18+ · set 1'],
+      ['slogan-stickers-18-2', 'Slogan stickers · 18+ · set 2'],
+    ] as const
+  ).map(([id, label]) => ({
+    id,
+    label,
+    alt: `Sheet of 20 ${label.toLowerCase()} stickers`,
+    preview: `${id}/${id}-preview.webp`,
+    sheets: [{ label: 'Sheet · 20 stickers', href: `${id}/${id}-sheet.pdf` }],
+    adminOnly: true,
+  })),
+];
+const PRIVATE_PREVIEWS = PRINT_FILES.filter((f) => f.adminOnly).map((f) => f.preview);
+const PRIVATE_SHEETS = PRINT_FILES.filter((f) => f.adminOnly).flatMap((f) =>
+  f.sheets.map((s) => s.href),
+);
+
 const dateFormat = new Intl.DateTimeFormat('en', {
   day: 'numeric',
   month: 'short',
@@ -74,6 +127,9 @@ const dateFormat = new Intl.DateTimeFormat('en', {
 
 export default function AdminMarketing() {
   const campaigns = useFlyerCampaigns();
+  const privateFiles = usePrivateMarketingFiles(PRIVATE_PREVIEWS, PRIVATE_SHEETS);
+  const fileUrl = (path: string, adminOnly: boolean) =>
+    adminOnly ? privateFiles.data?.[path] : path;
   const rows = useMemo(() => campaigns.data ?? [], [campaigns.data]);
   const ids = useMemo(() => rows.map((row) => row.id), [rows]);
   const report = useFlyerScanReport(ids);
@@ -127,6 +183,56 @@ export default function AdminMarketing() {
             Hanky code stickers
           </Button>
         </div>
+      </section>
+
+      <section aria-labelledby="print-ready-files" className="mb-8">
+        <h2 id="print-ready-files" className="font-sans text-title font-bold">
+          Print-ready files
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Die-cut stickers for FLYERALARM &ldquo;Etiketten auf A4 Bogen &ndash; Freiform&rdquo;:
+          PDF/X-4 with the &ldquo;Cutkontur&rdquo; spot colour. Hanky codes need two sheets; every
+          other set fits on one, with the most popular designs repeated to fill it. Order each sheet
+          as its own design.
+        </p>
+        <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+          {PRINT_FILES.map((set) => (
+            <li key={set.id} className="rounded-container bg-card p-4">
+              {fileUrl(set.preview, set.adminOnly) ? (
+                <img
+                  src={fileUrl(set.preview, set.adminOnly)}
+                  alt={set.alt}
+                  loading="lazy"
+                  className="w-full rounded-element"
+                />
+              ) : (
+                <Skeleton className="aspect-[1/1.4] w-full rounded-element" />
+              )}
+              <h3 className="mt-4 font-sans font-bold">{set.label}</h3>
+              {set.adminOnly && privateFiles.isError && (
+                <p role="alert" className="mt-1 text-sm text-destructive">
+                  This file could not be loaded.
+                </p>
+              )}
+              <div className="mt-2 flex flex-wrap gap-2">
+                {set.sheets.map((sheet) => {
+                  const href = fileUrl(sheet.href, set.adminOnly);
+                  return href ? (
+                    <Button key={sheet.href} variant="outline" asChild>
+                      <a href={href} download>
+                        {sheet.label}
+                      </a>
+                    </Button>
+                  ) : (
+                    <Button key={sheet.href} variant="outline" disabled>
+                      {sheet.label}
+                    </Button>
+                  );
+                })}
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <div className="mt-4 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">

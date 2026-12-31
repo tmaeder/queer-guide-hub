@@ -655,12 +655,9 @@ export function knowledgeFormat(slug: string) {
   return 'article';
 }
 export function knowledgeRedirect(slug: string, search = '') {
-  const target = articleByTerm.get(slug);
+  // Grouped entries retain their original individual route and gate.
+  if (articleByTerm.has(slug)) return null;
   const params = new URLSearchParams(search);
-  if (target) {
-    params.set('term', slug);
-    return '/tags/' + target + '?' + params.toString() + '#term-' + slug;
-  }
   if (!filters.has(slug)) return null;
   if (slug === 'cosbied') return '/tags/sexual-assault';
   if (slug === 'horny-net-geek-hng') return '/tags/online-abuse-reporting';
@@ -668,6 +665,12 @@ export function knowledgeRedirect(slug: string, search = '') {
   if (slug === 'not-applicable') return '/tags';
   params.set('q', slug.replaceAll('-', ' '));
   return '/search?' + params.toString();
+}
+
+// Grouping the index does not remove independently addressable entries from the
+// sitemap. The edge sitemap retains its existing active/seo-indexable predicate.
+export function includeKnowledgeSitemapEntry(slug: string) {
+  return articleByTerm.has(slug) || knowledgeFormat(slug) !== 'hidden';
 }
 
 export function isKnowledgeArticle(tag: Parameters<typeof isPublishedKnowledgeEntry>[0]) {

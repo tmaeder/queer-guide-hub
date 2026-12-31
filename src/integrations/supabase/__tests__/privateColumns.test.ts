@@ -87,3 +87,18 @@ describe('entity email lockdown migration', () => {
     );
   });
 });
+
+describe('session-data chunk', () => {
+  it('holds every module client.ts imports, or the startup chunks import each other', () => {
+    // includeDependenciesRecursively is false: an import of client.ts that the regex
+    // misses lands in app-startup, and /admin intermittently never mounted (2026-12-31).
+    const vite = readFileSync('vite.config.ts', 'utf8');
+    const rule = vite.match(/name: 'session-data',\s*test: (\/.+\/),/)?.[1];
+    expect(rule).toBeTruthy();
+    const re = new RegExp(rule!.slice(1, -1));
+    const client = readFileSync('src/integrations/supabase/client.ts', 'utf8');
+    const local = [...client.matchAll(/^import (?!type )[^'"]*from '\.\/([\w-]+)';/gm)].map((m) => m[1]);
+    expect(local).toContain('privateColumns');
+    for (const mod of local) expect(`/src/integrations/supabase/${mod}.ts`).toMatch(re);
+  });
+});

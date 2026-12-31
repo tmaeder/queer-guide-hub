@@ -143,3 +143,40 @@ Deno.test('job_finish is not retried when the retry would outlast the wall clock
   assertEquals(finishCalls, 1)
   assertEquals(slept, [])
 })
+
+Deno.test('only the validated verifier target reports the deliberate partial marker to job_finish', async () => {
+  const body = {
+    success: false, partial: true, reason: 'verifier_deadline_deferred',
+    processed: 2, examined: 2, changed: 1, deferred: 3,
+    tally: { grounded: 1, deferred: 1 },
+    results: [{ state: 'grounded' }, { state: 'deferred' }],
+    function: 'personality-source-verify',
+  }
+  for (const fn of ['personality-source-verify', 'source-haz-ch']) {
+    const { d, calls, requests } = deps({ respond: async () => new Response(JSON.stringify(body)) })
+    const r = await runJob(job({ payload: { function: fn, timeout_ms: 120000 } }), 'w1', d)
+    assertEquals(requests[0].url, 'https://proj.supabase.co/functions/v1/' + fn)
+    const fin = calls.filter((c) => c.fn === 'job_finish')
+    assertEquals(fin.length, 1)
+    assertEquals(fin[0].args.p_status, fn === 'personality-source-verify' ? 'partial' : 'failed')
+    assertEquals(r.status, fin[0].args.p_status)
+    assertEquals(fin[0].args.p_retry, false)
+    assertEquals(fin[0].args.p_examined, 2)
+    assertEquals(fin[0].args.p_changed, 1)
+    if (fn === 'personality-source-verify') {
+      assertEquals(fin[0].args.p_result, { http_status: 200,
+        body: { partial: true, reason: body.reason, examined: 2, processed: 2, changed: 1, deferred: 3 } })
+    }
+  }
+})
+Deno.test('malformed verifier marker reaches job_finish once without retry or claimed counts', async () => {
+  const { d, calls } = deps({ respond: async () => new Response(JSON.stringify({
+    success: true, partial: true, reason: 'verifier_deadline_deferred', deferred: 2,
+    examined: 19, changed: 19,
+  })) })
+  const r = await runJob(job({ payload: { function: 'personality-source-verify' } }), 'w1', d)
+  assertEquals(r.status, 'failed')
+  const fin = calls.filter((c) => c.fn === 'job_finish')
+  assertEquals(fin.length, 1)
+  assertEquals([fin[0].args.p_retry, fin[0].args.p_examined, fin[0].args.p_changed], [false, null, null])
+})
