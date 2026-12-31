@@ -4,7 +4,6 @@ import type { VenueHeroCandidate } from '../venuesHeroPool';
 import {
   featuredVenuesUrl,
   rendersVenuesHero,
-  resetVenuesHeroPoolForTests,
   venuesHeroHead,
   venuesHeroHeadFor,
 } from '../../../../functions/_lib/venuesHeroPreload';
@@ -139,7 +138,6 @@ describe('venuesHeroHead', () => {
   const fetchMock = vi.fn();
 
   beforeEach(() => {
-    resetVenuesHeroPoolForTests();
     fetchMock.mockReset();
     vi.stubGlobal('fetch', fetchMock);
   });
@@ -153,7 +151,7 @@ describe('venuesHeroHead', () => {
     expect(url).toBe(featuredVenuesUrl('https://example.supabase.co'));
     const q = new URL(url as string).searchParams;
     expect(q.get('is_featured')).toBe('eq.true');
-    expect(q.get('data_source')).toBe('neq.refuge-restrooms');
+    expect(q.get('or')).toBe('(data_source.is.null,data_source.neq.refuge-restrooms)');
     expect(q.get('review_status')).toBe('neq.archived');
     expect(q.get('duplicate_of_id')).toBe('is.null');
     expect(q.get('order')).toBe('updated_at.desc');
@@ -175,13 +173,13 @@ describe('venuesHeroHead', () => {
     expect(parse(head!.meta).getAttribute('content')).toBe('open');
   });
 
-  it('memoizes the pool and fails open', async () => {
+  it('rechecks the public pool and never serves stale directory data', async () => {
     fetchMock.mockResolvedValueOnce(new Response(JSON.stringify([venue('a', IMG_A)])));
-    await venuesHeroHead(env);
-    await venuesHeroHead(env);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(await venuesHeroHead(env)).not.toBeNull();
+    fetchMock.mockResolvedValueOnce(new Response('[]'));
+    expect(await venuesHeroHead(env)).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
 
-    resetVenuesHeroPoolForTests();
     fetchMock.mockRejectedValueOnce(new Error('down'));
     expect(await venuesHeroHead(env)).toBeNull();
     expect(await venuesHeroHead({ SUPABASE_URL: env.SUPABASE_URL })).toBeNull();

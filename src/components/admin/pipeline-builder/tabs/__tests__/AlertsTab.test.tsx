@@ -36,11 +36,21 @@ describe('AlertsTab', () => {
 
   it('renders alert rows', async () => {
     fetchAlertsMock.mockResolvedValue([
-      { id: 1, alert_kind: 'coverage_gap', severity: 'warn', source_slug: 'foo', detail: { gap: '5%' }, created_at: new Date().toISOString(), acked_at: null },
+      {
+        id: 1,
+        alert_kind: 'coverage_gap',
+        severity: 'warn',
+        source_slug: 'foo',
+        detail: { gap: '5%', last_result: { records: 12 } },
+        created_at: new Date().toISOString(),
+        acked_at: null,
+      },
     ]);
     render(<AlertsTab />, { wrapper });
     await waitFor(() => expect(screen.getByText(/Coverage gap/)).toBeInTheDocument());
     expect(screen.getByText('warn')).toBeInTheDocument();
+    expect(screen.getByText(/"records": 12/)).toBeInTheDocument();
+    expect(screen.queryByText('[object Object]')).toBeNull();
     expect(screen.getByText('foo')).toBeInTheDocument();
   });
 });

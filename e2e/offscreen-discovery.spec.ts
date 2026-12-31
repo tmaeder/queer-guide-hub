@@ -10,6 +10,10 @@ for (const width of [390, 1365]) {
       const body = request.postDataJSON();
       if (body?.p_limit === 8) railRequests.push(body.p_sort);
     });
+    // The hero requires HTTPS. Fulfil the synthetic URL from the local fixture.
+    await page.route('https://rich.example.invalid/images/logo.png', (route) =>
+      route.fulfill({ path: 'public/images/logo.png', contentType: 'image/png' }),
+    );
     await page.goto('/venues');
     await expect(page.getByRole('region', { name: /featured venue/i })).toBeVisible();
     const recent = page.locator('[data-venue-rail="created_at"]');

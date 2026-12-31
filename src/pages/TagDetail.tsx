@@ -846,7 +846,12 @@ export default function TagDetail() {
         </section>
       )}
       {termsByArticle.has(tag.slug) && (
-        <ArticleTerms key={tag.slug} slug={tag.slug} affirmed={ageAffirmation.affirmed} />
+        <ArticleTerms
+          key={tag.slug}
+          slug={tag.slug}
+          affirmed={ageAffirmation.affirmed}
+          checking={ageAffirmation.checking}
+        />
       )}
     </>
   );

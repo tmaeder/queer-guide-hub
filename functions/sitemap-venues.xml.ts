@@ -1,5 +1,5 @@
 import {
-  withEdgeCache,
+  withoutDirectoryCache,
   partFilter,
   fetchRows,
   urlsetXml,
@@ -10,15 +10,15 @@ import {
 } from './_lib/sitemap';
 import { publicVenueDiscoveryFilter } from './_lib/venueDiscovery';
 
-export const onRequest: PagesFunction<Env> = withEdgeCache(async ({ env, request }) => {
+export const onRequest: PagesFunction<Env> = withoutDirectoryCache(async ({ env, request }) => {
   const part = partFilter(request);
   if (part === null) return new Response('Not found', { status: 404 });
   // P1.1 — only include rows whose seo_indexable flag is true. The DB default
   // is true, but admin/editorial workflows can flip it to remove placeholder
   // or low-quality rows from search without deleting them.
   // Safety layer — exclude high-risk-country (safety_gated) venues so their
-  // URLs are never published to crawlers. fetchRows uses the service-role key
-  // (RLS bypassed), so this filter must be explicit.
+  // URLs are never published to crawlers. The explicit legacy filter stays
+  // alongside the native directory RLS applied by the anon key.
   const rows = await fetchRows(
     env,
     'venues',
@@ -37,4 +37,4 @@ export const onRequest: PagesFunction<Env> = withEdgeCache(async ({ env, request
       priority: 0.6,
     }));
   return xmlResponse(urlsetXml(entries), 3600);
-}, 'public-venue-discovery-v1');
+});

@@ -6,7 +6,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-const mocks = vi.hoisted(() => ({ isAdmin: true, rows: [] as unknown[] }));
+const mocks = vi.hoisted(() => ({ isAdmin: true, loading: false, rows: [] as unknown[] }));
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { rpc: vi.fn().mockResolvedValue({ data: null, error: null }) },
@@ -22,7 +22,9 @@ vi.mock('@/integrations/supabase/untyped', () => ({
     return q;
   },
 }));
-vi.mock('@/hooks/useAdminRoles', () => ({ useAdminRoles: () => ({ isAdmin: mocks.isAdmin }) }));
+vi.mock('@/hooks/useAdminRoles', () => ({
+  useAdminRoles: () => ({ isAdmin: mocks.isAdmin, loading: mocks.loading }),
+}));
 vi.mock('@/components/admin/command-palette/useAdminCommandActions', () => ({
   useRegisterAdminCommandAction: () => {},
 }));
@@ -75,6 +77,7 @@ function renderAt(path: string) {
 describe('Automation area', () => {
   beforeEach(() => {
     mocks.isAdmin = true;
+    mocks.loading = false;
     mocks.rows = [];
   });
 
@@ -92,6 +95,14 @@ describe('Automation area', () => {
   ])('renders %s', async (path, testId) => {
     renderAt(path);
     expect(await screen.findByTestId(testId)).toBeInTheDocument();
+  });
+
+  it('waits for roles before deciding on pipeline access', () => {
+    mocks.isAdmin = false;
+    mocks.loading = true;
+    renderAt('/admin/automation/pipelines');
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByTestId('pipelines')).toBeNull();
   });
 
   it('hides admin-only sections from moderators', async () => {

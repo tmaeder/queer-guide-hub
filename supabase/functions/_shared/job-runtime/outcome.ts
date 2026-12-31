@@ -66,9 +66,59 @@ function errorText(body: Record<string, unknown> | null, text: string, status: n
   return `HTTP ${status}${text ? `: ${text.slice(0, 300)}` : ''}`
 }
 
+// Deliberate verifier deferral is distinct from a transport timeout. Scope it
+// to the runner's validated target name, never a name supplied by the response.
+const VERIFIER_TARGET = 'personality-source-verify'
+const VERIFIER_DEFERRED_REASON = 'verifier_deadline_deferred'
+const VERIFIER_MAX_BATCH = 20
+
+function verifierCount(v: unknown): v is number {
+  return typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 && v <= VERIFIER_MAX_BATCH
+}
+
+function classifyVerifierDeferral(status: number, body: Record<string, unknown>): Outcome | null {
+  const hasMarker = 'partial' in body || body.reason === VERIFIER_DEFERRED_REASON ||
+    ('deferred' in body && body.deferred !== 0)
+  if (!hasMarker) return null
+
+  const { examined, changed, deferred, processed, tally, results } = body
+  const t = tally && typeof tally === 'object' && !Array.isArray(tally)
+    ? tally as Record<string, unknown>
+    : null
+  const deferredInResults = t?.deferred ?? 0
+  if (status === 200 && body.success === false && body.partial === true &&
+      body.reason === VERIFIER_DEFERRED_REASON &&
+      verifierCount(examined) && verifierCount(processed) && processed === examined &&
+      verifierCount(changed) && verifierCount(deferred) && deferred > 0 &&
+      verifierCount(deferredInResults) && deferredInResults <= 1 &&
+      deferredInResults <= deferred && changed <= examined - deferredInResults &&
+      examined + deferred - deferredInResults <= VERIFIER_MAX_BATCH &&
+      Array.isArray(results) && results.length === examined &&
+      t && Object.values(t).every(verifierCount) &&
+      Object.values(t).reduce<number>((sum, value) => sum + (value as number), 0) === examined &&
+      results.filter((entry) => entry && typeof entry === 'object' && entry.state === 'deferred').length === deferredInResults) {
+    // Keep only validated, bounded diagnostics; no source text or person data.
+    return {
+      status: 'partial', retryable: false, examined, changed,
+      result: { http_status: status, body: { partial: true, reason: VERIFIER_DEFERRED_REASON,
+        examined, processed, changed, deferred } },
+      error: 'verifier deadline reached; remaining candidates deferred',
+    }
+  }
+  return {
+    status: 'failed', retryable: false, examined: null, changed: null,
+    result: { http_status: status, reason: 'invalid_verifier_deferral' },
+    error: 'invalid verifier deferral response',
+  }
+}
+
 /** Classify an HTTP answer the runner received. */
-export function classifyResponse(res: ResponseLike): Outcome {
+export function classifyResponse(res: ResponseLike, targetFunction?: string): Outcome {
   const body = parseBody(res.bodyText)
+  if (targetFunction === VERIFIER_TARGET && body) {
+    const deferral = classifyVerifierDeferral(res.status, body)
+    if (deferral) return deferral
+  }
   const result = boundedResult(res.status, res.bodyText, body)
   const examined = body ? firstCount(body, ['items_total', 'items_processed', 'items', 'examined']) : null
   const changed = body ? firstCount(body, ['items_succeeded', 'items_processed', 'items', 'changed']) : null

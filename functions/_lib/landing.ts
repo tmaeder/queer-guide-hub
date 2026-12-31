@@ -12,6 +12,7 @@
  * regular <a href> to a real SPA route.
  */
 import { fetchRows, type Env } from './sitemap';
+import { DirectoryUnavailable } from './directoryVisibility';
 import { SITE_ORIGIN, DEFAULT_OG_IMAGE } from './routeMeta';
 import { eventBoundCalendarDay, formatExpectedMonth } from '../../src/lib/eventDatePrecision';
 
@@ -255,7 +256,7 @@ export async function identityLandingVenues(env: Env, tag: string, limit = 100) 
     // facet landing list/JSON-LD (service-role fetch bypasses RLS).
     `tags=cs.{${meta.tagFilter}}&safety_gated=eq.false&closed_at=is.null&duplicate_of_id=is.null&review_status=neq.archived&order=foursquare_rating.desc.nullslast`,
     limit,
-  ).catch(() => []);
+  );
 }
 
 async function identityLanding(env: Env, tag: string): Promise<Response | null> {
@@ -340,7 +341,7 @@ ${venuesHtml}
   return new Response(html, {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'public, s-maxage=600, max-age=120',
+      'Cache-Control': 'no-store',
       Vary: 'User-Agent',
     },
   });
@@ -776,6 +777,7 @@ ${featuredHtml ? `<h2>Featured prides</h2>\n${featuredHtml}` : ''}
 
 export async function resolveLandingRoute(env: Env, pathname: string): Promise<Response | null> {
   if (!env.SUPABASE_URL || (!env.SUPABASE_ANON_KEY && !env.SUPABASE_SERVICE_ROLE_KEY)) {
+    if (/^\/spaces\/[^/?#]+\/?$/.test(pathname)) throw new DirectoryUnavailable();
     return null;
   }
 
