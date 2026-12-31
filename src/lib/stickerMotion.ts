@@ -1,264 +1,103 @@
-import type { TargetAndTransition } from 'motion/react';
+import type { DOMKeyframesDefinition, Easing, Transition } from 'motion/react';
 
-// How each chat sticker moves. A sticker plays its move once after it arrives
-// and again when tapped or hovered. Moves are picked to match the motif:
-// a flag waves, a flogger cracks, a candle flickers, a heart beats.
+// Chat stickers move part by part: each sticker is a paper layer, a still base
+// and moving parts (public/stickers/<pack>/<id>/p<n>.webp, listed in
+// stickerParts.json). Every part names one move here. Translations are in %
+// of the sticker so they scale with its size.
 
-export interface StickerMotion {
-  enter: TargetAndTransition;
-  play: TargetAndTransition;
-  /** transform-origin for this sticker, CSS syntax. */
-  origin: string;
+export interface StickerMove {
+  k: DOMKeyframesDefinition;
+  t: Transition;
+  /** Style at rest, for parts that only appear while moving. */
+  rest?: { opacity: number };
 }
 
-const t = (duration: number, ease: string | number[] = 'easeInOut') => ({ duration, ease });
+// Durations are stretched a little so every move eases through its turns instead of snapping.
+const t = (duration: number, ease: Easing = 'easeInOut'): Transition => ({
+  duration: duration * 1.3,
+  ease,
+});
+const mv = (
+  k: DOMKeyframesDefinition,
+  tr: Transition,
+  rest?: StickerMove['rest'],
+): StickerMove => ({ k, t: tr, rest });
 
-const MOVES = {
-  wave: { skewY: [0, 4, -4, 3, -2, 0], rotate: [0, -2, 2, -1, 0], transition: t(1.1) },
-  bounce: { y: [0, -14, 0, -6, 0], scale: [1, 1.06, 0.97, 1.02, 1], transition: t(0.8, 'easeOut') },
-  hop: { y: [0, -10, 0, -10, 0], transition: t(0.7, 'easeOut') },
-  wiggle: { rotate: [0, -9, 8, -5, 3, 0], transition: t(0.7) },
-  heartbeat: { scale: [1, 1.14, 1, 1.1, 1], transition: t(0.9) },
-  spin: { rotate: [0, 360], transition: t(1.2) },
-  spinY: { rotateY: [0, 360], transition: t(1.4) },
-  swing: { rotate: [0, 14, -11, 7, -3, 0], transition: t(1.2) },
-  crack: { rotate: [0, -24, 16, -4, 0], transition: t(0.45, 'easeOut') },
-  squish: {
-    scaleX: [1, 1.18, 0.92, 1.04, 1],
-    scaleY: [1, 0.82, 1.1, 0.97, 1],
-    transition: t(0.6),
-  },
-  breathe: { scale: [1, 1.06, 1, 1.06, 1], transition: t(1.6) },
-  flicker: {
-    opacity: [1, 0.55, 1, 0.75, 1, 0.9, 1],
-    scale: [1, 1.02, 1, 1.03, 1, 1, 1],
-    transition: t(0.9, 'linear'),
-  },
-  drip: { y: [0, 8, 0], scaleY: [1, 1.14, 0.92, 1], transition: t(0.8) },
-  shake: { x: [0, -6, 6, -5, 5, -3, 3, 0], transition: t(0.5, 'linear') },
-  float: { y: [0, -9, 0, -4, 0], rotate: [0, -4, 3, 0], transition: t(1.6) },
-  stomp: { y: [0, -12, 2, 0], scaleY: [1, 1.04, 0.88, 1], transition: t(0.55, 'easeOut') },
-  crown: { y: [0, -8, 0], rotate: [0, -6, 4, 0], transition: t(0.6, 'easeOut') },
-  rise: { y: [0, -12, -12, 0], scale: [1, 1.08, 1.08, 1], transition: t(0.9) },
-  sink: { y: [0, 10, 10, 0], scale: [1, 0.96, 0.96, 1], transition: t(0.9) },
-  tick: { rotate: [0, 8, 8, 16, 16, 0], transition: t(0.9, 'linear') },
-  turn: { rotate: [0, -35, -35, 0], transition: t(0.8) },
-  tip: { rotate: [0, -14, -14, 0], y: [0, -6, -6, 0], transition: t(0.8) },
-  stamp: { scale: [1, 1.2, 0.92, 1], rotate: [0, -6, 2, 0], transition: t(0.5, 'easeOut') },
-  bark: { scale: [1, 1.15, 1, 1.15, 1], transition: t(0.5, 'easeOut') },
-  nod: { y: [0, 5, 0, 5, 0], transition: t(0.6) },
-  sashay: { x: [0, -7, 7, -4, 0], rotate: [0, -5, 5, -2, 0], transition: t(0.8) },
-  rodeo: { rotate: [0, -12, 12, -8, 8, 0], y: [0, -6, 0, -6, 0, 0], transition: t(0.9) },
-  clack: { scaleX: [1, 0.3, 1.08, 1], transition: t(0.5, 'easeOut') },
-  grow: { scaleY: [1, 1.22, 1.22, 1], transition: t(0.9) },
-  flip: { y: [0, -10, 10, 0], transition: t(0.8) },
-  yawn: { rotate: [0, -8, -8, 0], y: [0, 4, 4, 0], transition: t(1.6) },
-} satisfies Record<string, TargetAndTransition>;
-
-type Move = keyof typeof MOVES;
-
-// Where a move pivots. Anything that hangs (collar ring, tags, chains) swings from the top.
-const ORIGIN: Partial<Record<Move, string>> = {
-  wave: '0% 50%',
-  swing: '50% 0%',
-  crack: '50% 90%',
-  stomp: '50% 100%',
-  drip: '50% 0%',
-  grow: '50% 100%',
-  clack: '50% 100%',
-  sink: '50% 100%',
+export const PART_MOVES: Record<string, StickerMove> = {
+  spin: mv({ rotate: [0, 360] }, t(1.6)),
+  swing: mv({ rotate: [0, 22, -16, 10, -5, 0] }, t(1.3)),
+  'swing-r': mv({ rotate: [0, -22, 16, -10, 5, 0] }, t(1.3)),
+  unlock: mv({ y: ['0%', '-9%', '-9%', '0%'] }, t(1)),
+  turn: mv({ rotate: [0, -50, -50, 0] }, t(1.1)),
+  twinkle: mv({ scale: [1, 0.2, 1.5, 1], rotate: [0, 0, 90, 90] }, t(0.8, 'easeOut')),
+  glint: mv({ scale: [1, 1.6, 1], opacity: [1, 0.4, 1] }, t(0.5, 'easeOut')),
+  sway: mv({ rotate: [0, 12, -9, 5, -2, 0] }, t(1.1)),
+  swat: mv({ rotate: [0, -20, 7, 0] }, t(0.5, 'easeOut')),
+  impact: mv({ opacity: [0, 1, 0], scale: [0.6, 1.25, 1] }, t(0.45, 'easeOut'), { opacity: 0 }),
+  gleam: mv({ opacity: [0, 1, 0] }, t(0.9), { opacity: 0 }),
+  wag: mv({ rotate: [0, 18, -14, 9, -4, 0] }, t(0.9)),
+  flick: mv({ rotate: [0, -22, 4, -12, 0] }, t(0.6, 'easeOut')),
+  'flick-r': mv({ rotate: [0, 22, -4, 12, 0] }, t(0.6, 'easeOut')),
+  sniff: mv({ scale: [1, 1.3, 1, 1.25, 1] }, t(0.6)),
+  blink: mv({ opacity: [1, 0.12, 1] }, t(0.7)),
+  shift: mv({ x: ['0%', '1.6%', '-1.2%', '0%'], y: ['0%', '1.6%', '-1.2%', '0%'] }, t(0.8)),
+  hop: mv({ y: ['0%', '-10%', '0%', '-5%', '0%'] }, t(0.75, 'easeOut')),
+  bob: mv({ y: ['0%', '-6%', '0%'], rotate: [0, -9, 6, 0] }, t(0.8, 'easeOut')),
+  beat: mv({ scale: [1, 1.2, 1, 1.12, 1] }, t(0.8)),
+  pulse: mv({ scale: [1, 1.12, 1, 1.06, 1] }, t(0.7)),
+  breathe: mv({ scale: [1, 1.1, 1, 1.1, 1] }, t(1.6)),
+  wave: mv({ skewY: [0, 4, -4, 3, -2, 0], scaleX: [1, 0.97, 1, 0.98, 1, 1] }, t(1.2)),
+  'wave-hand': mv({ rotate: [0, -14, 10, -8, 6, 0] }, t(1.1)),
+  flutter: mv({ skewY: [0, 8, -6, 4, 0], rotate: [0, -6, 4, 0] }, t(0.9)),
+  'flutter-r': mv({ skewY: [0, -8, 6, -4, 0], rotate: [0, 6, -4, 0] }, t(0.9)),
+  wiggle: mv({ rotate: [0, -12, 10, -6, 3, 0] }, t(0.7)),
+  'wiggle-r': mv({ rotate: [0, 12, -10, 6, -3, 0] }, t(0.7)),
+  nod: mv({ rotate: [0, 6, 0, 4, 0] }, t(0.8)),
+  slosh: mv({ rotate: [0, 6, -5, 3, 0] }, t(0.9)),
+  tip: mv({ rotate: [0, -14, -14, 0], y: ['0%', '-5%', '-5%', '0%'] }, t(0.8)),
+  crack: mv({ rotate: [0, -20, 12, -3, 0] }, t(0.6)),
+  snip: mv({ rotate: [0, -15, 0, -15, 0] }, t(0.6)),
+  tick: mv({ rotate: [0, 30, 30, 60, 60, 0] }, t(1.4)),
+  shake: mv({ x: ['0%', '-3%', '3%', '-2%', '2%', '0%'] }, t(0.6)),
+  poke: mv({ x: ['0%', '4%', '0%'], y: ['0%', '-4%', '0%'] }, t(0.5, 'easeOut')),
+  'poke-r': mv({ x: ['0%', '4%', '0%'], y: ['0%', '-4%', '0%'] }, t(0.5, 'easeOut')),
+  'poke-l': mv({ x: ['0%', '-4%', '0%'], y: ['0%', '-4%', '0%'] }, t(0.5, 'easeOut')),
+  bounce: mv({ y: ['0%', '-8%', '0%', '-3%', '0%'] }, t(0.7, 'easeOut')),
+  'bounce-ball': mv({ y: ['0%', '-8%', '0%', '-3%', '0%'], scaleY: [1, 1, 0.85, 1, 1] }, t(0.7)),
+  float: mv({ y: ['0%', '-6%', '0%', '-3%', '0%'], rotate: [0, -5, 4, 0] }, t(1.6)),
+  rise: mv({ y: ['0%', '-10%', '-10%', '0%'] }, t(0.9)),
+  sink: mv({ y: ['0%', '8%', '8%', '0%'] }, t(0.9)),
+  lift: mv({ y: ['0%', '-8%', '0%'], rotate: [0, -8, 0] }, t(0.7)),
+  drop: mv({ y: ['-10%', '0%', '-3%', '0%'] }, t(0.6, 'easeOut')),
+  fall: mv(
+    { y: ['0%', '14%', '14%', '0%'], opacity: [1, 0, 0, 1] },
+    { ...t(1.1), times: [0, 0.6, 0.61, 1] },
+  ),
+  drip: mv({ y: ['0%', '5%', '0%'], scaleY: [1, 1.15, 1] }, t(0.9)),
+  steam: mv({ y: ['0%', '-10%', '0%'], opacity: [1, 0, 1] }, t(1.4)),
+  stomp: mv({ y: ['0%', '-8%', '1%', '0%'], scaleY: [1, 1.03, 0.92, 1] }, t(0.55, 'easeOut')),
+  squish: mv({ scaleX: [1, 1.15, 0.94, 1.03, 1], scaleY: [1, 0.86, 1.08, 0.98, 1] }, t(0.6)),
+  punch: mv({ scale: [1, 0.9, 1.15, 1] }, t(0.5, 'easeOut')),
+  pop: mv({ scale: [1, 0.6, 1.2, 1] }, t(0.5)),
+  grow: mv({ scaleY: [1, 1.25, 1.25, 1] }, t(0.9)),
+  chomp: mv({ scaleY: [1, 0.7, 1, 0.7, 1] }, t(0.6)),
+  clack: mv({ scaleX: [1, 0.3, 1.06, 1] }, t(0.6)),
+  bark: mv({ scale: [1, 1.18, 1, 1.18, 1] }, t(0.5, 'easeOut')),
+  draw: mv({ scale: [0, 1.25, 1], opacity: [0, 1, 1] }, t(0.45, 'easeOut')),
+  stamp: mv({ scale: [1.6, 0.92, 1], opacity: [0, 1, 1] }, t(0.45, 'easeOut')),
+  flicker: mv(
+    { opacity: [1, 0.5, 1, 0.7, 1, 0.85, 1], scale: [1, 1.06, 0.96, 1.04, 1, 1, 1] },
+    t(1),
+  ),
+  shimmer: mv({ filter: ['brightness(1)', 'brightness(1.35)', 'brightness(1)'] }, t(0.9)),
 };
 
-const DEFAULT_MOVE: Record<string, Move> = { flags: 'wave' };
+const spring: Easing = [0.34, 1.56, 0.64, 1];
 
-/** Pack/sticker → move. Stickers not listed use their pack's default, then wiggle or bounce. */
-const MOVE: Record<string, Move> = {
-  'flags/leather-pride': 'wave',
-  'queer-symbols/pink-triangle': 'rise',
-  'queer-symbols/black-triangle': 'rise',
-  'queer-symbols/silence-death': 'stamp',
-  'queer-symbols/lambda': 'hop',
-  'queer-symbols/labrys': 'crack',
-  'queer-symbols/green-carnation': 'float',
-  'queer-symbols/violets': 'float',
-  'queer-symbols/lavender-rhino': 'stomp',
-  'queer-symbols/red-ribbon': 'swing',
-  'queer-symbols/double-venus': 'heartbeat',
-  'queer-symbols/double-mars': 'heartbeat',
-  'queer-symbols/trans-symbol': 'spin',
-  'gender-symbols/female': 'swing',
-  'gender-symbols/male': 'hop',
-  'gender-symbols/transgender': 'spin',
-  'gender-symbols/nonbinary': 'spin',
-  'gender-symbols/agender': 'swing',
-  'gender-symbols/lesbian': 'heartbeat',
-  'gender-symbols/gay': 'heartbeat',
-  'scene-icons/leather-cap': 'tip',
-  'scene-icons/bear-paw': 'squish',
-  'scene-icons/disco-ball': 'spinY',
-  'scene-icons/drag-tiara': 'crown',
-  'scene-icons/stiletto': 'stomp',
-  'scene-icons/handcuffs': 'shake',
-  'scene-icons/clack-fan': 'clack',
-  'scene-icons/cowboy-hat': 'tip',
-  'kink/triskelion': 'spin',
-  'kink/collar': 'swing',
-  'kink/padlock': 'shake',
-  'kink/key': 'turn',
-  'kink/flogger': 'crack',
-  'kink/paddle': 'crack',
-  'kink/pup-hood': 'bark',
-  'kink/leather-boot': 'stomp',
-  'kink/safeword': 'flicker',
-  'kink-2/wrist-cuff': 'swing',
-  'kink-2/chain': 'shake',
-  'kink-2/blindfold': 'float',
-  'kink-2/riding-crop': 'crack',
-  'kink-2/ball-gag': 'squish',
-  'kink-2/candle': 'flicker',
-  'kink-2/feather': 'float',
-  'kink-2/gas-mask': 'breathe',
-  'kink-2/spreader-bar': 'shake',
-  'kink-3/sneakers': 'stomp',
-  'kink-3/fisting': 'stamp',
-  'kink-3/piss-play': 'drip',
-  'kink-3/cbt': 'swing',
-  'kink-3/nipple-clamps': 'swing',
-  'kink-3/jockstrap': 'squish',
-  'kink-3/dog-tags': 'swing',
-  'kink-3/sling': 'swing',
-  'kink-3/glory-hole': 'squish',
-  'kink-3/darkroom': 'flicker',
-  'slogans/woof': 'bark',
-  'slogans/big-homo-energy': 'heartbeat',
-  'slogans/good-boy': 'wiggle',
-  'slogans/yes-sir': 'nod',
-  'slogans/property-of-nobody': 'swing',
-  'slogans/candy-hearts': 'heartbeat',
-  'slogans/brat': 'shake',
-  'slogans/top': 'rise',
-  'slogans/bottom': 'sink',
-  'slogans/safe-word': 'hop',
-  'slogans/ask-first': 'stamp',
-  'slogans/slay': 'sashay',
-  'slogans/fruity': 'swing',
-  'slogans/spank-me': 'crack',
-  'slogans/ride-me-cowboy': 'rodeo',
-  'slogans/bent': 'wiggle',
-  'slogans/leather-daddy': 'wave',
-  'slogans/arf': 'bark',
-  'slogans/send-location': 'drip',
-  'slogans/twink-death-survivor': 'rise',
-  'slogans-2/gay-agenda': 'swing',
-  'slogans-2/not-a-phase': 'float',
-  'slogans-2/lesbihonest': 'drip',
-  'slogans-2/out-and-about': 'hop',
-  'slogans-2/find-your-people': 'drip',
-  'slogans-2/chosen-family': 'heartbeat',
-  'slogans-2/ask-my-pronouns': 'stamp',
-  'slogans-2/drag-is-not-a-crime': 'stomp',
-  'slogans-2/brunch-cardio': 'wiggle',
-  'slogans-2/local-gay-bar': 'flicker',
-  'slogans-2/live-laugh-leather': 'sashay',
-  'slogans-2/too-gay-to-function': 'flicker',
-  'slogans-2/mother': 'crown',
-  'slogans-2/queer-as-in': 'shake',
-  'slogans-2/pride-is-a-protest': 'rise',
-  'slogans-2/queer-joy': 'spin',
-  'slogans-2/passport': 'stamp',
-  'slogans-2/protect-trans-joy': 'wave',
-  'slogans-18/breed-me': 'heartbeat',
-  'slogans-18/spit-or-swallow': 'stamp',
-  'slogans-18/hung': 'grow',
-  'slogans-18/throat-goat': 'shake',
-  'slogans-18/eat-ass': 'squish',
-  'slogans-18/hearts-18': 'heartbeat',
-  'slogans-18/cum-slut': 'drip',
-  'slogans-18/prepd': 'hop',
-  'slogans-18/oink': 'squish',
-  'slogans-18/fuck-me': 'shake',
-  'slogans-18/blowjobs': 'nod',
-  'slogans-18/top-me-daddy': 'rise',
-  'slogans-18/certified-slut': 'stamp',
-  'slogans-18/tie-me-up': 'squish',
-  'slogans-18/sniff-my-jock': 'squish',
-  'slogans-18/cum-on-in': 'swing',
-  'slogans-18/on-my-knees': 'sink',
-  'slogans-18/bottoms-up': 'wiggle',
-  'slogans-18/no-limits': 'shake',
-  'slogans-18-2/dyke': 'crack',
-  'slogans-18-2/little-cock-sucker': 'heartbeat',
-  'slogans-18-2/daddys-little-slut': 'heartbeat',
-  'slogans-18-2/pnp': 'float',
-  'slogans-18-2/poppers': 'shake',
-  'slogans-18-2/dose-low': 'tick',
-  'slogans-18-2/test-it': 'shake',
-  'slogans-18-2/look-after': 'heartbeat',
-  'slogans-18-2/i-swallow': 'drip',
-  'slogans-18-2/cock-hungry': 'squish',
-  'slogans-18-2/greedy-bottom': 'sink',
-  'slogans-18-2/submissive-af': 'nod',
-  'slogans-18-2/red-hanky': 'swing',
-  'slogans-18-2/backroom-boy': 'flicker',
-  'slogans-18-2/slutty-safe': 'stamp',
-  'slogans-18-2/leather-fag': 'tip',
-  'slogans-18-2/glory-hole-enjoyer': 'squish',
-  'slogans-18-2/no-pic-no-chat': 'shake',
-  'slogans-18-3/face-seat': 'stomp',
-  'slogans-18-3/gag-me': 'squish',
-  'slogans-18-3/size-queen': 'crown',
-  'slogans-18-3/daddys-boy': 'heartbeat',
-  'slogans-18-3/human-pup': 'bark',
-  'slogans-18-3/edge-me': 'tick',
-  'slogans-18-3/locked-horny': 'shake',
-  'slogans-18-3/nsa-only': 'crack',
-  'slogans-18-3/bite-me': 'squish',
-  'slogans-18-3/harder-daddy': 'shake',
-  'slogans-18-3/lube-is-life': 'drip',
-  'slogans-18-3/got-tested': 'stamp',
-  'slogans-18-3/u-equals-u': 'stamp',
-  'slogans-18-3/meet-me-bushes': 'shake',
-  'slogans-18-3/sauna-slut': 'float',
-  'slogans-18-3/boots-on': 'stomp',
-  'slogans-18-3/vers-greedy': 'flip',
-  'slogans-18-3/morning-wood': 'grow',
-  'slogans-18-3/sling-me': 'swing',
-  'slogans-18-3/dtf-tired': 'yawn',
-};
-
-// Entrances: flags unfurl from the pole, slogans stamp down, objects drop in.
-const ENTER = {
-  unfurl: {
-    opacity: [0, 1, 1],
-    scaleX: [0, 1.08, 1],
-    transition: t(0.6, [0.34, 1.56, 0.64, 1]),
-  },
-  stamp: {
-    opacity: [0, 1, 1],
-    scale: [1.7, 0.94, 1],
-    transition: t(0.4, [0.34, 1.56, 0.64, 1]),
-  },
-  drop: {
-    opacity: [0, 1, 1],
-    scale: [1.35, 0.92, 1],
-    rotate: [-14, 4, 0],
-    transition: t(0.55, [0.34, 1.56, 0.64, 1]),
-  },
-} satisfies Record<string, TargetAndTransition>;
-
-/** The move for a sticker image path like /stickers/<pack>/<id>.webp. */
-export function stickerMotion(src: string): StickerMotion {
-  const [, , pack = '', file = ''] = src.split('/');
-  const key = `${pack}/${file.replace(/\.webp$/, '')}`;
-  const slogan = pack.startsWith('slogans');
-  const move: Move = MOVE[key] ?? DEFAULT_MOVE[pack] ?? (slogan ? 'bounce' : 'wiggle');
-  const enter = pack === 'flags' ? ENTER.unfurl : slogan ? ENTER.stamp : ENTER.drop;
-  return {
-    enter,
-    play: MOVES[move],
-    origin: ORIGIN[move] ?? (pack === 'flags' ? '0% 50%' : '50% 60%'),
-  };
+/** How a sticker arrives in the chat: flags unfurl, slogans stamp down, objects drop in. */
+export function stickerEntrance(pack: string): StickerMove {
+  if (pack === 'flags') return mv({ opacity: [0, 1, 1], scaleX: [0, 1.08, 1] }, t(0.6, spring));
+  if (pack.startsWith('slogans'))
+    return mv({ opacity: [0, 1, 1], scale: [1.7, 0.94, 1] }, t(0.4, spring));
+  return mv({ opacity: [0, 1, 1], scale: [1.35, 0.92, 1], rotate: [-14, 4, 0] }, t(0.55, spring));
 }
-
-/** Exposed for the demo page and tests. */
-export const STICKER_MOVES = MOVE;

@@ -7,20 +7,24 @@ vi.mock('@/lib/motion', () => ({ useMotionTokens: () => ({ reduced: motion.reduc
 import { AnimatedSticker } from '../AnimatedSticker';
 
 describe('AnimatedSticker', () => {
-  it('shows the sticker with its name', () => {
-    render(<AnimatedSticker src="/stickers/flags/rainbow-pride.webp" label="Rainbow" fresh />);
-    expect(screen.getByRole('img', { name: 'Rainbow' })).toHaveAttribute(
-      'src',
-      '/stickers/flags/rainbow-pride.webp',
+  it('stacks paper, base and moving parts', () => {
+    const { container } = render(
+      <AnimatedSticker src="/stickers/kink/flogger.webp" label="Flogger" fresh={false} />,
     );
+    expect(screen.getByRole('img', { name: 'Flogger' })).toBeInTheDocument();
+    const srcs = [...container.querySelectorAll('img')].map((i) => i.getAttribute('src'));
+    expect(srcs).toContain('/stickers/kink/flogger/paper.webp');
+    expect(srcs).toContain('/stickers/kink/flogger/base.webp');
+    expect(container.querySelector('[data-move]')).not.toBeNull();
   });
 
   it('stays still for reduced motion', () => {
     motion.reduced = true;
     render(<AnimatedSticker src="/stickers/kink/collar.webp" label="Collar" fresh />);
-    const img = screen.getByRole('img', { name: 'Collar' });
-    expect(img.getAttribute('style') ?? '').not.toContain('opacity: 0');
-    expect(img.style.cursor).toBe('');
+    expect(screen.getByRole('img', { name: 'Collar' })).toHaveAttribute(
+      'src',
+      '/stickers/kink/collar.webp',
+    );
     motion.reduced = false;
   });
 });
