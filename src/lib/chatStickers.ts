@@ -14,38 +14,6 @@ export interface ChatStickerPack {
 
 export const STICKER_PACKS: ChatStickerPack[] = [
   {
-    id: 'hanky',
-    label: 'Hanky codes',
-    stickers: [
-      { id: 'black', label: 'Black hanky · Heavy S&M' },
-      { id: 'grey', label: 'Grey hanky · Bondage' },
-      { id: 'navy', label: 'Navy blue hanky · Anal sex' },
-      { id: 'light-blue', label: 'Light blue hanky · Oral sex' },
-      { id: 'red', label: 'Red hanky · Fisting' },
-      { id: 'yellow', label: 'Yellow hanky · Watersports' },
-      { id: 'brown', label: 'Brown hanky · Scat' },
-      { id: 'green', label: 'Kelly green hanky · Hustling — sex for money' },
-      { id: 'orange', label: 'Orange hanky · Anything goes' },
-      { id: 'purple', label: 'Purple hanky · Piercing' },
-      { id: 'white', label: 'White hanky · Masturbation' },
-      { id: 'pink', label: 'Pink hanky · Dildo play' },
-      { id: 'fuchsia', label: 'Fuchsia hanky · Spanking' },
-      { id: 'lavender', label: 'Lavender hanky · Drag' },
-      { id: 'charcoal', label: 'Charcoal hanky · Rubber and latex' },
-      { id: 'hunter-green', label: 'Hunter green hanky · Daddy / boy dynamics' },
-      { id: 'teal', label: 'Teal hanky · Cock and ball torture' },
-      { id: 'mustard', label: 'Mustard hanky · Well hung — 8"+' },
-      { id: 'gold', label: 'Gold hanky · Threesomes — two looking for one' },
-      { id: 'olive-drab', label: 'Olive drab hanky · Military and uniforms' },
-      { id: 'medium-blue', label: 'Medium blue hanky · Cops' },
-      { id: 'robins-egg-blue', label: "Robin's egg blue hanky · 69" },
-      { id: 'beige', label: 'Beige hanky · Rimming' },
-      { id: 'coral', label: 'Coral hanky · Feet and toe sucking' },
-      { id: 'apricot', label: 'Apricot hanky · Chubs and chasers' },
-      { id: 'leopard', label: 'Leopard hanky · Tattoos' },
-    ],
-  },
-  {
     id: 'flags',
     label: 'Pride flags',
     stickers: [
