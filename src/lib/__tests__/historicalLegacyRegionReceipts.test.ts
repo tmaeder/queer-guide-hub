@@ -137,6 +137,8 @@ it('retains the three already-applied legacy-region regressions in a disposable 
     ]) {
       await db.exec(replay.replace('district_igac_287', rule));
     }
+    await db.exec(migration('20261231085332_keep_verified_location_replays'));
+    await db.exec(fixture('verified_location_replay'));
   } finally {
     await db.close();
   }
