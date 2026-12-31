@@ -80,6 +80,18 @@ const candidateDigests = {
   leatherperson: '36d74b0a3bce4fb7cc1f662c642fe8f3982da1c656b923e6efa4c79e5542b57b',
   priest: 'af2cccf3b1d41aa1216cc9adce3790e8a03e93295e73d37f56c485d39ef79f46',
   'sober-kink': '07f4580219f607fd380932b9c227264cf324dbe65cf07c07ed6ff4a7f0ac8aba',
+  'anchor-partner': '78789d7985be6e16038661d35888a2551ebf086a9bf085c99641ea8379647477',
+  constellation: 'a38687abfabed52e28057e53c577e3878f24155732024790cca9135ec8a2c3d5',
+  'cowboy-fetish': 'be907380965df743bc8f58c3a8b8bf6ade368e391063c5f566f153315ca2e15b',
+  'lady-of-the-manor': '26913af4d41ad3ad464b063533a162feee171e220baafbe05208260ede537dad',
+  'long-distance-dynamic': '87a5533ea5734fc489effc8602e34d9af561be65607d1f03adb8d6436c055933',
+  'nesting-partner': '7c9780f21960dc106edb840b1983034d99493eca2dc151e1aa921cf80a53ea76',
+  'plumbing-fetish': 'efd3997b19965304066b9208f382d34566c36490ecefdc9e6870faac3a1fe1c3',
+  'pony-play': '38d8d4a75b0842057bc6b971ea8460d15fb9853e19550e064492e4fc727173be',
+  'satellite-partner': 'caee818d3e877cfb7b1c5a3d1021ea5648499d18676bd71c71629ec837efd155',
+  slasher: '3c4e0d986b4f5d4ea428ca195ef3c6463b2122f623d30d75615ce11a9288c90c',
+  wizard: 'e50596c0ad2a557f4e537156cdbd17b4d5ecbe100a1225f8082d9ab3ee162400',
+  zucchini: 'b198223016a4ce3cda80e8e6ad34c696a39a8820c5202e3894d7cf494e9b570f',
   exclusive: '027c8fda5d9dbce032ae14fa9911056b540c51bf550e6ad06a94997ae2d36b80',
   romantic: '19124e33215d0fc895dbc8005f9d2ae2689c0432da304637375a278036d738ff',
   soulmate: '5f9d6bd8edd95ac0be21c910a3f2fe9bff5b3514b5eaa3a8f43026ae5f2cd3fc',
@@ -438,7 +450,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 32);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 44);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
