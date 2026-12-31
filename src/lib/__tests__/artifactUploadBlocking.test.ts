@@ -91,7 +91,8 @@ type A11yJob = { steps: A11yStep[]; 'continue-on-error'?: boolean | string };
 type A11yWorkflow = { jobs: Record<string, A11yJob> };
 
 const readA11y = () => parse(readFileSync(join(WORKFLOWS, 'a11y.yml'), 'utf8')) as A11yWorkflow;
-const browserJobs = ['axe-playwright', 'axe-route-sweep', 'lighthouse'];
+const lighthouseShards = ['lighthouse-a', 'lighthouse-b', 'lighthouse-c'];
+const browserJobs = ['axe-playwright', 'axe-route-sweep', ...lighthouseShards];
 
 function assertIndependentA11yBuilds(workflow: A11yWorkflow) {
   // The isolated backend URL and credentials differ per runner. A shared
@@ -193,14 +194,16 @@ describe('upload-artifact blocking policy', () => {
     'skipped-build',
     'no-local-guard',
   ] as const)('rejects %s even if the other local jobs remain correct', (mutation) => {
-    const workflow = readA11y();
-    const steps = workflow.jobs.lighthouse.steps;
-    const build = steps.findIndex((s) => s.name === 'Build against the local database');
-    if (mutation === 'download') steps.splice(build, 0, { uses: 'actions/download-artifact@v8' });
-    if (mutation === 'missing-build') steps.splice(build, 1);
-    if (mutation === 'tolerated-build') steps[build]['continue-on-error'] = true;
-    if (mutation === 'skipped-build') steps[build].if = 'false';
-    if (mutation === 'no-local-guard') steps[build].run = 'npm run build';
-    expect(() => assertIndependentA11yBuilds(workflow)).toThrow();
+    for (const job of lighthouseShards) {
+      const workflow = readA11y();
+      const steps = workflow.jobs[job].steps;
+      const build = steps.findIndex((s) => s.name === 'Build against the local database');
+      if (mutation === 'download') steps.splice(build, 0, { uses: 'actions/download-artifact@v8' });
+      if (mutation === 'missing-build') steps.splice(build, 1);
+      if (mutation === 'tolerated-build') steps[build]['continue-on-error'] = true;
+      if (mutation === 'skipped-build') steps[build].if = 'false';
+      if (mutation === 'no-local-guard') steps[build].run = 'npm run build';
+      expect(() => assertIndependentA11yBuilds(workflow)).toThrow();
+    }
   });
 });
