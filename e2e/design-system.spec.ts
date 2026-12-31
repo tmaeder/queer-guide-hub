@@ -1,3 +1,4 @@
+import { directoryRoute } from '../scripts/ci/directory-fixture-routes.mjs';
 import { test, expect, type Page } from '@playwright/test';
 import { neutralizeVisitorGeo } from './support/visitorGeo';
 
@@ -446,7 +447,7 @@ test.describe('design system: sanctioned ink only', () => {
     '/city/berlin',
     '/country/germany',
     '/villages/chueca',
-    '/venues/scum-and-villainy-cantina',
+    directoryRoute('/venues/scum-and-villainy-cantina'),
     '/events/kaohsiung-pride-2027',
   ];
 
@@ -509,7 +510,7 @@ test.describe('design system: sanctioned ink only', () => {
     '/country/germany': [...RISK_PALETTE, ...EQUALITY_PALETTE],
     '/villages/chueca': [...RISK_PALETTE, ...EQUALITY_PALETTE],
     // Venue and event both render `SafetyAlertBanner` from their country.
-    '/venues/scum-and-villainy-cantina': [...RISK_PALETTE, ...EQUALITY_PALETTE],
+    [directoryRoute('/venues/scum-and-villainy-cantina')]: [...RISK_PALETTE, ...EQUALITY_PALETTE],
     '/events/kaohsiung-pride-2027': [...RISK_PALETTE, ...EQUALITY_PALETTE],
   };
 
