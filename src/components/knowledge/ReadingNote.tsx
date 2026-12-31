@@ -96,6 +96,11 @@ export function ReadingNote({
             ? 'Fachlicher Kontext'
             : 'Research context'}
       </strong>
+      {editorial && (
+        <time className="ml-2 text-13 text-muted-foreground" dateTime="2026-12-31">
+          {de ? 'Stand 31.12.2026' : 'As of 31 Dec 2026'}
+        </time>
+      )}
       <p>{note[lang]}</p>
       {support && (
         <div className="flex flex-wrap gap-x-4 break-all [&_a]:underline">
