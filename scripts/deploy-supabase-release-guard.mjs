@@ -1,0 +1,899 @@
+/**
+ * Release preflight for the existing Supabase workflow.
+ * No migration execution, job/worker mutation or secret output here.
+ * Runtime checks use committed Git metadata and a fixed read-only ledger query.
+ */
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { lstatSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+
+const VERSION = /^\d{14}$/;
+const BLOB = /^[a-f0-9]{40}$/;
+const DIGEST = /^[a-f0-9]{64}$/;
+const MD5 = /^[a-f0-9]{32}$/;
+const SLUG = /^[a-z0-9][a-z0-9-]{1,62}$/;
+const BASELINE = '00000000000000';
+const PREFIX = 'supabase/migrations/';
+const HOLD_NAMES = new Set([
+  'org_contact_crawl_and_email_sync',
+  'venue_email_payload_backfill',
+  'entity_email_column_lockdown',
+  'email_backfill_gated_and_freemail',
+]);
+const HOLD_VERSIONS = new Set([
+  '99991798706662',
+  '99991798711043',
+  '99991798716830',
+  '99991798707761',
+  '99991798713605',
+  '99991798716184',
+]);
+const HOLD_BLOBS = new Set([
+  '04afc5a59065a5ec36bd842b0906dcccde27b594',
+  'ec9c606be281f2903b2883272ab55e51007b227c',
+  '6d2cd6c3d875502917acfd3cbf3f3ad419b1af05',
+  '332e8b4ec526f30676fe0f1b843e3392aa643420',
+  '4cf2ae301acf5f6ffe3b0456d4ff8d614e756569',
+]);
+const FROZEN_TARGETS = new Set(['venue-contact-enrich', 'source-osm-venue']);
+// Intentional retention proposal for current externally deployed workers; no endorsement of the source behavior. These are independently observed
+// deployed metadata (not inferred Git hashes), and separately the exact
+// intended current repository source/import closure and default config.
+export const FROZEN_DEPLOYMENT = Object.freeze({
+  slug: 'venue-contact-enrich',
+  status: 'ACTIVE',
+  version: 95,
+  updated_at: 1798717574585,
+  verify_jwt: true,
+  ezbr_sha256: '309c3702ee6c6b5c44e237c5b9851cfb179c828df9060f92e59fef1b96c4587f',
+});
+export const FROZEN_SOURCE_BLOBS = Object.freeze({
+  'supabase/functions/venue-contact-enrich/index.ts': 'eb79060bdf5315cd215f3aa6e6302fe1adb607f4',
+  'supabase/functions/_shared/supabase-client.ts': '2952c83db481137f3cd5fca666d856b580a15020',
+  'supabase/functions/_shared/circuit-breaker.ts': 'dd9319301b8e3a90216f0cc33095ea2df7d5752c',
+  'supabase/functions/_shared/llm-client.ts': '3dc9b92da2d9b06a0e193cef87c23868b5e5ab71',
+  'supabase/functions/_shared/enrich-harness.ts': '821f1deadad19953aa56e98fab293980a8765fba',
+  'supabase/functions/_shared/ssrf-guard.ts': '7f9398842a3764a26ff8ebb5922d3d32d9a9e589',
+  'supabase/functions/_shared/confidence-scoring.ts': '6afe4b8590d62ef0e2d549de492dc63cfc27c3df',
+  'supabase/functions/_shared/email-validate.ts': 'e411963bf2a56742d4a00d7019b28b34643ad5e9',
+  'supabase/functions/_shared/review-queue-guard.ts': '73818956f8efc764a70c67f4f9fa8d8fd3d17c52',
+  'supabase/functions/_shared/timing-safe.ts': '303e167c8929f7828b8d52a8c94863cbe39f5af9',
+  'supabase/functions/_shared/ai-gateway.ts': 'aafb6d00a907737d8414a9728f7f73ca507ac099',
+  'supabase/functions/_shared/cf-model-map.ts': '0ff1c812b718d00cf8bc0e41af7f48dd56e1ffde',
+  'supabase/functions/_shared/llm-usage-log.ts': '2b6b5ee63986137c5866f98271f2ab1574552157',
+  'supabase/functions/_shared/llm-router.ts': 'cbab11a7c391f0d44bc939806e47266dc7d7d125',
+  'supabase/functions/_shared/llm-cost.ts': 'e4a4758d667fbfb72557ce73094109c3484867de',
+  'supabase/functions/_shared/llm-rate-limit.ts': 'c725515ea24c6af8ee964026dd0757f1b0697ea9',
+  'supabase/functions/_shared/nvidia-model-map.ts': 'b7e50a5c16d1fa13710fd072e9f3f434489802d4',
+  'supabase/functions/_shared/pg-rpc.ts': '8e4e3255466cf80c7bd2440e1555c29b7ef207d1',
+  'deno.lock': 'ced55b9663cda064a20f7499999073b8be7612e5',
+});
+export const FROZEN_ABSENT_DESCRIPTORS = Object.freeze([
+  'deno.json',
+  'deno.jsonc',
+  'import_map.json',
+  'supabase/deno.json',
+  'supabase/deno.jsonc',
+  'supabase/deno.lock',
+  'supabase/functions/_shared/deno.json',
+  'supabase/functions/_shared/deno.jsonc',
+  'supabase/functions/_shared/deno.lock',
+  'supabase/functions/_shared/import_map.json',
+  'supabase/functions/deno.json',
+  'supabase/functions/deno.jsonc',
+  'supabase/functions/deno.lock',
+  'supabase/functions/import_map.json',
+  'supabase/functions/venue-contact-enrich/deno.json',
+  'supabase/functions/venue-contact-enrich/deno.jsonc',
+  'supabase/functions/venue-contact-enrich/deno.lock',
+  'supabase/functions/venue-contact-enrich/import_map.json',
+  'supabase/import_map.json',
+]);
+export const OSM_FROZEN_DEPLOYMENT = Object.freeze({
+  slug: 'source-osm-venue',
+  status: 'ACTIVE',
+  version: 2018,
+  updated_at: 1798717912462,
+  verify_jwt: false,
+  ezbr_sha256: 'bdcf8a3cf1170559299961afad50832dd0653de2d6a079e4b23bc2b0b1df7ec8',
+});
+export const OSM_FROZEN_SOURCE_BLOBS = Object.freeze({
+  'supabase/functions/source-osm-venue/index.ts': '01108012aaeb20e5cf91077358a65818d504f15e',
+  'supabase/functions/_shared/supabase-client.ts': '2952c83db481137f3cd5fca666d856b580a15020',
+  'supabase/functions/_shared/timing-safe.ts': '303e167c8929f7828b8d52a8c94863cbe39f5af9',
+  'supabase/functions/_shared/source-adapter.ts': 'a74d5865f4877eeed83efceaf4a09ea65ec75a3f',
+  'supabase/functions/_shared/rss-podcast-capture-replay.ts':
+    '81531aaf41da73218bbfba4803b087f0ae20319d',
+  'supabase/functions/_shared/series-anomaly.ts': 'aae6f3006ad018bc9b6cb82f807510e9808bb72d',
+  'supabase/functions/_shared/event-source-contract.ts': '1989311cc95bce5661af7fa7eea5e28f7cf99b04',
+  'supabase/functions/_shared/ssrf-guard.ts': '7f9398842a3764a26ff8ebb5922d3d32d9a9e589',
+  'supabase/functions/_shared/r2-mirror-warm.ts': '5e9d171bf64453dcd21a1f8b71ebfe4e6d11c9ae',
+  'supabase/functions/_shared/report-api-error.ts': '670fefe512d69dc0d069fc2b869435863c588c5a',
+  'supabase/functions/_shared/sentry.ts': '47d6e8291556886d3dc4a2b2b7522d2ee2f0219f',
+  'supabase/functions/_shared/venue-category.ts': '71f35828c159bda41f2dac8d28e79d7edae15af1',
+  'supabase/functions/_shared/osm-accessibility.ts': '92bed91060653a2a41f3add280cb2cf6f056fdc5',
+  'supabase/functions/_shared/overpass-fetch.ts': 'bd74b58e2410e6b9ed4c47c3c7589dcd03d74065',
+  'supabase/functions/_shared/overpass.ts': '12fdc89788b562912de0d50aa542c34f2685f9fe',
+  'supabase/functions/_shared/venue-pipeline-utils.ts': '8ad4c4070ec545160b09c4870e35daa5fececd6b',
+  'supabase/functions/_shared/city-scalar-bounds.ts': '97e43fa53b1db48f5b59270448aa7eef3fc6b783',
+  'supabase/functions/source-osm-venue/endpoint.ts': '083202a9b5632199dea7f5a04ea79c96dad74c0a',
+  'supabase/functions/source-osm-venue/live-fallback.ts':
+    'ce4fa2ceeebcb80b6f49e9685f99a98a2903201d',
+  'supabase/functions/source-osm-venue/verified-seeds.ts':
+    'c21829233297d7c903b8f5c8037c06a2e2919de0',
+  'supabase/functions/source-osm-venue/osm-address.ts': 'bc7760ece48caf306643b612ff2240450d5f2a43',
+  'deno.lock': 'ced55b9663cda064a20f7499999073b8be7612e5',
+});
+export const OSM_FROZEN_ABSENT_DESCRIPTORS = Object.freeze(
+  FROZEN_ABSENT_DESCRIPTORS.map((path) => path.replace('venue-contact-enrich', 'source-osm-venue')),
+);
+export const FROZEN_GLOBAL_CONFIG_DIGEST =
+  'a1803328c527c9b735e7b43c3b47df2e7382a772274129f1bf20f39d6e1839a2';
+export function plannedPinMatches(
+  entries,
+  configDigest,
+  targetConfigMatches,
+  slug = 'venue-contact-enrich',
+) {
+  if (
+    !Array.isArray(entries) ||
+    configDigest !== FROZEN_GLOBAL_CONFIG_DIGEST ||
+    targetConfigMatches !== true ||
+    !FROZEN_TARGETS.has(slug)
+  )
+    return false;
+  const expected = Object.entries(
+    slug === 'source-osm-venue' ? OSM_FROZEN_SOURCE_BLOBS : FROZEN_SOURCE_BLOBS,
+  );
+  return (
+    entries.length === expected.length &&
+    expected.every(
+      ([path, blob]) =>
+        entries.filter(
+          (e) => e.path === path && e.blob === blob && e.type === 'blob' && e.mode === '100644',
+        ).length === 1,
+    )
+  );
+}
+export function deploymentPinMatches(metadata, slug = 'venue-contact-enrich') {
+  return (
+    FROZEN_TARGETS.has(slug) &&
+    !!metadata &&
+    Object.entries(slug === 'source-osm-venue' ? OSM_FROZEN_DEPLOYMENT : FROZEN_DEPLOYMENT).every(
+      ([k, v]) => metadata[k] === v,
+    )
+  );
+}
+export async function fetchPinnedDeployment(
+  token,
+  project,
+  fetcher = fetch,
+  slug = 'venue-contact-enrich',
+) {
+  // Official metadata GET, never the adjacent /body endpoint. Existing
+  // deployment Management token only; no raw bundle/source/response logging.
+  if (
+    typeof token !== 'string' ||
+    !token.trim() ||
+    project !== 'xqeacpakadqfxjxjcewc' ||
+    !FROZEN_TARGETS.has(slug)
+  )
+    throw new Error('pin authority unavailable');
+  const response = await fetcher(
+    'https://api.supabase.com/v1/projects/' + project + '/functions/' + slug,
+    {
+      method: 'GET',
+      headers: { Authorization: 'Bearer ' + token },
+      signal: AbortSignal.timeout(30000),
+      redirect: 'error',
+    },
+  );
+  if (!response.ok) throw new Error('pin metadata unavailable');
+  return deploymentPinMatches(await response.json(), slug);
+}
+// Exact owner-approved already-applied originals, independently verified
+// against native statement MD5 (newline-joined statement array). They may
+// never become new pending SQL; any missing/mismatched receipt aborts release.
+export const REVIEWED_DOCUMENTARY = Object.freeze([
+  {
+    version: '20261231080712',
+    path: 'supabase/migrations/20261231080712_keep_verified_administrative_regions.sql',
+    blob: '7d1b82b2a670d9d7f419ddf1cb5129e7aec26418',
+    digest: 'e2efc8fe12f4ac9bdb1b0feaa86374a1',
+  },
+  {
+    version: '20261231081606',
+    path: 'supabase/migrations/20261231081606_keep_corroborated_region.sql',
+    blob: '58252b429aafc6a9b445569b03ef0b4cb23f932b',
+    digest: '5aea1a0a9cc6042cc96288861e7f6e4a',
+  },
+  {
+    version: '20261231082942',
+    path: 'supabase/migrations/20261231082942_distinguish_hamilton_city_and_parish.sql',
+    blob: '1a40f4367f714cfe3315d094f2861a5e20c03634',
+    digest: 'c7fa01a2d01de587d478e4bac35ca478',
+  },
+  {
+    version: '20261231084430',
+    path: 'supabase/migrations/20261231084430_protect_verified_region_and_namesake_centres.sql',
+    blob: 'e157e2891532f035250f9190918c0876f5d37ae8',
+    digest: 'd98c43208bc6a580b80a115bc97819e6',
+  },
+  {
+    version: '20261231085332',
+    path: 'supabase/migrations/20261231085332_keep_verified_location_replays.sql',
+    blob: '738cfa31b861a7c1e5af13c5c188992f4570b300',
+    digest: 'f4cea1da111f2e7cb49a0550509b6f84',
+  },
+  {
+    version: '20261231085543',
+    path: 'supabase/migrations/20261231085543_retain_venue_protection_on_organization_state_edits.sql',
+    blob: 'b68ba0cad6f970053c41eb728b953fc5c46fc1ad',
+    digest: '579d3acfee60fab91e850e52585a201a',
+  },
+  {
+    version: '20261231090615',
+    path: 'supabase/migrations/20261231090615_match_only_at_country_centres.sql',
+    blob: 'a10ca689e473c07891edaf89b7dfe59d50bb2b46',
+    digest: 'adab623e633469089fa70872676dbd9f',
+  },
+  {
+    version: '20261231091650',
+    path: 'supabase/migrations/20261231091650_guard_rounded_reviewed_locations.sql',
+    blob: '5535d5e9dce8d003fb8361dc9897a3ed4a2d9a18',
+    digest: 'b87e9ff48bf02045ab844ceb304458f4',
+  },
+  {
+    version: '20261231094359',
+    path: 'supabase/migrations/20261231094359_keep_verified_municipality_replays.sql',
+    blob: 'e7bb7b6ada2df560b33910d0c6e4a9a2297c9e25',
+    digest: '88e2053f6ae876a248c2ab76625b94f6',
+  },
+  {
+    version: '20261231095320',
+    path: 'supabase/migrations/20261231095320_keep_verified_city_state_replays.sql',
+    blob: '1a7f7fa3368ec2cf42bc2ffacab72a6d3393e28a',
+    digest: '1037be56673c3bd6ae9d31198e634abd',
+  },
+  {
+    version: '20261231100807',
+    path: 'supabase/migrations/20261231100807_guard_verified_local_city_names.sql',
+    blob: 'c14483d4a4d65889c7fe9d742087bcb947cf247e',
+    digest: 'd6f9865b51388e723fc8cde0144038b4',
+  },
+  {
+    version: '20261231102937',
+    path: 'supabase/migrations/20261231102937_guard_verified_capital_region_replays.sql',
+    blob: 'efda6d374f1a2d519b293fc68d0280e5405bcf63',
+    digest: '59c56a32ae2bcca6255ffec6261de3b0',
+  },
+  {
+    version: '20261231104055',
+    path: 'supabase/migrations/20261231104055_normalize_verified_replay_labels.sql',
+    blob: '8d697790567a03ec3504b1128a09c37e841cf84b',
+    digest: '51d0263dd4b4c8a91f5432e8600d312e',
+  },
+  {
+    version: '20261231120620',
+    path: 'supabase/migrations/20261231120620_entity_email_lockdown_fk_relationships.sql',
+    blob: '195dc1d6600522b90d9a9e8d4c79db3f35239f0d',
+    digest: '527b9fccd3ed69c69e2e0b3a5e31447f',
+  },
+  {
+    version: '99991798680531',
+    path: 'supabase/migrations/99991798680531_cms_source_discovery.sql',
+    blob: '32edf7624a8c8ae94b518c88789a296280f55dce',
+    digest: 'ef241e1d09769094ba656c61c32b8127',
+  },
+  {
+    version: '99991798706663',
+    path: 'supabase/migrations/99991798706663_cms_web_run.sql',
+    blob: 'b47733113d37b869016e32b20f2b26b47f33514f',
+    digest: '6c89c06252ebf13784fbffe80ca3ea84',
+  },
+  {
+    version: '99991798707761',
+    path: PREFIX + '99991798707761_venue_email_payload_backfill.sql',
+    blob: '6d2cd6c3d875502917acfd3cbf3f3ad419b1af05',
+    digest: 'd59f3302b7df1ff17264295a43b4f29e',
+  },
+  {
+    version: '99991798711043',
+    path: PREFIX + '99991798711043_org_contact_crawl_and_email_sync.sql',
+    blob: 'ec9c606be281f2903b2883272ab55e51007b227c',
+    digest: 'b0fbb8f8fbb7f8d18794b66bb48a4c1b',
+  },
+  {
+    version: '99991798713605',
+    path: PREFIX + '99991798713605_entity_email_column_lockdown.sql',
+    blob: '332e8b4ec526f30676fe0f1b843e3392aa643420',
+    digest: 'db3de12246c6bbb15eef864e448a3bf6',
+  },
+  {
+    version: '99991798714773',
+    path: PREFIX + '99991798714773_venues_ranked_city_text_unaccent.sql',
+    blob: 'aa7443aef09fc325f7579a945c505b734b829df1',
+    digest: '6291dbc378b2a8971a7c23443038c389',
+  },
+  {
+    version: '99991798716184',
+    path: PREFIX + '99991798716184_email_backfill_gated_and_freemail.sql',
+    blob: '4cf2ae301acf5f6ffe3b0456d4ff8d614e756569',
+    digest: '4c6e2c01def41c79d01b92f126afed3e',
+  },
+  {
+    version: '99991798716830',
+    path: PREFIX + '99991798716830_org_contact_crawl_and_email_sync.sql',
+    blob: '04afc5a59065a5ec36bd842b0906dcccde27b594',
+    digest: '648b9d811613d328bbb816087685ed9e',
+  },
+]);
+// No prospective/coupled/compatible exceptions approved. Never accept
+// caller-provided proof/authorization flags.
+const REVIEWED = Object.freeze({
+  documentary: REVIEWED_DOCUMENTARY,
+  priorPending: Object.freeze([]),
+  compatibleEdges: Object.freeze([]),
+});
+const SHA256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const normalizedName = (name) => name.replace(/^\d{14}_/, '');
+const bad = (reason) => ({ ok: false, reason, pending: [] });
+
+export function inventory(files) {
+  if (!Array.isArray(files)) throw new Error('migration inventory unknown');
+  const map = new Map();
+  const seen = new Set();
+  for (const f of files) {
+    const m = /^supabase\/migrations\/(\d{14})_([^/\r\n\0]+)\.sql$/.exec(f?.path ?? '');
+    if (!m || !BLOB.test(f.blob) || seen.has(m[1]))
+      throw new Error('migration inventory invalid/duplicate');
+    seen.add(m[1]);
+    if (m[1] === BASELINE) continue;
+    map.set(m[1], { ...f, version: m[1], name: m[2] });
+  }
+  return map;
+}
+export function ledger(rows, count) {
+  if (!Array.isArray(rows) || !Number.isSafeInteger(count) || count < 1 || rows.length !== count)
+    throw new Error('incomplete ledger');
+  const map = new Map();
+  const seen = new Set();
+  for (const row of rows) {
+    if (
+      !row ||
+      typeof row.version !== 'string' ||
+      !VERSION.test(row.version) ||
+      typeof row.name !== 'string' ||
+      !(row.digest === null || MD5.test(row.digest)) ||
+      seen.has(row.version)
+    )
+      throw new Error('malformed ledger');
+    seen.add(row.version);
+    if (row.version !== BASELINE) map.set(row.version, row);
+  }
+  if (!map.size) throw new Error('empty ledger');
+  return map;
+}
+const heldIdentity = (f) =>
+  HOLD_VERSIONS.has(f.version) || HOLD_NAMES.has(normalizedName(f.name)) || HOLD_BLOBS.has(f.blob);
+export function heldSql(sql) {
+  if (typeof sql !== 'string' || !sql.trim()) return true;
+  const s = sql.toLowerCase();
+  return (
+    s.includes('org_contact_enrich') ||
+    s.includes('venue-contact-enrich') ||
+    [...HOLD_NAMES].some((name) => s.includes(name)) ||
+    s.includes('venue_contact_enrich') ||
+    (s.includes('venue_sources') && /\bset\s+email\s*=/.test(s)) ||
+    (s.includes('primary_venue_id') &&
+      s.includes('organizations') &&
+      /\bvenues\b/.test(s) &&
+      /\bset\s+email\s*=/.test(s))
+  );
+}
+const exact = (a, b) => a && b && a.path === b.path && a.blob === b.blob;
+const exactReceipt = (file, row, receipt) =>
+  receipt &&
+  row &&
+  exact(file, receipt) &&
+  row.digest !== null &&
+  row.digest === receipt.digest &&
+  MD5.test(receipt.digest) &&
+  normalizedName(row.name) === normalizedName(file.name);
+const high = (map) => [...map.keys()].sort().at(-1) ?? BASELINE;
+
+export function planMigrations({
+  current,
+  previous,
+  successful,
+  remote,
+  readPendingSql,
+  reviewed = REVIEWED,
+}) {
+  if (![current, previous, successful, remote].every((m) => m instanceof Map))
+    return bad('inventory_unknown');
+  // Historical externally applied held identities are permitted ONLY when exact
+  // repository and native receipts match. This records facts, not permission
+  // to apply or repeat the behavior. Pending/reintroduced variants still fail closed.
+  const historicalReceipt = (version) =>
+    Array.isArray(reviewed.documentary) && reviewed.documentary.find((r) => r.version === version);
+  const exactHistorical = (version) =>
+    exactReceipt(current.get(version), remote.get(version), historicalReceipt(version));
+  // Mandatory reviewed historical package: both source and exact native
+  // receipt must exist and match, even if it is already on the base.
+  if (!Array.isArray(reviewed.documentary)) return bad('documentary_inventory_unknown');
+  const docSeen = new Set();
+  for (const receipt of reviewed.documentary) {
+    if (
+      !receipt ||
+      typeof receipt.version !== 'string' ||
+      !VERSION.test(receipt.version) ||
+      docSeen.has(receipt.version) ||
+      !exactReceipt(current.get(receipt.version), remote.get(receipt.version), receipt)
+    )
+      return bad('documentary_receipt_missing_or_mismatch');
+    docSeen.add(receipt.version);
+  }
+  for (const version of HOLD_VERSIONS)
+    if (remote.has(version) && !exactHistorical(version))
+      return bad('held_version_already_applied');
+  for (const row of remote.values())
+    if (HOLD_NAMES.has(normalizedName(row.name)) && !exactHistorical(row.version))
+      return bad('held_name_already_applied');
+  for (const f of current.values())
+    if (heldIdentity(f) && !exactHistorical(f.version))
+      return bad('held_execution_identity_present');
+  // No changes/deletions of already-on-base migrations. The old deferral is
+  // obsolete because the later versions were applied externally. Check both latest parent and
+  // last successful release so a multi-commit red run cannot hide a move.
+  for (const prior of [previous, successful]) {
+    for (const f of prior.values()) {
+      const next = current.get(f.version);
+      if (exact(next, f)) continue;
+      return bad('base_migration_identity_changed');
+    }
+  }
+  const pending = [];
+  for (const row of remote.values()) {
+    const f = current.get(row.version);
+    if (!f) return bad('remote_only_migration');
+    if (row.name && normalizedName(row.name) !== normalizedName(f.name))
+      return bad('applied_name_mismatch');
+    if (!previous.has(row.version) && !successful.has(row.version)) {
+      const receipts = reviewed.documentary.filter((r) => r.version === row.version);
+      if (receipts.length !== 1 || !exactReceipt(f, row, receipts[0]))
+        return bad('new_historical_receipt_unverified');
+    }
+  }
+  const ceiling = high(remote);
+  for (const f of current.values()) {
+    if (remote.has(f.version)) continue;
+    if (f.version <= ceiling) return bad('out_of_order_pending');
+    // Prevent same source at a different execution identity, even when Git
+    // reports delete/add instead of a rename.
+    for (const prior of [previous, successful]) {
+      if ([...prior.values()].some((old) => old.version !== f.version && old.blob === f.blob))
+        return bad('moved_execution_identity');
+    }
+    let sql;
+    try {
+      sql = readPendingSql(f);
+    } catch {
+      return bad('pending_source_unknown');
+    }
+    if (heldSql(sql)) return bad('held_sql_scope_present');
+    const coupledScheduledWriter =
+      /\bcron\s*\.\s*(?:schedule(?:_in_database)?|alter_job|unschedule)\s*\(|\badmin_automations\b|\bjob_enqueue_automation\b|\bnet\s*\.\s*http_(?:get|post|delete)\s*\(/i.test(
+        sql,
+      );
+    // A coupled writer needs a separately verified disabled-registration and
+    // capability rollout contract. No such live release is approved here.
+    if (coupledScheduledWriter) return bad('coupled_pending_requires_release_capability');
+    if (previous.has(f.version) || successful.has(f.version)) {
+      const entries = reviewed.priorPending.filter((r) => r.version === f.version);
+      // Exact prospective authorization is a reviewed code entry, never an
+      // arbitrary marker supplied by the migration or workflow dispatch.
+      if (
+        entries.length !== 1 ||
+        !exact(entries[0], f) ||
+        entries[0].scope !== 'approved_prior_ordinary_no_schedule' ||
+        !MD5.test(entries[0].digest)
+      )
+        return bad('prior_or_coupled_pending_unapproved');
+    }
+    pending.push(f.version);
+  }
+  return {
+    ok: true,
+    reason: pending.length ? 'ordinary_or_exact_reviewed_pending' : 'aligned',
+    pending: pending.sort(),
+  };
+}
+
+export function planEdges({
+  targets,
+  schemaState,
+  artifact,
+  pinVerified = false,
+  reviewed = REVIEWED,
+}) {
+  if (
+    !Array.isArray(targets) ||
+    !DIGEST.test(artifact) ||
+    targets.some((t) => !SLUG.test(t)) ||
+    new Set(targets).size !== targets.length
+  )
+    throw new Error('invalid edge inventory');
+  const clean = ['unchanged', 'applied'].includes(schemaState);
+  const allowed = [],
+    held = [],
+    retained = [];
+  for (const target of targets) {
+    if (FROZEN_TARGETS.has(target)) {
+      if (pinVerified === true) retained.push(target);
+      else held.push(target);
+      continue;
+    }
+    if (clean) {
+      allowed.push(target);
+      continue;
+    }
+    // Explicit exact artifact and independently-reviewed dual-schema/nonwriter
+    // proof only. No supplied proof, unknown transitive dependency, or
+    // implicit success fallback. The current reviewed table is empty.
+    const proof = reviewed.compatibleEdges.filter(
+      (e) => e.target === target && e.artifact === artifact,
+    );
+    if (
+      proof.length === 1 &&
+      DIGEST.test(proof[0].fixtureDigest) &&
+      proof[0].kind === 'reviewed_independent_dual_schema_nonwriter'
+    )
+      allowed.push(target);
+    else held.push(target);
+  }
+  return { allowed, held, retained, failRun: !clean || held.length > 0 || pinVerified !== true };
+}
+
+const git = (args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+const gitEntries = (ref, paths) => {
+  const out = git(['ls-tree', '-r', '-z', ref, '--', ...paths]);
+  return out
+    .split('\0')
+    .filter(Boolean)
+    .map((line) => {
+      const m = /^(\d+) (blob|tree|commit) ([a-f0-9]{40})\t([\s\S]+)$/.exec(line);
+      if (!m) throw new Error('invalid git tree');
+      return { mode: m[1], type: m[2], blob: m[3], path: m[4] };
+    });
+};
+function migrationTree(ref) {
+  const entries = gitEntries(ref, ['supabase/migrations']);
+  const files = entries.filter(
+    (e) =>
+      e.path.startsWith(PREFIX) &&
+      !e.path.slice(PREFIX.length).includes('/') &&
+      e.path.endsWith('.sql'),
+  );
+  if (
+    !files.length ||
+    files.some((e) => e.type !== 'blob' || !['100644', '100755'].includes(e.mode))
+  )
+    throw new Error('unknown migration tree');
+  return inventory(files);
+}
+function verifyPlannedPin(head, slug) {
+  const prefix = 'supabase/functions/' + slug;
+  const expected = slug === 'source-osm-venue' ? OSM_FROZEN_SOURCE_BLOBS : FROZEN_SOURCE_BLOBS;
+  const absent =
+    slug === 'source-osm-venue' ? OSM_FROZEN_ABSENT_DESCRIPTORS : FROZEN_ABSENT_DESCRIPTORS;
+  // Each direct runtime file must belong to the pin. No unnoticed extra runtime sources.
+  const workerFiles = gitEntries(head, [prefix]).filter(
+    (e) => !/\.(?:test|spec)\.tsx?$/.test(e.path),
+  );
+  const wanted = Object.keys(expected).filter((path) => path.startsWith(prefix + '/'));
+  if (
+    workerFiles.length !== wanted.length ||
+    !wanted.every((path) => workerFiles.some((e) => e.path === path))
+  )
+    return false;
+  if (git(['status', '--porcelain', '--untracked-files=all', '--', prefix]).trim()) return false;
+  const entries = gitEntries(head, [...Object.keys(expected), ...absent]);
+  const config = git(['show', head + ':supabase/config.toml']);
+  const py =
+    "import sys,tomllib,json,hashlib; c=tomllib.loads(sys.stdin.read()); f=c.pop('functions',{}); slug=sys.argv[1]; valid=(f.get(slug)=={'verify_jwt':False}) if slug=='source-osm-venue' else slug not in f; print(json.dumps([hashlib.sha256(json.dumps(c,sort_keys=True,separators=(',',':')).encode()).hexdigest(),valid]))";
+  const [digest, matches] = JSON.parse(
+    execFileSync('python3', ['-c', py, slug], { input: config, encoding: 'utf8' }),
+  );
+  return plannedPinMatches(entries, digest, matches, slug);
+}
+async function verifyPin(context) {
+  try {
+    for (const slug of FROZEN_TARGETS) {
+      if (
+        !verifyPlannedPin(context.head, slug) ||
+        !(await fetchPinnedDeployment(
+          process.env.SUPABASE_ACCESS_TOKEN,
+          process.env.SUPABASE_PROJECT_REF,
+          fetch,
+          slug,
+        ))
+      )
+        return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+function artifactDigest(head) {
+  // Conservative transitive binding: all edge sources, shared modules, config
+  // and known root dependency descriptors; a change to any invalidates proof.
+  const files = gitEntries(head, [
+    'supabase/functions',
+    'supabase/config.toml',
+    'supabase/deno.json',
+    'supabase/deno.jsonc',
+    'supabase/deno.lock',
+    'supabase/import_map.json',
+    'deno.json',
+    'deno.jsonc',
+    'deno.lock',
+    'import_map.json',
+    'package.json',
+    'package-lock.json',
+  ]);
+  if (
+    !files.length ||
+    files.some((e) => e.type !== 'blob' || !['100644', '100755'].includes(e.mode)) ||
+    !files.some((e) => e.path === 'supabase/config.toml')
+  )
+    throw new Error('unknown runtime artifact');
+  return SHA256(JSON.stringify(files));
+}
+const LEDGER_QUERY =
+  "select count(*)::int as count, coalesce(jsonb_agg(jsonb_build_object('version',version,'name',coalesce(name,''),'digest',md5(array_to_string(statements, chr(10)))) order by version),'[]'::jsonb) as migrations from supabase_migrations.schema_migrations";
+export async function fetchLedger(token, project, fetcher = fetch) {
+  // Existing deployment secret only, fixed read-only metadata query, no fallback
+  // env files, no actual SQL bodies or record values, no response logging.
+  if (typeof token !== 'string' || !token.trim() || project !== 'xqeacpakadqfxjxjcewc')
+    throw new Error('ledger authority unavailable');
+  const res = await fetcher('https://api.supabase.com/v1/projects/' + project + '/database/query', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: LEDGER_QUERY }),
+    signal: AbortSignal.timeout(30000),
+    redirect: 'error',
+  });
+  if (!res.ok) throw new Error('ledger unavailable');
+  const body = await res.json();
+  if (!Array.isArray(body) || body.length !== 1) throw new Error('ledger response incomplete');
+  return ledger(body[0].migrations, body[0].count);
+}
+function currentContext() {
+  // The CLI reads the checkout, not just the committed tree. Do not let a
+  // generated/untracked migration or tracked post-checkout edit escape scope.
+  execFileSync(
+    'git',
+    [
+      'diff',
+      '--quiet',
+      'HEAD',
+      '--',
+      'supabase/migrations',
+      'supabase/functions',
+      'supabase/config.toml',
+      'deno.json',
+      'deno.jsonc',
+      'deno.lock',
+      'import_map.json',
+      'package.json',
+      'package-lock.json',
+    ],
+    { stdio: 'ignore' },
+  );
+  const head = git(['rev-parse', 'HEAD']).trim();
+  if (!BLOB.test(head)) throw new Error('unknown checkout');
+  const current = migrationTree(head);
+  const actual = readdirSync('supabase/migrations').filter((n) => n.endsWith('.sql'));
+  const entries = gitEntries(head, ['supabase/migrations']).filter(
+    (e) =>
+      e.path.startsWith(PREFIX) &&
+      !e.path.slice(PREFIX.length).includes('/') &&
+      e.path.endsWith('.sql'),
+  );
+  if (actual.length !== entries.length)
+    throw new Error('migration checkout differs from committed tree');
+  const byPath = new Map(entries.map((e) => [e.path, e]));
+  for (const name of actual) {
+    const path = PREFIX + name,
+      e = byPath.get(path);
+    if (!e || !lstatSync(path).isFile())
+      throw new Error('migration checkout differs from committed tree');
+    const bytes = readFileSync(path);
+    const blob = createHash('sha1')
+      .update('blob ' + bytes.length + '\0')
+      .update(bytes)
+      .digest('hex');
+    if (blob !== e.blob) throw new Error('migration checkout differs from committed tree');
+  }
+  return { head, artifact: artifactDigest(head), current };
+}
+function parents(head) {
+  const previous = git(['rev-parse', head + '^']).trim();
+  const successful = process.env.DIFF_BASE ?? '';
+  if (
+    !BLOB.test(previous) ||
+    !BLOB.test(successful) ||
+    process.env.FORCE_REDEPLOY_ALL === 'true' ||
+    process.env.DIFF_BASE_VERIFIED !== 'true'
+  )
+    throw new Error('unverified successful base');
+  // The existing exact GitHub compare verified ancestor before the shallow
+  // fetch. Checkout depth 2 cannot independently traverse that ancestry.
+  // Only that success branch may set DIFF_BASE_VERIFIED, not HEAD~1 fallback.
+  if (git(['rev-parse', successful + '^{commit}']).trim() !== successful)
+    throw new Error('unverified successful base');
+  return { previous: migrationTree(previous), successful: migrationTree(successful) };
+}
+const save = (path, state) => writeFileSync(path, JSON.stringify(state), { mode: 0o600 });
+function loadState(path, context) {
+  const s = JSON.parse(readFileSync(path, 'utf8'));
+  if (s.head !== context.head || s.artifact !== context.artifact || !Array.isArray(s.pending))
+    throw new Error('stale preflight state');
+  return s;
+}
+async function verifyCleanLedger(context, prior) {
+  try {
+    const remote = await fetchLedger(
+      process.env.SUPABASE_ACCESS_TOKEN,
+      process.env.SUPABASE_PROJECT_REF,
+    );
+    const p = parents(context.head);
+    // Only prior exact pending identities may now be applied after successful
+    // ordered push. The immutable checkout head binds their source bytes.
+    for (const v of prior.pending) {
+      const f = context.current.get(v),
+        row = remote.get(v);
+      if (!f || !row || !row.name || normalizedName(row.name) !== normalizedName(f.name))
+        throw new Error('missing postflight receipt');
+      const receipt = REVIEWED.priorPending.find((r) => r.version === v);
+      if (receipt && !exactReceipt(f, row, receipt)) throw new Error('postflight receipt mismatch');
+      p.previous.set(v, f);
+    }
+    const result = planMigrations({
+      ...context,
+      ...p,
+      remote,
+      readPendingSql: (f) => git(['show', context.head + ':' + f.path]),
+    });
+    return result.ok && result.pending.length === 0;
+  } catch {
+    return false;
+  }
+}
+async function run() {
+  const [mode, path] = process.argv.slice(2);
+  if (!path) throw new Error('release state path required');
+  const context = currentContext();
+  if (mode === 'preflight') {
+    let result = bad('preflight_unavailable');
+    try {
+      if (!(await verifyPin(context))) throw new Error('retained pin unverified');
+      const p = parents(context.head);
+      const remote = await fetchLedger(
+        process.env.SUPABASE_ACCESS_TOKEN,
+        process.env.SUPABASE_PROJECT_REF,
+      );
+      result = planMigrations({
+        ...context,
+        ...p,
+        remote,
+        readPendingSql: (f) => git(['show', context.head + ':' + f.path]),
+      });
+    } catch {
+      /* Never print remote response or credentials. */
+    }
+    save(path, {
+      head: context.head,
+      artifact: context.artifact,
+      pending: result.pending,
+      schemaState: result.ok ? (result.pending.length ? 'pending' : 'unchanged') : 'blocked',
+    });
+    console.error(
+      'Release migration preflight: ' + result.reason + '; pending ' + result.pending.length,
+    );
+    process.stdout.write(result.ok ? (result.pending.length ? 'push' : 'unchanged') : 'blocked');
+  } else if (mode === 'recheck') {
+    const prior = loadState(path, context);
+    let same = false;
+    try {
+      if (prior.schemaState !== 'pending' || !prior.pending.length)
+        throw new Error('no approved pending set');
+      if (!(await verifyPin(context))) throw new Error('retained pin unverified');
+      const p = parents(context.head);
+      const remote = await fetchLedger(
+        process.env.SUPABASE_ACCESS_TOKEN,
+        process.env.SUPABASE_PROJECT_REF,
+      );
+      const result = planMigrations({
+        ...context,
+        ...p,
+        remote,
+        readPendingSql: (f) => git(['show', context.head + ':' + f.path]),
+      });
+      same = result.ok && JSON.stringify(result.pending) === JSON.stringify(prior.pending);
+    } catch {
+      /* Fail closed. */
+    }
+    if (!same) save(path, { ...prior, schemaState: 'blocked' });
+    process.stdout.write(same ? 'push' : 'blocked');
+  } else if (mode === 'postflight') {
+    const prior = loadState(path, context);
+    if (prior.schemaState !== 'pending') throw new Error('postflight without approved pending set');
+    const good = await verifyCleanLedger(context, prior);
+    save(path, { ...prior, schemaState: good ? 'applied' : 'blocked' });
+    process.stdout.write(good ? 'applied' : 'blocked');
+  } else if (mode === 'failed') {
+    const prior = loadState(path, context);
+    save(path, { ...prior, schemaState: 'failed' });
+  } else if (mode === 'filter') {
+    const prior = loadState(path, context);
+    const targets = readFileSync(0, 'utf8').split(/\s+/).filter(Boolean);
+    const pinVerified = await verifyPin(context);
+    const schemaVerified =
+      ['unchanged', 'applied'].includes(prior.schemaState) &&
+      (await verifyCleanLedger(context, prior));
+    const decision = planEdges({
+      targets,
+      schemaState: pinVerified && schemaVerified ? prior.schemaState : 'blocked',
+      artifact: context.artifact,
+      pinVerified,
+    });
+    if (decision.retained.length)
+      console.error(
+        'Retained by owner, verified unchanged (not deployed): ' + decision.retained.join(', '),
+      );
+    else if (pinVerified)
+      console.error(
+        'Owner-retained deployments verified unchanged (not selected): venue-contact-enrich, source-osm-venue',
+      );
+    if (!pinVerified)
+      console.error('Owner-retained deployment/source pin unverified; no release success.');
+    if (decision.held.length)
+      console.error('Holding unverified edge deployments: ' + decision.held.join(', '));
+    if (!schemaVerified)
+      console.error('Native migration ledger changed or unverified; no ordinary edge release.');
+    save(path, {
+      ...prior,
+      schemaState: schemaVerified ? prior.schemaState : 'blocked',
+      failRun: decision.failRun,
+    });
+    process.stdout.write(decision.allowed.join('\n'));
+  } else if (mode === 'final') {
+    const prior = loadState(path, context);
+    const pinVerified = await verifyPin(context);
+    const schemaVerified =
+      ['unchanged', 'applied'].includes(prior.schemaState) &&
+      (await verifyCleanLedger(context, prior));
+    if (!pinVerified) console.error('Final owner-retained deployment/source pin unverified.');
+    if (!schemaVerified) console.error('Final native migration ledger unverified.');
+    if (prior.failRun !== false || !schemaVerified || !pinVerified) process.exitCode = 1;
+  } else throw new Error('unknown release guard operation');
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  run().catch((error) => {
+    // Name only the guard's own fixed reasons; anything else (network, API) stays opaque.
+    const message = String(error?.message ?? '');
+    const reason = message.startsWith('Command failed: git diff')
+      ? 'checkout has uncommitted changes in the release scope'
+      : /^(migration checkout differs from committed tree|unknown checkout|unknown runtime artifact|unknown migration tree|invalid git tree|migration inventory (unknown|invalid\/duplicate)|release state path required|unknown release guard operation|stale preflight state)$/.test(
+            message,
+          )
+        ? message
+        : 'unclassified';
+    console.error('Release guard unavailable or invalid (' + reason + '); no release proof.');
+    process.exitCode = 1;
+  });
+}

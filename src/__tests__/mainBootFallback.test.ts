@@ -31,12 +31,17 @@ describe('main boot', () => {
     vi.stubGlobal('requestAnimationFrame', raf);
 
     await import('@/main');
-    expect(initialReviewPrefetch).toHaveBeenCalledWith(location.pathname, location.search);
+    expect(initialReviewPrefetch).not.toHaveBeenCalled();
     expect(raf).toHaveBeenCalled();
     expect(bootstrapLoaded).not.toHaveBeenCalled();
 
     await vi.advanceTimersByTimeAsync(250);
     vi.useRealTimers();
     await vi.waitFor(() => expect(bootstrapLoaded).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(initialReviewPrefetch).toHaveBeenCalledTimes(1));
+    expect(initialReviewPrefetch).toHaveBeenCalledWith(location.pathname, location.search);
+    expect(bootstrapLoaded.mock.invocationCallOrder[0]).toBeLessThan(
+      initialReviewPrefetch.mock.invocationCallOrder[0],
+    );
   });
 });

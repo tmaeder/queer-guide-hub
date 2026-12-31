@@ -271,10 +271,14 @@
     "editorial": {
       "startReading": "Find a starting point",
       "readNext": "Read next",
-      "allTopics": "Browse all topics"
+      "allTopics": "Browse all topics",
+      "history": {
+        "stonewall": "Stonewall riots"
+      }
     },
     "readingLinks": "Related guides and resources",
-    "categoryNavigation": "Category navigation"
+    "categoryNavigation": "Category navigation",
+    "overviewPhotoAlt": "People sitting together in a room lined with bookshelves"
   },
   "breadcrumb": {
     "home": "Home",
@@ -1854,7 +1858,8 @@
         "viewAll": "View all",
         "anon": "Anonymous explorer",
         "you": "You"
-      }
+      },
+      "viewAll": "View top 100"
     },
     "passport": {
       "title": "Your passport",
@@ -1950,7 +1955,9 @@
     },
     "filters": {
       "allTypes": "All",
-      "categoryGroup": "Venue type"
+      "categoryGroup": "Venue type",
+      "fewerTypes": "Fewer",
+      "moreTypes": "+{{count}} more"
     },
     "events": {
       "max": "Max {{count}}",
@@ -3301,7 +3308,10 @@
       "hotelIn": "Hotel in {{city}}",
       "hotelBooked": "Hotel booked",
       "hotelsIn": "Hotels in {{city}}",
-      "noHotelsFound": "No hotels found"
+      "noHotelsFound": "No hotels found",
+      "partnerPayment": "Complete payment with the travel partner.",
+      "placesToBook": "Places to book ({{count}})",
+      "markBooked": "Mark booked"
     },
     "contextBar": {
       "openTrip": "Open trip",
@@ -5878,13 +5888,15 @@
       "aboutArchive": "About this archive",
       "birthplaces": "Birthplaces recorded",
       "ageRange": "Age range",
-      "ageAtDeath": "Age at death where known"
+      "ageAtDeath": "Age at death where known",
+      "peopleCount": "{{formatted}} people in the Queer Guide archive"
     },
     "nav": {
       "feed": "Feed"
     },
     "goingOut": {
-      "titleCity": "Going out in {{city}}"
+      "titleCity": "Going out in {{city}}",
+      "intro": "Find queer bars, clubs, cafés and saunas, and see what events are coming up."
     }
   },
   "settings": {
@@ -8424,7 +8436,9 @@
       "shared": "{{count}} shared tags"
     },
     "personalities": {
-      "seeAll": "See all"
+      "seeAll": "See all",
+      "cityHeading": "Queer voices from {{city}}",
+      "heading": "Queer voices from here"
     }
   },
   "safety": {
@@ -8968,7 +8982,8 @@
       "lede": "Each part of the platform runs on its own line. Take whichever one you need.",
       "action": "Open",
       "venues": {
-        "name": "Venues"
+        "name": "Venues",
+        "description": "Queer-friendly bars, cafés, clubs and businesses, with the source of each one on record."
       },
       "events": {
         "name": "Events",
@@ -8990,7 +9005,8 @@
     "story": {
       "kicker": "Our story",
       "title": "How this started",
-      "p1": "Finding a queer-friendly bar shouldn't take a group chat, three forum threads and a leap of faith. We started Queer Guide because we were tired of guessing which spaces were actually safe, and which just put a rainbow on the logo in June."
+      "p1": "Finding a queer-friendly bar shouldn't take a group chat, three forum threads and a leap of faith. We started Queer Guide because we were tired of guessing which spaces were actually safe, and which just put a rainbow on the logo in June.",
+      "p2": "That list became a directory the only way one person can build a global one: by pulling from every open dataset and public feed that would give up a queer venue, and crediting each of them. Travelling solo, moving city, or just looking for somewhere to be on a Friday night, start here."
     },
     "legend": {
       "kicker": "Legend",
@@ -9000,6 +9016,10 @@
       },
       "free": {
         "label": "Always free"
+      },
+      "sourced": {
+        "label": "Sourced, not asserted",
+        "body": "Almost every venue and event records where it came from. The list of sources is on this page."
       }
     },
     "history": {
@@ -9019,7 +9039,8 @@
         "body": "Tens of thousands of venues on every continent. Marketplace, trip planner, safety briefings and country-by-country rights."
       },
       "y2026": {
-        "year": "2026"
+        "year": "2026",
+        "body": "You are here. Add a place, or tell us what we got wrong."
       }
     },
     "values": {
@@ -9098,7 +9119,23 @@
     },
     "people": {
       "kicker": "Who runs it",
-      "title": "The people behind it"
+      "title": "The people behind it",
+      "team": {
+        "name": "A small team",
+        "role": "Builds and reviews",
+        "description": "A handful of people write the code, set the safety rules and clear the review queues. No newsroom, no call centre."
+      },
+      "machine": {
+        "name": "A lot of machinery",
+        "role": "Does the volume",
+        "description": "Pipelines pull from open datasets and public feeds, then normalise, deduplicate and score every row before it appears."
+      },
+      "you": {
+        "name": "And you, if you want",
+        "role": "Corrects the record",
+        "description": "Submissions and corrections go through the same review queue the pipelines do. Nothing skips it."
+      },
+      "lede": "No corporation, and no volunteer army either. It is a small team and a lot of machinery."
     },
     "cta": {
       "title": "Help us extend the line.",
@@ -9116,6 +9153,54 @@
       "support": {
         "title": "Support us",
         "desc": "Keep the platform free for everyone."
+      },
+      "fixSomething": {
+        "title": "Correct something",
+        "desc": "Wrong hours, closed venue, bad listing. Tell us."
+      }
+    },
+    "lede": "Queer Guide maps the places, events and people that make up queer life. Built from open data and public feeds, credited source by source, free for everyone, everywhere in the world.",
+    "sources": {
+      "kicker": "Where the data comes from",
+      "title": "Data & sources",
+      "lede": "Open data does a lot of the work here. The projects below carry a licence that asks to be credited; everything else the guide was built from is named underneath.",
+      "osm": "Transit diagrams on the city cards are derived from OSM route relations. It also backs the maps, geocoding and part of the venue data.",
+      "wikidata": "City and country facts, glossary hierarchies, much of the biographical detail on the people pages, and the beach and naturist venue records drawn from Wikipedia articles.",
+      "geonames": "City records, coordinates and time zones, including the nearest-city lookup that gives an event its local time.",
+      "overture": "Verified street address points fill missing coordinates and postal codes. Original datasets, source licenses and release identifiers are preserved with each correction.",
+      "swisstopo": "Street address points in Switzerland.",
+      "nad": "Street address points in the United States.",
+      "worldbank": "Country statistics: GDP, life expectancy, literacy.",
+      "factbook": "Practical country facts: calling codes, driving side, languages, national days.",
+      "publicDomain": "Public domain",
+      "csc": "Calling codes, currencies and time zones, and the subdivision names behind the region field.",
+      "mledoze": "Official languages per country.",
+      "ourairports": "Airport names and IATA codes on the country and city travel cards.",
+      "groups": {
+        "guides": {
+          "title": "Community guides & listings",
+          "note": "Where most venue, event and hotel records came from. Queer city guides, many of them run by volunteers for decades before this site existed."
+        },
+        "places": {
+          "title": "Maps, places & geocoding",
+          "note": "Addresses resolved to coordinates, opening hours, and the logos on venue and shop cards."
+        },
+        "events": {
+          "title": "Events & tickets",
+          "note": "Listings and ticket links. An event page always links back to the seller rather than selling anything here."
+        },
+        "shops": {
+          "title": "Shops & product feeds",
+          "note": "The marketplace is built from the public feeds of queer-owned and queer-serving shops. Each listing names its shop and links there to buy."
+        },
+        "news": {
+          "title": "News",
+          "note": "Headlines reach us through these APIs and through 300+ RSS feeds from queer outlets. Every article names the outlet that wrote it and links to the original."
+        },
+        "images": {
+          "title": "Photography",
+          "note": "Stock and archive imagery where a place has no photo of its own. Photographers are credited on the image."
+        }
       }
     }
   },
@@ -11786,6 +11871,53 @@
       "declineFailed": "Could not decline the friend request.",
       "sent": "Friend request sent.",
       "sendFailed": "Could not send the friend request."
+    }
+  },
+  "contact": {
+    "toast": {
+      "sentTitle": "Message sent",
+      "sentBody": "It is with a person now.",
+      "errorTitle": "Not sent"
+    },
+    "sent": {
+      "title": "Sent.",
+      "body": "It is in the team inbox with the line you picked. Replies come to the address you gave.",
+      "again": "Send another"
+    },
+    "lines": {
+      "title": "Where should this go?",
+      "subtitle": "Pick one, then write. It routes your message and nothing else."
+    },
+    "form": {
+      "title": "Write it.",
+      "lineChosen": "Line: {{line}}",
+      "linePending": "No line picked yet",
+      "name": "Name",
+      "email": "Email",
+      "emailHint": "The only place a reply can go.",
+      "message": "Message",
+      "messageOk": "Long enough. Detail helps.",
+      "messageMin": "At least {{n}} characters.",
+      "submit": "Send message"
+    },
+    "line": {
+      "support": {
+        "label": "Support",
+        "goes": "Your account or something on the site you cannot find."
+      },
+      "partnerships": {
+        "label": "Partnerships",
+        "goes": "Press, venues, organisations, or sponsorship."
+      },
+      "other": {
+        "label": "Something else",
+        "goes": "Anything the two lines above do not cover."
+      }
+    },
+    "elsewhere": {
+      "legal": {
+        "cta": "Legal hub"
+      }
     }
   }
 }

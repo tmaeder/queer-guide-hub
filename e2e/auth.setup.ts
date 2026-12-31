@@ -142,6 +142,36 @@ setup('authenticate as admin', async ({ page, request }) => {
   // rather than typing a password: it proves the token really is an ADMIN one
   // and that the app accepted the stored shape. An anonymous visit to /admin
   // lands on /auth, so this fails loudly if either is wrong.
+  // Bounded local-CI-only boot diagnostics. Never print raw browser errors,
+  // messages, URLs, headers, session objects, or request/response payloads.
+  // The error categories help distinguish a shared ESM cycle from a failed chunk.
+  if (process.env.QG_CI_LOCAL_ONLY === '1' && url === 'http://127.0.0.1:54321') {
+    let bootReports = 0;
+    const reportBootKind = (message: string) => {
+      if (bootReports >= 4) return;
+      const kind = /before initialization|uninitialized variable/i.test(message)
+        ? 'module-initialization'
+        : /dynamically imported module|loading chunk|preload CSS/i.test(message)
+          ? 'asset-import'
+          : /does not provide an export|not exported/i.test(message)
+            ? 'missing-export'
+            : /cannot read properties of (undefined|null)|is not a function/i.test(message)
+              ? 'undefined-member'
+              : /ReferenceError/i.test(message)
+                ? 'reference-error'
+                : /TypeError/i.test(message)
+                  ? 'type-error'
+                  : 'other';
+      bootReports += 1;
+      console.warn('[local-ci] admin boot failure category: ' + kind);
+    };
+    page.on('console', (message) => {
+      const summary = message.text();
+      if (message.type() === 'error' && summary.startsWith('Unable to start Queer Guide'))
+        reportBootKind(summary);
+    });
+    page.on('pageerror', (error) => reportBootKind(error.name + ': ' + error.message));
+  }
   await page.goto('/admin', { waitUntil: 'domcontentloaded' });
   await waitForAppReady(page);
   expect(

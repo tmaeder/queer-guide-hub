@@ -77,3 +77,19 @@ export async function withLinkedCityNames<T extends LinkedCityRow>(rows: T[]): P
     return { ...row, city: linked.name };
   });
 }
+
+type LinkedVenueRow = Omit<LinkedCityRow, 'is_public'> & { review_status?: string | null };
+
+/** Venues have no `is_public`: only an approved venue counts as public. Same
+ * guards otherwise (gated, private location, country, accent/case only). */
+export async function withLinkedVenueCityNames<T extends LinkedVenueRow>(rows: T[]): Promise<T[]> {
+  const named = await withLinkedCityNames(
+    rows.map((row) => ({
+      ...row,
+      is_public: row.review_status === 'approved',
+    })),
+  );
+  return named.map((row, i) =>
+    row.city === rows[i].city ? rows[i] : { ...rows[i], city: row.city },
+  );
+}
