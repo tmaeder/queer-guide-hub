@@ -56,7 +56,11 @@ const Wishlists = () => {
   };
 
   if (authLoading || loading) {
-    return <PageContainer><PageLoadingState count={3} variant="list" /></PageContainer>;
+    return (
+      <PageContainer>
+        <PageLoadingState count={3} variant="list" />
+      </PageContainer>
+    );
   }
   if (!user) return null;
 
@@ -69,11 +73,17 @@ const Wishlists = () => {
               {t('wishlists.title', 'Your wishlists')}
             </h1>
             <p className="mt-2 max-w-reading text-muted-foreground">
-              {t('wishlists.description', 'Keep the things you love together, ready to revisit or share.')}
+              {t(
+                'wishlists.description',
+                'Keep the things you love together, ready to revisit or share.',
+              )}
             </p>
           </div>
           <Button asChild variant="outline">
-            <a href="#new-wishlist"><Plus size={16} aria-hidden="true" />{t('wishlists.new', 'New wishlist')}</a>
+            <a href="#new-wishlist">
+              <Plus size={16} aria-hidden="true" />
+              {t('wishlists.new', 'New wishlist')}
+            </a>
           </Button>
         </header>
 
@@ -86,17 +96,21 @@ const Wishlists = () => {
             primaryAction={{ label: 'Browse marketplace', onClick: () => navigate('/marketplace') }}
           />
         ) : (
-          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <ul className="flex flex-wrap gap-4">
             {wishlists.map((w: Wishlist) => {
               const Icon = VISIBILITY_ICON[w.visibility];
               return (
-                <li key={w.id}>
+                <li key={w.id} className="min-w-0 flex-1 basis-80">
                   <LocalizedLink
                     to={`/wishlists/${w.slug}`}
                     className="block h-full rounded-container bg-surface-container p-6 text-inherit no-underline transition-colors hover:bg-muted"
                   >
                     <h2 className="mb-2 break-words font-sans text-title font-bold">{w.title}</h2>
-                    {w.description && <p className="mb-2 line-clamp-2 text-15 text-muted-foreground">{w.description}</p>}
+                    {w.description && (
+                      <p className="mb-2 line-clamp-2 text-15 text-muted-foreground">
+                        {w.description}
+                      </p>
+                    )}
                     <div className="flex items-center justify-between mb-2">
                       <Icon size={14} className="text-muted-foreground" aria-hidden="true" />
                       <span className="text-2xs uppercase tracking-wide text-muted-foreground">
@@ -113,11 +127,21 @@ const Wishlists = () => {
           </ul>
         )}
 
-        <section id="new-wishlist" aria-labelledby="new-wishlist-title" className="mt-8 border-t border-border-hairline pt-6">
+        <section
+          id="new-wishlist"
+          aria-labelledby="new-wishlist-title"
+          className="mt-8 border-t border-border-hairline pt-6"
+        >
           <h2 id="new-wishlist-title" className="font-sans text-title font-bold">
             {t('wishlists.new', 'New wishlist')}
           </h2>
-          <form className="mt-4 max-w-form" onSubmit={(event) => { event.preventDefault(); void handleCreate(); }}>
+          <form
+            className="mt-4 max-w-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void handleCreate();
+            }}
+          >
             <Label htmlFor="wishlist-title">{t('wishlists.name', 'List name')}</Label>
             <div className="mt-2 flex flex-wrap gap-2">
               <Input
