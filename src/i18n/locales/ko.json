@@ -197,7 +197,12 @@
       "adult": "18세 이상입니다. 성인 주제 표시",
       "count": "주제: {{count}}",
       "noMatches": "일치하는 주제가 없습니다. 다른 검색어나 그룹을 선택하세요.",
-      "empty": "아직 공개된 주제가 없습니다. 위의 가이드와 지원 링크를 이용하세요."
+      "empty": "아직 공개된 주제가 없습니다. 위의 가이드와 지원 링크를 이용하세요.",
+      "clearFilters": "필터 지우기",
+      "searchPlaceholder": "제목 또는 요약으로 검색",
+      "jumpToGroup": "주제로 이동",
+      "groupCount_one": "글 {{count}}개",
+      "groupCount_other": "글 {{count}}개"
     },
     "searchAll": "지식 검색",
     "browseSections": "지식 섹션 살펴보기",
@@ -262,7 +267,14 @@
       "browseContinent": "대륙별로 찾기",
       "otherPlaces": "기타 장소",
       "showAllCountries": "{{count}}개 국가 모두 보기"
-    }
+    },
+    "editorial": {
+      "startReading": "어디서 시작할지 찾기",
+      "readNext": "다음 읽을거리",
+      "allTopics": "모든 주제 보기"
+    },
+    "readingLinks": "관련 가이드와 자료",
+    "categoryNavigation": "카테고리 탐색"
   },
   "eventTypes": {
     "party": "파티",
@@ -548,7 +560,12 @@
       "countries": "국가",
       "organizations": "단체",
       "guides": "가이드",
-      "shop": "쇼핑"
+      "shop": "쇼핑",
+      "hotels": "호텔",
+      "festivals": "축제",
+      "landmarks": "명소",
+      "culture": "문화",
+      "groups": "그룹"
     },
     "quickLinks": {
       "places": "장소",
@@ -650,7 +667,13 @@
     "resultsTitle": "검색",
     "sort": {
       "oldestFirst": "오래된 순",
-      "newestFirst": "최신순"
+      "newestFirst": "최신순",
+      "relevance": "관련도",
+      "distance": "거리",
+      "soonest": "가까운 날짜순",
+      "latest": "최신순",
+      "priceLow": "낮은 가격순",
+      "priceHigh": "높은 가격순"
     },
     "retry": "다시 시도",
     "error": "문제가 생겼어요",
@@ -693,7 +716,13 @@
     "unavailableBody": "다시 시도해 주세요.",
     "noFilterResults": "이 필터와 일치하는 결과가 없어요.",
     "adjustFilters": "필터 조정",
-    "orTry": "또는 다음을 시도해 보세요:"
+    "orTry": "또는 다음을 시도해 보세요:",
+    "viewMode": {
+      "list": "목록 보기",
+      "grid": "그리드 보기",
+      "map": "지도 보기",
+      "calendar": "캘린더 보기"
+    }
   },
   "common": {
     "contentInLanguage": "{{lang}}(으)로 표시된 콘텐츠",
@@ -2665,7 +2694,17 @@
     "partOfEdition": "{{name}}의 일부",
     "dateExpected": "{{month}} 예정",
     "festivalBreadcrumb": "축제 및 에디션",
-    "editionBreadcrumb": "{{year}} 에디션"
+    "editionBreadcrumb": "{{year}} 에디션",
+    "state": {
+      "active": "진행 예정",
+      "cancelled": "취소됨",
+      "postponed": "연기됨",
+      "completed": "종료됨",
+      "unconfirmed": "미확정",
+      "soldOut": "매진",
+      "movedOnline": "온라인으로 변경됨",
+      "ended": "종료"
+    }
   },
   "venues": {
     "title": "장소",
@@ -3470,6 +3509,21 @@
       "itemsEmpty": "아직 항목이 없습니다.",
       "itemsEmptyMemberHint": "장소, 이벤트, 상품, 여행에서 '그룹 컬렉션에 추가'를 사용하세요.",
       "remove": "삭제"
+    },
+    "inviteAccept": {
+      "openGroup": "그룹 열기",
+      "members_one": "멤버 {{count}}명",
+      "members_other": "멤버 {{count}}명",
+      "browse": "그룹 둘러보기",
+      "private": "비공개 그룹",
+      "joining": "가입하는 중…",
+      "signIn": "로그인하고 가입하기",
+      "alreadyTitle": "이미 이 그룹에 있습니다",
+      "usedTitle": "이미 사용된 초대입니다",
+      "expiredTitle": "더 이상 유효하지 않은 초대입니다",
+      "expiredDescription": "초대한 사람에게 새 링크를 요청하거나 다른 그룹을 둘러보세요.",
+      "invitedBy": "{{name}}님이 초대했습니다",
+      "accept": "초대 수락"
     }
   },
   "messaging": {
@@ -3987,6 +4041,15 @@
     "registration": {
       "cta": "무료 계정 만들기",
       "benefit": "장소와 이벤트를 저장하고 다음 여행을 계획하세요."
+    },
+    "region": {
+      "near": "{{city}} 근처"
+    },
+    "cities": {
+      "empty": "지금은 이용할 수 있는 도시 가이드가 없습니다."
+    },
+    "sectionError": {
+      "title": "이 섹션을 불러오지 못했습니다"
     }
   },
   "header": {
@@ -4206,7 +4269,11 @@
         "title": "필터와 일치하는 장소가 없어요",
         "body": "더 많은 결과를 보려면 필터나 검색을 조정해 보세요."
       },
-      "sortRelevance": "맞춤"
+      "sortRelevance": "맞춤",
+      "nearMe": "내 근처",
+      "recentlyAdded": "최근 추가순",
+      "sortBy": "장소 정렬",
+      "sortNearest": "가까운 순"
     },
     "venueDetail": {
       "loadFailed": "장소 상세 정보를 불러올 수 없어요.",
@@ -4234,7 +4301,10 @@
       "accessibility": "접근성",
       "linkCopied": "링크를 복사했습니다",
       "linkCopiedDesc": "장소 링크를 클립보드에 복사했습니다",
-      "share": "공유"
+      "share": "공유",
+      "notFoundTitle": "장소를 찾을 수 없음",
+      "notFoundBody": "이 URL에 해당하는 장소가 없습니다. 삭제되었거나 링크가 잘못되었을 수 있습니다.",
+      "didYouMean": "혹시 이것을 찾으셨나요"
     },
     "events": {
       "title": "이벤트",
@@ -4387,7 +4457,9 @@
       "resultsNearOfTotal_one": "{{city}} 근처 이벤트 {{total}}개 중 {{count}}개 표시",
       "resultsNearOfTotal_other": "{{city}} 근처 이벤트 {{total}}개 중 {{count}}개 표시",
       "resultsCountOfTotal_one": "이벤트 {{total}}개 중 {{count}}개 표시",
-      "resultsCountOfTotal_other": "이벤트 {{total}}개 중 {{count}}개 표시"
+      "resultsCountOfTotal_other": "이벤트 {{total}}개 중 {{count}}개 표시",
+      "resultCount_one": "이벤트 {{count}}개를 찾았습니다",
+      "resultCount_other": "이벤트 {{count}}개를 찾았습니다"
     },
     "eventDetail": {
       "loadFailed": "이벤트 상세 정보를 불러올 수 없어요.",
@@ -4867,6 +4939,14 @@
       "meta": {
         "title": "LGBTQ+ 여행 계획: 퀴어 여행 플래너 | Queer Guide",
         "description": "실제 이벤트, 장소, 숙소, 교통을 담은 퀴어 여행 패키지. 일정의 하루하루를 직접 계획하세요."
+      },
+      "airports": {
+        "label": "공항",
+        "results": "공항",
+        "loading": "공항 검색 중…",
+        "error": "공항을 불러오지 못했습니다. 검색어를 바꿔 다시 시도하세요.",
+        "empty": "공항을 찾을 수 없습니다. 도시나 공항 코드를 입력해 보세요.",
+        "choose": "제안에서 공항을 선택하세요."
       }
     },
     "marketplace": {
@@ -4880,7 +4960,8 @@
       "signInFavorites": "즐겨찾기를 저장하려면 로그인하세요.",
       "loadError": "마켓플레이스를 불러오는 중 문제가 생겼어요. 다시 시도해 주세요.",
       "emptyFiltersTitle": "이 필터에 맞는 상품이 없어요.",
-      "emptyFiltersDescription": "필터를 지우거나 검색 범위를 넓혀 보세요."
+      "emptyFiltersDescription": "필터를 지우거나 검색 범위를 넓혀 보세요.",
+      "browseCategories": "카테고리 보기"
     },
     "marketplaceDetail": {
       "notFound": "항목을 찾을 수 없음",
@@ -5158,7 +5239,9 @@
         "subtitle": "퀴어 그룹을 찾고, 모임에 참여하거나 직접 시작하세요.",
         "meetup": "다음 그룹 모임",
         "meetupError": "그룹 모임을 불러오지 못했습니다.",
-        "retry": "다시 시도"
+        "retry": "다시 시도",
+        "memberCount_one": "멤버 {{count}}명",
+        "memberCount_other": "멤버 {{count}}명"
       },
       "searchPlaceholder": "그룹 검색",
       "noMatchTitle": "검색과 일치하는 그룹이 없습니다",
@@ -5216,7 +5299,11 @@
         "created": "{{date}} 생성",
         "leaving": "탈퇴하는 중…",
         "leave": "그룹 탈퇴",
-        "manage": "그룹 관리"
+        "manage": "그룹 관리",
+        "retry": "다시 시도",
+        "nextMeetup": "다음 모임",
+        "meetupError": "그룹 모임을 불러오지 못했습니다.",
+        "meetupDetails": "모임 세부 정보"
       },
       "sections": "그룹 섹션",
       "aboutTab": "소개",
@@ -5263,7 +5350,13 @@
       "loadMore": "더 불러오기",
       "errorTitle": "피드를 불러올 수 없어요",
       "errorDescription": "커뮤니티 글을 불러오는 중 문제가 생겼어요. 연결을 확인하고 다시 시도해 주세요.",
-      "eyebrow": "커뮤니티"
+      "eyebrow": "커뮤니티",
+      "findGroups": "그룹 찾기",
+      "following": "팔로잉",
+      "groups": "그룹",
+      "groupsEmptyTitle": "내 그룹에 아직 게시물이 없습니다.",
+      "groupsEmptyDescription": "가입한 그룹의 게시물이 여기에 표시됩니다.",
+      "openInGroup": "그룹에서 열기"
     },
     "notFound": {
       "title": "페이지를 찾을 수 없음",
@@ -5341,7 +5434,9 @@
       "signedOutEmptyBody": "회원 프로필은 로그인하면 볼 수 있습니다.",
       "ageFilterHint": "프로필에 나이를 표시한 회원만 표시됩니다.",
       "genderFilterHint": "회원님에게 성별을 공개한 회원만 표시됩니다.",
-      "interestFilterHint": "이 중 하나를 고르고 관심사를 공개한 회원."
+      "interestFilterHint": "이 중 하나를 고르고 관심사를 공개한 회원.",
+      "loadErrorTitle": "회원을 불러오지 못했습니다.",
+      "loadErrorBody": "잠시 후 다시 시도하세요."
     },
     "friends": {
       "eyebrow": "커뮤니티",
@@ -5407,7 +5502,13 @@
       "nearbyEvent": "근처 이벤트 1개",
       "nearbyEvents": "근처 이벤트 {{count}}개",
       "nearbyStay": "근처 숙소 1곳",
-      "nearbyStays": "근처 숙소 {{count}}곳"
+      "nearbyStays": "근처 숙소 {{count}}곳",
+      "orgNotFoundTitle": "단체를 찾을 수 없음",
+      "orgNotFoundBody": "이 URL에 해당하는 단체가 없습니다. 삭제되었거나 링크가 잘못되었을 수 있습니다.",
+      "backToSearch": "검색으로 돌아가기",
+      "roleOrganizer": "주최자",
+      "roleCommunity": "커뮤니티",
+      "roleVenue": "실제 장소"
     },
     "professions": {
       "notFound": "직업을 찾을 수 없습니다",
@@ -5430,6 +5531,12 @@
       "birthplaces": "기록된 출생지",
       "ageRange": "연령 범위",
       "ageAtDeath": "확인된 경우 사망 시 나이"
+    },
+    "nav": {
+      "feed": "피드"
+    },
+    "goingOut": {
+      "titleCity": "{{city}} 나들이"
     }
   },
   "settings": {
@@ -6932,6 +7039,26 @@
       "moreTypes": "더 많은 이벤트 유형",
       "until": "종료",
       "moreTypesCount": "{{count}}가지 유형 더"
+    },
+    "compare": {
+      "back": "여행",
+      "row": {
+        "country": "국가",
+        "language": "언어",
+        "currency": "통화",
+        "timezone": "시간대",
+        "airport": "공항",
+        "population": "인구",
+        "label": "항목"
+      },
+      "title": "도시 비교",
+      "pickA": "첫 번째 도시",
+      "pickB": "두 번째 도시",
+      "swap": "바꾸기",
+      "hint": {
+        "one": "비교할 두 번째 도시를 선택하세요.",
+        "zero": "두 도시를 선택해 나란히 비교하세요."
+      }
     }
   },
   "pride": {
@@ -11392,6 +11519,67 @@
     "partOf": "{{name}}의 일부",
     "facet": {
       "label": "기념일"
+    },
+    "news": "관련 뉴스",
+    "submit": "이벤트 등록하기",
+    "kind": {
+      "day": "기념일",
+      "month": "기념의 달",
+      "memorial": "추모의 날"
+    },
+    "index": {
+      "loadFailed": "지금은 이 목록을 불러올 수 없습니다.",
+      "next": "다음 기념일",
+      "count_one": "{{year}}년 이벤트 {{count}}개",
+      "count_other": "{{year}}년 이벤트 {{count}}개",
+      "metaTitle": "LGBTQ+ 기념일",
+      "title": "기념일"
+    },
+    "pastCities_one": "도시 {{count}}곳",
+    "pastCities_other": "도시 {{count}}곳",
+    "pastEvents_one": "이벤트 {{count}}개",
+    "pastEvents_other": "이벤트 {{count}}개",
+    "pastYears": "지난 해",
+    "inDays_one": "{{count}}일 후",
+    "inDays_other": "{{count}}일 후",
+    "thisYear": "{{year}}년 이벤트",
+    "lastTime": "{{year}}년 이벤트",
+    "loadError": "이벤트를 불러오지 못했습니다.",
+    "empty": "{{year}}년 이벤트가 아직 없습니다.",
+    "unknownCountry": "장소 정보 없음",
+    "notFound": "기념일을 찾을 수 없음",
+    "home": {
+      "allEvents_one": "이벤트 {{count}}개 모두 보기",
+      "allEvents_other": "이벤트 {{count}}개 모두 보기"
+    },
+    "calendar": {
+      "retry": "다시 시도",
+      "history": "퀴어 역사",
+      "events": "이벤트 찾기",
+      "loading": "기념일을 불러오는 중",
+      "empty": "아직 등록된 기념일이 없습니다.",
+      "nextHint": "현재 및 다가오는 기념일을 가까운 순으로 표시합니다.",
+      "title": "한 해의 기념일",
+      "count_one": "기념일 {{count}}개",
+      "count_other": "기념일 {{count}}개",
+      "months": "월로 이동",
+      "regionalNote": "일부 날짜는 국가마다 다릅니다. 캘린더에는 지역별 날짜가 표시되며, 각 기념일을 열면 다음 날짜와 역사, 관련 이벤트를 볼 수 있습니다."
+    },
+    "guide": {
+      "sections": "이 페이지의 내용",
+      "newTab": "(새 탭에서 열림)",
+      "loadFailed": "지금은 이 가이드를 불러올 수 없습니다.",
+      "meaning": "의미와 역사",
+      "events": "이벤트와 모임",
+      "back": "모든 기념일",
+      "dates": "날짜와 행사",
+      "datesFailed": "날짜를 불러오지 못했습니다. 페이지를 새로 고치세요.",
+      "noDates": "다음 날짜가 아직 등록되지 않았습니다.",
+      "resources": "관련 읽을거리와 출처",
+      "organizations": "커뮤니티 단체",
+      "calendar": "기념일 캘린더",
+      "sources": "출처 및 더 읽을거리",
+      "browseEvents": "관련 이벤트 보기"
     }
   }
 }

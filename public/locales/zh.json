@@ -197,7 +197,12 @@
       "adult": "我已满18岁. 显示成人主题",
       "count": "主题：{{count}}",
       "noMatches": "没有匹配的主题，请更换搜索词或分组。",
-      "empty": "此处暂无已发布的主题，请查看上方的指南与支持链接。"
+      "empty": "此处暂无已发布的主题，请查看上方的指南与支持链接。",
+      "clearFilters": "清除筛选",
+      "searchPlaceholder": "按标题或摘要搜索",
+      "jumpToGroup": "跳转到主题",
+      "groupCount_one": "{{count}} 篇文章",
+      "groupCount_other": "{{count}} 篇文章"
     },
     "searchAll": "搜索知识",
     "browseSections": "浏览知识版块",
@@ -262,7 +267,14 @@
       "browseContinent": "按大洲浏览",
       "otherPlaces": "其他地点",
       "showAllCountries": "显示全部 {{count}} 个国家"
-    }
+    },
+    "editorial": {
+      "startReading": "从哪里开始",
+      "readNext": "接下来阅读",
+      "allTopics": "浏览所有主题"
+    },
+    "readingLinks": "相关指南与资源",
+    "categoryNavigation": "分类导航"
   },
   "eventTypes": {
     "party": "派对",
@@ -548,7 +560,12 @@
       "countries": "国家",
       "organizations": "组织",
       "guides": "指南",
-      "shop": "商店"
+      "shop": "商店",
+      "hotels": "酒店",
+      "festivals": "节庆",
+      "landmarks": "地标",
+      "culture": "文化",
+      "groups": "群组"
     },
     "quickLinks": {
       "places": "地点",
@@ -650,7 +667,13 @@
     "resultsTitle": "搜索",
     "sort": {
       "oldestFirst": "最早优先",
-      "newestFirst": "最新优先"
+      "newestFirst": "最新优先",
+      "relevance": "相关度",
+      "distance": "距离",
+      "soonest": "最早",
+      "latest": "最新",
+      "priceLow": "价格从低到高",
+      "priceHigh": "价格从高到低"
     },
     "retry": "重试",
     "error": "出现了问题",
@@ -693,7 +716,13 @@
     "unavailableBody": "请重试。",
     "noFilterResults": "没有符合这些筛选条件的结果。",
     "adjustFilters": "调整筛选",
-    "orTry": "或试试以下内容："
+    "orTry": "或试试以下内容：",
+    "viewMode": {
+      "list": "列表视图",
+      "grid": "网格视图",
+      "map": "地图视图",
+      "calendar": "日历视图"
+    }
   },
   "common": {
     "contentInLanguage": "语言：{{lang}}",
@@ -2665,7 +2694,17 @@
     "partOfEdition": "属于：{{name}}",
     "dateExpected": "预计{{month}}",
     "festivalBreadcrumb": "节庆与届次",
-    "editionBreadcrumb": "{{year}} 年届"
+    "editionBreadcrumb": "{{year}} 年届",
+    "state": {
+      "active": "有效",
+      "cancelled": "已取消",
+      "postponed": "已延期",
+      "completed": "已结束",
+      "unconfirmed": "未确认",
+      "soldOut": "已售罄",
+      "movedOnline": "改为线上",
+      "ended": "已结束"
+    }
   },
   "venues": {
     "title": "场所",
@@ -3470,6 +3509,21 @@
       "itemsEmpty": "还没有条目。",
       "itemsEmptyMemberHint": "在任意场所、活动、商品或行程上使用“添加到小组收藏夹”。",
       "remove": "移除"
+    },
+    "inviteAccept": {
+      "openGroup": "打开群组",
+      "members_one": "{{count}} 位成员",
+      "members_other": "{{count}} 位成员",
+      "browse": "浏览群组",
+      "private": "私密群组",
+      "joining": "正在加入…",
+      "signIn": "登录后加入",
+      "alreadyTitle": "您已在此群组中",
+      "usedTitle": "此邀请已被使用",
+      "expiredTitle": "此邀请已失效",
+      "expiredDescription": "请让邀请您的人发送新链接，或浏览其他群组。",
+      "invitedBy": "{{name}}邀请您加入",
+      "accept": "接受邀请"
     }
   },
   "messaging": {
@@ -3987,6 +4041,15 @@
     "registration": {
       "cta": "创建免费账户",
       "benefit": "收藏场所和活动，规划下一次旅行。"
+    },
+    "region": {
+      "near": "{{city}}附近"
+    },
+    "cities": {
+      "empty": "目前没有可用的城市指南。"
+    },
+    "sectionError": {
+      "title": "此部分无法加载"
     }
   },
   "header": {
@@ -4206,7 +4269,11 @@
         "title": "没有匹配筛选条件的场地",
         "body": "尝试调整筛选条件或搜索以查看更多结果。"
       },
-      "sortRelevance": "为你"
+      "sortRelevance": "为你",
+      "nearMe": "附近",
+      "recentlyAdded": "最近添加",
+      "sortBy": "场所排序",
+      "sortNearest": "距离最近"
     },
     "venueDetail": {
       "loadFailed": "无法加载场所详情。",
@@ -4234,7 +4301,10 @@
       "accessibility": "无障碍",
       "linkCopied": "链接已复制",
       "linkCopiedDesc": "场所链接已复制到剪贴板",
-      "share": "分享"
+      "share": "分享",
+      "notFoundTitle": "未找到场所",
+      "notFoundBody": "没有与此网址对应的场所。它可能已被移除，或链接有误。",
+      "didYouMean": "您是不是要找"
     },
     "events": {
       "title": "活动",
@@ -4387,7 +4457,9 @@
       "resultsNearOfTotal_one": "{{city}}附近的活动：显示 {{count}} / {{total}}",
       "resultsNearOfTotal_other": "{{city}}附近的活动：显示 {{count}} / {{total}}",
       "resultsCountOfTotal_one": "显示 {{count}} / {{total}} 个活动",
-      "resultsCountOfTotal_other": "显示 {{count}} / {{total}} 个活动"
+      "resultsCountOfTotal_other": "显示 {{count}} / {{total}} 个活动",
+      "resultCount_one": "找到 {{count}} 场活动",
+      "resultCount_other": "找到 {{count}} 场活动"
     },
     "eventDetail": {
       "loadFailed": "无法加载活动详情。",
@@ -4867,6 +4939,14 @@
       "meta": {
         "title": "规划 LGBTQ+ 旅行: 酷儿旅行规划 | Queer Guide",
         "description": "包含真实活动、场所、住宿和交通的酷儿旅行套餐，再自行安排行程的每一天。"
+      },
+      "airports": {
+        "label": "机场",
+        "results": "机场",
+        "loading": "正在搜索机场…",
+        "error": "无法加载机场。请修改搜索后重试。",
+        "empty": "未找到机场。请尝试城市名或机场代码。",
+        "choose": "请从建议中选择机场。"
       }
     },
     "marketplace": {
@@ -4880,7 +4960,8 @@
       "signInFavorites": "请登录以保存收藏。",
       "loadError": "加载市集时出错。请重试。",
       "emptyFiltersTitle": "没有符合筛选条件的商品。",
-      "emptyFiltersDescription": "请清除筛选或扩大搜索范围。"
+      "emptyFiltersDescription": "请清除筛选或扩大搜索范围。",
+      "browseCategories": "浏览分类"
     },
     "marketplaceDetail": {
       "notFound": "未找到商品",
@@ -5158,7 +5239,9 @@
         "subtitle": "找到一个酷儿群组，参加聚会，或者自己发起一个。",
         "meetup": "下一次群组聚会",
         "meetupError": "无法加载群组聚会。",
-        "retry": "重试"
+        "retry": "重试",
+        "memberCount_one": "{{count}} 位成员",
+        "memberCount_other": "{{count}} 位成员"
       },
       "searchPlaceholder": "搜索群组",
       "noMatchTitle": "没有符合搜索的群组",
@@ -5216,7 +5299,11 @@
         "created": "创建于 {{date}}",
         "leaving": "正在退出…",
         "leave": "退出小组",
-        "manage": "管理小组"
+        "manage": "管理小组",
+        "retry": "重试",
+        "nextMeetup": "下次聚会",
+        "meetupError": "无法加载群组聚会。",
+        "meetupDetails": "聚会详情"
       },
       "sections": "小组板块",
       "aboutTab": "简介",
@@ -5263,7 +5350,13 @@
       "loadMore": "加载更多",
       "errorTitle": "无法加载动态",
       "errorDescription": "加载社群帖子时出了点问题。请检查网络连接后重试。",
-      "eyebrow": "社区"
+      "eyebrow": "社区",
+      "findGroups": "查找群组",
+      "following": "已关注",
+      "groups": "群组",
+      "groupsEmptyTitle": "您的群组中还没有帖子。",
+      "groupsEmptyDescription": "您加入的群组的帖子会显示在这里。",
+      "openInGroup": "在群组中打开"
     },
     "notFound": {
       "title": "页面未找到",
@@ -5341,7 +5434,9 @@
       "signedOutEmptyBody": "登录后即可查看成员资料。",
       "ageFilterHint": "只显示在个人资料中公开年龄的成员。",
       "genderFilterHint": "只显示向你公开性别的成员。",
-      "interestFilterHint": "选择了其中任意一项并公开兴趣的成员。"
+      "interestFilterHint": "选择了其中任意一项并公开兴趣的成员。",
+      "loadErrorTitle": "无法加载成员。",
+      "loadErrorBody": "请稍后重试。"
     },
     "friends": {
       "eyebrow": "社区",
@@ -5407,7 +5502,13 @@
       "nearbyEvent": "附近 1 个活动",
       "nearbyEvents": "附近 {{count}} 个活动",
       "nearbyStay": "附近 1 处住宿",
-      "nearbyStays": "附近 {{count}} 处住宿"
+      "nearbyStays": "附近 {{count}} 处住宿",
+      "orgNotFoundTitle": "未找到组织",
+      "orgNotFoundBody": "没有与此网址对应的组织。它可能已被移除，或链接有误。",
+      "backToSearch": "返回搜索",
+      "roleOrganizer": "主办方",
+      "roleCommunity": "社群",
+      "roleVenue": "实体场所"
     },
     "professions": {
       "notFound": "未找到该职业",
@@ -5430,6 +5531,12 @@
       "birthplaces": "已记录的出生地",
       "ageRange": "年龄范围",
       "ageAtDeath": "已知的去世年龄"
+    },
+    "nav": {
+      "feed": "动态"
+    },
+    "goingOut": {
+      "titleCity": "{{city}}外出指南"
     }
   },
   "settings": {
@@ -6932,6 +7039,26 @@
       "moreTypes": "更多活动类型",
       "until": "截至",
       "moreTypesCount": "另有 {{count}} 种类型"
+    },
+    "compare": {
+      "back": "旅行",
+      "row": {
+        "country": "国家",
+        "language": "语言",
+        "currency": "货币",
+        "timezone": "时区",
+        "airport": "机场",
+        "population": "人口",
+        "label": "项目"
+      },
+      "title": "比较城市",
+      "pickA": "第一个城市",
+      "pickB": "第二个城市",
+      "swap": "交换",
+      "hint": {
+        "one": "请选择第二个城市进行比较。",
+        "zero": "选择两个城市进行并排比较。"
+      }
     }
   },
   "pride": {
@@ -11392,6 +11519,67 @@
     "partOf": "属于：{{name}}",
     "facet": {
       "label": "主题纪念日"
+    },
+    "news": "相关新闻",
+    "submit": "提交活动",
+    "kind": {
+      "day": "主题纪念日",
+      "month": "主题纪念月",
+      "memorial": "悼念日"
+    },
+    "index": {
+      "loadFailed": "暂时无法加载此列表。",
+      "next": "接下来",
+      "count_one": "{{year}} 年有 {{count}} 场活动",
+      "count_other": "{{year}} 年有 {{count}} 场活动",
+      "metaTitle": "LGBTQ+ 主题日与纪念日",
+      "title": "主题日与纪念日"
+    },
+    "pastCities_one": "{{count}} 座城市",
+    "pastCities_other": "{{count}} 座城市",
+    "pastEvents_one": "{{count}} 场活动",
+    "pastEvents_other": "{{count}} 场活动",
+    "pastYears": "往年",
+    "inDays_one": "{{count}} 天后",
+    "inDays_other": "{{count}} 天后",
+    "thisYear": "{{year}} 年活动",
+    "lastTime": "{{year}} 年活动",
+    "loadError": "无法加载活动。",
+    "empty": "{{year}} 年暂无活动。",
+    "unknownCountry": "未注明地点",
+    "notFound": "未找到该纪念日",
+    "home": {
+      "allEvents_one": "全部 {{count}} 场活动",
+      "allEvents_other": "全部 {{count}} 场活动"
+    },
+    "calendar": {
+      "retry": "重试",
+      "history": "酷儿历史",
+      "events": "查找活动",
+      "loading": "正在加载主题日",
+      "empty": "暂无主题日。",
+      "nextHint": "当前及即将到来的纪念日，按时间先后排列。",
+      "title": "全年一览",
+      "count_one": "{{count}} 个纪念日",
+      "count_other": "{{count}} 个纪念日",
+      "months": "跳转到月份",
+      "regionalNote": "部分日期因国家而异。日历会显示各地区的日期；打开某个纪念日可查看接下来的日期、历史和相关活动。"
+    },
+    "guide": {
+      "sections": "本页内容",
+      "newTab": "（在新标签页中打开）",
+      "loadFailed": "暂时无法加载此指南。",
+      "meaning": "意义与历史",
+      "events": "活动与聚会",
+      "back": "所有主题日",
+      "dates": "日期",
+      "datesFailed": "无法加载日期，请刷新页面。",
+      "noDates": "下一次日期尚未列出。",
+      "resources": "相关阅读与来源",
+      "organizations": "社群组织",
+      "calendar": "主题日日历",
+      "sources": "来源与延伸阅读",
+      "browseEvents": "浏览相关活动"
     }
   }
 }
