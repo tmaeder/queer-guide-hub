@@ -142,8 +142,14 @@ it('retains the three already-applied legacy-region regressions in a disposable 
     await db.exec(migration('20261231095320_keep_verified_city_state_replays'));
     await db.exec(migration('20261231100807_guard_verified_local_city_names'));
     await db.exec(migration('20261231102937_guard_verified_capital_region_replays'));
+    await db.exec(migration('20261231104055_normalize_verified_replay_labels'));
     const labelReplay = fixture('verified_local_name');
     await db.exec(labelReplay);
+    const normalizedReplay = labelReplay
+      .replace('verified_local_name_199', 'verified_normalized_labels')
+      .replace("1,'Old','Region',10,20", "1,'old','region',10,20")
+      .replace("set city='Old';", "set city='  OLD ',state=' region ';");
+    await db.exec(normalizedReplay);
     const splitGroup = labelReplay
       .replace("'venue' entity_type,2 entity_id", "'city' entity_type,3 entity_id")
       .replace(
