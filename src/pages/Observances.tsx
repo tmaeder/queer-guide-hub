@@ -110,7 +110,7 @@ export default function Observances() {
             photo={KNOWLEDGE_SECTION_PHOTOS.days}
             primary={{
               to: '#observances-calendar',
-              label: t('knowledge.editorial.days.calendar', 'Explore the calendar'),
+              label: t('knowledge.editorial.days.calendar', 'View the calendar'),
             }}
             secondary={{
               to: '#days-explore',
@@ -124,7 +124,7 @@ export default function Observances() {
           links={[
             {
               to: '#observances-calendar',
-              label: t('knowledge.editorial.days.calendar', 'Explore the calendar'),
+              label: t('knowledge.editorial.days.calendar', 'View the calendar'),
             },
             {
               to: '#days-explore',

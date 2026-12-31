@@ -88,7 +88,7 @@ export function KnowledgeCategoryReading({
             id="category-subjects-heading"
             className="mb-6 font-sans font-bold tracking-tight text-headline leading-tight md:text-display"
           >
-            {t('knowledge.editorial.explore', 'Explore by subject')}
+            {t('knowledge.editorial.explore', 'Browse by subject')}
           </h2>
           <div ref={packPhotoGrid} className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {groups.map(({ category, articles }) => (

@@ -345,7 +345,7 @@ export default function ObservanceDetail() {
             >
               <div className="knowledge-bento-panel">
                 <h3 className="text-title font-bold">
-                  {t('observances.guide.explore', 'Explore the connections')}
+                  {t('observances.guide.explore', 'See the connections')}
                 </h3>
                 <ul className="m-0 mt-4 list-none p-0 text-15">
                   {obs.tag && (
