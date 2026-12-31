@@ -42,8 +42,10 @@ export function ContentListGallery({
     );
   }
 
+  const single = items.length === 1;
   return (
     <div
+      data-flexible-columns=""
       ref={packPhotoGrid}
       className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4"
     >
@@ -65,7 +67,7 @@ export function ContentListGallery({
             key={key}
             // Phones: a compact thumbnail-left row. One full-width 140px image
             // per record made a 50-row page a long photo scroll.
-            className={`relative flex self-start border rounded-container overflow-hidden transition-colors hover:bg-muted/40 sm:block ${
+            className={`relative flex self-start border rounded-container overflow-hidden transition-colors hover:bg-muted/40 ${single ? 'items-center' : 'sm:block'} ${
               isSelected ? 'border-primary' : 'border-border'
             }`}
           >
@@ -80,12 +82,10 @@ export function ContentListGallery({
               onClick={() => onEdit(item.contentType, item.id)}
             />
 
-            <div
-              className={`pointer-events-none w-24 shrink-0 self-center overflow-hidden sm:block sm:w-full ${
-                imageUrl ? '' : 'hidden'
-              }`}
-            >
-              {imageUrl ? (
+            {imageUrl && (
+              <div
+                className={`pointer-events-none w-24 shrink-0 self-center overflow-hidden ${single ? 'sm:w-40' : 'sm:w-full'}`}
+              >
                 <Image
                   src={imageUrl}
                   alt=""
@@ -93,14 +93,8 @@ export function ContentListGallery({
                   rounded="none"
                   className="max-h-[70svh]"
                 />
-              ) : (
-                <div className="flex h-24 w-full items-center justify-center bg-muted">
-                  {config?.icon ? (
-                    <config.icon size={28} className="text-muted-foreground/50" />
-                  ) : null}
-                </div>
-              )}
-            </div>
+              </div>
+            )}
 
             <div className="relative z-10 flex min-w-0 flex-1 items-start gap-2 p-4 pointer-events-none">
               <Checkbox
@@ -109,6 +103,9 @@ export function ContentListGallery({
                 checked={isSelected}
                 onCheckedChange={() => toggleSelect(key)}
               />
+              {!imageUrl && config?.icon && (
+                <config.icon size={18} className="hidden shrink-0 text-muted-foreground sm:block" />
+              )}
               <div className="min-w-0">
                 <p className="text-sm font-semibold leading-tight line-clamp-2">{item.title}</p>
                 {item.description && (

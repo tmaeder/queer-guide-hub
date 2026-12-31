@@ -1,3 +1,4 @@
+import { directoryRoute, directoryName } from '../scripts/ci/directory-fixture-routes.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
 // Inlined rather than shared: every spec in this directory carries its own
@@ -29,18 +30,26 @@ const ROUTES = [
   // Venue and event joined the singles after the geo three. The venue is one
   // of the 626 (2.7%) that actually have opening hours, so its OWNER module
   // renders; pick another and the `hours` section is legitimately absent.
-  { path: '/venues/scum-and-villainy-cantina', name: 'Scum & Villainy', eyebrow: /Venue/ },
+  {
+    path: directoryRoute('/venues/scum-and-villainy-cantina'),
+    name: directoryName('Scum & Villainy'),
+    eyebrow: /Venue/,
+  },
   // The SPARSE venue, deliberately. Without a thin record in this list the
   // empty-section test above passes vacuously — every rich page fills its
   // sections. Lehighton has no hours, no amenities and no organisation, so it
   // is the page that exposed the empty "Access" heading.
-  { path: '/venues/lehighton', name: 'Lehighton', eyebrow: /Venue/ },
+  { path: directoryRoute('/venues/lehighton'), name: directoryName('Lehighton'), eyebrow: /Venue/ },
   // Organisations moved onto the same single as venues. DeMask is both — an
   // organisation (seller) that runs one venue — so the pair below is the case
   // the unified layout exists for: the same frame from either side.
-  { path: '/organizations/demask', name: 'DeMask', eyebrow: /Organization/ },
+  {
+    path: directoryRoute('/organizations/demask'),
+    name: directoryName('DeMask'),
+    eyebrow: /Organization/,
+  },
   // The venue row is spelled "Demask", the organisation "DeMask".
-  { path: '/venues/demask', name: 'Demask', eyebrow: /Venue/ },
+  { path: directoryRoute('/venues/demask'), name: directoryName('Demask'), eyebrow: /Venue/ },
   { path: '/events/kaohsiung-pride-2027', name: 'Kaohsiung Pride', eyebrow: /Event/ },
   // A genuinely PAST event, for the same reason `/venues/lehighton` is above:
   // without one the empty-section test never sees the state that 99.2% of the
@@ -238,7 +247,10 @@ for (const route of ROUTES) {
   });
 }
 
-for (const path of ['/venues/scum-and-villainy-cantina', '/organizations/demask']) {
+for (const path of [
+  directoryRoute('/venues/scum-and-villainy-cantina'),
+  directoryRoute('/organizations/demask'),
+]) {
   test(`${path} keeps desktop section navigation without sidebar cards`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await open(page, path);

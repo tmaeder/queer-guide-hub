@@ -73,6 +73,19 @@ const at = (path: string) => {
 };
 
 describe('AdminSidebar', () => {
+  it('uses the public event bullet without changing the link name', () => {
+    const items = adminNavSections[0].items;
+    items.push({ id: 'events', label: 'Events', route: '/admin/content/events', icon: Box });
+    try {
+      at('/admin/content/events');
+      const link = screen.getByRole('link', { name: 'Events' });
+      expect(link).toHaveAttribute('aria-current', 'page');
+      expect(link.querySelector('.bg-track-blue')).toHaveAttribute('aria-hidden', 'true');
+    } finally {
+      items.pop();
+    }
+  });
+
   it('opens standalone Marketing directly without a second navigation toggle', () => {
     adminNavSections.push({
       id: 'marketing',
@@ -217,7 +230,8 @@ describe('AdminSidebar', () => {
     ]);
     const itemGroup = screen.getByRole('link', { name: 'Item' }).parentElement?.parentElement;
     const trashGroup = screen.getByRole('link', { name: 'Trash' }).parentElement?.parentElement;
-    const feedbackGroup = screen.getByRole('link', { name: 'Feedback' }).parentElement?.parentElement;
+    const feedbackGroup = screen.getByRole('link', { name: 'Feedback' }).parentElement
+      ?.parentElement;
     expect(trashGroup).toBeTruthy();
     expect(trashGroup).toBe(feedbackGroup);
     expect(trashGroup).not.toBe(itemGroup);

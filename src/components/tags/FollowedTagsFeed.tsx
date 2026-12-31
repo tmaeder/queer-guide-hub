@@ -1,3 +1,4 @@
+import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -72,7 +73,7 @@ export function FollowedTagsFeed({ className }: { className?: string }) {
       </div>
 
       {feed.length > 0 && (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div ref={packPhotoGrid} className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {feed.map((item) => {
             const href = hrefForEntity({ type: item.type, slug: item.slug, title: item.title });
             const fallback = getFallbackImage(fallbackTheme(item.type), item.id);

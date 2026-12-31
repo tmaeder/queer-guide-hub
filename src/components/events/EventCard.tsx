@@ -94,7 +94,7 @@ export const EventCard = memo(function EventCard({
       { start_date: activeTrip.start_date, end_date: activeTrip.end_date },
     );
   const isPast = !!event && new Date(event.end_date ?? event.start_date) < new Date();
-  const status = event && eventStateLabel(event);
+  const status = event && eventStateLabel(event, t);
   const resolvedImage = resolveEntityImage('event', event ?? null).url;
 
   const priceDisplay = formatEventPrice(event);
@@ -134,8 +134,8 @@ export const EventCard = memo(function EventCard({
       {loading || !event ? (
         <PageLoadingState count={1} />
       ) : (
-        <CardHoverEffect>
-          <Card hoverable="group" className="overflow-hidden">
+        <CardHoverEffect className="h-full">
+          <Card hoverable="group" className="h-full overflow-hidden">
             <Image
               src={resolvedImage}
               alt={title}

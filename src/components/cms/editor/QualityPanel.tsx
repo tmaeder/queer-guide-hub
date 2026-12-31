@@ -1,3 +1,4 @@
+import { useRelevance } from '@/components/cms/useRelevance';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Gauge, RotateCcw, Check, CornerDownRight } from '@/components/icons';
@@ -52,6 +53,9 @@ export function QualityPanel({
     refetchInterval: (q) => (q.state.data?.state === 'pending' ? 5000 : 30000),
     retry: false,
   });
+  const relevance = useRelevance([
+    { contentType: table ?? contentType, id: recordId ?? '', updatedAt: query.data?.version },
+  ]);
   const row = query.data;
   const result = row?.output;
   const run = useCallback(
@@ -126,6 +130,7 @@ export function QualityPanel({
 
   return (
     <div className="flex flex-col gap-2">
+      {recordId && relevance(table ?? contentType, recordId)}
       {/* Score + run control */}
       <div className="flex items-center gap-2">
         {typeof score === 'number' ? (

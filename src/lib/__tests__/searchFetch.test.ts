@@ -224,8 +224,8 @@ describe('searchFetch', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('exports message', () => {
-    expect(SEARCH_UNAVAILABLE_MESSAGE).toBeTruthy();
+  it('exports a neutral unavailable message without claiming that a report was delivered', () => {
+    expect(SEARCH_UNAVAILABLE_MESSAGE).toBe('Search is temporarily unavailable. Please try again.');
   });
   it('SearchFetchException carries detail', () => {
     const e = new SearchFetchException({ kind: 'timeout', message: 'too slow' });
