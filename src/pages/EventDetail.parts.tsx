@@ -1480,7 +1480,8 @@ export function EventWhere({ event, venueRef, onOrganizerClick, sailing }: Where
                 >
                   {event.organizer_name}
                 </button>
-                {event.organizer_contact && (
+                {/* Emails are kept for the backend only and never shown. */}
+                {event.organizer_contact && !event.organizer_contact.includes('@') && (
                   <span className="mt-0.5 block text-xs text-muted-foreground">
                     {event.organizer_contact}
                   </span>
