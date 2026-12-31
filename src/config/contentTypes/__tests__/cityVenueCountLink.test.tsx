@@ -41,7 +41,7 @@ describe('cities venue count scope', () => {
     // Prod, Berlin: raw embed 1,242 vs 869 unmerged+unarchived. Passing the
     // venues config (not a restated predicate) keeps the two from drifting.
     expect(cityContentType.listEmbedScopes).toEqual([
-      { embed: 'venues', type: venueContentType },
+      { embed: 'venues', type: venueContentType, venueCountForeignKey: 'city_id' },
       { embed: 'events', type: eventContentType },
     ]);
   });
@@ -76,7 +76,7 @@ describe('queer village venues_count cell', () => {
 
   it('counts what the Venues list shows', () => {
     expect(queerVillageContentType.listEmbedScopes).toEqual([
-      { embed: 'venues', type: venueContentType },
+      { embed: 'venues', type: venueContentType, venueCountForeignKey: 'queer_village_id' },
     ]);
   });
 });
