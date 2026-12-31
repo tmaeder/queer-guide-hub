@@ -197,7 +197,12 @@
       "adult": "Ho almeno 18 anni. mostra gli argomenti per adulti",
       "count": "Argomenti: {{count}}",
       "noMatches": "Nessun argomento corrispondente. Prova un’altra ricerca o un altro gruppo.",
-      "empty": "Nessun argomento pubblicato disponibile qui per ora. Consulta le guide e i collegamenti di sostegno sopra."
+      "empty": "Nessun argomento pubblicato disponibile qui per ora. Consulta le guide e i collegamenti di sostegno sopra.",
+      "clearFilters": "Cancella filtri",
+      "searchPlaceholder": "Cerca per titolo o riassunto",
+      "jumpToGroup": "Vai a un argomento",
+      "groupCount_one": "{{count}} articolo",
+      "groupCount_other": "{{count}} articoli"
     },
     "searchAll": "Cerca nelle risorse",
     "browseSections": "Esplora le sezioni",
@@ -262,7 +267,14 @@
       "browseContinent": "Sfoglia per continente",
       "otherPlaces": "Altri luoghi",
       "showAllCountries": "Mostra tutti i {{count}} paesi"
-    }
+    },
+    "editorial": {
+      "startReading": "Trova da dove iniziare",
+      "readNext": "Leggi anche",
+      "allTopics": "Vedi tutti gli argomenti"
+    },
+    "readingLinks": "Guide e risorse correlate",
+    "categoryNavigation": "Navigazione per categoria"
   },
   "eventTypes": {
     "party": "Festa",
@@ -548,7 +560,12 @@
       "countries": "Paesi",
       "organizations": "Organizzazioni",
       "guides": "Guide",
-      "shop": "Negozio"
+      "shop": "Negozio",
+      "hotels": "Hotel",
+      "festivals": "Festival",
+      "landmarks": "Luoghi d’interesse",
+      "culture": "Cultura",
+      "groups": "Gruppi"
     },
     "quickLinks": {
       "places": "Destinazioni",
@@ -650,7 +667,13 @@
     "resultsTitle": "Cerca",
     "sort": {
       "oldestFirst": "Più vecchi prima",
-      "newestFirst": "Più recenti prima"
+      "newestFirst": "Più recenti prima",
+      "relevance": "Rilevanza",
+      "distance": "Distanza",
+      "soonest": "Prima i più vicini",
+      "latest": "Più recenti",
+      "priceLow": "Prezzo: crescente",
+      "priceHigh": "Prezzo: decrescente"
     },
     "retry": "Riprova",
     "error": "Qualcosa è andato storto",
@@ -693,7 +716,13 @@
     "unavailableBody": "Riprova.",
     "noFilterResults": "Nessun risultato corrisponde a questi filtri.",
     "adjustFilters": "Modifica i filtri",
-    "orTry": "Oppure prova uno di questi:"
+    "orTry": "Oppure prova uno di questi:",
+    "viewMode": {
+      "list": "Vista elenco",
+      "grid": "Vista griglia",
+      "map": "Vista mappa",
+      "calendar": "Vista calendario"
+    }
   },
   "common": {
     "contentInLanguage": "In {{lang}}",
@@ -2665,7 +2694,17 @@
     "partOfEdition": "Parte di {{name}}",
     "dateExpected": "Previsto: {{month}}",
     "festivalBreadcrumb": "Festival ed edizione",
-    "editionBreadcrumb": "Edizione {{year}}"
+    "editionBreadcrumb": "Edizione {{year}}",
+    "state": {
+      "active": "Attivo",
+      "cancelled": "Annullato",
+      "postponed": "Rinviato",
+      "completed": "Concluso",
+      "unconfirmed": "Non confermato",
+      "soldOut": "Esaurito",
+      "movedOnline": "Spostato online",
+      "ended": "Terminato"
+    }
   },
   "venues": {
     "title": "Luoghi",
@@ -3470,6 +3509,21 @@
       "itemsEmpty": "Ancora nessun elemento.",
       "itemsEmptyMemberHint": "Usa l’azione «Aggiungi alla raccolta del gruppo» su qualsiasi luogo, evento, annuncio o viaggio.",
       "remove": "Rimuovi"
+    },
+    "inviteAccept": {
+      "openGroup": "Apri gruppo",
+      "members_one": "{{count}} membro",
+      "members_other": "{{count}} membri",
+      "browse": "Vedi i gruppi",
+      "private": "Gruppo privato",
+      "joining": "Iscrizione in corso…",
+      "signIn": "Accedi per unirti",
+      "alreadyTitle": "Sei già in questo gruppo",
+      "usedTitle": "Questo invito è già stato usato",
+      "expiredTitle": "Questo invito non è più valido",
+      "expiredDescription": "Chiedi un nuovo link a chi ti ha invitato oppure guarda gli altri gruppi.",
+      "invitedBy": "{{name}} ti invita a unirti",
+      "accept": "Accetta invito"
     }
   },
   "messaging": {
@@ -3987,6 +4041,15 @@
     "registration": {
       "cta": "Crea un account gratuito",
       "benefit": "Salva luoghi ed eventi. Organizza il tuo prossimo viaggio."
+    },
+    "region": {
+      "near": "Vicino a {{city}}"
+    },
+    "cities": {
+      "empty": "Al momento non ci sono guide delle città."
+    },
+    "sectionError": {
+      "title": "Impossibile caricare questa sezione"
     }
   },
   "header": {
@@ -4206,7 +4269,11 @@
         "title": "Nessun locale corrisponde ai tuoi filtri",
         "body": "Prova a modificare i filtri o la ricerca per vedere più risultati."
       },
-      "sortRelevance": "Per te"
+      "sortRelevance": "Per te",
+      "nearMe": "Vicino a me",
+      "recentlyAdded": "Aggiunti di recente",
+      "sortBy": "Ordina i luoghi",
+      "sortNearest": "Più vicini"
     },
     "venueDetail": {
       "loadFailed": "Impossibile caricare i dettagli del locale.",
@@ -4234,7 +4301,10 @@
       "accessibility": "Accessibilità",
       "linkCopied": "Link copiato",
       "linkCopiedDesc": "Il link del locale è stato copiato negli appunti",
-      "share": "Condividi"
+      "share": "Condividi",
+      "notFoundTitle": "Luogo non trovato",
+      "notFoundBody": "Nessun luogo corrisponde a questo indirizzo. Forse è stato rimosso o il link è sbagliato.",
+      "didYouMean": "Forse cercavi"
     },
     "events": {
       "title": "Eventi",
@@ -4387,7 +4457,9 @@
       "resultsNearOfTotal_one": "{{count}} di {{total}} eventi vicino a {{city}}",
       "resultsNearOfTotal_other": "{{count}} di {{total}} eventi vicino a {{city}}",
       "resultsCountOfTotal_one": "{{count}} di {{total}} eventi",
-      "resultsCountOfTotal_other": "{{count}} di {{total}} eventi"
+      "resultsCountOfTotal_other": "{{count}} di {{total}} eventi",
+      "resultCount_one": "{{count}} evento trovato",
+      "resultCount_other": "{{count}} eventi trovati"
     },
     "eventDetail": {
       "loadFailed": "Impossibile caricare i dettagli dell'evento.",
@@ -4867,6 +4939,14 @@
       "meta": {
         "title": "Pianifica viaggi LGBTQ+: Planner di viaggio queer | Queer Guide",
         "description": "Pacchetti di viaggio queer con eventi reali, locali, alloggi e trasporti. Poi organizza ogni giorno dell’itinerario."
+      },
+      "airports": {
+        "label": "Aeroporto",
+        "results": "Aeroporti",
+        "loading": "Ricerca aeroporti…",
+        "error": "Impossibile caricare gli aeroporti. Modifica la ricerca e riprova.",
+        "empty": "Nessun aeroporto trovato. Prova con una città o un codice aeroportuale.",
+        "choose": "Scegli un aeroporto tra i suggerimenti."
       }
     },
     "marketplace": {
@@ -4880,7 +4960,8 @@
       "signInFavorites": "Accedi per salvare i preferiti.",
       "loadError": "Qualcosa è andato storto durante il caricamento del mercato. Riprova.",
       "emptyFiltersTitle": "Nessun annuncio corrisponde a questi filtri.",
-      "emptyFiltersDescription": "Cancella i filtri o amplia la ricerca."
+      "emptyFiltersDescription": "Cancella i filtri o amplia la ricerca.",
+      "browseCategories": "Vedi le categorie"
     },
     "marketplaceDetail": {
       "notFound": "Articolo non trovato",
@@ -5158,7 +5239,9 @@
         "subtitle": "Trova un gruppo queer, partecipa a un incontro o crea qualcosa di tuo.",
         "meetup": "Prossimo incontro di gruppo",
         "meetupError": "Impossibile caricare gli incontri dei gruppi.",
-        "retry": "Riprova"
+        "retry": "Riprova",
+        "memberCount_one": "{{count}} membro",
+        "memberCount_other": "{{count}} membri"
       },
       "searchPlaceholder": "Cerca gruppi",
       "noMatchTitle": "Nessun gruppo corrisponde alla ricerca",
@@ -5216,7 +5299,11 @@
         "created": "Creato il {{date}}",
         "leaving": "Uscita in corso…",
         "leave": "Esci dal gruppo",
-        "manage": "Gestisci il gruppo"
+        "manage": "Gestisci il gruppo",
+        "retry": "Riprova",
+        "nextMeetup": "Prossimo incontro",
+        "meetupError": "Impossibile caricare gli incontri del gruppo.",
+        "meetupDetails": "Dettagli dell’incontro"
       },
       "sections": "Sezioni del gruppo",
       "aboutTab": "Info",
@@ -5263,7 +5350,13 @@
       "loadMore": "Carica altro",
       "errorTitle": "Impossibile caricare il feed",
       "errorDescription": "Si è verificato un problema durante il caricamento dei post. Controlla la connessione e riprova.",
-      "eyebrow": "Community"
+      "eyebrow": "Community",
+      "findGroups": "Trova gruppi",
+      "following": "Seguiti",
+      "groups": "Gruppi",
+      "groupsEmptyTitle": "Ancora nessun post nei tuoi gruppi.",
+      "groupsEmptyDescription": "Qui compaiono i post dei gruppi a cui ti unisci.",
+      "openInGroup": "Apri nel gruppo"
     },
     "notFound": {
       "title": "Pagina non trovata",
@@ -5341,7 +5434,9 @@
       "signedOutEmptyBody": "I profili dei membri sono visibili dopo l'accesso.",
       "ageFilterHint": "Compaiono solo i membri che mostrano la loro età sul profilo.",
       "genderFilterHint": "Compaiono solo i membri che ti mostrano il loro genere.",
-      "interestFilterHint": "Membri che hanno scelto uno di questi e mostrano i propri interessi."
+      "interestFilterHint": "Membri che hanno scelto uno di questi e mostrano i propri interessi.",
+      "loadErrorTitle": "Impossibile caricare i membri.",
+      "loadErrorBody": "Riprova tra poco."
     },
     "friends": {
       "eyebrow": "Community",
@@ -5407,7 +5502,13 @@
       "nearbyEvent": "1 evento vicino",
       "nearbyEvents": "{{count}} eventi vicini",
       "nearbyStay": "1 alloggio vicino",
-      "nearbyStays": "{{count}} alloggi vicini"
+      "nearbyStays": "{{count}} alloggi vicini",
+      "orgNotFoundTitle": "Organizzazione non trovata",
+      "orgNotFoundBody": "Nessuna organizzazione corrisponde a questo indirizzo. Forse è stata rimossa o il link è sbagliato.",
+      "backToSearch": "Torna alla ricerca",
+      "roleOrganizer": "Organizza eventi",
+      "roleCommunity": "Comunità",
+      "roleVenue": "Luogo fisico"
     },
     "professions": {
       "notFound": "Professione non trovata",
@@ -5430,6 +5531,12 @@
       "birthplaces": "Luoghi di nascita registrati",
       "ageRange": "Fascia di età",
       "ageAtDeath": "Età alla morte, se nota"
+    },
+    "nav": {
+      "feed": "Feed"
+    },
+    "goingOut": {
+      "titleCity": "Uscire a {{city}}"
     }
   },
   "settings": {
@@ -6932,6 +7039,26 @@
       "moreTypes": "Altri tipi di eventi",
       "until": "Fino al",
       "moreTypesCount": "Altri {{count}} tipi"
+    },
+    "compare": {
+      "back": "Viaggi",
+      "row": {
+        "country": "Paese",
+        "language": "Lingua",
+        "currency": "Valuta",
+        "timezone": "Fuso orario",
+        "airport": "Aeroporto",
+        "population": "Popolazione",
+        "label": "Caratteristica"
+      },
+      "title": "Confronta città",
+      "pickA": "Prima città",
+      "pickB": "Seconda città",
+      "swap": "Scambia",
+      "hint": {
+        "one": "Scegli una seconda città da confrontare.",
+        "zero": "Scegli due città da confrontare fianco a fianco."
+      }
     }
   },
   "pride": {
@@ -11392,6 +11519,67 @@
     "partOf": "Parte di {{name}}",
     "facet": {
       "label": "Giornata di sensibilizzazione"
+    },
+    "news": "Nelle notizie",
+    "submit": "Proponi un evento",
+    "kind": {
+      "day": "Giornata di sensibilizzazione",
+      "month": "Mese di sensibilizzazione",
+      "memorial": "Giornata della memoria"
+    },
+    "index": {
+      "loadFailed": "Al momento non è stato possibile caricare questo elenco.",
+      "next": "Prossimamente",
+      "count_one": "{{count}} evento in elenco per il {{year}}",
+      "count_other": "{{count}} eventi in elenco per il {{year}}",
+      "metaTitle": "Giornate LGBTQ+ di sensibilizzazione e commemorazione",
+      "title": "Giornate di sensibilizzazione e commemorazione"
+    },
+    "pastCities_one": "{{count}} città",
+    "pastCities_other": "{{count}} città",
+    "pastEvents_one": "{{count}} evento",
+    "pastEvents_other": "{{count}} eventi",
+    "pastYears": "Anni passati",
+    "inDays_one": "tra {{count}} giorno",
+    "inDays_other": "tra {{count}} giorni",
+    "thisYear": "Eventi {{year}}",
+    "lastTime": "Eventi {{year}}",
+    "loadError": "Impossibile caricare gli eventi.",
+    "empty": "Ancora nessun evento in elenco per il {{year}}.",
+    "unknownCountry": "Luogo non indicato",
+    "notFound": "Giornata non trovata",
+    "home": {
+      "allEvents_one": "{{count}} evento",
+      "allEvents_other": "Tutti i {{count}} eventi"
+    },
+    "calendar": {
+      "retry": "Riprova",
+      "history": "Storia queer",
+      "events": "Trova eventi",
+      "loading": "Caricamento delle giornate",
+      "empty": "Ancora nessuna giornata in elenco.",
+      "nextHint": "Giornate in corso e in arrivo, prima le più vicine.",
+      "title": "Durante l’anno",
+      "count_one": "{{count}} ricorrenza",
+      "count_other": "{{count}} ricorrenze",
+      "months": "Vai a un mese",
+      "regionalNote": "Alcune date variano da paese a paese. Il calendario mostra ogni data regionale; apri una giornata per vedere le prossime date, la storia e gli eventi collegati."
+    },
+    "guide": {
+      "sections": "In questa pagina",
+      "newTab": "(si apre in una nuova scheda)",
+      "loadFailed": "Al momento non è stato possibile caricare questa guida.",
+      "meaning": "Significato e storia",
+      "events": "Eventi e incontri",
+      "back": "Tutte le giornate",
+      "dates": "Date e celebrazione",
+      "datesFailed": "Impossibile caricare le date. Aggiorna la pagina.",
+      "noDates": "La prossima data non è ancora indicata.",
+      "resources": "Letture correlate e fonti",
+      "organizations": "Organizzazioni della comunità",
+      "calendar": "Calendario delle giornate",
+      "sources": "Fonti e approfondimenti",
+      "browseEvents": "Vedi gli eventi collegati"
     }
   }
 }

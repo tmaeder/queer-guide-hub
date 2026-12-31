@@ -96,7 +96,7 @@ function ResultCardImpl({
   const eyebrow = (
     <p className="flex min-w-0 items-center gap-1.5 text-2xs font-bold uppercase tracking-wide text-muted-foreground">
       <span className="truncate">{scopeLabel(t, type)}</span>
-      {result.eventStatus && <span>· {eventStateLabel({ status: result.eventStatus })}</span>}
+      {result.eventStatus && <span>· {eventStateLabel({ status: result.eventStatus }, t)}</span>}
       {result.category && (
         <>
           <span aria-hidden>·</span>

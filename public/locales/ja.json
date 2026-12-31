@@ -197,7 +197,12 @@
       "adult": "18歳以上です. 成人向けトピックを表示",
       "count": "トピック：{{count}}",
       "noMatches": "一致するトピックがありません。検索語や分類を変えてください。",
-      "empty": "公開済みのトピックはまだありません。上のガイドや支援リンクをご覧ください。"
+      "empty": "公開済みのトピックはまだありません。上のガイドや支援リンクをご覧ください。",
+      "clearFilters": "フィルターを解除",
+      "searchPlaceholder": "タイトルや概要で検索",
+      "jumpToGroup": "テーマへ移動",
+      "groupCount_one": "記事{{count}}件",
+      "groupCount_other": "記事{{count}}件"
     },
     "searchAll": "ナレッジを検索",
     "browseSections": "セクションを見る",
@@ -262,7 +267,14 @@
       "browseContinent": "大陸別に探す",
       "otherPlaces": "その他の場所",
       "showAllCountries": "{{count}}か国をすべて表示"
-    }
+    },
+    "editorial": {
+      "startReading": "読み始める",
+      "readNext": "次に読む",
+      "allTopics": "すべてのテーマを見る"
+    },
+    "readingLinks": "関連ガイドと資料",
+    "categoryNavigation": "カテゴリーナビゲーション"
   },
   "eventTypes": {
     "party": "パーティー",
@@ -548,7 +560,12 @@
       "countries": "国",
       "organizations": "団体",
       "guides": "ガイド",
-      "shop": "ショップ"
+      "shop": "ショップ",
+      "hotels": "ホテル",
+      "festivals": "フェスティバル",
+      "landmarks": "名所",
+      "culture": "カルチャー",
+      "groups": "グループ"
     },
     "quickLinks": {
       "places": "場所",
@@ -650,7 +667,13 @@
     "resultsTitle": "検索",
     "sort": {
       "oldestFirst": "古い順",
-      "newestFirst": "新しい順"
+      "newestFirst": "新しい順",
+      "relevance": "関連度",
+      "distance": "距離",
+      "soonest": "日程が近い順",
+      "latest": "新しい順",
+      "priceLow": "価格の安い順",
+      "priceHigh": "価格の高い順"
     },
     "retry": "再試行",
     "error": "エラーが発生しました",
@@ -693,7 +716,13 @@
     "unavailableBody": "もう一度お試しください。",
     "noFilterResults": "このフィルターに一致する結果はありません。",
     "adjustFilters": "フィルターを調整",
-    "orTry": "または次を試してください："
+    "orTry": "または次を試してください：",
+    "viewMode": {
+      "list": "リスト表示",
+      "grid": "グリッド表示",
+      "map": "地図表示",
+      "calendar": "カレンダー表示"
+    }
   },
   "common": {
     "contentInLanguage": "言語：{{lang}}",
@@ -2665,7 +2694,17 @@
     "partOfEdition": "{{name}}の一部",
     "dateExpected": "{{month}}の予定",
     "festivalBreadcrumb": "フェスティバルと開催回",
-    "editionBreadcrumb": "{{year}}年開催"
+    "editionBreadcrumb": "{{year}}年開催",
+    "state": {
+      "active": "開催予定",
+      "cancelled": "中止",
+      "postponed": "延期",
+      "completed": "終了",
+      "unconfirmed": "未確認",
+      "soldOut": "完売",
+      "movedOnline": "オンライン開催に変更",
+      "ended": "終了"
+    }
   },
   "venues": {
     "title": "スポット",
@@ -3470,6 +3509,21 @@
       "itemsEmpty": "アイテムはまだありません。",
       "itemsEmptyMemberHint": "スポット、イベント、出品、旅行の「グループのコレクションに追加」を使ってください。",
       "remove": "削除"
+    },
+    "inviteAccept": {
+      "openGroup": "グループを開く",
+      "members_one": "メンバー{{count}}人",
+      "members_other": "メンバー{{count}}人",
+      "browse": "グループを見る",
+      "private": "非公開グループ",
+      "joining": "参加中…",
+      "signIn": "ログインして参加",
+      "alreadyTitle": "すでにこのグループに参加しています",
+      "usedTitle": "この招待はすでに使われています",
+      "expiredTitle": "この招待は無効になりました",
+      "expiredDescription": "招待してくれた人に新しいリンクを頼むか、ほかのグループを見てみてください。",
+      "invitedBy": "{{name}}さんから招待が届いています",
+      "accept": "招待を承諾"
     }
   },
   "messaging": {
@@ -3987,6 +4041,15 @@
     "registration": {
       "cta": "無料アカウントを作成",
       "benefit": "場所やイベントを保存して、次の旅行を計画。"
+    },
+    "region": {
+      "near": "{{city}}の近く"
+    },
+    "cities": {
+      "empty": "現在利用できる都市ガイドはありません。"
+    },
+    "sectionError": {
+      "title": "このセクションを読み込めませんでした"
     }
   },
   "header": {
@@ -4206,7 +4269,11 @@
         "title": "フィルターに一致する会場がありません",
         "body": "フィルターや検索を調整して、より多くの結果を表示してください。"
       },
-      "sortRelevance": "あなた向け"
+      "sortRelevance": "あなた向け",
+      "nearMe": "現在地の近く",
+      "recentlyAdded": "追加が新しい順",
+      "sortBy": "場所を並べ替える",
+      "sortNearest": "近い順"
     },
     "venueDetail": {
       "loadFailed": "スポットの詳細を読み込めませんでした。",
@@ -4234,7 +4301,10 @@
       "accessibility": "アクセシビリティ",
       "linkCopied": "リンクをコピーしました",
       "linkCopiedDesc": "場所のリンクをクリップボードにコピーしました",
-      "share": "共有"
+      "share": "共有",
+      "notFoundTitle": "スポットが見つかりません",
+      "notFoundBody": "このURLに該当する場所はありません。削除されたか、リンクが間違っている可能性があります。",
+      "didYouMean": "もしかして"
     },
     "events": {
       "title": "イベント",
@@ -4387,7 +4457,9 @@
       "resultsNearOfTotal_one": "{{city}}周辺のイベント{{total}}件中{{count}}件を表示",
       "resultsNearOfTotal_other": "{{city}}周辺のイベント{{total}}件中{{count}}件を表示",
       "resultsCountOfTotal_one": "イベント{{total}}件中{{count}}件を表示",
-      "resultsCountOfTotal_other": "イベント{{total}}件中{{count}}件を表示"
+      "resultsCountOfTotal_other": "イベント{{total}}件中{{count}}件を表示",
+      "resultCount_one": "{{count}}件のイベントが見つかりました",
+      "resultCount_other": "{{count}}件のイベントが見つかりました"
     },
     "eventDetail": {
       "loadFailed": "イベントの詳細を読み込めませんでした。",
@@ -4867,6 +4939,14 @@
       "meta": {
         "title": "LGBTQ+旅行を計画: クィア旅行プランナー | Queer Guide",
         "description": "実際のイベント、スポット、宿泊、交通をまとめたクィア旅行パッケージ。旅程の毎日を自由に組み立てられます。"
+      },
+      "airports": {
+        "label": "空港",
+        "results": "空港",
+        "loading": "空港を検索中…",
+        "error": "空港を読み込めませんでした。検索内容を変えてもう一度お試しください。",
+        "empty": "空港が見つかりません。都市名か空港コードをお試しください。",
+        "choose": "候補から空港を選んでください。"
       }
     },
     "marketplace": {
@@ -4880,7 +4960,8 @@
       "signInFavorites": "お気に入りを保存するにはログインしてください。",
       "loadError": "マーケットプレイスの読み込み中にエラーが発生しました。もう一度お試しください。",
       "emptyFiltersTitle": "フィルターに一致する商品はありません。",
-      "emptyFiltersDescription": "フィルターを解除するか、検索範囲を広げてください。"
+      "emptyFiltersDescription": "フィルターを解除するか、検索範囲を広げてください。",
+      "browseCategories": "カテゴリーを見る"
     },
     "marketplaceDetail": {
       "notFound": "アイテムが見つかりません",
@@ -5158,7 +5239,9 @@
         "subtitle": "クィアのグループを見つけて、集まりに参加するか、自分で始めましょう。",
         "meetup": "次のグループの集まり",
         "meetupError": "グループの集まりを読み込めませんでした。",
-        "retry": "再試行"
+        "retry": "再試行",
+        "memberCount_one": "メンバー{{count}}人",
+        "memberCount_other": "メンバー{{count}}人"
       },
       "searchPlaceholder": "グループを検索",
       "noMatchTitle": "検索に一致するグループはありません",
@@ -5216,7 +5299,11 @@
         "created": "{{date}}に作成",
         "leaving": "退会中…",
         "leave": "グループを退会",
-        "manage": "グループを管理"
+        "manage": "グループを管理",
+        "retry": "再試行",
+        "nextMeetup": "次の集まり",
+        "meetupError": "グループの集まりを読み込めませんでした。",
+        "meetupDetails": "集まりの詳細"
       },
       "sections": "グループのセクション",
       "aboutTab": "概要",
@@ -5263,7 +5350,13 @@
       "loadMore": "もっと見る",
       "errorTitle": "フィードを読み込めませんでした",
       "errorDescription": "コミュニティの投稿を読み込む際に問題が発生しました。接続を確認して、もう一度お試しください。",
-      "eyebrow": "コミュニティ"
+      "eyebrow": "コミュニティ",
+      "findGroups": "グループを探す",
+      "following": "フォロー中",
+      "groups": "グループ",
+      "groupsEmptyTitle": "参加中のグループに投稿はまだありません。",
+      "groupsEmptyDescription": "参加したグループの投稿がここに表示されます。",
+      "openInGroup": "グループで開く"
     },
     "notFound": {
       "title": "ページが見つかりません",
@@ -5341,7 +5434,9 @@
       "signedOutEmptyBody": "メンバーのプロフィールはログインすると表示されます。",
       "ageFilterHint": "プロフィールに年齢を表示しているメンバーのみが表示されます。",
       "genderFilterHint": "性別をあなたに公開しているメンバーのみが表示されます。",
-      "interestFilterHint": "これらのいずれかを選び、興味を公開しているメンバー。"
+      "interestFilterHint": "これらのいずれかを選び、興味を公開しているメンバー。",
+      "loadErrorTitle": "メンバーを読み込めませんでした。",
+      "loadErrorBody": "しばらくしてからもう一度お試しください。"
     },
     "friends": {
       "eyebrow": "コミュニティ",
@@ -5407,7 +5502,13 @@
       "nearbyEvent": "近くのイベント1件",
       "nearbyEvents": "近くのイベント{{count}}件",
       "nearbyStay": "近くの宿泊先1件",
-      "nearbyStays": "近くの宿泊先{{count}}件"
+      "nearbyStays": "近くの宿泊先{{count}}件",
+      "orgNotFoundTitle": "団体が見つかりません",
+      "orgNotFoundBody": "このURLに該当する団体はありません。削除されたか、リンクが間違っている可能性があります。",
+      "backToSearch": "検索に戻る",
+      "roleOrganizer": "主催者",
+      "roleCommunity": "コミュニティ",
+      "roleVenue": "実店舗・施設"
     },
     "professions": {
       "notFound": "職業が見つかりません",
@@ -5430,6 +5531,12 @@
       "birthplaces": "記録された出生地",
       "ageRange": "年齢の範囲",
       "ageAtDeath": "判明している没年齢"
+    },
+    "nav": {
+      "feed": "フィード"
+    },
+    "goingOut": {
+      "titleCity": "{{city}}のおでかけ"
     }
   },
   "settings": {
@@ -6932,6 +7039,26 @@
       "moreTypes": "他のイベントの種類",
       "until": "終了",
       "moreTypesCount": "他{{count}}種類"
+    },
+    "compare": {
+      "back": "旅行",
+      "row": {
+        "country": "国",
+        "language": "言語",
+        "currency": "通貨",
+        "timezone": "タイムゾーン",
+        "airport": "空港",
+        "population": "人口",
+        "label": "項目"
+      },
+      "title": "都市を比較",
+      "pickA": "1つ目の都市",
+      "pickB": "2つ目の都市",
+      "swap": "入れ替える",
+      "hint": {
+        "one": "比較する2つ目の都市を選んでください。",
+        "zero": "2つの都市を選んで並べて比較できます。"
+      }
     }
   },
   "pride": {
@@ -11392,6 +11519,67 @@
     "partOf": "{{name}}の一部",
     "facet": {
       "label": "記念日・啓発デー"
+    },
+    "news": "ニュース",
+    "submit": "イベントを登録する",
+    "kind": {
+      "day": "記念日・啓発デー",
+      "month": "啓発月間",
+      "memorial": "追悼の日"
+    },
+    "index": {
+      "loadFailed": "このリストを読み込めませんでした。",
+      "next": "次の記念日",
+      "count_one": "{{year}}年の掲載イベント{{count}}件",
+      "count_other": "{{year}}年の掲載イベント{{count}}件",
+      "metaTitle": "LGBTQ+の記念日・啓発デー",
+      "title": "記念日・啓発デー"
+    },
+    "pastCities_one": "{{count}}都市",
+    "pastCities_other": "{{count}}都市",
+    "pastEvents_one": "イベント{{count}}件",
+    "pastEvents_other": "イベント{{count}}件",
+    "pastYears": "過去の年",
+    "inDays_one": "{{count}}日後",
+    "inDays_other": "{{count}}日後",
+    "thisYear": "{{year}}年のイベント",
+    "lastTime": "{{year}}年のイベント",
+    "loadError": "イベントを読み込めませんでした。",
+    "empty": "{{year}}年のイベントはまだ掲載されていません。",
+    "unknownCountry": "場所の記載なし",
+    "notFound": "記念日が見つかりません",
+    "home": {
+      "allEvents_one": "イベント全{{count}}件",
+      "allEvents_other": "イベント全{{count}}件"
+    },
+    "calendar": {
+      "retry": "再試行",
+      "history": "クィアの歴史",
+      "events": "イベントを探す",
+      "loading": "記念日を読み込み中",
+      "empty": "記念日はまだ登録されていません。",
+      "nextHint": "現在と今後の記念日を近い順に表示しています。",
+      "title": "1年の記念日",
+      "count_one": "記念日{{count}}件",
+      "count_other": "記念日{{count}}件",
+      "months": "月へ移動",
+      "regionalNote": "国によって日付が異なるものがあります。カレンダーには地域ごとの日付を表示しています。各記念日のページで、次回の日付、歴史、関連イベントを確認できます。"
+    },
+    "guide": {
+      "sections": "このページの内容",
+      "newTab": "（新しいタブで開きます）",
+      "loadFailed": "このガイドを読み込めませんでした。",
+      "meaning": "意味と歴史",
+      "events": "イベントと集まり",
+      "back": "すべての記念日",
+      "dates": "日付と行事",
+      "datesFailed": "日付を読み込めませんでした。ページを再読み込みしてください。",
+      "noDates": "次回の日付はまだ登録されていません。",
+      "resources": "関連記事と情報源",
+      "organizations": "コミュニティ団体",
+      "calendar": "記念日カレンダー",
+      "sources": "情報源と参考資料",
+      "browseEvents": "関連イベントを見る"
     }
   }
 }

@@ -197,7 +197,16 @@
       "adult": "عمري 18 عامًا أو أكثر. إظهار مواضيع البالغين",
       "count": "المواضيع: {{count}}",
       "noMatches": "لا توجد مواضيع مطابقة. جرّب بحثًا أو مجموعة أخرى.",
-      "empty": "لا تتوفر مواضيع منشورة هنا بعد. استكشف الأدلة وروابط الدعم أعلاه."
+      "empty": "لا تتوفر مواضيع منشورة هنا بعد. استكشف الأدلة وروابط الدعم أعلاه.",
+      "clearFilters": "مسح الفلاتر",
+      "searchPlaceholder": "ابحث بالعنوان أو الملخص",
+      "jumpToGroup": "انتقل إلى موضوع",
+      "groupCount_zero": "لا مقالات",
+      "groupCount_one": "مقال واحد",
+      "groupCount_two": "مقالان",
+      "groupCount_few": "{{count}} مقالات",
+      "groupCount_many": "{{count}} مقالًا",
+      "groupCount_other": "{{count}} مقال"
     },
     "searchAll": "ابحث في المعرفة",
     "browseSections": "تصفّح أقسام المعرفة",
@@ -262,7 +271,14 @@
       "browseContinent": "تصفح حسب القارة",
       "otherPlaces": "أماكن أخرى",
       "showAllCountries": "عرض جميع الدول ({{count}})"
-    }
+    },
+    "editorial": {
+      "startReading": "من أين تبدأ",
+      "readNext": "اقرأ التالي",
+      "allTopics": "تصفّح كل المواضيع"
+    },
+    "readingLinks": "أدلة وموارد ذات صلة",
+    "categoryNavigation": "التنقّل بين الفئات"
   },
   "eventTypes": {
     "party": "حفلة",
@@ -568,7 +584,12 @@
       "countries": "الدول",
       "organizations": "المنظمات",
       "guides": "الأدلة",
-      "shop": "المتجر"
+      "shop": "المتجر",
+      "hotels": "الفنادق",
+      "festivals": "المهرجانات",
+      "landmarks": "المعالم",
+      "culture": "الثقافة",
+      "groups": "المجموعات"
     },
     "quickLinks": {
       "places": "الوجهات",
@@ -670,7 +691,13 @@
     "resultsTitle": "بحث",
     "sort": {
       "oldestFirst": "الأقدم أولاً",
-      "newestFirst": "الأحدث أولاً"
+      "newestFirst": "الأحدث أولاً",
+      "relevance": "الأكثر صلة",
+      "distance": "المسافة",
+      "soonest": "الأقرب موعدًا",
+      "latest": "الأحدث",
+      "priceLow": "السعر: من الأقل إلى الأعلى",
+      "priceHigh": "السعر: من الأعلى إلى الأقل"
     },
     "retry": "إعادة المحاولة",
     "error": "حدث خطأ ما",
@@ -725,7 +752,13 @@
     "unavailableBody": "يرجى المحاولة مرة أخرى.",
     "noFilterResults": "لا نتائج تطابق هذه المرشحات.",
     "adjustFilters": "تعديل المرشحات",
-    "orTry": "أو جرّب أحد هذه:"
+    "orTry": "أو جرّب أحد هذه:",
+    "viewMode": {
+      "list": "عرض القائمة",
+      "grid": "عرض الشبكة",
+      "map": "عرض الخريطة",
+      "calendar": "عرض التقويم"
+    }
   },
   "common": {
     "contentInLanguage": "باللغة {{lang}}",
@@ -2771,7 +2804,17 @@
     "partOfEdition": "جزء من {{name}}",
     "dateExpected": "متوقع: {{month}}",
     "festivalBreadcrumb": "المهرجان والنسخة",
-    "editionBreadcrumb": "نسخة {{year}}"
+    "editionBreadcrumb": "نسخة {{year}}",
+    "state": {
+      "active": "قائم",
+      "cancelled": "أُلغي",
+      "postponed": "مؤجَّل",
+      "completed": "انتهى",
+      "unconfirmed": "غير مؤكَّد",
+      "soldOut": "نفدت التذاكر",
+      "movedOnline": "نُقل إلى الإنترنت",
+      "ended": "انتهى"
+    }
   },
   "venues": {
     "title": "الأماكن",
@@ -3576,6 +3619,25 @@
       "itemsEmpty": "لا توجد عناصر بعد.",
       "itemsEmptyMemberHint": "استخدم إجراء «إضافة إلى مجموعة المجموعة المحفوظة» على أي مكان أو فعالية أو عرض أو رحلة.",
       "remove": "إزالة"
+    },
+    "inviteAccept": {
+      "openGroup": "فتح المجموعة",
+      "members_zero": "لا أعضاء",
+      "members_one": "عضو واحد",
+      "members_two": "عضوان",
+      "members_few": "{{count}} أعضاء",
+      "members_many": "{{count}} عضوًا",
+      "members_other": "{{count}} عضو",
+      "browse": "تصفّح المجموعات",
+      "private": "مجموعة خاصة",
+      "joining": "جارٍ الانضمام…",
+      "signIn": "سجّل الدخول للانضمام",
+      "alreadyTitle": "أنت بالفعل في هذه المجموعة",
+      "usedTitle": "استُخدمت هذه الدعوة بالفعل",
+      "expiredTitle": "لم تعد هذه الدعوة صالحة",
+      "expiredDescription": "اطلب رابطًا جديدًا ممن دعاك، أو تصفّح مجموعات أخرى.",
+      "invitedBy": "دعوة للانضمام من {{name}}",
+      "accept": "قبول الدعوة"
     }
   },
   "messaging": {
@@ -4101,6 +4163,15 @@
     "registration": {
       "cta": "إنشاء حساب مجاني",
       "benefit": "احفظ الأماكن والفعاليات. خطط لرحلتك القادمة."
+    },
+    "region": {
+      "near": "بالقرب من {{city}}"
+    },
+    "cities": {
+      "empty": "لا تتوفر أدلة مدن حاليًا."
+    },
+    "sectionError": {
+      "title": "تعذّر تحميل هذا القسم"
     }
   },
   "header": {
@@ -4324,7 +4395,11 @@
         "title": "لا توجد أماكن تطابق فلاترك",
         "body": "حاول تعديل الفلاتر أو البحث لرؤية نتائج أكثر."
       },
-      "sortRelevance": "لك"
+      "sortRelevance": "لك",
+      "nearMe": "بالقرب مني",
+      "recentlyAdded": "أضيفت مؤخرًا",
+      "sortBy": "ترتيب الأماكن",
+      "sortNearest": "الأقرب"
     },
     "venueDetail": {
       "loadFailed": "تعذّر تحميل تفاصيل المكان.",
@@ -4352,7 +4427,10 @@
       "accessibility": "إمكانية الوصول",
       "linkCopied": "تم نسخ الرابط",
       "linkCopiedDesc": "تم نسخ رابط المكان إلى الحافظة",
-      "share": "مشاركة"
+      "share": "مشاركة",
+      "notFoundTitle": "المكان غير موجود",
+      "notFoundBody": "لا يوجد مكان مطابق لهذا الرابط. ربما أُزيل أو أن الرابط غير صحيح.",
+      "didYouMean": "هل تقصد"
     },
     "events": {
       "title": "الفعاليات",
@@ -4525,7 +4603,13 @@
       "resultsCountOfTotal_two": "عرض {{count}} من {{total}} فعالية",
       "resultsCountOfTotal_few": "عرض {{count}} من {{total}} فعالية",
       "resultsCountOfTotal_many": "عرض {{count}} من {{total}} فعالية",
-      "resultsCountOfTotal_other": "عرض {{count}} من {{total}} فعالية"
+      "resultsCountOfTotal_other": "عرض {{count}} من {{total}} فعالية",
+      "resultCount_zero": "لم يُعثر على فعاليات",
+      "resultCount_one": "عُثر على فعالية واحدة",
+      "resultCount_two": "عُثر على فعاليتين",
+      "resultCount_few": "عُثر على {{count}} فعاليات",
+      "resultCount_many": "عُثر على {{count}} فعالية",
+      "resultCount_other": "عُثر على {{count}} فعالية"
     },
     "eventDetail": {
       "loadFailed": "تعذّر تحميل تفاصيل الفعالية.",
@@ -5033,6 +5117,14 @@
       "meta": {
         "title": "خطّط لرحلات LGBTQ+: مخطط رحلات كوير | Queer Guide",
         "description": "باقات سفر كوير مع فعاليات حقيقية وأماكن وإقامة ومواصلات. ثم خطّط لكل يوم من رحلتك."
+      },
+      "airports": {
+        "label": "المطار",
+        "results": "المطارات",
+        "loading": "جارٍ البحث عن المطارات…",
+        "error": "تعذّر تحميل المطارات. عدّل البحث وأعد المحاولة.",
+        "empty": "لم يُعثر على مطارات. جرّب اسم مدينة أو رمز مطار.",
+        "choose": "اختر مطارًا من الاقتراحات."
       }
     },
     "marketplace": {
@@ -5046,7 +5138,8 @@
       "signInFavorites": "يرجى تسجيل الدخول لحفظ المفضلة.",
       "loadError": "حدث خطأ أثناء تحميل السوق. يرجى المحاولة مرة أخرى.",
       "emptyFiltersTitle": "لا توجد منتجات تطابق هذه الفلاتر.",
-      "emptyFiltersDescription": "جرّب مسح الفلاتر أو توسيع البحث."
+      "emptyFiltersDescription": "جرّب مسح الفلاتر أو توسيع البحث.",
+      "browseCategories": "تصفّح الفئات"
     },
     "marketplaceDetail": {
       "notFound": "العنصر غير موجود",
@@ -5324,7 +5417,13 @@
         "subtitle": "ابحث عن مجموعة كوير، احضر لقاءً، أو ابدأ مجموعتك الخاصة.",
         "meetup": "لقاء المجموعة القادم",
         "meetupError": "تعذّر تحميل لقاءات المجموعات.",
-        "retry": "أعد المحاولة"
+        "retry": "أعد المحاولة",
+        "memberCount_zero": "لا أعضاء",
+        "memberCount_one": "عضو واحد",
+        "memberCount_two": "عضوان",
+        "memberCount_few": "{{count}} أعضاء",
+        "memberCount_many": "{{count}} عضوًا",
+        "memberCount_other": "{{count}} عضو"
       },
       "searchPlaceholder": "ابحث عن مجموعات",
       "noMatchTitle": "لا توجد مجموعات تطابق بحثك",
@@ -5382,7 +5481,11 @@
         "created": "أُنشئت في {{date}}",
         "leaving": "جارٍ المغادرة…",
         "leave": "غادر المجموعة",
-        "manage": "إدارة المجموعة"
+        "manage": "إدارة المجموعة",
+        "retry": "إعادة المحاولة",
+        "nextMeetup": "اللقاء القادم",
+        "meetupError": "تعذّر تحميل لقاءات المجموعة.",
+        "meetupDetails": "تفاصيل اللقاء"
       },
       "sections": "أقسام المجموعة",
       "aboutTab": "نبذة",
@@ -5429,7 +5532,13 @@
       "loadMore": "تحميل المزيد",
       "errorTitle": "تعذّر تحميل المنشورات",
       "errorDescription": "حدث خطأ أثناء تحميل منشورات المجتمع. تحقق من الاتصال وحاول مرة أخرى.",
-      "eyebrow": "المجتمع"
+      "eyebrow": "المجتمع",
+      "findGroups": "ابحث عن مجموعات",
+      "following": "تتابعه",
+      "groups": "المجموعات",
+      "groupsEmptyTitle": "لا توجد منشورات في مجموعاتك بعد.",
+      "groupsEmptyDescription": "تظهر هنا منشورات المجموعات التي تنضم إليها.",
+      "openInGroup": "فتح في المجموعة"
     },
     "notFound": {
       "title": "الصفحة غير موجودة",
@@ -5507,7 +5616,9 @@
       "signedOutEmptyBody": "تظهر ملفات الأعضاء بعد تسجيل الدخول.",
       "ageFilterHint": "يظهر فقط الأعضاء الذين يعرضون أعمارهم في ملفاتهم الشخصية.",
       "genderFilterHint": "يظهر فقط الأعضاء الذين يعرضون لك جنسهم.",
-      "interestFilterHint": "الأعضاء الذين اختاروا أيًا من هذه ويعرضون اهتماماتهم."
+      "interestFilterHint": "الأعضاء الذين اختاروا أيًا من هذه ويعرضون اهتماماتهم.",
+      "loadErrorTitle": "تعذّر تحميل الأعضاء.",
+      "loadErrorBody": "حاول مرة أخرى بعد قليل."
     },
     "friends": {
       "eyebrow": "المجتمع",
@@ -5573,7 +5684,13 @@
       "nearbyEvent": "فعالية واحدة قريبة",
       "nearbyEvents": "فعاليات قريبة: {{count}}",
       "nearbyStay": "مكان إقامة واحد قريب",
-      "nearbyStays": "أماكن إقامة قريبة: {{count}}"
+      "nearbyStays": "أماكن إقامة قريبة: {{count}}",
+      "orgNotFoundTitle": "المنظمة غير موجودة",
+      "orgNotFoundBody": "لا توجد منظمة مطابقة لهذا الرابط. ربما أُزيلت أو أن الرابط غير صحيح.",
+      "backToSearch": "العودة إلى البحث",
+      "roleOrganizer": "الجهة المنظمة",
+      "roleCommunity": "المجتمع",
+      "roleVenue": "مكان فعلي"
     },
     "professions": {
       "notFound": "المهنة غير موجودة",
@@ -5596,6 +5713,12 @@
       "birthplaces": "أماكن الولادة المسجلة",
       "ageRange": "النطاق العمري",
       "ageAtDeath": "العمر عند الوفاة حيث يُعرف"
+    },
+    "nav": {
+      "feed": "آخر المنشورات"
+    },
+    "goingOut": {
+      "titleCity": "الخروج في {{city}}"
     }
   },
   "settings": {
@@ -7146,7 +7269,27 @@
     "villageCount_zero": "لا أحياء",
     "villageCount_two": "حيّان",
     "villageCount_few": "{{count}} أحياء",
-    "villageCount_many": "{{count}} حيًا"
+    "villageCount_many": "{{count}} حيًا",
+    "compare": {
+      "back": "السفر",
+      "row": {
+        "country": "البلد",
+        "language": "اللغة",
+        "currency": "العملة",
+        "timezone": "المنطقة الزمنية",
+        "airport": "المطار",
+        "population": "عدد السكان",
+        "label": "البند"
+      },
+      "title": "مقارنة المدن",
+      "pickA": "المدينة الأولى",
+      "pickB": "المدينة الثانية",
+      "swap": "تبديل",
+      "hint": {
+        "one": "اختر مدينة ثانية للمقارنة.",
+        "zero": "اختر مدينتين لمقارنتهما جنبًا إلى جنب."
+      }
+    }
   },
   "pride": {
     "eyebrow": "تقويم الفخر",
@@ -11694,6 +11837,91 @@
     "partOf": "جزء من {{name}}",
     "facet": {
       "label": "يوم توعية"
+    },
+    "news": "في الأخبار",
+    "submit": "إضافة فعالية",
+    "kind": {
+      "day": "يوم توعية",
+      "month": "شهر توعية",
+      "memorial": "يوم ذكرى"
+    },
+    "index": {
+      "loadFailed": "تعذّر تحميل هذه القائمة الآن.",
+      "next": "التالي",
+      "count_zero": "لا فعاليات مدرجة لعام {{year}}",
+      "count_one": "فعالية واحدة مدرجة لعام {{year}}",
+      "count_two": "فعاليتان مدرجتان لعام {{year}}",
+      "count_few": "{{count}} فعاليات مدرجة لعام {{year}}",
+      "count_many": "{{count}} فعالية مدرجة لعام {{year}}",
+      "count_other": "{{count}} فعالية مدرجة لعام {{year}}",
+      "metaTitle": "أيام التوعية والمناسبات لمجتمع LGBTQ+",
+      "title": "أيام التوعية والمناسبات"
+    },
+    "pastCities_zero": "لا مدن",
+    "pastCities_one": "مدينة واحدة",
+    "pastCities_two": "مدينتان",
+    "pastCities_few": "{{count}} مدن",
+    "pastCities_many": "{{count}} مدينة",
+    "pastCities_other": "{{count}} مدينة",
+    "pastEvents_zero": "لا فعاليات",
+    "pastEvents_one": "فعالية واحدة",
+    "pastEvents_two": "فعاليتان",
+    "pastEvents_few": "{{count}} فعاليات",
+    "pastEvents_many": "{{count}} فعالية",
+    "pastEvents_other": "{{count}} فعالية",
+    "pastYears": "السنوات السابقة",
+    "inDays_zero": "اليوم",
+    "inDays_one": "بعد يوم واحد",
+    "inDays_two": "بعد يومين",
+    "inDays_few": "بعد {{count}} أيام",
+    "inDays_many": "بعد {{count}} يومًا",
+    "inDays_other": "بعد {{count}} يوم",
+    "thisYear": "فعاليات {{year}}",
+    "lastTime": "فعاليات {{year}}",
+    "loadError": "تعذّر تحميل الفعاليات.",
+    "empty": "لا توجد فعاليات مدرجة لعام {{year}} بعد.",
+    "unknownCountry": "المكان غير مذكور",
+    "notFound": "المناسبة غير موجودة",
+    "home": {
+      "allEvents_zero": "كل الفعاليات: {{count}}",
+      "allEvents_one": "كل الفعاليات: {{count}}",
+      "allEvents_two": "كل الفعاليات: {{count}}",
+      "allEvents_few": "كل الفعاليات: {{count}}",
+      "allEvents_many": "كل الفعاليات: {{count}}",
+      "allEvents_other": "كل الفعاليات: {{count}}"
+    },
+    "calendar": {
+      "retry": "إعادة المحاولة",
+      "history": "التاريخ الكويري",
+      "events": "ابحث عن فعاليات",
+      "loading": "جارٍ تحميل الأيام",
+      "empty": "لا توجد أيام مُدرجة بعد.",
+      "nextHint": "المناسبات الحالية والقادمة، الأقرب أولًا.",
+      "title": "على مدار العام",
+      "count_zero": "لا مناسبات",
+      "count_one": "مناسبة واحدة",
+      "count_two": "مناسبتان",
+      "count_few": "{{count}} مناسبات",
+      "count_many": "{{count}} مناسبة",
+      "count_other": "{{count}} مناسبة",
+      "months": "انتقل إلى شهر",
+      "regionalNote": "تختلف بعض التواريخ حسب البلد. يعرض التقويم كل تاريخ إقليمي؛ افتح أي يوم لمعرفة مواعيده القادمة وتاريخه والفعاليات المرتبطة به."
+    },
+    "guide": {
+      "sections": "في هذه الصفحة",
+      "newTab": "(يُفتح في علامة تبويب جديدة)",
+      "loadFailed": "تعذّر تحميل هذا الدليل الآن.",
+      "meaning": "المعنى والتاريخ",
+      "events": "الفعاليات واللقاءات",
+      "back": "كل أيام التوعية",
+      "dates": "المواعيد",
+      "datesFailed": "تعذّر تحميل المواعيد. حدّث الصفحة.",
+      "noDates": "لم يُدرج الموعد القادم بعد.",
+      "resources": "قراءات ذات صلة ومصادر",
+      "organizations": "منظمات المجتمع",
+      "calendar": "تقويم أيام التوعية",
+      "sources": "المصادر وقراءات إضافية",
+      "browseEvents": "تصفّح الفعاليات المرتبطة"
     }
   }
 }
