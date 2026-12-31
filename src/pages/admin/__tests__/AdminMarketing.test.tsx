@@ -182,7 +182,7 @@ describe('AdminMarketing hub', () => {
         .getAllByRole('img')
         .map((img) => img.getAttribute('src')!),
     ];
-    expect(files).toHaveLength(26);
+    expect(files).toHaveLength(28);
     for (const set of [
       'pride-flags',
       'queer-symbols',
@@ -192,6 +192,7 @@ describe('AdminMarketing hub', () => {
       'kink-symbols-2',
       'kink-symbols-3',
       'slogan-stickers',
+      'slogan-stickers-2',
     ])
       expect(files).toContain(`/downloads/${set}/${set}-sheet.pdf`);
     // 18+ sheets: signed URLs from the private bucket, never a public file
