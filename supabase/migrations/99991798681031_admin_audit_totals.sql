@@ -49,7 +49,7 @@ grant execute on function public.search_visibility_worst(text,integer) to servic
 -- Match parseFlyerLink even when a custom slug replaces the flyer prefix.
 do $nav$
 declare
-  src text := pg_get_functiondef('api_private.compute_admin_navigation_counts()'::regprocedure);
+  src text := regexp_replace(pg_get_functiondef('api_private.compute_admin_navigation_counts()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
   old_filter text := $old$slug like 'flyer-%'$old$;
   new_filter text := $new$nullif(slug,'') is not null and target ~ '[?&]utm_campaign=flyer-(main|events|venues|help|pride|rights|travel|shop)-(de|en)(&|#|$)'$new$;
 begin
