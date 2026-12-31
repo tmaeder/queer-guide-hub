@@ -59,7 +59,7 @@ export function featuredVenuesUrl(supabaseUrl: string): string {
   const params = new URLSearchParams({
     select: 'id,images,safety_gated,closure_status,closed_at',
     is_featured: 'eq.true',
-    data_source: 'neq.refuge-restrooms',
+    or: '(data_source.is.null,data_source.neq.refuge-restrooms)',
     review_status: 'neq.archived',
     duplicate_of_id: 'is.null',
     images: 'not.is.null',
