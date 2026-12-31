@@ -91,7 +91,9 @@ describe('explicit guarded programme mode', () => {
     expect(rpc).not.toHaveBeenCalled();
     await userEvent.click(button);
     expect(await screen.findByText('Programme link detached.')).toBeInTheDocument();
-    expect(detach).toHaveBeenCalledExactlyOnceWith(snapshot);
+    expect(detach).toHaveBeenCalledTimes(1);
+    // TanStack Query passes a mutation context as a second argument.
+    expect(detach.mock.calls[0][0]).toEqual(snapshot);
     expect(rpc).not.toHaveBeenCalled();
     expect(mutate).not.toHaveBeenCalled();
   });
