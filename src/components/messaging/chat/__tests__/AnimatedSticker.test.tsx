@@ -14,7 +14,7 @@ describe('AnimatedSticker', () => {
     expect(screen.getByRole('img', { name: 'Flogger' })).toBeInTheDocument();
     const srcs = [...container.querySelectorAll('img')].map((i) => i.getAttribute('src'));
     expect(srcs).toContain('/stickers/kink/flogger/paper.webp');
-    expect(srcs).toContain('/stickers/kink/flogger/base.webp');
+    expect(srcs).toContain('/stickers/kink/flogger/b0.webp');
     expect(container.querySelector('[data-move]')).not.toBeNull();
   });
 
