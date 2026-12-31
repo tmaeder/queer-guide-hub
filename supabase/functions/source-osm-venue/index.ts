@@ -108,6 +108,7 @@ function osmToNormalized(el: Record<string, unknown>, city: string): NormalizedI
   const relevanceEvidence = el.relevance_evidence as { source_url?: string } | undefined
   const website = tags.website ?? tags['contact:website'] ?? tags.url ?? relevanceEvidence?.source_url ?? ''
   const phone   = tags.phone ?? tags['contact:phone'] ?? ''
+  const email   = (tags.email ?? tags['contact:email'] ?? '').split(';')[0].trim()
   const address = [tags['addr:housenumber'], tags['addr:street']].filter(Boolean).join(' ')
 
   return {
@@ -133,7 +134,7 @@ function osmToNormalized(el: Record<string, unknown>, city: string): NormalizedI
       address_extra: tags['addr:street'] ? osmAddressExtra(tags) : undefined,
     },
     urls:     website ? [website] : [],
-    contacts: { phone, website },
+    contacts: { phone, website, email },
     tags:     osmTags,
     accessibility_attributes: accessibility,
     metadata: {
