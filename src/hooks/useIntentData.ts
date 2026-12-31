@@ -7,6 +7,7 @@ import {
 } from '@/hooks/usePersonalizedCities';
 import { useAuth } from '@/hooks/useAuth';
 import { endsAtOrAfter } from '@/hooks/useEvents';
+import { haversineKm } from '@/lib/lines/generateLine';
 
 /**
  * Data layer for the Intent Router composite pages.
@@ -283,6 +284,9 @@ export interface HighlightEvent extends IntentEvent {
 export const HIGHLIGHT_EVENT_TYPES = ['pride', 'festival', 'fair'] as const;
 const HIGHLIGHT_HORIZON_DAYS = 60;
 const HIGHLIGHT_MAX_SPAN_DAYS = 45;
+/** Countries too large for "same country" to mean nearby: highlights stay
+ *  within this many km of the city. New York otherwise showed Seattle and LA. */
+const HIGHLIGHT_RADIUS_KM: Record<string, number> = { US: 500 };
 
 /**
  * Prides, festivals and fairs worth travelling for, in any city.
@@ -296,12 +300,14 @@ const HIGHLIGHT_MAX_SPAN_DAYS = 45;
 export function useHighlightEvents({
   cityId,
   countryId,
+  countryCode,
   range,
   limit = 12,
   interests,
 }: {
   cityId: string | null | undefined;
   countryId: string | null | undefined;
+  countryCode?: string | null;
   range?: { start: Date; end: Date } | null;
   limit?: number;
   interests?: InterestFilters;
@@ -309,11 +315,15 @@ export function useHighlightEvents({
   const { user, loading } = useAuth();
   const startMs = range?.start.getTime() ?? null;
   const endMs = range?.end.getTime() ?? null;
+  const radiusKm = countryCode ? HIGHLIGHT_RADIUS_KM[countryCode.toUpperCase()] : undefined;
+  // The radius list depends on the city; the country list does not.
+  const radiusCityId = radiusKm && cityId ? cityId : null;
   return useQuery({
     queryKey: [
       'intent-highlights',
       user?.id ?? 'anon',
       countryId ?? null,
+      radiusCityId,
       startMs,
       endMs,
       limit,
@@ -329,7 +339,7 @@ export function useHighlightEvents({
       const base = supabase
         .from('events')
         .select(
-          'id, title, slug, start_date, end_date, city, city_id, country_id, images, timezone, date_precision:enrichment_status->date_confirmation->>precision, age_restriction, liveness_status, venue_name, event_type, description, tags, is_free, price_min, price_max, currency',
+          'id, title, slug, start_date, end_date, city, city_id, country_id, latitude, longitude, images, timezone, date_precision:enrichment_status->date_confirmation->>precision, age_restriction, liveness_status, venue_name, event_type, description, tags, is_free, price_min, price_max, currency',
         )
         .eq('status', 'active')
         .is('duplicate_of_id', null)
@@ -339,7 +349,26 @@ export function useHighlightEvents({
         .in('event_type', [...HIGHLIGHT_EVENT_TYPES]);
       // Scoped to the visitor's country. One worldwide page re-ranked by city
       // filled Zürich's highlights with Miami, Bangkok and Provincetown.
-      const scoped = countryId ? base.eq('country_id', countryId) : base;
+      let scoped = countryId ? base.eq('country_id', countryId) : base;
+      let center: { latitude: number; longitude: number } | null = null;
+      if (radiusKm && radiusCityId) {
+        const { data: c } = await supabase
+          .from('cities')
+          .select('latitude, longitude')
+          .eq('id', radiusCityId)
+          .maybeSingle();
+        if (c?.latitude != null && c?.longitude != null) {
+          center = { latitude: Number(c.latitude), longitude: Number(c.longitude) };
+          // Bounding box in the query; the exact distance is checked below.
+          const dLat = radiusKm / 111;
+          const dLng = radiusKm / (111 * Math.cos((center.latitude * Math.PI) / 180));
+          scoped = scoped
+            .gte('latitude', center.latitude - dLat)
+            .lte('latitude', center.latitude + dLat)
+            .gte('longitude', center.longitude - dLng)
+            .lte('longitude', center.longitude + dLng);
+        }
+      }
       const { data, error } = await applyInterests(scoped, interests)
         .lte('start_date', end.toISOString())
         .or(endsAtOrAfter(start.toISOString()))
@@ -348,11 +377,23 @@ export function useHighlightEvents({
       if (error) throw error;
       // A "festival" running for months is a listing artefact (one source
       // dates a club's whole season), not a weekend to plan a trip around.
-      const rows = ((data ?? []) as HighlightEvent[]).filter(
+      const rows = (
+        (data ?? []) as (HighlightEvent & {
+          latitude: number | null;
+          longitude: number | null;
+        })[]
+      ).filter(
         (e) =>
-          !e.end_date ||
-          new Date(e.end_date).getTime() - new Date(e.start_date).getTime() <=
-            HIGHLIGHT_MAX_SPAN_DAYS * 86_400_000,
+          (!e.end_date ||
+            new Date(e.end_date).getTime() - new Date(e.start_date).getTime() <=
+              HIGHLIGHT_MAX_SPAN_DAYS * 86_400_000) &&
+          (!center ||
+            (e.latitude != null &&
+              e.longitude != null &&
+              haversineKm(center, {
+                latitude: Number(e.latitude),
+                longitude: Number(e.longitude),
+              }) <= radiusKm!)),
       );
       return rows;
     },
