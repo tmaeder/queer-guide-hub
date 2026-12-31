@@ -153,7 +153,7 @@ export function TripCard({ trip }: Props) {
     <>
       <Card
         hoverable
-        className="overflow-hidden"
+        className="overflow-hidden photo-summary"
         role="link"
         tabIndex={0}
         aria-label={t('trips.card.ariaLabel', { title: displayTitle })}

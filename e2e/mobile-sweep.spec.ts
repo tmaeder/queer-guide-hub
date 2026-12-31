@@ -1,3 +1,4 @@
+import { directoryRoute } from '../scripts/ci/directory-fixture-routes.mjs';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { waitForAppReady } from './support/appReady';
@@ -27,7 +28,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 const ROUTES = [
   '/',
   '/venues',
-  '/venues/le-mistral',
+  directoryRoute('/venues/le-mistral'),
   '/events',
   '/events/kaohsiung-pride-2027',
   '/pride',
