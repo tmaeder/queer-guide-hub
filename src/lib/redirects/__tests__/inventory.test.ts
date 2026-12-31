@@ -11,6 +11,8 @@ import {
   parseClientRedirects,
   parseStaticRedirects,
   readInventoryPages,
+  readVenuePages,
+  readRedirectPage,
   SLUG_SOURCES,
 } from '../inventory';
 
@@ -225,4 +227,45 @@ describe('complete redirect inventory', () => {
     expect(filterInventory([row], 'EVENTS', '', '')).toEqual([row]);
     expect(filterInventory([row], '', 'redirects', 'Disabled')).toEqual([]);
   });
+});
+
+it('seeks past the last slug across four ranges without losing boundary keys', async () => {
+  const keys = ['0','a','d','da','e','m','n','r','s','t','z'];
+  const progress = vi.fn();
+  const result = await readVenuePages(async (after, through, count) => {
+    const remaining = keys.filter(k => (after === undefined || k > after) &&
+      (through === undefined || k <= through));
+    return { data: remaining.slice(0, 2).map(old_slug => ({old_slug})), count: count ?? remaining.length, error: null };
+  }, progress);
+  expect(result.map(row => row.old_slug)).toEqual(keys);
+  expect(progress).toHaveBeenCalledWith(expect.any(Array), 8, keys.length);
+});
+
+it('finishes empty ranges and rejects a stalled alias cursor', async () => {
+  await expect(readVenuePages(async () => ({data: [], count: 0, error: null}), vi.fn())).resolves.toEqual([]);
+  await expect(readVenuePages(async () => ({data: [{old_slug:'a'}], count: 2, error: null}), vi.fn())).rejects.toThrow(/Refresh/);
+});
+
+it('limits simultaneous sources and continues after a failed source', async () => {
+  let active = 0;
+  let peak = 0;
+  const inventory = await loadDatabaseInventory(async table => {
+    peak = Math.max(peak, ++active);
+    await Promise.resolve();
+    active--;
+    if (table === 'event_slug_redirects') throw new Error('offline');
+    return [];
+  });
+  expect(peak).toBe(3);
+  expect(inventory.errors).toEqual(['event_slug_redirects: offline']);
+});
+
+it('retries only a timed out read and respects cancellation', async () => {
+  const controller = new AbortController();
+  const read = vi.fn().mockRejectedValueOnce(new DOMException('slow', 'TimeoutError')).mockResolvedValue('ok');
+  await expect(readRedirectPage(controller.signal, read)).resolves.toBe('ok');
+  expect(read).toHaveBeenCalledTimes(2);
+  controller.abort();
+  await expect(readRedirectPage(controller.signal, read)).rejects.toMatchObject({ name: 'AbortError' });
+  expect(read).toHaveBeenCalledTimes(2);
 });

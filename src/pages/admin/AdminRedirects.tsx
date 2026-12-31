@@ -477,7 +477,8 @@ export default function AdminRedirects() {
       )}
       {inventory.preview && (
         <p role="status" className="mb-4 text-sm">
-          Showing the first {inventory.preview.rows.length.toLocaleString()} of {inventory.preview.total.toLocaleString()} venue aliases while the inventory loads. Filters apply to the preview.
+          Loaded {inventory.preview.loaded.toLocaleString()} of {inventory.preview.total.toLocaleString()} venue aliases.
+          Filters apply to the {inventory.preview.rows.length.toLocaleString()} preview rows until loading finishes.
         </p>
       )}
       {inventory.data && partial && (
