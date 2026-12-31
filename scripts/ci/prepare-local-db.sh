@@ -385,7 +385,9 @@ psql "$DB_URL" -X -v ON_ERROR_STOP=1 -c "insert into public.user_roles (user_id,
 # real admin and public RPCs answer before Playwright starts.
 DB_URL="$DB_URL" node scripts/ci/seed-feedback-board.mjs > /tmp/ci-feedback-fixtures.sql
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-feedback-fixtures.sql
-DB_URL="$DB_URL" node scripts/ci/snapshot-fixtures.mjs seed-admin > /tmp/ci-review-fixtures.sql
+DB_URL="$DB_URL" QG_CI_LOCAL_ONLY=1 QG_CI_LOCAL_DB_PORT="$LOCAL_DB_PORT" CI_DIRECTORY_ADMIN_ID="$uid" node scripts/ci/seed-directory-fixtures.mjs > /tmp/ci-directory-fixtures.sql
+psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-directory-fixtures.sql
+DB_URL="$DB_URL" QG_CI_LOCAL_ONLY=1 QG_CI_LOCAL_DB_PORT="$LOCAL_DB_PORT" CI_DIRECTORY_ADMIN_ID="$uid" node scripts/ci/local-directory-admin-seed.mjs > /tmp/ci-review-fixtures.sql
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-review-fixtures.sql
 # The seed disables producer triggers. Run the seeded case through its normal
 # write path to populate and verify the grouped read projection.

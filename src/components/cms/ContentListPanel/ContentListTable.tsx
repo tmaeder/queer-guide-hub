@@ -1,3 +1,5 @@
+import { useRelevance } from '@/components/cms/useRelevance';
+import { ContentBullet } from '@/components/cms/ContentBullet';
 import { Link } from 'react-router';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { useKnowledgeReviewIndex } from '@/hooks/knowledge/useKnowledgeReviewIndex';
@@ -378,6 +380,7 @@ function ContentListTableBody({
   editorial?: ReturnType<typeof useKnowledgeReviewIndex>;
   showEditorial?: boolean;
 }) {
+  const relevance = useRelevance(items);
   const editorialByEntity = new Map(
     (editorial?.data?.items ?? [])
       .filter((item) => item.entry.entity_type === contentTypeId)
@@ -585,6 +588,7 @@ function ContentListTableBody({
                             <span>{item.title}</span>
                           </Editable>
                         )}
+                        {relevance(item.contentType, item.id)}
                         {isHidden && (
                           <span className="inline-block rounded-badge bg-muted px-1.5 align-middle text-2xs uppercase tracking-wide text-muted-foreground">
                             {rawVisibility && rawVisibility !== 'public' ? rawVisibility : 'hidden'}
@@ -673,15 +677,10 @@ function ContentListTableBody({
 
                     {!contentTypeId && (
                       <TableCell data-label="Type">
-                        <Badge
-                          className="h-5 text-xs2 font-semibold"
-                          style={{
-                            backgroundColor: tintOf(item.contentTypeColor),
-                            color: item.contentTypeColor,
-                          }}
-                        >
+                        <span className="inline-flex items-center gap-2 text-xs font-semibold">
+                          <ContentBullet id={item.contentType} size={24} icon={rowConfig?.icon} />
                           {item.contentTypeLabel}
-                        </Badge>
+                        </span>
                       </TableCell>
                     )}
 

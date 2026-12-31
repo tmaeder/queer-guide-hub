@@ -2,6 +2,7 @@ import { isAdultVocabulary } from '@/lib/knowledge/adultVocabulary';
 import { knowledgeRedirect, termsByArticle } from '@/lib/knowledge/indexPolicy';
 import { ArticleTerms } from '@/components/knowledge/ArticleTerms';
 import { ArticleGuide } from '@/components/knowledge/ArticleGuide';
+import { ReadingNote } from '@/components/knowledge/ReadingNote';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 import { KnowledgeCover, COVER_CONTENT } from '@/components/knowledge/KnowledgeSectionIntro';
 import { SEX_RELATIONSHIP_SECTIONS } from '@/lib/sexRelationshipPhotos';
@@ -827,6 +828,7 @@ export default function TagDetail() {
         />
       )}
 
+      <ReadingNote slug={tag.slug} references={references} />
       <ArticleGuide slug={tag.slug} />
       {tag.long_description && (
         <section id="about" className={`${SECTION_SCROLL_MARGIN} knowledge-bento-prose`}>
