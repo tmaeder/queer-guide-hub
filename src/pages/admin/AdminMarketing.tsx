@@ -105,6 +105,7 @@ const PRINT_FILES = [
     [
       ['slogan-stickers-18', 'Slogan stickers · 18+ · set 1'],
       ['slogan-stickers-18-2', 'Slogan stickers · 18+ · set 2'],
+      ['slogan-stickers-18-3', 'Slogan stickers · 18+ · set 3'],
     ] as const
   ).map(([id, label]) => ({
     id,

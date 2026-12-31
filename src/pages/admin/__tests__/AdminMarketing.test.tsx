@@ -182,7 +182,7 @@ describe('AdminMarketing hub', () => {
         .getAllByRole('img')
         .map((img) => img.getAttribute('src')!),
     ];
-    expect(files).toHaveLength(28);
+    expect(files).toHaveLength(30);
     for (const set of [
       'pride-flags',
       'queer-symbols',
@@ -196,7 +196,7 @@ describe('AdminMarketing hub', () => {
     ])
       expect(files).toContain(`/downloads/${set}/${set}-sheet.pdf`);
     // 18+ sheets: signed URLs from the private bucket, never a public file
-    for (const set of ['slogan-stickers-18', 'slogan-stickers-18-2']) {
+    for (const set of ['slogan-stickers-18', 'slogan-stickers-18-2', 'slogan-stickers-18-3']) {
       expect(files).toContain(`https://signed.example/${set}/${set}-sheet.pdf?token=t`);
       expect(files).toContain(`https://signed.example/${set}/${set}-preview.webp?token=t`);
       expect(existsSync(resolve(__dirname, '../../../../public/downloads', set))).toBe(false);
