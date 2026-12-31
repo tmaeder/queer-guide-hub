@@ -141,7 +141,24 @@ it('retains the three already-applied legacy-region regressions in a disposable 
     await db.exec(migration('20261231094359_keep_verified_municipality_replays'));
     await db.exec(migration('20261231095320_keep_verified_city_state_replays'));
     await db.exec(migration('20261231100807_guard_verified_local_city_names'));
-    await db.exec(fixture('verified_local_name'));
+    await db.exec(migration('20261231102937_guard_verified_capital_region_replays'));
+    const labelReplay = fixture('verified_local_name');
+    await db.exec(labelReplay);
+    const splitGroup = labelReplay
+      .replace("'venue' entity_type,2 entity_id", "'city' entity_type,3 entity_id")
+      .replace(
+        "'verified_local_name_199'",
+        "'verified_capital_195','member_ids',jsonb_build_array('2')",
+      );
+    await db.exec(splitGroup);
+    await db.exec(
+      splitGroup
+        .replace("jsonb_build_array('2')", "jsonb_build_array('4')")
+        .replace(
+          "<>'New' then raise exception 'Stale name restored'",
+          "<>'Old' then raise exception 'Nonmember blocked'",
+        ),
+    );
     const locationReplay = fixture('verified_location_replay');
     await db.exec(locationReplay);
     const stateReplay = locationReplay.replace(
