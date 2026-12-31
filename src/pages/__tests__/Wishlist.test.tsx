@@ -18,8 +18,8 @@ vi.mock('@/hooks/useEntityImageAssets', () => ({
 }));
 vi.mock('@/lib/share', () => ({ shareOrCopy: state.share }));
 vi.mock('@/components/marketplace/MarketplaceCard', () => ({
-  MarketplaceCard: ({ listing }: { listing: { title: string } }) => (
-    <article>{listing.title}</article>
+  MarketplaceCard: ({ listing, variant }: { listing: { title: string }; variant: string }) => (
+    <article data-layout={variant}>{listing.title}</article>
   ),
 }));
 
@@ -59,6 +59,21 @@ beforeEach(() => {
 });
 
 describe('Wishlist', () => {
+  it('uses a compact row for one product', () => {
+    renderPage();
+    expect(screen.getByText('Pride mug')).toHaveAttribute('data-layout', 'row');
+  });
+
+  it('keeps multiple products in the responsive grid', () => {
+    state.result.listings = [
+      { id: 'a', title: 'Mug' },
+      { id: 'b', title: 'Print' },
+    ];
+    renderPage();
+    expect(screen.getByText('Mug')).toHaveAttribute('data-layout', 'grid');
+    expect(screen.getByText('Print')).toHaveAttribute('data-layout', 'grid');
+  });
+
   it('explains who can open a private list and offers no share link', () => {
     renderPage();
     expect(

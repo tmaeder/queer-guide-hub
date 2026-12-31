@@ -147,6 +147,12 @@ describe('CMSEditorLayout', () => {
       );
     },
   );
+  it('connects the active CMS tab to its rendered panel', () => {
+    render(<CMSEditorLayout contentType="competition_entrants" itemId={null} onClose={vi.fn()} />);
+    const tab = screen.getByRole('tab', { selected: true });
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('id', tab.getAttribute('aria-controls'));
+  });
+
   it('opens an unlinked venue as an unsaved organisation holding that location', () => {
     editorInputs.mockClear();
     const draft = { name: 'Little Place', roles: ['venue'], _locations: [{ id: 'venue-1' }] };

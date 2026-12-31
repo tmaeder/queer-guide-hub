@@ -15,6 +15,9 @@ type Step = {
   env?: Record<string, string>;
 };
 type Job = {
+  name?: string;
+  needs?: string[];
+  outputs?: Record<string, string>;
   if?: string;
   env?: Record<string, string>;
   steps: Step[];
@@ -28,10 +31,12 @@ const e2ePr = parse(read('.github/workflows/e2e-pr.yml')) as {
 };
 const action = parse(read('.github/actions/local-snapshot-db/action.yml')) as {
   inputs: Record<string, unknown>;
+  outputs?: Record<string, { value?: string }>;
   runs: { steps: Step[] };
 };
 const script = read('scripts/ci/prepare-local-db.sh');
-const BROWSER_JOBS = ['axe-playwright', 'axe-route-sweep', 'lighthouse'];
+const LIGHTHOUSE_SHARDS = ['lighthouse-a', 'lighthouse-b', 'lighthouse-c'];
+const BROWSER_JOBS = ['axe-playwright', 'axe-route-sweep', ...LIGHTHOUSE_SHARDS];
 
 describe('isolated a11y browser jobs', () => {
   it.each(BROWSER_JOBS)(
@@ -77,9 +82,32 @@ describe('isolated a11y browser jobs', () => {
       '/help',
       '/pride',
     ]);
-    const run = a11y.jobs.lighthouse.steps.find((s) => s.name === 'Lighthouse a11y');
-    expect(run?.run).toContain('node scripts/ci/local-test-backend.mjs browser');
-    expect(run?.run).toContain('if [ "$score" -lt 95 ]');
+    const reporter = a11y.jobs.lighthouse;
+    expect(reporter.name).toBe('Lighthouse a11y >= 95');
+    expect(reporter.needs).toEqual(['changes', 'build', ...LIGHTHOUSE_SHARDS]);
+    expect(reporter.if).toContain('always()');
+    expect(reporter.env?.ROUTE).toBe('${{ matrix.route }}');
+    expect(reporter.steps.some((s) => s.name === 'Build against the local database')).toBe(false);
+    expect(
+      reporter.steps.find((s) => s.name === 'Verify individual Lighthouse route result')?.run,
+    ).toContain('node scripts/ci/lighthouse-local-shards.mjs report "$ROUTE"');
+    expect(a11y.jobs.build.outputs?.snapshot).toBe('${{ steps.localdb.outputs.snapshot }}');
+    expect(action.outputs?.snapshot?.value).toBe('${{ steps.snap.outputs.cache-matched-key }}');
+    for (const job of LIGHTHOUSE_SHARDS) {
+      const shard = a11y.jobs[job];
+      const ready = shard.steps.find((s) => s.name === 'Require exact planned snapshot identity');
+      expect(ready?.run).toBe('test -n "$SNAPSHOT"');
+      expect(ready?.env?.SNAPSHOT).toBe('${{ needs.build.outputs.snapshot }}');
+      const db = shard.steps.find((s) => s.id === 'localdb');
+      expect(db?.with?.['cache-key']).toBe('${{ needs.build.outputs.snapshot }}');
+      const run = shard.steps.find((s) => s.name === 'Lighthouse a11y');
+      expect(run?.env?.BASE_URL).toBe('http://127.0.0.1:4173');
+      expect(run?.run).toContain('node scripts/ci/local-test-backend.mjs browser');
+      expect(run?.run).toContain('node --test scripts/ci/lighthouse-local-shards.test.mjs');
+      expect(run?.run).toContain('node scripts/ci/lighthouse-local-shards.mjs scan ' + job.at(-1));
+      expect(shard.outputs?.manifest).toBe('${{ steps.scan.outputs.manifest }}');
+    }
+    expect(read('scripts/ci/lighthouse-local-shards.mjs')).toContain('if (score < 95)');
   });
 
   it('rejects remote manual URLs and keeps all a11y test modes local, with exact skip audit', () => {
@@ -107,13 +135,15 @@ describe('isolated a11y browser jobs', () => {
 
 describe('one fail-closed local preparation action', () => {
   it('e2e-pr and a11y use the same local-only composite without production credentials', () => {
-    const prepare = e2ePr.jobs.critical.steps.find((s) => s.name === 'Prepare the database');
+    const prepare = e2ePr.jobs.specs.steps.find((s) => s.name === 'Prepare the database');
     expect(prepare?.uses).toBe('./.github/actions/local-snapshot-db');
     expect(prepare?.with?.['snapshot-key']).toBe('${{ secrets.DB_SNAPSHOT_KEY }}');
-    expect(prepare?.with?.['snapshot-changed']).toBe(
-      '${{ steps.changes.outputs.snapshot_changed }}',
-    );
-    expect(Object.keys(action.inputs).sort()).toEqual(['snapshot-changed', 'snapshot-key']);
+    expect(prepare?.with?.['snapshot-changed']).toBe('${{ needs.plan.outputs.snapshot_changed }}');
+    expect(Object.keys(action.inputs).sort()).toEqual([
+      'cache-key',
+      'snapshot-changed',
+      'snapshot-key',
+    ]);
     const actionPrepare = action.runs.steps.find((s) => s.name === 'Prepare the database');
     expect(actionPrepare?.run).toContain('scripts/ci/prepare-local-db.sh');
     expect(actionPrepare?.run).toContain('node --test scripts/ci/local-cron-container.test.mjs');
@@ -125,13 +155,33 @@ describe('one fail-closed local preparation action', () => {
     expect(read('.github/workflows/e2e-pr.yml')).not.toMatch(
       /PROD_DB_URL|PROD_ADMIN_EMAIL|PROD_ADMIN_PASSWORD|secrets\.SUPABASE_DB_URL/,
     );
-    const tests = e2ePr.jobs.critical.steps.find((s) => s.name === 'Run critical-path specs');
+    const tests = e2ePr.jobs.specs.steps.find((s) => s.name === 'Run critical-path specs');
     expect(tests?.run).toContain('node scripts/ci/local-test-backend.mjs browser');
     expect(tests?.run?.split('\n')).toContain(
       'node scripts/ci/check-critical-skips.mjs critical-reports/critical-paths.json',
     );
     expect(tests?.run).not.toContain('$MODE');
   });
+
+  it.each(['specs', 'taxonomy'])(
+    '%s restores the planned snapshot before browser tests',
+    (name) => {
+      const steps = e2ePr.jobs[name].steps;
+      const prepare = steps.find((s) => s.id === 'db');
+      expect(prepare?.uses).toBe('./.github/actions/local-snapshot-db');
+      expect(prepare?.with?.['cache-key']).toBe('${{ needs.plan.outputs.snapshot }}');
+      expect(prepare?.with?.['snapshot-key']).toBe('${{ secrets.DB_SNAPSHOT_KEY }}');
+      expect(prepare?.with?.['snapshot-changed']).toBe(
+        '${{ needs.plan.outputs.snapshot_changed }}',
+      );
+      expect(steps.find((s) => s.name === 'Build app')?.run).toContain(
+        'node scripts/ci/local-realtime-ready.mjs',
+      );
+      expect(steps.some((s) => s.run?.includes('node scripts/ci/check-critical-report.mjs'))).toBe(
+        true,
+      );
+    },
+  );
 
   it('starts genuine local realtime, restores only the existing policy and requires actual SDK readiness', () => {
     const start = script.split('\n').find((line) => line.includes('supabase-retry.sh start'));

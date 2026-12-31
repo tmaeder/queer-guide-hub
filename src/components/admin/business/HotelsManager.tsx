@@ -34,6 +34,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { RefreshCw } from '@/components/icons';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router';
+import { withPrivateEmail } from '@/lib/cms/privateEmail';
 import { usePromoteToOrg } from '@/hooks/useBusinessSpine';
 import { hotelLocationPatch, validPropertyPoint } from '@/lib/cms/hotelLocation';
 
@@ -113,6 +114,11 @@ export function HotelsManager() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingHotel, setEditingHotel] = useState<HotelRow | null>(null);
   const locationRequest = useRef(0);
+  // Hotel rows arrive without `email` (not readable through the table). The stored
+  // address is fetched for staff on edit; until it is known, an empty field must not
+  // overwrite it on save.
+  const loadedEmail = useRef<string | null>(null);
+  const emailRequest = useRef(0);
   const [formData, setFormData] = useState(emptyForm);
   const [bulkRows, setBulkRows] = useState<Record<string, unknown>[]>([]);
   const [listVersion, setListVersion] = useState(0);
@@ -151,6 +157,8 @@ export function HotelsManager() {
 
   const resetForm = () => {
     locationRequest.current += 1;
+    emailRequest.current += 1;
+    loadedEmail.current = null;
     setFormData(emptyForm);
     setEditingHotel(null);
   };
@@ -179,6 +187,14 @@ export function HotelsManager() {
       verified: hotel.verified ?? false,
     });
     setIsDialogOpen(true);
+    loadedEmail.current = null;
+    const request = ++emailRequest.current;
+    void withPrivateEmail('hotels', { id: hotel.id }).then((row) => {
+      if (request !== emailRequest.current || !('email' in row)) return;
+      const stored = typeof row.email === 'string' ? row.email : '';
+      loadedEmail.current = stored;
+      setFormData((p) => ({ ...p, email: p.email || stored }));
+    });
   };
 
   const handleDelete = async (hotel: HotelRow) => {
@@ -222,6 +238,7 @@ export function HotelsManager() {
       featured: formData.featured,
       verified: formData.verified,
     };
+    if (editingHotel && loadedEmail.current === null && !formData.email.trim()) delete payload.email;
     if ((formData as Record<string, unknown>).city_id)
       payload.city_id = (formData as Record<string, unknown>).city_id;
     if ((formData as Record<string, unknown>).country_id)

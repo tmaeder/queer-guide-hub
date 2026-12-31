@@ -168,7 +168,8 @@ export function knowledgeSectionForTag(tag: {
   return knowledgeSectionForCategory(primary?.slug);
 }
 
-export function isKnowledgeArticle(tag: {
+export function isPublishedKnowledgeEntry(tag: {
+  slug?: string;
   publication_role?: string | null;
   knowledge_published_at?: string | null;
   verification_status?: string | null;

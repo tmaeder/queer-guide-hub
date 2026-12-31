@@ -5,6 +5,7 @@ import { KNOWLEDGE_CATEGORY_PHOTOS } from '../knowledgeCategoryPhotos';
 import { KNOWLEDGE_PHOTOS_BY_SECTION } from '../knowledgeEditorial';
 import { ARTICLE_PHOTOS, OBSERVANCE_PHOTOS } from '../knowledgeArticlePhotos';
 import { KNOWLEDGE_TOPIC_MEDIA } from '../knowledgeTopicMedia';
+import { HELD_KNOWLEDGE_COVERS } from '../../../scripts/vite/knowledge-cover-release-hold';
 
 const pendingRights = [
   'ableism',
@@ -41,7 +42,8 @@ const pendingRights = [
   'violence',
 ] as const;
 
-const approvedAdditions = {
+// Original exact rendition pins, including held candidates (not publication approval).
+const candidateDigests = {
   exclusive: '027c8fda5d9dbce032ae14fa9911056b540c51bf550e6ad06a94997ae2d36b80',
   romantic: '19124e33215d0fc895dbc8005f9d2ae2689c0432da304637375a278036d738ff',
   soulmate: '5f9d6bd8edd95ac0be21c910a3f2fe9bff5b3514b5eaa3a8f43026ae5f2cd3fc',
@@ -236,7 +238,79 @@ const approvedAdditions = {
   'white-knight': '7e3931ea596818ce80e0d076575c5dbb277714d53e1ea120d3106722ff5c5e7a',
 };
 
+// Exact source-tree removal authorized separately from the website release hold.
+const removedEnvato = [
+  'ablutophilia',
+  'aftercare-room',
+  'aquaphilia',
+  'balloon-fetish',
+  'board-member',
+  'boot-fetish',
+  'boss',
+  'cat',
+  'coulrophilia',
+  'devil',
+  'doctor',
+  'fear-of-intimacy',
+  'flirt',
+  'fox',
+  'human-trafficking',
+  'hypno-bottom',
+  'infidelity',
+  'key-jewellery',
+  'maid',
+  'menorrhagia-heavy-periods',
+  'miscarriage',
+  'misgendering',
+  'neoprene-clothing',
+  'neurodivergence',
+  'pirate',
+  'prince',
+  'princess',
+  'professor',
+  'queen',
+  'queerbaiting',
+  'retreat',
+  'safety-shears',
+  'sailor',
+  'substance-use-disorder',
+  'taskmaster',
+  'testicle',
+  'trauma',
+  'uterus',
+  'wax-top',
+  'wet-room',
+  'whistleblower-protection',
+  'workplace-discrimination',
+] as const;
+
+const held = new Set<string>(HELD_KNOWLEDGE_COVERS);
+const activeAdditions = Object.entries(candidateDigests).filter(([slug]) => !held.has(slug));
+
 describe('Knowledge article photos', () => {
+  it('excludes the exact release-held entries from every public cover registry', () => {
+    expect(held.size).toBe(72);
+    for (const slug of held) {
+      expect(candidateDigests[slug as keyof typeof candidateDigests], slug).toBeDefined();
+      expect(ARTICLE_PHOTOS[slug], slug).toBeUndefined();
+      expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
+      expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
+    }
+    expect(activeAdditions).toHaveLength(39 + 74);
+  });
+  it('removes only the 42 Envato source files from the current public tree', () => {
+    const removed = new Set<string>(removedEnvato);
+    expect(removed.size).toBe(42);
+    for (const slug of removed) {
+      expect(held.has(slug), slug).toBe(true);
+      expect(existsSync(`public/images/knowledge/articles/${slug}.webp`), slug).toBe(false);
+    }
+    for (const slug of held) {
+      if (!removed.has(slug)) {
+        expect(existsSync(`public/images/knowledge/articles/${slug}.webp`), slug).toBe(true);
+      }
+    }
+  });
   it('keeps unverified assets out of the public cover registry and candidate tree', () => {
     for (const slug of pendingRights) {
       expect(ARTICLE_PHOTOS[slug], slug).toBeUndefined();
@@ -245,11 +319,11 @@ describe('Knowledge article photos', () => {
       expect(existsSync(`public/images/knowledge/articles/${slug}.webp`), slug).toBe(false);
     }
     expect(Object.keys(ARTICLE_PHOTOS).length + Object.keys(OBSERVANCE_PHOTOS).length).toBe(
-      25 + Object.keys(approvedAdditions).length,
+      25 + activeAdditions.length,
     );
   });
   it('serves the exact approved WebP for each additional article', () => {
-    for (const [slug, digest] of Object.entries(approvedAdditions)) {
+    for (const [slug, digest] of activeAdditions) {
       expect(ARTICLE_PHOTOS[slug]?.file).toBe('articles/' + slug);
       const bytes = readFileSync(`public/images/knowledge/articles/${slug}.webp`);
       expect(createHash('sha256').update(bytes).digest('hex'), slug).toBe(digest);
@@ -278,9 +352,6 @@ describe('Knowledge article photos', () => {
       if (source.hostname === 'www.pexels.com') {
         expect(source.pathname).toMatch(/^\/photo\/(?:[^/]+-)?\d+\/$/);
         expect(photo.credit).toContain('Pexels');
-      } else if (source.hostname === 'app.envato.com') {
-        expect(source.pathname).toMatch(/^\/photos\/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/);
-        expect(photo.credit).toContain('Envato Elements');
       } else if (source.hostname === 'unsplash.com') {
         expect(source.pathname).toMatch(/^\/photos\/[A-Za-z0-9_-]+$/);
         expect(photo.credit).toContain('Unsplash');
