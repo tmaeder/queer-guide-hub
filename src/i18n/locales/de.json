@@ -781,7 +781,19 @@
     "saving": "Wird gespeichert",
     "filters": "Filter",
     "stepOf": "Schritt {{n}} von {{total}}",
-    "notSet": "Nicht angegeben"
+    "notSet": "Nicht angegeben",
+    "unknownUser": "Jemand",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "showLess": "Weniger zeigen",
+    "dismiss": "Verwerfen",
+    "clearAll": "Alle löschen",
+    "counting": "Wird gezählt…",
+    "previous": "Zurück",
+    "undo": "Rückgängig",
+    "video": "Video",
+    "loadingPage": "Station wird geladen",
+    "loadingSlow": "Das dauert länger als erwartet."
   },
   "navigation": {
     "home": "Startseite",
@@ -1882,7 +1894,16 @@
       "directions": "Tag in Google Maps öffnen"
     },
     "suggestions": {
-      "accessMatch": "Entspricht deinen Bedürfnissen"
+      "accessMatch": "Entspricht deinen Bedürfnissen",
+      "stayTitle": "Unterkünfte",
+      "bookCta": "Ansehen und buchen",
+      "getToTitle": "Anreise",
+      "searchCta": "Verbindungen suchen",
+      "mode": {
+        "flight": "Flug",
+        "rail": "Zug",
+        "bus": "Bus"
+      }
     },
     "journal": {
       "placeholder": "Was ist heute passiert? Auch kleine Momente zählen.",
@@ -3339,7 +3360,26 @@
     "shipping": "Versand",
     "listingsHeading": "Angebote",
     "preorder": "Vorbestellung",
-    "backorder": "Nachlieferung"
+    "backorder": "Nachlieferung",
+    "showMoreMakers": "{{count}} weitere zeigen",
+    "variantsGrouped": "Varianten eines Produkts, etwa Größen und Farben, stehen auf einer Karte.",
+    "variantCount": "{{n}} Varianten",
+    "makersTitle": "Marken.",
+    "makersLede": "Alle Marken, die etwas auf dem Marktplatz haben.",
+    "brandsInView_one": "{{count}} Marke angezeigt",
+    "brandsInView_other": "{{count}} Marken angezeigt",
+    "searchMakers": "Marken suchen",
+    "viewMakers": "Marken ansehen",
+    "viewGallery": "Galerie",
+    "viewAz": "Index A–Z",
+    "makersCounterEyebrow": "Die Theke",
+    "makersCounterTitle": "Heute auf der Theke",
+    "makersCounterSubtitle": "Jeden Tag andere Marken, ausgewählt aus allen, die Produkte mit Foto anbieten. Keine Rangliste.",
+    "noMakers": "Keine Marke passt dazu.",
+    "browseAll": "Marktplatz durchsuchen",
+    "makersFloorTitle": "Alle weiteren Marken",
+    "showMoreWithPhotos": "{{count}} weitere mit Fotos zeigen",
+    "makersNonAlpha": "Marken unter Zahlen und Zeichen"
   },
   "profile": {
     "username": {
@@ -4124,7 +4164,8 @@
       "empty": "Gerade sind keine Städteguides verfügbar."
     },
     "sectionError": {
-      "title": "Dieser Bereich konnte nicht geladen werden"
+      "title": "Dieser Bereich konnte nicht geladen werden",
+      "description": "Deine Stelle auf der Seite bleibt erhalten. Versuche es mit diesem Abschnitt noch einmal, wenn du magst."
     },
     "yourLines": {
       "reasonInterest": "Passt zu deinen Interessen",
@@ -4316,7 +4357,8 @@
       "tripsBadge": "{{count}} Reise-Elemente erfordern Aufmerksamkeit",
       "hub": "Hub",
       "openHub": "Hub öffnen",
-      "admin": "Admin"
+      "admin": "Admin",
+      "more": "Mehr"
     },
     "primaryNavigation": "Hauptnavigation",
     "signInToContribute": "Anmelden und mitwirken",
@@ -7919,7 +7961,12 @@
     "minReadFull": "ganzer Artikel: {{count}} Min. Lesezeit",
     "readAtNamedSource": "Bei {{source}} lesen",
     "excerptFrom": "Auszug aus {{source}}",
-    "excerpt": "Auszug"
+    "excerpt": "Auszug",
+    "aboutShow": "Über die Sendung",
+    "sourceEpisodes_one": "{{count}} Folge auf Queer Guide",
+    "sourceEpisodes_other": "{{count}} Folgen auf Queer Guide",
+    "backToShow": "Zurück zu {{show}}",
+    "audioUnavailable": "Der Ton ist hier nicht verfügbar. Zugang gibt es auf der Seite des Herausgebers."
   },
   "pwa": {
     "updateAvailable": {
@@ -8321,7 +8368,8 @@
       "nextMission": "Nächste Mission",
       "post": "Posten"
     },
-    "moreSections": "Mehr in deinem Hub"
+    "moreSections": "Mehr in deinem Hub",
+    "vibeHint": "Wie du dich fühlst und warum du hier bist"
   },
   "city": {
     "rights": {
@@ -8418,7 +8466,8 @@
       "heading": "Zeitleiste filtern",
       "categoryGroup": "Kategorie",
       "scopeGroup": "Tiefe",
-      "impactGroup": "Wirkung"
+      "impactGroup": "Wirkung",
+      "refine": "Eingrenzen"
     },
     "category": {
       "uprising-movement": "Aufstand / Bewegung",
@@ -8658,7 +8707,8 @@
     "rail": {
       "title": "Guides",
       "seeAll": "Alle Guides",
-      "titleWorldwide": "Guides von überall"
+      "titleWorldwide": "Guides von überall",
+      "empty": "Redaktionelle Listen und Kaufratgeber, geschrieben von der Community."
     },
     "filters": {
       "label": "Guides filtern",
@@ -9853,7 +9903,8 @@
     "listenOn": "Anhören auf",
     "applePodcasts": "Apple Podcasts",
     "spotify": "Spotify",
-    "youtube": "YouTube"
+    "youtube": "YouTube",
+    "follow": "Folgen"
   },
   "audio": {
     "playerLabel": "Podcast-Player",
@@ -11138,6 +11189,9 @@
       "building": "Gebäude",
       "viewpoint": "Aussichtspunkt",
       "landmark": "Sehenswürdigkeit"
+    },
+    "landmarks": {
+      "railTitle": "Parks, Strände und Sehenswürdigkeiten"
     }
   },
   "stiGuide": {
@@ -11368,7 +11422,14 @@
       "private": "Nur ich",
       "unlisted": "Alle mit dem Link",
       "public": "Alle"
-    }
+    },
+    "itemCount_one": "{{count}} Artikel",
+    "itemCount_other": "{{count}} Artikel",
+    "description": "Sammle, was dir gefällt, zum Wiederfinden oder Teilen.",
+    "new": "Neue Wunschliste",
+    "name": "Name der Liste",
+    "nameExample": "Zum Beispiel: Pride-Wochenende",
+    "creating": "Wird erstellt…"
   },
   "venueCategories": {
     "other": "Sonstiges"
@@ -11952,5 +12013,57 @@
         "cta": "Rechtliches"
       }
     }
+  },
+  "claimOrRegister": {
+    "signInAction": "Anmelden",
+    "event": "Veranstaltung",
+    "registerAction": "Etwas Neues hinzufügen",
+    "step": "Schritt",
+    "metaTitle": "Eintrag beanspruchen oder neu anmelden | Queer Guide",
+    "metaDescription": "So beanspruchst du einen bestehenden Eintrag oder reichst eine neue Location, Organisation, Veranstaltung oder ein Produkt bei Queer Guide zur Prüfung ein.",
+    "title": "Eintrag beanspruchen oder Neues anmelden",
+    "helpLink": "So beanspruchst du einen Eintrag oder meldest Neues an",
+    "intro": "Schon auf Queer Guide eingetragen? Weise deine Verbindung nach, um deinen Eintrag zu beanspruchen und zu verwalten. Fehlst du noch? Reiche eine neue Location, Organisation, Veranstaltung oder ein Produkt ein.",
+    "accountReady": "Dein Mitgliedskonto ist bereit",
+    "accountStart": "Zuerst dein Mitgliedskonto",
+    "accountReadyBody": "Du bist angemeldet. Wähle unten einen Weg. Deine Einreichungen und bestätigten Einträge bleiben beisammen.",
+    "accountBody": "Registriere dich bei Queer Guide oder melde dich an, bevor du beginnst. Ein Konto hält deine Einreichungen und bestätigten Einträge zusammen.",
+    "checkingAccount": "Konto wird geprüft…",
+    "chooseRoute": "Wähle deinen Weg",
+    "join": "Bei Queer Guide registrieren",
+    "claimTitle": "Einen bestehenden Eintrag beanspruchen",
+    "claimIntro": "Inhaber*innen und bevollmächtigte Personen können Zugang zu bestehenden Locations, Organisationen, Veranstaltungen, Unterkünften und Marktplatz-Einträgen anfordern.",
+    "findStep": "Finde deinen Platz auf der Karte",
+    "find": "Finde deinen Eintrag",
+    "findProcess": "suche nach Name und Stadt, öffne die Seite und wähle „Eintrag beanspruchen oder verwalten“.",
+    "verifyStep": "Weise deine Verbindung nach",
+    "verifyProcess": "Nutze eine der angebotenen Möglichkeiten: E-Mail-Domain, Link per E-Mail oder Code auf der Website. Welche es gibt, hängt vom Eintrag ab.",
+    "evidence": "Wenn nichts davon für dich passt, gib im Formular einen Link zu einem offiziellen Nachweis an, erkläre deine Rolle und wähle „Bestätigung anfordern“. Das Admin-Team prüft den Nachweis, bevor du bearbeiten kannst.",
+    "manageStep": "Halte die Angaben aktuell",
+    "claimNote": "Manche Anträge prüft das Admin-Team auch nach der E-Mail- oder Website-Prüfung noch. Den Stand siehst du unter „Meine Einträge“. Nach der Bestätigung änderst du die Angaben mit „Eintrag bearbeiten“.",
+    "claimAction": "Eintrag zum Beanspruchen finden",
+    "signInClaim": "Melde dich an, um einen Eintrag zu beanspruchen",
+    "myListings": "Meine Einträge",
+    "claimHelp": "Hilfe beim Beanspruchen",
+    "registerTitle": "Etwas Neues anmelden",
+    "registerIntro": "Ein neuer Ort, ein Treffen oder etwas, das du herstellst. Trag die Angaben ein, damit andere es finden.",
+    "chooseTypeStep": "Wähle, was du hinzufügst",
+    "checkFirst": "Suche zuerst im Guide, damit kein doppelter Eintrag entsteht.",
+    "types": "Arten neuer Einträge",
+    "venue": "Location oder Unterkunft",
+    "organization": "Organisation",
+    "product": "Produkt oder Dienstleistung",
+    "detailsStep": "Ergänze die nützlichen Angaben",
+    "details": "Wähle die Art der Einreichung und fülle das Formular aus: Name, Beschreibung, Ort und offizielle Kontaktdaten. Bei Veranstaltungen gib das Datum und, falls vorhanden, einen Link zu Tickets oder zur Website an.",
+    "reviewStep": "Schick es zur Prüfung",
+    "submit": "Sieh deine Angaben durch und reiche sie zur Prüfung ein. Einreichen heißt nicht, dass sie sofort erscheinen oder dass du als Inhaber*in bestätigt bist.",
+    "signInRegister": "Melde dich an, um etwas hinzuzufügen",
+    "photos": {
+      "gathering": "Freund*innen lachen zusammen bei einem Brettspiel.",
+      "owners": "Zwei Personen lächeln gemeinsam hinter einer Café-Theke."
+    }
+  },
+  "news": {
+    "podcastEpisode": "Podcast-Folge"
   }
 }
