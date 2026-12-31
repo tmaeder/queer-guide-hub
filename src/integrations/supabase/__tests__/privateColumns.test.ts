@@ -63,7 +63,7 @@ describe('private column rewrite', () => {
 
 describe('entity email lockdown migration', () => {
   const sql = readFileSync(
-    'supabase/migrations/99991798710095_entity_email_column_lockdown.sql',
+    'supabase/migrations/99991798713605_entity_email_column_lockdown.sql',
     'utf8',
   ).replace(/^\s*--.*$/gm, '');
 

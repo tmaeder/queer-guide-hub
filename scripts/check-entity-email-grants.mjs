@@ -3,7 +3,7 @@
  * Security gate: anon and authenticated must not be able to read `email` on
  * public.venues / public.organizations / public.hotels (or venues.email_lower).
  *
- * Emails are collected for the backend only (migration 99991798710095). RLS filters
+ * Emails are collected for the backend only (migration 99991798713605). RLS filters
  * rows, not columns, so the column ACL is the only protection. It regresses silently
  * through a blanket `GRANT SELECT ON ALL TABLES IN SCHEMA public TO anon` (a table grant
  * subsumes the column ACL), through a new view without security_invoker, or — the other

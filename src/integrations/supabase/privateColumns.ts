@@ -1,5 +1,5 @@
 /**
- * Entity emails are backend-only (migration 99991798710095): anon and authenticated
+ * Entity emails are backend-only (migration 99991798713605): anon and authenticated
  * may read every column of venues / organizations / hotels EXCEPT `email` (and
  * venues.email_lower). PostgREST answers `select=*` on those tables with 42501, so
  * this fetch wrapper rewrites the request before it leaves the browser:
