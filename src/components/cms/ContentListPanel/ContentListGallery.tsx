@@ -42,8 +42,10 @@ export function ContentListGallery({
     );
   }
 
+  const single = items.length === 1;
   return (
     <div
+      data-flexible-columns=""
       ref={packPhotoGrid}
       className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4"
     >
@@ -65,7 +67,7 @@ export function ContentListGallery({
             key={key}
             // Phones: a compact thumbnail-left row. One full-width 140px image
             // per record made a 50-row page a long photo scroll.
-            className={`relative flex self-start border rounded-container overflow-hidden transition-colors hover:bg-muted/40 sm:block ${
+            className={`relative flex self-start border rounded-container overflow-hidden transition-colors hover:bg-muted/40 ${single ? 'items-center' : 'sm:block'} ${
               isSelected ? 'border-primary' : 'border-border'
             }`}
           >
@@ -81,7 +83,9 @@ export function ContentListGallery({
             />
 
             {imageUrl && (
-              <div className="pointer-events-none w-24 shrink-0 self-center overflow-hidden sm:w-full">
+              <div
+                className={`pointer-events-none w-24 shrink-0 self-center overflow-hidden ${single ? 'sm:w-40' : 'sm:w-full'}`}
+              >
                 <Image
                   src={imageUrl}
                   alt=""
