@@ -1,3 +1,4 @@
+import { directoryRoute } from './ci/directory-fixture-routes.mjs';
 // Shared route manifest for the whole-app accessibility + mobile-first sweep.
 // Consumed by scripts/a11y-axe-scan.mjs and e2e/a11y-reflow.spec.ts so the axe
 // sweep, the 320px reflow gate and CI all cover the same surfaces.
@@ -15,7 +16,7 @@
 export const PUBLIC_ROUTES = [
   { path: '/', name: 'home' },
   { path: '/venues', name: 'venues-list' },
-  { path: '/venues/le-mistral', name: 'venue-detail' },
+  { path: directoryRoute('/venues/le-mistral'), name: 'venue-detail' },
   { path: '/venues/guides', name: 'venue-guides' },
   { path: '/events', name: 'events-list' },
   // `/events` defaults to view=grid (eventsQueryString.ts), so the sweep never
