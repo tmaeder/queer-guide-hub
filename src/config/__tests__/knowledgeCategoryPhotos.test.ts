@@ -44,6 +44,10 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  angel: 'e361490d89f251f0939a9fe05ee7f23f56f925bc883d05df19ee86601bbffdef',
+  shackler: '908944087625f9a9a10d8dc4454dc7396a158569a835479791952bd3ba0d8eb8',
+  'leather-daddy': '5b317f7343560f65f681609ff1eb0288719d1d19f2b077967f9c9bba31ec63ce',
+  'leather-mistress': '2f67dd90cfc09be4235b6afe4ee88cccef40cd6e16f3af3635f24e9b1d030941',
   'cervical-cancer-screening': '4dbc830edd8fe89696d819e58969ba65785a20ff28e1bb7d0fbb4d449aa99212',
   'fear-of-commitment': '52ec0ca1deb67987bb560d672e5e456fa74ad226f5262f86732e92a0a9dac88a',
   'gender-responsive-budgeting': 'd1475bd22b356b49163f8b9de8977aefdef947647585f9e208f23d3d4ce32d3f',
@@ -465,7 +469,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 57);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 61);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
@@ -491,12 +495,18 @@ describe('Knowledge article photos', () => {
       25 + activeAdditions.length + Object.keys(replacementDigests).length,
     );
   });
-  it('lists only the 17 newly licensed Envato photos', () => {
+  it('lists only the approved licensed Envato photos', () => {
     const stock = [...Object.values(ARTICLE_PHOTOS), ...Object.values(OBSERVANCE_PHOTOS)]
       .filter((photo) => photo !== undefined)
       .filter((photo) => new URL(photo.source).hostname === 'app.envato.com')
       .map((photo) => [photo.file, photo.source]);
     expect(Object.fromEntries(stock)).toEqual({
+      'articles/angel': 'https://app.envato.com/photos/e91d9d25-261d-4428-8dc0-18dfadfb46bb',
+      'articles/shackler': 'https://app.envato.com/photos/cb888f17-4ab3-48e3-81e0-dec73f039fe0',
+      'articles/leather-daddy':
+        'https://app.envato.com/photos/f90db67d-bbe9-47fa-8396-648d65466efc',
+      'articles/leather-mistress':
+        'https://app.envato.com/photos/c459cb9e-78e9-4662-aef8-62bb70444a35',
       'articles/ghosting': 'https://app.envato.com/photos/38137d2e-9fb4-4f82-8750-7d9f3842abdf',
       'articles/tiger': 'https://app.envato.com/photos/22c22c52-f580-4a1f-be3a-4fd4ca68c592',
       'articles/deadnaming': 'https://app.envato.com/photos/6433eb2e-b969-455a-a675-ff7f8f309e53',

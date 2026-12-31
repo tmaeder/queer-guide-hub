@@ -2059,4 +2059,29 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://www.pexels.com/photo/3026808/',
     credit: 'Ella Olsson · Pexels · WebP rendition',
   },
+
+  angel: {
+    file: 'articles/angel',
+    alt: 'Two white feathered angel wings on a white background.',
+    source: 'https://app.envato.com/photos/e91d9d25-261d-4428-8dc0-18dfadfb46bb',
+    credit: 'africaimages · Envato Elements · WebP rendition',
+  },
+  shackler: {
+    file: 'articles/shackler',
+    alt: 'Pair of antique metal shackles joined by a chain on purple cloth.',
+    source: 'https://app.envato.com/photos/cb888f17-4ab3-48e3-81e0-dec73f039fe0',
+    credit: 'GreensandBlues · Envato Elements · WebP rendition',
+  },
+  'leather-daddy': {
+    file: 'articles/leather-daddy',
+    alt: 'Black leather cap with braided trim.',
+    source: 'https://app.envato.com/photos/f90db67d-bbe9-47fa-8396-648d65466efc',
+    credit: 'karkozphoto · Envato Elements · WebP rendition',
+  },
+  'leather-mistress': {
+    file: 'articles/leather-mistress',
+    alt: 'Tall black patent boot with a platform sole.',
+    source: 'https://app.envato.com/photos/c459cb9e-78e9-4662-aef8-62bb70444a35',
+    credit: 'FabrikaPhoto · Envato Elements · WebP rendition',
+  },
 };
