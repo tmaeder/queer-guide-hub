@@ -52,8 +52,8 @@ function ContentNode({ id, data }: NodeProps<TypeNode>) {
       <div className="flex items-center gap-2">
         <ContentBullet id={id} size={30} icon={data.icon} />
         <div>
-          <p className="m-0 text-2xs text-muted-foreground">{data.group}</p>
-          <p className="m-0 text-13 font-bold">{data.label}</p>
+          <p className="m-0 text-xs text-muted-foreground">{data.group}</p>
+          <p className="m-0 text-sm font-bold">{data.label}</p>
         </div>
       </div>
       <Handle type="source" position={Position.Right} />
@@ -124,9 +124,19 @@ export default function ContentTypeMap() {
   const focusKey = [...focused].sort().join(',');
   useEffect(() => {
     if (!flow) return;
-    const ids = focusKey ? focusKey.split(',').map((id) => ({ id })) : undefined;
-    void flow.fitView({ nodes: ids, padding: 0.15, duration: 250 });
-  }, [flow, focusKey]);
+    if (!selected && !search.trim()) {
+      void flow.setViewport({ x: 24, y: 24, zoom: 1 });
+      return;
+    }
+    const ids = selected
+      ? [{ id: selected }]
+      : focusKey
+          .split(',')
+          .filter(Boolean)
+          .map((id) => ({ id }));
+    if (!ids.length) return;
+    void flow.fitView({ nodes: ids, minZoom: 0.85, maxZoom: 1.2, padding: 0.15, duration: 250 });
+  }, [flow, focusKey, selected, search]);
   const current = types.find((type) => type.id === selected);
   const connections = relationships.filter(
     (edge) => edge.source === selected || edge.target === selected,
@@ -136,9 +146,20 @@ export default function ContentTypeMap() {
     <div className="flex flex-col gap-4">
       <AdminArchetypeHeader title="Content map" />
       {effectiveRole === 'admin' && (
-        <nav aria-label="Map view" className="mb-4 flex gap-4 text-sm">
-          <strong aria-current="page">Editor relationships</strong>
-          <Link className="underline" to="/admin/graph">
+        <nav
+          aria-label="Map view"
+          className="flex w-fit max-w-full gap-2 overflow-auto rounded-element bg-surface-container p-1 text-sm font-medium"
+        >
+          <strong
+            className="inline-flex min-h-11 shrink-0 items-center rounded-element bg-foreground px-4 font-medium text-background"
+            aria-current="page"
+          >
+            Editor relationships
+          </strong>
+          <Link
+            className="inline-flex min-h-11 shrink-0 items-center rounded-element px-4 no-underline hover:bg-muted"
+            to="/admin/graph"
+          >
             Record links
           </Link>
         </nav>
@@ -156,7 +177,7 @@ export default function ContentTypeMap() {
             setSearch(event.target.value);
             setSelected(null);
           }}
-          className="max-w-sm"
+          className="h-11 max-w-sm bg-background"
         />
         <Link to="/admin/content" className="text-sm underline">
           All content records
@@ -182,10 +203,9 @@ export default function ContentTypeMap() {
             onPaneClick={() => setSelected(null)}
             nodesConnectable={false}
             deleteKeyCode={null}
-            fitView
+            defaultViewport={{ x: 24, y: 24, zoom: 1 }}
             minZoom={0.15}
             maxZoom={1.8}
-            fitViewOptions={{ padding: 0.08 }}
             proOptions={{ hideAttribution: true }}
           >
             <Background gap={20} size={1} />

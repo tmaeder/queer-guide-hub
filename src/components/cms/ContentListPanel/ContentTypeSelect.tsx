@@ -20,10 +20,10 @@ export function ContentTypeSelect({ contentTypeId }: { contentTypeId?: string })
   const navigate = useNavigate();
   const { effectiveRole = 'none' } = useAdminShell();
   return (
-    <label className="mb-4 flex items-center gap-2 text-sm">
+    <label className="flex min-w-0 max-w-full items-center gap-2 text-sm font-medium">
       Content type
       <select
-        className="max-w-full rounded-element border border-input bg-background px-4 py-2"
+        className="h-11 min-w-0 max-w-full rounded-element border border-input bg-background px-4 py-2"
         value={contentTypeId ?? ''}
         onChange={(event) =>
           navigate(event.target.value ? `/admin/content/${event.target.value}` : '/admin/content')
