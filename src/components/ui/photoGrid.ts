@@ -1,14 +1,29 @@
 import type { SyntheticEvent } from 'react';
 
 // Width proportional to the source ratio gives mixed photos a common height.
-export function fitPhotoStrip(event: SyntheticEvent<HTMLElement>) {
+function photoTile(event: SyntheticEvent<HTMLElement>) {
   const photo = event.target;
-  if (!(photo instanceof HTMLImageElement) || !photo.naturalHeight) return;
+  if (!(photo instanceof HTMLImageElement) || !photo.naturalHeight || !photo.naturalWidth) return;
   let tile: HTMLElement = photo;
   while (tile.parentElement && tile.parentElement !== event.currentTarget)
     tile = tile.parentElement;
   if (tile.parentElement === event.currentTarget)
-    tile.style.flexGrow = String(photo.naturalWidth / photo.naturalHeight);
+    return { tile, ratio: photo.naturalWidth / photo.naturalHeight };
+}
+
+export function fitPhotoStrip(event: SyntheticEvent<HTMLElement>) {
+  const item = photoTile(event);
+  if (item) item.tile.style.flexGrow = String(item.ratio);
+}
+
+// Wrap near 7rem high. Both basis and growth follow the photo ratio so
+// mixed formats share a baseline, including rows of narrow portraits.
+export function fitPhotoRows(event: SyntheticEvent<HTMLElement>) {
+  const item = photoTile(event);
+  if (!item) return;
+  const { tile, ratio } = item;
+  tile.style.flex = `${ratio * 10} 1 ${ratio * 7}rem`;
+  tile.style.maxWidth = `${ratio * 20}rem`;
 }
 
 // Measure in normal flow first. An image load or a text wrap can change the
