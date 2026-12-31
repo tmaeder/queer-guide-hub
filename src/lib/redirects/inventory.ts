@@ -1,3 +1,5 @@
+import { mapWithConcurrency } from '../scanResilience';
+
 export interface InventoryRedirect {
   clicks?: number;
   campaign?: Record<string, string>;
@@ -94,6 +96,23 @@ export type ReadInventoryRows = (
   order: string,
   ids?: { column: string; values: string[] },
 ) => Promise<Row[]>;
+
+export async function readRedirectPage<T>(signal: AbortSignal, read: (request: AbortSignal) => Promise<T>) {
+  const attempt = async (ms: number) => {
+    signal.throwIfAborted();
+    const request = AbortSignal.any([signal, AbortSignal.timeout(ms)]);
+    const result = await read(request);
+    // PostgREST can resolve with an error object when the fetch is aborted.
+    request.throwIfAborted();
+    return result;
+  };
+  try {
+    return await attempt(15000);
+  } catch (error) {
+    if (signal.aborted || !(error instanceof DOMException) || error.name !== 'TimeoutError') throw error;
+    return attempt(25000);
+  }
+}
 
 /** Count-driven paging also works when the API caps responses below our batch size. */
 export async function readInventoryPages(
@@ -361,7 +380,15 @@ export async function loadDatabaseInventory(read: ReadInventoryRows, scope = 'al
         })),
     },
   ].filter(({ name }) => scope === 'all' || name === scope);
-  const results = await Promise.allSettled(sources.map((source) => source.load()));
+  // Venue aliases use four cursors. Leave room for two other sources without
+  // starting every source's timeout while the browser still queues its request.
+  const results = await mapWithConcurrency(sources, 3, async (source) => {
+    try {
+      return { status: 'fulfilled' as const, value: await source.load() };
+    } catch (reason) {
+      return { status: 'rejected' as const, reason };
+    }
+  });
   const rows: InventoryRedirect[] = [];
   const errors: string[] = [];
   results.forEach((result, index) => {
