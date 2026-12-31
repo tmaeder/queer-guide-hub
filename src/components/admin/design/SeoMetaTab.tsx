@@ -71,7 +71,7 @@ export function SeoMetaTab({ controller }: { controller: DesignSettingsControlle
   const sameas = (meta.org_sameas ?? []).join('\n');
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-title">Site identity</CardTitle>
@@ -142,7 +142,7 @@ export function SeoMetaTab({ controller }: { controller: DesignSettingsControlle
           </div>
         </CardContent>
       </Card>
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-title">Search result preview</CardTitle>
