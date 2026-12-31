@@ -34,8 +34,9 @@ export function scoreReport(report, route) {
     throw new Error('Invalid Lighthouse report');
   const expected = urlFor(route);
   if (report.requestedUrl !== expected) throw new Error('Wrong Lighthouse requested URL');
-  const finals = [report.finalDisplayedUrl, report.finalUrl].filter((value) => value != null);
-  if (!finals.length || finals.some((value) => value !== expected))
+  // React Router replaces these two aliases after the original document loads.
+  const displayed = route === '/places' || route === '/trips/discover' ? urlFor('/travel') : expected;
+  if (report.finalDisplayedUrl !== displayed || (report.finalUrl != null && report.finalUrl !== expected))
     throw new Error('Wrong Lighthouse final URL');
   const refs = report.categories?.accessibility?.auditRefs;
   if (!Array.isArray(refs) || !refs.length)

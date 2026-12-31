@@ -16,7 +16,8 @@ import {
 const identity = { sha: 'a'.repeat(40), snapshot: 'synthetic-exact-cache' };
 const report = (route, score = 1) => ({
   requestedUrl: new URL(route, BASE).href,
-  finalDisplayedUrl: new URL(route, BASE).href,
+  finalUrl: BASE + route,
+  finalDisplayedUrl: BASE + (['/places', '/trips/discover'].includes(route) ? '/travel' : route),
   categories: {
     accessibility: {
       auditRefs: [
@@ -84,6 +85,15 @@ describe('exact Lighthouse route and score policy', () => {
     ]);
     assert.throws(() => lighthouseArguments('https://example.invalid/', 'x'), /Unknown/);
   });
+  for (const route of ['/places', '/trips/discover']) {
+    it('requires local travel redirect for ' + route, () => {
+      const r = report(route);
+      assert.equal(scoreReport(r, route), 100);
+      assert.throws(() => scoreReport({ ...r, finalDisplayedUrl: BASE + route }, route));
+      assert.throws(() => scoreReport({ ...r, finalUrl: BASE + '/travel' }, route));
+      assert.throws(() => scoreReport({ ...r, finalDisplayedUrl: 'https://example.invalid/travel' }, route));
+    });
+  }
   it('preserves weighted rounding and only the two existing exclusions', () => {
     assert.equal(scoreReport(report('/', 0.945), '/'), 95);
     assert.equal(scoreReport(report('/', 0.944), '/'), 94);
