@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -159,6 +161,25 @@ describe('AdminMarketing hub', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Print campaigns could not be loaded.');
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(refetch).toHaveBeenCalled();
+  });
+
+  it('offers the print-ready hanky sticker files, and every file ships', () => {
+    show();
+    const section = screen.getByRole('region', { name: 'Print-ready files' });
+    const files = [
+      ...within(section)
+        .getAllByRole('link')
+        .map((a) => a.getAttribute('href')!),
+      ...within(section)
+        .getAllByRole('img')
+        .map((img) => img.getAttribute('src')!),
+    ];
+    expect(files).toHaveLength(6);
+    for (const side of ['left', 'right'])
+      for (const sheet of [1, 2])
+        expect(files).toContain(`/downloads/hanky-codes/hanky-codes-${side}-sheet-${sheet}.pdf`);
+    for (const file of files)
+      expect(existsSync(resolve(__dirname, '../../../../public', file.slice(1)))).toBe(true);
   });
 
   it('keeps the remaining tools one click away', () => {

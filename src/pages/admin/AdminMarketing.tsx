@@ -66,6 +66,18 @@ const MORE_TOOLS: Array<{ label: string; description: string; to: string; icon: 
   },
 ];
 
+const HANKY_DIR = '/downloads/hanky-codes';
+const PRINT_FILES = (['left', 'right'] as const).map((side) => ({
+  id: `hanky-${side}`,
+  side,
+  label: `Hanky codes · hanky on the ${side}`,
+  preview: `${HANKY_DIR}/hanky-codes-${side}-preview.webp`,
+  sheets: [
+    { label: 'Sheet 1 · 15 stickers', href: `${HANKY_DIR}/hanky-codes-${side}-sheet-1.pdf` },
+    { label: 'Sheet 2 · 11 stickers', href: `${HANKY_DIR}/hanky-codes-${side}-sheet-2.pdf` },
+  ],
+}));
+
 const dateFormat = new Intl.DateTimeFormat('en', {
   day: 'numeric',
   month: 'short',
@@ -127,6 +139,39 @@ export default function AdminMarketing() {
             Hanky code stickers
           </Button>
         </div>
+      </section>
+
+      <section aria-labelledby="print-ready-files" className="mb-8">
+        <h2 id="print-ready-files" className="font-sans text-title font-bold">
+          Print-ready files
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Hanky code die-cut stickers for FLYERALARM &ldquo;Etiketten auf A4 Bogen &ndash;
+          Freiform&rdquo;: PDF/X-4 with the &ldquo;Cutkontur&rdquo; spot colour, 26 codes on two
+          sheets (15 + 11). Order each sheet as its own design.
+        </p>
+        <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+          {PRINT_FILES.map((set) => (
+            <li key={set.id} className="rounded-container bg-card p-4">
+              <img
+                src={set.preview}
+                alt={`All 26 hanky code stickers, hanky on the ${set.side}`}
+                loading="lazy"
+                className="w-full rounded-element"
+              />
+              <h3 className="mt-4 font-sans font-bold">{set.label}</h3>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {set.sheets.map((sheet) => (
+                  <Button key={sheet.href} variant="outline" asChild>
+                    <a href={sheet.href} download>
+                      {sheet.label}
+                    </a>
+                  </Button>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <div className="mt-4 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
