@@ -35,16 +35,11 @@ export function scoreReport(report, route) {
     throw new Error('Invalid Lighthouse report');
   const expected = urlFor(route);
   if (report.requestedUrl !== expected) throw new Error('Wrong Lighthouse requested URL');
-  const finals = [report.finalDisplayedUrl, report.finalUrl].filter((value) => value != null);
-  // /places and /trips/discover explicitly redirect to /travel in src/routes.tsx.
-  // Require the displayed canonical destination; retain strict final URL checks for all routes.
-  const isTravelAlias = route === '/places' || route === '/trips/discover';
-  const expectedFinal = isTravelAlias ? urlFor('/travel') : expected;
-  if (
-    (isTravelAlias && report.finalDisplayedUrl !== expectedFinal) ||
-    !finals.length ||
-    finals.some((value) => value !== expectedFinal)
-  )
+  // Lighthouse 12 finalUrl is the deprecated alias of mainDocumentUrl, not finalDisplayedUrl.
+  if (report.mainDocumentUrl !== expected) throw new Error('Wrong Lighthouse main document URL');
+  // React Router replaces these two aliases after the original document loads.
+  const displayed = route === '/places' || route === '/trips/discover' ? urlFor('/travel') : expected;
+  if (report.finalDisplayedUrl !== displayed || (report.finalUrl !== undefined && report.finalUrl !== expected))
     throw new Error('Wrong Lighthouse final URL');
   const refs = report.categories?.accessibility?.auditRefs;
   if (!Array.isArray(refs) || !refs.length)
