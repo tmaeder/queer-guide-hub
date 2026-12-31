@@ -1,9 +1,10 @@
 import { PGlite } from '@electric-sql/pglite';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const migration = readFileSync(
-  new URL('../../../supabase/migrations/99991798717484_sao_paulo_event_city_text.sql', import.meta.url),
+  join(process.cwd(), 'supabase', 'migrations', '99991798717484_sao_paulo_event_city_text.sql'),
   'utf8',
 );
 const first = '4659af11-2a5c-4d20-9276-e119b4a8bcf9';
