@@ -6,7 +6,7 @@ import type { ProfileLens } from '@/lib/profileLens';
 
 /**
  * Body & about on the profile Overview. Members-only: anon never queries it, and
- * RLS returns another member's row only when they set visibility to members.
+ * the database returns another member's data only when they set visibility to members.
  * Clothing sizes are for the shop filter and are never shown here, in any lens.
  */
 export function BodyProfileCard({

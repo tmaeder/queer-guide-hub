@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { untypedFrom } from '@/integrations/supabase/untyped';
+import { untypedFrom, untypedRpc } from '@/integrations/supabase/untyped';
 import { useAuth } from '@/hooks/useAuth';
 
 export interface BodyProfile {
@@ -24,11 +24,8 @@ export type BodyProfilePatch = Partial<Omit<BodyProfile, 'user_id'>>;
 
 const key = (userId: string | undefined) => ['body-profile', userId] as const;
 
-/** What another member's profile may show. Sizes are for the owner's shop filter only. */
-const SHARED_COLUMNS = 'user_id, body_pictogram_key, body_type, height_cm, weight_kg, visibility';
-
-/** Own row, or another member's row when they set visibility to members (RLS decides);
- *  another member's row comes without clothing sizes. */
+/** Own row with sizes, or what another member shares (never sizes) when they set
+ *  visibility to members. */
 export function useBodyProfile(userId: string | undefined) {
   const { user } = useAuth();
   const own = !!userId && userId === user?.id;
@@ -36,8 +33,15 @@ export function useBodyProfile(userId: string | undefined) {
     queryKey: [...key(userId), own ? 'own' : 'shared'],
     enabled: !!userId,
     queryFn: async (): Promise<SharedBodyProfile | null> => {
+      if (!own) {
+        const { data, error } = await untypedRpc<SharedBodyProfile[]>('get_member_body_profile', {
+          p_user_id: userId,
+        });
+        if (error) throw error;
+        return data?.[0] ?? null;
+      }
       const { data, error } = await untypedFrom('user_body_profile')
-        .select(own ? '*' : SHARED_COLUMNS)
+        .select('*')
         .eq('user_id', userId!)
         .maybeSingle();
       if (error) throw error;
