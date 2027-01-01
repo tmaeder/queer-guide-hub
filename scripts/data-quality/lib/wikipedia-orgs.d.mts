@@ -74,3 +74,14 @@ export const FULL_TREE_EXCLUSIONS: Map<string, string>;
 export const MANUAL_MERGES: Map<string, string | null>;
 export function isNonOrg(p31Labels: string[] | null | undefined): boolean;
 export function rolesForPaths(paths: string[] | null | undefined, isDefunct?: boolean): string[];
+
+/** Routing of non-organizations (import-wikipedia-lgbtq-other.mjs). */
+export function classifyOther(rec: {
+  name?: string;
+  label?: string;
+  p31Labels?: string[];
+  skippedVia?: string[];
+}): 'person' | 'festival' | 'venue' | null;
+export function festivalType(rec: { name?: string; p31Labels?: string[]; skippedVia?: string[] }): string;
+export function venueCategory(rec: { p31Labels?: string[]; skippedVia?: string[] }): string;
+export const FESTIVAL_SAME: Map<string, string>;
