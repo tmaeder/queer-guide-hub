@@ -16,7 +16,7 @@ const UA = 'QueerGuideResearch/1.0 (contact: tmaeder@me.com; research task, low 
 const LANG = process.argv.includes('--lang')
   ? process.argv[process.argv.indexOf('--lang') + 1]
   : null;
-if (LANG && !['de', 'fr', 'es', 'it', 'pt', 'nl', 'sv', 'pl', 'ru'].includes(LANG))
+if (LANG && !['de', 'fr', 'es', 'it', 'pt', 'nl', 'sv', 'pl', 'ru', 'ja'].includes(LANG))
   throw new Error(`unsupported --lang ${LANG}`);
 const LOCAL = Boolean(LANG);
 const WIKI_API = `https://${LANG ?? 'en'}.wikipedia.org/w/api.php`;
@@ -46,6 +46,7 @@ const LOCAL_ROOT = {
   sv: 'Kategori:HBTQ-organisationer',
   pl: 'Kategoria:Organizacje LGBT',
   ru: 'Категория:ЛГБТ-организации',
+  ja: 'Category:LGBT関連の組織',
 };
 const ROOTS = LOCAL ? [LOCAL_ROOT[LANG]] : ALL ? ['Category:LGBTQ organizations'] : POLITICAL_ROOTS;
 const MAX_DEPTH = ALL ? 5 : 3;
@@ -66,6 +67,7 @@ const OUT_FILE = LOCAL
  * members; the act itself is filed directly under its parent category.
  */
 const SKIP_BY_LANG = {
+  ja: /反LGBT|反同性結婚|ブルームズベリー|人物|会員|活動家|政治家|パレード|プライド|映画祭|映画|イベント|バー|クラブ|サウナ|書店|賞|雑誌|ウェブサイト|一覧/,
   ru: /Гей-бары|клубы|Персоналии|Члены|Активисты|Политики|Прайд|Фестивал|Фильм|Мероприятия|Сауны|Книжные|Премии|Журналы|Сайты|Списки/i,
   de: /Person|Mitglied|Politiker|Veranstaltung|Festival|Film|Lokal|Kneipe|Bar\b|Diskothek|Sauna|Buchhandlung|Preis|Auszeichnung|Medien|Zeitschrift|Website|Liste/i,
   pl: /Ludzie|Osoby|Członkowie|Działacze|Politycy|Parady|Festiwal|Film|Wydarzenia|Kluby nocne|Bary|Sauny|Księgarnie|Nagrody|Czasopisma|Strony internetowe|Listy/i,

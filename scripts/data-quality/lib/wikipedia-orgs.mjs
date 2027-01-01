@@ -547,6 +547,16 @@ export const FULL_TREE_EXCLUSIONS = new Map([
     'LiGay Nacional de Futebol Society', // a competition
   ]),
   ["Peoples' Democratic Congress", 'Polish tree: a general Turkish political movement'],
+  ...reason('Japanese tree: not an LGBTQ organization', [
+    // general churches from LGBTの教会, which lists affirming denominations
+    'Evangelical Lutheran Church in America',
+    'Church of Sweden',
+    'Liberal Catholic Church',
+    'Counter-Racist Action Collective', // an anti-racism group
+    'Mark Kendall Bingham Memorial Tournament', // a recurring rugby tournament
+    '二丁目の魁カミングアウト', // an idol group
+    'グラマーエンジェルス', // a wrestling unit (performers)
+  ]),
   ...reason('Russian tree: not an LGBTQ organization', [
     'The Satanic Temple', // a religious organization, not an LGBTQ body
     'Frameline Film Festival', // an event
@@ -626,6 +636,9 @@ export const MANUAL_MERGES = new Map([
   ['Clóset de Sor Juana', 'el-closet-de-sor-juana'],
   ['Intersex UK', 'intersexuk-iuk'],
   ["Observatori contra l'LGTBI-fòbia", 'observatori-contra-l-homofobia'],
+  // Japanese tree (crawl --lang ja)
+  ['PinkNews', 'pinknews-qc-listing-7131'],
+  ['Tokyo Rainbow Pride', 'tokyo-rainbow-pride-npo-identity-d5f70f95-1a28-4861-909d-a4ba9e47cd97'],
   // Russian tree (crawl --lang ru)
   ['Гей-Форум Украины', 'all-ukrainian-public-organization-gay-forum-of-ukraine'],
   // Polish tree (crawl --lang pl)

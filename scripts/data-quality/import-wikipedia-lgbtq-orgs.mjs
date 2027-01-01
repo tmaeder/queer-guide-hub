@@ -52,7 +52,7 @@ const LIMIT = Number(args[args.indexOf('--limit') + 1]) || Infinity;
 const LANG = process.argv.includes('--lang')
   ? process.argv[process.argv.indexOf('--lang') + 1]
   : null;
-if (LANG && !['de', 'fr', 'es', 'it', 'pt', 'nl', 'sv', 'pl', 'ru'].includes(LANG))
+if (LANG && !['de', 'fr', 'es', 'it', 'pt', 'nl', 'sv', 'pl', 'ru', 'ja'].includes(LANG))
   throw new Error(`unsupported --lang ${LANG}`);
 const LOCAL = Boolean(LANG);
 const ALL = LOCAL || args.includes('--all');
@@ -347,7 +347,16 @@ for (const e of entities) {
   }
 
   // 3. New organization.
+  // A Japanese name slugifies to nothing or to its few Latin letters
+  // (`LGBTの家族と…` -> `lgbt`, `Tネット` -> `t`); fall back to the English
+  // article title, then to the QID.
   let slug = slugify(e.name);
+  if (slug === 'organization' || /[\u3040-\u30ff\u4e00-\u9fff]/u.test(e.name)) {
+    const fromEn = e.enwikiTitle
+      ? slugify(e.enwikiTitle.replace(/ \([^)]*\)$/, ''))
+      : 'organization';
+    slug = fromEn !== 'organization' ? fromEn : e.qid ? `org-${e.qid.toLowerCase()}` : slug;
+  }
   if (takenSlugs.has(slug)) {
     let n = 2;
     while (takenSlugs.has(`${slug}-${n}`)) n += 1;
