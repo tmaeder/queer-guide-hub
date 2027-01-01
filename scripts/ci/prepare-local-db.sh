@@ -56,6 +56,15 @@ for i in $(seq 1 30); do if cron_isolated; then break; fi; sleep 1; done
 cron_isolated || { echo '::error::Local cron launcher could not be isolated'; exit 1; }
 scripts/ci/db-snapshot.sh load "$DB_URL" snapshot
 cron_isolated || { echo '::error::Local snapshot changed cron isolation'; exit 1; }
+# Schema-only snapshots omit global event triggers. An already-applied
+# entity email lockdown must retain its exact event trigger for later DDL
+# and the original preflight/postcondition assertions. Never replay its SQL
+# or treat a missing guard as success.
+if grep -qx '99991798713605' snapshot/versions.txt; then
+  node scripts/ci/local-cron-container.mjs entity-email-guard "$LOCAL_DB_PORT" "$LOCAL_CONTAINER_STARTED" "$LOCAL_CONTAINER_ID"
+fi
+cron_isolated || { echo '::error::Local email guard restoration changed cron isolation'; exit 1; }
+
 # Explicit copied IDs leave schema-only serial/identity counters behind.
 DB_URL="$DB_URL" node scripts/ci/seed-glossary-migration.mjs reset-sequences > /tmp/ci-snapshot-sequences.sql
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-snapshot-sequences.sql
