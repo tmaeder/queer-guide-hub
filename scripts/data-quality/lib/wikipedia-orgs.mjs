@@ -540,6 +540,11 @@ export const FULL_TREE_EXCLUSIONS = new Map([
     'A Trajetória do Albergue David Miranda: De CPA IV a Espaço de Homenagem', // an article about a history
     'LiGay Nacional de Futebol Society', // a competition
   ]),
+  ...reason('Swedish tree: not a queer organization', [
+    'Liberals',
+    'Pirate Party', // general parties that entered via their LGBT wings
+    'Svenska politiska organisationer för sexuella minoriteter', // an overview article
+  ]),
   ...reason('Dutch tree: a general article about a kind of thing', [
     'LGBTQ museum',
     'LGBT student organization',
@@ -693,7 +698,7 @@ export function rolesForPaths(paths, isDefunct = false) {
   const text = (paths ?? []).join(' | ');
   const roles = new Set();
   if (
-    /political|advocacy|rights organi|affiliate organizations of political parties|Bürgerrechtsorganisation|défense des droits|Association politique|lobbying|lutte contre l'homophobie|defensa política|Frentes de liberación|diritti LGBT|direitos LGBT/i.test(
+    /political|advocacy|rights organi|affiliate organizations of political parties|Bürgerrechtsorganisation|défense des droits|Association politique|lobbying|lutte contre l'homophobie|defensa política|Frentes de liberación|diritti LGBT|direitos LGBT|Politiska organisationer/i.test(
       text,
     )
   ) {

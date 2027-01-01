@@ -16,7 +16,7 @@ const UA = 'QueerGuideResearch/1.0 (contact: tmaeder@me.com; research task, low 
 const LANG = process.argv.includes('--lang')
   ? process.argv[process.argv.indexOf('--lang') + 1]
   : null;
-if (LANG && !['de', 'fr', 'es', 'it', 'pt', 'nl'].includes(LANG))
+if (LANG && !['de', 'fr', 'es', 'it', 'pt', 'nl', 'sv'].includes(LANG))
   throw new Error(`unsupported --lang ${LANG}`);
 const LOCAL = Boolean(LANG);
 const WIKI_API = `https://${LANG ?? 'en'}.wikipedia.org/w/api.php`;
@@ -43,6 +43,7 @@ const LOCAL_ROOT = {
   it: 'Categoria:Organizzazioni LGBT',
   pt: 'Categoria:Organizações LGBT',
   nl: 'Categorie:Homo-organisatie',
+  sv: 'Kategori:HBTQ-organisationer',
 };
 const ROOTS = LOCAL ? [LOCAL_ROOT[LANG]] : ALL ? ['Category:LGBTQ organizations'] : POLITICAL_ROOTS;
 const MAX_DEPTH = ALL ? 5 : 3;
@@ -63,21 +64,23 @@ const OUT_FILE = LOCAL
  * members; the act itself is filed directly under its parent category.
  */
 const SKIP_CATEGORY =
-  LANG === 'nl'
-    ? /Persoon|Personen|Lid van|Leden|Activist|Politicus|Pride|Festival|Film|Evenement|Café|Bar\b|Discotheek|Sauna|Boekhandel|Prijs|Tijdschrift|Website|Lijst/i
-    : LANG === 'pt'
-      ? /Prémio|Prêmio|Assembleia|Partido|anti-LGBT|Associação ILGA|Pessoas|Membros|Ativistas|Políticos|Parada|Orgulho|Festiva|Filmes|Cinema|Eventos|Bares|Boates|Saunas|Livrarias|Prêmios|Revistas|Sítios|Sites|Listas/i
-      : LANG === 'it'
-        ? /Persone|Membri|Attivisti|Politici|Pride|Festival|Film|Eventi|Locali|Bar\b|Discoteche|Saune|Librerie|Premi|Riviste|Siti web|Liste/i
-        : LANG === 'es'
-          ? /Gay Games|Personas|Miembros|Activistas|Políticos|Marchas|Orgullo|Festival|Películas|Cine|Eventos|Bares|Discotecas|Saunas|Librerías|Premios|Medios|Revistas|Sitios web|Anexo|Lista/i
-          : LANG === 'fr'
-            ? /Commerce LGBT|Personnalit|Membre|Militant|Politicien|Marche des fiertés|Festival|Film|Événement|Bar\b|Boîte de nuit|Sauna|Librairie|Prix|Récompense|Média|Revue|Magazine|Site web|Liste/i
-            : LOCAL
-              ? /Person|Mitglied|Politiker|Veranstaltung|Festival|Film|Lokal|Kneipe|Bar\b|Diskothek|Sauna|Buchhandlung|Preis|Auszeichnung|Medien|Zeitschrift|Website|Liste/i
-              : ALL
-                ? /(?:members|people|politicians|MEPs|clergy|songs|albums)$|Chairpersons|Presidents of|oppose LGBTQ|drinking establishments|bars\b|nightclubs|bookstores|bookshops|film festivals|Affirming|National Liberal Party|Social Democratic Party|House of |Trixie and Katya|Hinge and Bracket|Trockaderos|DWV \(group\)|Sisters of Perpetual Indulgence|Mattachine Society$/i
-                : null;
+  LANG === 'sv'
+    ? /Personer|Medlemmar|Aktivister|Politiker|Pride|Festival|Film|Evenemang|Barer|Nattklubbar|Bastu|Bokhandlar|Priser|Utmärkelser|Tidskrifter|Webbplatser|Listor/i
+    : LANG === 'nl'
+      ? /Persoon|Personen|Lid van|Leden|Activist|Politicus|Pride|Festival|Film|Evenement|Café|Bar\b|Discotheek|Sauna|Boekhandel|Prijs|Tijdschrift|Website|Lijst/i
+      : LANG === 'pt'
+        ? /Prémio|Prêmio|Assembleia|Partido|anti-LGBT|Associação ILGA|Pessoas|Membros|Ativistas|Políticos|Parada|Orgulho|Festiva|Filmes|Cinema|Eventos|Bares|Boates|Saunas|Livrarias|Prêmios|Revistas|Sítios|Sites|Listas/i
+        : LANG === 'it'
+          ? /Persone|Membri|Attivisti|Politici|Pride|Festival|Film|Eventi|Locali|Bar\b|Discoteche|Saune|Librerie|Premi|Riviste|Siti web|Liste/i
+          : LANG === 'es'
+            ? /Gay Games|Personas|Miembros|Activistas|Políticos|Marchas|Orgullo|Festival|Películas|Cine|Eventos|Bares|Discotecas|Saunas|Librerías|Premios|Medios|Revistas|Sitios web|Anexo|Lista/i
+            : LANG === 'fr'
+              ? /Commerce LGBT|Personnalit|Membre|Militant|Politicien|Marche des fiertés|Festival|Film|Événement|Bar\b|Boîte de nuit|Sauna|Librairie|Prix|Récompense|Média|Revue|Magazine|Site web|Liste/i
+              : LOCAL
+                ? /Person|Mitglied|Politiker|Veranstaltung|Festival|Film|Lokal|Kneipe|Bar\b|Diskothek|Sauna|Buchhandlung|Preis|Auszeichnung|Medien|Zeitschrift|Website|Liste/i
+                : ALL
+                  ? /(?:members|people|politicians|MEPs|clergy|songs|albums)$|Chairpersons|Presidents of|oppose LGBTQ|drinking establishments|bars\b|nightclubs|bookstores|bookshops|film festivals|Affirming|National Liberal Party|Social Democratic Party|House of |Trixie and Katya|Hinge and Bracket|Trockaderos|DWV \(group\)|Sisters of Perpetual Indulgence|Mattachine Society$/i
+                  : null;
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
