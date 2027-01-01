@@ -2149,6 +2149,140 @@ async function hotelDetail(env: Env, slug: string, pathname: string): Promise<De
 
 // Queer villages — /villages/:slug
 
+/**
+ * /place/:slug — a landmark (memorial, monument, plaque, park) on the geo spine.
+ *
+ * fetchRows runs as the service role, so every visibility rule is repeated in
+ * the query: anon RLS hides safety-gated rows and the review filter lives on
+ * the profile. Without this renderer a crawler got the bare SPA shell with the
+ * homepage title for every landmark in sitemap-landmarks.xml.
+ */
+async function placeDetail(env: Env, slug: string, pathname: string): Promise<DetailResult | null> {
+  const rows = await fetchRows(
+    env,
+    'geo_places',
+    'id,name,slug,description,latitude,longitude,image_url,seo_indexable,safety_gated,city_id,parent_id,parent_type,geo_landmark_profiles!inner(landmark_kind,address,website,accessibility_notes,needs_review)',
+    `slug=eq.${encodeURIComponent(slug)}&place_type=eq.landmark&duplicate_of_id=is.null&geo_landmark_profiles.needs_review=eq.false`,
+    1,
+  );
+  const row = rows[0] ?? null;
+  if (!row) return null;
+  // Signed-in members can open a gated landmark in the SPA; the edge must not
+  // hard-404 it, and must not print it either.
+  if (row.safety_gated === true) return gatedDetailResult();
+  const profileRaw = row.geo_landmark_profiles as unknown;
+  const profile = (Array.isArray(profileRaw) ? profileRaw[0] : (profileRaw ?? {})) as Record<
+    string,
+    unknown
+  >;
+
+  const name = stringField(row, 'name') ?? slug;
+  const description = stringField(row, 'description') ?? '';
+  const address = stringField(profile, 'address');
+  const website = stringField(profile, 'website');
+  const accessibility = stringField(profile, 'accessibility_notes');
+  const kind = stringField(profile, 'landmark_kind') ?? 'landmark';
+  const kindLabel =
+    kind === 'landmark' || kind === 'other' ? 'Landmark' : kind[0].toUpperCase() + kind.slice(1);
+  const lat = numField(row, 'latitude');
+  const lng = numField(row, 'longitude');
+  const image = stringField(row, 'image_url');
+
+  const cityId = stringField(row, 'city_id');
+  const [city] = cityId
+    ? await fetchRows(
+        env,
+        'geo_places',
+        'name,slug,seo_indexable',
+        `id=eq.${cityId}&duplicate_of_id=is.null`,
+        1,
+      ).catch(() => [])
+    : [];
+  const cityName = city ? stringField(city, 'name') : undefined;
+  const citySlug = city && city.seo_indexable !== false ? stringField(city, 'slug') : undefined;
+  const parentId = stringField(row, 'parent_id');
+  const [village] =
+    parentId && row.parent_type === 'village'
+      ? await fetchRows(
+          env,
+          'geo_places',
+          'name,slug',
+          `id=eq.${parentId}&duplicate_of_id=is.null`,
+          1,
+        ).catch(() => [])
+      : [];
+  const villageName = village ? stringField(village, 'name') : undefined;
+  const villageSlug = village ? stringField(village, 'slug') : undefined;
+  const where = [villageName, cityName].filter(Boolean).join(', ');
+
+  const meta: RouteMeta = {
+    title: truncate(
+      `${name}${cityName ? `, ${cityName}` : ''} — ${kindLabel}${TITLE_SUFFIX}`,
+      MAX_TITLE,
+    ),
+    description: truncate(
+      descriptionSummary(description) ||
+        `${name}: ${kindLabel.toLowerCase()}${where ? ` in ${where}` : ''}.`,
+      MAX_DESC,
+    ),
+    ogImage: safeOgImage(image ?? DEFAULT_OG_IMAGE),
+  };
+
+  const glossary = await getGlossaryVocabulary(env);
+  const safeWebsite = website && /^https?:\/\//i.test(website) ? website : undefined;
+  const body = `<main data-prerendered="bot-ua">
+    <article>
+      <h1>${escape(name)}</h1>
+      <p>${escape(kindLabel)}${where ? ` in ${escape(where)}` : ''}</p>
+      ${description ? paragraphsHtmlLinked(description, glossary) : ''}
+      ${
+        address || safeWebsite || accessibility
+          ? `<section><h2>Visiting</h2><dl>${address ? `<dt>Address</dt><dd>${escape(address)}</dd>` : ''}${
+              safeWebsite
+                ? `<dt>Website</dt><dd><a href="${escape(safeWebsite)}" rel="nofollow noopener">${escape(safeWebsite.replace(/^https?:\/\//, ''))}</a></dd>`
+                : ''
+            }${accessibility ? `<dt>Accessibility</dt><dd>${escape(accessibility)}</dd>` : ''}</dl></section>`
+          : ''
+      }
+    </article>
+    <nav aria-label="Site sections">
+      <ul>
+        ${villageSlug ? `<li><a href="/villages/${encodeURIComponent(villageSlug)}">More in ${escape(villageName ?? villageSlug)}</a></li>` : ''}
+        ${citySlug ? `<li><a href="/city/${encodeURIComponent(citySlug)}">More in ${escape(cityName ?? citySlug)}</a></li>` : ''}
+        <li><a href="/places">Places</a></li>
+      </ul>
+    </nav>
+  </main>`;
+
+  const ld: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'LandmarksOrHistoricalBuildings',
+    name,
+    description: descriptionSummary(description) || undefined,
+    url: `${SITE_ORIGIN}${pathname}`,
+    image,
+    sameAs: safeWebsite,
+    address: address
+      ? { '@type': 'PostalAddress', streetAddress: address, addressLocality: cityName }
+      : undefined,
+    geo:
+      lat !== undefined && lng !== undefined
+        ? { '@type': 'GeoCoordinates', latitude: lat, longitude: lng }
+        : undefined,
+  };
+
+  // Same bar as src/lib/landmarkContent.ts: a page that says neither why the
+  // place matters nor where it is stays out of the index.
+  const useful =
+    Boolean(description.trim()) || Boolean(address) || (lat !== undefined && lng !== undefined);
+  return {
+    meta,
+    body,
+    jsonLd: renderLd(prune(ld)),
+    indexable: row.seo_indexable !== false && useful,
+  };
+}
+
 async function villageDetail(
   env: Env,
   slug: string,
@@ -3378,7 +3512,7 @@ async function tourDetail(
 // segment, and `/marketplace/brands` itself (no slug) cannot match because that
 // group requires at least one character.
 const DETAIL_ROUTE_RE =
-  /^\/(venues?|events?|news|podcasts|personalities|personality|city|country|hotels?|villages?|tags?|history|guides|festivals|days|events\/tours|events\/retreats|marketplace\/brands|marketplace|organizations|spots)\/([^/?#]+)\/?$/;
+  /^\/(venues?|events?|news|podcasts|personalities|personality|city|country|hotels?|villages?|tags?|history|guides|festivals|days|events\/tours|events\/retreats|marketplace\/brands|marketplace|organizations|spots|place)\/([^/?#]+)\/?$/;
 // `podcasts` is LITERAL, deliberately not `podcasts?`. An optional `s` would
 // silently mint a second `/podcast/:slug` URL space that nothing links to and
 // nothing canonicalises.
@@ -3735,6 +3869,7 @@ export async function resolveSlugRedirect(env: Env, pathname: string): Promise<s
       );
       const kind = stringField(redirect ?? {}, 'target_kind');
       const targetSlug = stringField(redirect ?? {}, 'target_slug');
+      if (targetSlug && kind === 'place') return `/place/${encodeURIComponent(targetSlug)}`;
       if (targetSlug && (kind === 'organizations' || kind === 'festivals')) {
         if (kind === 'organizations' && !(await publicDirectoryTarget(env, kind, targetSlug)))
           return null;
@@ -3876,6 +4011,7 @@ export async function resolveDetailRoute(
     if (kindRaw === 'country') return await countryDetail(env, slug, pathname, locale);
     if (kindRaw.startsWith('hotel')) return await hotelDetail(env, slug, pathname);
     if (kindRaw.startsWith('village')) return await villageDetail(env, slug, pathname);
+    if (kindRaw === 'place') return await placeDetail(env, slug, pathname);
     if (kindRaw.startsWith('tag')) return await tagDetail(env, slug, pathname);
     if (kindRaw === 'history') return await milestoneDetail(env, slug, pathname);
     if (kindRaw === 'guides') return await guideDetail(env, slug, pathname);
