@@ -210,6 +210,37 @@ it('preserves only reviewed location transitions on matching service imports', a
     expect((await db.query(pending)).rows).toEqual([{ n: 2 }]);
     await db.exec('update venues set city_id=null; update venues set city_id=gen_random_uuid()');
     expect((await db.query(pending)).rows).toEqual([{ n: 0 }]);
+    await db.exec(`
+      reset role;
+      alter table venues add primary key(id);
+      create table cities(id uuid primary key, country_id uuid, name text, latitude numeric, longitude numeric,
+        region_code text,duplicate_of_id uuid,shell_status text);
+      insert into cities select city_id,country_id,city,10,20,'XX',null,'real' from venues;
+      create function api_private.reconcile_city_links() returns bigint language sql as $$
+        select count(*) from review_queue q
+        cross join lateral (select 'venue' kind,'distant city' issue,false restricted,q.entity_id entity) s
+        where q.details ? 'fixture'
+        and (not q.details ? 'postal_context_v1')
+      $$;
+    `);
+    await db.exec(
+      readFileSync(
+        'supabase/migrations/20270101135225_recheck_verified_rural_localities.sql',
+        'utf8',
+      ),
+    );
+    await db.exec(`
+      insert into review_queue select id,'venue','resolved','city_link_conflict',
+        jsonb_build_object('fixture',true,'rural_context_v1',api_private.rural_distance_context(id)) from venues;
+    `);
+    const matches = 'select api_private.reconcile_city_links()::int as n';
+    expect((await db.query(matches)).rows).toEqual([{ n: 2 }]);
+    await db.exec(
+      "update venue_sources set payload_hash='new' where venue_id=(select id from venues limit 1)",
+    );
+    expect((await db.query(matches)).rows).toEqual([{ n: 1 }]);
+    await db.exec('update cities set latitude=11');
+    expect((await db.query(matches)).rows).toEqual([{ n: 0 }]);
   } finally {
     await db.close();
   }
