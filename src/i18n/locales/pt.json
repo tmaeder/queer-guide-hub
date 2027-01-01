@@ -781,7 +781,19 @@
     "saving": "Salvando",
     "filters": "Filtros",
     "stepOf": "Passo {{n}} de {{total}}",
-    "notSet": "Não definido"
+    "notSet": "Não definido",
+    "unknownUser": "Alguém",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "showLess": "Mostrar menos",
+    "dismiss": "Descartar",
+    "clearAll": "Limpar tudo",
+    "counting": "Contando…",
+    "previous": "Anterior",
+    "undo": "Desfazer",
+    "video": "Vídeo",
+    "loadingPage": "Carregando esta estação",
+    "loadingSlow": "Está demorando mais que o esperado."
   },
   "navigation": {
     "home": "Início",
@@ -1882,7 +1894,16 @@
       "directions": "Abrir o dia no Google Maps"
     },
     "suggestions": {
-      "accessMatch": "Atende às suas necessidades"
+      "accessMatch": "Atende às suas necessidades",
+      "stayTitle": "Onde ficar",
+      "bookCta": "Ver e reservar",
+      "getToTitle": "Como chegar",
+      "searchCta": "Buscar trajetos",
+      "mode": {
+        "flight": "Voo",
+        "rail": "Trem",
+        "bus": "Ônibus"
+      }
     },
     "journal": {
       "placeholder": "O que aconteceu hoje? Pequenos momentos também contam.",
@@ -3095,7 +3116,26 @@
     "shipping": "Envio",
     "listingsHeading": "Anúncios",
     "preorder": "Pré-venda",
-    "backorder": "Sob encomenda"
+    "backorder": "Sob encomenda",
+    "showMoreMakers": "Mostrar mais {{count}}",
+    "variantsGrouped": "Variações de um produto, como tamanhos e cores, ficam em um só cartão.",
+    "variantCount": "{{n}} variações",
+    "makersTitle": "Marcas.",
+    "makersLede": "Todas as marcas com algo no marketplace.",
+    "brandsInView_one": "{{count}} marca exibida",
+    "brandsInView_other": "{{count}} marcas exibidas",
+    "searchMakers": "Buscar marcas",
+    "viewMakers": "Ver marcas",
+    "viewGallery": "Galeria",
+    "viewAz": "Índice A–Z",
+    "makersCounterEyebrow": "O balcão",
+    "makersCounterTitle": "Hoje no balcão",
+    "makersCounterSubtitle": "A cada dia, marcas diferentes, tiradas de todas as que têm produtos com foto. Não é um ranking.",
+    "noMakers": "Nenhuma marca corresponde.",
+    "browseAll": "Ver o marketplace",
+    "makersFloorTitle": "Todas as outras marcas",
+    "showMoreWithPhotos": "Mostrar mais {{count}} com fotos",
+    "makersNonAlpha": "Marcas que começam com números e símbolos"
   },
   "profile": {
     "username": {
@@ -4124,7 +4164,8 @@
       "empty": "Não há guias de cidades disponíveis agora."
     },
     "sectionError": {
-      "title": "Não foi possível carregar esta seção"
+      "title": "Não foi possível carregar esta seção",
+      "description": "Sua posição na página foi mantida. Tente esta seção de novo quando quiser."
     },
     "yourLines": {
       "reasonInterest": "Combina com seus interesses",
@@ -4316,7 +4357,8 @@
       "tripsBadge": "{{count}} itens de viagem precisam de atenção",
       "hub": "Hub",
       "openHub": "Abrir Hub",
-      "admin": "Admin"
+      "admin": "Admin",
+      "more": "Mais"
     },
     "primaryNavigation": "Principal",
     "signInToContribute": "Inicia sessão para contribuir",
@@ -7919,7 +7961,12 @@
     "minReadFull": "artigo completo: {{count}} min de leitura",
     "readAtNamedSource": "Ler em {{source}}",
     "excerptFrom": "Trecho de {{source}}",
-    "excerpt": "Trecho"
+    "excerpt": "Trecho",
+    "aboutShow": "Sobre o programa",
+    "sourceEpisodes_one": "{{count}} episódio no Queer Guide",
+    "sourceEpisodes_other": "{{count}} episódios no Queer Guide",
+    "backToShow": "Voltar para {{show}}",
+    "audioUnavailable": "O áudio não está disponível aqui. Acesse o site de quem publica."
   },
   "pwa": {
     "updateAvailable": {
@@ -8321,7 +8368,8 @@
       "nextMission": "Próxima missão",
       "post": "Publicar"
     },
-    "moreSections": "Mais no seu Hub"
+    "moreSections": "Mais no seu Hub",
+    "vibeHint": "Como você está e o que procura aqui"
   },
   "city": {
     "rights": {
@@ -8418,7 +8466,8 @@
       "heading": "Filtrar a linha do tempo",
       "categoryGroup": "Categoria",
       "scopeGroup": "Profundidade",
-      "impactGroup": "Impacto"
+      "impactGroup": "Impacto",
+      "refine": "Refinar"
     },
     "category": {
       "uprising-movement": "Levante / Movimento",
@@ -8658,7 +8707,8 @@
     "rail": {
       "title": "Guias",
       "seeAll": "Todos os guias",
-      "titleWorldwide": "Guias de todo o lado"
+      "titleWorldwide": "Guias de todo o lado",
+      "empty": "Listas editoriais e guias de compra, escritos pela comunidade."
     },
     "filters": {
       "label": "Filtrar guias",
@@ -9853,7 +9903,8 @@
     "listenOn": "Ouvir em",
     "applePodcasts": "Apple Podcasts",
     "spotify": "Spotify",
-    "youtube": "YouTube"
+    "youtube": "YouTube",
+    "follow": "Seguir"
   },
   "audio": {
     "playerLabel": "Leitor de podcast",
@@ -11138,6 +11189,9 @@
       "building": "Edifício",
       "viewpoint": "Mirante",
       "landmark": "Ponto de interesse"
+    },
+    "landmarks": {
+      "railTitle": "Parques, praias e pontos turísticos"
     }
   },
   "stiGuide": {
@@ -11368,7 +11422,14 @@
       "private": "Só eu",
       "unlisted": "Qualquer pessoa com o link",
       "public": "Qualquer pessoa"
-    }
+    },
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} itens",
+    "description": "Guarde em um só lugar o que você gosta, para rever ou compartilhar.",
+    "new": "Nova lista de desejos",
+    "name": "Nome da lista",
+    "nameExample": "Por exemplo: fim de semana do Orgulho",
+    "creating": "Criando…"
   },
   "venueCategories": {
     "other": "Outros"
@@ -11952,5 +12013,57 @@
         "cta": "Informações legais"
       }
     }
+  },
+  "claimOrRegister": {
+    "signInAction": "Entrar",
+    "event": "Evento",
+    "registerAction": "Adicionar algo novo",
+    "step": "Etapa",
+    "metaTitle": "Reivindicar ou cadastrar um anúncio | Queer Guide",
+    "metaDescription": "Como reivindicar um anúncio existente ou enviar ao Queer Guide um novo local, organização, evento ou produto para revisão.",
+    "title": "Reivindique um anúncio ou cadastre algo novo",
+    "helpLink": "Como reivindicar um anúncio ou cadastrar algo novo",
+    "intro": "Já está no Queer Guide? Comprove seu vínculo para reivindicar e gerenciar o anúncio. Falta no guia? Envie um novo local, organização, evento ou produto.",
+    "accountReady": "Sua conta está pronta",
+    "accountStart": "Primeiro, sua conta",
+    "accountReadyBody": "Você entrou na conta. Escolha um caminho abaixo e mantenha juntos seus envios e anúncios verificados.",
+    "accountBody": "Cadastre-se no Queer Guide ou entre antes de começar. Uma só conta reúne seus envios e anúncios verificados.",
+    "checkingAccount": "Verificando sua conta…",
+    "chooseRoute": "Escolha seu caminho",
+    "join": "Cadastrar-se no Queer Guide",
+    "claimTitle": "Reivindicar um anúncio existente",
+    "claimIntro": "Proprietários e representantes autorizados podem pedir acesso a locais, organizações, eventos, hospedagens e anúncios do marketplace já existentes.",
+    "findStep": "Encontre seu lugar no mapa",
+    "find": "Encontre seu anúncio",
+    "findProcess": "busque por nome e cidade, abra a página e escolha “Reivindicar ou gerir anúncio”.",
+    "verifyStep": "Comprove seu vínculo",
+    "verifyProcess": "Use uma das opções disponíveis: domínio de e-mail, link por e-mail ou código no site. Elas dependem do anúncio.",
+    "evidence": "Se essas opções não servirem, informe no formulário um link para uma prova oficial, explique sua função e escolha “Pedir verificação”. A administração analisa a prova antes de liberar a edição.",
+    "manageStep": "Atualize os detalhes",
+    "claimNote": "Alguns pedidos passam pela administração mesmo após a verificação por e-mail ou site. Acompanhe o seu em “Meus anúncios”; depois de verificado, use “Editar anúncio” para atualizar os detalhes.",
+    "claimAction": "Encontrar um anúncio para reivindicar",
+    "signInClaim": "Entre para reivindicar um anúncio",
+    "myListings": "Meus anúncios",
+    "claimHelp": "Ajuda com uma reivindicação",
+    "registerTitle": "Cadastrar algo novo",
+    "registerIntro": "Um novo espaço, um encontro ou algo que você faz. Adicione os detalhes ao guia para que as pessoas encontrem.",
+    "chooseTypeStep": "Escolha o que vai adicionar",
+    "checkFirst": "Busque primeiro no guia para não criar um anúncio duplicado.",
+    "types": "Tipos de novo anúncio",
+    "venue": "Local ou hospedagem",
+    "organization": "Organização",
+    "product": "Produto ou serviço",
+    "detailsStep": "Adicione os detalhes úteis",
+    "details": "Escolha o tipo de envio e preencha o formulário com nome, descrição, localização e contato oficial. Para eventos, inclua datas e, se houver, um link de ingressos ou site.",
+    "reviewStep": "Envie para revisão",
+    "submit": "Confira os dados e envie para moderação. Enviar não significa publicação imediata nem confirmação de propriedade.",
+    "signInRegister": "Entre para adicionar algo novo",
+    "photos": {
+      "gathering": "Amigos rindo juntos enquanto jogam um jogo de tabuleiro.",
+      "owners": "Duas pessoas sorrindo juntas atrás do balcão de um café."
+    }
+  },
+  "news": {
+    "podcastEpisode": "Episódio de podcast"
   }
 }
