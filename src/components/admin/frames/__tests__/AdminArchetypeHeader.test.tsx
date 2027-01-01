@@ -63,7 +63,7 @@ describe('AdminArchetypeHeader', () => {
 
   it('keeps the Review queue heading accessible with its decorative icon', () => {
     at('/admin', <AdminArchetypeHeader title="Review queue" routeLine={null} className="py-0" />);
-    const title = screen.getByRole('heading', { level: 1, name: 'Review queue', exact: true });
+    const title = screen.getByRole('heading', { level: 1, name: 'Review queue' });
     expect(title).toBeVisible();
     expect(title.querySelector('.transit-marker[aria-hidden="true"]')).toHaveClass('bg-track-yellow');
   });
