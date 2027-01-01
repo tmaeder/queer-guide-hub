@@ -3460,11 +3460,7 @@
       "build": "Corporatura",
       "height": "Altezza",
       "weight": "Peso",
-      "top": "Parte superiore",
-      "trousers": "Pantaloni",
-      "shoes": "Scarpe",
-      "underwear": "Intimo",
-      "title": "Corpo e taglie"
+      "title": "Corpo"
     },
     "contributions": {
       "hidden": "Contributi nascosti con questa visibilità.",
@@ -6301,7 +6297,7 @@
       },
       "sizes": {
         "title": "Taglie",
-        "hint": "Serve a filtrare gli articoli del negozio in base alla tua taglia.",
+        "hint": "Serve a filtrare gli articoli del negozio in base alla tua taglia. Non appare mai sul tuo profilo.",
         "tops": "Top e camicie",
         "underwear": "Intimo",
         "trousers": "Pantaloni",
@@ -6572,7 +6568,7 @@
       "vibeTitle": "Il tuo vibe e cosa cerchi qui",
       "descriptions": {
         "dating": "Scegli chi vuoi incontrare. I tuoi dettagli intimi facoltativi sono visibili solo agli adulti che hanno aderito.",
-        "body": "La tua corporatura, l’altezza, il peso, le misure e le taglie. Privati, a meno che tu non li mostri sul profilo. Il negozio usa le tue taglie per filtrare gli articoli."
+        "body": "Corporatura, altezza, peso e taglie dei vestiti. Corporatura, altezza e peso sono privati, a meno che tu non li mostri sul profilo. Le taglie non vi appaiono mai; il negozio le usa per filtrare gli articoli."
       }
     },
     "moderation": {
@@ -6723,7 +6719,7 @@
     "alsoShared": {
       "title": "Condiviso anche",
       "description": "Si imposta accanto ai rispettivi dati, fuori da questa pagina.",
-      "body": "Corpo e taglie",
+      "body": "Corpo",
       "linkPage": "Pagina dei link",
       "intimate": "Profilo intimo",
       "dating": "Scoperta incontri",

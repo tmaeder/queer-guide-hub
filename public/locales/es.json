@@ -3460,11 +3460,7 @@
       "build": "Complexión",
       "height": "Altura",
       "weight": "Peso",
-      "top": "Parte de arriba",
-      "trousers": "Pantalones",
-      "shoes": "Zapatos",
-      "underwear": "Ropa interior",
-      "title": "Cuerpo y tallas"
+      "title": "Cuerpo"
     },
     "contributions": {
       "hidden": "Aportaciones ocultas con esta visibilidad.",
@@ -6301,7 +6297,7 @@
       },
       "sizes": {
         "title": "Tallas de ropa",
-        "hint": "Se usa para filtrar los artículos de la tienda según tu talla.",
+        "hint": "Se usa para filtrar los artículos de la tienda por tu talla. Nunca aparece en tu perfil.",
         "tops": "Camisetas y camisas",
         "underwear": "Ropa interior",
         "trousers": "Pantalones",
@@ -6572,7 +6568,7 @@
       "vibeTitle": "Tu vibe y lo que buscas aquí",
       "descriptions": {
         "dating": "Elige a quién quieres conocer. Tus detalles íntimos opcionales solo se muestran a personas adultas que lo hayan activado.",
-        "body": "Tu complexión, tu estatura, tu peso, tus medidas y tus tallas de ropa. Privado salvo que lo muestres en tu perfil. La tienda usa tus tallas para filtrar productos."
+        "body": "Tu complexión, altura, peso y tallas de ropa. La complexión, la altura y el peso son privados salvo que los muestres en tu perfil. Las tallas nunca aparecen ahí; la tienda las usa para filtrar artículos."
       }
     },
     "moderation": {
@@ -6723,7 +6719,7 @@
     "alsoShared": {
       "title": "También compartido",
       "description": "Se configura junto a sus propios datos, fuera de esta página.",
-      "body": "Cuerpo y tallas",
+      "body": "Cuerpo",
       "linkPage": "Página de enlaces",
       "intimate": "Perfil íntimo",
       "dating": "Descubrimiento de citas",

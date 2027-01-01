@@ -15,22 +15,33 @@ export interface BodyProfile {
   visibility: 'private' | 'members';
 }
 
+type SizeField = 'size_top' | 'size_bottom' | 'size_shoe' | 'size_underwear';
+/** Sizes are present on your own row only. */
+export type SharedBodyProfile = Omit<BodyProfile, SizeField> &
+  Partial<Pick<BodyProfile, SizeField>>;
+
 export type BodyProfilePatch = Partial<Omit<BodyProfile, 'user_id'>>;
 
 const key = (userId: string | undefined) => ['body-profile', userId] as const;
 
-/** Own row, or another member's row when they set visibility to members (RLS decides). */
+/** What another member's profile may show. Sizes are for the owner's shop filter only. */
+const SHARED_COLUMNS = 'user_id, body_pictogram_key, body_type, height_cm, weight_kg, visibility';
+
+/** Own row, or another member's row when they set visibility to members (RLS decides);
+ *  another member's row comes without clothing sizes. */
 export function useBodyProfile(userId: string | undefined) {
+  const { user } = useAuth();
+  const own = !!userId && userId === user?.id;
   return useQuery({
-    queryKey: key(userId),
+    queryKey: [...key(userId), own ? 'own' : 'shared'],
     enabled: !!userId,
-    queryFn: async (): Promise<BodyProfile | null> => {
+    queryFn: async (): Promise<SharedBodyProfile | null> => {
       const { data, error } = await untypedFrom('user_body_profile')
-        .select('*')
+        .select(own ? '*' : SHARED_COLUMNS)
         .eq('user_id', userId!)
         .maybeSingle();
       if (error) throw error;
-      return (data as BodyProfile | null) ?? null;
+      return (data as SharedBodyProfile | null) ?? null;
     },
   });
 }

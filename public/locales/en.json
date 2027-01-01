@@ -2448,11 +2448,7 @@
       "build": "Build",
       "height": "Height",
       "weight": "Weight",
-      "top": "Top",
-      "trousers": "Trousers",
-      "shoes": "Shoes",
-      "underwear": "Underwear",
-      "title": "Body & sizes"
+      "title": "Body"
     },
     "contributions": {
       "hidden": "Contributions hidden at this visibility.",
@@ -6576,7 +6572,7 @@
       },
       "sizes": {
         "title": "Clothing sizes",
-        "hint": "Used to filter shop listings to your size.",
+        "hint": "Used to filter shop listings to your size. Never shown on your profile.",
         "tops": "Tops & shirts",
         "underwear": "Underwear",
         "trousers": "Trousers",
@@ -6847,7 +6843,7 @@
       "vibeTitle": "Your vibe & what you’re here for",
       "descriptions": {
         "dating": "Choose who you want to meet. Your optional intimate details are shown only to opted-in adults.",
-        "body": "Your build, height, weight, measurements and clothing sizes. Private unless you show them on your profile. The shop uses your sizes to filter listings."
+        "body": "Your build, height, weight and clothing sizes. Build, height and weight are private unless you show them on your profile. Sizes are never shown there; the shop uses them to filter listings."
       }
     },
     "moderation": {
@@ -6998,7 +6994,7 @@
     "alsoShared": {
       "title": "Also shared",
       "description": "Set next to their own details, outside this page.",
-      "body": "Body & sizes",
+      "body": "Body",
       "linkPage": "Link page",
       "intimate": "Intimate profile",
       "dating": "Dating discovery",

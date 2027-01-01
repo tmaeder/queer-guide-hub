@@ -3464,11 +3464,7 @@
       "build": "Silhouette",
       "height": "Taille",
       "weight": "Poids",
-      "top": "Haut",
-      "trousers": "Pantalon",
-      "shoes": "Chaussures",
-      "underwear": "Sous-vêtements",
-      "title": "Corps et tailles"
+      "title": "Corps"
     },
     "contributions": {
       "hidden": "Contributions masquées pour cette visibilité.",
@@ -6305,7 +6301,7 @@
       },
       "sizes": {
         "title": "Tailles de vêtements",
-        "hint": "Sert à filtrer les articles de la boutique selon ta taille.",
+        "hint": "Sert à filtrer les articles de la boutique à ta taille. N’apparaît jamais sur ton profil.",
         "tops": "Hauts et chemises",
         "underwear": "Sous-vêtements",
         "trousers": "Pantalons",
@@ -6576,7 +6572,7 @@
       "vibeTitle": "Ton vibe et ce que tu cherches ici",
       "descriptions": {
         "dating": "Choisis qui tu veux rencontrer. Tes détails intimes facultatifs ne sont visibles que par les adultes qui l’ont activé.",
-        "body": "Ta silhouette, ta taille, ton poids, tes mensurations et tes tailles de vêtements. Privé sauf si tu l’affiches sur ton profil. La boutique utilise tes tailles pour filtrer les articles."
+        "body": "Ta silhouette, ta taille, ton poids et tes tailles de vêtements. Silhouette, taille et poids restent privés sauf si tu les affiches sur ton profil. Les tailles de vêtements n’y apparaissent jamais ; la boutique s’en sert pour filtrer les articles."
       }
     },
     "moderation": {
@@ -6727,7 +6723,7 @@
     "alsoShared": {
       "title": "Aussi partagé",
       "description": "Se règle à côté des informations concernées, hors de cette page.",
-      "body": "Corps et tailles",
+      "body": "Corps",
       "linkPage": "Page de liens",
       "intimate": "Profil intime",
       "dating": "Découverte de rencontres",

@@ -3704,11 +3704,7 @@
       "build": "Statur",
       "height": "Größe",
       "weight": "Gewicht",
-      "top": "Oberteil",
-      "trousers": "Hose",
-      "shoes": "Schuhe",
-      "underwear": "Unterwäsche",
-      "title": "Körper & Größen"
+      "title": "Körper"
     },
     "contributions": {
       "hidden": "Beiträge sind bei dieser Sichtbarkeit verborgen.",
@@ -6301,7 +6297,7 @@
       },
       "sizes": {
         "title": "Kleidergrößen",
-        "hint": "Wird genutzt, um Shop-Angebote nach deiner Größe zu filtern.",
+        "hint": "Wird genutzt, um Shop-Angebote nach deiner Größe zu filtern. Erscheint nie in deinem Profil.",
         "tops": "Oberteile & Shirts",
         "underwear": "Unterwäsche",
         "trousers": "Hosen",
@@ -6572,7 +6568,7 @@
       "vibeTitle": "Dein Vibe & wofür du hier bist",
       "descriptions": {
         "dating": "Wähle, wen du treffen möchtest. Deine optionalen intimen Angaben sehen nur Erwachsene, die sich dafür entschieden haben.",
-        "body": "Dein Körperbau, deine Größe, dein Gewicht, deine Maße und Kleidergrößen. Privat, außer du zeigst sie in deinem Profil. Der Shop filtert Angebote nach deinen Größen."
+        "body": "Dein Körperbau, deine Größe, dein Gewicht und deine Kleidergrößen. Körperbau, Größe und Gewicht sind privat, außer du zeigst sie in deinem Profil. Kleidergrößen erscheinen dort nie, der Shop filtert damit Angebote."
       }
     },
     "moderation": {
@@ -6723,7 +6719,7 @@
     "alsoShared": {
       "title": "Ebenfalls geteilt",
       "description": "Wird bei den jeweiligen Angaben eingestellt, nicht auf dieser Seite.",
-      "body": "Körper & Größen",
+      "body": "Körper",
       "linkPage": "Link-Seite",
       "intimate": "Intimes Profil",
       "dating": "Dating-Entdeckung",
