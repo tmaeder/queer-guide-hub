@@ -426,6 +426,16 @@ describe('routing the non-organizations', () => {
     }
   });
 
+  it('takes people from activist trees only, never from event trees', () => {
+    // Event trees list award winners and jurors (Tilda Swinton, John Irving).
+    const h = (via: string) =>
+      classifyOther({ name: 'X', p31Labels: ['human'], skippedVia: [via] });
+    expect(h('Catégorie:Événement LGBT')).toBeNull();
+    expect(h('Kategorie:LGBT-Veranstaltung')).toBeNull();
+    expect(h('Catégorie:Militant pour les droits LGBT')).toBe('person');
+    expect(h('Kategorie:LGBT-Aktivist')).toBe('person');
+  });
+
   it('routes no list, concept or single edition', () => {
     expect(classifyOther({ name: 'list of X', p31Labels: ['Wikimedia list article'] })).toBeNull();
     expect(classifyOther({ name: 'Pride parade', p31Labels: ['recurring event'] })).toBeNull();
