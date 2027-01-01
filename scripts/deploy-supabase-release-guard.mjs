@@ -74,6 +74,9 @@ const HOLD_BLOBS = new Set([
   '127fbec63728d5c1551d0947d1fd70079e037113',
   'be08ad32e8e045d4ef2681d0e3aaae0f37970898',
   'ba146a3c005e6c678a67fa0a3adb8c55a4299888',
+  '101f5a1c74a7075e9f7739544c296adca492bf5a',
+  '853ee73b416a7c86ac80fdd18c4f1da1c70b67eb',
+  '2ef277b51567f020db01d712e604ba3606e2789b',
 ]);
 const FROZEN_TARGETS = new Set(['venue-contact-enrich', 'source-osm-venue']);
 // Intentional retention proposal for current externally deployed workers; no endorsement of the source behavior. These are independently observed
@@ -82,7 +85,7 @@ const FROZEN_TARGETS = new Set(['venue-contact-enrich', 'source-osm-venue']);
 export const FROZEN_DEPLOYMENT = Object.freeze({
   slug: 'venue-contact-enrich',
   status: 'ACTIVE',
-  version: 95,
+  version: 97,
   updated_at: 1798717574585,
   verify_jwt: true,
   ezbr_sha256: '309c3702ee6c6b5c44e237c5b9851cfb179c828df9060f92e59fef1b96c4587f',
@@ -134,7 +137,7 @@ export const OSM_FROZEN_DEPLOYMENT = Object.freeze({
   // whose 22 pinned source blobs equal OSM_FROZEN_SOURCE_BLOBS byte for byte.
   slug: 'source-osm-venue',
   status: 'ACTIVE',
-  version: 2019,
+  version: 2021,
   updated_at: 1798730205252,
   verify_jwt: false,
   ezbr_sha256: '749b837e8406cad7741c919fe6fc36666f0c41921e501dc26c5ee70a00e03bef',
@@ -616,6 +619,24 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     path: 'supabase/migrations/99991798827268_lgbtq_archive_orgs_city_fix.sql',
     blob: 'ba146a3c005e6c678a67fa0a3adb8c55a4299888',
     digest: '97edfab0566af9e8141bc470b366aeb6',
+  },
+  {
+    version: '20270101185105',
+    path: 'supabase/migrations/20270101185105_memorial_people_ready_for_approval.sql',
+    blob: '101f5a1c74a7075e9f7739544c296adca492bf5a',
+    digest: '602692524af13c6e752224ef2f844c88',
+  },
+  {
+    version: '20270101185654',
+    path: 'supabase/migrations/20270101185654_landmark_long_description_and_sources.sql',
+    blob: '853ee73b416a7c86ac80fdd18c4f1da1c70b67eb',
+    digest: '789276260a1fbccba72ef788dc3920c1',
+  },
+  {
+    version: '99991798827269',
+    path: 'supabase/migrations/99991798827269_cms_web_search.sql',
+    blob: '2ef277b51567f020db01d712e604ba3606e2789b',
+    digest: '94b17a282a587b7c2fcf87dd3dbc7588',
   },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept

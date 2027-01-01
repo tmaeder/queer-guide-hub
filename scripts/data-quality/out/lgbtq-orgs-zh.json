@@ -1,0 +1,1893 @@
+{
+  "generatedAt": "2027-01-01T18:43:44.458Z",
+  "roots": [
+    "Category:LGBT組織"
+  ],
+  "maxDepth": 5,
+  "categoriesVisited": 12,
+  "distinctArticles": 61,
+  "rootCounts": {
+    "Category:LGBT組織": 61
+  },
+  "records": [
+    {
+      "title": "国际立即行动",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1666603",
+      "wikidataLabel": null,
+      "enwikiTitle": "Outright International",
+      "p31": [
+        "Q163740",
+        "Q3511443",
+        "Q6458277",
+        "Q79913"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "human rights commission",
+        "LGBTQ+ rights organization",
+        "non-governmental organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.outrightinternational.org/"
+      ],
+      "p571": [
+        "+1990-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "GLAAD",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1320972",
+      "wikidataLabel": "GLAAD",
+      "enwikiTitle": "GLAAD",
+      "p31": [
+        "Q64606659",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://www.glaad.org/"
+      ],
+      "p571": [
+        "+1985-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Gay & Lesbian Alliance Against Defamation\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "PFLAG",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2706440",
+      "wikidataLabel": "PFLAG",
+      "enwikiTitle": "PFLAG",
+      "p31": [
+        "Q163740",
+        "Q3117735",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "support group",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.PFLAG.org/"
+      ],
+      "p571": [
+        "+1973-03-11T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "人权战线",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1253380",
+      "wikidataLabel": "Human Rights Campaign",
+      "enwikiTitle": "Human Rights Campaign",
+      "p31": [
+        "Q6458277",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.hrc.org/",
+        "https://linkin.bio/humanrightscampaign"
+      ],
+      "p571": [
+        "+1980-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "同乐运动会联合会",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3095795",
+      "wikidataLabel": "Federation of Gay Games",
+      "enwikiTitle": "Federation of Gay Games",
+      "p31": [
+        "Q895526"
+      ],
+      "p31Labels": [
+        "governing body"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.gaygames.org"
+      ],
+      "p571": [
+        "+1982-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "同志亦凡人中文站",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10917621",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q35127"
+      ],
+      "p31Labels": [
+        "website"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.qafone.org/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "同志你好行动网络",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10917622",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740"
+      ],
+      "p31Labels": [
+        "nonprofit organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "同志與非同志聯盟",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2631766",
+      "wikidataLabel": "Gender-Sexuality alliance",
+      "enwikiTitle": "Gay–straight alliance",
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+1988-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "國際LGBTI聯合會",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q691715",
+      "wikidataLabel": "International Lesbian, Gay, Bisexual, Trans and Intersex Association",
+      "enwikiTitle": "International Lesbian, Gay, Bisexual, Trans and Intersex Association",
+      "p31": [
+        "Q163740",
+        "Q1156831",
+        "Q64606659",
+        "Q79913",
+        "Q137126043"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "umbrella organization",
+        "LGBTQ+ organization",
+        "non-governmental organization",
+        "undesirable foreign organization in Russia"
+      ],
+      "p17": [
+        "Q39"
+      ],
+      "p17Labels": [
+        "Switzerland"
+      ],
+      "p856": [
+        "https://ilga.org/",
+        "https://ilga.org/fr",
+        "https://ilga.org/es"
+      ],
+      "p571": [
+        "+1978-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"ILGA World\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "女同志團結中心",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q124488384",
+      "wikidataLabel": "Centre de solidarité lesbienne",
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q16"
+      ],
+      "p17Labels": [
+        "Canada"
+      ],
+      "p856": [
+        "https://www.solidaritelesbienne.qc.ca/"
+      ],
+      "p571": [
+        "+1996-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "字裡行間 (機構)",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3094354",
+      "wikidataLabel": "Interligne",
+      "enwikiTitle": "Interligne (organization)",
+      "p31": [
+        "Q163740",
+        "Q6458277",
+        "Q64606659",
+        "Q1482145"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ rights organization",
+        "LGBTQ+ organization",
+        "helpline"
+      ],
+      "p17": [
+        "Q16"
+      ],
+      "p17Labels": [
+        "Canada"
+      ],
+      "p856": [
+        "https://interligne.co/"
+      ],
+      "p571": [
+        "+1980-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "性學研究所",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q73974",
+      "wikidataLabel": "Institut für Sexualwissenschaft",
+      "enwikiTitle": "Institut für Sexualwissenschaft",
+      "p31": [
+        "Q31855",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "research institute",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q41304",
+        "Q183"
+      ],
+      "p17Labels": [
+        "Weimar Republic",
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1919-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+1933-05-06T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "朋友之间",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15302214",
+      "wikidataLabel": "Chingusai",
+      "enwikiTitle": "Chingusai",
+      "p31": [
+        "Q43229",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "organization",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q884"
+      ],
+      "p17Labels": [
+        "South Korea"
+      ],
+      "p856": [
+        "http://chingusai.net/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "欧洲同性恋体育联合会",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q935126",
+      "wikidataLabel": "European Gay and Lesbian Sport Federation",
+      "enwikiTitle": "European Gay and Lesbian Sport Federation",
+      "p31": [
+        "Q2485448",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "sports governing body",
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.eglsf.info/"
+      ],
+      "p571": [
+        "+1989-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "珊瑚海群島同性戀王國",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1423680",
+      "wikidataLabel": "Gay and Lesbian Kingdom of the Coral Sea Islands",
+      "enwikiTitle": "Gay and Lesbian Kingdom of the Coral Sea Islands",
+      "p31": [
+        "Q188443",
+        "Q64364539",
+        "Q417175"
+      ],
+      "p31Labels": [
+        "micronation",
+        "LGBTQ place",
+        "kingdom"
+      ],
+      "p17": [
+        "Q408"
+      ],
+      "p17Labels": [
+        "Australia"
+      ],
+      "p856": [
+        "https://web.archive.org/web/20180617073325/http://gaykingdom.info/history.htm"
+      ],
+      "p571": [
+        "+2004-06-14T00:00:00Z"
+      ],
+      "p576": [
+        "+2017-11-17T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "現身基金會",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q43406429",
+      "wikidataLabel": "Fondation émergence",
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q16"
+      ],
+      "p17Labels": [
+        "Canada"
+      ],
+      "p856": [
+        "https://www.fondationemergence.org/"
+      ],
+      "p571": [
+        "+2000-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "石牆組織",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q681943",
+      "wikidataLabel": "Stonewall",
+      "enwikiTitle": "Stonewall (charity)",
+      "p31": [
+        "Q6458277",
+        "Q708676",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "charitable organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q145"
+      ],
+      "p17Labels": [
+        "United Kingdom"
+      ],
+      "p856": [
+        "http://www.stonewall.org.uk"
+      ],
+      "p571": [
+        "+1989-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "蒙特婁同志社區中心",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q17623881",
+      "wikidataLabel": "LGBTQ+ Community Centre of Montréal",
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q16"
+      ],
+      "p17Labels": [
+        "Canada"
+      ],
+      "p856": [
+        "https://ccglm.org/"
+      ],
+      "p571": [
+        "+1988-08-17T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "行動的性少數者人權連帶",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15139462",
+      "wikidataLabel": "Solidarity for LGBT Human Rights of Korea",
+      "enwikiTitle": "Solidarity for LGBT Human Rights of Korea",
+      "p31": [
+        "Q43229",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "organization",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q884"
+      ],
+      "p17Labels": [
+        "South Korea"
+      ],
+      "p856": [
+        "https://lgbtpride.or.kr"
+      ],
+      "p571": [
+        "+1997-09-09T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "魁北克同志理事會",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2994230",
+      "wikidataLabel": "Conseil québécois des gais et lesbiennes",
+      "enwikiTitle": "Conseil québécois LGBT",
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q16"
+      ],
+      "p17Labels": [
+        "Canada"
+      ],
+      "p856": [
+        "https://conseil-lgbt.ca/"
+      ],
+      "p571": [
+        "+1993-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "魁北克女同志網絡",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q118951477",
+      "wikidataLabel": "Réseau des lesbiennes du Québec",
+      "enwikiTitle": null,
+      "p31": [
+        "Q84433816"
+      ],
+      "p31Labels": [
+        "lesbian organization"
+      ],
+      "p17": [
+        "Q16"
+      ],
+      "p17Labels": [
+        "Canada"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "魁北克跨性別援助會",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織",
+        "Category:LGBT組織 > Category:跨性別組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q124488146",
+      "wikidataLabel": "Aide aux Trans du Québec",
+      "enwikiTitle": "Aide aux Trans du Québec",
+      "p31": [
+        "Q64606659",
+        "Q1482145"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization",
+        "helpline"
+      ],
+      "p17": [
+        "Q16"
+      ],
+      "p17Labels": [
+        "Canada"
+      ],
+      "p856": [
+        "https://aideauxtrans.com/fr"
+      ],
+      "p571": [
+        "+1980-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "北美男人男童戀愛協會",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:男同性恋组织"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1048570",
+      "wikidataLabel": "North American Man/Boy Love Association",
+      "enwikiTitle": "North American Man/Boy Love Association",
+      "p31": [
+        "Q431603"
+      ],
+      "p31Labels": [
+        "advocacy group"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://www.nambla.org/"
+      ],
+      "p571": [
+        "+1978-12-02T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "普吉賽門歌舞團",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:跨性別組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10319622",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "蒂芬妮歌舞團",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:跨性別組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10513483",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "阿克莎歌舞團",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:跨性別組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10564920",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "加拿大同志檔案館",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:LGBT博物館"
+      ],
+      "categoryCountries": [],
+      "qid": "Q5030289",
+      "wikidataLabel": "The ArQuives",
+      "enwikiTitle": "The ArQuives",
+      "p31": [
+        "Q64606659",
+        "Q61710689",
+        "Q166118"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization",
+        "LGBT archive",
+        "archives"
+      ],
+      "p17": [
+        "Q16"
+      ],
+      "p17Labels": [
+        "Canada"
+      ],
+      "p856": [
+        "https://arquives.ca/"
+      ],
+      "p571": [
+        "+1973-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "愛爾蘭酷兒檔案館",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:LGBT博物館"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6071135",
+      "wikidataLabel": "Irish Queer Archive",
+      "enwikiTitle": "Irish Queer Archive",
+      "p31": [
+        "Q61710689",
+        "Q166118",
+        "Q33506"
+      ],
+      "p31Labels": [
+        "LGBT archive",
+        "archives",
+        "museum"
+      ],
+      "p17": [
+        "Q27"
+      ],
+      "p17Labels": [
+        "Republic of Ireland"
+      ],
+      "p856": [],
+      "p571": [
+        "+1980-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "石牆圖書與檔案館",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:LGBT博物館"
+      ],
+      "categoryCountries": [],
+      "qid": "Q7619375",
+      "wikidataLabel": "Stonewall National Museum Archives & Library",
+      "enwikiTitle": "Stonewall National Museum and Archives",
+      "p31": [
+        "Q7075",
+        "Q61710650",
+        "Q61710689"
+      ],
+      "p31Labels": [
+        "library",
+        "LGBTQ museum",
+        "LGBT archive"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://www.stonewall-museum.org/"
+      ],
+      "p571": [
+        "+1973-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "魁北克同志檔案館",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:LGBT博物館"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2860527",
+      "wikidataLabel": "Quebec Gay Archives",
+      "enwikiTitle": "Quebec Gay Archives",
+      "p31": [
+        "Q61710689",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBT archive",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q16"
+      ],
+      "p17Labels": [
+        "Canada"
+      ],
+      "p856": [
+        "https://agq.qc.ca/?lang=fr",
+        "https://agq.qc.ca/?lang=en"
+      ],
+      "p571": [
+        "+1983-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "出櫃黨 (菲律賓)",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:LGBT政黨"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6469753",
+      "wikidataLabel": "Ladlad",
+      "enwikiTitle": "Ladlad",
+      "p31": [
+        "Q7278",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "political party",
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+2003-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Lestime",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:女同性恋组织"
+      ],
+      "categoryCountries": [],
+      "qid": "Q28537762",
+      "wikidataLabel": "Lestime",
+      "enwikiTitle": null,
+      "p31": [
+        "Q48204",
+        "Q84433816"
+      ],
+      "p31Labels": [
+        "voluntary association",
+        "lesbian organization"
+      ],
+      "p17": [
+        "Q39"
+      ],
+      "p17Labels": [
+        "Switzerland"
+      ],
+      "p856": [
+        "http://www.lestime.ch"
+      ],
+      "p571": [
+        "+2002-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Lestime\",\"language\":\"fr\"}"
+      ]
+    },
+    {
+      "title": "女同學社",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:女同性恋组织",
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:香港LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10942726",
+      "wikidataLabel": "女同學社",
+      "enwikiTitle": null,
+      "p31": [
+        "Q84433816"
+      ],
+      "p31Labels": [
+        "lesbian organization"
+      ],
+      "p17": [
+        "Q148"
+      ],
+      "p17Labels": [
+        "People's Republic of China"
+      ],
+      "p856": [
+        "http://leslovestudy.com/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "比利提斯的女儿",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:女同性恋组织"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1145872",
+      "wikidataLabel": "Daughters of Bilitis",
+      "enwikiTitle": "Daughters of Bilitis",
+      "p31": [
+        "Q84433816"
+      ],
+      "p31Labels": [
+        "lesbian organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [
+        "+1955-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "紅頂藝人",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:跨性別組織 > Category:台灣跨性別組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15929205",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q125888609"
+      ],
+      "p31Labels": [
+        "transgender organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "臺灣TG蝶園",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:跨性別組織 > Category:台灣跨性別組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q7676575",
+      "wikidataLabel": "Taiwan TG Butterfly Garden",
+      "enwikiTitle": "Taiwan TG Butterfly Garden",
+      "p31": [
+        "Q125888609"
+      ],
+      "p31Labels": [
+        "transgender organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "臺灣性別不明關懷協會",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:跨性別組織 > Category:台灣跨性別組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q17500476",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q125888609"
+      ],
+      "p31Labels": [
+        "transgender organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.istscare.org/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "跨性別倡議站",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:跨性別組織 > Category:台灣跨性別組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15908378",
+      "wikidataLabel": "Transgender Activist",
+      "enwikiTitle": null,
+      "p31": [
+        "Q125888609"
+      ],
+      "p31Labels": [
+        "transgender organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "https://transgenderpunk.wordpress.com/"
+      ],
+      "p571": [
+        "+2012-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "世界跨性別健康專業協會",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:跨性別組織 > Category:美國跨性別組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2290184",
+      "wikidataLabel": "World Professional Association for Transgender Health",
+      "enwikiTitle": "World Professional Association for Transgender Health",
+      "p31": [
+        "Q1391517",
+        "Q16519632",
+        "Q125888609"
+      ],
+      "p31Labels": [
+        "trade association",
+        "scientific organization",
+        "transgender organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://www.wpath.org/"
+      ],
+      "p571": [
+        "+1979-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Harry Benjamin International Gender Dysphoria Association\",\"language\":\"en\"}",
+        "{\"text\":\"World Professional Association for Transgender Health\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "台灣LGBT組織列表",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:台灣LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15914153",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "10號書坊",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:台灣LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10843736",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q4830453"
+      ],
+      "p31Labels": [
+        "business"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "GagaOOLala",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:台灣LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q66685242",
+      "wikidataLabel": "GagaOOLala",
+      "enwikiTitle": "GagaOOLala",
+      "p31": [
+        "Q63241860",
+        "Q723685",
+        "Q15265344"
+      ],
+      "p31Labels": [
+        "streaming service",
+        "video on demand",
+        "broadcaster"
+      ],
+      "p17": [
+        "Q865"
+      ],
+      "p17Labels": [
+        "Taiwan"
+      ],
+      "p856": [
+        "https://www.gagaoolala.com"
+      ],
+      "p571": [
+        "+2016-11-11T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "全國中學學生權益研究會",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:台灣LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q55708611",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "台灣伴侶權益推動聯盟",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:台灣LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q17013197",
+      "wikidataLabel": "Taiwan Alliance to Promote Civil Partnership Rights",
+      "enwikiTitle": "Taiwan Alliance to Promote Civil Partnership Rights",
+      "p31": [
+        "Q431603"
+      ],
+      "p31Labels": [
+        "advocacy group"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "同光同志長老教會",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:台灣LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q7820908",
+      "wikidataLabel": "Tong-Kwang Light House Presbyterian Church",
+      "enwikiTitle": "Tong-Kwang Light House Presbyterian Church",
+      "p31": [
+        "Q2638480"
+      ],
+      "p31Labels": [
+        "church congregation"
+      ],
+      "p17": [
+        "Q865"
+      ],
+      "p17Labels": [
+        "Taiwan"
+      ],
+      "p856": [],
+      "p571": [
+        "+1996-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "基本書坊",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:台灣LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10930292",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q2085381"
+      ],
+      "p31Labels": [
+        "publishing house"
+      ],
+      "p17": [
+        "Q865"
+      ],
+      "p17Labels": [
+        "Taiwan"
+      ],
+      "p856": [],
+      "p571": [
+        "+2008-04-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "婦女新知基金會",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:台灣LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q55698335",
+      "wikidataLabel": "Awakening Foundation",
+      "enwikiTitle": "Awakening Foundation",
+      "p31": [
+        "Q79913"
+      ],
+      "p31Labels": [
+        "non-governmental organization"
+      ],
+      "p17": [
+        "Q865"
+      ],
+      "p17Labels": [
+        "Taiwan"
+      ],
+      "p856": [
+        "https://www.awakening.org.tw"
+      ],
+      "p571": [
+        "+1982-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"財團法人婦女新知基金會\",\"language\":\"zh-hant\"}"
+      ]
+    },
+    {
+      "title": "成蹊同志生活誌",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:台灣LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q11074622",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://qp.org.tw/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "拉拉資推工作室",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:台灣LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q11076967",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "晶晶書庫",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:台灣LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q18653659",
+      "wikidataLabel": "Gin Gin",
+      "enwikiTitle": null,
+      "p31": [
+        "Q61696039"
+      ],
+      "p31Labels": [
+        "LGBTQ+ bookshop"
+      ],
+      "p17": [
+        "Q865"
+      ],
+      "p17Labels": [
+        "Taiwan"
+      ],
+      "p856": [
+        "http://www.ginginbooks.com/"
+      ],
+      "p571": [
+        "+1999-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "臺灣同志諮詢熱線協會",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:台灣LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q7676581",
+      "wikidataLabel": "Taiwan Tongzhi Hotline Association",
+      "enwikiTitle": "Taiwan Tongzhi Hotline Association",
+      "p31": [
+        "Q64606659",
+        "Q79913"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization",
+        "non-governmental organization"
+      ],
+      "p17": [
+        "Q865"
+      ],
+      "p17Labels": [
+        "Taiwan"
+      ],
+      "p856": [
+        "https://hotline.org.tw/"
+      ],
+      "p571": [
+        "+1998-06-28T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "臺灣性別人權協會",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:台灣LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q5530935",
+      "wikidataLabel": "Gender/Sexuality Rights Association Taiwan",
+      "enwikiTitle": null,
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+1999-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "出色伙伴",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:中国LGBT组织"
+      ],
+      "categoryCountries": [],
+      "qid": "Q7422566",
+      "wikidataLabel": "PFLAG China",
+      "enwikiTitle": "PFLAG China",
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.pflag.org.cn"
+      ],
+      "p571": [
+        "+2008-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "北同文化",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:中国LGBT组织"
+      ],
+      "categoryCountries": [],
+      "qid": "Q64515193",
+      "wikidataLabel": "Beijing LGBT Center",
+      "enwikiTitle": "Beijing LGBT Center",
+      "p31": [
+        "Q163740",
+        "Q2945640"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBT community center"
+      ],
+      "p17": [
+        "Q148"
+      ],
+      "p17Labels": [
+        "People's Republic of China"
+      ],
+      "p856": [
+        "http://www.bjlgbtcenter.org.cn/",
+        "http://en.bjlgbtcenter.org.cn/"
+      ],
+      "p571": [
+        "+2008-02-14T00:00:00Z"
+      ],
+      "p576": [
+        "+2023-05-15T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "澳門彩虹",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:中国LGBT组织"
+      ],
+      "categoryCountries": [],
+      "qid": "Q109349661",
+      "wikidataLabel": "Rainbow Macau",
+      "enwikiTitle": null,
+      "p31": [
+        "Q51393",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ community",
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "原色人",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:香港LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": null,
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "基恩之家",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:香港LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q109346622",
+      "wikidataLabel": "Blessed Ministry Community Church",
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "大愛同盟",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:香港LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10935457",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "站出彩虹",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:香港LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q7113517",
+      "wikidataLabel": "Over the Rainbow",
+      "enwikiTitle": "Over the Rainbow (organization)",
+      "p31": [
+        "Q163740",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "香港女同盟會",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:香港LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15897544",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://wchk.org/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "香港彩虹",
+      "roots": [
+        "Category:LGBT組織"
+      ],
+      "paths": [
+        "Category:LGBT組織 > Category:各地LGBT组织 > Category:香港LGBT組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15933318",
+      "wikidataLabel": "Rainbow of Hong Kong",
+      "enwikiTitle": "Rainbow of Hong Kong",
+      "p31": [
+        "Q708676",
+        "Q6458277",
+        "Q43229"
+      ],
+      "p31Labels": [
+        "charitable organization",
+        "LGBTQ+ rights organization",
+        "organization"
+      ],
+      "p17": [
+        "Q8646"
+      ],
+      "p17Labels": [
+        "Hong Kong"
+      ],
+      "p856": [
+        "http://www.rainbowhk.org/"
+      ],
+      "p571": [
+        "+1991-12-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    }
+  ]
+}
