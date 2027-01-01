@@ -1146,3 +1146,17 @@ test('release only the four intact main migrations, in version order', () => {
     );
   }
 });
+
+
+test('four exact native documentary sources cannot be replayed as fresh migration blobs', () => {
+  const ids = ['20270101205716','20270101211846','99991798820515','99991798820516'];
+  for (const version of ids) {
+    const r = REVIEWED_DOCUMENTARY.find(x => x.version === version);
+    assert.ok(r);
+    const sql = readFileSync(r.path);
+    const blob = createHash('sha1').update('blob ' + sql.length + '\0').update(sql).digest('hex');
+    assert.equal(blob, r.blob);
+    assert.equal(createHash('md5').update(sql).digest('hex'),r.digest);
+    assert.equal(planMigrations({...docBase,current:inv([a,...docFiles,file('99991798899999','unexpected_replay',blob)])}).reason,'held_execution_identity_present');
+  }
+});
