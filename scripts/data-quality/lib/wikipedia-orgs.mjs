@@ -540,6 +540,11 @@ export const FULL_TREE_EXCLUSIONS = new Map([
     'A Trajetória do Albergue David Miranda: De CPA IV a Espaço de Homenagem', // an article about a history
     'LiGay Nacional de Futebol Society', // a competition
   ]),
+  ...reason('Dutch tree: a general article about a kind of thing', [
+    'LGBTQ museum',
+    'LGBT student organization',
+    'rainbow house',
+  ]),
   ...reason('Italian tree: not an LGBTQ organization', [
     'Libreria Babele', // a bookshop: venues table
     "Women's Freedom League", // a suffrage organization
@@ -603,6 +608,9 @@ export const MANUAL_MERGES = new Map([
   ['Clóset de Sor Juana', 'el-closet-de-sor-juana'],
   ['Intersex UK', 'intersexuk-iuk'],
   ["Observatori contra l'LGTBI-fòbia", 'observatori-contra-l-homofobia'],
+  // Dutch tree (crawl --lang nl)
+  ['Sappho (vereniging)', null], // Dutch; the existing "Sappho" is not this body
+  ['Apollo (homojongerenvereniging)', null], // Dutch; the existing "Apollo" is Swiss
   // Portuguese tree (crawl --lang pt)
   ['European Pride Organisers Association', 'european-pride-organisers-association'],
   // Italian tree (crawl --lang it)

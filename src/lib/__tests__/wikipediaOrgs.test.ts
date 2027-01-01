@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 // Typed by the sibling wikipedia-orgs.d.mts so a signature change breaks here
 // rather than silently resolving to `any`.
@@ -366,30 +366,15 @@ describe('full tree (crawl --all)', () => {
   });
 
   it('no hand-read exclusion or manual merge is stale', () => {
-    const de: { records: WikipediaOrgRecord[] } = JSON.parse(
-      readFileSync(join(process.cwd(), 'scripts/data-quality/out/lgbtq-orgs-de.json'), 'utf8'),
-    );
-    const fr: { records: WikipediaOrgRecord[] } = JSON.parse(
-      readFileSync(join(process.cwd(), 'scripts/data-quality/out/lgbtq-orgs-fr.json'), 'utf8'),
-    );
-    const es: { records: WikipediaOrgRecord[] } = JSON.parse(
-      readFileSync(join(process.cwd(), 'scripts/data-quality/out/lgbtq-orgs-es.json'), 'utf8'),
-    );
-    const it_: { records: WikipediaOrgRecord[] } = JSON.parse(
-      readFileSync(join(process.cwd(), 'scripts/data-quality/out/lgbtq-orgs-it.json'), 'utf8'),
-    );
-    const pt: { records: WikipediaOrgRecord[] } = JSON.parse(
-      readFileSync(join(process.cwd(), 'scripts/data-quality/out/lgbtq-orgs-pt.json'), 'utf8'),
-    );
+    // Every tree's corpus: the English one plus each `--lang` crawl.
+    const dir = join(process.cwd(), 'scripts/data-quality/out');
+    const corpora = readdirSync(dir)
+      .filter((f) => /^lgbtq-orgs-[a-z]+\.json$/.test(f))
+      .map(
+        (f) => JSON.parse(readFileSync(join(dir, f), 'utf8')) as { records: WikipediaOrgRecord[] },
+      );
     const names = new Set(
-      [
-        ...full.records,
-        ...de.records,
-        ...fr.records,
-        ...es.records,
-        ...it_.records,
-        ...pt.records,
-      ].flatMap((r) => [r.title, r.wikidataLabel]),
+      corpora.flatMap((c) => c.records).flatMap((r) => [r.title, r.wikidataLabel]),
     );
     for (const n of [...FULL_TREE_EXCLUSIONS.keys(), ...MANUAL_MERGES.keys()]) {
       expect(names.has(n), n).toBe(true);
