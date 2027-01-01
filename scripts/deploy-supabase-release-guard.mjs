@@ -37,6 +37,7 @@ const HOLD_BLOBS = new Set([
   '4cf2ae301acf5f6ffe3b0456d4ff8d614e756569',
   '3ff512a7ea523e2b18174dcea18ddeed5eac8011',
   'edc9e45f2ba6ace3317455fd27461b7faeecf4e5',
+  'e118dd82e19127a689c826ffc804543cd855debb',
   '13ca4a6e9d92a74450af9523cbf066dbab4c120b',
   'e97a4ff9167d41daa9ffcbbaa8429826cc044ee4',
   '6269d3271dc7a17a5e099f43eaa0a9b36c090bfe',
@@ -404,6 +405,12 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     path: 'supabase/migrations/20270101134331_protect_verified_ensemble_locality.sql',
     blob: 'edc9e45f2ba6ace3317455fd27461b7faeecf4e5',
     digest: '4d22550d053037181598e5eae7619cf7',
+  },
+  {
+    version: '20270101135225',
+    path: 'supabase/migrations/20270101135225_recheck_verified_rural_localities.sql',
+    blob: 'e118dd82e19127a689c826ffc804543cd855debb',
+    digest: '062384d35d6586f3dbd4e04ebfb50735',
   },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept
