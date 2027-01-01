@@ -132,7 +132,7 @@ describe('Shared Knowledge introductions', () => {
       'href',
       '/de/personalities?profession=artist&page=2#topics',
     );
-    const nav = screen.getByRole('navigation', { name: 'Explore this section' });
+    const nav = screen.getByRole('navigation', { name: 'Browse this section' });
     expect(within(nav).getByRole('link', { name: 'Eras' })).toHaveAttribute(
       'href',
       '/de/personalities?profession=artist&page=2#eras',

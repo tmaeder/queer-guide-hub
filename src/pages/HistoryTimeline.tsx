@@ -145,7 +145,7 @@ export default function HistoryTimeline() {
             photo={KNOWLEDGE_SECTION_PHOTOS.history}
             primary={{
               to: '#history-timeline',
-              label: t('knowledge.editorial.history.timeline', 'Explore the timeline'),
+              label: t('knowledge.editorial.history.timeline', 'View the timeline'),
             }}
             secondary={{
               to: '#all-topics',
@@ -159,7 +159,7 @@ export default function HistoryTimeline() {
           links={[
             {
               to: '#history-timeline',
-              label: t('knowledge.editorial.history.timeline', 'Explore the timeline'),
+              label: t('knowledge.editorial.history.timeline', 'View the timeline'),
             },
             {
               to: '/tags/stonewall-riots',

@@ -154,7 +154,7 @@ export default function KnowledgeSection({ section }: { section: EditorialKnowle
             id="explore-section-heading"
             className="text-balance font-sans font-bold tracking-tight text-headline leading-tight"
           >
-            {t('knowledge.editorial.explore', 'Explore by subject')}
+            {t('knowledge.editorial.explore', 'Browse by subject')}
           </h2>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {content.groups.map((group) => (
