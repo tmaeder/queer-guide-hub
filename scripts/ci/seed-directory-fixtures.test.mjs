@@ -111,7 +111,10 @@ test('independent synthetic controls use real admission trigger/RPC and anonymou
       insert into auth.users values('${env.CI_DIRECTORY_ADMIN_ID}','ci-admin@example.test');
       insert into user_roles values('${env.CI_DIRECTORY_ADMIN_ID}','admin');
       create table organizations(id uuid primary key,name text,slug text unique,status text,website text,website_domain text,address text,description text,editorial_long text,primary_venue_id uuid,city_id uuid,country_id uuid,safety_gated boolean default false,gated_location_private boolean default false,duplicate_of_id uuid);
-      create table venues(id uuid primary key,name text,slug text unique,category text,review_status text,address text,description text,website text,organization_id uuid,city_id uuid,country_id uuid,hours jsonb,amenities text[],is_featured boolean default false,data_source text,images text[],safety_gated boolean default false,gated_location_private boolean default false,duplicate_of_id uuid,enrichment_status jsonb default '{}');
+      insert into cities values(gen_random_uuid(),gen_random_uuid(),'maspalomas','real',true,null);
+      create table hotels(id uuid primary key,name text,slug text unique,hotel_type text,city text,city_id uuid,country text,country_id uuid,latitude numeric,longitude numeric,description text,verified boolean,lgbtq_friendly boolean);
+      grant select on hotels to anon;
+      create table venues(id uuid primary key,latitude numeric,longitude numeric,name text,slug text unique,category text,review_status text,address text,description text,website text,organization_id uuid,city_id uuid,country_id uuid,hours jsonb,amenities text[],is_featured boolean default false,data_source text,images text[],safety_gated boolean default false,gated_location_private boolean default false,duplicate_of_id uuid,enrichment_status jsonb default '{}');
       create table review_queue(review_type text,entity_type text,entity_id uuid,status text,resolved_by uuid,resolved_at timestamptz);
       insert into venues(id,name,slug) values(gen_random_uuid(),'Existing','lehighton');
       alter table venues enable row level security;alter table organizations enable row level security;
@@ -135,6 +138,22 @@ test('independent synthetic controls use real admission trigger/RPC and anonymou
       /session_replication_role|supergayunderwear|scum-and-villainy|le-mistral|checkpoint-zuerich|demask|lehighton/,
     );
     await db.exec(sql);
+    assert.equal(
+      (
+        await db.query(
+          "select count(distinct hotel_type)::int n from hotels where city='Maspalomas'",
+        )
+      ).rows[0].n,
+      3,
+    );
+    assert.equal(
+      (
+        await db.query(
+          'select count(*)::int n from venues where latitude is not null and longitude is not null',
+        )
+      ).rows[0].n,
+      4,
+    );
     const before = (
       await db.query('select * from api_private.directory_decisions order by kind,entity_id')
     ).rows;
