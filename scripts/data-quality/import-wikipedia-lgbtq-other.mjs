@@ -56,8 +56,8 @@ async function sql(query, attempt = 0) {
     headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ query }),
   });
-  if ((res.status === 429 || res.status >= 500) && attempt < 4) {
-    await sleep(1000 * 2 ** attempt);
+  if ((res.status === 429 || res.status >= 500) && attempt < 8) {
+    await sleep(Math.min(30000, 1000 * 2 ** attempt));
     return sql(query, attempt + 1);
   }
   if (!res.ok) throw new Error(`SQL ${res.status}: ${(await res.text()).slice(0, 400)}`);
@@ -69,13 +69,13 @@ async function fetchJSON(url, attempt = 0) {
   try {
     const res = await fetch(url, { headers: { 'User-Agent': UA } });
     if ((res.status === 429 || res.status >= 500) && attempt < 5) {
-      await sleep(1000 * 2 ** attempt);
+      await sleep(Math.min(30000, 1000 * 2 ** attempt));
       return fetchJSON(url, attempt + 1);
     }
     return await res.json();
   } catch (e) {
     if (attempt < 5) {
-      await sleep(1000 * 2 ** attempt);
+      await sleep(Math.min(30000, 1000 * 2 ** attempt));
       return fetchJSON(url, attempt + 1);
     }
     throw e;
@@ -118,7 +118,7 @@ const dir = new URL('./out/', import.meta.url).pathname;
 const byKey = new Map();
 const extractsByLang = {};
 for (const f of readdirSync(dir)) {
-  const m = f.match(/^lgbtq-orgs-([a-z]+)(-skipped)?\.json$/);
+  const m = f.match(/^lgbtq-orgs-([a-z]+)(-skipped|-roots)?\.json$/);
   if (!m) continue;
   const lang = m[1] === 'all' ? 'en' : m[1];
   const skipped = Boolean(m[2]);
