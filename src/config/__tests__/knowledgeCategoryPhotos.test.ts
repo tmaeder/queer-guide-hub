@@ -44,6 +44,21 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'lgbtq-history-month': '984437f45e700ccf2fd5d2c804621e2ca2a9953ab3fe7c78661d90892f6eb1da',
+  'homophile-movement': '55e307672688c8bc2da704305912b7633cb3e93df0453808d42b1f3406b9df22',
+  'dance-of-the-forty-one': 'f669ce9dece12cb9cb9d1fe21439ff660493290710790c676499a3964ebe270f',
+  locktober: '664078206761c3334e584be76ce3702cdfcf5989015741c02db1e6753d0d800d',
+  'gender-mainstreaming': '6aad4d05a9c91d5d9fb5a74a4d087c4d0288c98e8b868bb9c49299b8a48e4f80',
+  'sex-witch': '74fa10e2683b73f4cfbb5f72a575dbc049f14dbd81136f7e2038edc9c20348e2',
+  butler: '246b8bcbbfbd9e8baaef690d814561f0069e53541b95efe853783254c07517bd',
+  'key-holder': '8f0664e5a9214c0f258c977d18f4d5db42e433a33c4558cef86b87e7fb85f82b',
+  'chastity-key-holding': 'a4c22f02136620d69775e1b4b3ce473fa7a37b2b9bd1149b9a199301d4e24611',
+  'chastity-play': '86a711685bed70ad1754dccd6ad9b0b4e3864b373ab100eeb9f34a581898e4a8',
+  'self-collared': '98dc3655bd01f7cb067bfddd740df59151a71bfaa2df4991fe162fcb66836628',
+  leatherboy: 'eb3e43a185b05ebc996e859df5a8759bc6723017c9985b970c80f34a594c8f1f',
+  'service-submissive': 'eefe876ba2051462ff63187f942b97eeb04c21596cce13547cfb0cbd6c058e04',
+  'wax-switch': '5da56e2745b4111477c7387298e681247939d9aaf0e5bd5fec6f2fb394c3c98a',
+  'fire-switch': '3b69334bee146f829eaaa078a4f908cf7e62855fe6ef682c93cfa530f1777556',
   'munch-organizer': '7545c9c633707c9cb251f120a99aa78f49937676313e7b392c4184b7cd336604',
   cuddler: '3b57309fafe4dc0fdb24e8b0ab74bc8d0d0e35fff22cf501c298897cf36141ac',
   'platonic-crush': '7e4afadfa38dba712086164c194dddafdbc8247670ee64285a783fa7f3070847',
@@ -473,6 +488,20 @@ const removedEnvato = [
 ] as const;
 
 const replacementDigests: Readonly<Record<string, string>> = {
+  'section-28': '784fed726e05fdd1b42a534bcef967c879a339ace26fa2ca7c25b830b6dda1ce',
+  'white-night-riots': 'c948c754f0cb3573b5b0820eda9c19d8f7fac463059a5e3ef8656bd2778236ab',
+  'lavender-scare': 'b967d26044f067562b9880ae00dd08790ab6a765639f28a34b73783fb328490b',
+  'workplace-discrimination': '808f26a0530ca02d0c2b4466ca8edf66fdef64871a893c046dab6c313cd5ab1e',
+  'open-marriage': '71d5c33c4fc6f817bd03608737094c3811bf8c7a419e3178902ccc33e1b1d3f7',
+  ghosting: '68870587970dfc71e56a4f61b509b9b4d12f107a185d66f56535e4ac50b98943',
+  'lesbian-feminism': '18f0332da99d3103c1319d77781bd1a55c34450f4605eb17718c3450042ef830',
+  maid: 'd1ab55fefcddb9c1b832a415f932b2bda6296fe6e06faf0ae850399c15af011d',
+  'human-ashtray': '3adebf5b49f76bc61cc0001d75daa7280f48c682eadffe92337bc2742e3f9829',
+  'leather-mistress': '4bc38d29b9d375b8254cb6bc130ed40b40c301dc0123360cb7a202aaab0f5f80',
+  taskmaster: 'eb6e7d3765edf2011e265603d914bba969b400d6084e4f11249cd3d4048a27d8',
+  professor: 'af03129dd19f31d59a33e43d386e6806cad02ee68d12bb750cee6e3a2de3b67e',
+  pirate: '834a6310470a593ad3d4f3bda1110fd7489b07c6c4128da944581736c27d70f4',
+  queen: 'a94b4006f5311a7e52115d6bc4bac7a1feda096215d8026157fa084799e2e7cb',
   companion: '2d55dfd285e26a1f02cc82e67f0141fb3e9ea87a272a95808096acc8d37a4a74',
   'best-friend': '447408ecd5f3af6594579651dad4fbe406214e4f8a1e95a64e83bcf356cfb7ab',
   wife: '29405ca8cfeb39b7b89b1973f9e7608d0fed7fec4c532cd3ff07ea7093f8ad4e',
@@ -607,7 +636,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 110 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 125 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
