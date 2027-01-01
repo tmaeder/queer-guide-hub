@@ -1,4 +1,5 @@
 import { EntityAuditHistory } from '@/components/cms/EntityAuditHistory';
+import { LocationStampPanel } from '@/components/cms/LocationStampPanel';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Plus, MapPin } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -134,6 +135,13 @@ export function OrganisationLocationsField({
                     </div>
                   </fieldset>
                 ))}
+                {Boolean(row.id) && (
+                  <LocationStampPanel
+                    venueId={String(row.id)}
+                    version={row.updated_at}
+                    disabled={disabled}
+                  />
+                )}
                 {Boolean(row.id) && (
                   <EntityAuditHistory sourceTable="venues" sourceId={String(row.id)} />
                 )}
