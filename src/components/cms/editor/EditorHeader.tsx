@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { ContentBullet } from '@/components/cms/ContentBullet';
 /**
  * EditorHeader - Top bar for the CMS editor.
@@ -36,6 +37,8 @@ interface EditorHeaderProps {
   /** The private draft owns save/approval controls; do not expose live actions beside it. */
   reviewMode?: boolean;
   contentType: ContentTypeConfig;
+  sourceType?: string;
+  crmId?: string | null;
   state: EditorState;
   onSave: () => void;
   onReset: () => void;
@@ -75,6 +78,8 @@ function publicationText(p: PublicationResolution | undefined): string | null {
 
 export function EditorHeader({
   contentType,
+  sourceType = contentType.id,
+  crmId,
   state,
   onSave,
   onReset,
@@ -130,12 +135,12 @@ export function EditorHeader({
   return (
     <div className="relative flex flex-wrap items-center justify-between gap-4 rounded-t-container px-4 py-4 bg-card flex-shrink-0">
       {/* Left side */}
-      <div className="flex flex-wrap items-center gap-4 min-w-0 basis-full lg:basis-auto flex-1 pe-12 sm:pe-0">
-        <ContentBullet id={contentType.id} size={38} icon={contentType.icon} />
+      <div className="flex flex-wrap items-center gap-4 min-w-0 basis-full lg:basis-0 lg:grow lg:min-w-48 pe-12 sm:pe-0">
+        <ContentBullet id={sourceType} size={38} icon={contentType.icon} />
 
         <div className="min-w-0 flex-1">
           <p className="text-xs text-muted-foreground leading-tight">
-            {contentType.label.singular}
+            {sourceType === 'venues' ? 'Venue · Organisation' : contentType.label.singular}
             {pubText && (
               <>
                 {' · '}
@@ -217,7 +222,14 @@ export function EditorHeader({
       </div>
 
       {/* Right side */}
-      <div className="flex flex-wrap items-center gap-2 min-w-0">
+      <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
+        {crmId && (
+          <Button asChild variant="ghost" size="sm">
+            <Link to={`/admin/postfach?view=crm&org=${encodeURIComponent(crmId)}`}>
+              CRM relationship
+            </Link>
+          </Button>
+        )}
         <TooltipProvider>
           {!reviewMode && (
             <>

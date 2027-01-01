@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FieldProps } from '../FieldRenderer';
 const { propsByName } = vi.hoisted(() => ({ propsByName: new Map<string, FieldProps>() }));
 vi.mock('@/components/cms/EntityAuditHistory', () => ({ EntityAuditHistory: () => null }));
+vi.mock('@/components/cms/LocationStampPanel', () => ({ LocationStampPanel: () => null }));
 vi.mock('../FieldRenderer', () => ({
   FieldRenderer: (props: FieldProps) => {
     propsByName.set(props.field.name, props);

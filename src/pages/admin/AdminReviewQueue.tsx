@@ -39,6 +39,7 @@ import { ReviewOutcomeOption } from '@/components/admin/review-workspace/ReviewO
 import { undoReviewOutcome } from '@/hooks/useReviewOutcome';
 import { ReviewCaseDetail } from '@/components/admin/review-workspace/ReviewCaseDetail';
 import { ProposalGroupDetail } from '@/components/admin/review-workspace/ProposalGroupDetail';
+import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
 import { ReviewDecisionHeader } from '@/components/admin/review-workspace/ReviewDecisionHeader';
 import { ReviewAutomationPanel } from '@/components/admin/review-workspace/ReviewAutomationPanel';
 import { ReviewSyncNotice } from '@/components/admin/review-workspace/ReviewSyncNotice';
@@ -735,8 +736,7 @@ function StandardReviewQueue() {
         ref={headerRef}
         className={`relative flex-wrap ${detailOpen && !round ? 'hidden' : 'flex'} shrink-0 items-center gap-2 border-b border-border bg-card px-4 py-2`}
       >
-        {/* eslint-disable-next-line queerguide/admin-ui-primitives -- The shell shows the route title. Retain the workspace heading for screen readers. */}
-        <h1 className="sr-only">Review queue</h1>
+        <AdminArchetypeHeader title="Review queue" routeLine={null} className="py-0" />
         <DirectoryReview />
         {view === 'review' ? (
           <>
