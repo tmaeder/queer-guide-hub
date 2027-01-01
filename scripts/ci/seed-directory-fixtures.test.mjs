@@ -124,6 +124,7 @@ test('independent synthetic controls use real admission trigger/RPC and anonymou
       insert into countries values('00000000-0000-4000-a000-000000004703','FR');
       insert into cities values('00000000-0000-4000-a000-000000004704','00000000-0000-4000-a000-000000004703','paris','real',true,null);
       insert into auth.users values('${env.CI_DIRECTORY_ADMIN_ID}','ci-admin@example.test');
+      insert into public.profiles (user_id) values ('${env.CI_DIRECTORY_ADMIN_ID}');
       insert into user_roles values('${env.CI_DIRECTORY_ADMIN_ID}','admin');
       create table organizations(id uuid primary key,name text,slug text unique,status text,website text,website_domain text,address text,description text,editorial_long text,primary_venue_id uuid,city_id uuid,country_id uuid,safety_gated boolean default false,gated_location_private boolean default false,duplicate_of_id uuid);
       create table venues(id uuid primary key,name text,slug text unique,category text,review_status text,address text,description text,website text,organization_id uuid,city_id uuid,country_id uuid,hours jsonb,amenities text[],is_featured boolean default false,data_source text,images text[],safety_gated boolean default false,gated_location_private boolean default false,duplicate_of_id uuid,enrichment_status jsonb default '{}',latitude numeric,longitude numeric,lat_f double precision generated always as (latitude::double precision) stored,lng_f double precision generated always as (longitude::double precision) stored);

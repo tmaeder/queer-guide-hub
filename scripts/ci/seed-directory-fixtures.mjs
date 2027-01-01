@@ -35,9 +35,6 @@ begin
     raise exception 'Exact public Paris reference city missing';
   end if;
 end $check$;
--- directory_admin resolves the authenticated reviewer through profiles.id.
-insert into public.profiles(user_id)
-select '${admin}'::uuid where not exists (select 1 from public.profiles where user_id='${admin}');
 -- Capture exact new fixture IDs before normal insertion. Any prior row must
 -- pass all shape and admission checks below; repeated prep does not rewrite it.
 create temporary table ci_directory_added(kind text,id uuid) on commit drop;
