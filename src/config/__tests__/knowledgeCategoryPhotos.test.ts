@@ -44,6 +44,32 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'mama-bear': 'f9dd17943f4bcc2e31c19d54d6be0df770906e97199d564160cbdbf54e678952',
+  'stay-at-home-sub': '4ed232656ddcd7965350a9d91b3f32bfcba71bb4a518040ce9b765303bef80cc',
+  'conditional-sub': '1f9c0aa0444715ac48feecf7dadfe57c203593afe1dc80ea36c70d885626b6a6',
+  'bedroom-dom': '265c34f851adf709e2e8157080032cef09a663a077cd301aa45dffcf25a167b4',
+  'chastity-queen': 'd2ca205e606f7b0328be74165df0741692c8b223b83396a1637c5fbfd6806a9f',
+  'lover-boy': '903cb818daa8ebaac692497c5dd4ae215630343acbc1f3ef2a1bc873551ce9d9',
+  'aesthetic-exhibitionist': '83a34d3e3c90c26f0e88214b3f5eb33df6ccf5fab9780704b6dd95de2bf8de0a',
+  'bad-boy': 'a068d04834dbfd01c756f71d4c96db18ac78b245d27e2ab1e8a250eea1857d6c',
+  bird: '578c4b8e9de9aa8fd24779f8685e5ed65146aed232e679a0d5ffaae9b3e9e2ec',
+  biter: 'ac23d4319b027c59fe91ec5deb4b725a4bde6213b2fa74db05afc529658cde82',
+  bondmaid: '2a8764365ec5a0a2523f74f06ffe257ea6cb76405843677c922d5203af50bd3c',
+  'chaos-princess': '61aab859d9324a9f9840f72ae59f2765873637c7588371e1c0da98fb54babda1',
+  coyote: '0823e21ea5dc0388dfc314bfd65500930fc4c19564249a9bbbff2ae8d93c76c2',
+  creature: '4d5e12a7859c43957e04cb15f2a7af07a7916b0813af2855a4963d9e2bc77005',
+  'denied-slave': '7ef67d54a7da0165990508dadc6b06fe5c5d199e675392d25d3ffbae0207b401',
+  ferret: '29b4a4b09463fe492fb5f77fc94bd2993305b87a7ff56bf23fe8159df7ac0490',
+  'gentle-dom-me': '39dcfca3ace4b52c2076bff6301a48335fc582cd14d655973a54481cff43d70c',
+  'gentle-femdom': '2c169d14224cdfd6b6fcf66c57155211ee16a26c7ea680459d7bec46c1a67b13',
+  goblin: '9a39576f5028a7189fa4ebcafabd346bf47f181094f8174d27283594c841b119',
+  'guinea-pig': '220a3a9fac110378ea54f06aa6078b985ffa260aad126f36329084c39b3c409d',
+  'meat-puppet': '4dc7aee5534f0826bf8fe9418f8571811aec42283dd68ccec63f056d1aa216a7',
+  'muscle-slut': 'e6b92ca16f7a7fac7b49c22b77f262d7a15d882fa7451d2472fd586963cbdac4',
+  panda: '7ada8a9e5c711a942bc39d15ae4473dcdaa1e4183fa36e7d4c095162f9e9ec67',
+  piggy: '64e0e4a989ef1595fba119887eecc4078f5880657534d7290db2f43aae326d98',
+  'play-partner': '67ce3cca7650d1b0eb7df84f6449c56874edcef9427f266ded739e08b437151a',
+  'under-protection': '63b73908cd281d43cb77db5892b7d7433fcea020882b381e3e561124be4bdbae',
   ecosexual: '861d602c826f31a9b38cf0f1eefd6655d2214e87ce982a2135d5e612d14e3657',
   sapiosexual: '921fcd4bffc31d64aa4168889c5023fa861f76463768486e950015e0afc43a2e',
   squish: '81a5a3f6f1d7a65bd55fa89db1a41eec0a26cb1942b3b290ca9ba0a294327a78',
@@ -1211,6 +1237,7 @@ const removedEnvato = [
 ] as const;
 
 const replacementDigests: Readonly<Record<string, string>> = {
+  'chew-toy': 'b9fdb01845c50999d773d8c9eddb5aba35cc84ef92cba7f87c6d1f353b9bf89d',
   transmasculine: 'bf00b6340d4e2bcabb45bb9d19eafe106423d2a46e6594aa1117bee35803669d',
   coulrophilia: 'b58abd41c67a88548e52a20e94bf817cddf077d31423b8065b9b34fea9d3a8a4',
   deadnaming: '632ed3844a51461665545f6ecfa2fddae643df837bf9661bd52263c991cb16cd',
@@ -1431,7 +1458,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 830 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 856 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
