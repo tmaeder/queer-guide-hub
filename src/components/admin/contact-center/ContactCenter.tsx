@@ -148,8 +148,7 @@ export default function ContactCenter({ tools }: { tools?: React.ReactNode }) {
     <div className="flex min-w-0 flex-col gap-2">
       <AdminArchetypeHeader
         title="Inbox"
-        routeLine={null}
-        className="gap-2 py-0"
+        className="gap-2"
         actions={
           <>
             {tools}

@@ -4177,7 +4177,119 @@
     "verified_on": "Verified",
     "visit_site": "Open their website",
     "website": "Website",
-    "see_all_lines": "See every line we have"
+    "see_all_lines": "See every line we have",
+    "need_title": "What’s happening?",
+    "need_steps": "What to do",
+    "need_services": "Services that can help",
+    "need_read": "Read more",
+    "need_lines": "Lines that can help",
+    "need_no_lines": "No line for this in our directory for this country yet. The LGBTQ+ lines below can point you to local services.",
+    "countryTitle": "LGBTQ+ crisis lines {{place}}",
+    "countryTitleIn": "in {{country}}",
+    "countryTitleInt": "worldwide",
+    "safety_plan_download": "Download plan (PDF)",
+    "safety_plan_link_original": "Original Stanley-Brown",
+    "need": {
+      "crisis": {
+        "label": "Mental health & crisis",
+        "hint": "Talk to someone now"
+      },
+      "sti": {
+        "label": "STI & HIV exposure",
+        "hint": "PEP, testing, treatment",
+        "urgent": "If you may have been exposed to HIV, PEP has to start within 72 hours, and the sooner the better. Go to an emergency department or sexual health clinic now.",
+        "step_1": "Say “I need PEP” at the emergency department or sexual health clinic. It is a 28-day course of pills.",
+        "step_2": "Get tested for HIV and other STIs. Some infections only show up on a test weeks later, so you may be asked to come back.",
+        "step_3": "Most STIs are treatable, and many clinics test for free and anonymously.",
+        "step_4": "Until you have results, use condoms or avoid sex, and tell recent partners if a test comes back positive."
+      },
+      "pregnancy": {
+        "label": "Unwanted pregnancy",
+        "hint": "Emergency contraception, options",
+        "urgent": "Emergency contraception works best the sooner you take it: levonorgestrel pills within 3 days (72 hours), ulipristal pills within 5 days, a copper IUD within 5 days.",
+        "step_1": "Pharmacies sell emergency contraception, often without a prescription. A doctor or sexual health clinic can fit a copper IUD.",
+        "step_2": "Anyone with a uterus can get pregnant, including trans men and non-binary people, also while on testosterone.",
+        "step_3": "If you are already pregnant, a clinic or counselling service can talk through every option without pressure.",
+        "step_4": "Abortion law differs a lot by country. Check before you travel, and use services that tell you what is legal where you are.",
+        "service_1": "Abortion information and telemedicine, many languages"
+      },
+      "sexual-assault": {
+        "label": "Rape & sexual assault",
+        "hint": "Medical care, your choices",
+        "urgent": "If you are in danger, call the emergency number above. Medical care within 72 hours can prevent HIV (PEP) and pregnancy (emergency contraception).",
+        "step_1": "It was not your fault, whatever happened before or during.",
+        "step_2": "You can get medical care without reporting to the police. Reporting is your decision, now or later.",
+        "step_3": "If you might report, evidence is easiest to collect within 72 hours. If you can, avoid washing or changing clothes, and keep what you wore in a paper bag. If you already have, you can still get help.",
+        "step_4": "If you think you were drugged, ask for a urine test as soon as possible.",
+        "step_5": "A specialist sexual violence service can go with you, to the clinic or the police."
+      },
+      "violence": {
+        "label": "Violence & hate crime",
+        "hint": "Attacks, threats, abuse at home",
+        "urgent": "If you are in danger right now, call the emergency number above.",
+        "step_1": "Get somewhere safe first, and get any injuries seen to.",
+        "step_2": "Write down what happened while you remember it: date, time, place, what was said, who saw it.",
+        "step_3": "Keep evidence: photos of injuries and damage, screenshots of messages, names of witnesses.",
+        "step_4": "You can report to the police, or in many places to an LGBTQ+ group that reports for you anonymously.",
+        "step_5": "If the violence is at home, a domestic-violence service can help you plan how to leave safely."
+      },
+      "legal": {
+        "label": "Legal help",
+        "hint": "Discrimination, police, your rights",
+        "step_1": "Check what the law says where you are, and where you are going.",
+        "step_2": "Keep records of anything that happened: letters, emails, dates and names.",
+        "step_3": "Many countries have free legal advice through LGBTQ+ organisations, law clinics or ombuds offices.",
+        "step_4": "If you are arrested, you can usually ask for a lawyer and do not have to explain yourself without one."
+      },
+      "asylum": {
+        "label": "Asylum & leaving a country",
+        "hint": "Persecution, relocation, refuge",
+        "step_1": "Being persecuted for your sexual orientation or gender identity is recognised grounds for asylum under UNHCR guidance.",
+        "step_2": "Claim asylum as early as you can after arriving. Delays can be held against a claim.",
+        "step_3": "Get legal advice before your asylum interview, and tell the truth even when it is hard.",
+        "step_4": "If it is not safe to keep messages or photos on your phone, keep a copy somewhere else.",
+        "service_1": "Helps LGBTQI+ people escape state-sponsored violence",
+        "service_2": "Support for LGBTIQ refugees and asylum seekers",
+        "service_3": "Country-by-country asylum information"
+      },
+      "trans-health": {
+        "label": "Trans health",
+        "hint": "Hormones, care, finding providers",
+        "step_1": "If you cannot get your hormones, ask a doctor or pharmacy for a bridging prescription rather than stopping abruptly.",
+        "step_2": "Hormones from unregulated sources carry real risks. If you use them, get blood tests to check your levels.",
+        "step_3": "Trans-led groups often keep lists of providers who treat trans people well.",
+        "step_4": "You can bring someone you trust to appointments."
+      },
+      "drugs": {
+        "label": "Drugs & chemsex",
+        "hint": "Overdose, harm reduction, support",
+        "urgent": "If someone will not wake up, is breathing strangely or is turning blue: call the emergency number, put them on their side, and stay with them.",
+        "step_1": "Tell paramedics what was taken. They are there to treat, and that information saves lives.",
+        "step_2": "Never mix G (GHB/GBL) with alcohol, and leave at least 2 hours between doses.",
+        "step_3": "If opioids may be involved, naloxone reverses an overdose. Use it if you have it.",
+        "step_4": "Drug-checking services test what you have before you take it.",
+        "step_5": "If chemsex no longer feels in your control, chemsex support services work without judgement."
+      }
+    },
+    "need_links": {
+      "sti-testing": "STI testing",
+      "emergency-contraception": "Emergency contraception",
+      "morning-after-pill": "Morning-after pill",
+      "pregnancy": "Pregnancy",
+      "sexual-assault": "Sexual assault",
+      "spiking": "Spiking",
+      "consent": "Consent",
+      "hate-crimes": "Hate crimes",
+      "intimate-partner-violence": "Intimate partner violence",
+      "domestic-violence": "Domestic violence",
+      "rights-by-country": "Rights by country",
+      "asylum": "Asylum",
+      "gender-affirming-care": "Gender-affirming care",
+      "overdose": "Overdose",
+      "naloxone": "Naloxone",
+      "drug-checking": "Drug checking",
+      "harm-reduction": "Harm reduction"
+    }
   },
   "sos": {
     "button": "SOS",
@@ -4198,7 +4310,6 @@
     "noRecipients": "Choose an SOS contact or add friends to use SOS.",
     "contacts": {
       "title": "SOS contacts",
-      "description": "Who is alerted when you send an SOS. They get an alert on Queer Guide, with your location if your device shares it.",
       "toggle": "SOS contact",
       "toggleLabel": "SOS contact: {{name}}",
       "nobody": "Nobody is chosen, so an SOS would reach no one. Choose at least one person.",
@@ -4252,6 +4363,29 @@
       "yesAccept": "Yes, and accept",
       "noAccept": "No, just accept",
       "hint": "You can change this any time under Profile → SOS contacts."
+    },
+    "quick": {
+      "chooseTitle": "Choose",
+      "choose": "Switch on who should get your SOS.",
+      "sendTitle": "Send",
+      "send": "Open the Hub menu, tap “SOS” at the top and confirm.",
+      "thenTitle": "What happens",
+      "then": "Your contacts get a message right away, with your location if your device shares it."
+    },
+    "practice": {
+      "button": "Practice SOS",
+      "badge": "Practice. Nothing is sent.",
+      "tapTitle": "Tap SOS",
+      "tapBody": "In a real case, this button is at the top of the Hub menu.",
+      "doneTitle": "Done. Nobody was alerted.",
+      "doneBody": "With a real SOS, your contacts see this:",
+      "onPhone": "On their phone",
+      "pushBody": "Someone needs you. Open now.",
+      "opened": "When they open it",
+      "location": "Where you were when you sent it, if it was shared",
+      "locationHint": "With a real SOS, your device may ask for your location. Allow it, so your contacts can find you.",
+      "again": "Practice again",
+      "finish": "Done"
     }
   },
   "home": {

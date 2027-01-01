@@ -1093,8 +1093,8 @@
       "days_one": "{{count}} يوم",
       "placesCount_one": "{{count}} مكان",
       "daysPlanned_one": "{{count}} يوم مخطط",
-      "travelBuddies": "[AR] Let travellers heading to {{city}} find you",
-      "travelBuddiesNoCity": "[AR] Let other travellers on this trip find you",
+      "travelBuddies": "اسمح للمسافرين إلى {{city}} بالعثور عليك",
+      "travelBuddiesNoCity": "اسمح لمن يقومون بهذه الرحلة بالعثور عليك",
       "saveOfflineAria": "حفظ الرحلة للاستخدام دون اتصال",
       "savedOffline": "تم الحفظ للاستخدام دون اتصال",
       "savedOfflineDescription": "افتح «اليوم» للاطّلاع على برنامج الرحلة والحجوزات دون اتصال.",
@@ -2017,8 +2017,8 @@
     },
     "inbox": {
       "openThread": "راجع في الدردشة",
-      "forwardHint": "[AR] Forward Booking.com, Airbnb or airline confirmations to {{address}} — they appear in your Travel Inbox, ready to add to a trip. Or paste one here to add it straight to this trip.",
-      "forwardHintNoAddress": "[AR] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip.",
+      "forwardHint": "أعد توجيه تأكيدات Booking.com أو Airbnb أو شركات الطيران إلى {{address}}. ستظهر في صندوق وارد السفر جاهزة للإضافة إلى رحلة. أو الصق تأكيدًا هنا لإضافته مباشرة إلى هذه الرحلة.",
+      "forwardHintNoAddress": "أعد توجيه تأكيدات الحجز إلى عنوانك في queer.guide لتظهر في صندوق وارد السفر. أو الصق تأكيدًا هنا لإضافته مباشرة إلى هذه الرحلة.",
       "importConfirmation": "استيراد تأكيد حجز",
       "label": "صندوق الحجوزات",
       "title": "صندوق الحجوزات",
@@ -3201,10 +3201,10 @@
     "newArrival": "وصل حديثاً",
     "featured": "مميز",
     "reviews": "المراجعات",
-    "adultBadge": "[AR] 18+",
+    "adultBadge": "18+",
     "adBadge": "إعلان",
     "outOfStock": "نفد المخزون",
-    "queerOwnedBadge": "[AR] Queer-owned",
+    "queerOwnedBadge": "مملوك لكوير",
     "showAdultMakerListings": "عرض الإدراجات المخصصة للبالغين (18+)",
     "noBrandListings": "لا تظهر أي إدراجات وفق إعداداتك الحالية.",
     "sort": {
@@ -4032,7 +4032,119 @@
     "result_count_two": "خطّان",
     "result_count_few": "{{count}} خطوط",
     "result_count_many": "{{count}} خطًا",
-    "see_all_lines": "عرض كل الخطوط"
+    "see_all_lines": "عرض كل الخطوط",
+    "need_title": "ماذا يحدث؟",
+    "need_steps": "ما الذي يمكنك فعله",
+    "need_services": "خدمات يمكنها المساعدة",
+    "need_read": "اقرأ المزيد",
+    "need_lines": "خطوط يمكنها المساعدة",
+    "need_no_lines": "لا يوجد لدينا بعد خط لهذا الموضوع في هذا البلد. يمكن لخطوط مجتمع الميم+ أدناه إرشادك إلى خدمات محلية.",
+    "countryTitle": "خطوط الأزمات لمجتمع الميم+: {{place}}",
+    "countryTitleIn": "{{country}}",
+    "countryTitleInt": "حول العالم",
+    "safety_plan_download": "تنزيل الخطة (PDF)",
+    "safety_plan_link_original": "النسخة الأصلية من Stanley-Brown",
+    "need": {
+      "crisis": {
+        "label": "الصحة النفسية والأزمات",
+        "hint": "تحدّث إلى شخص الآن"
+      },
+      "sti": {
+        "label": "التعرّض لفيروس HIV أو عدوى منقولة جنسياً",
+        "hint": "PEP والفحص والعلاج",
+        "urgent": "إذا كان من المحتمل أنك تعرّضت لفيروس HIV، فيجب بدء العلاج الوقائي PEP خلال 72 ساعة، وكلما كان أبكر كان أفضل. اذهب الآن إلى قسم الطوارئ أو عيادة الصحة الجنسية.",
+        "step_1": "قل «أحتاج إلى PEP» في قسم الطوارئ أو عيادة الصحة الجنسية. وهو علاج بالأقراص مدته 28 يوماً.",
+        "step_2": "أجرِ فحص HIV وفحوص العدوى الأخرى المنقولة جنسياً. بعض أنواع العدوى لا تظهر إلا بعد أسابيع، لذا قد يُطلب منك العودة.",
+        "step_3": "معظم أنواع العدوى المنقولة جنسياً قابلة للعلاج، وتقدّم عيادات كثيرة فحوصاً مجانية ومجهولة الهوية.",
+        "step_4": "إلى أن تصلك النتائج، استخدم الواقي أو تجنّب الجنس، وأبلغ شركاءك الأخيرين إذا كانت نتيجة أي فحص إيجابية."
+      },
+      "pregnancy": {
+        "label": "حمل غير مرغوب فيه",
+        "hint": "منع الحمل الطارئ والخيارات",
+        "urgent": "كلما استُخدم منع الحمل الطارئ أبكر كان أكثر فعالية: أقراص ليفونورجيستريل خلال 3 أيام (72 ساعة)، وأقراص أوليبريستال خلال 5 أيام، واللولب النحاسي خلال 5 أيام.",
+        "step_1": "تبيع الصيدليات وسائل منع الحمل الطارئ، وغالباً دون وصفة. ويمكن تركيب اللولب النحاسي لدى طبيب أو في عيادة للصحة الجنسية.",
+        "step_2": "يمكن لأي شخص لديه رحم أن يحمل، بمن في ذلك الرجال العابرون والأشخاص اللاثنائيون، حتى أثناء استخدام التستوستيرون.",
+        "step_3": "إذا كان الحمل قد حدث بالفعل، يمكن لعيادة أو خدمة استشارية مناقشة كل الخيارات معك دون ضغط.",
+        "step_4": "تختلف قوانين الإجهاض كثيراً بين البلدان. تحقّق منها قبل السفر، واستخدم خدمات توضّح لك ما هو قانوني حيث أنت.",
+        "service_1": "معلومات عن الإجهاض وطب عن بُعد، بلغات عديدة"
+      },
+      "sexual-assault": {
+        "label": "الاغتصاب والاعتداء الجنسي",
+        "hint": "رعاية طبية، والقرار لك",
+        "urgent": "إذا كنت في خطر، فاتصل برقم الطوارئ أعلاه. الرعاية الطبية خلال 72 ساعة يمكن أن تقي من HIV (PEP) ومن الحمل (منع الحمل الطارئ).",
+        "step_1": "لم يكن ذلك ذنبك، مهما حدث قبله أو أثناءه.",
+        "step_2": "يمكنك الحصول على رعاية طبية دون إبلاغ الشرطة. الإبلاغ قرارك أنت، الآن أو لاحقاً.",
+        "step_3": "إذا كنت قد ترغب في الإبلاغ، فمن الأسهل جمع الأدلة خلال 72 ساعة. إن أمكن، تجنّب الاغتسال أو تغيير الملابس، واحتفظ بما كنت ترتديه في كيس ورقي. وإن كنت قد فعلت ذلك بالفعل، فلا يزال بإمكانك الحصول على المساعدة.",
+        "step_4": "إذا كنت تعتقد أنه تم تخديرك، فاطلب فحص بول في أقرب وقت ممكن.",
+        "step_5": "يمكن لخدمة متخصصة في العنف الجنسي مرافقتك إلى العيادة أو الشرطة."
+      },
+      "violence": {
+        "label": "العنف وجرائم الكراهية",
+        "hint": "اعتداءات وتهديدات وإساءة في المنزل",
+        "urgent": "إذا كنت في خطر الآن، فاتصل برقم الطوارئ أعلاه.",
+        "step_1": "اذهب أولاً إلى مكان آمن، واطلب علاج أي إصابات.",
+        "step_2": "اكتب ما حدث ما دمت تتذكره: التاريخ والوقت والمكان وما قيل ومن شاهده.",
+        "step_3": "احتفظ بالأدلة: صور الإصابات والأضرار، ولقطات شاشة للرسائل، وأسماء الشهود.",
+        "step_4": "يمكنك إبلاغ الشرطة، أو في أماكن كثيرة إبلاغ منظمة لمجتمع الميم+ تبلّغ نيابة عنك دون ذكر هويتك.",
+        "step_5": "إذا كان العنف في المنزل، فيمكن لخدمة مختصة بالعنف المنزلي مساعدتك في التخطيط للمغادرة بأمان."
+      },
+      "legal": {
+        "label": "مساعدة قانونية",
+        "hint": "التمييز والشرطة وحقوقك",
+        "step_1": "تحقّق مما ينص عليه القانون حيث أنت وحيث تنوي الذهاب.",
+        "step_2": "احتفظ بسجل لكل ما حدث: الرسائل والبريد الإلكتروني والتواريخ والأسماء.",
+        "step_3": "في بلدان كثيرة تتوفر استشارة قانونية مجانية لدى منظمات مجتمع الميم+ أو العيادات القانونية أو مكاتب أمناء المظالم.",
+        "step_4": "إذا جرى توقيفك، يمكنك عادةً طلب محامٍ، ولا يتعين عليك تقديم توضيحات من دونه."
+      },
+      "asylum": {
+        "label": "اللجوء ومغادرة بلد",
+        "hint": "الاضطهاد والانتقال والملاذ",
+        "step_1": "الاضطهاد بسبب ميلك الجنسي أو هويتك الجندرية سبب معترف به للجوء وفق إرشادات المفوضية السامية للأمم المتحدة لشؤون اللاجئين.",
+        "step_2": "اطلب اللجوء في أقرب وقت ممكن بعد الوصول. قد يُحتسب التأخير ضد طلبك.",
+        "step_3": "احصل على استشارة قانونية قبل مقابلة اللجوء، وقل الحقيقة حتى عندما يكون ذلك صعباً.",
+        "step_4": "إذا لم يكن من الآمن الاحتفاظ بالرسائل أو الصور على هاتفك، فاحتفظ بنسخة في مكان آخر.",
+        "service_1": "تساعد أفراد مجتمع الميم+ على الهروب من عنف الدولة",
+        "service_2": "دعم للاجئين وطالبي اللجوء من مجتمع الميم+",
+        "service_3": "معلومات عن اللجوء لكل بلد"
+      },
+      "trans-health": {
+        "label": "صحة العابرين جنسياً",
+        "hint": "الهرمونات والرعاية وإيجاد مقدّمي الخدمة",
+        "step_1": "إذا لم تتمكن من الحصول على هرموناتك، فاطلب من طبيب أو صيدلية وصفة مؤقتة بدلاً من التوقف فجأة.",
+        "step_2": "الهرمونات من مصادر غير خاضعة للرقابة تنطوي على مخاطر حقيقية. إذا كنت تستخدمها، فأجرِ فحوص دم لمراقبة المستويات.",
+        "step_3": "غالباً ما تحتفظ مجموعات العابرين بقوائم لمقدّمي رعاية يحسنون معاملة العابرين.",
+        "step_4": "يمكنك اصطحاب شخص تثق به إلى المواعيد."
+      },
+      "drugs": {
+        "label": "المخدرات والكيمسكس",
+        "hint": "جرعة زائدة، تقليل الأضرار، دعم",
+        "urgent": "إذا كان شخص لا يستيقظ أو يتنفس بشكل غريب أو يميل لونه إلى الأزرق: اتصل برقم الطوارئ، وضعه على جانبه، وابقَ معه.",
+        "step_1": "أخبر المسعفين بما تم تناوله. هم موجودون للعلاج، وهذه المعلومة تنقذ الأرواح.",
+        "step_2": "لا تخلط G (GHB/GBL) بالكحول أبداً، واترك ساعتين على الأقل بين الجرعات.",
+        "step_3": "إذا كان من المحتمل وجود مواد أفيونية، فالنالوكسون يعكس مفعول الجرعة الزائدة. استخدمه إن كان لديك.",
+        "step_4": "تفحص خدمات تحليل المخدرات ما لديك قبل أن تتناوله.",
+        "step_5": "إذا شعرت أن الكيمسكس خرج عن سيطرتك، فهناك خدمات دعم متخصصة تساعدك دون إصدار أحكام."
+      }
+    },
+    "need_links": {
+      "sti-testing": "فحص العدوى المنقولة جنسياً",
+      "emergency-contraception": "منع الحمل الطارئ",
+      "morning-after-pill": "حبوب الصباح التالي",
+      "pregnancy": "الحمل",
+      "sexual-assault": "الاعتداء الجنسي",
+      "spiking": "دسّ المخدرات",
+      "consent": "الموافقة",
+      "hate-crimes": "جرائم الكراهية",
+      "intimate-partner-violence": "عنف الشريك الحميم",
+      "domestic-violence": "العنف المنزلي",
+      "rights-by-country": "الحقوق حسب البلد",
+      "asylum": "اللجوء",
+      "gender-affirming-care": "الرعاية المؤكِّدة للجندر",
+      "overdose": "جرعة زائدة",
+      "naloxone": "نالوكسون",
+      "drug-checking": "تحليل المخدرات",
+      "harm-reduction": "تقليل الأضرار"
+    }
   },
   "sos": {
     "button": "طوارئ",
@@ -4053,7 +4165,6 @@
     "noRecipients": "اختر جهة اتصال للطوارئ أو أضف أصدقاء لاستخدام الطوارئ.",
     "contacts": {
       "title": "جهات اتصال الطوارئ",
-      "description": "من يتم تنبيهه عند إرسال تنبيه طوارئ. يصلهم تنبيه على Queer Guide مع موقعك إذا كان جهازك يشاركه.",
       "toggle": "جهة اتصال للطوارئ",
       "toggleLabel": "جهة اتصال للطوارئ: {{name}}",
       "nobody": "لم يتم اختيار أحد، ولن يصل تنبيه الطوارئ إلى أحد. اختر شخصاً واحداً على الأقل.",
@@ -4111,6 +4222,29 @@
       "yesAccept": "نعم، وقبول الطلب",
       "noAccept": "لا، قبول الطلب فقط",
       "hint": "يمكنك تغيير ذلك في أي وقت من الملف الشخصي ← جهات اتصال الطوارئ."
+    },
+    "quick": {
+      "chooseTitle": "اختر",
+      "choose": "فعّل الأشخاص الذين يجب أن يصلهم تنبيهك.",
+      "sendTitle": "أرسل",
+      "send": "افتح قائمة المركز، واضغط على «طوارئ» في الأعلى ثم أكّد.",
+      "thenTitle": "ماذا يحدث",
+      "then": "تصل رسالة إلى جهات اتصالك فوراً، مع موقعك إذا كان جهازك يشاركه."
+    },
+    "practice": {
+      "button": "تدرّب على تنبيه الطوارئ",
+      "badge": "تدريب. لا يتم إرسال أي شيء.",
+      "tapTitle": "اضغط على «طوارئ»",
+      "tapBody": "في الحالة الحقيقية تجد هذا الزر أعلى قائمة المركز.",
+      "doneTitle": "انتهى التدريب. لم يتم تنبيه أحد.",
+      "doneBody": "عند إرسال تنبيه حقيقي، ترى جهات اتصالك ما يلي:",
+      "onPhone": "على هواتفهم",
+      "pushBody": "هناك من يحتاج إليك. افتح الآن.",
+      "opened": "عند فتحه",
+      "location": "مكانك وقت الإرسال، إذا تمت مشاركته",
+      "locationHint": "عند إرسال تنبيه حقيقي، قد يطلب جهازك موقعك. اسمح بذلك حتى تتمكن جهات اتصالك من العثور عليك.",
+      "again": "تدرّب مرة أخرى",
+      "finish": "تم"
     }
   },
   "home": {
@@ -5904,11 +6038,11 @@
       "turnOff": "إيقاف"
     },
     "forwarding": {
-      "title": "[AR] Your queer.guide email",
-      "description": "[AR] Mail sent to your address appears in your inbox. Forward booking confirmations (Booking.com, Airbnb, Lufthansa and more) and they also show up as trip cards awaiting your approval.",
-      "copy": "[AR] Copy address",
-      "openInbox": "[AR] Open inbox",
-      "claimFirst": "[AR] Choose a username above to activate your address."
+      "title": "بريدك في queer.guide",
+      "description": "تظهر الرسائل المرسلة إلى عنوانك في صندوق الوارد. أعد توجيه تأكيدات الحجز (Booking.com وAirbnb وLufthansa وغيرها) لتظهر أيضًا كبطاقات رحلة بانتظار موافقتك.",
+      "copy": "نسخ العنوان",
+      "openInbox": "فتح صندوق الوارد",
+      "claimFirst": "اختر اسم مستخدم أعلاه لتفعيل عنوانك."
     },
     "title": "الإعدادات",
     "viewProfile": "عرض ملفك الشخصي",
@@ -7198,7 +7332,7 @@
       "clearAll": "مسح الكل",
       "within": "في نطاق {{km}} كم",
       "accessible": "مهيأ لذوي الإعاقة",
-      "queerOwned": "[AR] Queer-owned",
+      "queerOwned": "مملوك لكوير",
       "tags_one": "وسم واحد",
       "tags_other": "{{count}} وسم",
       "tags_zero": "لا وسوم",
@@ -8437,7 +8571,7 @@
     "groupMembers": "{{count}} عضو",
     "titleCity": "تعرّف على أشخاص في {{city}}",
     "fullGuide": "الدليل الكامل إلى {{city}}",
-    "lede": "[AR] The spaces, groups and events where queer people actually gather — plus the members, travel buddies and dates you can find here.",
+    "lede": "الأماكن والمجموعات والفعاليات التي يجتمع فيها الكوير فعلًا، إضافة إلى الأعضاء ورفقاء السفر والمواعيد التي يمكنك العثور عليها هنا.",
     "safetyBody": "[AR] Meeting strangers carries different risk in different countries. Check the legal position for where you are before you arrange to meet someone.",
     "safetyCta": "[AR] LGBTQ+ rights by country",
     "sections": {
@@ -8453,8 +8587,8 @@
       "whatsOnKicker": "الحضور أفضل من المراسلة",
       "regulars": "حانات ومقاهٍ",
       "regularsKicker": "أماكن يصبح روادها دائمين",
-      "members": "[AR] Members",
-      "membersKicker": "[AR] People you can message directly",
+      "members": "الأعضاء",
+      "membersKicker": "أشخاص يمكنك مراسلتهم مباشرة",
       "safety": "[AR] Before you go",
       "elsewhere": "في أماكن أخرى",
       "elsewhereKicker": "المدن ذات المشهد الأغنى",
@@ -8465,62 +8599,70 @@
       "village": "حي كويري"
     },
     "rail": {
-      "title": "[AR] Members to meet",
-      "titleCity": "[AR] Members in {{city}}",
-      "seeAll": "[AR] See all"
+      "title": "أعضاء للتعرّف عليهم",
+      "titleCity": "الأعضاء في {{city}}",
+      "seeAll": "عرض الكل"
     },
     "card": {
       "member": "عضو",
-      "match": "[AR] {{score}}% match",
+      "match": "توافق بنسبة {{score}}%",
       "dating": "المواعدة",
       "youShare": "تشتركان في:",
       "youShareMore": "+{{count}}"
     },
     "members": {
-      "emptyTitle": "[AR] No members are listed here yet",
-      "emptyBody": "[AR] Member profiles are new. Community spaces, groups and events are where people are meeting in the meantime.",
-      "emptyCtaAnon": "[AR] Create a profile",
-      "emptyCtaMember": "[AR] Set up your profile",
+      "emptyTitle": "لا يوجد أعضاء هنا بعد",
+      "emptyBody": "ملفات الأعضاء ميزة جديدة. في هذه الأثناء يلتقي الناس في أماكن المجتمع والمجموعات والفعاليات.",
+      "emptyCtaAnon": "إنشاء ملف شخصي",
+      "emptyCtaMember": "إعداد ملفك الشخصي",
       "discoveryOffTitle": "[AR] You are not discoverable yet",
       "discoveryOffBody": "[AR] Discovery is off by default, so you are hidden — and so is everyone else who has left it off. Turn it on to appear to other members, and to see the {{count}} who are listed.",
       "discoveryOffCta": "[AR] Turn on discovery",
       "discoveryOnPending": "[AR] Turning on…",
-      "countHere": "[AR] {{count}} members listed in {{city}}",
-      "countTotal": "[AR] {{count}} members are listed",
+      "countHere": "عدد الأعضاء في {{city}}: {{count}}",
+      "countTotal": "عدد الأعضاء المدرجين: {{count}}",
       "signedOutBody": "[AR] Member profiles are only shown to signed-in members, never to visitors or search engines.",
-      "signedOutCta": "[AR] Sign in to view",
-      "noneInScope": "[AR] No members to suggest in {{city}} right now.",
-      "noneGlobal": "[AR] No members to suggest right now.",
-      "emptyBodyLink": "[AR] See where to go"
+      "signedOutCta": "سجّل الدخول للعرض",
+      "noneInScope": "لا يوجد أعضاء لاقتراحهم في {{city}} الآن.",
+      "noneGlobal": "لا يوجد أعضاء لاقتراحهم الآن.",
+      "emptyBodyLink": "اعرف أين تذهب"
     },
     "community": {
       "groups": "مجموعات محلية ومجموعات اهتمامات يمكنك الانضمام إليها",
       "feed": "ما ينشره المجتمع",
-      "members": "[AR] Browse everyone who is listed"
+      "members": "تصفّح كل الأعضاء المدرجين"
     },
     "tabs": {
       "friends": "الأصدقاء",
-      "dating": "[AR] Dating",
+      "dating": "المواعدة",
       "travel": "رفاق السفر",
-      "nearby": "[AR] Nearby"
+      "nearby": "بالقرب"
     },
     "empty": {
-      "nearby": "[AR] No one nearby right now. Check back later."
+      "nearby": "لا أحد بالقرب الآن. عُد لاحقًا."
     },
     "signals": {
-      "chemistryHigh": "[AR] High chemistry",
-      "chemistry": "[AR] Chemistry",
-      "mutual": "[AR] {{count}} mutual",
-      "events_one": "[AR] {{count}} event",
-      "events_other": "[AR] {{count}} events",
-      "groups_one": "[AR] {{count}} group",
-      "groups_other": "[AR] {{count}} groups"
+      "chemistryHigh": "انسجام كبير",
+      "chemistry": "انسجام",
+      "mutual": "مشترك: {{count}}",
+      "events_one": "فعالية واحدة",
+      "events_other": "{{count}} فعالية",
+      "groups_one": "مجموعة واحدة",
+      "groups_other": "{{count}} مجموعة",
+      "events_zero": "لا فعاليات",
+      "events_two": "فعاليتان",
+      "events_few": "{{count}} فعاليات",
+      "events_many": "{{count}} فعالية",
+      "groups_zero": "لا مجموعات",
+      "groups_two": "مجموعتان",
+      "groups_few": "{{count}} مجموعات",
+      "groups_many": "{{count}} مجموعة"
     },
     "interests": {
-      "title": "[AR] What are you into?",
+      "title": "ما الذي يعجبك؟",
       "blurb": "اختر بعضها. فهي تحدد الأماكن والفعاليات والأشخاص الذين نقترحهم.",
-      "blurbSignedOut": "[AR] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
-      "count": "[AR] {{count}} selected",
+      "blurbSignedOut": "سجّل الدخول واختر بعضها. تحدد ما نقترحه، وتساعد الأعضاء الذين بينكم قواسم مشتركة على العثور عليك.",
+      "count": "تم اختيار {{count}}",
       "signIn": "سجّل الدخول لاختيار الاهتمامات",
       "limit": "تم اختيار {{count}} من {{max}}",
       "atLimit": "لقد وصلت إلى الحد الأقصى. أزل أحدها لاختيار غيره.",

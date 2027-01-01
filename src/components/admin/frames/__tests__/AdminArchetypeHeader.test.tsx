@@ -20,9 +20,9 @@ describe('AdminArchetypeHeader', () => {
     expect(screen.queryByText(/REGISTRY|\/admin\/automation/)).not.toBeInTheDocument();
   });
 
-  it('emits no route line for an unregistered or exempt route', () => {
+  it('emits no route line for an unregistered route', () => {
     // Better a missing locator than a confidently wrong one.
-    const { container } = at('/admin/design', <AdminArchetypeHeader title="Design" />);
+    const { container } = at('/admin/unknown', <AdminArchetypeHeader title="Unknown" />);
     expect(container.textContent).not.toMatch(/·\s+[A-Z ]+—/);
     expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).not.toBeInTheDocument();
   });
@@ -47,10 +47,25 @@ describe('AdminArchetypeHeader', () => {
     expect(screen.getByRole('button', { name: 'Add venue' })).toBeInTheDocument();
   });
 
-  it('leaves legacy route orientation to the shell', () => {
+  it('shows parent navigation on standalone tools', () => {
     at('/admin/marketing', <AdminArchetypeHeader title="Marketing" />);
-    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Admin home' })).toBeVisible();
     expect(screen.getByRole('heading', { level: 1, name: 'Marketing' })).toBeVisible();
+  });
+
+  it('uses a title marker and a separate count badge for audit entries', () => {
+    at('/admin/audit', <AdminArchetypeHeader title="Audit Log" count="45 entries" />);
+    expect(screen.getByRole('heading').querySelector('.transit-marker')).toHaveClass(
+      'bg-track-green',
+    );
+    expect(screen.getByText('45 entries')).toHaveClass('font-sans', 'tabular-nums');
+  });
+
+  it('keeps the Review queue heading accessible with its decorative icon', () => {
+    at('/admin', <AdminArchetypeHeader title="Review queue" routeLine={null} className="py-0" />);
+    const title = screen.getByRole('heading', { level: 1, name: 'Review queue' });
+    expect(title).toBeVisible();
+    expect(title.querySelector('.transit-marker[aria-hidden="true"]')).toHaveClass('bg-track-yellow');
   });
 
   it('gives the page exactly one h1', () => {

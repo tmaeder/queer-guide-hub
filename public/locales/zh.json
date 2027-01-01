@@ -1057,8 +1057,8 @@
       "days_one": "{{count}} 天",
       "placesCount_one": "{{count}} 个地点",
       "daysPlanned_one": "{{count}} 天已规划",
-      "travelBuddies": "[ZH] Let travellers heading to {{city}} find you",
-      "travelBuddiesNoCity": "[ZH] Let other travellers on this trip find you",
+      "travelBuddies": "让前往{{city}}的旅行者找到你",
+      "travelBuddiesNoCity": "让同行程的其他旅行者找到你",
       "saveOfflineAria": "保存行程以供离线使用",
       "savedOffline": "已保存，可离线使用",
       "savedOfflineDescription": "打开「今天」即可离线查看行程和预订。",
@@ -1959,8 +1959,8 @@
     },
     "inbox": {
       "openThread": "在聊天中核对",
-      "forwardHint": "[ZH] Forward Booking.com, Airbnb or airline confirmations to {{address}} — they appear in your Travel Inbox, ready to add to a trip. Or paste one here to add it straight to this trip.",
-      "forwardHintNoAddress": "[ZH] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip.",
+      "forwardHint": "将 Booking.com、Airbnb 或航空公司的确认邮件转发到 {{address}}。它们会出现在你的旅行收件箱中，可随时加入行程。也可以在此粘贴一封，直接加入本次行程。",
+      "forwardHintNoAddress": "将预订确认邮件转发到你的 queer.guide 地址，它们会出现在旅行收件箱中。也可以在此粘贴一封，直接加入本次行程。",
       "importConfirmation": "导入预订确认",
       "label": "预订收件箱",
       "title": "预订收件箱",
@@ -3083,10 +3083,10 @@
     "newArrival": "新品",
     "featured": "精选",
     "reviews": "评价",
-    "adultBadge": "[ZH] 18+",
+    "adultBadge": "18+",
     "adBadge": "广告",
     "outOfStock": "缺货",
-    "queerOwnedBadge": "[ZH] Queer-owned",
+    "queerOwnedBadge": "酷儿经营",
     "showAdultMakerListings": "显示成人商品（18岁以上）",
     "noBrandListings": "当前设置下没有可显示的商品。",
     "sort": {
@@ -3902,7 +3902,119 @@
     "unkeep": "取消收藏",
     "visit_site": "打开其网站",
     "website": "网站",
-    "see_all_lines": "查看所有热线"
+    "see_all_lines": "查看所有热线",
+    "need_title": "发生了什么？",
+    "need_steps": "该怎么做",
+    "need_services": "可以提供帮助的服务",
+    "need_read": "了解更多",
+    "need_lines": "可以提供帮助的热线",
+    "need_no_lines": "我们的目录中暂时没有该国家/地区的相关热线。下面的 LGBTQ+ 热线可以为你介绍当地服务。",
+    "countryTitle": "LGBTQ+ 危机热线：{{place}}",
+    "countryTitleIn": "{{country}}",
+    "countryTitleInt": "全球",
+    "safety_plan_download": "下载计划（PDF）",
+    "safety_plan_link_original": "Stanley-Brown 原版",
+    "need": {
+      "crisis": {
+        "label": "心理健康与危机",
+        "hint": "现在就找人谈谈"
+      },
+      "sti": {
+        "label": "性传播感染与 HIV 暴露",
+        "hint": "PEP、检测、治疗",
+        "urgent": "如果你可能接触了 HIV，必须在 72 小时内开始 PEP，越早越好。请立即前往急诊室或性健康诊所。",
+        "step_1": "在急诊室或性健康诊所说“我需要 PEP”。这是为期 28 天的口服药疗程。",
+        "step_2": "接受 HIV 和其他性传播感染检测。有些感染几周后才能检测出来，所以可能会让你再来复查。",
+        "step_3": "大多数性传播感染可以治疗，许多诊所提供免费、匿名检测。",
+        "step_4": "拿到结果前，请使用安全套或避免性行为；如果检测呈阳性，请告知近期的伴侣。"
+      },
+      "pregnancy": {
+        "label": "意外怀孕",
+        "hint": "紧急避孕、可选方案",
+        "urgent": "紧急避孕越早越有效：左炔诺孕酮需在 3 天（72 小时）内服用，醋酸乌利司他需在 5 天内服用，含铜宫内节育器需在 5 天内放置。",
+        "step_1": "药店出售紧急避孕药，通常不需要处方。医生或性健康诊所可以放置含铜宫内节育器。",
+        "step_2": "任何有子宫的人都可能怀孕，包括跨性别男性和非二元性别者，使用睾酮期间也一样。",
+        "step_3": "如果你已经怀孕，诊所或咨询机构可以在不施压的情况下与你讨论所有选择。",
+        "step_4": "各国的堕胎法律差别很大。出行前请先了解，并使用会告诉你当地哪些做法合法的服务。",
+        "service_1": "堕胎信息与远程医疗，支持多种语言"
+      },
+      "sexual-assault": {
+        "label": "强奸与性侵犯",
+        "hint": "医疗救助，由你选择",
+        "urgent": "如果你有危险，请拨打上方的紧急电话。72 小时内就医可以预防 HIV（PEP）和怀孕（紧急避孕）。",
+        "step_1": "无论之前或过程中发生了什么，都不是你的错。",
+        "step_2": "不报警也可以获得医疗救助。是否报警由你决定，现在或以后都可以。",
+        "step_3": "如果你可能会报警，72 小时内最容易取证。可以的话，不要清洗身体或换衣服，并把当时穿的衣物放进纸袋保存。如果已经洗过或换过，仍然可以获得帮助。",
+        "step_4": "如果你怀疑被人下药，请尽快要求做尿检。",
+        "step_5": "专业的性暴力支援机构可以陪你去诊所或警察局。"
+      },
+      "violence": {
+        "label": "暴力与仇恨犯罪",
+        "hint": "袭击、威胁、家中虐待",
+        "urgent": "如果你现在有危险，请拨打上方的紧急电话。",
+        "step_1": "先到安全的地方，并处理好伤口。",
+        "step_2": "趁记得时写下经过：日期、时间、地点、说过的话、谁看到了。",
+        "step_3": "保留证据：伤势和损坏的照片、消息截图、证人姓名。",
+        "step_4": "你可以报警；在许多地方，也可以向 LGBTQ+ 组织举报，由他们代你匿名上报。",
+        "step_5": "如果暴力发生在家中，家庭暴力支援机构可以帮你计划如何安全离开。"
+      },
+      "legal": {
+        "label": "法律援助",
+        "hint": "歧视、警察、你的权利",
+        "step_1": "查清你所在地和目的地的法律规定。",
+        "step_2": "保存所有相关记录：信件、电子邮件、日期和姓名。",
+        "step_3": "许多国家的 LGBTQ+ 组织、法律诊所或监察机构提供免费法律咨询。",
+        "step_4": "如果被逮捕，你通常可以要求律师到场，律师不在时不必作出解释。"
+      },
+      "asylum": {
+        "label": "庇护与离开某个国家",
+        "hint": "迫害、迁居、避难",
+        "step_1": "根据联合国难民署的指导原则，因性倾向或性别认同受到迫害是公认的庇护理由。",
+        "step_2": "抵达后尽早申请庇护。拖延可能对申请不利。",
+        "step_3": "庇护面谈前先寻求法律咨询，即使很难，也要说实话。",
+        "step_4": "如果在手机里保存消息或照片不安全，请在别处留一份副本。",
+        "service_1": "帮助 LGBTQI+ 人群逃离国家支持的暴力",
+        "service_2": "为 LGBTIQ 难民和寻求庇护者提供支持",
+        "service_3": "各国庇护信息"
+      },
+      "trans-health": {
+        "label": "跨性别健康",
+        "hint": "激素、护理、寻找医生",
+        "step_1": "如果拿不到激素，请向医生或药店询问临时处方，不要突然停药。",
+        "step_2": "来源不受监管的激素有实际风险。如果你在使用，请验血检查激素水平。",
+        "step_3": "跨性别组织通常有友善对待跨性别者的医疗人员名单。",
+        "step_4": "你可以带信任的人一起去就诊。"
+      },
+      "drugs": {
+        "label": "药物与药爱",
+        "hint": "用药过量、减害、支持",
+        "urgent": "如果有人叫不醒、呼吸异常或身体发青：拨打紧急电话，让其侧卧，并留在身边。",
+        "step_1": "告诉急救人员用了什么。他们是来救治的，这些信息能救命。",
+        "step_2": "切勿将 G（GHB/GBL）与酒精混用，两次用量之间至少间隔 2 小时。",
+        "step_3": "如果可能涉及阿片类药物，纳洛酮可以逆转用药过量。如果你有，请使用。",
+        "step_4": "药物检测服务可以在你使用前检测成分。",
+        "step_5": "如果你觉得药爱已经失控，有专门的支持服务，不会评判你。"
+      }
+    },
+    "need_links": {
+      "sti-testing": "性传播感染检测",
+      "emergency-contraception": "紧急避孕",
+      "morning-after-pill": "事后避孕药",
+      "pregnancy": "怀孕",
+      "sexual-assault": "性侵犯",
+      "spiking": "下药",
+      "consent": "同意",
+      "hate-crimes": "仇恨犯罪",
+      "intimate-partner-violence": "亲密伴侣暴力",
+      "domestic-violence": "家庭暴力",
+      "rights-by-country": "各国权利状况",
+      "asylum": "庇护",
+      "gender-affirming-care": "性别肯定护理",
+      "overdose": "用药过量",
+      "naloxone": "纳洛酮",
+      "drug-checking": "药物检测",
+      "harm-reduction": "减害"
+    }
   },
   "sos": {
     "button": "SOS",
@@ -3923,7 +4035,6 @@
     "noRecipients": "选择 SOS 联系人或添加朋友以使用 SOS。",
     "contacts": {
       "title": "SOS 联系人",
-      "description": "你发送 SOS 时会通知的人。他们会在 Queer Guide 上收到提醒；如果你的设备共享位置，也会包含你的位置。",
       "toggle": "SOS 联系人",
       "toggleLabel": "SOS 联系人：{{name}}",
       "nobody": "你没有选择任何人，SOS 不会送达任何人。请至少选择一人。",
@@ -3977,6 +4088,29 @@
       "yesAccept": "是，并接受",
       "noAccept": "否，仅接受",
       "hint": "你可以随时在 个人资料 → SOS 联系人 中更改。"
+    },
+    "quick": {
+      "chooseTitle": "选择",
+      "choose": "开启应收到你 SOS 的人。",
+      "sendTitle": "发送",
+      "send": "打开“中心”菜单，点按顶部的“SOS”并确认。",
+      "thenTitle": "接下来",
+      "then": "你的联系人会立即收到消息；如果你的设备共享位置，也会包含你的位置。"
+    },
+    "practice": {
+      "button": "练习 SOS",
+      "badge": "练习模式，不会发送任何内容。",
+      "tapTitle": "点按 SOS",
+      "tapBody": "真正需要时，这个按钮在“中心”菜单顶部。",
+      "doneTitle": "完成。没有通知任何人。",
+      "doneBody": "发送真正的 SOS 时，你的联系人会看到：",
+      "onPhone": "在对方手机上",
+      "pushBody": "有人需要你。请立即打开。",
+      "opened": "对方打开后",
+      "location": "你发送时所在的位置（如已共享）",
+      "locationHint": "发送真正的 SOS 时，设备可能会请求你的位置。请允许，以便联系人找到你。",
+      "again": "再练习一次",
+      "finish": "完成"
     }
   },
   "home": {
@@ -5710,11 +5844,11 @@
       "turnOff": "关闭"
     },
     "forwarding": {
-      "title": "[ZH] Your queer.guide email",
-      "description": "[ZH] Mail sent to your address appears in your inbox. Forward booking confirmations (Booking.com, Airbnb, Lufthansa and more) and they also show up as trip cards awaiting your approval.",
-      "copy": "[ZH] Copy address",
-      "openInbox": "[ZH] Open inbox",
-      "claimFirst": "[ZH] Choose a username above to activate your address."
+      "title": "你的 queer.guide 邮箱",
+      "description": "发送到你地址的邮件会出现在收件箱中。转发预订确认（Booking.com、Airbnb、Lufthansa 等），它们还会显示为待你确认的行程卡片。",
+      "copy": "复制地址",
+      "openInbox": "打开收件箱",
+      "claimFirst": "请在上方选择用户名以启用你的地址。"
     },
     "title": "设置",
     "viewProfile": "查看你的个人资料",
@@ -6972,7 +7106,7 @@
       "clearAll": "全部清除",
       "within": "{{km}}公里内",
       "accessible": "无障碍",
-      "queerOwned": "[ZH] Queer-owned",
+      "queerOwned": "酷儿经营",
       "tags_one": "{{count}} 个标签",
       "tags_other": "{{count}} 个标签"
     },
@@ -8143,7 +8277,7 @@
     "groupMembers": "{{count}} 位成员",
     "titleCity": "在{{city}}认识朋友",
     "fullGuide": "{{city}}完整指南",
-    "lede": "[ZH] The spaces, groups and events where queer people actually gather — plus the members, travel buddies and dates you can find here.",
+    "lede": "酷儿真正聚集的空间、群组和活动，以及你在这里能找到的成员、旅伴和约会对象。",
     "safetyBody": "[ZH] Meeting strangers carries different risk in different countries. Check the legal position for where you are before you arrange to meet someone.",
     "safetyCta": "[ZH] LGBTQ+ rights by country",
     "sections": {
@@ -8159,8 +8293,8 @@
       "whatsOnKicker": "亲自到场胜过发消息",
       "regulars": "酒吧与咖啡馆",
       "regularsKicker": "常客聚集的地方",
-      "members": "[ZH] Members",
-      "membersKicker": "[ZH] People you can message directly",
+      "members": "成员",
+      "membersKicker": "可以直接发消息的人",
       "safety": "[ZH] Before you go",
       "elsewhere": "其他地方",
       "elsewhereKicker": "酷儿圈子最丰富的城市",
@@ -8171,62 +8305,62 @@
       "village": "酷儿街区"
     },
     "rail": {
-      "title": "[ZH] Members to meet",
-      "titleCity": "[ZH] Members in {{city}}",
-      "seeAll": "[ZH] See all"
+      "title": "可以认识的成员",
+      "titleCity": "{{city}}的成员",
+      "seeAll": "查看全部"
     },
     "card": {
       "member": "成员",
-      "match": "[ZH] {{score}}% match",
+      "match": "匹配度 {{score}}%",
       "dating": "约会",
       "youShare": "共同点:",
       "youShareMore": "+{{count}}"
     },
     "members": {
-      "emptyTitle": "[ZH] No members are listed here yet",
-      "emptyBody": "[ZH] Member profiles are new. Community spaces, groups and events are where people are meeting in the meantime.",
-      "emptyCtaAnon": "[ZH] Create a profile",
-      "emptyCtaMember": "[ZH] Set up your profile",
+      "emptyTitle": "这里还没有成员",
+      "emptyBody": "成员资料是新功能。目前大家在社群空间、群组和活动中见面。",
+      "emptyCtaAnon": "创建个人资料",
+      "emptyCtaMember": "完善个人资料",
       "discoveryOffTitle": "[ZH] You are not discoverable yet",
       "discoveryOffBody": "[ZH] Discovery is off by default, so you are hidden — and so is everyone else who has left it off. Turn it on to appear to other members, and to see the {{count}} who are listed.",
       "discoveryOffCta": "[ZH] Turn on discovery",
       "discoveryOnPending": "[ZH] Turning on…",
-      "countHere": "[ZH] {{count}} members listed in {{city}}",
-      "countTotal": "[ZH] {{count}} members are listed",
+      "countHere": "{{city}}有 {{count}} 位成员",
+      "countTotal": "共有 {{count}} 位成员",
       "signedOutBody": "[ZH] Member profiles are only shown to signed-in members, never to visitors or search engines.",
-      "signedOutCta": "[ZH] Sign in to view",
-      "noneInScope": "[ZH] No members to suggest in {{city}} right now.",
-      "noneGlobal": "[ZH] No members to suggest right now.",
-      "emptyBodyLink": "[ZH] See where to go"
+      "signedOutCta": "登录后查看",
+      "noneInScope": "目前{{city}}没有可推荐的成员。",
+      "noneGlobal": "目前没有可推荐的成员。",
+      "emptyBodyLink": "看看可以去哪里"
     },
     "community": {
       "groups": "可加入的本地群组和兴趣群组",
       "feed": "社区里的最新帖子",
-      "members": "[ZH] Browse everyone who is listed"
+      "members": "浏览所有成员"
     },
     "tabs": {
       "friends": "好友",
-      "dating": "[ZH] Dating",
+      "dating": "约会",
       "travel": "旅伴",
-      "nearby": "[ZH] Nearby"
+      "nearby": "附近"
     },
     "empty": {
-      "nearby": "[ZH] No one nearby right now. Check back later."
+      "nearby": "目前附近没有人，请稍后再看。"
     },
     "signals": {
-      "chemistryHigh": "[ZH] High chemistry",
-      "chemistry": "[ZH] Chemistry",
-      "mutual": "[ZH] {{count}} mutual",
-      "events_one": "[ZH] {{count}} event",
-      "events_other": "[ZH] {{count}} events",
-      "groups_one": "[ZH] {{count}} group",
-      "groups_other": "[ZH] {{count}} groups"
+      "chemistryHigh": "非常投缘",
+      "chemistry": "投缘",
+      "mutual": "{{count}} 个共同点",
+      "events_one": "{{count}} 个活动",
+      "events_other": "{{count}} 个活动",
+      "groups_one": "{{count}} 个群组",
+      "groups_other": "{{count}} 个群组"
     },
     "interests": {
-      "title": "[ZH] What are you into?",
+      "title": "你喜欢什么？",
       "blurb": "选几个吧。它们决定我们为你推荐的地点、活动和人。",
-      "blurbSignedOut": "[ZH] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
-      "count": "[ZH] {{count}} selected",
+      "blurbSignedOut": "登录后选几项。它们决定我们推荐的内容，也让有共同点的成员找到你。",
+      "count": "已选 {{count}} 项",
       "signIn": "登录以选择兴趣",
       "limit": "已选择 {{count}} / {{max}} 项",
       "atLimit": "已达到上限。取消一项后即可选择其他兴趣。",
