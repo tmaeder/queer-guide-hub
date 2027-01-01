@@ -1,0 +1,1317 @@
+{
+  "generatedAt": "2027-01-01T18:29:07.718Z",
+  "roots": [
+    "Category:LGBT関連の組織"
+  ],
+  "maxDepth": 5,
+  "categoriesVisited": 6,
+  "distinctArticles": 41,
+  "rootCounts": {
+    "Category:LGBT関連の組織": 41
+  },
+  "records": [
+    {
+      "title": "LGBTコミュニティセンター",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2945640",
+      "wikidataLabel": "LGBT community center",
+      "enwikiTitle": "LGBTQ community centre",
+      "p31": [
+        "Q15911314",
+        "Q41176"
+      ],
+      "p31Labels": [
+        "association",
+        "building"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "LGBTの人権団体",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q897251",
+      "wikidataLabel": "list of LGBT rights organizations",
+      "enwikiTitle": "List of LGBTQ rights organizations",
+      "p31": [
+        "Q13406463"
+      ],
+      "p31Labels": [
+        "Wikimedia list article"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Gay and Lesbian Employees at Microsoft",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2978595",
+      "wikidataLabel": "Gay and Lesbian Employees at Microsoft",
+      "enwikiTitle": "Global LGBTQIA+ Employee & Allies at Microsoft",
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+1980-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "IRIS (企業)",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q28685330",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q4830453"
+      ],
+      "p31Labels": [
+        "business"
+      ],
+      "p17": [
+        "Q17"
+      ],
+      "p17Labels": [
+        "Japan"
+      ],
+      "p856": [
+        "http://iris-lgbt.com/"
+      ],
+      "p571": [
+        "+2016-04-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "アカー (NPO)",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q11400011",
+      "wikidataLabel": null,
+      "enwikiTitle": "OCCUR",
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q17"
+      ],
+      "p17Labels": [
+        "Japan"
+      ],
+      "p856": [
+        "https://occur.or.jp"
+      ],
+      "p571": [
+        "+1986-03-03T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"特定非営利活動法人動くゲイとレズビアンの会\",\"language\":\"ja\"}",
+        "{\"text\":\"OCCUR\",\"language\":\"ja\"}"
+      ]
+    },
+    {
+      "title": "アル・カウス",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q44369458",
+      "wikidataLabel": "Al-Qaws",
+      "enwikiTitle": "Al Qaws",
+      "p31": [
+        "Q6458277",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q801",
+        "Q219060"
+      ],
+      "p17Labels": [
+        "Israel",
+        "Palestine"
+      ],
+      "p856": [
+        "http://alqaws.org"
+      ],
+      "p571": [
+        "+2007-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "アル＝ファーティハ財団",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q379246",
+      "wikidataLabel": "Al-Fatiha Foundation",
+      "enwikiTitle": "Al-Fatiha Foundation",
+      "p31": [
+        "Q163740",
+        "Q6458277",
+        "Q110706912"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ rights organization",
+        "Islamic organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.al-fatiha.org/"
+      ],
+      "p571": [
+        "+1997-11-00T00:00:00Z"
+      ],
+      "p576": [
+        "+2011-00-00T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Inter-LGBT",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3153050",
+      "wikidataLabel": "Inter-LGBT",
+      "enwikiTitle": "Inter-LGBT",
+      "p31": [
+        "Q163740"
+      ],
+      "p31Labels": [
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [
+        "https://www.inter-lgbt.org/"
+      ],
+      "p571": [
+        "+1999-11-25T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Inter-LGBT\",\"language\":\"fr\"}",
+        "{\"text\":\"Lesbian and Gay Pride of Paris\",\"language\":\"en\"}",
+        "{\"text\":\"L'INTERASSOCIATIVE LESBIENNE GAIE  BI ET TRANS\",\"language\":\"fr\"}"
+      ]
+    },
+    {
+      "title": "LGBTの家族と友人をつなぐ会",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q141819055",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q4830453"
+      ],
+      "p31Labels": [
+        "business"
+      ],
+      "p17": [
+        "Q17"
+      ],
+      "p17Labels": [
+        "Japan"
+      ],
+      "p856": [
+        "https://lgbt-family.or.jp/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "LGBTに関する課題を考える議員連盟",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q136379175",
+      "wikidataLabel": "Parliamentary League for Considering LGBT Issues",
+      "enwikiTitle": "Parliamentary League for Considering LGBT Issues",
+      "p31": [
+        "Q125878627"
+      ],
+      "p31Labels": [
+        "legislative caucus"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "LGBアライアンス",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q98140012",
+      "wikidataLabel": "LGB Alliance",
+      "enwikiTitle": "LGB Alliance",
+      "p31": [
+        "Q431603",
+        "Q120599946"
+      ],
+      "p31Labels": [
+        "advocacy group",
+        "anti-transgender activism"
+      ],
+      "p17": [
+        "Q145"
+      ],
+      "p17Labels": [
+        "United Kingdom"
+      ],
+      "p856": [
+        "https://lgballiance.org.uk/"
+      ],
+      "p571": [
+        "+2019-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "GLAAD",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1320972",
+      "wikidataLabel": "GLAAD",
+      "enwikiTitle": "GLAAD",
+      "p31": [
+        "Q64606659",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://www.glaad.org/"
+      ],
+      "p571": [
+        "+1985-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Gay & Lesbian Alliance Against Defamation\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "グラマーエンジェルス",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q11300250",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "コーラル・シー諸島のゲイ・アンド・レズビアン王国",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1423680",
+      "wikidataLabel": "Gay and Lesbian Kingdom of the Coral Sea Islands",
+      "enwikiTitle": "Gay and Lesbian Kingdom of the Coral Sea Islands",
+      "p31": [
+        "Q188443",
+        "Q64364539",
+        "Q417175"
+      ],
+      "p31Labels": [
+        "micronation",
+        "LGBTQ place",
+        "kingdom"
+      ],
+      "p17": [
+        "Q408"
+      ],
+      "p17Labels": [
+        "Australia"
+      ],
+      "p856": [
+        "https://web.archive.org/web/20180617073325/http://gaykingdom.info/history.htm"
+      ],
+      "p571": [
+        "+2004-06-14T00:00:00Z"
+      ],
+      "p576": [
+        "+2017-11-17T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "国際レズビアン・ゲイ協会",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q691715",
+      "wikidataLabel": "International Lesbian, Gay, Bisexual, Trans and Intersex Association",
+      "enwikiTitle": "International Lesbian, Gay, Bisexual, Trans and Intersex Association",
+      "p31": [
+        "Q163740",
+        "Q1156831",
+        "Q64606659",
+        "Q79913",
+        "Q137126043"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "umbrella organization",
+        "LGBTQ+ organization",
+        "non-governmental organization",
+        "undesirable foreign organization in Russia"
+      ],
+      "p17": [
+        "Q39"
+      ],
+      "p17Labels": [
+        "Switzerland"
+      ],
+      "p856": [
+        "https://ilga.org/",
+        "https://ilga.org/fr",
+        "https://ilga.org/es"
+      ],
+      "p571": [
+        "+1978-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"ILGA World\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "ジェンダー・アイデンティティ発達サービス",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q85787544",
+      "wikidataLabel": "NHS Gender Identity Development Service",
+      "enwikiTitle": "Gender Identity Development Service",
+      "p31": [
+        "Q1774898"
+      ],
+      "p31Labels": [
+        "clinic"
+      ],
+      "p17": [
+        "Q145"
+      ],
+      "p17Labels": [
+        "United Kingdom"
+      ],
+      "p856": [
+        "https://gids.nhs.uk/"
+      ],
+      "p571": [
+        "+1989-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+2024-03-00T00:00:00Z"
+      ],
+      "p1448": [
+        "{\"text\":\"NHS Gender Identity Development Service\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "ストーンウォール (団体)",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q681943",
+      "wikidataLabel": "Stonewall",
+      "enwikiTitle": "Stonewall (charity)",
+      "p31": [
+        "Q6458277",
+        "Q708676",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "charitable organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q145"
+      ],
+      "p17Labels": [
+        "United Kingdom"
+      ],
+      "p856": [
+        "http://www.stonewall.org.uk"
+      ],
+      "p571": [
+        "+1989-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "日本GI（性別不合）学会",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q97276871",
+      "wikidataLabel": "Japanese Society of Gender Incongruence",
+      "enwikiTitle": null,
+      "p31": [
+        "Q955824",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "learned society",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q17"
+      ],
+      "p17Labels": [
+        "Japan"
+      ],
+      "p856": [
+        "http://www.gid-soc.org",
+        "http://www.gi-soc.jp"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "ダイナマイトバンプ",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q11316851",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "対レイシスト行動集団",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q17208726",
+      "wikidataLabel": "Counter-Racist Action Collective",
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q17"
+      ],
+      "p17Labels": [
+        "Japan"
+      ],
+      "p856": [
+        "https://crac.jp/"
+      ],
+      "p571": [
+        "+2013-02-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Tネット",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q141986549",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "東海ジェンダー研究所",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q11527765",
+      "wikidataLabel": "THE Tokai Foundation For Gender Studies",
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q17"
+      ],
+      "p17Labels": [
+        "Japan"
+      ],
+      "p856": [
+        "https://libra.or.jp/",
+        "https://libra.or.jp"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "東京レインボープライド",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q22128914",
+      "wikidataLabel": "Tokyo Rainbow Pride",
+      "enwikiTitle": null,
+      "p31": [
+        "Q51404",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "Pride parade",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q17"
+      ],
+      "p17Labels": [
+        "Japan"
+      ],
+      "p856": [
+        "https://tokyorainbowpride.com/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "同性愛者人権連帯",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15139462",
+      "wikidataLabel": "Solidarity for LGBT Human Rights of Korea",
+      "enwikiTitle": "Solidarity for LGBT Human Rights of Korea",
+      "p31": [
+        "Q43229",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "organization",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q884"
+      ],
+      "p17Labels": [
+        "South Korea"
+      ],
+      "p856": [
+        "https://lgbtpride.or.kr"
+      ],
+      "p571": [
+        "+1997-09-09T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "にじーず",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q142017182",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "虹色ダイバーシティ",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q121855730",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q17"
+      ],
+      "p17Labels": [
+        "Japan"
+      ],
+      "p856": [
+        "https://nijiirodiversity.jp/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "虹組ファイツ",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q18460041",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q215380"
+      ],
+      "p31Labels": [
+        "musical group"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://nijigumifights.wix.com/index/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "二丁目の魁カミングアウト",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q22129947",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q11578153"
+      ],
+      "p31Labels": [
+        "male idol group"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://nichohalo.officialsite.co/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "ヒューマン・ライツ・キャンペーン",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1253380",
+      "wikidataLabel": "Human Rights Campaign",
+      "enwikiTitle": "Human Rights Campaign",
+      "p31": [
+        "Q6458277",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.hrc.org/",
+        "https://linkin.bio/humanrightscampaign"
+      ],
+      "p571": [
+        "+1980-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "ビンガム・カップ",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3849513",
+      "wikidataLabel": "Mark Kendall Bingham Memorial Tournament",
+      "enwikiTitle": "Bingham Cup",
+      "p31": [
+        "Q59134440",
+        "Q18608583"
+      ],
+      "p31Labels": [
+        "rugby union competition",
+        "recurring sporting event"
+      ],
+      "p17": [
+        "Q30",
+        "Q145",
+        "Q27",
+        "Q16",
+        "Q55",
+        "Q408"
+      ],
+      "p17Labels": [
+        "United States",
+        "United Kingdom",
+        "Republic of Ireland",
+        "Canada",
+        "Netherlands",
+        "Australia"
+      ],
+      "p856": [
+        "http://www.binghamcup.com/"
+      ],
+      "p571": [
+        "+2002-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "PinkNews",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1964077",
+      "wikidataLabel": "PinkNews",
+      "enwikiTitle": "PinkNews",
+      "p31": [
+        "Q61856389"
+      ],
+      "p31Labels": [
+        "LGBTQI online newspaper"
+      ],
+      "p17": [
+        "Q145"
+      ],
+      "p17Labels": [
+        "United Kingdom"
+      ],
+      "p856": [
+        "https://www.pinknews.co.uk",
+        "https://www.thepinknews.com/"
+      ],
+      "p571": [
+        "+2005-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "ピンク・ピストルズ",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1771864",
+      "wikidataLabel": "Pink Pistols",
+      "enwikiTitle": "Pink Pistols",
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://pinkpistols.org/"
+      ],
+      "p571": [
+        "+2000-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "フロントランナーズ",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2590983",
+      "wikidataLabel": "Frontrunners",
+      "enwikiTitle": "Frontrunners",
+      "p31": [
+        "Q64606659",
+        "Q1156831"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization",
+        "umbrella organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "北京LGBTセンター",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q64515193",
+      "wikidataLabel": "Beijing LGBT Center",
+      "enwikiTitle": "Beijing LGBT Center",
+      "p31": [
+        "Q163740",
+        "Q2945640"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBT community center"
+      ],
+      "p17": [
+        "Q148"
+      ],
+      "p17Labels": [
+        "People's Republic of China"
+      ],
+      "p856": [
+        "http://www.bjlgbtcenter.org.cn/",
+        "http://en.bjlgbtcenter.org.cn/"
+      ],
+      "p571": [
+        "+2008-02-14T00:00:00Z"
+      ],
+      "p576": [
+        "+2023-05-15T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Work with Pride",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織"
+      ],
+      "categoryCountries": [],
+      "qid": "Q141964113",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "アメリカ福音ルター派教会",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織 > Category:LGBTの教会"
+      ],
+      "categoryCountries": [],
+      "qid": "Q730726",
+      "wikidataLabel": "Evangelical Lutheran Church in America",
+      "enwikiTitle": "Evangelical Lutheran Church in America",
+      "p31": [
+        "Q879146"
+      ],
+      "p31Labels": [
+        "Christian denomination"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.elca.org"
+      ],
+      "p571": [
+        "+1988-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "キリストの風集会",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織 > Category:LGBTの教会"
+      ],
+      "categoryCountries": [],
+      "qid": "Q11297692",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "スウェーデン国教会",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織 > Category:LGBTの教会"
+      ],
+      "categoryCountries": [],
+      "qid": "Q749243",
+      "wikidataLabel": "Church of Sweden",
+      "enwikiTitle": "Church of Sweden",
+      "p31": [
+        "Q1649443",
+        "Q2325038",
+        "Q879146",
+        "Q43229"
+      ],
+      "p31Labels": [
+        "national Church",
+        "state church",
+        "Christian denomination",
+        "organization"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [
+        "https://www.svenskakyrkan.se/"
+      ],
+      "p571": [
+        "+1536-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "日本基督教団チャペル福音館",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織 > Category:LGBTの教会"
+      ],
+      "categoryCountries": [],
+      "qid": "Q11507778",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q16970"
+      ],
+      "p31Labels": [
+        "church building"
+      ],
+      "p17": [
+        "Q17"
+      ],
+      "p17Labels": [
+        "Japan"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "メトロポリタン・コミュニティ教会",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織 > Category:LGBTの教会"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1230004",
+      "wikidataLabel": "Metropolitan Community Churches",
+      "enwikiTitle": "Metropolitan Community Church",
+      "p31": [
+        "Q13414953",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "religious denomination",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.mccchurch.org"
+      ],
+      "p571": [
+        "+1968-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "リベラル・カトリック教会",
+      "roots": [
+        "Category:LGBT関連の組織"
+      ],
+      "paths": [
+        "Category:LGBT関連の組織 > Category:LGBTの教会"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1468349",
+      "wikidataLabel": "Liberal Catholic Church",
+      "enwikiTitle": "Liberal Catholic Church",
+      "p31": [
+        "Q879146"
+      ],
+      "p31Labels": [
+        "Christian denomination"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+1917-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    }
+  ]
+}

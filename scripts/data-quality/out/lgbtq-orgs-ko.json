@@ -1,0 +1,1344 @@
+{
+  "generatedAt": "2027-01-01T18:52:43.666Z",
+  "roots": [
+    "분류:성소수자 단체"
+  ],
+  "maxDepth": 5,
+  "categoriesVisited": 9,
+  "distinctArticles": 43,
+  "rootCounts": {
+    "분류:성소수자 단체": 43
+  },
+  "records": [
+    {
+      "title": "국제 레즈비언 게이 바이섹슈얼 트랜스 인터섹스 협회",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q691715",
+      "wikidataLabel": "International Lesbian, Gay, Bisexual, Trans and Intersex Association",
+      "enwikiTitle": "International Lesbian, Gay, Bisexual, Trans and Intersex Association",
+      "p31": [
+        "Q163740",
+        "Q1156831",
+        "Q64606659",
+        "Q79913",
+        "Q137126043"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "umbrella organization",
+        "LGBTQ+ organization",
+        "non-governmental organization",
+        "undesirable foreign organization in Russia"
+      ],
+      "p17": [
+        "Q39"
+      ],
+      "p17Labels": [
+        "Switzerland"
+      ],
+      "p856": [
+        "https://ilga.org/",
+        "https://ilga.org/fr",
+        "https://ilga.org/es"
+      ],
+      "p571": [
+        "+1978-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"ILGA World\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "미국 전국 성소수자 암 네트워크",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6973928",
+      "wikidataLabel": "National LGBT Cancer Network",
+      "enwikiTitle": "National LGBT Cancer Network",
+      "p31": [
+        "Q163740"
+      ],
+      "p31Labels": [
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.cancer-network.org/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "빌리티스의 딸들 (오스트레일리아)",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q5227939",
+      "wikidataLabel": "Daughters of Bilitis",
+      "enwikiTitle": "Daughters of Bilitis (Australia)",
+      "p31": [
+        "Q431603",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "advocacy group",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q408"
+      ],
+      "p17Labels": [
+        "Australia"
+      ],
+      "p856": [],
+      "p571": [
+        "+1969-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "산호해 제도 게이 앤드 레즈비언 왕국",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1423680",
+      "wikidataLabel": "Gay and Lesbian Kingdom of the Coral Sea Islands",
+      "enwikiTitle": "Gay and Lesbian Kingdom of the Coral Sea Islands",
+      "p31": [
+        "Q188443",
+        "Q64364539",
+        "Q417175"
+      ],
+      "p31Labels": [
+        "micronation",
+        "LGBTQ place",
+        "kingdom"
+      ],
+      "p17": [
+        "Q408"
+      ],
+      "p17Labels": [
+        "Australia"
+      ],
+      "p856": [
+        "https://web.archive.org/web/20180617073325/http://gaykingdom.info/history.htm"
+      ],
+      "p571": [
+        "+2004-06-14T00:00:00Z"
+      ],
+      "p576": [
+        "+2017-11-17T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "성소수자 의료 단체 목록",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6576323",
+      "wikidataLabel": "list of LGBT medical organizations",
+      "enwikiTitle": "List of LGBTQ medical organizations",
+      "p31": [
+        "Q13406463"
+      ],
+      "p31Labels": [
+        "Wikimedia list article"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "성소수자 인권단체 목록",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q897251",
+      "wikidataLabel": "list of LGBT rights organizations",
+      "enwikiTitle": "List of LGBTQ rights organizations",
+      "p31": [
+        "Q13406463"
+      ],
+      "p31Labels": [
+        "Wikimedia list article"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "성소수자 정신의학 협회",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4809812",
+      "wikidataLabel": "Association of Gay and Lesbian Psychiatrists",
+      "enwikiTitle": "Association of LGBTQ Psychiatrists",
+      "p31": [
+        "Q431603",
+        "Q10729872"
+      ],
+      "p31Labels": [
+        "advocacy group",
+        "medical association"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "트랜스젠더 인권 단체",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6643945",
+      "wikidataLabel": "list of transgender-rights organizations",
+      "enwikiTitle": "List of transgender-rights organizations",
+      "p31": [
+        "Q13406463"
+      ],
+      "p31Labels": [
+        "Wikimedia list article"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "더 핑크 싱어즈",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q18162276",
+      "wikidataLabel": "The Pink Singers",
+      "enwikiTitle": "The Pink Singers",
+      "p31": [
+        "Q131186"
+      ],
+      "p31Labels": [
+        "choir"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.PinkSingers.co.uk"
+      ],
+      "p571": [
+        "+1983-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "GMHC",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:게이 단체",
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:미국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1496542",
+      "wikidataLabel": "GMHC",
+      "enwikiTitle": "GMHC",
+      "p31": [
+        "Q163740",
+        "Q4651900",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "AIDS service organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.gmhc.org/"
+      ],
+      "p571": [
+        "+1982-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "액트 업",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:게이 단체",
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:미국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q343047",
+      "wikidataLabel": "ACT UP",
+      "enwikiTitle": "ACT UP",
+      "p31": [
+        "Q61889487",
+        "Q115769587",
+        "Q64606659",
+        "Q43229"
+      ],
+      "p31Labels": [
+        "disability rights organization",
+        "AIDS organization",
+        "LGBTQ+ organization",
+        "organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://actup.org"
+      ],
+      "p571": [
+        "+1987-03-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "슈불레스 박물관",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:성소수자 박물관"
+      ],
+      "categoryCountries": [],
+      "qid": "Q685162",
+      "wikidataLabel": "Schwules Museum",
+      "enwikiTitle": "Schwules Museum",
+      "p31": [
+        "Q61710650",
+        "Q61710689",
+        "Q2085381"
+      ],
+      "p31Labels": [
+        "LGBTQ museum",
+        "LGBT archive",
+        "publishing house"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://schwulesmuseum.de/",
+        "https://www.schwulesmuseum.de/?lang=en"
+      ],
+      "p571": [
+        "+1985-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Schwules Museum\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "성소수자 군인 및 재향군인 단체 목록",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:성소수자 군 관련 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6576324",
+      "wikidataLabel": "list of LGBT military and veteran organizations",
+      "enwikiTitle": "List of LGBTQ military and veteran organizations",
+      "p31": [
+        "Q13406463"
+      ],
+      "p31Labels": [
+        "Wikimedia list article"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "런던 레즈비언 앤드 게이 센터",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:없어진 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6670546",
+      "wikidataLabel": "London Lesbian and Gay Centre",
+      "enwikiTitle": "London Lesbian and Gay Centre",
+      "p31": [
+        "Q2945640"
+      ],
+      "p31Labels": [
+        "LGBT community center"
+      ],
+      "p17": [
+        "Q145"
+      ],
+      "p17Labels": [
+        "United Kingdom"
+      ],
+      "p856": [],
+      "p571": [
+        "+1985-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+1991-00-00T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "리즈 혁명적 여성주의 그룹",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:없어진 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q28133959",
+      "wikidataLabel": "Leeds Revolutionary Feminist Group",
+      "enwikiTitle": "Leeds Revolutionary Feminist Group",
+      "p31": [
+        "Q84433816"
+      ],
+      "p31Labels": [
+        "lesbian organization"
+      ],
+      "p17": [
+        "Q145"
+      ],
+      "p17Labels": [
+        "United Kingdom"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "대한민국의 성소수자 인권단체",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:대한민국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q12592486",
+      "wikidataLabel": "LGBTI+ rights organization in South Korea",
+      "enwikiTitle": null,
+      "p31": [
+        "Q1920810"
+      ],
+      "p31Labels": [
+        "human rights organization"
+      ],
+      "p17": [
+        "Q884"
+      ],
+      "p17Labels": [
+        "South Korea"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "경남퀴어문화축제",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:대한민국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q85973009",
+      "wikidataLabel": "Gyeongnam Queer Culture Festival",
+      "enwikiTitle": null,
+      "p31": [
+        "Q17063033",
+        "Q55735290"
+      ],
+      "p31Labels": [
+        "Modern Korean festivals",
+        "Queer Culture Festival"
+      ],
+      "p17": [
+        "Q884"
+      ],
+      "p17Labels": [
+        "South Korea"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "광주퀴어문화축제",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:대한민국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q61095457",
+      "wikidataLabel": "Gwangju Queer Culture Festival",
+      "enwikiTitle": null,
+      "p31": [
+        "Q51404",
+        "Q17063033"
+      ],
+      "p31Labels": [
+        "Pride parade",
+        "Modern Korean festivals"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "대구퀴어문화축제",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:대한민국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q17345998",
+      "wikidataLabel": "Daegu Queer Culture Festival",
+      "enwikiTitle": "Daegu Queer Culture Festival",
+      "p31": [
+        "Q220505",
+        "Q55735290"
+      ],
+      "p31Labels": [
+        "film festival",
+        "Queer Culture Festival"
+      ],
+      "p17": [
+        "Q884"
+      ],
+      "p17Labels": [
+        "South Korea"
+      ],
+      "p856": [
+        "https://www.dqcf.org/"
+      ],
+      "p571": [
+        "+2009-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "대전퀴어문화축제",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:대한민국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": null,
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "부산퀴어문화축제",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:대한민국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q55737183",
+      "wikidataLabel": "Busan Queer Culture Festival",
+      "enwikiTitle": null,
+      "p31": [
+        "Q55735290"
+      ],
+      "p31Labels": [
+        "Queer Culture Festival"
+      ],
+      "p17": [
+        "Q884"
+      ],
+      "p17Labels": [
+        "South Korea"
+      ],
+      "p856": [],
+      "p571": [
+        "+2017-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "비온뒤무지개재단",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:대한민국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q55730548",
+      "wikidataLabel": "Rainbow Foundation",
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q884"
+      ],
+      "p17Labels": [
+        "South Korea"
+      ],
+      "p856": [
+        "https://rainbowfoundation.co.kr/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "서울퀴어문화축제",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:대한민국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q12620679",
+      "wikidataLabel": "Seoul Queer Culture Festival",
+      "enwikiTitle": "Seoul Queer Culture Festival",
+      "p31": [
+        "Q17063033",
+        "Q55735290"
+      ],
+      "p31Labels": [
+        "Modern Korean festivals",
+        "Queer Culture Festival"
+      ],
+      "p17": [
+        "Q884"
+      ],
+      "p17Labels": [
+        "South Korea"
+      ],
+      "p856": [
+        "http://www.sqcf.org/"
+      ],
+      "p571": [
+        "+2000-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "성소수자 차별반대 무지개행동",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:대한민국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15279936",
+      "wikidataLabel": "Rainbow Action Against Sexual Minority Discrimination",
+      "enwikiTitle": null,
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q884"
+      ],
+      "p17Labels": [
+        "South Korea"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "연분홍치마",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:대한민국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q16177121",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659",
+        "Q20897549"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization",
+        "art institution"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "인천퀴어문화축제",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:대한민국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q61091734",
+      "wikidataLabel": "Incheon Queer Culture Festival",
+      "enwikiTitle": "Incheon Queer Culture Festival",
+      "p31": [
+        "Q51404",
+        "Q55735290"
+      ],
+      "p31Labels": [
+        "Pride parade",
+        "Queer Culture Festival"
+      ],
+      "p17": [
+        "Q884"
+      ],
+      "p17Labels": [
+        "South Korea"
+      ],
+      "p856": [],
+      "p571": [
+        "+2018-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "전주퀴어문화축제",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:대한민국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q55734010",
+      "wikidataLabel": "Jeonju Queer Culture Festival",
+      "enwikiTitle": null,
+      "p31": [
+        "Q55735290",
+        "Q17063033"
+      ],
+      "p31Labels": [
+        "Queer Culture Festival",
+        "Modern Korean festivals"
+      ],
+      "p17": [
+        "Q884"
+      ],
+      "p17Labels": [
+        "South Korea"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "제주퀴어문화축제",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:대한민국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q55737831",
+      "wikidataLabel": "Jeju Queer Culture Festival",
+      "enwikiTitle": "Jeju Queer Culture Festival",
+      "p31": [
+        "Q55735290"
+      ],
+      "p31Labels": [
+        "Queer Culture Festival"
+      ],
+      "p17": [
+        "Q884"
+      ],
+      "p17Labels": [
+        "South Korea"
+      ],
+      "p856": [],
+      "p571": [
+        "+2017-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "지보이스",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:대한민국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q110117720",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "춘천퀴어문화축제",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:대한민국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q109459292",
+      "wikidataLabel": "Chuncheon Queer Culture Festival",
+      "enwikiTitle": null,
+      "p31": [
+        "Q17063033",
+        "Q55735290",
+        "Q51404"
+      ],
+      "p31Labels": [
+        "Modern Korean festivals",
+        "Queer Culture Festival",
+        "Pride parade"
+      ],
+      "p17": [
+        "Q884"
+      ],
+      "p17Labels": [
+        "South Korea"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "친구사이 (단체)",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:대한민국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15302214",
+      "wikidataLabel": "Chingusai",
+      "enwikiTitle": "Chingusai",
+      "p31": [
+        "Q43229",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "organization",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q884"
+      ],
+      "p17Labels": [
+        "South Korea"
+      ],
+      "p856": [
+        "http://chingusai.net/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "퀴어문화축제",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:대한민국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q55735290",
+      "wikidataLabel": "Queer Culture Festival",
+      "enwikiTitle": null,
+      "p31": [
+        "Q129598636",
+        "Q64272108"
+      ],
+      "p31Labels": [
+        "pride festival",
+        "cultural festival"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "트랜스해방전선",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:대한민국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q123242511",
+      "wikidataLabel": "Transgender Liberation Front",
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q884"
+      ],
+      "p17Labels": [
+        "South Korea"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "한국성적소수자문화인권센터",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:대한민국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q31178376",
+      "wikidataLabel": "Korean Sexual-minority Culture & Rights Center",
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q884"
+      ],
+      "p17Labels": [
+        "South Korea"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "행동하는성소수자인권연대",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:대한민국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15139462",
+      "wikidataLabel": "Solidarity for LGBT Human Rights of Korea",
+      "enwikiTitle": "Solidarity for LGBT Human Rights of Korea",
+      "p31": [
+        "Q43229",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "organization",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q884"
+      ],
+      "p17Labels": [
+        "South Korea"
+      ],
+      "p856": [
+        "https://lgbtpride.or.kr"
+      ],
+      "p571": [
+        "+1997-09-09T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "GLAAD",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:미국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1320972",
+      "wikidataLabel": "GLAAD",
+      "enwikiTitle": "GLAAD",
+      "p31": [
+        "Q64606659",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://www.glaad.org/"
+      ],
+      "p571": [
+        "+1985-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Gay & Lesbian Alliance Against Defamation\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "마이크로소프트의 글로벌 LGBTQIA+ 직원 및 동맹",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:미국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2978595",
+      "wikidataLabel": "Gay and Lesbian Employees at Microsoft",
+      "enwikiTitle": "Global LGBTQIA+ Employee & Allies at Microsoft",
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+1980-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "잇 겟츠 베터 프로젝트",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:미국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q934938",
+      "wikidataLabel": "It Gets Better Project",
+      "enwikiTitle": "It Gets Better Project",
+      "p31": [
+        "Q526877",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "web series",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.itgetsbetter.org/"
+      ],
+      "p571": [
+        "+2004-09-16T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "침묵의 날",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:미국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1189072",
+      "wikidataLabel": "Day of Silence",
+      "enwikiTitle": "Day of Silence",
+      "p31": [
+        "Q422695",
+        "Q61740765"
+      ],
+      "p31Labels": [
+        "awareness day",
+        "LGBTQIA+ awareness period"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://dayofsilence.org/"
+      ],
+      "p571": [
+        "+1996-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "헤리티지 오브 프라이드",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:미국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q564478",
+      "wikidataLabel": "Heritage of Pride",
+      "enwikiTitle": "Heritage of Pride",
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.nycpride.org/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Akt (자선 단체)",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:영국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q105563372",
+      "wikidataLabel": "Akt",
+      "enwikiTitle": "Akt (charity)",
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "LGB 얼라이언스",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:영국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q98140012",
+      "wikidataLabel": "LGB Alliance",
+      "enwikiTitle": "LGB Alliance",
+      "p31": [
+        "Q431603",
+        "Q120599946"
+      ],
+      "p31Labels": [
+        "advocacy group",
+        "anti-transgender activism"
+      ],
+      "p17": [
+        "Q145"
+      ],
+      "p17Labels": [
+        "United Kingdom"
+      ],
+      "p856": [
+        "https://lgballiance.org.uk/"
+      ],
+      "p571": [
+        "+2019-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "광부들을 지지하는 레즈비언과 게이들",
+      "roots": [
+        "분류:성소수자 단체"
+      ],
+      "paths": [
+        "분류:성소수자 단체 > 분류:나라별 성소수자 단체 > 분류:영국의 성소수자 단체"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6530271",
+      "wikidataLabel": "Lesbians and Gays Support the Miners",
+      "enwikiTitle": "Lesbians and Gays Support the Miners",
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q145"
+      ],
+      "p17Labels": [
+        "United Kingdom"
+      ],
+      "p856": [
+        "http://lgsm.org/"
+      ],
+      "p571": [
+        "+1984-06-30T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    }
+  ]
+}
