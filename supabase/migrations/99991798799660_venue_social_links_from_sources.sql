@@ -41,9 +41,14 @@ where v.id = c.id;
 -- A dry run on 2027-01-01 returned 200 (upstream Overpass busy, handled as a
 -- success by the function), so the fault is gone. Re-enable the registry row;
 -- the nightly sync_automations_to_cron recreates the cron from action.command.
+-- The function now asks Overpass once per 10 venues instead of once per
+-- venue, so a batch of 30 costs 3 requests, fewer than the old 10.
 update public.admin_automations
-set enabled = true, consecutive_failures = 0
-where slug = 'venue_accessibility_osm' and enabled = false;
+set enabled = true,
+    consecutive_failures = 0,
+    action = jsonb_set(action, '{command}',
+      to_jsonb(replace(action->>'command', '{"batch_limit":10}', '{"batch_limit":30}')))
+where slug = 'venue_accessibility_osm';
 
 do $verify$
 declare v_left int;

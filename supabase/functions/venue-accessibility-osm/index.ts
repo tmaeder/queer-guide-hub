@@ -51,7 +51,8 @@ import {
   CONTROL_QUERY,
   OVERPASS_ENDPOINTS,
   RETRYABLE_PROBE_VERDICTS,
-  buildAroundQuery,
+  buildBatchAroundQuery,
+  elementsNear,
   classifyOverpassResponse,
   isPlanetControlResult,
   pickMatchingElement,
@@ -100,6 +101,7 @@ const WALL_CLOCK_MS = 120_000
 // OSM asks for one request per second from bulk consumers. This is a policy
 // obligation, not a tuning knob: do not parallelise around it.
 const POLITENESS_MS = 1_100
+const FETCH_BATCH = 10
 
 const ACCESS_SPEC = VENUE_FIELDS.find((f) => f.field === 'accessibility_attributes')!
 
@@ -332,18 +334,28 @@ Deno.serve(async (req: Request) => {
     ...(guard.precheckFailed ? { queue_precheck_failed: true } : {}),
   })
 
-  for (const v of venues) {
+  // One Overpass request per FETCH_BATCH venues; see buildBatchAroundQuery.
+  // A failed batch leaves its venues absent from `prefetched`, so each is
+  // stamped `unknown` (retryable) exactly as a failed single fetch was.
+  const prefetched = new Map<string, OverpassElement[]>()
+  const fetchedBatch = new Set<number>()
+  for (const [i, v] of venues.entries()) {
     if (Date.now() > deadline) break
     const started = Date.now()
 
     // ---- fetch ----
-    let elements: OverpassElement[] | null = null
-    let verdict = 'unknown'
-    try {
-      const query = buildAroundQuery(v.latitude, v.longitude, radiusM)
+    const batchNo = Math.floor(i / FETCH_BATCH)
+    const fetchedNow = !fetchedBatch.has(batchNo)
+    const pace = () => (fetchedNow ? sleep(POLITENESS_MS) : Promise.resolve())
+    let verdict = prefetched.has(v.id) ? 'ok' : 'unknown'
+    if (fetchedNow) try {
+      fetchedBatch.add(batchNo)
+      const batch = venues.slice(batchNo * FETCH_BATCH, (batchNo + 1) * FETCH_BATCH)
+      const query = buildBatchAroundQuery(batch.map((b) => ({ lat: b.latitude, lon: b.longitude })), radiusM)
+      let batchElements: OverpassElement[] | null = null
       // Two attempts, rotating the mirror. `busy` is normal under load and must
       // not be filed as a breaker failure; only a genuinely broken call is.
-      for (let attempt = 0; attempt < 2 && elements === null; attempt++) {
+      for (let attempt = 0; attempt < 2 && batchElements === null; attempt++) {
         const endpoint = healthy[endpointIdx++ % healthy.length]
         const r = await withCircuitBreaker(supabase, 'osm.overpass', async () => {
           const out = await askOverpass(endpoint, query)
@@ -364,10 +376,13 @@ Deno.serve(async (req: Request) => {
         })
         verdict = r.verdict
         if (r.verdict === 'ok' || r.verdict === 'regional') {
-          elements = ((r.body as { elements?: OverpassElement[] })?.elements ?? []) as OverpassElement[]
+          batchElements = ((r.body as { elements?: OverpassElement[] })?.elements ?? []) as OverpassElement[]
         } else {
           await sleep(1_500 * (attempt + 1))
         }
+      }
+      if (batchElements) {
+        for (const b of batch) prefetched.set(b.id, elementsNear(batchElements, b.latitude, b.longitude, radiusM))
       }
     } catch (e) {
       if (e instanceof CircuitOpenError) {
@@ -376,6 +391,7 @@ Deno.serve(async (req: Request) => {
       }
       verdict = 'error'
     }
+    const elements: OverpassElement[] | null = prefetched.get(v.id) ?? null
     probed++
 
     // A timeout or a dead call is UNKNOWN. Stamp it as retryable rather than
@@ -385,7 +401,7 @@ Deno.serve(async (req: Request) => {
       unknown++
       if (!dryRun) await stamp(supabase, v.id, { state: 'unknown', verdict })
       results.push({ id: v.id, name: v.name, state: 'unknown', verdict })
-      await sleep(POLITENESS_MS)
+      await pace()
       continue
     }
 
@@ -401,7 +417,7 @@ Deno.serve(async (req: Request) => {
         }
       }
       results.push({ id: v.id, name: v.name, state: pick.reason, candidates: elements.length })
-      await sleep(POLITENESS_MS)
+      await pace()
       continue
     }
     matched++
@@ -487,7 +503,7 @@ Deno.serve(async (req: Request) => {
         id: v.id, name: v.name, state: 'none', matched: true,
         filled: extra.filled, disagreed: extra.disagreed,
       })
-      await sleep(POLITENESS_MS)
+      await pace()
       continue
     }
 
@@ -599,7 +615,7 @@ Deno.serve(async (req: Request) => {
       applied: [...winner].sort(), conflict: hasConflict ? conflict.conflicts : undefined,
       filled: extra.filled, disagreed: extra.disagreed,
     })
-    await sleep(POLITENESS_MS)
+    await pace()
   }
 
   const summary = {
