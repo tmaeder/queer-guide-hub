@@ -184,6 +184,13 @@ describe('one fail-closed local preparation action', () => {
     },
   );
 
+  it('gives the local admin a profile before the directory seed resolves reviews as them', () => {
+    const script = readFileSync('scripts/ci/prepare-local-db.sh', 'utf8');
+    const profile = script.indexOf('insert into public.profiles (user_id)');
+    expect(profile).toBeGreaterThan(-1);
+    expect(script.indexOf('/tmp/ci-directory-fixtures.sql')).toBeGreaterThan(profile);
+  });
+
   it('starts genuine local realtime, restores only the existing policy and requires actual SDK readiness', () => {
     const start = script.split('\n').find((line) => line.includes('supabase-retry.sh start'));
     expect(start).toBeDefined();

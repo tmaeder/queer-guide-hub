@@ -391,6 +391,15 @@ uid=$(curl --noproxy '*' --proto '=http' -sf "$API_URL/auth/v1/admin/users" -H "
   -d "{\"email\":\"$email\",\"password\":\"$pw\",\"email_confirm\":true}" | jq -r .id)
 [[ "$uid" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$ ]] || { echo '::error::Local admin fixture did not return a valid ID'; exit 1; }
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -c "insert into public.user_roles (user_id, role) values ('$uid', 'admin')"
+# The dump has no auth.users triggers, so nothing creates this admin's profile.
+# Directory review needs it: review_queue.resolved_by points at profiles.id.
+# The inbox seed fills in the rest later.
+psql "$DB_URL" -X -v ON_ERROR_STOP=1 <<SQL
+begin;
+set local session_replication_role = replica;
+insert into public.profiles (user_id) values ('$uid') on conflict (user_id) do nothing;
+commit;
+SQL
 # Synthetic review/archived fixtures (loopback DB only), then prove the
 # real admin and public RPCs answer before Playwright starts.
 DB_URL="$DB_URL" node scripts/ci/seed-feedback-board.mjs > /tmp/ci-feedback-fixtures.sql
