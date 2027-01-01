@@ -71,6 +71,9 @@ const HOLD_BLOBS = new Set([
   '7d82c8450bbaf8752079381d50ed72a0bcf50dad',
   'f91903bad9af13fbe168bf3908956dc54a78331f',
   '1070a877d925d386b3a131bab2d84076c6672ceb',
+  '127fbec63728d5c1551d0947d1fd70079e037113',
+  'be08ad32e8e045d4ef2681d0e3aaae0f37970898',
+  'ba146a3c005e6c678a67fa0a3adb8c55a4299888',
 ]);
 const FROZEN_TARGETS = new Set(['venue-contact-enrich', 'source-osm-venue']);
 // Intentional retention proposal for current externally deployed workers; no endorsement of the source behavior. These are independently observed
@@ -599,6 +602,21 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     blob: '1070a877d925d386b3a131bab2d84076c6672ceb',
     digest: 'af456e7758e06dd957e2420617f057be',
   },
+  {
+    version: '99991798827267',
+    replaces: '99991798823100',
+    originalBlob: 'be08ad32e8e045d4ef2681d0e3aaae0f37970898',
+    path: 'supabase/migrations/99991798827267_landmark_personalities.sql',
+    blob: '127fbec63728d5c1551d0947d1fd70079e037113',
+    digest: '1f0ad07262cad20998f956e7b3895ca6',
+  },
+  {
+    version: '99991798827268',
+    replaces: '99991798824226',
+    path: 'supabase/migrations/99991798827268_lgbtq_archive_orgs_city_fix.sql',
+    blob: 'ba146a3c005e6c678a67fa0a3adb8c55a4299888',
+    digest: '97edfab0566af9e8141bc470b366aeb6',
+  },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept
 // caller-provided proof/authorization flags.
@@ -751,14 +769,14 @@ export function planMigrations({
     for (const f of prior.values()) {
       const next = current.get(f.version);
       if (exact(next, f)) continue;
-      // Only explicitly recorded, byte-identical moves are allowed.
+      // The memorial policy was tightened before deployment. Pin both blobs for that move.
       // Their new native receipts have already been verified above.
       const replacement = reviewed.documentary.find((r) => r.replaces === f.version);
       if (
         replacement &&
         !next &&
         !remote.has(f.version) &&
-        replacement.blob === f.blob &&
+        (replacement.originalBlob ?? replacement.blob) === f.blob &&
         current.get(replacement.version)?.name === f.name
       ) continue;
       return bad('base_migration_identity_changed');

@@ -501,8 +501,8 @@ const docBase = {
     throw Error('documentary SQL must not be read as pending');
   },
 };
-test('actual mandatory 59-entry observed historical package passes exact original receipts, no pending execution', () => {
-  assert.equal(docs.length, 59);
+test('actual mandatory 61-entry observed historical package passes exact original receipts, no pending execution', () => {
+  assert.equal(docs.length, 61);
   assert.deepEqual(planMigrations(docBase), { ok: true, reason: 'aligned', pending: [] });
 });
 test('every missing native or local historical receipt fails closed including both absent', () => {
@@ -987,9 +987,9 @@ for (const flag of ['MOCK_OSM_SOURCE_FAIL', 'MOCK_OSM_UNAVAILABLE', 'MOCK_OSM_MI
     }),
   );
 
-test('all twenty-two applied originals retained but none may become a pending execution identity', () => {
+test('all twenty-four applied originals retained but none may become a pending execution identity', () => {
   const applied = docs.filter((r) => r.version >= '99991798707761');
-  assert.equal(applied.length, 22);
+  assert.equal(applied.length, 24);
   for (const receipt of applied) {
     const without = docRows.filter((x) => x.version !== receipt.version);
     assert.equal(
@@ -1037,11 +1037,11 @@ test('known applied protected blob copied under new identity is blocked', () => 
   );
 });
 
-test('only unchanged, previously unapplied sources may be replaced by exact live receipts', () => {
+test('only pinned, previously unapplied sources may be replaced by exact live receipts', () => {
   const moved = docs.filter((r) => r.replaces);
-  assert.equal(moved.length, 11);
+  assert.equal(moved.length, 13);
   for (const r of moved) {
-    const original = { path: r.path.replace(r.version, r.replaces), blob: r.blob };
+    const original = { path: r.path.replace(r.version, r.replaces), blob: r.originalBlob ?? r.blob };
     const previous = inv([a, original]);
     assert.equal(planMigrations({ ...docBase, previous, successful: previous }).reason, 'aligned');
     for (const changed of [
@@ -1053,6 +1053,14 @@ test('only unchanged, previously unapplied sources may be replaced by exact live
     const remote = ledger([row(old), ...docRows, row(r.replaces)], docs.length + 2);
     assert.equal(planMigrations({ ...docBase, previous, remote }).ok, false);
   }
+});
+
+test('the old public memorial policy cannot be replayed under another version', () => {
+  const oldPolicy = file('99991798899999', 'public_links', 'be08ad32e8e045d4ef2681d0e3aaae0f37970898');
+  assert.equal(
+    planMigrations({ ...docBase, current: inv([a, ...docFiles, oldPolicy]) }).reason,
+    'held_execution_identity_present',
+  );
 });
 
 test('renumbered SQL blobs cannot execute even under another version', () => {
