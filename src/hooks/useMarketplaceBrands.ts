@@ -124,10 +124,8 @@ export const BRAND_DIRECTORY_CEILING = 5000;
  * already owns the search box and the chips, and a filter that runs in the same
  * tick as the keystroke cannot get out of step with them.
  *
- * Deliberately NOT built on `useVerifiedOwnedBrands`, which hard-filters to
- * `ownership_tags != '{}'` — that hook answers "who have we verified as
- * queer-owned", a claim; this one answers "who sells here", a catalogue. Mixing
- * them would let an untagged brand render under a heading that claims verified
+ * This answers "who sells here", a catalogue, not "who have we verified as
+ * queer-owned", a claim. Mixing the two would let an untagged brand render under a heading that claims verified
  * ownership, which is the exact failure `routeMetaContract` guards.
  *
  * `product_count > 0` is not cosmetic: `marketplace_brands` retains rows whose
