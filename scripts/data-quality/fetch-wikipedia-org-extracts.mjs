@@ -32,12 +32,13 @@ if (
   throw new Error(`unsupported --lang ${LANG}`);
 const LOCAL = Boolean(LANG);
 const ALL = process.argv.includes('--all');
+const SKIPPED = process.argv.includes('--skipped') ? '-skipped' : '';
 const IN = new URL(
-  `./out/${LOCAL ? `lgbtq-orgs-${LANG}` : ALL ? 'lgbtq-orgs-all' : 'lgbtq-political-orgs'}.json`,
+  `./out/${LOCAL ? `lgbtq-orgs-${LANG}` : ALL ? 'lgbtq-orgs-all' : 'lgbtq-political-orgs'}${SKIPPED}.json`,
   import.meta.url,
 ).pathname;
 const OUT = new URL(
-  `./out/${LOCAL ? `lgbtq-orgs-${LANG}-extracts` : ALL ? 'lgbtq-orgs-all-extracts' : 'lgbtq-political-org-extracts'}.json`,
+  `./out/${LOCAL ? `lgbtq-orgs-${LANG}${SKIPPED}-extracts` : ALL ? `lgbtq-orgs-all${SKIPPED}-extracts` : 'lgbtq-political-org-extracts'}.json`,
   import.meta.url,
 ).pathname;
 
