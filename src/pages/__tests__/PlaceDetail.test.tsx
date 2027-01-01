@@ -38,6 +38,9 @@ vi.mock('@/hooks/useGeoPlaces', () => ({
   useGeoBreadcrumbs: () => ({ data: [] }),
   useCityLandmarks: () => ({ data: [] }),
   useLandmarkNearbyVenues: () => ({ data: [] }),
+  useLandmarkPersonalities: () => ({
+    data: [{ id: 'p1', name: 'Magnus Hirschfeld', slug: 'magnus-hirschfeld' }],
+  }),
 }));
 vi.mock('@/hooks/useDetailMeta', () => ({ useDetailMeta: () => undefined }));
 vi.mock('@/components/entity/EntityDetailLayout', () => ({
@@ -81,6 +84,11 @@ describe('PlaceDetail admin menu', () => {
     expect(getByText('1993')).toBeInTheDocument();
     // The Commons credit is shown with the photo.
     expect(getByText(/A\. Photographer/)).toBeInTheDocument();
+    // The person a memorial remembers links to their page.
+    expect(getByRole('link', { name: 'Magnus Hirschfeld' })).toHaveAttribute(
+      'href',
+      '/personalities/magnus-hirschfeld',
+    );
     const btn = getByTestId('admin-edit');
     expect(btn).toHaveAttribute('data-type', 'landmarks');
     expect(btn).toHaveAttribute('data-id', 'l1');

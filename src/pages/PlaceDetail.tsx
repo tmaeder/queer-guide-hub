@@ -12,6 +12,7 @@ import {
   useCityLandmarks,
   useGeoBreadcrumbs,
   useLandmarkNearbyVenues,
+  useLandmarkPersonalities,
   usePlaceDetail,
 } from '@/hooks/useGeoPlaces';
 import { PageContainer } from '@/components/layout/PageContainer';
@@ -54,6 +55,7 @@ export default function PlaceDetail() {
   const lat = place?.latitude != null ? Number(place.latitude) : null;
   const lng = place?.longitude != null ? Number(place.longitude) : null;
   const { data: nearby } = useLandmarkNearbyVenues(lat, lng);
+  const { data: people } = useLandmarkPersonalities(place?.id);
   const { data: cityLandmarks } = useCityLandmarks(place?.city_id ?? undefined);
 
   const profile = place?.geo_landmark_profiles;
@@ -174,6 +176,19 @@ export default function PlaceDetail() {
       </div>
       {place.description && (
         <p className="max-w-reading text-body-lg leading-relaxed">{place.description}</p>
+      )}
+      {people && people.length > 0 && (
+        <p className="text-15">
+          <span className="text-muted-foreground">{t('geo.place.remembers', 'Remembers')}: </span>
+          {people.map((p, i) => (
+            <span key={p.id}>
+              {i > 0 && ', '}
+              <LocalizedLink to={`/personalities/${p.slug}`} className="font-bold">
+                {p.name}
+              </LocalizedLink>
+            </span>
+          ))}
+        </p>
       )}
       {profile?.address && (
         <p className="flex items-start gap-2 text-15 text-muted-foreground">
