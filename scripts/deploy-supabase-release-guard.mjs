@@ -35,6 +35,21 @@ const HOLD_BLOBS = new Set([
   '6d2cd6c3d875502917acfd3cbf3f3ad419b1af05',
   '332e8b4ec526f30676fe0f1b843e3392aa643420',
   '4cf2ae301acf5f6ffe3b0456d4ff8d614e756569',
+  '3ff512a7ea523e2b18174dcea18ddeed5eac8011',
+  'edc9e45f2ba6ace3317455fd27461b7faeecf4e5',
+  '13ca4a6e9d92a74450af9523cbf066dbab4c120b',
+  'e97a4ff9167d41daa9ffcbbaa8429826cc044ee4',
+  '6269d3271dc7a17a5e099f43eaa0a9b36c090bfe',
+  '07f3136e49579e5b50d2480941f38602472f0cc9',
+  '5f1392ebc1ac27f4d46b4f3ea74dd4db6b833928',
+  '8d395b47ea1e1182c4665a503d17ff253aa5effa',
+  '00715b91db4556abd953beb0a13099bf87b64e23',
+  'e118dd82e19127a689c826ffc804543cd855debb',
+  '3f203c853ac99ba4f8b3bd0a5c15e686fbc258d8',
+  '6f16e03c9ab73d07780afcf323e1925b7625d431',
+  '4032fb08bda6e695744c9c1ca3b3f0e9b0ab2a9a',
+  '96969e768781303a924f0b4aeb4ae03fa3765eeb',
+  '5a1d6938724a5f860f3488efc0967e877dd74159',
 ]);
 const FROZEN_TARGETS = new Set(['venue-contact-enrich', 'source-osm-venue']);
 // Intentional retention proposal for current externally deployed workers; no endorsement of the source behavior. These are independently observed
@@ -330,12 +345,143 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     blob: '04afc5a59065a5ec36bd842b0906dcccde27b594',
     digest: '648b9d811613d328bbb816087685ed9e',
   },
+  {
+    version: '99991798781001',
+    path: 'supabase/migrations/99991798781001_cms_web_retry.sql',
+    blob: '0b14e24ff5575b6dea07fb8a87d313e89ee7fa1c',
+    digest: 'd3261dc2f65a7b6eb2a375b15bb854af',
+  },
+  {
+    version: '99991798781002',
+    path: 'supabase/migrations/99991798781002_cms_web_alternatives.sql',
+    blob: '06724acc4a0134555ff3d2f8785a2cccf8f4db82',
+    digest: 'e8d15876ca11a3efad4bc43629fe27e2',
+  },
+  {
+    version: '20270101113019',
+    path: 'supabase/migrations/20270101113019_protect_reviewed_miches_links.sql',
+    blob: '13ca4a6e9d92a74450af9523cbf066dbab4c120b',
+    digest: '1a8914158dc01eb584e1c2d751ec5afc',
+  },
+  {
+    version: '20270101114119',
+    path: 'supabase/migrations/20270101114119_preserve_verified_event_country.sql',
+    blob: 'e97a4ff9167d41daa9ffcbbaa8429826cc044ee4',
+    digest: '04111a8a4f5ae6e6d6e3c83d2c9ba4a2',
+  },
+  {
+    version: '20270101122334',
+    path: 'supabase/migrations/20270101122334_preserve_reviewed_public_restrooms.sql',
+    blob: '6269d3271dc7a17a5e099f43eaa0a9b36c090bfe',
+    digest: 'b8af8cd261406c83a1cdd97423502e6a',
+  },
+  {
+    version: '20270101124236',
+    path: 'supabase/migrations/20270101124236_preserve_reviewed_public_city_links.sql',
+    blob: '07f3136e49579e5b50d2480941f38602472f0cc9',
+    digest: '15f11144842c706a0f752bab1629e7cd',
+  },
+  {
+    version: '20270101125004',
+    path: 'supabase/migrations/20270101125004_extend_verified_public_city_sources.sql',
+    blob: '5f1392ebc1ac27f4d46b4f3ea74dd4db6b833928',
+    digest: 'ab55daf7e17c25c3c61fea97ff4863ab',
+  },
+  {
+    version: '20270101125222',
+    path: 'supabase/migrations/20270101125222_restore_reviewed_restroom_place_id.sql',
+    blob: '8d395b47ea1e1182c4665a503d17ff253aa5effa',
+    digest: '263abce5ec54c8afd843384e05bf6101',
+  },
+  {
+    version: '20270101133145',
+    path: 'supabase/migrations/20270101133145_prevent_archived_partial_coordinate_replays.sql',
+    blob: '00715b91db4556abd953beb0a13099bf87b64e23',
+    digest: '8fda57b067f2ff2c725b74976397baca',
+  },
+  {
+    version: '20270101134126',
+    path: 'supabase/migrations/20270101134126_preserve_verified_locality_corrections.sql',
+    blob: '3ff512a7ea523e2b18174dcea18ddeed5eac8011',
+    digest: 'ea2822973bffcf4af1fa5b584d82a740',
+  },
+  {
+    version: '20270101134331',
+    path: 'supabase/migrations/20270101134331_protect_verified_ensemble_locality.sql',
+    blob: 'edc9e45f2ba6ace3317455fd27461b7faeecf4e5',
+    digest: '4d22550d053037181598e5eae7619cf7',
+  },
+  {
+    version: '20270101135225',
+    path: 'supabase/migrations/20270101135225_recheck_verified_rural_localities.sql',
+    blob: 'e118dd82e19127a689c826ffc804543cd855debb',
+    digest: '062384d35d6586f3dbd4e04ebfb50735',
+  },
+  {
+    version: '20270101140458',
+    path: 'supabase/migrations/20270101140458_prevent_distinct_rest_area_merges.sql',
+    blob: '3f203c853ac99ba4f8b3bd0a5c15e686fbc258d8',
+    digest: '45e0478dd78d3906c1176c2f64884498',
+  },
+  {
+    version: '20270101141300',
+    path: 'supabase/migrations/20270101141300_protect_reviewed_mobile_unit_locations.sql',
+    blob: '6f16e03c9ab73d07780afcf323e1925b7625d431',
+    digest: 'fe254f8c316625f5c08c3febd58036eb',
+  },
+  {
+    version: '20270101142621',
+    path: 'supabase/migrations/20270101142621_guard_reviewed_city_centres.sql',
+    blob: '4032fb08bda6e695744c9c1ca3b3f0e9b0ab2a9a',
+    digest: '22f674bd87346e2f59b1a9267303fdc2',
+  },
+  {
+    version: '20270101152148',
+    path: 'supabase/migrations/20270101152148_protect_corroborated_source_regions.sql',
+    blob: '96969e768781303a924f0b4aeb4ae03fa3765eeb',
+    digest: '038ad915f74d2492b4ddbb15d4ed8c72',
+  },
+  {
+    version: '20270101153151',
+    path: 'supabase/migrations/20270101153151_exclude_archived_nonvenues_from_city_conflicts.sql',
+    blob: '5a1d6938724a5f860f3488efc0967e877dd74159',
+    digest: '86c159ccffe9845199c379eee501a445',
+  },
 ]);
-// No prospective/coupled/compatible exceptions approved. Never accept
+// No scheduled writer or compatible edge exceptions approved. Never accept
 // caller-provided proof/authorization flags.
 const REVIEWED = Object.freeze({
   documentary: REVIEWED_DOCUMENTARY,
-  priorPending: Object.freeze([]),
+  priorPending: Object.freeze([
+    {
+      version: '99991798798060',
+      path: 'supabase/migrations/99991798798060_event_emails_triggers.sql',
+      blob: '7303d77bcdad4c79ecfb432fc2b29889575dedba',
+      digest: 'fa9767ab832a4f79fcac34ddbfeca9a1',
+      scope: 'approved_prior_ordinary_no_schedule',
+    },
+    {
+      version: '99991798799706',
+      path: 'supabase/migrations/99991798799706_venue_memorials_to_landmarks.sql',
+      blob: 'ddf28abf6abf16181800d8de71528c592bdb4c1a',
+      digest: 'a3d458a63628aeb2d555a3f7329d2bb0',
+      scope: 'approved_prior_ordinary_no_schedule',
+    },
+    {
+      version: '99991798803813',
+      path: 'supabase/migrations/99991798803813_landmark_memorial_descriptions.sql',
+      blob: '6c5d71c86bfd79f19133c527d210697229abdb84',
+      digest: 'a1daec3efd3370d40bc34e8714c968af',
+      scope: 'approved_prior_ordinary_no_schedule',
+    },
+    {
+      version: '99991798804925',
+      path: 'supabase/migrations/99991798804925_landmarks_wikipedia_lgbtq_memorials.sql',
+      blob: '9535226ca435eb7a7bc1b67979d64be0d0cc04eb',
+      digest: '18c464f00d336abd0ded878dc2be1066',
+      scope: 'approved_prior_ordinary_no_schedule',
+    },
+  ]),
   compatibleEdges: Object.freeze([]),
 });
 const SHA256 = (bytes) => createHash('sha256').update(bytes).digest('hex');

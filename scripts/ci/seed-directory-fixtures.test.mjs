@@ -154,6 +154,13 @@ test('independent synthetic controls use real admission trigger/RPC and anonymou
       ).rows[0].n,
       4,
     );
+    assert.deepEqual(
+      (await db.query('select city,count(*)::int n from hotels group by city order by city')).rows,
+      [
+        { city: 'Berlin', n: 20 },
+        { city: 'Maspalomas', n: 6 },
+      ],
+    );
     const before = (
       await db.query('select * from api_private.directory_decisions order by kind,entity_id')
     ).rows;

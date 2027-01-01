@@ -3,7 +3,7 @@ import { external, type Item, type Page, verify } from './evidence.ts'
 
 const agent = 'QueerGuide-CMS/1.0 (https://queer.guide)'
 const userAgent = { 'User-Agent': agent }
-const pageUrl = (url: string) => {
+export const pageUrl = (url: string) => {
   const u = external(url)
   if (
     !u ||
@@ -13,7 +13,7 @@ const pageUrl = (url: string) => {
   ) return null
   return u.href
 }
-function field(block: string, key: 'guid' | 'link') {
+function field(block: string, key: 'guid' | 'link' | 'title') {
   const start = block.match(new RegExp('<' + key + '(?:\\s[^>]*)?>', 'i'))
   if (!start || start.index === undefined) return ''
   const tail = block.slice(start.index + start[0].length)
@@ -22,15 +22,25 @@ function field(block: string, key: 'guid' | 'link') {
   return tail.slice(0, end).trim().replace(/^<!\[CDATA\[|\]\]>$/g, '').replaceAll('&amp;', '&').trim()
 }
 // GUID is an identifier, not a URL. Never use enclosure/audio or channel links.
-export function episodePage(xml: string, guid: string) {
+export function episodePage(xml: string, guid: string, name = '') {
   if (!guid || !xml || xml.length > 6_000_000) return null
+  const normalize = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim()
+  const title = normalize(name)
+  const matches: string[] = []
   for (const part of xml.split(/<item(?:\s[^>]*)?>/i).slice(1)) {
     const end = part.search(/<\/item>/i)
     if (end < 0) continue
     const item = part.slice(0, end)
     if (field(item, 'guid') === guid) return pageUrl(field(item, 'link'))
+    if (title.length >= 16 && normalize(field(item, 'title')) === title) matches.push(field(item, 'link'))
   }
-  return null
+  return matches.length === 1 ? pageUrl(matches[0]) : null
+}
+// Buzzsprout omits <link> on some episodes. Resolve numeric identifiers only.
+export function buzzsproutPage(feed: URL, guid: string) {
+  const show = feed.hostname === 'rss.buzzsprout.com' && feed.pathname.match(/^\/(\d{1,12})\.rss$/)
+  const episode = guid.match(/^Buzzsprout-(\d{1,12})$/)
+  return show && episode ? 'https://www.buzzsprout.com/' + show[1] + '/episodes/' + episode[1] : null
 }
 async function encyclopedia(item: Item) {
   const params = new URLSearchParams({
@@ -131,7 +141,10 @@ export async function check(
   try {
     if (item.kind === 'news_articles' && item.feed && item.guid) {
       const url = external(item.feed)
-      if (url) add(episodePage(await feed(url), item.guid))
+      if (url) {
+        const episode = buzzsproutPage(url, item.guid)
+        add(episode ?? episodePage(await feed(url), item.guid, item.name))
+      }
     }
     if ((item.kind === 'unified_tags' || item.kind === 'personalities') && !candidates.size) {
       for (const link of await wiki(item)) add(link)
