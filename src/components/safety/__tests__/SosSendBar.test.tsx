@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import en from '@/i18n/locales/en.json';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 
@@ -16,8 +16,12 @@ const h = vi.hoisted(() => ({
   sendSOS: vi.fn(),
   refetch: vi.fn(),
   recipients: [] as string[],
+  openId: null as string | null,
+  navigate: vi.fn(),
 }));
 
+vi.mock('@/hooks/useSosStatus', () => ({ useOpenSos: () => h.openId }));
+vi.mock('@/hooks/useLocalizedNavigate', () => ({ useLocalizedNavigate: () => h.navigate }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'me' } }) }));
 vi.mock('@/hooks/useUserRelationships', () => ({
   useUserRelationships: () => ({
@@ -71,7 +75,9 @@ beforeEach(() => {
     loaded: true,
     off: [],
     cooldown: 0,
+    openId: null,
   });
+  h.navigate.mockReset();
   h.sendSOS.mockReset();
   h.refetch.mockReset();
 });
@@ -85,6 +91,25 @@ describe('SosSendBar', () => {
     expect(h.sendSOS).not.toHaveBeenCalled();
     await userEvent.click(await screen.findByRole('button', { name: 'Send SOS' }));
     expect(h.sendSOS).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens the page of the SOS after sending, and stays put when it was not sent', async () => {
+    h.sendSOS.mockResolvedValueOnce(null).mockResolvedValueOnce('a1');
+    show();
+    for (const calls of [[], [['/sos/a1']]]) {
+      await userEvent.click(bar());
+      await userEvent.click(await screen.findByRole('button', { name: 'Send SOS' }));
+      await waitFor(() => expect(h.navigate.mock.calls).toEqual(calls));
+    }
+  });
+
+  it('leads back to the open SOS during the wait', () => {
+    Object.assign(h, { cooldown: 272, openId: 'a1' });
+    show();
+    expect(screen.getByRole('link', { name: 'View your open SOS, 4:32' })).toHaveAttribute(
+      'href',
+      '/sos/a1',
+    );
   });
 
   it('counts and names only the friends who are switched on', async () => {
