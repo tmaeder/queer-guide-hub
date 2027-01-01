@@ -44,6 +44,43 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  foursome: '02331e8cc33f024eb488f4a5e8cbf8db32d790994a19098ac0fff978b860e15b',
+  sensualist: '71332c4386ba25802dd29427dc48fc3684428fb90bedb3668bca6cfa94aa6276',
+  'exposure-play': '33cb97e8840ec68b13847f7f6958ff037bdf497e1c2984100a814cf259b47f11',
+  'tunnel-play': 'f1c6fb0a408dfb00c8a2d0b14edb238a3e0cec1a07260378c51c0e72e56f8d31',
+  'freestyle-bondage': '9d2344784ad9245b5ad2a3b66d2f8c38de82661951ab6a0992403fcfc2ac01cc',
+  'common-positions-for-rope-bondage':
+    'd3f744b28d151aae74bfea77de2069a58ba137f1c78d55826cf447d4b582810a',
+  'in-service-to': '2244d309f0f78fce448d1e071cbf4be0638fa6bcc0f735df20aa6702b01311fe',
+  'parental-controls': 'dfca99312b403bbda5096a00d55d81d5a84019bbbd6a4ffb56f20868dbee12ce',
+  hierophilia: '772c2a776f0f482d697695271c4982cb6610a1d19c74c56818a849446b634071',
+  'electro-top': '285a98a5fd1862bacb7d458e90d6afb2b9d9488a4f6e40288d521f86dac93467',
+  'orgasm-control': '2b85864f76f71c75826a743adf48e3ce759ed080c592415e04b311c341a41e33',
+  'rope-dummy': '0cc473defb60aa8046c08f4abcb91918b047c489b956b9ad30b4fa74faa5ba7f',
+  'flow-state': 'c7a5e64f871f5039188a9f75759a7ea76a46f32152a39b85eda2c4802625b234',
+  'lingam-massage': 'db195ea095bea0f9ab3a2d998fb5cc42c19f46d3183260cf837b23b090f3de03',
+  'outdoor-bondage': '68356d2fdf5348795b7f2ec36d8a34dcf7fc9085d01651a64263c284aedb889b',
+  'abrasion-play': '273a5f082e1c983e0a3e3ffa49d437cb90ba7a0d12f8d53263ec997c20560a7a',
+  'edge-play': 'b6ed371e51cda9ed9c665cc9fba877fe7bb6bfc7e529574b7f58e609a9b76bef',
+  edging: 'd2a4a7c2b04502239c1ca29a4bd4de46933b7a3f950754a6f1764215008a06ea',
+  'electro-switch': '4c89a5ac6c266dcec60ca815fca0a1aff55e8d7a30eda7e54e7c315cfefce827',
+  'foot-play': '82a1919566cf521bebe21e8f4ac55089d47364590a66b75fb84e3ff3a0ffab3d',
+  'full-nelson': 'aa66212f5bc0daea402d9eb7612b75bfaba348d4c841d301398928cd78c77553',
+  'hook-suspension': '4420f9de9f7b65168e20af9c48e00b76869911ab93ccfd5c1016096572781609',
+  'knife-play': '5289726c32393b9e825f8d3d1516f56e018d031b25b6a67df8c0100e375da331',
+  'maid-roleplay': '04bea5ba6bfce6627ed1ec1efaf62d268f9b7444d6f2b5ea7261b802a74eb3be',
+  'mummification-bondage': 'e973c74ea54edf8bdfcb1f26772d8ff0726c071f72db4edad8fbf2c8db231aca',
+  pearling: '5d6a4395d08074d57a15e5241afeb57a1e4e61b23aaaf0610c574fafec438174',
+  'pig-play': '941d873bdfd5d277d5a23b70ae85a62e15cd80ae6c4d23fc3d455a8db9d984f2',
+  queening: 'ee7ec4c0bb9bfdad20ac95cdf67f0d2ee69004df85f059ce2aa672823d9c3aea',
+  'self-bondage': '2aa53df7d009982951280eff4ab1fc5acb2700b09c9a509da4ed430c8249d619',
+  'self-suspension': 'f15263bbda0e7bd51bf131dfc8c741d8373beb573e5476a22e31fc1afac36bee',
+  sexercise: 'dab6594ccab7be23aa6af17b44b53104c95ddbb47b72271a2affd35b2cf53979',
+  'soft-kink': 'f2813f2c2f1221c8e2413fa40f7f245eefaea91baa0b8b102804764a60589647',
+  'strip-rock-paper-scissors': '155ad230fa96b2cc865ea3819615091f78110093fb0975943d1c4306908d0d77',
+  threesome: '8525255b10f50b85a2cca57d4ec8706072462715bbb3f25f1c9b96d86fa11aa3',
+  'wrapped-bondage': 'a6e7e610ecaa61c671c6405e74100ed62c830db45ec866988a1f5a49b43dc0b0',
+  'yoni-massage': '9ee827f7b73d32ebfc3f501c0a2708c7561ce75ae2fe080dc692bf951fe02777',
   host: 'dfb43bd7d99f9b8c9068139a966f4c74efda8d82f025c285d6ec40dc03ba3fae',
   pack: '5b07d4572e9c6b375d8e5488703e1e7ecfe637d399d10b7f91f6f4cb907a4ece',
   dominance: '1884fc4f269ace27b19c8c02949a302278dd94254995a759fa40b2e102dd7741',
@@ -1265,7 +1302,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 673 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 709 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
