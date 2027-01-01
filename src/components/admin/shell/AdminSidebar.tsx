@@ -285,7 +285,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
         aria-current={item.route === currentRoute ? 'page' : undefined}
         className={cn(
           'rounded-element mx-2 mb-1 min-h-10 py-1.5 inline-flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring w-[calc(100%-16px)] no-underline',
-          collapsed ? 'justify-center' : 'pl-2 pr-8',
+          collapsed ? 'justify-center' : 'pl-2 pr-8 gap-1.5',
           standalone && 'font-bold',
           active
             ? 'bg-foreground text-background font-semibold'
@@ -298,7 +298,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
         <AdminBullet item={item} section={section} size={28} />
         {!collapsed && (
           <>
-            <span className="flex-1 text-left text-sm truncate">{item.label}</span>
+            <span className="flex-1 text-left text-sm whitespace-normal break-words leading-tight">{item.label}</span>
             {item.showCount !== false &&
               (countsLoading && count === undefined ? (
                 <Skeleton
@@ -430,7 +430,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                   </button>
                 </CollapsibleTrigger>
                 <CollapsibleContent>
-                  <div className="ml-4 border-l border-border-hairline">
+                  <div className="ml-2 border-l border-border-hairline">
                     {groupItems.map((item) => (
                       <NavRow key={item.id} item={item} />
                     ))}

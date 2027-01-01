@@ -42,7 +42,6 @@ import { toast } from 'sonner';
 import type { FieldGroup, WorkflowState } from '@/types/cms';
 import { resolvePublication } from '@/lib/cms/publication';
 import type { EditorQueue } from '@/components/admin/shell/AdminShell';
-import { brandColors } from '@/theme/brandColors';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
@@ -51,7 +50,7 @@ import {
   AccordionTrigger,
   AccordionContent,
 } from '@/components/ui/accordion';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { KnowledgeEditorialPanel } from './KnowledgeEditorialPanel';
 import { PersonalityManualReceipts } from './PersonalityManualReceipts';
@@ -69,19 +68,6 @@ const fieldGroupIcons: Record<FieldGroup, React.ElementType> = {
   lgbtq: Heart,
   external: ExternalLink,
   relationships: List,
-};
-
-/** Map field groups to dot colors */
-const fieldGroupColors: Record<FieldGroup, string> = {
-  basic: 'hsl(var(--muted-foreground))',
-  details: brandColors.main,
-  location: 'hsl(var(--foreground))',
-  media: 'hsl(var(--foreground) / 0.55)',
-  seo: 'hsl(var(--muted-foreground))',
-  settings: 'hsl(var(--muted-foreground))',
-  lgbtq: 'hsl(var(--foreground))',
-  external: 'hsl(var(--muted-foreground))',
-  relationships: 'hsl(var(--muted-foreground))',
 };
 
 interface CMSEditorLayoutProps {
@@ -124,6 +110,7 @@ export function CMSEditorLayout(props: CMSEditorLayoutProps) {
   return (
     <CMSEditorBody
       {...props}
+      sourceType={props.contentType}
       key={`${legacy ? 'organizations' : props.contentType}:${organisationId ?? props.itemId ?? 'new'}:${legacy ? (props.itemId ?? 'new') : ''}`}
       contentType={legacy ? 'organizations' : editorContentType}
       itemId={legacy ? organisationId : props.itemId}
@@ -156,6 +143,7 @@ export function CMSEditorLayout(props: CMSEditorLayoutProps) {
 }
 
 function CMSEditorBody({
+  sourceType,
   contentType,
   itemId,
   queue,
@@ -164,7 +152,7 @@ function CMSEditorBody({
   onSaved,
   initialValues,
   legacyLocationId,
-}: CMSEditorLayoutProps) {
+}: CMSEditorLayoutProps & { sourceType: string }) {
   const config = getContentType(contentType);
   const [params, setParams] = useSearchParams();
   const { isAdmin, isModerator, loading: reviewRolesLoading } = useAdminRoles();
@@ -445,6 +433,8 @@ function CMSEditorBody({
         <EditorHeader
           reviewMode={editorialActive}
           contentType={config}
+          sourceType={sourceType}
+          crmId={isAdmin && contentType === 'organizations' ? itemId : null}
           state={state}
           publication={publication}
           onSave={handleSave}
@@ -477,15 +467,6 @@ function CMSEditorBody({
               )}
             </AlertDescription>
           </Alert>
-        )}
-        {isAdmin && contentType === 'organizations' && itemId && (
-          <div className="flex justify-end border-b border-border bg-background px-4 py-1">
-            <Button asChild variant="ghost" size="sm">
-              <Link to={`/admin/postfach?view=crm&org=${encodeURIComponent(itemId)}`}>
-                CRM relationship
-              </Link>
-            </Button>
-          </div>
         )}
 
         {/* ── Progress bar ─────────────────────────────────────── */}
@@ -524,10 +505,9 @@ function CMSEditorBody({
               value={editorialActive ? 'editorial' : state.activeGroup}
               onValueChange={selectEditorTab}
             >
-              <TabsList className="border-b border-border min-h-12 bg-card w-full justify-start flex-nowrap overflow-x-auto">
+              <TabsList className="h-auto w-full flex-wrap gap-1 overflow-visible">
                 {fieldGroups.map((group) => {
                   const GroupIcon = fieldGroupIcons[group];
-                  const dotColor = fieldGroupColors[group];
                   // The badge used to count FIELDS, which reads like work to do
                   // and is not. It now only appears when a field in this tab
                   // failed validation, i.e. when it is actionable.
@@ -544,10 +524,10 @@ function CMSEditorBody({
                       // Stable hook for tests: tab labels are per-type task
                       // names and change; the group key does not.
                       data-field-group={group}
-                      className="min-h-12 shrink-0 normal-case font-medium text-sm gap-1.5 px-4"
+                      className="h-auto min-h-11 max-w-full whitespace-normal gap-1.5 px-2"
                     >
                       <GroupIcon
-                        style={{ width: 15, height: 15, color: dotColor }}
+                        size={16}
                         className="shrink-0"
                         aria-hidden
                       />
@@ -570,7 +550,7 @@ function CMSEditorBody({
                 {supportsEditorial && state.itemId && (
                   <TabsTrigger
                     value="editorial"
-                    className="min-h-12 shrink-0 px-4 text-sm font-medium"
+                    className="h-auto min-h-11 px-2"
                   >
                     Editorial review
                   </TabsTrigger>
