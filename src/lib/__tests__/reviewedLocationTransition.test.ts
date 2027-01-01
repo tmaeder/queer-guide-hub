@@ -14,7 +14,7 @@ it('preserves only reviewed location transitions on matching service imports', a
       create table review_queue(entity_id uuid,entity_type text,status text,review_type text,details jsonb);
       create table hotels(id uuid,city_id uuid,city text,state text,postal_code text,address text,
         latitude numeric,longitude numeric,data_source text,safety_gated boolean,duplicate_of_id uuid);
-      create table venues(like hotels,city_place_id bigint,organization_id uuid,city_raw text,timezone text,country_id uuid,gated_location_private boolean);
+      create table venues(like hotels,review_status text,city_place_id bigint,organization_id uuid,city_raw text,timezone text,country_id uuid,gated_location_private boolean);
       create table venue_sources(id uuid,venue_id uuid,source_slug text,is_primary boolean,payload_hash text);
       grant select,update on venues,venue_sources to service_role;
       create table organizations(like hotels,primary_venue_id uuid,city_raw text);
@@ -138,6 +138,33 @@ it('preserves only reviewed location transitions on matching service imports', a
       update venues set city_place_id=2;
     `);
     expect((await db.query(place)).rows).toEqual([{ place: 2 }, { place: 2 }]);
+    await db.exec('reset role');
+    await db.exec(
+      readFileSync(
+        'supabase/migrations/20270101133145_prevent_archived_partial_coordinate_replays.sql',
+        'utf8',
+      ),
+    );
+    await db.exec(`
+      update venues set data_source='unknown',review_status='archived';
+      update venue_sources set source_slug='unknown' where is_primary;
+      insert into review_queue select id,'venue','resolved','city_link_conflict',
+        jsonb_build_object('verified_sources',(
+          select md5(jsonb_agg(jsonb_build_array(s.id,s.source_slug,s.is_primary,s.payload_hash) order by s.id)::text)
+          from venue_sources s where s.venue_id=v.id),
+          'verified_transitions',jsonb_build_array(
+            api_private.reviewed_location_key('venues',to_jsonb(v)) || ':' ||
+            api_private.reviewed_location_key('venues',to_jsonb(v)||'{"latitude":39,"longitude":-86}'::jsonb)))
+        from venues v;
+      set role service_role;
+      update venues set latitude=39,longitude=-86;
+    `);
+    const pins = 'select count(latitude)::int as n from venues';
+    expect((await db.query(pins)).rows).toEqual([{ n: 0 }]);
+    await db.exec(`
+      update venues set latitude=39,longitude=-86,review_status='approved' where city_place_id=2;
+    `);
+    expect((await db.query(pins)).rows).toEqual([{ n: 2 }]);
   } finally {
     await db.close();
   }
