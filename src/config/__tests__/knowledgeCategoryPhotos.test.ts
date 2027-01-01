@@ -44,6 +44,57 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  cover: '4aa8596efc4dd901d57b2f3f92522c08ca5f607e37a09e1a02b5a52db953f8a6',
+  kocek: 'c524afcfa1343790921fbb3735aeb532495777c874e672784d0e70875f919398',
+  'lgbtq-conservatism': '99cc976c71cb83965c3fa632c7264ba2852684ae2c55936cfb1a0abd5da9d833',
+  acault: '2f19a52a8506c3666d52272dc756504f332d40695ef8ec6dba819c02517c8f79',
+  'non-binary-terms-of-endearment':
+    '71366ce4e089f4e5513335378edc3625fb8fd869afd1b8527e8617db3187b227',
+  'double-penetration': 'bf8f75106537761596680872c508e86eb957e9150cea4b313200dab703368ee5',
+  'pay-for-play': '93f6aee326f17f0ea5219bb03e9a8c0d843d1683fcb36d89e55d80dfe8ce7733',
+  'bystander-intervention': '378ee1680bcb9998fe9e9f1dae26192914b14ec10b7e7fcd2b463614cbe6a788',
+  cub: '7a380e3e1644bf738b7789da3a00ea66223e8c0a85ae9d8aa06e8cb1f730283a',
+  'dissociative-identity-disorder-did':
+    '2e95efb7b8a60447e47bd288cc933f36fb522b6e5a9348f456f51694193c6eef',
+  'fluid-bonding': '6a2bec26b656ec7070690d84ee3e30ff00ed01d6d90eb0df3a0fb8fa5baa181c',
+  'gender-incongruence': 'c8448632cc313cce2e07a85c1cc585e9d8d44a38eebafa310d8ebfcaf690491e',
+  'jack-and-jill-party': 'a784e916ba9327daf694ac6cb17fb4334f9570a8802f89b5a426a0779c6c0a5c',
+  'john-willie': '6d163b7d4c2c41ef28c5ae234ab23ad676b9d73d20ddd53147b24c0e2f09a6b4',
+  'masturbation-party': 'c4df7215cd1c150fead511fd4a74e5bf556c75ac15c6d7b9c4d142e10e60e602',
+  mukhannath: 'ec5045d68731ae465666413ac7a96abe42995120c73a07e8e6c46d3f4f03329e',
+  ommer: 'c6e2c0a64d0f119b00a53f599de5590198f8158f5d611405199d1b40ac13ee82',
+  'papa-bear': '881cbd7250d337495b94fb2c848e07ea21170f8cb8a2d11fb0f79eb447b2494e',
+  pig: 'f56f4ad7abd1f11d05a93c1cb7d2d3da5f3df233070b279176a0d781d1296fe3',
+  pornography: '630a81c0f4dbd4ced391dcb3d86b3d7dea3fed06b666f30a6373b398a5e3b54a',
+  safer: '51310014231b93e24a9bec0bdb40182c1305b8308a0b46d6a440202d279dbfee',
+  schizophrenia: '9993004afb5d77ff8a71f940cb0fad3c5e389ab5b355fbe0e38699e74875beef',
+  scissoring: '842e967e2c5fd16c21121fe6556c6ed02d65d0a5ec22599fe1a120992b516003',
+  'sexual-positions': '04a80e81bbc24df39d765e0b0b8618a59b49eb03a2e91bc299c01a9fc0d73026',
+  'side-piece': '36c631d9a057926336409e4a7732246659d32e2340069ad5fce7fc93eca8cbdb',
+  'silicone-injection': '6cdf5f0f391d12edc112281012f85e129a21bf12269c071015cd2492b3b4d882',
+  sister: '3d53f9a4867ac1e6328645a396b1f947be25e193af5c44a7efa51c07435334a5',
+  squick: '8d843a416b48c8f3677537995ceae01e8615c1f6ac538fd9474e2c3407efbc4b',
+  'survival-sex': '9ecdf8bc13da391b9a321a52eecf05a983f432736f35385d0f32534137ace598',
+  'victorian-pornography': '95fa88eaa4aafd5b365a198dff8f0ee8756ef998df0c49f1245e3459bfab8f1c',
+  'women-who-have-sex-with-women':
+    '7d57011d766cd500adbe8b7162a800df894640dfd955a3fd558576e0bb575ad1',
+  etodesnitazene: '76bea2fe35cd1e17d67c21063f324576f17e4a959b684ff76ea1069355f62e73',
+  'para-chlorofentanyl': '52d27a454e90e5eb07f5b2e87010e87ac074efeca2e4b905e81285319e984794',
+  'cumyl-4cn-binaca': '19ae684b16eca3ed43bd2e571e9a2c9ab6c7f82caf15c3a8ce1a9326018a4ba0',
+  'adb-binaca': '8433ad188666416b97d4bf9715be6ea96b2c38dba3bc3a2717e9fb70a6662c32',
+  '5-meo-dibf': 'cd63b35f2c68a2cbe5435e857483a3cd89e5392406326baf1cb81b3d922c9221',
+  hexedrone: '21da7b58f10eefcf2d8ea8f33854d7fd5713dcd0994b043260a8468f6fecd0c5',
+  'sexual-arousal': 'daa34335de1787b405933dcacb6fa6346d45492d7efa6e530a41b749cd68e266',
+  'swingers-party': '743c74efb0b1e3b4baa3db153734b9732f11b4c8c1dc34e0ad7e5a3669b6b580',
+  'muscle-bear': '499177d25e9860043546e068b118048093e7c52256d2e8ec0303cc9d40bc373d',
+  '3-fea': '65a7633fb28dd4f0054e2c1f5edc2ad5036e147491321901b9223753536f9c19',
+  'cyclopentyl-fentanyl': '2c86703f4aa01134ca0c2c273df090e6293b49afa61c1ffea15a0817b5e45a07',
+  '5f-mdmb-pinaca': '8bfd7ea09a7df43749104ffe83df7de5e198166613ecdf6004e30f03fa4a5f90',
+  '5f-mdmb-binaca': 'c1de536d13e7819846a93153ab3f64756aae762472639ca02e671ee644a56678',
+  'thj-018': '5e8d6f5744e94427b9aaccb972451dd5904cbc36ddcb3c59d9a85830647b6e61',
+  tamer: 'fa8e8c09d6929c734ccaae097e4bf1e900a2729ec4bc9c196d47cf762c4fc08a',
+  'delayed-ejaculation': '6c9c79d0607d6e44b379196c7cfb2866a1785ce2161ae367f5860cc942496d2a',
+  'wet-walk': '9b3b6582aa1aebf107c3a670100a818ef57d79cf82ae5ec448af8bc6018b365b',
   '2-fa': '33321c38c452c8a4ba5b7febecf90c6f0693652873db259c5678468068157379',
   pmma: '616e123fb6318958c4b7d904c38d58b17af3a3c027b085fcca5af9ab41032ee6',
   'jwh-359': '78c77c079c45c32714f89ba57db9188ccc4845fd98632563dd71941906606ea4',
@@ -2093,7 +2144,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 1477 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 1525 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
