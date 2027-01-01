@@ -9,6 +9,10 @@
  * `topics` are hotline topic slugs from the `help` CMS page; a situation shows
  * the lines tagged with any of them. `external` services are international and
  * were checked by hand; add one only with a URL you have opened.
+ *
+ * The strings here are English fallbacks. Every one also has a key under
+ * `help.need` / `help.need_links` in each locale file; changing one here means
+ * changing it there (situationsI18n.test.ts checks this).
  */
 
 import {
@@ -66,7 +70,7 @@ export const SITUATIONS: Situation[] = [
     hint: 'PEP, testing, treatment',
     icon: Stethoscope,
     urgent:
-      'If you may have been exposed to HIV, PEP has to start within 72 hours — the sooner the better. Go to an emergency department or sexual health clinic now.',
+      'If you may have been exposed to HIV, PEP has to start within 72 hours, and the sooner the better. Go to an emergency department or sexual health clinic now.',
     steps: [
       'Say “I need PEP” at the emergency department or sexual health clinic. It is a 28-day course of pills.',
       'Get tested for HIV and other STIs. Some infections only show up on a test weeks later, so you may be asked to come back.',

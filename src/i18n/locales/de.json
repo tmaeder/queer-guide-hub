@@ -2339,7 +2339,119 @@
     "unkeep": "Nicht mehr merken",
     "visit_site": "Website öffnen",
     "website": "Website",
-    "see_all_lines": "Alle Leitungen anzeigen"
+    "see_all_lines": "Alle Leitungen anzeigen",
+    "need_title": "Was ist passiert?",
+    "need_steps": "Was du tun kannst",
+    "need_services": "Dienste, die helfen können",
+    "need_read": "Mehr dazu",
+    "need_lines": "Nummern, die helfen können",
+    "need_no_lines": "Für dieses Land haben wir dazu noch keine Nummer im Verzeichnis. Die LGBTQ+-Angebote unten können dir Stellen vor Ort nennen.",
+    "countryTitle": "LGBTQ+-Krisentelefone: {{place}}",
+    "countryTitleIn": "{{country}}",
+    "countryTitleInt": "weltweit",
+    "safety_plan_download": "Plan herunterladen (PDF)",
+    "safety_plan_link_original": "Original von Stanley-Brown",
+    "need": {
+      "crisis": {
+        "label": "Psyche & Krise",
+        "hint": "Jetzt mit jemandem reden"
+      },
+      "sti": {
+        "label": "STI- & HIV-Risiko",
+        "hint": "PEP, Tests, Behandlung",
+        "urgent": "Wenn du möglicherweise Kontakt mit HIV hattest: Eine PEP muss innerhalb von 72 Stunden beginnen – je früher, desto besser. Geh jetzt in eine Notaufnahme oder zu einer Anlaufstelle für sexuelle Gesundheit.",
+        "step_1": "Sag in der Notaufnahme oder der Anlaufstelle für sexuelle Gesundheit: „Ich brauche eine PEP.“ Das ist eine 28-tägige Behandlung mit Tabletten.",
+        "step_2": "Lass dich auf HIV und andere STI testen. Manche Infektionen sind erst Wochen später nachweisbar, deshalb musst du vielleicht noch einmal kommen.",
+        "step_3": "Die meisten STI sind behandelbar, und viele Anlaufstellen testen kostenlos und anonym.",
+        "step_4": "Benutze Kondome oder verzichte auf Sex, bis du die Ergebnisse hast. Ist ein Test positiv, sag deinen letzten Sexpartner*innen Bescheid."
+      },
+      "pregnancy": {
+        "label": "Ungewollte Schwangerschaft",
+        "hint": "Notfallverhütung, Möglichkeiten",
+        "urgent": "Notfallverhütung wirkt umso besser, je früher du sie anwendest: Levonorgestrel-Pillen innerhalb von 3 Tagen (72 Stunden), Ulipristal-Pillen innerhalb von 5 Tagen, eine Kupferspirale innerhalb von 5 Tagen.",
+        "step_1": "In Apotheken bekommst du Notfallverhütung, oft ohne Rezept. Eine Kupferspirale kann in einer Arztpraxis oder einer Anlaufstelle für sexuelle Gesundheit eingesetzt werden.",
+        "step_2": "Alle Menschen mit Gebärmutter können schwanger werden, auch trans Männer und nichtbinäre Menschen, auch während einer Testosteronbehandlung.",
+        "step_3": "Wenn du schon schwanger bist, kannst du in einer Praxis oder Beratungsstelle ohne Druck über alle Möglichkeiten sprechen.",
+        "step_4": "Die Gesetze zum Schwangerschaftsabbruch sind je nach Land sehr verschieden. Informiere dich vor einer Reise und nutze Angebote, die dir sagen, was an deinem Ort legal ist.",
+        "service_1": "Informationen zum Schwangerschaftsabbruch und Telemedizin, in vielen Sprachen"
+      },
+      "sexual-assault": {
+        "label": "Vergewaltigung & sexualisierte Gewalt",
+        "hint": "Medizinische Hilfe, du entscheidest",
+        "urgent": "Wenn du in Gefahr bist, wähle die Notrufnummer oben. Medizinische Hilfe innerhalb von 72 Stunden kann eine HIV-Infektion (PEP) und eine Schwangerschaft (Notfallverhütung) verhindern.",
+        "step_1": "Es war nicht deine Schuld, egal, was davor oder währenddessen passiert ist.",
+        "step_2": "Du kannst medizinische Hilfe bekommen, ohne Anzeige zu erstatten. Ob du anzeigst, entscheidest du, jetzt oder später.",
+        "step_3": "Falls du vielleicht Anzeige erstatten willst: Spuren lassen sich am besten innerhalb von 72 Stunden sichern. Wasch dich möglichst nicht, wechsle nicht die Kleidung und bewahre das Getragene in einer Papiertüte auf. Auch wenn du das schon getan hast, bekommst du Hilfe.",
+        "step_4": "Wenn du glaubst, dass dir jemand Drogen oder K.-o.-Tropfen gegeben hat, bitte so schnell wie möglich um einen Urintest.",
+        "step_5": "Eine Fachberatungsstelle für sexualisierte Gewalt kann dich begleiten, in die Klinik oder zur Polizei."
+      },
+      "violence": {
+        "label": "Gewalt & Hasskriminalität",
+        "hint": "Angriffe, Drohungen, Gewalt zu Hause",
+        "urgent": "Wenn du gerade in Gefahr bist, wähle die Notrufnummer oben.",
+        "step_1": "Bring dich zuerst in Sicherheit und lass Verletzungen behandeln.",
+        "step_2": "Schreib auf, was passiert ist, solange du dich erinnerst: Datum, Uhrzeit, Ort, was gesagt wurde, wer es gesehen hat.",
+        "step_3": "Bewahre Beweise auf: Fotos von Verletzungen und Schäden, Screenshots von Nachrichten, Namen von Zeug*innen.",
+        "step_4": "Du kannst Anzeige bei der Polizei erstatten oder den Vorfall vielerorts einer LGBTQ+-Organisation melden, die ihn anonym für dich weitergibt.",
+        "step_5": "Wenn die Gewalt zu Hause passiert, kann dir eine Beratungsstelle für häusliche Gewalt helfen, sicher zu gehen."
+      },
+      "legal": {
+        "label": "Rechtliche Hilfe",
+        "hint": "Diskriminierung, Polizei, deine Rechte",
+        "step_1": "Prüfe die Rechtslage dort, wo du bist, und dort, wo du hinwillst.",
+        "step_2": "Dokumentiere alles, was passiert ist: Briefe, E-Mails, Daten und Namen.",
+        "step_3": "In vielen Ländern gibt es kostenlose Rechtsberatung bei LGBTQ+-Organisationen, Law Clinics oder Ombudsstellen.",
+        "step_4": "Bei einer Festnahme kannst du in der Regel anwaltlichen Beistand verlangen und musst dich ohne ihn nicht äußern."
+      },
+      "asylum": {
+        "label": "Asyl & Ausreise",
+        "hint": "Verfolgung, Umzug, Schutz",
+        "step_1": "Verfolgung wegen deiner sexuellen Orientierung oder Geschlechtsidentität ist nach den UNHCR-Richtlinien ein anerkannter Asylgrund.",
+        "step_2": "Stell den Asylantrag so früh wie möglich nach der Ankunft. Verzögerungen können dir nachteilig ausgelegt werden.",
+        "step_3": "Hol dir vor der Asylanhörung rechtlichen Rat und sag die Wahrheit, auch wenn es schwerfällt.",
+        "step_4": "Wenn es nicht sicher ist, Nachrichten oder Fotos auf deinem Handy zu behalten, bewahre eine Kopie an einem anderen Ort auf.",
+        "service_1": "Hilft LGBTQI+-Menschen, staatlicher Gewalt zu entkommen",
+        "service_2": "Unterstützung für LGBTIQ-Geflüchtete und Asylsuchende",
+        "service_3": "Asylinformationen für einzelne Länder"
+      },
+      "trans-health": {
+        "label": "Trans Gesundheit",
+        "hint": "Hormone, Versorgung, Praxen finden",
+        "step_1": "Wenn du deine Hormone nicht bekommst, frag in einer Arztpraxis oder Apotheke nach einem Überbrückungsrezept, statt abrupt abzusetzen.",
+        "step_2": "Hormone aus unkontrollierten Quellen bergen echte Risiken. Wenn du sie nimmst, lass deine Werte im Blut kontrollieren.",
+        "step_3": "Trans Selbstorganisationen führen oft Listen mit Praxen, die trans Menschen gut behandeln.",
+        "step_4": "Du kannst eine Vertrauensperson zu Terminen mitbringen."
+      },
+      "drugs": {
+        "label": "Drogen & Chemsex",
+        "hint": "Überdosis, Safer Use, Unterstützung",
+        "urgent": "Wenn jemand nicht aufwacht, auffällig atmet oder blau anläuft: Wähle den Notruf, bring die Person in die stabile Seitenlage und bleib bei ihr.",
+        "step_1": "Sag dem Rettungsdienst, was genommen wurde. Er ist da, um zu helfen, und diese Information rettet Leben.",
+        "step_2": "Misch G (GHB/GBL) nie mit Alkohol und lass mindestens 2 Stunden zwischen den Dosen.",
+        "step_3": "Falls Opioide im Spiel sein könnten: Naloxon hebt eine Überdosis auf. Benutze es, wenn du es hast.",
+        "step_4": "Beim Drug-Checking wird deine Substanz getestet, bevor du sie nimmst.",
+        "step_5": "Wenn du Chemsex nicht mehr im Griff hast, helfen dir Chemsex-Beratungsstellen, ohne dich zu verurteilen."
+      }
+    },
+    "need_links": {
+      "sti-testing": "STI-Tests",
+      "emergency-contraception": "Notfallverhütung",
+      "morning-after-pill": "Pille danach",
+      "pregnancy": "Schwangerschaft",
+      "sexual-assault": "Sexualisierte Gewalt",
+      "spiking": "K.-o.-Tropfen",
+      "consent": "Konsens",
+      "hate-crimes": "Hassverbrechen",
+      "intimate-partner-violence": "Gewalt in Paarbeziehungen",
+      "domestic-violence": "Häusliche Gewalt",
+      "rights-by-country": "Rechte nach Land",
+      "asylum": "Asyl",
+      "gender-affirming-care": "Geschlechtsangleichende Versorgung",
+      "overdose": "Überdosis",
+      "naloxone": "Naloxon",
+      "drug-checking": "Drug-Checking",
+      "harm-reduction": "Schadensminderung"
+    }
   },
   "auth": {
     "welcome": "Willkommen!",
