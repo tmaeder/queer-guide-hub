@@ -51,13 +51,12 @@ import {
   CONTROL_QUERY,
   OVERPASS_ENDPOINTS,
   RETRYABLE_PROBE_VERDICTS,
-  buildBatchAroundQuery,
-  elementsNear,
   classifyOverpassResponse,
   isPlanetControlResult,
   pickMatchingElement,
   type OverpassElement,
 } from '../_shared/overpass.ts'
+import { buildBatchAroundQuery, elementsNear } from './batchQuery.ts'
 import { decideField, VENUE_FIELDS } from '../_shared/venue-consensus.ts'
 import { resolveContradictions } from '../_shared/accessibility-vocab.ts'
 import { loadReviewQueueGuard } from '../_shared/review-queue-guard.ts'
