@@ -500,8 +500,8 @@ const docBase = {
     throw Error('documentary SQL must not be read as pending');
   },
 };
-test('actual mandatory 39-entry observed historical package passes exact original receipts, no pending execution', () => {
-  assert.equal(docs.length, 39);
+test('actual mandatory 42-entry observed historical package passes exact original receipts, no pending execution', () => {
+  assert.equal(docs.length, 42);
   assert.deepEqual(planMigrations(docBase), { ok: true, reason: 'aligned', pending: [] });
 });
 test('every missing native or local historical receipt fails closed including both absent', () => {
@@ -991,7 +991,7 @@ test('all eight externally applied originals retained but none may become a pend
 });
 test('reviewed location migrations cannot be replayed under another version', () => {
   const locations = docs.filter((r) => r.version.startsWith('20270101'));
-  assert.equal(locations.length, 15);
+  assert.equal(locations.length, 18);
   for (const { blob } of locations) {
     const copy = file('99991798810001', 'unexpected_replay', blob);
     assert.equal(
