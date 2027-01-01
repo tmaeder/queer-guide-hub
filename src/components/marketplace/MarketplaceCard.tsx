@@ -1,6 +1,7 @@
 import { useMarketplaceTaxonomy } from '@/hooks/useMarketplaceTaxonomy';
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useMarketplaceLabels } from './useMarketplaceLabels';
 // `Card`, NOT `MotionCard`. MotionCard is a borderless tinted plate that
 // hover-tints (`hover:bg-muted/40`), and this card is ALSO wrapped in
 // CardHoverEffect, which casts `.card-lift`. So every marketplace card filled
@@ -19,7 +20,7 @@ import type { EntityImageAsset } from '@/hooks/useEntityImageAssets';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useFxRates } from '@/hooks/useFxRates';
 import { isAdultListing } from '@/hooks/useAdultContent';
-import { brandSlug, departmentLabel, departmentOf } from '@/lib/marketplaceTaxonomy';
+import { brandSlug, departmentOf } from '@/lib/marketplaceTaxonomy';
 import { fineIcon } from '@/lib/marketplaceCategoryMeta';
 import { StationBadge } from '@/components/ui/StationBadge';
 import type { MarketplaceSurface } from '@/lib/affiliate/marketplace';
@@ -125,6 +126,7 @@ function MarketplaceCardImpl({
   useMarketplaceTaxonomy();
 
   const { t, i18n } = useTranslation();
+  const labels = useMarketplaceLabels();
   const { currency } = useCurrency();
   const { data: rates } = useFxRates();
   // Second image mounts only after first hover — 24 cards per page must
@@ -327,7 +329,7 @@ function MarketplaceCardImpl({
               </>
             ) : null}
             <span className="inline-flex min-h-0 max-w-full items-center truncate rounded-element bg-muted px-2 py-1">
-              {departmentLabel(listing.department ?? departmentOf(listing.subcategory_slug))}
+              {labels.department(listing.department ?? departmentOf(listing.subcategory_slug))}
             </span>
           </div>
 
@@ -395,6 +397,7 @@ function RowBody({
   queerOwned: boolean;
 }) {
   const { t, i18n } = useTranslation();
+  const labels = useMarketplaceLabels();
   // The row variant is its own component and does not see the grid variant's
   // local — resolve the title here too rather than threading a prop.
   const title = localizedField(listing.title, listing.title_i18n as I18nMap, i18n.language);
@@ -416,7 +419,7 @@ function RowBody({
           </span>
         ) : null}
         <span className="inline-flex min-h-0 max-w-full items-center truncate rounded-element bg-muted px-2 py-1">
-          {departmentLabel(listing.department ?? departmentOf(listing.subcategory_slug))}
+          {labels.department(listing.department ?? departmentOf(listing.subcategory_slug))}
         </span>
       </div>
       <h3 className="text-title font-bold leading-snug line-clamp-2">
