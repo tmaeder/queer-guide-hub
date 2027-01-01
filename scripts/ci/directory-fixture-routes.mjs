@@ -1,6 +1,7 @@
 import { assertLocalTestEnvironment } from './local-test-backend.mjs';
 
 const routes = Object.freeze({
+  '/hotels/hotel-ritual-maspalomas-243907': '/hotels/ci-hotel-01',
   '/venues/scum-and-villainy-cantina': '/venues/ci-venue-rich',
   '/venues/lehighton': '/venues/ci-venue-sparse',
   '/venues/demask': '/venues/ci-venue-dual',
@@ -14,6 +15,7 @@ const routes = Object.freeze({
   '/marketplace/merchants/supergayunderwear.com': '/marketplace/merchants/dual.example.invalid',
 });
 const names = Object.freeze({
+  Maspalomas: 'Berlin',
   'Scum & Villainy': 'CI Rich Venue',
   Lehighton: 'CI Sparse Venue',
   DeMask: 'CI Dual Organization',
