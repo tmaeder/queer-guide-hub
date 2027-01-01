@@ -30,6 +30,15 @@ const panels = [
     ),
   },
   {
+    key: 'stamps',
+    label: 'Stamped locations',
+    component: lazy(() =>
+      import('@/components/admin/LocationStampReportPanel').then((m) => ({
+        default: m.LocationStampReportPanel,
+      })),
+    ),
+  },
+  {
     key: 'villages',
     label: 'Queer villages',
     component: lazy(() =>
@@ -60,7 +69,9 @@ const panels = [
     key: 'links',
     label: 'Content links',
     component: lazy(() =>
-      import('@/components/admin/ContentLinkHealthPanel').then((m) => ({ default: m.ContentLinkHealthPanel })),
+      import('@/components/admin/ContentLinkHealthPanel').then((m) => ({
+        default: m.ContentLinkHealthPanel,
+      })),
     ),
   },
   {

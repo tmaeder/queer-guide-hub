@@ -1057,8 +1057,8 @@
       "placesCount_other": "{{count}} luoghi",
       "daysPlanned_one": "{{count}} giorno pianificato",
       "daysPlanned_other": "{{count}} giorni pianificati",
-      "travelBuddies": "[IT] Let travellers heading to {{city}} find you",
-      "travelBuddiesNoCity": "[IT] Let other travellers on this trip find you",
+      "travelBuddies": "Fatti trovare da chi viaggia verso {{city}}",
+      "travelBuddiesNoCity": "Fatti trovare da chi fa questo stesso viaggio",
       "saveOfflineAria": "Salva il viaggio per l’uso offline",
       "savedOffline": "Salvato per l’uso offline",
       "savedOfflineDescription": "Apri Oggi per consultare l’itinerario e le prenotazioni offline.",
@@ -1959,8 +1959,8 @@
     },
     "inbox": {
       "openThread": "Rivedi in chat",
-      "forwardHint": "[IT] Forward Booking.com, Airbnb or airline confirmations to {{address}} — they appear in your Travel Inbox, ready to add to a trip. Or paste one here to add it straight to this trip.",
-      "forwardHintNoAddress": "[IT] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip.",
+      "forwardHint": "Inoltra le conferme di Booking.com, Airbnb o compagnie aeree a {{address}}. Compaiono nella tua posta di viaggio, pronte da aggiungere a un viaggio. Oppure incollane una qui per aggiungerla subito a questo.",
+      "forwardHintNoAddress": "Inoltra le conferme di prenotazione al tuo indirizzo queer.guide e compariranno nella tua posta di viaggio. Oppure incollane una qui per aggiungerla subito a questo viaggio.",
       "importConfirmation": "Importa una conferma di prenotazione",
       "label": "Posta delle prenotazioni",
       "title": "Posta delle prenotazioni",
@@ -3083,10 +3083,10 @@
     "newArrival": "Novità",
     "featured": "In evidenza",
     "reviews": "Recensioni",
-    "adultBadge": "[IT] 18+",
+    "adultBadge": "18+",
     "adBadge": "Annuncio",
     "outOfStock": "Esaurito",
-    "queerOwnedBadge": "[IT] Queer-owned",
+    "queerOwnedBadge": "Gestione queer",
     "showAdultMakerListings": "Mostra annunci per adulti (18+)",
     "noBrandListings": "Nessun annuncio è visibile con le impostazioni attuali.",
     "sort": {
@@ -3491,11 +3491,7 @@
       "build": "Corporatura",
       "height": "Altezza",
       "weight": "Peso",
-      "top": "Parte superiore",
-      "trousers": "Pantaloni",
-      "shoes": "Scarpe",
-      "underwear": "Intimo",
-      "title": "Corpo e taglie"
+      "title": "Corpo"
     },
     "contributions": {
       "hidden": "Contributi nascosti con questa visibilità.",
@@ -4039,7 +4035,6 @@
     "noRecipients": "Scegli un contatto SOS o aggiungi amici per usare SOS.",
     "contacts": {
       "title": "Contatti SOS",
-      "description": "Chi viene avvisato quando invii un SOS. Queste persone ricevono un avviso su Queer Guide, con la tua posizione se il dispositivo la condivide.",
       "toggle": "Contatto SOS",
       "toggleLabel": "Contatto SOS: {{name}}",
       "nobody": "Non hai scelto nessuno, quindi un SOS non raggiungerebbe nessuno. Scegli almeno una persona.",
@@ -4093,6 +4088,29 @@
       "yesAccept": "Sì, e accetta",
       "noAccept": "No, accetta soltanto",
       "hint": "Puoi cambiarlo in qualsiasi momento in Profilo → Contatti SOS."
+    },
+    "quick": {
+      "chooseTitle": "Scegli",
+      "choose": "Attiva chi deve ricevere il tuo SOS.",
+      "sendTitle": "Invia",
+      "send": "Apri il menu Hub, tocca «SOS» in alto e conferma.",
+      "thenTitle": "Cosa succede",
+      "then": "I tuoi contatti ricevono subito un messaggio, con la tua posizione se il dispositivo la condivide."
+    },
+    "practice": {
+      "button": "Prova l’SOS",
+      "badge": "Prova. Non viene inviato nulla.",
+      "tapTitle": "Tocca SOS",
+      "tapBody": "In un caso reale, questo pulsante è in alto nel menu Hub.",
+      "doneTitle": "Fatto. Nessuno è stato avvisato.",
+      "doneBody": "Con un vero SOS, i tuoi contatti vedono questo:",
+      "onPhone": "Sul loro telefono",
+      "pushBody": "Qualcuno ha bisogno di te. Apri ora.",
+      "opened": "Quando lo aprono",
+      "location": "Dov’eri al momento dell’invio, se la posizione è stata condivisa",
+      "locationHint": "Con un vero SOS, il dispositivo può chiederti la posizione. Consentila, così i tuoi contatti possono trovarti.",
+      "again": "Prova di nuovo",
+      "finish": "Fatto"
     }
   },
   "home": {
@@ -5826,11 +5844,11 @@
       "turnOff": "Disattiva"
     },
     "forwarding": {
-      "title": "[IT] Your queer.guide email",
-      "description": "[IT] Mail sent to your address appears in your inbox. Forward booking confirmations (Booking.com, Airbnb, Lufthansa and more) and they also show up as trip cards awaiting your approval.",
-      "copy": "[IT] Copy address",
-      "openInbox": "[IT] Open inbox",
-      "claimFirst": "[IT] Choose a username above to activate your address."
+      "title": "La tua e-mail queer.guide",
+      "description": "Le e-mail inviate al tuo indirizzo compaiono nella tua posta. Inoltra le conferme di prenotazione (Booking.com, Airbnb, Lufthansa e altre): appariranno anche come schede di viaggio da approvare.",
+      "copy": "Copia indirizzo",
+      "openInbox": "Apri la posta",
+      "claimFirst": "Scegli un nome utente qui sopra per attivare il tuo indirizzo."
     },
     "title": "Impostazioni",
     "viewProfile": "Vedi il tuo profilo",
@@ -6453,7 +6471,7 @@
       },
       "sizes": {
         "title": "Taglie",
-        "hint": "Serve a filtrare gli articoli del negozio in base alla tua taglia.",
+        "hint": "Serve a filtrare gli articoli del negozio in base alla tua taglia. Non appare mai sul tuo profilo.",
         "tops": "Top e camicie",
         "underwear": "Intimo",
         "trousers": "Pantaloni",
@@ -6724,7 +6742,7 @@
       "vibeTitle": "Il tuo vibe e cosa cerchi qui",
       "descriptions": {
         "dating": "Scegli chi vuoi incontrare. I tuoi dettagli intimi facoltativi sono visibili solo agli adulti che hanno aderito.",
-        "body": "La tua corporatura, l’altezza, il peso, le misure e le taglie. Privati, a meno che tu non li mostri sul profilo. Il negozio usa le tue taglie per filtrare gli articoli."
+        "body": "Corporatura, altezza, peso e taglie dei vestiti. Corporatura, altezza e peso sono privati, a meno che tu non li mostri sul profilo. Le taglie non vi appaiono mai; il negozio le usa per filtrare gli articoli."
       }
     },
     "moderation": {
@@ -6875,7 +6893,7 @@
     "alsoShared": {
       "title": "Condiviso anche",
       "description": "Si imposta accanto ai rispettivi dati, fuori da questa pagina.",
-      "body": "Corpo e taglie",
+      "body": "Corpo",
       "linkPage": "Pagina dei link",
       "intimate": "Profilo intimo",
       "dating": "Scoperta incontri",
@@ -7088,7 +7106,7 @@
       "clearAll": "Cancella tutto",
       "within": "Entro {{km}} km",
       "accessible": "Accessibile",
-      "queerOwned": "[IT] Queer-owned",
+      "queerOwned": "Gestione queer",
       "tags_one": "{{count}} tag",
       "tags_other": "{{count}} tag"
     },
@@ -8259,7 +8277,7 @@
     "groupMembers": "{{count}} membri",
     "titleCity": "Conosci persone a {{city}}",
     "fullGuide": "Guida completa di {{city}}",
-    "lede": "[IT] The spaces, groups and events where queer people actually gather — plus the members, travel buddies and dates you can find here.",
+    "lede": "Gli spazi, i gruppi e gli eventi in cui le persone queer si incontrano davvero, più i membri, la compagnia di viaggio e gli appuntamenti che puoi trovare qui.",
     "safetyBody": "[IT] Meeting strangers carries different risk in different countries. Check the legal position for where you are before you arrange to meet someone.",
     "safetyCta": "[IT] LGBTQ+ rights by country",
     "sections": {
@@ -8275,8 +8293,8 @@
       "whatsOnKicker": "Vedersi di persona è meglio che scriversi",
       "regulars": "Bar e caffè",
       "regularsKicker": "Dove si diventa di casa",
-      "members": "[IT] Members",
-      "membersKicker": "[IT] People you can message directly",
+      "members": "Membri",
+      "membersKicker": "Persone a cui puoi scrivere direttamente",
       "safety": "[IT] Before you go",
       "elsewhere": "Altrove",
       "elsewhereKicker": "Le città con la scena più ricca",
@@ -8287,62 +8305,62 @@
       "village": "Quartiere queer"
     },
     "rail": {
-      "title": "[IT] Members to meet",
-      "titleCity": "[IT] Members in {{city}}",
-      "seeAll": "[IT] See all"
+      "title": "Membri da conoscere",
+      "titleCity": "Membri a {{city}}",
+      "seeAll": "Vedi tutti"
     },
     "card": {
       "member": "Membro",
-      "match": "[IT] {{score}}% match",
+      "match": "{{score}}% di affinità",
       "dating": "Incontri",
       "youShare": "In comune:",
       "youShareMore": "+{{count}}"
     },
     "members": {
-      "emptyTitle": "[IT] No members are listed here yet",
-      "emptyBody": "[IT] Member profiles are new. Community spaces, groups and events are where people are meeting in the meantime.",
-      "emptyCtaAnon": "[IT] Create a profile",
-      "emptyCtaMember": "[IT] Set up your profile",
+      "emptyTitle": "Qui non ci sono ancora membri",
+      "emptyBody": "I profili dei membri sono una novità. Nel frattempo ci si incontra negli spazi della community, nei gruppi e agli eventi.",
+      "emptyCtaAnon": "Crea un profilo",
+      "emptyCtaMember": "Configura il tuo profilo",
       "discoveryOffTitle": "[IT] You are not discoverable yet",
       "discoveryOffBody": "[IT] Discovery is off by default, so you are hidden — and so is everyone else who has left it off. Turn it on to appear to other members, and to see the {{count}} who are listed.",
       "discoveryOffCta": "[IT] Turn on discovery",
       "discoveryOnPending": "[IT] Turning on…",
-      "countHere": "[IT] {{count}} members listed in {{city}}",
-      "countTotal": "[IT] {{count}} members are listed",
+      "countHere": "Membri a {{city}}: {{count}}",
+      "countTotal": "Membri in elenco: {{count}}",
       "signedOutBody": "[IT] Member profiles are only shown to signed-in members, never to visitors or search engines.",
-      "signedOutCta": "[IT] Sign in to view",
-      "noneInScope": "[IT] No members to suggest in {{city}} right now.",
-      "noneGlobal": "[IT] No members to suggest right now.",
-      "emptyBodyLink": "[IT] See where to go"
+      "signedOutCta": "Accedi per vederli",
+      "noneInScope": "Al momento nessun membro da suggerire a {{city}}.",
+      "noneGlobal": "Al momento nessun membro da suggerire.",
+      "emptyBodyLink": "Vedi dove andare"
     },
     "community": {
       "groups": "Gruppi locali e tematici a cui unirti",
       "feed": "Cosa pubblica la community",
-      "members": "[IT] Browse everyone who is listed"
+      "members": "Vedi tutti i membri in elenco"
     },
     "tabs": {
       "friends": "Amicizie",
-      "dating": "[IT] Dating",
+      "dating": "Incontri",
       "travel": "Compagnia di viaggio",
-      "nearby": "[IT] Nearby"
+      "nearby": "Nelle vicinanze"
     },
     "empty": {
-      "nearby": "[IT] No one nearby right now. Check back later."
+      "nearby": "Nessuno nelle vicinanze al momento. Torna più tardi."
     },
     "signals": {
-      "chemistryHigh": "[IT] High chemistry",
-      "chemistry": "[IT] Chemistry",
-      "mutual": "[IT] {{count}} mutual",
-      "events_one": "[IT] {{count}} event",
-      "events_other": "[IT] {{count}} events",
-      "groups_one": "[IT] {{count}} group",
-      "groups_other": "[IT] {{count}} groups"
+      "chemistryHigh": "Grande affinità",
+      "chemistry": "Affinità",
+      "mutual": "{{count}} in comune",
+      "events_one": "{{count}} evento",
+      "events_other": "{{count}} eventi",
+      "groups_one": "{{count}} gruppo",
+      "groups_other": "{{count}} gruppi"
     },
     "interests": {
-      "title": "[IT] What are you into?",
+      "title": "Cosa ti piace?",
       "blurb": "Scegline alcuni. Orientano i luoghi, gli eventi e le persone che ti suggeriamo.",
-      "blurbSignedOut": "[IT] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
-      "count": "[IT] {{count}} selected",
+      "blurbSignedOut": "Accedi e scegline alcuni. Guidano i nostri suggerimenti e aiutano i membri con cose in comune a trovarti.",
+      "count": "Selezionati: {{count}}",
       "signIn": "Accedi per scegliere gli interessi",
       "limit": "{{count}} di {{max}} selezionati",
       "atLimit": "Hai raggiunto il limite. Rimuovine uno per sceglierne un altro.",
