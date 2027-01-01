@@ -17,8 +17,14 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 const UA = 'QueerGuideResearch/1.0 (contact: tmaeder@me.com; low volume)';
 const API = 'https://en.wikipedia.org/w/api.php';
-const IN = new URL('./out/lgbtq-political-orgs.json', import.meta.url).pathname;
-const OUT = new URL('./out/lgbtq-political-org-extracts.json', import.meta.url).pathname;
+// `--all`: the full `Category:LGBTQ organizations` corpus.
+const ALL = process.argv.includes('--all');
+const IN = new URL(`./out/${ALL ? 'lgbtq-orgs-all' : 'lgbtq-political-orgs'}.json`, import.meta.url)
+  .pathname;
+const OUT = new URL(
+  `./out/${ALL ? 'lgbtq-orgs-all-extracts' : 'lgbtq-political-org-extracts'}.json`,
+  import.meta.url,
+).pathname;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
