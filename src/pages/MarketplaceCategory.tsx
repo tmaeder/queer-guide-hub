@@ -28,7 +28,6 @@ import {
   DEPARTMENT_LABELS,
   GROUP_FINE,
   departmentOf,
-  fineLabel,
 } from '@/lib/marketplaceTaxonomy';
 import { useMarketplaceLabels } from '@/components/marketplace/useMarketplaceLabels';
 import { PageContainer } from '@/components/layout/PageContainer';
@@ -376,7 +375,7 @@ export default function MarketplaceCategory() {
                   key={f.slug}
                   active={activeFine === f.slug}
                   label={chipLabel(
-                    fineLabel(f.slug),
+                    labels.fine(f.slug),
                     f.count,
                     activeFine === f.slug,
                     fineIcon(f.slug, activeGroup, subcategory),
