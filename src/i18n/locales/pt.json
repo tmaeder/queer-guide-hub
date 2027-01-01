@@ -202,7 +202,8 @@
       "searchPlaceholder": "Buscar por título ou resumo",
       "jumpToGroup": "Ir para um tema",
       "groupCount_one": "{{count}} artigo",
-      "groupCount_other": "{{count}} artigos"
+      "groupCount_other": "{{count}} artigos",
+      "introduction": "Veja os artigos por assunto ou busque um tema específico."
     },
     "searchAll": "Pesquisar conhecimentos",
     "browseSections": "Explorar seções",
@@ -273,12 +274,24 @@
       "readNext": "Leia a seguir",
       "allTopics": "Ver todos os temas",
       "history": {
-        "stonewall": "Rebelião de Stonewall"
+        "stonewall": "Rebelião de Stonewall",
+        "timeline": "Ver a linha do tempo"
+      },
+      "explore": "Ver por assunto",
+      "exploreSection": "Ver esta seção",
+      "keepExploring": "Continuar vendo",
+      "days": {
+        "calendar": "Ver o calendário"
+      },
+      "personalities": {
+        "introduction": "Conheça as pessoas que moldam a vida queer: seu trabalho, suas histórias e seu lugar na história.",
+        "browse": "Ver o diretório"
       }
     },
     "readingLinks": "Guias e recursos relacionados",
     "categoryNavigation": "Navegação por categorias",
-    "overviewPhotoAlt": "Pessoas sentadas juntas em uma sala cheia de estantes de livros"
+    "overviewPhotoAlt": "Pessoas sentadas juntas em uma sala cheia de estantes de livros",
+    "exploreSections": "Ver as seções"
   },
   "eventTypes": {
     "party": "Festa",
@@ -2023,7 +2036,9 @@
       "review": "Escolha se quer participar de uma viagem. Abrir esta página não aceita nenhum convite."
     },
     "localContext": {
-      "explore": "Ver o bairro"
+      "explore": "Ver o bairro",
+      "personalitiesTitle": "Pessoas notáveis do seu destino",
+      "villagesTitle": "Bairros queer"
     },
     "split": {
       "title": "Acertar contas",
@@ -2139,7 +2154,23 @@
       "empty": "Nenhuma notícia recente sobre estes destinos.",
       "heading": "Notícias recentes dos seus destinos"
     },
-    "backToPlanner": "Voltar ao roteiro"
+    "backToPlanner": "Voltar ao roteiro",
+    "ai": {
+      "errorTitle": "O assistente falhou",
+      "applied": "Roteiro aplicado",
+      "applyFailedTitle": "Falha ao aplicar",
+      "conciergeTitle": "Assistente de IA",
+      "conciergeHint": "Pergunte o que quiser sobre esta viagem. O assistente lembra a conversa e pode sugerir lugares para aplicar com um clique.",
+      "startHint": "Tente: “5 dias de Lisboa queer por menos de € 1500, mais noite do que dia, pelo menos uma opção sem álcool”.",
+      "draftTitle": "Roteiro sugerido",
+      "draftCount_one": "{{count}} lugar",
+      "draftCount_other": "{{count}} lugares",
+      "outsideDates": "fora das datas",
+      "apply": "Aplicar à viagem",
+      "thinking": "O assistente está pensando…",
+      "inputPlaceholder": "Pergunte ao assistente sobre esta viagem…",
+      "send": "Enviar"
+    }
   },
   "auth": {
     "welcome": "Bem-vindo!",
@@ -5655,7 +5686,16 @@
       "backToSearch": "Voltar à busca",
       "roleOrganizer": "Organiza eventos",
       "roleCommunity": "Comunidade",
-      "roleVenue": "Local físico"
+      "roleVenue": "Local físico",
+      "forYou": "Para você",
+      "signInForPicks": "Entre para ver sugestões para você.",
+      "nearSavedClose": "A menos de 1 km dos seus lugares salvos",
+      "nearSaved": "≈ {{km}} km dos seus lugares salvos",
+      "matchesInterest": "Combina com seu interesse: {{tag}}",
+      "sellerContactLink": "Contato e dados do vendedor",
+      "roleSupport": "Organização de apoio",
+      "roleAdvocacy": "Grupo de defesa de direitos",
+      "soleVenueReason": "Endereço, informações para visita e avaliações"
     },
     "professions": {
       "notFound": "Profissão não encontrada",
@@ -7114,7 +7154,8 @@
         "postalCodes": "Códigos postais",
         "costOfLiving": "Custo de vida",
         "universities": "Universidades",
-        "sisterCities": "Cidades-irmãs"
+        "sisterCities": "Cidades-irmãs",
+        "introductionSources": "Fontes da introdução"
       },
       "travel": {
         "gettingAround": "Como circular",
@@ -7225,7 +7266,8 @@
       "hint": {
         "one": "Escolha uma segunda cidade para comparar.",
         "zero": "Escolha duas cidades para comparar lado a lado."
-      }
+      },
+      "lede": "Dois destinos lado a lado: índice de igualdade, clima, idioma, moeda, aeroporto. Escolha bem a próxima viagem."
     },
     "opening": {
       "visit": "Ideias para a sua visita",
@@ -8234,6 +8276,26 @@
       "messageName": "Enviar mensagem a {{name}}",
       "message": "Mensagem",
       "allFriends": "Todos os amigos"
+    },
+    "similar": {
+      "title": "Membros com coisas em comum",
+      "reasonsLabel": "Em comum",
+      "error": "Não foi possível carregar os membros agora.",
+      "empty": "Ainda não há membros com coisas em comum.",
+      "addInterests": "Adicione seus interesses e idiomas",
+      "reason": {
+        "homeCity": "Moram em {{city}}",
+        "friends_one": "{{count}} amizade em comum",
+        "friends_other": "{{count}} amizades em comum",
+        "groups_one": "{{count}} grupo em comum",
+        "groups_other": "{{count}} grupos em comum",
+        "events_one": "{{count}} evento em comum",
+        "events_other": "{{count}} eventos em comum",
+        "trips_one": "{{count}} destino em comum",
+        "trips_other": "{{count}} destinos em comum",
+        "places_one": "{{count}} lugar em comum",
+        "places_other": "{{count}} lugares em comum"
+      }
     }
   },
   "hub": {
@@ -8627,7 +8689,8 @@
       "lede": "Guias comparativos, listas escolhidas a dedo e missões da comunidade. Escritos por editores, sem enrolação.",
       "metaDescription": "Guias escritos pela redação, listas escolhidas a dedo e missões da comunidade sobre lugares, eventos e compras LGBTQ+.",
       "empty": "Nenhum guia ainda.",
-      "emptyHint": "Publicamos novos guias com regularidade. Volte em breve."
+      "emptyHint": "Publicamos novos guias com regularidade. Volte em breve.",
+      "opening": "Encontre lugares que valem uma parada, ideias para a próxima viagem e coisas para fazer junto."
     },
     "format": {
       "guide": "Guia",
@@ -10208,7 +10271,8 @@
         "email": "Informe um e-mail válido.",
         "emailForOperator": "Adicione um e-mail para podermos contatar você."
       }
-    }
+    },
+    "relevanceReason": "O que torna este lugar ou organização relevante para a comunidade LGBTQ+? Inclua um exemplo concreto ou uma fonte."
   },
   "contribute": {
     "trigger": "Contribuir para o Queer Guide",
@@ -11944,7 +12008,12 @@
       "count_one": "{{count}} data",
       "count_other": "{{count}} datas",
       "months": "Ir para um mês",
-      "regionalNote": "Algumas datas variam de país para país. O calendário mostra cada data regional; abra um dia para ver as próximas datas, a história e os eventos ligados a ele."
+      "regionalNote": "Algumas datas variam de país para país. O calendário mostra cada data regional; abra um dia para ver as próximas datas, a história e os eventos ligados a ele.",
+      "visibility": "Visibilidade e comunidade",
+      "metaDescription": "Dias e meses de conscientização LGBTQ+: o que significam, sua história, datas regionais e formas de participar.",
+      "intro": "Dias para ser visto, dias para lembrar e momentos para estar junto. Veja o que cada um significa, onde começou e como as comunidades o marcam hoje.",
+      "explore": "Mais sobre a vida queer",
+      "exploreHint": "Leia as histórias por trás das datas, encontre um evento da comunidade ou compartilhe o que você organiza."
     },
     "guide": {
       "sections": "Nesta página",
@@ -11960,8 +12029,14 @@
       "organizations": "Organizações comunitárias",
       "calendar": "Calendário de conscientização",
       "sources": "Fontes e leituras adicionais",
-      "browseEvents": "Ver eventos relacionados"
-    }
+      "browseEvents": "Ver eventos relacionados",
+      "noBackground": "Para saber mais sobre esta data, consulte os links de história e da comunidade.",
+      "explore": "Ver as conexões"
+    },
+    "gatedOnly_one": "Entre para ver {{count}} evento.",
+    "gatedOnly_other": "Entre para ver {{count}} eventos.",
+    "gated_one": "Entre para ver mais {{count}} evento.",
+    "gated_other": "Entre para ver mais {{count}} eventos."
   },
   "score": {
     "levelUp": {
@@ -12087,5 +12162,55 @@
   },
   "news": {
     "podcastEpisode": "Episódio de podcast"
+  },
+  "docs": {
+    "upload": {
+      "title": "Adicionar documento",
+      "unsupportedTitle": "Tipo de arquivo não aceito",
+      "unsupportedDescription": "Envie apenas PDF, JPG, PNG, HEIC ou WebP.",
+      "tooLargeTitle": "Arquivo grande demais",
+      "tooLargeDescription": "Máximo de 25 MB por documento.",
+      "extractEmpty": "Não foi possível ler este documento",
+      "extractEmptyHint": "Tente uma foto mais nítida ou preencha os campos manualmente.",
+      "extractApplied": "Campos preenchidos automaticamente",
+      "extractAppliedHint": "Confira antes de salvar.",
+      "extractFailed": "Falha no preenchimento automático",
+      "success": "Documento salvo",
+      "failedTitle": "Falha no envio",
+      "titleLabel": "Título",
+      "cancel": "Cancelar",
+      "uploading": "Enviando…",
+      "replace": "Substituir arquivo",
+      "pick": "Escolher arquivo",
+      "autoFill": "Preencher pela foto",
+      "autoFilling": "Lendo…",
+      "typeLabel": "Tipo de documento",
+      "expiryLabel": "Data de validade (opcional)",
+      "notesLabel": "Observações (opcional)",
+      "save": "Salvar documento"
+    },
+    "download": {
+      "failedTitle": "Não foi possível abrir o documento",
+      "failedDescription": "O link expirou ou o arquivo não existe mais. Tente enviar de novo."
+    },
+    "delete": {
+      "title": "Excluir o documento?",
+      "confirm": "O arquivo e seus dados serão excluídos. Não é possível desfazer.",
+      "success": "Documento excluído",
+      "failedTitle": "Falha ao excluir",
+      "cancel": "Cancelar",
+      "deleting": "Excluindo…",
+      "confirmCta": "Excluir"
+    },
+    "list": {
+      "personalTitle": "Documentos pessoais",
+      "tripTitle": "Documentos da viagem",
+      "add": "Adicionar documento",
+      "emptyPersonalTitle": "Ainda não há documentos pessoais",
+      "emptyTripTitle": "Ainda não há documentos da viagem",
+      "uploaded": "Enviado:",
+      "open": "Abrir",
+      "delete": "Excluir"
+    }
   }
 }

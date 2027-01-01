@@ -41,7 +41,7 @@ describe('Editorial knowledge section pages', () => {
         expect(photo.getAttribute('alt')?.length).toBeGreaterThan(15);
       }
       expect(screen.getAllByRole('link', { name: /Pexels$/ })).toHaveLength(2);
-      expect(screen.getByRole('heading', { name: 'Explore by subject' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Browse by subject' })).toBeInTheDocument();
       expect(screen.getByRole('heading', { name: `All ${section} topics` })).toBeInTheDocument();
       const nav = screen.getByRole('navigation', { name: 'Knowledge sections' });
       expect(within(nav).getByRole('link', { name: title })).toHaveAttribute(

@@ -316,7 +316,7 @@ describe('TagsIndex', () => {
     expect(
       screen.queryByRole('navigation', { name: 'Browse Knowledge sections' }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Explore by subject' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Browse by subject' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /^Expression/ })).toHaveAttribute(
       'href',
       '/tags/c/expression-presentation',

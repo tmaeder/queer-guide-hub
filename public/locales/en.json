@@ -202,7 +202,8 @@
       "searchPlaceholder": "Search by title or summary",
       "jumpToGroup": "Jump to a subject",
       "groupCount_one": "{{count}} article",
-      "groupCount_other": "{{count}} articles"
+      "groupCount_other": "{{count}} articles",
+      "introduction": "Browse articles by subject, or search for a specific topic."
     },
     "searchAll": "Search Knowledge",
     "browseSections": "Browse Knowledge sections",
@@ -273,12 +274,24 @@
       "readNext": "Read next",
       "allTopics": "Browse all topics",
       "history": {
-        "stonewall": "Stonewall riots"
+        "stonewall": "Stonewall riots",
+        "timeline": "View the timeline"
+      },
+      "explore": "Browse by subject",
+      "exploreSection": "Browse this section",
+      "keepExploring": "Keep exploring",
+      "days": {
+        "calendar": "View the calendar"
+      },
+      "personalities": {
+        "introduction": "Meet the people shaping queer life: their work, their stories and their place in history.",
+        "browse": "Browse the directory"
       }
     },
     "readingLinks": "Related guides and resources",
     "categoryNavigation": "Category navigation",
-    "overviewPhotoAlt": "People sitting together in a room lined with bookshelves"
+    "overviewPhotoAlt": "People sitting together in a room lined with bookshelves",
+    "exploreSections": "Browse sections"
   },
   "breadcrumb": {
     "home": "Home",
@@ -3865,7 +3878,9 @@
       "review": "Choose whether to join a trip. Opening this page does not accept an invitation."
     },
     "localContext": {
-      "explore": "See the neighborhood"
+      "explore": "See the neighborhood",
+      "personalitiesTitle": "Notable from where you're going",
+      "villagesTitle": "Queer neighborhoods"
     },
     "split": {
       "title": "Settle up",
@@ -3981,7 +3996,23 @@
       "empty": "No recent news for these destinations.",
       "heading": "Recent news from your destinations"
     },
-    "backToPlanner": "Back to itinerary"
+    "backToPlanner": "Back to itinerary",
+    "ai": {
+      "errorTitle": "Concierge failed",
+      "applied": "Itinerary applied",
+      "applyFailedTitle": "Apply failed",
+      "conciergeTitle": "AI concierge",
+      "conciergeHint": "Ask anything about this trip. The concierge remembers the conversation and can propose places you can apply with one click.",
+      "startHint": "Try: \"5 days of queer Lisbon under €1500, more nightlife than daytime, at least one sober option\".",
+      "draftTitle": "Proposed itinerary",
+      "draftCount_one": "{{count}} place",
+      "draftCount_other": "{{count}} places",
+      "outsideDates": "out of range",
+      "apply": "Apply to trip",
+      "thinking": "Concierge is thinking…",
+      "inputPlaceholder": "Ask the concierge anything about this trip…",
+      "send": "Send"
+    }
   },
   "help": {
     "affiliation": {
@@ -5930,7 +5961,16 @@
       "backToSearch": "Back to search",
       "roleOrganizer": "Organizer",
       "roleCommunity": "Community",
-      "roleVenue": "Physical venue"
+      "roleVenue": "Physical venue",
+      "forYou": "For you",
+      "signInForPicks": "Sign in to see suggestions for you.",
+      "nearSavedClose": "Less than 1 km from your saved places",
+      "nearSaved": "≈ {{km}} km from your saved places",
+      "matchesInterest": "Matches your interest in {{tag}}",
+      "sellerContactLink": "Seller contact and details",
+      "roleSupport": "Support organization",
+      "roleAdvocacy": "Advocacy group",
+      "soleVenueReason": "Address, visiting details and reviews"
     },
     "professions": {
       "notFound": "Profession not found",
@@ -7364,7 +7404,8 @@
         "postalCodes": "Postal codes",
         "costOfLiving": "Cost of living",
         "universities": "Universities",
-        "sisterCities": "Sister cities"
+        "sisterCities": "Sister cities",
+        "introductionSources": "Introduction sources"
       },
       "travel": {
         "gettingAround": "Getting around",
@@ -7495,7 +7536,8 @@
       "hint": {
         "one": "Pick a second city to compare.",
         "zero": "Pick two cities to compare them side by side."
-      }
+      },
+      "lede": "Stack two destinations side by side: equality score, climate, language, currency, airport. Pick the right next trip."
     },
     "opening": {
       "visit": "Ideas for your visit",
@@ -8303,6 +8345,26 @@
       "messageName": "Message {{name}}",
       "message": "Message",
       "allFriends": "All friends"
+    },
+    "similar": {
+      "title": "Members with things in common",
+      "reasonsLabel": "In common",
+      "error": "Could not load members right now.",
+      "empty": "No members in common yet.",
+      "addInterests": "Add your interests and languages",
+      "reason": {
+        "homeCity": "Both live in {{city}}",
+        "friends_one": "{{count}} mutual friend",
+        "friends_other": "{{count}} mutual friends",
+        "groups_one": "{{count}} shared group",
+        "groups_other": "{{count}} shared groups",
+        "events_one": "{{count}} shared event",
+        "events_other": "{{count}} shared events",
+        "trips_one": "{{count}} shared destination",
+        "trips_other": "{{count}} shared destinations",
+        "places_one": "{{count}} shared place",
+        "places_other": "{{count}} shared places"
+      }
     }
   },
   "hub": {
@@ -8691,7 +8753,8 @@
       "lede": "Comparison-driven guides, hand-picked lists and community quests. Written by editors, no fluff.",
       "metaDescription": "Editor-written guides, hand-picked lists and community quests across LGBTQ+ places, events and shopping.",
       "empty": "No guides yet.",
-      "emptyHint": "New guides land regularly. Check back soon."
+      "emptyHint": "New guides land regularly. Check back soon.",
+      "opening": "Find places worth a stop, ideas for your next trip, and things to do together."
     },
     "format": {
       "guide": "Guide",
@@ -10175,7 +10238,8 @@
         "email": "Enter a valid email address.",
         "emailForOperator": "Add an email so we can reach you."
       }
-    }
+    },
+    "relevanceReason": "What makes this place or organization relevant to the LGBTQ+ community? Include a concrete example or source."
   },
   "contribute": {
     "trigger": "Contribute to Queer Guide",
@@ -11911,7 +11975,12 @@
       "count_one": "{{count}} observance",
       "count_other": "{{count}} observances",
       "months": "Jump to a month",
-      "regionalNote": "Some dates vary by country. The calendar shows each regional observance; follow a day for its next dates, history and linked events."
+      "regionalNote": "Some dates vary by country. The calendar shows each regional observance; follow a day for its next dates, history and linked events.",
+      "visibility": "Visibility and community",
+      "metaDescription": "LGBTQ+ awareness days and months: what they mean, their history, regional dates and ways to take part.",
+      "intro": "Days to be seen, days to remember, and moments to stand together. Read what each one means, where it began, and how communities mark it today.",
+      "explore": "Keep exploring queer life",
+      "exploreHint": "Follow the stories behind the dates, find a community event, or share one you are organising."
     },
     "guide": {
       "sections": "On this page",
@@ -11927,8 +11996,14 @@
       "organizations": "Community organisations",
       "calendar": "Awareness calendar",
       "sources": "Sources and further reading",
-      "browseEvents": "Browse linked events"
-    }
+      "browseEvents": "Browse linked events",
+      "noBackground": "See the linked history and community resources to learn more about this observance.",
+      "explore": "See the connections"
+    },
+    "gatedOnly_one": "Sign in to see {{count}} event.",
+    "gatedOnly_other": "Sign in to see {{count}} events.",
+    "gated_one": "Sign in to see {{count}} more event.",
+    "gated_other": "Sign in to see {{count}} more events."
   },
   "score": {
     "levelUp": {
@@ -12054,5 +12129,55 @@
   },
   "news": {
     "podcastEpisode": "Podcast episode"
+  },
+  "docs": {
+    "upload": {
+      "title": "Add document",
+      "unsupportedTitle": "Unsupported file type",
+      "unsupportedDescription": "Upload PDF, JPG, PNG, HEIC, or WebP only.",
+      "tooLargeTitle": "File too large",
+      "tooLargeDescription": "Max 25 MB per document.",
+      "extractEmpty": "Couldn't read this document",
+      "extractEmptyHint": "Try a clearer photo, or fill the fields manually.",
+      "extractApplied": "Auto-filled fields",
+      "extractAppliedHint": "Review before saving.",
+      "extractFailed": "Auto-fill failed",
+      "success": "Document saved",
+      "failedTitle": "Upload failed",
+      "titleLabel": "Title",
+      "cancel": "Cancel",
+      "uploading": "Uploading…",
+      "replace": "Replace file",
+      "pick": "Choose file",
+      "autoFill": "Auto-fill from photo",
+      "autoFilling": "Reading…",
+      "typeLabel": "Document type",
+      "expiryLabel": "Expiry date (optional)",
+      "notesLabel": "Notes (optional)",
+      "save": "Save document"
+    },
+    "download": {
+      "failedTitle": "Could not open document",
+      "failedDescription": "The link expired or the file is missing. Try uploading again."
+    },
+    "delete": {
+      "title": "Delete document?",
+      "confirm": "This removes both the file and its metadata. You cannot undo this.",
+      "success": "Document deleted",
+      "failedTitle": "Delete failed",
+      "cancel": "Cancel",
+      "deleting": "Deleting…",
+      "confirmCta": "Delete"
+    },
+    "list": {
+      "personalTitle": "Personal documents",
+      "tripTitle": "Trip documents",
+      "add": "Add document",
+      "emptyPersonalTitle": "No personal documents yet",
+      "emptyTripTitle": "No trip documents yet",
+      "uploaded": "Uploaded",
+      "open": "Open",
+      "delete": "Delete"
+    }
   }
 }

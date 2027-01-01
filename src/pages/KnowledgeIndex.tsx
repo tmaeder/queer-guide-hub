@@ -149,7 +149,7 @@ function KnowledgeLanding() {
           className="scroll-mt-24"
         >
           <h2 className="mb-6 font-sans text-headline font-bold tracking-tight leading-tight md:text-display">
-            {t('knowledge.exploreSections', 'Explore sections')}
+            {t('knowledge.exploreSections', 'Browse sections')}
           </h2>
           <div ref={packPhotoGrid} className="grid items-start gap-6 lg:grid-cols-3">
             {GROUPS.map((group) => (

@@ -202,7 +202,8 @@
       "searchPlaceholder": "제목 또는 요약으로 검색",
       "jumpToGroup": "주제로 이동",
       "groupCount_one": "글 {{count}}개",
-      "groupCount_other": "글 {{count}}개"
+      "groupCount_other": "글 {{count}}개",
+      "introduction": "주제별로 글을 보거나 특정 주제를 검색하세요."
     },
     "searchAll": "지식 검색",
     "browseSections": "지식 섹션 살펴보기",
@@ -273,12 +274,24 @@
       "readNext": "다음 읽을거리",
       "allTopics": "모든 주제 보기",
       "history": {
-        "stonewall": "스톤월 항쟁"
+        "stonewall": "스톤월 항쟁",
+        "timeline": "연표 보기"
+      },
+      "explore": "주제별로 보기",
+      "exploreSection": "이 섹션 둘러보기",
+      "keepExploring": "계속 둘러보기",
+      "days": {
+        "calendar": "달력 보기"
+      },
+      "personalities": {
+        "introduction": "퀴어의 삶을 만들어 가는 사람들을 만나 보세요. 그들의 일과 이야기, 역사 속 자리를 소개합니다.",
+        "browse": "목록 보기"
       }
     },
     "readingLinks": "관련 가이드와 자료",
     "categoryNavigation": "카테고리 탐색",
-    "overviewPhotoAlt": "책장이 늘어선 방에 함께 앉아 있는 사람들"
+    "overviewPhotoAlt": "책장이 늘어선 방에 함께 앉아 있는 사람들",
+    "exploreSections": "섹션 둘러보기"
   },
   "eventTypes": {
     "party": "파티",
@@ -2023,7 +2036,9 @@
       "review": "여행 참여 여부를 선택하세요. 이 페이지를 연다고 초대가 수락되지는 않습니다."
     },
     "localContext": {
-      "explore": "동네 보기"
+      "explore": "동네 보기",
+      "personalitiesTitle": "여행지 출신 인물",
+      "villagesTitle": "퀴어 동네"
     },
     "split": {
       "title": "정산",
@@ -2139,7 +2154,23 @@
       "empty": "이 여행지에 관한 최근 뉴스가 없습니다.",
       "heading": "내 여행지의 최근 뉴스"
     },
-    "backToPlanner": "일정으로 돌아가기"
+    "backToPlanner": "일정으로 돌아가기",
+    "ai": {
+      "errorTitle": "컨시어지 오류",
+      "applied": "일정을 적용했습니다",
+      "applyFailedTitle": "적용 실패",
+      "conciergeTitle": "AI 컨시어지",
+      "conciergeHint": "이 여행에 대해 무엇이든 물어보세요. 대화를 기억하고, 한 번의 클릭으로 적용할 수 있는 장소를 제안합니다.",
+      "startHint": "예: “1500유로 이하로 퀴어 리스본 5일, 낮보다 밤 일정 위주, 술 없는 곳 하나 이상”.",
+      "draftTitle": "제안 일정",
+      "draftCount_one": "장소 {{count}}곳",
+      "draftCount_other": "장소 {{count}}곳",
+      "outsideDates": "기간 밖",
+      "apply": "여행에 적용",
+      "thinking": "컨시어지가 생각하는 중…",
+      "inputPlaceholder": "이 여행에 대해 물어보기…",
+      "send": "보내기"
+    }
   },
   "auth": {
     "welcome": "환영해요!",
@@ -5655,7 +5686,16 @@
       "backToSearch": "검색으로 돌아가기",
       "roleOrganizer": "주최자",
       "roleCommunity": "커뮤니티",
-      "roleVenue": "실제 장소"
+      "roleVenue": "실제 장소",
+      "forYou": "추천",
+      "signInForPicks": "로그인하면 나를 위한 추천을 볼 수 있습니다.",
+      "nearSavedClose": "저장한 장소에서 1km 이내",
+      "nearSaved": "저장한 장소에서 약 {{km}}km",
+      "matchesInterest": "관심사와 일치: {{tag}}",
+      "sellerContactLink": "판매자 연락처와 정보",
+      "roleSupport": "지원 단체",
+      "roleAdvocacy": "권익 옹호 단체",
+      "soleVenueReason": "주소, 방문 정보, 리뷰"
     },
     "professions": {
       "notFound": "직업을 찾을 수 없습니다",
@@ -7114,7 +7154,8 @@
         "postalCodes": "우편 번호",
         "costOfLiving": "물가",
         "universities": "대학",
-        "sisterCities": "자매 도시"
+        "sisterCities": "자매 도시",
+        "introductionSources": "소개글 출처"
       },
       "travel": {
         "gettingAround": "돌아다니기",
@@ -7225,7 +7266,8 @@
       "hint": {
         "one": "비교할 두 번째 도시를 선택하세요.",
         "zero": "두 도시를 선택해 나란히 비교하세요."
-      }
+      },
+      "lede": "두 여행지를 나란히 비교하세요: 평등 점수, 기후, 언어, 통화, 공항. 다음 여행지를 고르는 데 도움이 됩니다."
     },
     "opening": {
       "visit": "방문 아이디어",
@@ -8234,6 +8276,26 @@
       "messageName": "{{name}}에게 메시지",
       "message": "메시지",
       "allFriends": "모든 친구"
+    },
+    "similar": {
+      "title": "공통점이 있는 멤버",
+      "reasonsLabel": "공통점",
+      "error": "지금은 멤버를 불러올 수 없습니다.",
+      "empty": "아직 공통점이 있는 멤버가 없습니다.",
+      "addInterests": "관심사와 언어 추가하기",
+      "reason": {
+        "homeCity": "둘 다 {{city}} 거주",
+        "friends_one": "함께 아는 친구 {{count}}명",
+        "friends_other": "함께 아는 친구 {{count}}명",
+        "groups_one": "함께하는 그룹 {{count}}개",
+        "groups_other": "함께하는 그룹 {{count}}개",
+        "events_one": "함께하는 이벤트 {{count}}개",
+        "events_other": "함께하는 이벤트 {{count}}개",
+        "trips_one": "함께 겹치는 여행지 {{count}}곳",
+        "trips_other": "함께 겹치는 여행지 {{count}}곳",
+        "places_one": "함께 겹치는 장소 {{count}}곳",
+        "places_other": "함께 겹치는 장소 {{count}}곳"
+      }
     }
   },
   "hub": {
@@ -8627,7 +8689,8 @@
       "lede": "비교 중심 가이드, 직접 고른 목록, 커뮤니티 퀘스트. 편집자가 쓰고, 군더더기는 없어요.",
       "metaDescription": "편집자가 쓴 가이드, 직접 고른 목록, 커뮤니티 퀘스트. LGBTQ+ 장소와 행사, 쇼핑을 다뤄요.",
       "empty": "아직 가이드가 없어요.",
-      "emptyHint": "새 가이드가 계속 추가돼요. 조금만 기다려 주세요."
+      "emptyHint": "새 가이드가 계속 추가돼요. 조금만 기다려 주세요.",
+      "opening": "들를 만한 장소, 다음 여행 아이디어, 함께할 거리를 찾아보세요."
     },
     "format": {
       "guide": "가이드",
@@ -10208,7 +10271,8 @@
         "email": "올바른 이메일 주소를 입력하세요.",
         "emailForOperator": "연락할 수 있도록 이메일을 입력하세요."
       }
-    }
+    },
+    "relevanceReason": "이 장소나 단체가 LGBTQ+ 커뮤니티와 어떤 관련이 있나요? 구체적인 예나 출처를 적어 주세요."
   },
   "contribute": {
     "trigger": "Queer Guide에 기여하기",
@@ -11944,7 +12008,12 @@
       "count_one": "기념일 {{count}}개",
       "count_other": "기념일 {{count}}개",
       "months": "월로 이동",
-      "regionalNote": "일부 날짜는 국가마다 다릅니다. 캘린더에는 지역별 날짜가 표시되며, 각 기념일을 열면 다음 날짜와 역사, 관련 이벤트를 볼 수 있습니다."
+      "regionalNote": "일부 날짜는 국가마다 다릅니다. 캘린더에는 지역별 날짜가 표시되며, 각 기념일을 열면 다음 날짜와 역사, 관련 이벤트를 볼 수 있습니다.",
+      "visibility": "가시성과 커뮤니티",
+      "metaDescription": "LGBTQ+ 기념일과 기념월: 의미와 역사, 지역별 날짜, 참여 방법.",
+      "intro": "드러내는 날, 기억하는 날, 함께하는 순간. 각각의 의미와 시작, 오늘날 커뮤니티가 기리는 방법을 알아보세요.",
+      "explore": "퀴어의 삶 더 알아보기",
+      "exploreHint": "날짜에 담긴 이야기를 읽고, 커뮤니티 이벤트를 찾거나 직접 여는 이벤트를 공유하세요."
     },
     "guide": {
       "sections": "이 페이지의 내용",
@@ -11960,8 +12029,14 @@
       "organizations": "커뮤니티 단체",
       "calendar": "기념일 캘린더",
       "sources": "출처 및 더 읽을거리",
-      "browseEvents": "관련 이벤트 보기"
-    }
+      "browseEvents": "관련 이벤트 보기",
+      "noBackground": "이 기념일을 더 알고 싶다면 연결된 역사와 커뮤니티 자료를 살펴보세요.",
+      "explore": "연결된 내용 보기"
+    },
+    "gatedOnly_one": "로그인하면 이벤트 {{count}}개를 볼 수 있습니다.",
+    "gatedOnly_other": "로그인하면 이벤트 {{count}}개를 볼 수 있습니다.",
+    "gated_one": "로그인하면 이벤트 {{count}}개를 더 볼 수 있습니다.",
+    "gated_other": "로그인하면 이벤트 {{count}}개를 더 볼 수 있습니다."
   },
   "score": {
     "levelUp": {
@@ -12087,5 +12162,55 @@
   },
   "news": {
     "podcastEpisode": "팟캐스트 에피소드"
+  },
+  "docs": {
+    "upload": {
+      "title": "문서 추가",
+      "unsupportedTitle": "지원하지 않는 파일 형식",
+      "unsupportedDescription": "PDF, JPG, PNG, HEIC, WebP만 올릴 수 있습니다.",
+      "tooLargeTitle": "파일이 너무 큽니다",
+      "tooLargeDescription": "문서당 최대 25MB.",
+      "extractEmpty": "이 문서를 읽을 수 없습니다",
+      "extractEmptyHint": "더 선명한 사진을 쓰거나 직접 입력하세요.",
+      "extractApplied": "자동으로 입력했습니다",
+      "extractAppliedHint": "저장하기 전에 확인하세요.",
+      "extractFailed": "자동 입력 실패",
+      "success": "문서를 저장했습니다",
+      "failedTitle": "업로드 실패",
+      "titleLabel": "제목",
+      "cancel": "취소",
+      "uploading": "업로드 중…",
+      "replace": "파일 바꾸기",
+      "pick": "파일 선택",
+      "autoFill": "사진으로 자동 입력",
+      "autoFilling": "읽는 중…",
+      "typeLabel": "문서 유형",
+      "expiryLabel": "만료일(선택)",
+      "notesLabel": "메모(선택)",
+      "save": "문서 저장"
+    },
+    "download": {
+      "failedTitle": "문서를 열 수 없습니다",
+      "failedDescription": "링크가 만료되었거나 파일이 없습니다. 다시 올려 주세요."
+    },
+    "delete": {
+      "title": "문서를 삭제할까요?",
+      "confirm": "파일과 관련 정보가 모두 삭제되며 되돌릴 수 없습니다.",
+      "success": "문서를 삭제했습니다",
+      "failedTitle": "삭제 실패",
+      "cancel": "취소",
+      "deleting": "삭제 중…",
+      "confirmCta": "삭제"
+    },
+    "list": {
+      "personalTitle": "개인 문서",
+      "tripTitle": "여행 문서",
+      "add": "문서 추가",
+      "emptyPersonalTitle": "아직 개인 문서가 없습니다",
+      "emptyTripTitle": "아직 여행 문서가 없습니다",
+      "uploaded": "업로드:",
+      "open": "열기",
+      "delete": "삭제"
+    }
   }
 }
