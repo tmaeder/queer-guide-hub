@@ -18,6 +18,7 @@ import {
 import { PageContainer } from '@/components/layout/PageContainer';
 import { MapInset } from '@/components/transit/MapInset';
 import { DestinationPhoto } from '@/components/geo/DestinationPhoto';
+import { TagChipRow } from '@/components/tags/TagChipRow';
 import { Image } from '@/components/ui/Image';
 import { EntityMap } from '@/components/map/EntityMap';
 import { mapUrl } from '@/lib/mapContext';
@@ -367,6 +368,53 @@ export default function PlaceDetail() {
       </section>
     ) : null;
 
+  const paragraphs = (profile?.long_description ?? '')
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const sources = (profile?.sources ?? []).filter(
+    (src) => src?.title && /^https:\/\//.test(src.url ?? ''),
+  );
+  const tags = profile?.tags ?? [];
+
+  const aboutSection =
+    paragraphs.length > 0 || sources.length > 0 || tags.length > 0 ? (
+      <section
+        aria-labelledby={paragraphs.length > 0 ? 'place-about' : undefined}
+        className="flex flex-col gap-4"
+      >
+        {paragraphs.length > 0 && (
+          <>
+            <h2 id="place-about" className="text-title font-bold">
+              {t('geo.place.about', 'About')}
+            </h2>
+            <div className="flex max-w-reading flex-col gap-4 text-body-lg leading-relaxed">
+              {paragraphs.map((text, i) => (
+                <p key={i}>{text}</p>
+              ))}
+            </div>
+          </>
+        )}
+        {tags.length > 0 && <TagChipRow tags={tags} more="expand" />}
+        {sources.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <h3 className="text-2xs uppercase tracking-wide text-muted-foreground">
+              {t('geo.place.sources', 'Sources')}
+            </h3>
+            <ul className="m-0 flex list-none flex-col gap-1 p-0 text-15">
+              {sources.map((src) => (
+                <li key={src.url}>
+                  <a href={src.url} target="_blank" rel="noopener noreferrer">
+                    {src.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
+    ) : null;
+
   const nearbySection =
     nearby && nearby.length > 0 ? (
       <section aria-labelledby="place-nearby" className="flex flex-col gap-4">
@@ -425,9 +473,10 @@ export default function PlaceDetail() {
     ) : null;
 
   const body =
-    incomplete || nearbySection ? (
+    incomplete || aboutSection || nearbySection ? (
       <div className="flex flex-col gap-12">
         {incomplete}
+        {aboutSection}
         {nearbySection}
       </div>
     ) : null;
