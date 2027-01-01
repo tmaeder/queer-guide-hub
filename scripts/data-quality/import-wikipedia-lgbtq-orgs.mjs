@@ -46,7 +46,16 @@ const args = process.argv.slice(2);
 const APPLY = args.includes('--apply');
 const LIMIT = Number(args[args.indexOf('--limit') + 1]) || Infinity;
 // `--all`: the full `Category:LGBTQ organizations` tree, roles from categories.
-const ALL = args.includes('--all');
+// `--lang de|fr`: a local-language category tree (implies --all).
+// The local lead goes to description_i18n.<lang>; description takes the English
+// lead only when the entity also has an English article.
+const LANG = process.argv.includes('--lang')
+  ? process.argv[process.argv.indexOf('--lang') + 1]
+  : null;
+if (LANG && !['de', 'fr', 'es', 'it', 'pt', 'nl', 'sv'].includes(LANG))
+  throw new Error(`unsupported --lang ${LANG}`);
+const LOCAL = Boolean(LANG);
+const ALL = LOCAL || args.includes('--all');
 // A 300-row organizations UPDATE fans out through the unscoped
 // trg_search_documents_organization into search_reindex_queue. Small batches.
 const BATCH = 50;
@@ -145,11 +154,22 @@ if (!schemaReady) {
 
 const here = (f) => new URL(`./out/${f}`, import.meta.url).pathname;
 const corpus = JSON.parse(
-  readFileSync(here(ALL ? 'lgbtq-orgs-all.json' : 'lgbtq-political-orgs.json'), 'utf8'),
+  readFileSync(
+    here(
+      LOCAL ? `lgbtq-orgs-${LANG}.json` : ALL ? 'lgbtq-orgs-all.json' : 'lgbtq-political-orgs.json',
+    ),
+    'utf8',
+  ),
 );
 const extracts = JSON.parse(
   readFileSync(
-    here(ALL ? 'lgbtq-orgs-all-extracts.json' : 'lgbtq-political-org-extracts.json'),
+    here(
+      LOCAL
+        ? `lgbtq-orgs-${LANG}-extracts.json`
+        : ALL
+          ? 'lgbtq-orgs-all-extracts.json'
+          : 'lgbtq-political-org-extracts.json',
+    ),
     'utf8',
   ),
 );
@@ -203,6 +223,14 @@ const countryNameById = new Map(countries.map((c) => [c.id, c.name]));
 // Plan
 // ---------------------------------------------------------------------------
 
+// Local-language trees mostly file by country, not by kind, so a Wikidata
+// "rights organization" class is the better advocacy signal there.
+function localRoles(roles, p31Labels) {
+  if (!LOCAL || !(p31Labels ?? []).some((l) => /rights organi|advocacy group/i.test(l)))
+    return roles;
+  return [...new Set([...roles.filter((r) => r !== 'community'), 'advocacy'])];
+}
+
 const plan = {
   insert: [],
   mergeQid: [],
@@ -216,7 +244,12 @@ for (const e of entities) {
   const country = decideCountry(e);
   const life = decideLifespan(e);
   const website = e.p856?.[0] ?? null;
-  const description = extracts[e.titles[0]] ?? extracts[e.name] ?? null;
+  const description = LOCAL
+    ? e.enwikiTitle
+      ? (extracts.en[e.enwikiTitle] ?? null)
+      : null
+    : (extracts[e.titles[0]] ?? extracts[e.name] ?? null);
+  const descriptionLocal = LOCAL ? (extracts[LANG][e.titles[0]] ?? null) : null;
   const resolved = country.country ? countryByKey.get(countryKey(country.country)) : null;
   if (country.country && !resolved) plan.noCountry.push(`${e.name} -> ${country.country}`);
 
@@ -227,6 +260,7 @@ for (const e of entities) {
     website,
     website_domain: domainOf(website),
     description,
+    description_local: descriptionLocal,
     country_id: resolved?.id ?? null,
     country_label: resolved?.name ?? null,
     country_status: country.status,
@@ -235,7 +269,7 @@ for (const e of entities) {
     is_defunct: life.isDefunct,
     defunct_source: life.defunctSource,
     categories: e.paths ?? [],
-    roles: ALL ? rolesForPaths(e.paths, life.isDefunct) : ['advocacy'],
+    roles: ALL ? localRoles(rolesForPaths(e.paths, life.isDefunct), e.p31Labels) : ['advocacy'],
   };
 
   // 1. QID is the only identifier that cannot be a namesake.
@@ -264,7 +298,13 @@ for (const e of entities) {
 
   // 3. Name match, gated on country. See mayAutoMerge for why a missing or
   //    contradictory country refuses instead of merging.
-  const nameHits = byName.get(nameKey(e.name)) ?? [];
+  // The German corpus names an entity by its English Wikidata label, but the
+  // existing row often carries the German name, so the titles are tried too.
+  const nameHits =
+    byName.get(nameKey(e.name)) ??
+    (LOCAL
+      ? (e.titles.map((t) => byName.get(nameKey(t.replace(/ \(.*\)$/, '')))).find(Boolean) ?? [])
+      : []);
   if (nameHits.length > 0 && !distinctNamesake) {
     if (nameHits.length > 1) {
       plan.refused.push({ ...payload, reason: `${nameHits.length} existing rows share this name` });
@@ -309,6 +349,8 @@ console.log(`  refused (printed)   ${plan.refused.length}`);
 console.log(`  defunct among them  ${defunct.length}`);
 console.log(`  with website        ${plan.insert.filter((r) => r.website).length}`);
 console.log(`  with description    ${plan.insert.filter((r) => r.description).length}`);
+if (LOCAL)
+  console.log(`  with ${LANG} text       ${plan.insert.filter((r) => r.description_local).length}`);
 console.log(`  no country resolved ${plan.insert.filter((r) => !r.country_id).length}`);
 if (ALL) {
   const roleCount = {};
@@ -392,26 +434,31 @@ for (let i = 0; i < toInsert.length; i += BATCH) {
       qJson(provenance(r, fields)),
       qJson(enrichment(r)),
       q(`{${r.roles.join(',')}}`),
+      r.description_local ? qJson({ [LANG]: r.description_local }) : 'null',
     ].join(',')})`;
   });
-  await sql(`
+  const insertedRows = await sql(`
     insert into public.organizations
       (slug, name, description, website, website_domain, country_id,
        founded_at, dissolved_at, is_defunct, field_provenance, enrichment_status,
-       roles, status)
+       roles, status, description_i18n)
     select v.slug, v.name, v.description, v.website, v.website_domain, v.country_id::uuid,
            v.founded_at::date, v.dissolved_at::date, v.is_defunct, v.prov, v.enrich,
-           v.roles::text[], 'active'
+           v.roles::text[], 'active', v.descr_i18n::jsonb
       from (values ${rows.join(',')})
         as v(slug, name, description, website, website_domain, country_id,
-             founded_at, dissolved_at, is_defunct, prov, enrich, roles)
+             founded_at, dissolved_at, is_defunct, prov, enrich, roles, descr_i18n)
      on conflict (slug) do nothing
+     returning id
   `);
   // Owner decision 2027-01-01: a Wikipedia LGBTQ-organizations category (plus the
   // hand-read filters above) counts as directory evidence, so new rows do not
   // wait hidden in directory_decisions as `unchecked`.
   if (ALL) {
-    const slugs = toInsert.slice(i, i + BATCH).map((r) => q(r.slug));
+    // Keyed on the ids the insert returned: a slug match misses rows whose
+    // slug an insert trigger rewrote (`rosa-lila-villa` -> `-org`), and a QID
+    // match misses the records that have no QID.
+    const ids = insertedRows.map((r) => q(r.id));
     await sql(`
       update api_private.directory_decisions d
          set verdict = 'supported', revision = d.revision + 1, checked_at = now(),
@@ -419,7 +466,7 @@ for (let i = 0; i < toInsert.length; i += BATCH) {
                'qid', o.enrichment_status->'wikipedia_orgs'->>'qid',
                'categories', o.enrichment_status->'wikipedia_orgs'->'categories')
         from public.organizations o
-       where d.kind = 'organization' and d.entity_id = o.id and o.slug in (${slugs.join(',')})
+       where d.kind = 'organization' and d.entity_id = o.id and o.id in (${ids.join(',') || 'null'}::uuid)
          and d.verdict = 'unchecked' and not d.locked
     `);
   }
@@ -449,6 +496,10 @@ for (let i = 0; i < toMerge.length; i += BATCH) {
         website          = coalesce(o.website, ${q(r.website)}),
         website_domain   = coalesce(o.website_domain, ${q(r.website_domain)}),
         description      = coalesce(o.description, ${q(r.description)}),
+        description_i18n = case when ${r.description_local ? 'true' : 'false'}
+                                 and not coalesce(o.description_i18n ? ${q(LANG ?? 'en')}, false)
+                            then coalesce(o.description_i18n, '{}'::jsonb) || ${r.description_local ? qJson({ [LANG]: r.description_local }) : "'{}'::jsonb"}
+                            else o.description_i18n end,
         country_id       = coalesce(o.country_id, ${r.country_id ? q(r.country_id) : 'null'}::uuid),
         founded_at       = coalesce(o.founded_at, ${r.founded_at ? q(r.founded_at) : 'null'}::date),
         dissolved_at     = coalesce(o.dissolved_at, ${r.dissolved_at ? q(r.dissolved_at) : 'null'}::date),

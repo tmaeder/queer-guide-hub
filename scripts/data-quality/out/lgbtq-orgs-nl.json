@@ -1,0 +1,2480 @@
+{
+  "generatedAt": "2027-01-01T17:38:10.327Z",
+  "roots": [
+    "Categorie:Homo-organisatie"
+  ],
+  "maxDepth": 5,
+  "categoriesVisited": 7,
+  "distinctArticles": 76,
+  "rootCounts": {
+    "Categorie:Homo-organisatie": 76
+  },
+  "records": [
+    {
+      "title": "Gay and Lesbian Kingdom of the Coral Sea Islands",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1423680",
+      "wikidataLabel": "Gay and Lesbian Kingdom of the Coral Sea Islands",
+      "enwikiTitle": "Gay and Lesbian Kingdom of the Coral Sea Islands",
+      "p31": [
+        "Q188443",
+        "Q64364539",
+        "Q417175"
+      ],
+      "p31Labels": [
+        "micronation",
+        "LGBTQ place",
+        "kingdom"
+      ],
+      "p17": [
+        "Q408"
+      ],
+      "p17Labels": [
+        "Australia"
+      ],
+      "p856": [
+        "https://web.archive.org/web/20180617073325/http://gaykingdom.info/history.htm"
+      ],
+      "p571": [
+        "+2004-06-14T00:00:00Z"
+      ],
+      "p576": [
+        "+2017-11-17T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Iranian Railroad for Queer Refugees",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6067327",
+      "wikidataLabel": "Iranian Railroad for Queer Refugees",
+      "enwikiTitle": "International Railroad for Queer Refugees",
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q16"
+      ],
+      "p17Labels": [
+        "Canada"
+      ],
+      "p856": [
+        "http://www.irqr.ca"
+      ],
+      "p571": [
+        "+2008-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "LesbenRing",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q874391",
+      "wikidataLabel": "LesbenRing",
+      "enwikiTitle": "LesbenRing",
+      "p31": [
+        "Q48204",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "voluntary association",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://lesbenring.de/"
+      ],
+      "p571": [
+        "+1982-03-08T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"LesbenRing\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "Lhbt-museum",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q61710650",
+      "wikidataLabel": "LGBTQ museum",
+      "enwikiTitle": null,
+      "p31": [
+        "Q63982911"
+      ],
+      "p31Labels": [
+        "type of museum"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Lhbt-studentenvereniging",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q21013243",
+      "wikidataLabel": "LGBT student organization",
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Lithuanian Gay League",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q11761934",
+      "wikidataLabel": "Lithuanian Gay League",
+      "enwikiTitle": "Lithuanian Gay League",
+      "p31": [
+        "Q43229",
+        "Q6458277",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "organization",
+        "LGBTQ+ rights organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q37"
+      ],
+      "p17Labels": [
+        "Lithuania"
+      ],
+      "p856": [
+        "http://www.lgl.lt/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Monbijou",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q137584472",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q1969448",
+        "Q1043639"
+      ],
+      "p31Labels": [
+        "term",
+        "gay bar"
+      ],
+      "p17": [
+        "Q41304"
+      ],
+      "p17Labels": [
+        "Weimar Republic"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Samois",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1412264",
+      "wikidataLabel": "Samois",
+      "enwikiTitle": "Samois",
+      "p31": [
+        "Q84433816"
+      ],
+      "p31Labels": [
+        "lesbian organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [
+        "+1978-06-13T00:00:00Z"
+      ],
+      "p576": [
+        "+1983-00-00T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Sexual Minorities Uganda",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1929454",
+      "wikidataLabel": "Sexual Minorities Uganda",
+      "enwikiTitle": "Sexual Minorities Uganda",
+      "p31": [
+        "Q79913",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "non-governmental organization",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q1036"
+      ],
+      "p17Labels": [
+        "Uganda"
+      ],
+      "p856": [
+        "http://www.sexualminoritiesuganda.net/",
+        "https://smuginternational.org/"
+      ],
+      "p571": [
+        "+2004-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Stichting Aanvullende Dienstverlening",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q142573694",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [
+        "+1983-03-18T00:00:00Z"
+      ],
+      "p576": [
+        "+1993-07-01T00:00:00Z"
+      ],
+      "p1448": [
+        "{\"text\":\"Stichting Aanvullende Dienstverlening\",\"language\":\"nl\"}"
+      ]
+    },
+    {
+      "title": "GLAAD",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Amerikaanse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1320972",
+      "wikidataLabel": "GLAAD",
+      "enwikiTitle": "GLAAD",
+      "p31": [
+        "Q64606659",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://www.glaad.org/"
+      ],
+      "p571": [
+        "+1985-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Gay & Lesbian Alliance Against Defamation\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "Human Rights Campaign",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Amerikaanse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1253380",
+      "wikidataLabel": "Human Rights Campaign",
+      "enwikiTitle": "Human Rights Campaign",
+      "p31": [
+        "Q6458277",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.hrc.org/",
+        "https://linkin.bio/humanrightscampaign"
+      ],
+      "p571": [
+        "+1980-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "OutFront Minnesota",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Amerikaanse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4502148",
+      "wikidataLabel": "OutFront Minnesota",
+      "enwikiTitle": "OutFront Minnesota",
+      "p31": [
+        "Q431603",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "advocacy group",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.outfront.org/"
+      ],
+      "p571": [
+        "+1987-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Bund für Menschenrecht",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Duitse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q95149025",
+      "wikidataLabel": "Bund für Menschenrecht",
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1920-01-01T00:00:00Z"
+      ],
+      "p576": [
+        "+1936-01-06T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Deutscher Freundschaftsverband",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Duitse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q133549616",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1919-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+1933-00-00T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Hirschfeld-Eddy Stichting",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Duitse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q701161",
+      "wikidataLabel": "Hirschfeld Eddy Foundation",
+      "enwikiTitle": "Hirschfeld Eddy Foundation",
+      "p31": [
+        "Q1666019",
+        "Q157031",
+        "Q64606659",
+        "Q113805953"
+      ],
+      "p31Labels": [
+        "pressure group",
+        "foundation",
+        "LGBTQ+ organization",
+        "charitable corporation"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.hirschfeld-eddy-stiftung.de/"
+      ],
+      "p571": [
+        "+2007-06-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Hirschfeld-Eddy-Stiftung, Stiftung für die Menschenrechte von Lesben, Schwulen, Bisexuellen und Transgender\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "Lesben- und Schwulenverband in Deutschland",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Duitse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q698297",
+      "wikidataLabel": "LSVD⁺ – Federation Queer Diversity",
+      "enwikiTitle": "LSVD+",
+      "p31": [
+        "Q6458277",
+        "Q113805953"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "charitable corporation"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.lsvd.de/"
+      ],
+      "p571": [
+        "+1990-02-18T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Schwulenverband in der DDR\",\"language\":\"de\"}",
+        "{\"text\":\"Schwulenverband in Deutschland\",\"language\":\"de\"}",
+        "{\"text\":\"Lesben- und Schwulenverband in Deutschland e.V.\",\"language\":\"de\"}",
+        "{\"text\":\"LSVD⁺ – Verband Queere Vielfalt e. V.\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "Wissenschaftlich-humanitäre Komitee",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Duitse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q115226",
+      "wikidataLabel": "Scientific-Humanitarian Committee",
+      "enwikiTitle": "Scientific-Humanitarian Committee",
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1897-05-15T00:00:00Z"
+      ],
+      "p576": [
+        "+1933-01-01T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Çavaria",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Homo-organisatie in België"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2177881",
+      "wikidataLabel": "çavaria",
+      "enwikiTitle": null,
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q31"
+      ],
+      "p17Labels": [
+        "Belgium"
+      ],
+      "p856": [
+        "https://cavaria.be/"
+      ],
+      "p571": [
+        "+1975-12-06T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Federatie Werkgroepen Homofilie\",\"language\":\"nl\"}",
+        "{\"text\":\"Federatie Werkgroepen Homoseksualiteit\",\"language\":\"nl\"}",
+        "{\"text\":\"Holebifederatie\",\"language\":\"nl\"}",
+        "{\"text\":\"çavaria\",\"language\":\"nl\"}"
+      ]
+    },
+    {
+      "title": "De Rode Hond",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Homo-organisatie in België"
+      ],
+      "categoryCountries": [],
+      "qid": "Q130736951",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q31"
+      ],
+      "p17Labels": [
+        "Belgium"
+      ],
+      "p856": [],
+      "p571": [
+        "+1973-01-08T00:00:00Z"
+      ],
+      "p576": [
+        "+1973-07-01T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Federatie Werkgroepen Homofilie",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Homo-organisatie in België"
+      ],
+      "categoryCountries": [],
+      "qid": "Q130691763",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q31"
+      ],
+      "p17Labels": [
+        "Belgium"
+      ],
+      "p856": [],
+      "p571": [
+        "+1977-03-26T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Gentse Studentenwerkgroep Homofilie",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Homo-organisatie in België"
+      ],
+      "categoryCountries": [],
+      "qid": "Q130638299",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q31"
+      ],
+      "p17Labels": [
+        "Belgium"
+      ],
+      "p856": [],
+      "p571": [
+        "+1969-11-27T00:00:00Z"
+      ],
+      "p576": [
+        "+1990-00-00T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Leuvense Studentenwerkgroep Homofilie",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Homo-organisatie in België"
+      ],
+      "categoryCountries": [],
+      "qid": "Q137215883",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q1685451"
+      ],
+      "p31Labels": [
+        "student society"
+      ],
+      "p17": [
+        "Q31"
+      ],
+      "p17Labels": [
+        "Belgium"
+      ],
+      "p856": [],
+      "p571": [
+        "+1969-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Mikpunt",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Homo-organisatie in België"
+      ],
+      "categoryCountries": [],
+      "qid": "Q13856599",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q31"
+      ],
+      "p17Labels": [
+        "Belgium"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "RainbowHouse Brussels",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Homo-organisatie in België"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2504877",
+      "wikidataLabel": "RainbowHouse Brussels",
+      "enwikiTitle": null,
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q31"
+      ],
+      "p17Labels": [
+        "Belgium"
+      ],
+      "p856": [
+        "http://rainbowhouse.be/"
+      ],
+      "p571": [
+        "+2002-10-15T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Maison Arc-en-Ciel\",\"language\":\"fr\"}",
+        "{\"text\":\"Regenbooghuis\",\"language\":\"nl\"}",
+        "{\"text\":\"RainbowHouse Brussels\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "Regenbooghuis",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Homo-organisatie in België"
+      ],
+      "categoryCountries": [],
+      "qid": "Q59202257",
+      "wikidataLabel": "rainbow house",
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [
+        "Q31"
+      ],
+      "p17Labels": [
+        "Belgium"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Roze Actiefront",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Homo-organisatie in België"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2184996",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q31"
+      ],
+      "p17Labels": [
+        "Belgium"
+      ],
+      "p856": [],
+      "p571": [
+        "+1981-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Het Roze Huis",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Homo-organisatie in België"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1867452",
+      "wikidataLabel": "Het Roze Huis",
+      "enwikiTitle": null,
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q31"
+      ],
+      "p17Labels": [
+        "Belgium"
+      ],
+      "p856": [
+        "http://www.hetrozehuis.be/"
+      ],
+      "p571": [
+        "+1995-06-10T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"HET ROZE HUIS - ÇAVARIA ANTWERPEN VZW\",\"language\":\"mul\"}"
+      ]
+    },
+    {
+      "title": "Roze Leeuwen",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Homo-organisatie in België"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2914273",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q31"
+      ],
+      "p17Labels": [
+        "Belgium"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Sappho (vereniging)",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Homo-organisatie in België"
+      ],
+      "categoryCountries": [],
+      "qid": "Q130651113",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q31"
+      ],
+      "p17Labels": [
+        "Belgium"
+      ],
+      "p856": [],
+      "p571": [
+        "+1974-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+1981-00-00T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Trainbow Belgium",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Homo-organisatie in België"
+      ],
+      "categoryCountries": [],
+      "qid": "Q55097507",
+      "wikidataLabel": "Trainbow Belgium",
+      "enwikiTitle": null,
+      "p31": [
+        "Q15911314"
+      ],
+      "p31Labels": [
+        "association"
+      ],
+      "p17": [
+        "Q31"
+      ],
+      "p17Labels": [
+        "Belgium"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "UniQue",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Homo-organisatie in België"
+      ],
+      "categoryCountries": [],
+      "qid": "Q63152971",
+      "wikidataLabel": "UniQue",
+      "enwikiTitle": null,
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q31"
+      ],
+      "p17Labels": [
+        "Belgium"
+      ],
+      "p856": [
+        "https://www.holebihuis.be/",
+        "https://www.unique-rbh.be/"
+      ],
+      "p571": [
+        "+2008-06-23T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Verkeerd Geparkeerd",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Homo-organisatie in België"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2275585",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q15911314"
+      ],
+      "p31Labels": [
+        "association"
+      ],
+      "p17": [
+        "Q31"
+      ],
+      "p17Labels": [
+        "Belgium"
+      ],
+      "p856": [],
+      "p571": [
+        "+1987-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Wel Jong",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Homo-organisatie in België"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2373738",
+      "wikidataLabel": "Wel Jong",
+      "enwikiTitle": null,
+      "p31": [
+        "Q1572070"
+      ],
+      "p31Labels": [
+        "youth organization"
+      ],
+      "p17": [
+        "Q31"
+      ],
+      "p17Labels": [
+        "Belgium"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "ACT UP",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Internationale homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q343047",
+      "wikidataLabel": "ACT UP",
+      "enwikiTitle": "ACT UP",
+      "p31": [
+        "Q61889487",
+        "Q115769587",
+        "Q64606659",
+        "Q43229"
+      ],
+      "p31Labels": [
+        "disability rights organization",
+        "AIDS organization",
+        "LGBTQ+ organization",
+        "organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://actup.org"
+      ],
+      "p571": [
+        "+1987-03-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Equality for Gays And Lesbians In The European institutions",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Internationale homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2675437",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "https://egalite-online.eu/"
+      ],
+      "p571": [
+        "+1993-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "European Pride Organisers Association",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Internationale homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10278303",
+      "wikidataLabel": "European Pride Organisers Association",
+      "enwikiTitle": null,
+      "p31": [
+        "Q1156831"
+      ],
+      "p31Labels": [
+        "umbrella organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://epoa.eu/"
+      ],
+      "p571": [
+        "+1991-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"European Pride Organisers Association\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "IHLIA LGBTI Heritage",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Internationale homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1417841",
+      "wikidataLabel": "IHLIA LGBTI Heritage",
+      "enwikiTitle": "IHLIA LGBTI Heritage",
+      "p31": [
+        "Q61710689"
+      ],
+      "p31Labels": [
+        "LGBT archive"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [
+        "http://www.ihlia.nl",
+        "https://ihlia.nl/en/"
+      ],
+      "p571": [
+        "+1999-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "ILGA",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Internationale homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q691715",
+      "wikidataLabel": "International Lesbian, Gay, Bisexual, Trans and Intersex Association",
+      "enwikiTitle": "International Lesbian, Gay, Bisexual, Trans and Intersex Association",
+      "p31": [
+        "Q163740",
+        "Q1156831",
+        "Q64606659",
+        "Q79913",
+        "Q137126043"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "umbrella organization",
+        "LGBTQ+ organization",
+        "non-governmental organization",
+        "undesirable foreign organization in Russia"
+      ],
+      "p17": [
+        "Q39"
+      ],
+      "p17Labels": [
+        "Switzerland"
+      ],
+      "p856": [
+        "https://ilga.org/",
+        "https://ilga.org/fr",
+        "https://ilga.org/es"
+      ],
+      "p571": [
+        "+1978-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"ILGA World\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "ILGA-Europe",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Internationale homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3060798",
+      "wikidataLabel": "ILGA-Europe",
+      "enwikiTitle": "ILGA-Europe",
+      "p31": [
+        "Q1156831",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "umbrella organization",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q31"
+      ],
+      "p17Labels": [
+        "Belgium"
+      ],
+      "p856": [
+        "https://www.ilga-europe.org/"
+      ],
+      "p571": [
+        "+1996-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"ILGA-Europe\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "International Gay and Lesbian Human Rights Commission",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Internationale homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1666603",
+      "wikidataLabel": "OutRight Action International",
+      "enwikiTitle": "Outright International",
+      "p31": [
+        "Q163740",
+        "Q3511443",
+        "Q6458277",
+        "Q79913"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "human rights commission",
+        "LGBTQ+ rights organization",
+        "non-governmental organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.outrightinternational.org/"
+      ],
+      "p571": [
+        "+1990-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Metropolitaanse Gemeenschapskerk",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Internationale homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1230004",
+      "wikidataLabel": "Metropolitan Community Churches",
+      "enwikiTitle": "Metropolitan Community Church",
+      "p31": [
+        "Q13414953",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "religious denomination",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.mccchurch.org"
+      ],
+      "p571": [
+        "+1968-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Radical faeries",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Internationale homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2162206",
+      "wikidataLabel": "Radical Faeries",
+      "enwikiTitle": "Radical Faeries",
+      "p31": [
+        "Q2738074",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "political movement",
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+1979-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Amsterdam Waterproof",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q141512477",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q847017"
+      ],
+      "p31Labels": [
+        "sports club"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Anna Blamanhuis",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q21539764",
+      "wikidataLabel": "Anna Blamanhuis",
+      "enwikiTitle": null,
+      "p31": [
+        "Q7075",
+        "Q6031029"
+      ],
+      "p31Labels": [
+        "library",
+        "information centre"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Apollo (homojongerenvereniging)",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2100211",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "COC Nederland",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q781379",
+      "wikidataLabel": "COC Nederland",
+      "enwikiTitle": "COC Nederland",
+      "p31": [
+        "Q6458277",
+        "Q163740",
+        "Q43229"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "nonprofit organization",
+        "organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [
+        "http://www.coc.nl"
+      ],
+      "p571": [
+        "+1946-09-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Delftse Werkgroep Homoseksualiteit",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2213843",
+      "wikidataLabel": "Delftse Werkgroep Homoseksualiteit",
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [
+        "https://dwhdelft.nl/en/"
+      ],
+      "p571": [
+        "+1968-03-21T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Dito Nijmegen",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q26737181",
+      "wikidataLabel": "Dito",
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740"
+      ],
+      "p31Labels": [
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [
+        "http://www.ditonijmegen.nl"
+      ],
+      "p571": [
+        "+1985-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Federatie Studenten Werkgroepen Homoseksualiteit",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2755173",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q1156831"
+      ],
+      "p31Labels": [
+        "umbrella organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [
+        "+1968-03-30T00:00:00Z"
+      ],
+      "p576": [
+        "+1970-07-04T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "FemFusion",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie",
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie > Categorie:Voormalige Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q26068304",
+      "wikidataLabel": "FemFusion",
+      "enwikiTitle": null,
+      "p31": [
+        "Q35127"
+      ],
+      "p31Labels": [
+        "website"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [
+        "http://www.femfusion.nl/"
+      ],
+      "p571": [
+        "+2002-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Gay & Lesbian Switchboard",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q13640449",
+      "wikidataLabel": "Gay & Lesbian Switchboard",
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [
+        "http://switchboard.coc.nl"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Gay Business Amsterdam",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2211735",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Gay Swim Amsterdam",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q140208286",
+      "wikidataLabel": "Gay Swim Amsterdam",
+      "enwikiTitle": "Gay Swim Amsterdam",
+      "p31": [
+        "Q12338050"
+      ],
+      "p31Labels": [
+        "swim club"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [
+        "https://www.gayswimamsterdam.nl",
+        "https://www.gayswimamsterdam.nl/nl/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Hart van Homo’s",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q123202289",
+      "wikidataLabel": "Hart van Homo’s",
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [
+        "https://hartvanhomos.nl"
+      ],
+      "p571": [
+        "+2016-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "De Kringen",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2792284",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Stichting OUT!",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2126756",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740"
+      ],
+      "p31Labels": [
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Pink Marrakech",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q138606411",
+      "wikidataLabel": "Pink Marrakech",
+      "enwikiTitle": null,
+      "p31": [
+        "Q157031"
+      ],
+      "p31Labels": [
+        "foundation"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [
+        "https://pinkmarrakech.nl/"
+      ],
+      "p571": [
+        "+2018-09-17T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "ProGay",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2187544",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [
+        "+2014-00-00T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Rainbow Athletics Amsterdam",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q64515918",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q7380012"
+      ],
+      "p31Labels": [
+        "running club"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Roze 50+",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q138796248",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q157031",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "foundation",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [
+        "https://roze50plus.nl/"
+      ],
+      "p571": [
+        "+2021-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Roze Front",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q16736568",
+      "wikidataLabel": "Roze front",
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "De Roze Leeuw",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q118238120",
+      "wikidataLabel": "De Roze Leeuw",
+      "enwikiTitle": null,
+      "p31": [
+        "Q431603"
+      ],
+      "p31Labels": [
+        "advocacy group"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [
+        "https://www.derozeleeuw.nl/"
+      ],
+      "p571": [
+        "+2017-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "RozeLinks",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2264572",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q15783838"
+      ],
+      "p31Labels": [
+        "working group or consortium"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [
+        "+2000-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+2026-05-17T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "SHOUT Wageningen",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q47544544",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q15911314"
+      ],
+      "p31Labels": [
+        "association"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Stichting Hindostaans & Queer",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q141859646",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [
+        "+2020-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Stichting PANN",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2653615",
+      "wikidataLabel": "Stichting PANN",
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740"
+      ],
+      "p31Labels": [
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Tijgertje (sportclub)",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q124372027",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q847017"
+      ],
+      "p31Labels": [
+        "sports club"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [
+        "+1982-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Homo LesBische Federatie Nederland",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie > Categorie:Voormalige Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2547607",
+      "wikidataLabel": "Homo LesBische Federatie Nederland",
+      "enwikiTitle": "Homo LesBische Federatie Nederland",
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [
+        "http://www.hlbf.nl/"
+      ],
+      "p571": [
+        "+2004-06-14T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Homoconsumentenbond",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie > Categorie:Voormalige Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2220604",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q1329436"
+      ],
+      "p31Labels": [
+        "consumer organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Homogroep Wageningen",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie > Categorie:Voormalige Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q26203765",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q15911314"
+      ],
+      "p31Labels": [
+        "association"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Nederlandsch Wetenschappelijk Humanitair Komitee",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie > Categorie:Voormalige Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2479393",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [
+        "+1912-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+1940-00-00T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Schorer (stichting)",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie > Categorie:Voormalige Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2621275",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740",
+        "Q31207"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "health care"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Sjalhomo",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie > Categorie:Voormalige Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q133246593",
+      "wikidataLabel": "Sjalhomo",
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [
+        "+1980-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+2002-00-00T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "SUHO",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie > Categorie:Voormalige Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q138583854",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+1980-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+1985-00-00T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Villa Lila",
+      "roots": [
+        "Categorie:Homo-organisatie"
+      ],
+      "paths": [
+        "Categorie:Homo-organisatie > Categorie:Nederlandse homo-organisatie > Categorie:Voormalige Nederlandse homo-organisatie"
+      ],
+      "categoryCountries": [],
+      "qid": "Q26799682",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    }
+  ]
+}
