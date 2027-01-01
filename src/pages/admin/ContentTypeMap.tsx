@@ -165,8 +165,9 @@ export default function ContentTypeMap() {
         </nav>
       )}
       <p className="m-0 text-13 text-muted-foreground">
-        {types.length} content types · {relationships.length} editor relationships. Select type to
-        trace its connections. Arrows point from an editor to its selectable reference types.
+        {types.length} content types · {relationships.length} editor relationships. Pan or zoom the
+        map and select a type to trace its connections. Arrows point to selectable reference types.
+        The directory links to records you can access.
       </p>
       <div className="flex flex-wrap items-center gap-4">
         <Input
@@ -188,94 +189,78 @@ export default function ContentTypeMap() {
           </button>
         )}
       </div>
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <div
-          className="h-[640px] min-w-0 overflow-hidden rounded-container border border-border bg-muted/20"
-          role="region"
-          aria-label="Content type relationships"
+
+      <div
+        className="h-[clamp(20rem,52svh,36rem)] min-w-0 overflow-hidden rounded-container border border-border bg-muted/20"
+        role="region"
+        aria-label="Content type relationships"
+      >
+        <ReactFlow
+          onInit={setFlow}
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={nodeTypes}
+          onNodeClick={(_, node) => setSelected(node.id)}
+          onPaneClick={() => setSelected(null)}
+          nodesConnectable={false}
+          deleteKeyCode={null}
+          defaultViewport={{ x: 24, y: 24, zoom: 1 }}
+          minZoom={0.15}
+          maxZoom={1.8}
+          proOptions={{ hideAttribution: true }}
         >
-          <ReactFlow
-            onInit={setFlow}
-            nodes={nodes}
-            edges={edges}
-            nodeTypes={nodeTypes}
-            onNodeClick={(_, node) => setSelected(node.id)}
-            onPaneClick={() => setSelected(null)}
-            nodesConnectable={false}
-            deleteKeyCode={null}
-            defaultViewport={{ x: 24, y: 24, zoom: 1 }}
-            minZoom={0.15}
-            maxZoom={1.8}
-            proOptions={{ hideAttribution: true }}
-          >
-            <Background gap={20} size={1} />
-            <Controls showInteractive={false} orientation="horizontal" />
-          </ReactFlow>
-        </div>
+          <Background gap={20} size={1} />
+          <Controls showInteractive={false} orientation="horizontal" />
+        </ReactFlow>
+      </div>
+      {current && (
         <aside
-          className="rounded-container border border-border p-4"
+          className="grid items-start gap-4 rounded-container border border-border p-4 md:grid-cols-[minmax(0,1fr)_2fr]"
           aria-label="Content type details"
         >
-          {current ? (
-            <>
-              <h2 className="mt-0 text-15 font-bold">{current.label.plural}</h2>
-              <p className="text-13 text-muted-foreground">
-                {getContentTypeGroup(current.id)} ·{' '}
-                {current.fields.filter((field) => !field.hidden && !field.virtual).length} editor
-                fields
-              </p>
-              <Link to={`/admin/content/${current.id}`} className="text-sm font-semibold underline">
-                Manage {current.label.plural}
-              </Link>
-              <h3 className="mt-6 text-13 font-bold">Editor relationships</h3>
-              {connections.length ? (
-                <ul className="space-y-2 pl-4 text-13">
-                  {connections.map((edge) => {
-                    const other = types.find(
-                      (type) =>
-                        type.id === (edge.source === current.id ? edge.target : edge.source),
-                    )!;
-                    return (
-                      <li key={edge.id}>
-                        <button
-                          type="button"
-                          className="text-left underline"
-                          onClick={() => setSelected(other.id)}
-                        >
-                          {edge.source === current.id ? 'References' : 'Referenced by'}{' '}
-                          {other.label.plural}
-                        </button>
-                        <span className="block text-2xs text-muted-foreground">{edge.label}</span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : (
-                <p className="text-13 text-muted-foreground">
-                  No selectable references configured.
-                </p>
-              )}
-            </>
-          ) : (
-            <>
-              <h2 className="mt-0 text-15 font-bold">Explore content types</h2>
-              <p className="text-13 text-muted-foreground">
-                Pan or zoom map. Select type to highlight related types, or use directory below to
-                open its records.
-              </p>
-              <p className="text-13 text-muted-foreground">
-                Map follows current editor configuration and your access permissions.
-              </p>
-            </>
-          )}
+          <div>
+            <h2 className="mt-0 text-15 font-bold">{current.label.plural}</h2>
+            <p className="text-13 text-muted-foreground">
+              {getContentTypeGroup(current.id)} ·{' '}
+              {current.fields.filter((field) => !field.hidden && !field.virtual).length} editor
+              fields
+            </p>
+            <Link to={`/admin/content/${current.id}`} className="text-sm font-semibold underline">
+              Manage {current.label.plural}
+            </Link>
+          </div>
+          <div>
+            <h3 className="mt-0 text-13 font-bold">Editor relationships</h3>
+            {connections.length ? (
+              <ul className="columns-[14rem] gap-4 space-y-2 pl-4 text-13">
+                {connections.map((edge) => {
+                  const other = types.find(
+                    (type) => type.id === (edge.source === current.id ? edge.target : edge.source),
+                  )!;
+                  return (
+                    <li key={edge.id} className="break-inside-avoid break-words">
+                      <button
+                        type="button"
+                        className="text-left underline"
+                        onClick={() => setSelected(other.id)}
+                      >
+                        {edge.source === current.id ? 'References' : 'Referenced by'}{' '}
+                        {other.label.plural}
+                      </button>
+                      <span className="block text-2xs text-muted-foreground">{edge.label}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="text-13 text-muted-foreground">No selectable references configured.</p>
+            )}
+          </div>
         </aside>
-      </div>
-      <section
-        aria-label="Content type directory"
-        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
-      >
-        {groups.map((group) => (
-          <div key={group}>
+      )}
+      <section aria-label="Content type directory" className="columns-[13rem] gap-4">
+        {[...new Set(matches.map((type) => getContentTypeGroup(type.id)))].map((group) => (
+          <div key={group} className="break-inside-avoid pb-4">
             <h2 className="text-13 font-bold">{group}</h2>
             <ul className="space-y-2 pl-4 text-13">
               {matches
