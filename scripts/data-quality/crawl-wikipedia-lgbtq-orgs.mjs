@@ -57,13 +57,27 @@ const LOCAL_ROOT = {
   tr: 'Kategori:LGBTİ+ kuruluşları',
   uk: 'Категорія:ЛГБТ-організації',
 };
-const ROOTS = LOCAL ? [LOCAL_ROOT[LANG]] : ALL ? ['Category:LGBTQ organizations'] : POLITICAL_ROOTS;
+// `--lang de --roots 'Kategorie:A|Kategorie:B'` crawls other content-type trees
+// (Prides, festivals, activists) whose articles all go to the routing importer,
+// so every article is recorded as skipped via its root.
+const EXTRA_ROOTS = process.argv.includes('--roots')
+  ? process.argv[process.argv.indexOf('--roots') + 1].split('|')
+  : null;
+const ROOTS =
+  EXTRA_ROOTS ??
+  (LOCAL ? [LOCAL_ROOT[LANG]] : ALL ? ['Category:LGBTQ organizations'] : POLITICAL_ROOTS);
 const MAX_DEPTH = ALL ? 5 : 3;
-const OUT_FILE = LOCAL
+const SKIPPED = Boolean(EXTRA_ROOTS) || process.argv.includes('--skipped');
+const OUT_BASE = LOCAL
   ? `lgbtq-orgs-${LANG}.json`
   : ALL
     ? 'lgbtq-orgs-all.json'
     : 'lgbtq-political-orgs.json';
+const OUT_FILE = EXTRA_ROOTS
+  ? OUT_BASE.replace(/\.json$/, '-roots.json')
+  : SKIPPED
+    ? OUT_BASE.replace(/\.json$/, '-skipped.json')
+    : OUT_BASE;
 
 /**
  * Categories the full-tree walk neither records nor descends into. Measured on
@@ -197,12 +211,13 @@ const rootArticleSets = new Map(); // root -> Set<title>
 const categoriesVisitedGlobal = new Set();
 const categoryDepthSeen = new Map(); // title -> min depth seen (for reporting)
 
-function recordArticle(title, root, path, country) {
+function recordArticle(title, root, path, country, via = null) {
   let a = articles.get(title);
   if (!a) {
-    a = { paths: new Set(), roots: new Set(), countries: new Set() };
+    a = { paths: new Set(), roots: new Set(), countries: new Set(), via: new Set() };
     articles.set(title, a);
   }
+  if (via) a.via.add(via);
   a.roots.add(root);
   if (a.paths.size < 6) a.paths.add(path.join(' > '));
   if (country) a.countries.add(country);
@@ -213,10 +228,13 @@ function recordArticle(title, root, path, country) {
 
 async function walkRoot(rootTitle) {
   const visited = new Set(); // per-root cycle guard
-  const queue = [{ title: rootTitle, depth: 0, path: [rootTitle] }];
+  const queue = [
+    { title: rootTitle, depth: 0, path: [rootTitle], via: EXTRA_ROOTS ? rootTitle : null },
+  ];
   let categoriesProcessed = 0;
   while (queue.length) {
-    const { title, depth, path } = queue.shift();
+    const { title, depth, path } = queue[0];
+    let { via } = queue.shift();
     if (visited.has(title)) continue;
     visited.add(title);
     categoriesVisitedGlobal.add(title);
@@ -244,15 +262,22 @@ async function walkRoot(rootTitle) {
       }
     }
 
-    if (SKIP_CATEGORY && depth > 0 && SKIP_CATEGORY.test(title)) continue;
-    for (const p of members.pages) {
-      recordArticle(p.title, rootTitle, path, country);
+    // A skipped branch (people, festivals, bars, …) is not organizations. With
+    // --skipped the crawl records ONLY those branches, tagged with the category
+    // that was skipped, so the importer for the other content types can route
+    // them (import-wikipedia-lgbtq-other.mjs).
+    if (!via && SKIP_CATEGORY && depth > 0 && SKIP_CATEGORY.test(title)) {
+      if (!SKIPPED) continue;
+      via = title;
+    }
+    if (SKIPPED ? via : !via) {
+      for (const p of members.pages) recordArticle(p.title, rootTitle, path, country, via);
     }
 
     if (depth < MAX_DEPTH) {
       for (const sc of members.subcats) {
         if (!visited.has(sc.title)) {
-          queue.push({ title: sc.title, depth: depth + 1, path: [...path, sc.title] });
+          queue.push({ title: sc.title, depth: depth + 1, path: [...path, sc.title], via });
         }
       }
     }
@@ -386,6 +411,8 @@ async function main() {
   for (const ent of entityById.values()) {
     for (const q of getClaimValues(ent, 'P31')) labelNeeded.add(q);
     for (const q of getClaimValues(ent, 'P17')) labelNeeded.add(q);
+    // Location, for festivals and venues in the --skipped crawl.
+    for (const q of getClaimValues(ent, 'P131')) labelNeeded.add(q);
   }
   console.error(`\n=== STEP 4: fetching labels for ${labelNeeded.size} P31/P17 QIDs ===`);
   const labelEntities = await fetchEntities([...labelNeeded]);
@@ -405,6 +432,7 @@ async function main() {
     const p571 = ent ? getClaimValues(ent, 'P571') : [];
     const p576 = ent ? getClaimValues(ent, 'P576') : [];
     const p1448 = ent ? getClaimValues(ent, 'P1448') : [];
+    const p131 = ent ? getClaimValues(ent, 'P131') : [];
     const label = ent?.labels?.en?.value || null;
     records.push({
       title,
@@ -413,6 +441,7 @@ async function main() {
       categoryCountries: [...meta.countries],
       qid,
       wikidataLabel: label,
+      skippedVia: [...meta.via],
       enwikiTitle: ent?.sitelinks?.enwiki?.title ?? null,
       p31,
       p31Labels: p31.map((q) => labelById.get(q) || q),
@@ -422,6 +451,9 @@ async function main() {
       p571,
       p576,
       p1448,
+      p131Labels: p131.map((q) => labelById.get(q) || q),
+      p569: ent ? getClaimValues(ent, 'P569') : [],
+      p570: ent ? getClaimValues(ent, 'P570') : [],
     });
   }
 

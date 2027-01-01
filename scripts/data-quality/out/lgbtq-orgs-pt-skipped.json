@@ -1,0 +1,3795 @@
+{
+  "generatedAt": "2027-01-01T19:08:09.514Z",
+  "roots": [
+    "Categoria:Organizações LGBT"
+  ],
+  "maxDepth": 5,
+  "categoriesVisited": 22,
+  "distinctArticles": 109,
+  "rootCounts": {
+    "Categoria:Organizações LGBT": 109
+  },
+  "records": [
+    {
+      "title": "Carecas do ABC",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT do Brasil > Categoria:Organizações anti-LGBT do Brasil"
+      ],
+      "categoryCountries": [],
+      "qid": "Q5038883",
+      "wikidataLabel": "Carecas do ABC",
+      "skippedVia": [
+        "Categoria:Organizações anti-LGBT do Brasil"
+      ],
+      "enwikiTitle": "Carecas do ABC",
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q155"
+      ],
+      "p17Labels": [
+        "Brazil"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Frente Integralista Brasileira",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT do Brasil > Categoria:Organizações anti-LGBT do Brasil"
+      ],
+      "categoryCountries": [],
+      "qid": "Q18479464",
+      "wikidataLabel": "Brazilian Integralist Front",
+      "skippedVia": [
+        "Categoria:Organizações anti-LGBT do Brasil"
+      ],
+      "enwikiTitle": "Brazilian Integralist Front",
+      "p31": [
+        "Q49773"
+      ],
+      "p31Labels": [
+        "social movement"
+      ],
+      "p17": [
+        "Q155"
+      ],
+      "p17Labels": [
+        "Brazil"
+      ],
+      "p856": [
+        "http://www.integralismo.org.br/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Igreja Presbiteriana Conservadora do Brasil",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT do Brasil > Categoria:Organizações anti-LGBT do Brasil"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10300203",
+      "wikidataLabel": "Conservative Presbyterian Church in Brazil",
+      "skippedVia": [
+        "Categoria:Organizações anti-LGBT do Brasil"
+      ],
+      "enwikiTitle": "Conservative Presbyterian Church in Brazil",
+      "p31": [
+        "Q879146"
+      ],
+      "p31Labels": [
+        "Christian denomination"
+      ],
+      "p17": [
+        "Q155"
+      ],
+      "p17Labels": [
+        "Brazil"
+      ],
+      "p856": [],
+      "p571": [
+        "+1940-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Nova Resistência",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT do Brasil > Categoria:Organizações anti-LGBT do Brasil"
+      ],
+      "categoryCountries": [],
+      "qid": "Q113840160",
+      "wikidataLabel": "New Resistance",
+      "skippedVia": [
+        "Categoria:Organizações anti-LGBT do Brasil"
+      ],
+      "enwikiTitle": "New Resistance",
+      "p31": [
+        "Q7278"
+      ],
+      "p31Labels": [
+        "political party"
+      ],
+      "p17": [
+        "Q155"
+      ],
+      "p17Labels": [
+        "Brazil"
+      ],
+      "p856": [
+        "https://novaresistencia.org/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Associação ILGA Portugal",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal"
+      ],
+      "categoryCountries": [],
+      "qid": "Q9634405",
+      "wikidataLabel": "Associação ILGA Portugal",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q79913",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "non-governmental organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [
+        "http://www.ilga-portugal.pt"
+      ],
+      "p571": [
+        "+1995-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Lisbon",
+        "Santa Maria Maior"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Arraial Pride",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal"
+      ],
+      "categoryCountries": [],
+      "qid": "Q9630488",
+      "wikidataLabel": "Arraial Lisboa Pride",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q51406"
+      ],
+      "p31Labels": [
+        "LGBTQ pride"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Lisbon"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Rede Ex Aequo",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10358202",
+      "wikidataLabel": "rede ex aequo",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659",
+        "Q1572070"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization",
+        "youth organization"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [
+        "https://www.rea.pt"
+      ],
+      "p571": [
+        "+2003-04-05T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Partido da Causa Operária",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT do Brasil > Categoria:Organizações anti-LGBT do Brasil > Categoria:Partidos políticos anti-LGBT do Brasil",
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT do Brasil > Categoria:Organizações anti-LGBT do Brasil > Categoria:Partidos políticos anti-LGBT do Brasil > Categoria:Partido da Causa Operária"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2453216",
+      "wikidataLabel": "Workers' Cause Party",
+      "skippedVia": [
+        "Categoria:Organizações anti-LGBT do Brasil"
+      ],
+      "enwikiTitle": "Workers' Cause Party",
+      "p31": [
+        "Q7278"
+      ],
+      "p31Labels": [
+        "political party"
+      ],
+      "p17": [
+        "Q155"
+      ],
+      "p17Labels": [
+        "Brazil"
+      ],
+      "p856": [
+        "http://www.pco.org.br/"
+      ],
+      "p571": [
+        "+1991-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Partido Liberal (2006)",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT do Brasil > Categoria:Organizações anti-LGBT do Brasil > Categoria:Partidos políticos anti-LGBT do Brasil",
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT do Brasil > Categoria:Organizações anti-LGBT do Brasil > Categoria:Partidos políticos anti-LGBT do Brasil > Categoria:Partido Liberal (2006)"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2731720",
+      "wikidataLabel": "Liberal Party",
+      "skippedVia": [
+        "Categoria:Organizações anti-LGBT do Brasil"
+      ],
+      "enwikiTitle": "Liberal Party (Brazil)",
+      "p31": [
+        "Q7278"
+      ],
+      "p31Labels": [
+        "political party"
+      ],
+      "p17": [
+        "Q155"
+      ],
+      "p17Labels": [
+        "Brazil"
+      ],
+      "p856": [
+        "http://www.partidodarepublica.org.br",
+        "https://partidoliberal.org.br/"
+      ],
+      "p571": [
+        "+2006-12-21T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Partido de Reedificação da Ordem Nacional",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT do Brasil > Categoria:Organizações anti-LGBT do Brasil > Categoria:Partidos políticos anti-LGBT do Brasil",
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT do Brasil > Categoria:Organizações anti-LGBT do Brasil > Categoria:Partidos políticos anti-LGBT do Brasil > Categoria:Partido de Reedificação da Ordem Nacional"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1636064",
+      "wikidataLabel": "Party of the Reconstruction of the National Order",
+      "skippedVia": [
+        "Categoria:Organizações anti-LGBT do Brasil"
+      ],
+      "enwikiTitle": "Party of the Reconstruction of the National Order",
+      "p31": [
+        "Q7278"
+      ],
+      "p31Labels": [
+        "political party"
+      ],
+      "p17": [
+        "Q155"
+      ],
+      "p17Labels": [
+        "Brazil"
+      ],
+      "p856": [
+        "http://www.prona.org.br"
+      ],
+      "p571": [
+        "+1990-10-30T00:00:00Z"
+      ],
+      "p576": [
+        "+2006-00-00T00:00:00Z"
+      ],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Partido Renovador Trabalhista Brasileiro",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT do Brasil > Categoria:Organizações anti-LGBT do Brasil > Categoria:Partidos políticos anti-LGBT do Brasil"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2453861",
+      "wikidataLabel": "Brazilian Labour Renewal Party",
+      "skippedVia": [
+        "Categoria:Organizações anti-LGBT do Brasil"
+      ],
+      "enwikiTitle": "Brazilian Labour Renewal Party",
+      "p31": [
+        "Q7278"
+      ],
+      "p31Labels": [
+        "political party"
+      ],
+      "p17": [
+        "Q155"
+      ],
+      "p17Labels": [
+        "Brazil"
+      ],
+      "p856": [
+        "http://www.prtb.org.br/"
+      ],
+      "p571": [
+        "+1997-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Partido Social Cristão",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT do Brasil > Categoria:Organizações anti-LGBT do Brasil > Categoria:Partidos políticos anti-LGBT do Brasil"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2626213",
+      "wikidataLabel": "Social Christian Party",
+      "skippedVia": [
+        "Categoria:Organizações anti-LGBT do Brasil"
+      ],
+      "enwikiTitle": "Social Christian Party (Brazil)",
+      "p31": [
+        "Q40482169"
+      ],
+      "p31Labels": [
+        "defunct political party"
+      ],
+      "p17": [
+        "Q155"
+      ],
+      "p17Labels": [
+        "Brazil"
+      ],
+      "p856": [
+        "http://www.psc.org.br/"
+      ],
+      "p571": [
+        "+1990-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Partido Social Liberal",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT do Brasil > Categoria:Organizações anti-LGBT do Brasil > Categoria:Partidos políticos anti-LGBT do Brasil",
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT do Brasil > Categoria:Organizações anti-LGBT do Brasil > Categoria:Partidos políticos anti-LGBT do Brasil > Categoria:Partido Social Liberal"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2366265",
+      "wikidataLabel": "Social Liberal Party",
+      "skippedVia": [
+        "Categoria:Organizações anti-LGBT do Brasil"
+      ],
+      "enwikiTitle": "Social Liberal Party (Brazil)",
+      "p31": [
+        "Q7278"
+      ],
+      "p31Labels": [
+        "political party"
+      ],
+      "p17": [
+        "Q155"
+      ],
+      "p17Labels": [
+        "Brazil"
+      ],
+      "p856": [
+        "http://www.pslnacional.org.br/"
+      ],
+      "p571": [
+        "+1994-01-01T00:00:00Z"
+      ],
+      "p576": [
+        "+2022-02-08T00:00:00Z"
+      ],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Patriota (Brasil)",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT do Brasil > Categoria:Organizações anti-LGBT do Brasil > Categoria:Partidos políticos anti-LGBT do Brasil"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10345629",
+      "wikidataLabel": "Patriota",
+      "skippedVia": [
+        "Categoria:Organizações anti-LGBT do Brasil"
+      ],
+      "enwikiTitle": "Patriota",
+      "p31": [
+        "Q40482169"
+      ],
+      "p31Labels": [
+        "defunct political party"
+      ],
+      "p17": [
+        "Q155"
+      ],
+      "p17Labels": [
+        "Brazil"
+      ],
+      "p856": [
+        "http://www.patriota51.org.br/"
+      ],
+      "p571": [
+        "+2012-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+2023-11-09T00:00:00Z"
+      ],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Republicanos (partido político)",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT do Brasil > Categoria:Organizações anti-LGBT do Brasil > Categoria:Partidos políticos anti-LGBT do Brasil"
+      ],
+      "categoryCountries": [],
+      "qid": "Q926973",
+      "wikidataLabel": "Republicans",
+      "skippedVia": [
+        "Categoria:Organizações anti-LGBT do Brasil"
+      ],
+      "enwikiTitle": "Republicans (Brazil)",
+      "p31": [
+        "Q7278"
+      ],
+      "p31Labels": [
+        "political party"
+      ],
+      "p17": [
+        "Q155"
+      ],
+      "p17Labels": [
+        "Brazil"
+      ],
+      "p856": [
+        "https://republicanos10.org.br/"
+      ],
+      "p571": [
+        "+2005-09-25T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Prémio Arco-íris",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q9062232",
+      "wikidataLabel": "Prémio Arco-íris",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q618779"
+      ],
+      "p31Labels": [
+        "award"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Adolfo Mesquita Nunes",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q16485477",
+      "wikidataLabel": "Adolfo Mesquita Nunes",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Adolfo Mesquita Nunes",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1977-11-29T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Ana Marques",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q9612409",
+      "wikidataLabel": "Ana Marques",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1971-09-12T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Aqui Não Há Quem Viva",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1071922",
+      "wikidataLabel": "Aqui não há quem viva",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q5398426"
+      ],
+      "p31Labels": [
+        "television series"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "As Tardes da Júlia",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q9632622",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q15416"
+      ],
+      "p31Labels": [
+        "television program"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Associação Nacional de Estudantes de Medicina",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q9634531",
+      "wikidataLabel": "ANEM",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [
+        "http://www.anem.pt"
+      ],
+      "p571": [
+        "+1983-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Augusto M. Seabra",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q16495237",
+      "wikidataLabel": "Augusto M. Seabra",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Augusto M. Seabra",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1955-08-09T00:00:00Z"
+      ],
+      "p570": [
+        "+2024-09-05T00:00:00Z"
+      ]
+    },
+    {
+      "title": "Blaya",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q56355554",
+      "wikidataLabel": "Blaya",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Blaya",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1987-05-27T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Bloco de Esquerda",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q884840",
+      "wikidataLabel": "Left Bloc",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Left Bloc",
+      "p31": [
+        "Q7278"
+      ],
+      "p31Labels": [
+        "political party"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [
+        "https://www.bloco.org/"
+      ],
+      "p571": [
+        "+1999-03-24T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Bruno Nogueira",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4979335",
+      "wikidataLabel": "Bruno Nogueira",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Bruno Nogueira",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1982-01-31T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Cândida Pinto",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10262949",
+      "wikidataLabel": "Cândida Pinto",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1964-00-00T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Capazes",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q25437839",
+      "wikidataLabel": "Capazes",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Capazes",
+      "p31": [
+        "Q15911314"
+      ],
+      "p31Labels": [
+        "association"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [
+        "http://capazes.pt"
+      ],
+      "p571": [
+        "+2014-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Catarina Marcelino",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q28973800",
+      "wikidataLabel": "Catarina Marcelino",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Catarina Marcelino",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1971-01-25T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Clã (banda)",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1103871",
+      "wikidataLabel": "Clã",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Clã",
+      "p31": [
+        "Q215380"
+      ],
+      "p31Labels": [
+        "musical group"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.cla.pt/"
+      ],
+      "p571": [
+        "+1992-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Clã\",\"language\":\"pt\"}"
+      ],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Cristiano Ronaldo",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q11571",
+      "wikidataLabel": "Cristiano Ronaldo",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Cristiano Ronaldo",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "https://cristianoronaldo.com"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1985-02-05T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Daniela Mercury",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q465927",
+      "wikidataLabel": "Daniela Mercury",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Daniela Mercury",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.danielamercury.com.br"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1965-07-28T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Diogo Infante",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1167852",
+      "wikidataLabel": "Diogo Infante",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Diogo Infante",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1967-05-28T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Eduardo Prado Coelho",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q5340732",
+      "wikidataLabel": "Eduardo Prado Coelho",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Eduardo Prado Coelho",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1944-03-29T00:00:00Z"
+      ],
+      "p570": [
+        "+2007-08-25T00:00:00Z",
+        "+2007-04-25T00:00:00Z"
+      ]
+    },
+    {
+      "title": "Elza Pais",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10272128",
+      "wikidataLabel": "Elza Pais",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Elza Pais",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1958-11-22T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Fado Bicha",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q116319937",
+      "wikidataLabel": "Fado Bicha",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Fado Bicha",
+      "p31": [
+        "Q215380"
+      ],
+      "p31Labels": [
+        "musical group"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "https://www.fadobicha.com/"
+      ],
+      "p571": [
+        "+2017-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Fernanda Câncio",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10281176",
+      "wikidataLabel": "Fernanda Câncio",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1964-00-00T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Filipe La Féria",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q5448550",
+      "wikidataLabel": "Filipe La Féria",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Filipe La Féria",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1945-05-17T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Francisco Pinto Balsemão",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q381029",
+      "wikidataLabel": "Francisco Pinto Balsemão",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Francisco Pinto Balsemão",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1937-09-01T00:00:00Z"
+      ],
+      "p570": [
+        "+2025-10-21T00:00:00Z"
+      ]
+    },
+    {
+      "title": "Fundação Calouste Gulbenkian",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3052794",
+      "wikidataLabel": "Calouste Gulbenkian Foundation",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Calouste Gulbenkian Foundation",
+      "p31": [
+        "Q157031",
+        "Q5341295",
+        "Q43229",
+        "Q11812394"
+      ],
+      "p31Labels": [
+        "foundation",
+        "educational organization",
+        "organization",
+        "theatre company"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [
+        "https://gulbenkian.pt"
+      ],
+      "p571": [
+        "+1956-07-18T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Lisbon"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "The Gift (banda)",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1382689",
+      "wikidataLabel": "The Gift",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "The Gift (band)",
+      "p31": [
+        "Q215380"
+      ],
+      "p31Labels": [
+        "musical group"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://thegift.pt"
+      ],
+      "p571": [
+        "+1994-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Filipa Gonçalves",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10282233",
+      "wikidataLabel": "Filipa Gonçalves",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1980-04-02T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Graça Fonseca",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q30930777",
+      "wikidataLabel": "Graça Fonseca",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Graça Fonseca",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1971-08-13T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Isabel Moreira",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q19409554",
+      "wikidataLabel": "Isabel Moreira",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Isabel Moreira",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1976-04-02T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Jorge Pelicano",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1273469",
+      "wikidataLabel": "Jorge Pelicano",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Jorge Pelicano",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1977-01-01T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Júlio Machado Vaz",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10313446",
+      "wikidataLabel": "Júlio Machado Vaz",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1949-10-16T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Luís Filipe Rocha",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1878434",
+      "wikidataLabel": "Luís Filipe Rocha",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Luís Filipe Rocha",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1947-11-16T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Manuel Luís Goucha",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6752701",
+      "wikidataLabel": "Manuel Luís Goucha",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Manuel Luís Goucha",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1954-12-25T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Ninguém como Tu",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10336971",
+      "wikidataLabel": "Ninguém como Tu",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q5398426"
+      ],
+      "p31Labels": [
+        "television series"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Núcleo de Estudantes de Medicina da Associação Académica de Coimbra",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10338584",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [
+        "http://www.nemaac.net"
+      ],
+      "p571": [
+        "+1998-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Coimbra"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Ordem dos Psicólogos Portugueses",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10341343",
+      "wikidataLabel": "Order of Portuguese Psychologists",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q3355775",
+        "Q15911314"
+      ],
+      "p31Labels": [
+        "professional order",
+        "association"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [
+        "https://www.ordemdospsicologos.pt/pt"
+      ],
+      "p571": [
+        "+2008-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "A Outra Margem",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q9558457",
+      "wikidataLabel": "A Outra Margem",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q11424"
+      ],
+      "p31Labels": [
+        "film"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Partido Comunista Português",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q769829",
+      "wikidataLabel": "Portuguese Communist Party",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Portuguese Communist Party",
+      "p31": [
+        "Q233591"
+      ],
+      "p31Labels": [
+        "communist party"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [
+        "http://www.pcp.pt/"
+      ],
+      "p571": [
+        "+1921-03-06T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Partido Ecologista \"Os Verdes\"",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q978086",
+      "wikidataLabel": "Ecologist Party \"The Greens\"",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Ecologist Party \"The Greens\"",
+      "p31": [
+        "Q3778417",
+        "Q7278"
+      ],
+      "p31Labels": [
+        "green party",
+        "political party"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [
+        "http://www.osverdes.pt/"
+      ],
+      "p571": [
+        "+1982-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Partido Socialista (Portugal)",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris",
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Partido Socialista (Portugal)"
+      ],
+      "categoryCountries": [],
+      "qid": "Q847263",
+      "wikidataLabel": "Socialist Party",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Socialist Party (Portugal)",
+      "p31": [
+        "Q7278"
+      ],
+      "p31Labels": [
+        "political party"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [
+        "https://ps.pt"
+      ],
+      "p571": [
+        "+1973-04-19T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Pedro Abrunhosa",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2254113",
+      "wikidataLabel": "Pedro Abrunhosa",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Pedro Abrunhosa",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.abrunhosa.com/#/main/index"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1960-12-20T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Pedro Lopes (argumentista)",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q17285787",
+      "wikidataLabel": "Pedro Lopes",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1976-08-18T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Querida Júlia",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10356186",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q15416"
+      ],
+      "p31Labels": [
+        "television program"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Rádio Clube Português",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10365679",
+      "wikidataLabel": "Rádio Clube Português",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q14350"
+      ],
+      "p31Labels": [
+        "radio station"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Rádio e Televisão de Portugal",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q649618",
+      "wikidataLabel": "Rádio e Televisão de Portugal",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Rádio e Televisão de Portugal",
+      "p31": [
+        "Q1126006"
+      ],
+      "p31Labels": [
+        "public broadcaster"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [
+        "http://www.rtp.pt"
+      ],
+      "p571": [
+        "+1935-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Ricardo Araújo Pereira",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q7322543",
+      "wikidataLabel": "Ricardo Araújo Pereira",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Ricardo Araújo Pereira",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1974-04-28T00:00:00Z",
+        "+1974-01-01T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Rui Vilhena",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10365349",
+      "wikidataLabel": "Rui Vilhena",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "São José Almeida",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q85877466",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1960-00-00T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "A Tarde É Sua (programa de televisão)",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q20061439",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q15416"
+      ],
+      "p31Labels": [
+        "television program"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Teresa Leal Coelho",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q30934991",
+      "wikidataLabel": "Teresa Leal Coelho",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Teresa Leal Coelho",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1961-03-29T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Maria João Vaz",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q116294308",
+      "wikidataLabel": "Maria João Vaz",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1964-00-00T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Ana Zanatti",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q16336512",
+      "wikidataLabel": "Ana Zanatti",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Ana Zanatti",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1949-06-26T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Richard Zimler",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris"
+      ],
+      "categoryCountries": [],
+      "qid": "Q978830",
+      "wikidataLabel": "Richard Zimler",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Richard Zimler",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.zimler.com/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1956-01-01T00:00:00Z",
+        "+1956-01-01T00:00:00Z"
+      ],
+      "p570": []
+    },
+    {
+      "title": "Causa Operária (jornal)",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT do Brasil > Categoria:Organizações anti-LGBT do Brasil > Categoria:Partidos políticos anti-LGBT do Brasil > Categoria:Partido da Causa Operária"
+      ],
+      "categoryCountries": [],
+      "qid": "Q142959978",
+      "wikidataLabel": "Causa Operária",
+      "skippedVia": [
+        "Categoria:Organizações anti-LGBT do Brasil"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q11032"
+      ],
+      "p31Labels": [
+        "newspaper"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "https://jornal.causaoperaria.org.br/"
+      ],
+      "p571": [
+        "+1979-06-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Inelegibilidade de Jair Bolsonaro",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT do Brasil > Categoria:Organizações anti-LGBT do Brasil > Categoria:Partidos políticos anti-LGBT do Brasil > Categoria:Partido Liberal (2006)"
+      ],
+      "categoryCountries": [],
+      "qid": "Q120776562",
+      "wikidataLabel": "Ineligibility of Jair Bolsonaro",
+      "skippedVia": [
+        "Categoria:Organizações anti-LGBT do Brasil"
+      ],
+      "enwikiTitle": "Political ineligibility of Jair Bolsonaro",
+      "p31": [
+        "Q3709056",
+        "Q1190554"
+      ],
+      "p31Labels": [
+        "political rights",
+        "occurrence"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Lista de endossos à campanha presidencial de Jair Bolsonaro em 2022",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT do Brasil > Categoria:Organizações anti-LGBT do Brasil > Categoria:Partidos políticos anti-LGBT do Brasil > Categoria:Partido Liberal (2006)"
+      ],
+      "categoryCountries": [],
+      "qid": "Q125703873",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Organizações anti-LGBT do Brasil"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q13406463"
+      ],
+      "p31Labels": [
+        "Wikimedia list article"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Campanha presidencial de Jair Bolsonaro em 2018",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT do Brasil > Categoria:Organizações anti-LGBT do Brasil > Categoria:Partidos políticos anti-LGBT do Brasil > Categoria:Partido Social Liberal"
+      ],
+      "categoryCountries": [],
+      "qid": "Q56276576",
+      "wikidataLabel": "Jair Bolsonaro presidential campaign, 2018",
+      "skippedVia": [
+        "Categoria:Organizações anti-LGBT do Brasil"
+      ],
+      "enwikiTitle": "Jair Bolsonaro 2018 presidential campaign",
+      "p31": [
+        "Q60589804"
+      ],
+      "p31Labels": [
+        "presidential campaign"
+      ],
+      "p17": [
+        "Q155"
+      ],
+      "p17Labels": [
+        "Brazil"
+      ],
+      "p856": [
+        "https://www.jairbolsonaro17.com.br/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Laranjal do Partido Social Liberal",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT do Brasil > Categoria:Organizações anti-LGBT do Brasil > Categoria:Partidos políticos anti-LGBT do Brasil > Categoria:Partido Social Liberal"
+      ],
+      "categoryCountries": [],
+      "qid": "Q65174833",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Organizações anti-LGBT do Brasil"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [
+        "Q155"
+      ],
+      "p17Labels": [
+        "Brazil"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Assembleia da República (Portugal)",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q740564",
+      "wikidataLabel": "Assembly of the Republic",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Assembly of the Republic (Portugal)",
+      "p31": [
+        "Q37002670"
+      ],
+      "p31Labels": [
+        "unicameral legislature"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [
+        "https://www.parlamento.pt/"
+      ],
+      "p571": [
+        "+1976-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Lista de termos usados na Assembleia da República",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q18467216",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q13406463"
+      ],
+      "p31Labels": [
+        "Wikimedia list article"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Presença feminina nos parlamentos em Portugal",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q85876663",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "ARTV",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2819396",
+      "wikidataLabel": "ARtv",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "ARTV (Portuguese TV channel)",
+      "p31": [
+        "Q1616075",
+        "Q752106"
+      ],
+      "p31Labels": [
+        "television station",
+        "legislature broadcaster"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [
+        "http://www.canal.parlamento.pt/"
+      ],
+      "p571": [
+        "+2004-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Audição Parlamentar (Portugal)",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q16495161",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Bandeira da Assembleia da República Portuguesa",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q48879355",
+      "wikidataLabel": "Flag of the Assembly of the Republic",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Flag of the Assembly of the Republic",
+      "p31": [
+        "Q14660"
+      ],
+      "p31Labels": [
+        "flag"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Bloco Central",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q5060460",
+      "wikidataLabel": "Central Block",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Central Bloc",
+      "p31": [
+        "Q2184704"
+      ],
+      "p31Labels": [
+        "grand coalition"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Caso das gémeas luso-brasileiras",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q131914500",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Debate sobre o Estado da Nação",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q47024686",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Debates com o Governo",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q86741223",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Decreto",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2571972",
+      "wikidataLabel": "decree",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Decree",
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Decreto da Assembleia da República",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2571972",
+      "wikidataLabel": "decree",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Decree",
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Deputado não inscrito",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q84556428",
+      "wikidataLabel": "non-attached member",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Non-attached member (Portugal)",
+      "p31": [
+        "Q848197"
+      ],
+      "p31Labels": [
+        "parliamentary group"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Direito de petição",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q14625153",
+      "wikidataLabel": "right to petition",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Right to petition",
+      "p31": [
+        "Q191600"
+      ],
+      "p31Labels": [
+        "civil and political rights"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Distribuição do número de deputados à Assembleia da República",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q110111486",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Iniciativa Legislativa de Cidadãos",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10302231",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Inquérito Parlamentar (Portugal)",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10302314",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Lista de presidentes da Assembleia da República Portuguesa",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q17279651",
+      "wikidataLabel": "list of presidents of the Assembly of the Republic (Portugal)",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "List of presidents of the Assembly of the Republic (Portugal)",
+      "p31": [
+        "Q13406463"
+      ],
+      "p31Labels": [
+        "Wikimedia list article"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Método D'Hondt",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q337866",
+      "wikidataLabel": "D'Hondt method",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "D'Hondt method",
+      "p31": [
+        "Q1151067",
+        "Q2286103",
+        "Q13365595"
+      ],
+      "p31Labels": [
+        "rule",
+        "apportionment of seats",
+        "proportional representation"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Programa de Estabilidade e Crescimento",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10354388",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Palácio de São Bento",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1464499",
+      "wikidataLabel": "São Bento Palace",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "São Bento Palace",
+      "p31": [
+        "Q16560",
+        "Q44613",
+        "Q1220959",
+        "Q210272"
+      ],
+      "p31Labels": [
+        "palace",
+        "monastery",
+        "building of public administration",
+        "cultural heritage"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [
+        "http://www.parlamento.pt"
+      ],
+      "p571": [
+        "+1938-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Estrela"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Parlamento dos Jovens",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q86733532",
+      "wikidataLabel": "Portuguese Youth Parliament",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q1741735"
+      ],
+      "p31Labels": [
+        "youth council"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [
+        "http://www.jovens.parlamento.pt/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Presidente da Assembleia da República Portuguesa",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q25448371",
+      "wikidataLabel": "President of the Assembly of the Republic",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q294414"
+      ],
+      "p31Labels": [
+        "public office"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [
+        "http://www.parlamento.pt/sites/PAR/PARXIIL/Paginas/Default.aspx"
+      ],
+      "p571": [
+        "+1910-10-05T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Programa do Governo",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10354407",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Projeto de lei",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q686822",
+      "wikidataLabel": "bill",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Bill (law)",
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Quorum de Funcionamento da Assembleia da República",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10356531",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Recordes e estatísticas de eleições em Portugal",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q86730308",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Regimento da Assembleia da República",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q48879441",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Revisão constitucional (Portugal)",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10360202",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Sessão Legislativa (Portugal)",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10370678",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Vice-Presidentes da Assembleia da República",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Assembleia da República Portuguesa"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10390207",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Eleições diretas do Partido Socialista (Portugal) de 2023",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Partido Socialista (Portugal)"
+      ],
+      "categoryCountries": [],
+      "qid": "Q123509811",
+      "wikidataLabel": "2023 Portuguese Socialist Party leadership election",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "2023 Portuguese Socialist Party leadership election",
+      "p31": [
+        "Q6508670"
+      ],
+      "p31Labels": [
+        "leadership election"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Eleições primárias do Partido Socialista em 2014",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Partido Socialista (Portugal)"
+      ],
+      "categoryCountries": [],
+      "qid": "Q18389393",
+      "wikidataLabel": "2014 Portuguese Socialist Party prime ministerial primary",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "2014 Portuguese Socialist Party prime ministerial primary",
+      "p31": [
+        "Q40231"
+      ],
+      "p31Labels": [
+        "public election"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Juventude Socialista",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Partido Socialista (Portugal)"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3811652",
+      "wikidataLabel": "Socialist Youth",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": "Socialist Youth (Portugal)",
+      "p31": [
+        "Q2493450"
+      ],
+      "p31Labels": [
+        "juvenile political organization"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [
+        "http://www.juventudesocialista.pt"
+      ],
+      "p571": [
+        "+1975-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Lista de programas eleitorais do Partido Socialista (Portugal)",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Partido Socialista (Portugal)"
+      ],
+      "categoryCountries": [],
+      "qid": "Q85874142",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q13406463"
+      ],
+      "p31Labels": [
+        "Wikimedia list article"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Lista de programas eleitorais do Partido Socialista (Portugal) a eleições legislativas",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Partido Socialista (Portugal)"
+      ],
+      "categoryCountries": [],
+      "qid": "Q136413130",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q13406463"
+      ],
+      "p31Labels": [
+        "Wikimedia list article"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Operação Imergente",
+      "roots": [
+        "Categoria:Organizações LGBT"
+      ],
+      "paths": [
+        "Categoria:Organizações LGBT > Categoria:Organizações LGBT por país > Categoria:Organizações LGBT de Portugal > Categoria:Associação ILGA Portugal > Categoria:Prémio Arco-íris > Categoria:Partido Socialista (Portugal)"
+      ],
+      "categoryCountries": [],
+      "qid": "Q139964206",
+      "wikidataLabel": "Operação Imergente",
+      "skippedVia": [
+        "Categoria:Associação ILGA Portugal"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q1964968",
+        "Q1707496"
+      ],
+      "p31Labels": [
+        "criminal investigation",
+        "police operation"
+      ],
+      "p17": [
+        "Q45"
+      ],
+      "p17Labels": [
+        "Portugal"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    }
+  ]
+}

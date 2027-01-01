@@ -1,0 +1,223 @@
+{
+  "generatedAt": "2027-01-01T19:08:52.910Z",
+  "roots": [
+    "Категория:ЛГБТ-организации"
+  ],
+  "maxDepth": 5,
+  "categoriesVisited": 17,
+  "distinctArticles": 5,
+  "rootCounts": {
+    "Категория:ЛГБТ-организации": 5
+  },
+  "records": [
+    {
+      "title": "Гей-бар",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Гей-бары и клубы"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1043639",
+      "wikidataLabel": "gay bar",
+      "skippedVia": [
+        "Категория:Гей-бары и клубы"
+      ],
+      "enwikiTitle": "Gay bar",
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Пристанище Евы",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Гей-бары и клубы"
+      ],
+      "categoryCountries": [],
+      "qid": "Q87732338",
+      "wikidataLabel": "Eve's Hangout",
+      "skippedVia": [
+        "Категория:Гей-бары и клубы"
+      ],
+      "enwikiTitle": "Eve's Hangout",
+      "p31": [
+        "Q616100",
+        "Q11707",
+        "Q19864000",
+        "Q29469577",
+        "Q1043639",
+        "Q1072166",
+        "Q8038531",
+        "Q30324198",
+        "Q84433816"
+      ],
+      "p31Labels": [
+        "speakeasy",
+        "restaurant",
+        "LGBT historic places in the United States",
+        "LGBT historic place",
+        "gay bar",
+        "tea house",
+        "writing circle",
+        "lesbian bar",
+        "lesbian organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [
+        "+1925-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Manhattan",
+        "Greenwich Village"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Стоунволл-инн",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Гей-бары и клубы"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1261362",
+      "wikidataLabel": "Stonewall Inn",
+      "skippedVia": [
+        "Категория:Гей-бары и клубы"
+      ],
+      "enwikiTitle": "Stonewall Inn",
+      "p31": [
+        "Q187456",
+        "Q29469577"
+      ],
+      "p31Labels": [
+        "bar",
+        "LGBT historic place"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://thestonewallinnnyc.com"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Manhattan"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "DTM (гей-клуб)",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Гей-бары и клубы"
+      ],
+      "categoryCountries": [],
+      "qid": "Q11855687",
+      "wikidataLabel": "DTM",
+      "skippedVia": [
+        "Категория:Гей-бары и клубы"
+      ],
+      "enwikiTitle": "DTM (nightclub)",
+      "p31": [
+        "Q51167626",
+        "Q64364539"
+      ],
+      "p31Labels": [
+        "LGBTQ nightclub",
+        "LGBTQ place"
+      ],
+      "p17": [
+        "Q33"
+      ],
+      "p17Labels": [
+        "Finland"
+      ],
+      "p856": [
+        "https://www.dtm.fi"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Helsinki"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "SchwuZ",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Гей-бары и клубы"
+      ],
+      "categoryCountries": [],
+      "qid": "Q834245",
+      "wikidataLabel": "SchwuZ Queer Club",
+      "skippedVia": [
+        "Категория:Гей-бары и клубы"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q51167626",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ nightclub",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.schwuz.de/"
+      ],
+      "p571": [
+        "+1977-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Neukölln",
+        "Kreuzberg"
+      ],
+      "p569": [],
+      "p570": []
+    }
+  ]
+}
