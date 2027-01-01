@@ -37,14 +37,20 @@ it('preserves only reviewed location transitions on matching service imports', a
         'utf8',
       ),
     );
+    await db.exec(
+      readFileSync(
+        'supabase/migrations/20270101125222_restore_reviewed_restroom_place_id.sql',
+        'utf8',
+      ),
+    );
     await db.exec(`
-      insert into venues(id,country_id,city_id,city,data_source,safety_gated,gated_location_private)
-        values(gen_random_uuid(),gen_random_uuid(),gen_random_uuid(),'Town','refuge-restrooms',false,false);
+      insert into venues(id,country_id,city_id,city,data_source,safety_gated,gated_location_private,city_place_id)
+        values(gen_random_uuid(),gen_random_uuid(),gen_random_uuid(),'Town','refuge-restrooms',false,false,3890596);
       insert into venue_sources select gen_random_uuid(),id,data_source,true,'original' from venues;
       insert into review_queue select id,'venue','resolved','city_link_conflict',
         jsonb_build_object('verified_source','original','verified_transitions',jsonb_build_array(
           api_private.reviewed_location_key('venues',to_jsonb(v)) || ':' ||
-          api_private.reviewed_location_key('venues',to_jsonb(v)||jsonb_build_object('city_id',id))))
+          api_private.reviewed_location_key('venues',to_jsonb(v)||jsonb_build_object('city_id',id,'city_place_id',null))))
         from venues v;
       insert into events(id,city_id,country_id,country,currency,timezone,city,data_source,safety_gated)
         values(gen_random_uuid(),gen_random_uuid(),gen_random_uuid(),'IL','ILS','Asia/Jerusalem','Tel Aviv','gaycities',false);
@@ -83,11 +89,13 @@ it('preserves only reviewed location transitions on matching service imports', a
     ]);
     await db.exec(replay + ",description='Changed venue'");
     expect((await db.query('select city from events')).rows).toEqual([{ city: 'Long Island' }]);
-    await db.exec('update venues set city_id=id');
-    expect((await db.query('select city_id<>id as kept from venues')).rows).toEqual([
-      { kept: true },
-    ]);
-    await db.exec("update venue_sources set payload_hash='changed'; update venues set city_id=id");
+    await db.exec('update venues set city_id=id,city_place_id=null');
+    expect(
+      (await db.query('select city_id<>id and city_place_id=3890596 as kept from venues')).rows,
+    ).toEqual([{ kept: true }]);
+    await db.exec(
+      "update venue_sources set payload_hash='changed'; update venues set city_id=id,city_place_id=null",
+    );
     expect((await db.query('select city_id=id as allowed from venues')).rows).toEqual([
       { allowed: true },
     ]);
