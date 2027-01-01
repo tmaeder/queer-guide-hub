@@ -30,6 +30,7 @@ const HOLD_VERSIONS = new Set([
   '99991798716184',
 ]);
 const HOLD_BLOBS = new Set([
+  '4afa190c32571da43ee5ada2d205a3bd9a1e7240',
   '8b4cf3b5b878b153f634bd2f0ab111ee7b8d3b02',
   '55617a2a04ede6040841bfcba75238931bff6757',
   // Already applied under new versions. Never replay these sources.
@@ -242,6 +243,12 @@ export async function fetchPinnedDeployment(
 // against native statement MD5 (newline-joined statement array). They may
 // never become new pending SQL; any missing/mismatched receipt aborts release.
 export const REVIEWED_DOCUMENTARY = Object.freeze([
+  {
+    version: '20270101205716',
+    path: 'supabase/migrations/20270101205716_landmark_kind_stolperstein.sql',
+    blob: '4afa190c32571da43ee5ada2d205a3bd9a1e7240',
+    digest: '2dbbe306fe3ffdc3f9a36ea2ef315a1c',
+  },
   {
     version: '20261231080712',
     path: 'supabase/migrations/20261231080712_keep_verified_administrative_regions.sql',
