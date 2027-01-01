@@ -16,6 +16,8 @@ import {
 } from '@/hooks/useGeoPlaces';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { MapInset } from '@/components/transit/MapInset';
+import { DestinationPhoto } from '@/components/geo/DestinationPhoto';
+import { Image } from '@/components/ui/Image';
 import { EntityMap } from '@/components/map/EntityMap';
 import { mapUrl } from '@/lib/mapContext';
 import { AdminEditButton } from '@/components/admin/AdminEditButton';
@@ -199,13 +201,9 @@ export default function PlaceDetail() {
           )}
         </dl>
       )}
-      {place.image_url && (
-        <img
-          src={place.image_url}
-          alt={place.name}
-          className="max-h-[480px] w-full rounded-container object-cover"
-        />
-      )}
+      {/* Same frame and credit as city and village pages: a Commons photo
+          without its licence line is a licence breach. */}
+      <DestinationPhoto src={place.image_url} name={place.name} metadata={place.image_metadata} />
     </header>
   ) : null;
 
@@ -355,7 +353,18 @@ export default function PlaceDetail() {
                   to={`/place/${lm.slug ?? lm.id}`}
                   className="group flex items-start gap-4 rounded-element p-4 no-underline transition-colors hover:bg-accent"
                 >
-                  <LandmarkKindIcon kind={k} className="mt-0.5 h-5 w-5 shrink-0" />
+                  {lm.image_url ? (
+                    <Image
+                      src={lm.image_url}
+                      alt=""
+                      className="size-16 shrink-0 object-cover"
+                      rounded="element"
+                      widths={[128]}
+                      sizes="64px"
+                    />
+                  ) : (
+                    <LandmarkKindIcon kind={k} className="mt-0.5 h-5 w-5 shrink-0" />
+                  )}
                   <span className="min-w-0">
                     <span className="block font-bold group-hover:underline">{lm.name}</span>
                     <span className="block text-13 text-muted-foreground">
