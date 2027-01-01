@@ -17,7 +17,7 @@ it('preserves only reviewed location transitions on matching service imports', a
       create table venues(like hotels,review_status text,city_place_id bigint,organization_id uuid,city_raw text,timezone text,country_id uuid,gated_location_private boolean);
       create table venue_sources(id uuid,venue_id uuid,source_slug text,is_primary boolean,payload_hash text);
       grant select,update on venues,venue_sources to service_role;
-      create table organizations(like hotels,primary_venue_id uuid,city_raw text);
+      create table organizations(like hotels,primary_venue_id uuid,city_raw text,website text,gated_location_private boolean);
       create table events(like hotels,city_raw text,country_id uuid,timezone text,description text,city_place_id bigint,country text,currency text,price_min numeric,price_max numeric);
       grant select on review_queue to service_role;
       grant select, update on hotels,events to service_role;
@@ -241,6 +241,30 @@ it('preserves only reviewed location transitions on matching service imports', a
     expect((await db.query(matches)).rows).toEqual([{ n: 1 }]);
     await db.exec('update cities set latitude=11');
     expect((await db.query(matches)).rows).toEqual([{ n: 0 }]);
+    await db.exec(
+      readFileSync(
+        'supabase/migrations/20270101141300_protect_reviewed_mobile_unit_locations.sql',
+        'utf8',
+      ),
+    );
+    await db.exec(`
+      grant select,update on organizations to service_role;
+      insert into organizations(id,city_id,address,website,safety_gated,gated_location_private)
+        values(gen_random_uuid(),gen_random_uuid(),'Mobile medical unit','https://example.org',false,false);
+      insert into review_queue select id,'organization','resolved','city_link_conflict',
+        jsonb_build_object('verified_transitions',jsonb_build_array(
+          api_private.reviewed_location_key('organizations',to_jsonb(o)) || ':' ||
+          api_private.reviewed_location_key('organizations',to_jsonb(o)||'{"latitude":44,"longitude":21}'::jsonb)))
+        from organizations o;
+      set role service_role;
+      update organizations set latitude=44,longitude=21;
+    `);
+    const mobile = 'select latitude::int as lat from organizations';
+    expect((await db.query(mobile)).rows).toEqual([{ lat: null }]);
+    await db.exec(
+      "update organizations set latitude=44,longitude=21,website='https://new.example.org'",
+    );
+    expect((await db.query(mobile)).rows).toEqual([{ lat: 44 }]);
   } finally {
     await db.close();
   }
