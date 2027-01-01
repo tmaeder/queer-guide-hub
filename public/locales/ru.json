@@ -1089,8 +1089,8 @@
       "daysPlanned_few": "{{count}} дня запланировано",
       "daysPlanned_many": "{{count}} дней запланировано",
       "daysPlanned_other": "{{count}} дней запланировано",
-      "travelBuddies": "[RU] Let travellers heading to {{city}} find you",
-      "travelBuddiesNoCity": "[RU] Let other travellers on this trip find you",
+      "travelBuddies": "Пусть те, кто тоже едет сюда ({{city}}), смогут тебя найти",
+      "travelBuddiesNoCity": "Пусть другие путешественники с этим маршрутом смогут тебя найти",
       "saveOfflineAria": "Сохранить поездку для просмотра без интернета",
       "savedOffline": "Сохранено для просмотра без интернета",
       "savedOfflineDescription": "Откройте раздел «Сегодня», чтобы посмотреть маршрут и бронирования без интернета.",
@@ -2017,8 +2017,8 @@
     },
     "inbox": {
       "openThread": "Проверить в чате",
-      "forwardHint": "[RU] Forward Booking.com, Airbnb or airline confirmations to {{address}} — they appear in your Travel Inbox, ready to add to a trip. Or paste one here to add it straight to this trip.",
-      "forwardHintNoAddress": "[RU] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip.",
+      "forwardHint": "Пересылай подтверждения от Booking.com, Airbnb или авиакомпаний на {{address}}. Они появятся во входящих для поездок, откуда их можно добавить в поездку. Или вставь подтверждение здесь, чтобы сразу добавить его в эту поездку.",
+      "forwardHintNoAddress": "Пересылай подтверждения бронирования на свой адрес queer.guide, и они появятся во входящих для поездок. Или вставь подтверждение здесь, чтобы сразу добавить его в эту поездку.",
       "importConfirmation": "Импортировать подтверждение брони",
       "label": "Входящие брони",
       "title": "Входящие брони",
@@ -3175,10 +3175,10 @@
     "newArrival": "Новинка",
     "featured": "Рекомендуемое",
     "reviews": "Отзывы",
-    "adultBadge": "[RU] 18+",
+    "adultBadge": "18+",
     "adBadge": "Реклама",
     "outOfStock": "Нет в наличии",
-    "queerOwnedBadge": "[RU] Queer-owned",
+    "queerOwnedBadge": "Квир-бизнес",
     "showAdultMakerListings": "Показать объявления для взрослых (18+)",
     "noBrandListings": "С текущими настройками нет доступных объявлений.",
     "sort": {
@@ -5872,11 +5872,11 @@
       "turnOff": "Выключить"
     },
     "forwarding": {
-      "title": "[RU] Your queer.guide email",
-      "description": "[RU] Mail sent to your address appears in your inbox. Forward booking confirmations (Booking.com, Airbnb, Lufthansa and more) and they also show up as trip cards awaiting your approval.",
-      "copy": "[RU] Copy address",
-      "openInbox": "[RU] Open inbox",
-      "claimFirst": "[RU] Choose a username above to activate your address."
+      "title": "Твоя почта queer.guide",
+      "description": "Письма на твой адрес появляются во входящих. Пересылай подтверждения бронирования (Booking.com, Airbnb, Lufthansa и другие), и они появятся ещё и как карточки поездки, которые нужно подтвердить.",
+      "copy": "Копировать адрес",
+      "openInbox": "Открыть входящие",
+      "claimFirst": "Выбери имя пользователя выше, чтобы активировать адрес."
     },
     "title": "Настройки",
     "viewProfile": "Открыть свой профиль",
@@ -7150,7 +7150,7 @@
       "clearAll": "Очистить всё",
       "within": "В радиусе {{km}} км",
       "accessible": "Доступная среда",
-      "queerOwned": "[RU] Queer-owned",
+      "queerOwned": "Квир-бизнес",
       "tags_one": "{{count}} тег",
       "tags_other": "{{count}} тега",
       "tags_few": "{{count}} тега",
@@ -8359,7 +8359,7 @@
     "groupMembers": "{{count}} участников",
     "titleCity": "Знакомства: {{city}}",
     "fullGuide": "Полный гид: {{city}}",
-    "lede": "[RU] The spaces, groups and events where queer people actually gather — plus the members, travel buddies and dates you can find here.",
+    "lede": "Места, группы и события, где квир-люди действительно собираются, а ещё участники, попутчики и свидания, которые можно найти здесь.",
     "safetyBody": "[RU] Meeting strangers carries different risk in different countries. Check the legal position for where you are before you arrange to meet someone.",
     "safetyCta": "[RU] LGBTQ+ rights by country",
     "sections": {
@@ -8375,8 +8375,8 @@
       "whatsOnKicker": "Прийти куда-то лучше, чем переписываться",
       "regulars": "Бары и кафе",
       "regularsKicker": "Места, куда возвращаются",
-      "members": "[RU] Members",
-      "membersKicker": "[RU] People you can message directly",
+      "members": "Участники",
+      "membersKicker": "Люди, которым можно написать напрямую",
       "safety": "[RU] Before you go",
       "elsewhere": "В других местах",
       "elsewhereKicker": "Города с самой развитой квир-сценой",
@@ -8387,62 +8387,66 @@
       "village": "Квир-район"
     },
     "rail": {
-      "title": "[RU] Members to meet",
-      "titleCity": "[RU] Members in {{city}}",
-      "seeAll": "[RU] See all"
+      "title": "С кем познакомиться",
+      "titleCity": "Участники: {{city}}",
+      "seeAll": "Показать всех"
     },
     "card": {
       "member": "Участник",
-      "match": "[RU] {{score}}% match",
+      "match": "Совпадение {{score}} %",
       "dating": "Знакомства",
       "youShare": "Общее:",
       "youShareMore": "+{{count}}"
     },
     "members": {
-      "emptyTitle": "[RU] No members are listed here yet",
-      "emptyBody": "[RU] Member profiles are new. Community spaces, groups and events are where people are meeting in the meantime.",
-      "emptyCtaAnon": "[RU] Create a profile",
-      "emptyCtaMember": "[RU] Set up your profile",
+      "emptyTitle": "Здесь пока нет участников",
+      "emptyBody": "Профили участников появились недавно. Пока что люди встречаются в местах сообщества, группах и на событиях.",
+      "emptyCtaAnon": "Создать профиль",
+      "emptyCtaMember": "Заполнить профиль",
       "discoveryOffTitle": "[RU] You are not discoverable yet",
       "discoveryOffBody": "[RU] Discovery is off by default, so you are hidden — and so is everyone else who has left it off. Turn it on to appear to other members, and to see the {{count}} who are listed.",
       "discoveryOffCta": "[RU] Turn on discovery",
       "discoveryOnPending": "[RU] Turning on…",
-      "countHere": "[RU] {{count}} members listed in {{city}}",
-      "countTotal": "[RU] {{count}} members are listed",
+      "countHere": "Участников ({{city}}): {{count}}",
+      "countTotal": "Участников в списке: {{count}}",
       "signedOutBody": "[RU] Member profiles are only shown to signed-in members, never to visitors or search engines.",
-      "signedOutCta": "[RU] Sign in to view",
-      "noneInScope": "[RU] No members to suggest in {{city}} right now.",
-      "noneGlobal": "[RU] No members to suggest right now.",
-      "emptyBodyLink": "[RU] See where to go"
+      "signedOutCta": "Войти, чтобы посмотреть",
+      "noneInScope": "Сейчас некого предложить ({{city}}).",
+      "noneGlobal": "Сейчас некого предложить.",
+      "emptyBodyLink": "Куда пойти"
     },
     "community": {
       "groups": "Местные группы и группы по интересам, в которые можно вступить",
       "feed": "Что публикует сообщество",
-      "members": "[RU] Browse everyone who is listed"
+      "members": "Смотреть всех участников"
     },
     "tabs": {
       "friends": "Друзья",
-      "dating": "[RU] Dating",
+      "dating": "Знакомства",
       "travel": "Попутчики",
-      "nearby": "[RU] Nearby"
+      "nearby": "Рядом"
     },
     "empty": {
-      "nearby": "[RU] No one nearby right now. Check back later."
+      "nearby": "Сейчас рядом никого нет. Загляни позже."
     },
     "signals": {
-      "chemistryHigh": "[RU] High chemistry",
-      "chemistry": "[RU] Chemistry",
-      "mutual": "[RU] {{count}} mutual",
-      "events_one": "[RU] {{count}} event",
-      "events_other": "[RU] {{count}} events",
-      "groups_one": "[RU] {{count}} group",
-      "groups_other": "[RU] {{count}} groups"
+      "chemistryHigh": "Сильная совместимость",
+      "chemistry": "Совместимость",
+      "mutual": "Общих: {{count}}",
+      "events_one": "{{count}} событие",
+      "events_other": "{{count}} события",
+      "groups_one": "{{count}} группа",
+      "groups_other": "{{count}} группы",
+      "events_few": "{{count}} события",
+      "events_many": "{{count}} событий",
+      "groups_few": "{{count}} группы",
+      "groups_many": "{{count}} групп"
     },
     "interests": {
-      "title": "[RU] What are you into?",
+      "title": "Что тебе нравится?",
       "blurb": "Выбери несколько. Они определяют, какие места, события и людей мы предлагаем.",
-      "blurbSignedOut": "[RU] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
-      "count": "[RU] {{count}} selected",
+      "blurbSignedOut": "Войди и выбери несколько. От них зависят наши рекомендации, и по ним тебя находят участники с общими интересами.",
+      "count": "Выбрано: {{count}}",
       "signIn": "Войдите, чтобы выбрать интересы",
       "limit": "Выбрано {{count}} из {{max}}",
       "atLimit": "Достигнут предел. Уберите один интерес, чтобы выбрать другой.",
