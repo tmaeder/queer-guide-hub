@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FilterChip } from '@/components/transit/FilterChip';
 import { PickerRow } from '@/components/transit/PickerRow';
 import { TransitIcon } from '@/components/transit/TransitIcon';
+import { useMarketplaceLabels } from './useMarketplaceLabels';
 import { tagGlyphOverride } from '@/lib/tags/tagIconography';
 
 /** The colour a colour facet names, as a CSS colour; null when it isn't one. */
@@ -29,7 +31,6 @@ const swatch = (name: string) => SWATCH[name.trim().toLowerCase()] ?? null;
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { MarketplaceTagFacet } from '@/hooks/useMarketplaceQueries';
 import {
-  ATTRIBUTE_KIND_LABELS,
   SIZE_ORDER,
   attributeFacetsForDepartment,
   type MarketplaceAttributeKind,
@@ -51,7 +52,9 @@ function KindPicker({
   selected: string[];
   onToggle: (slug: string) => void;
 }) {
-  const label = ATTRIBUTE_KIND_LABELS[kind];
+  const { t } = useTranslation();
+  const labels = useMarketplaceLabels();
+  const label = labels.kind(kind);
   const activeCount = facets.filter((f) => selected.includes(f.slug)).length;
 
   // Uncontrolled: nothing here reads the open state, so Radix can own it.
@@ -68,7 +71,9 @@ function KindPicker({
       <PopoverTrigger asChild>
         <FilterChip
           active={activeCount > 0}
-          aria-label={`Filter by ${label.toLowerCase()}`}
+          aria-label={t('marketplace.facets.filterBy', 'Filter by {{name}}', {
+            name: labels.inline(label),
+          })}
           label={
             <>
               {activeCount > 0 ? `${label} · ${activeCount}` : label}
@@ -99,7 +104,7 @@ function KindPicker({
                       className="shrink-0"
                     />
                   )}
-                  {f.name}
+                  {labels.tag(f.slug, f.name)}
                   <span className="ml-1.5 text-xs tabular-nums opacity-70">
                     {f.count.toLocaleString()}
                   </span>
@@ -152,6 +157,7 @@ export function AttributeFacetGroups({
   onToggle: (slug: string) => void;
   className?: string;
 }) {
+  const { t } = useTranslation();
   const groups = useMemo(() => {
     const byKind = new Map<MarketplaceAttributeKind, MarketplaceTagFacet[]>();
     for (const f of facets) {
@@ -179,7 +185,10 @@ export function AttributeFacetGroups({
   if (groups.length === 0) return null;
 
   return (
-    <div className={className} aria-label="Refine by attribute">
+    <div
+      className={className}
+      aria-label={t('marketplace.facets.refineByAttribute', 'Refine by attribute')}
+    >
       <div className="flex flex-wrap gap-1.5">
         {groups.map((g) => (
           <KindPicker
