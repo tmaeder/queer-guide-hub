@@ -183,9 +183,16 @@ it('preserves only reviewed location transitions on matching service imports', a
         'utf8',
       ),
     );
+    await db.exec(
+      readFileSync(
+        'supabase/migrations/20270101134331_protect_verified_ensemble_locality.sql',
+        'utf8',
+      ),
+    );
     await db.exec(`
       update venues set review_status='pending',data_source='yelp',latitude=null,longitude=null;
-      update venue_sources set source_slug='yelp' where is_primary;
+      update venues set data_source='lavenderatlas' where id=(select id from venues limit 1);
+      update venue_sources s set source_slug=v.data_source from venues v where s.venue_id=v.id and s.is_primary;
       insert into review_queue select id,'venue','resolved','city_link_conflict',
         jsonb_build_object('verified_sources',(
           select md5(jsonb_agg(jsonb_build_array(s.id,s.source_slug,s.is_primary,s.payload_hash) order by s.id)::text)
