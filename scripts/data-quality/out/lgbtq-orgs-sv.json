@@ -1,0 +1,1756 @@
+{
+  "generatedAt": "2027-01-01T17:44:02.932Z",
+  "roots": [
+    "Kategori:HBTQ-organisationer"
+  ],
+  "maxDepth": 5,
+  "categoriesVisited": 4,
+  "distinctArticles": 54,
+  "rootCounts": {
+    "Kategori:HBTQ-organisationer": 54
+  },
+  "records": [
+    {
+      "title": "Al-Fatiha-stiftelsen",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q379246",
+      "wikidataLabel": "Al-Fatiha Foundation",
+      "enwikiTitle": "Al-Fatiha Foundation",
+      "p31": [
+        "Q163740",
+        "Q6458277",
+        "Q110706912"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ rights organization",
+        "Islamic organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.al-fatiha.org/"
+      ],
+      "p571": [
+        "+1997-11-00T00:00:00Z"
+      ],
+      "p576": [
+        "+2011-00-00T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "All Stripes SC",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10680480",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Anso",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q602893",
+      "wikidataLabel": "Association of Nordic LGBT Student Organizations",
+      "enwikiTitle": "Association of Nordic and Pol-Balt LGBTQ Student Organizations",
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://ansoblog.wordpress.com/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Bøssernes Befrielsesfront",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15695245",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q79913",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "non-governmental organization",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q35"
+      ],
+      "p17Labels": [
+        "Denmark"
+      ],
+      "p856": [],
+      "p571": [
+        "+1971-06-28T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Ekumeniska gemenskapsrörelsen",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q19711336",
+      "wikidataLabel": "Ecumenical Solidarity Movement",
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q33"
+      ],
+      "p17Labels": [
+        "Finland"
+      ],
+      "p856": [
+        "https://yhteys.org/"
+      ],
+      "p571": [
+        "+2000-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "European Gay and Lesbian Sport Federation",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q935126",
+      "wikidataLabel": "European Gay and Lesbian Sport Federation",
+      "enwikiTitle": "European Gay and Lesbian Sport Federation",
+      "p31": [
+        "Q2485448",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "sports governing body",
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.eglsf.info/"
+      ],
+      "p571": [
+        "+1989-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "European Pride Organizers Association",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10278303",
+      "wikidataLabel": "European Pride Organisers Association",
+      "enwikiTitle": null,
+      "p31": [
+        "Q1156831"
+      ],
+      "p31Labels": [
+        "umbrella organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://epoa.eu/"
+      ],
+      "p571": [
+        "+1991-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"European Pride Organisers Association\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "Gay Power Club",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q49102793",
+      "wikidataLabel": "Gay Power Club",
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [],
+      "p571": [
+        "+1970-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Gay–straight alliance",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2631766",
+      "wikidataLabel": "Gender-Sexuality alliance",
+      "enwikiTitle": "Gay–straight alliance",
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+1988-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Gay, Lesbian and Straight Education Network",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4039154",
+      "wikidataLabel": "Glisten",
+      "enwikiTitle": "Glisten",
+      "p31": [
+        "Q5341295",
+        "Q6458277",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "educational organization",
+        "LGBTQ+ rights organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://www.glsen.org/",
+        "https://glisten.org/"
+      ],
+      "p571": [
+        "+1990-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"GLSEN\",\"language\":\"en\"}",
+        "{\"text\":\"Glisten\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "Homo-, bi- och transpersoner i Försvaret",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q18450947",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "ILGA-Europe",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3060798",
+      "wikidataLabel": "ILGA-Europe",
+      "enwikiTitle": "ILGA-Europe",
+      "p31": [
+        "Q1156831",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "umbrella organization",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q31"
+      ],
+      "p17Labels": [
+        "Belgium"
+      ],
+      "p856": [
+        "https://www.ilga-europe.org/"
+      ],
+      "p571": [
+        "+1996-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"ILGA-Europe\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "International Lesbian, Gay, Bisexual, Trans and Intersex Association",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q691715",
+      "wikidataLabel": "International Lesbian, Gay, Bisexual, Trans and Intersex Association",
+      "enwikiTitle": "International Lesbian, Gay, Bisexual, Trans and Intersex Association",
+      "p31": [
+        "Q163740",
+        "Q1156831",
+        "Q64606659",
+        "Q79913",
+        "Q137126043"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "umbrella organization",
+        "LGBTQ+ organization",
+        "non-governmental organization",
+        "undesirable foreign organization in Russia"
+      ],
+      "p17": [
+        "Q39"
+      ],
+      "p17Labels": [
+        "Switzerland"
+      ],
+      "p856": [
+        "https://ilga.org/",
+        "https://ilga.org/fr",
+        "https://ilga.org/es"
+      ],
+      "p571": [
+        "+1978-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"ILGA World\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "Interpride",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q909213",
+      "wikidataLabel": "InterPride",
+      "enwikiTitle": "InterPride",
+      "p31": [
+        "Q163740",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://interpride.org/"
+      ],
+      "p571": [
+        "+1982-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Kristna regnbågsrörelsen",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10478825",
+      "wikidataLabel": "EKHO",
+      "enwikiTitle": null,
+      "p31": [
+        "Q988108"
+      ],
+      "p31Labels": [
+        "club"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [
+        "https://www.ekho.se/"
+      ],
+      "p571": [
+        "+1970-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Lesbisk Bevægelse",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15695258",
+      "wikidataLabel": "Lesbian Movement",
+      "enwikiTitle": "Lesbian Movement (Denmark)",
+      "p31": [
+        "Q84433816"
+      ],
+      "p31Labels": [
+        "lesbian organization"
+      ],
+      "p17": [
+        "Q35"
+      ],
+      "p17Labels": [
+        "Denmark"
+      ],
+      "p856": [],
+      "p571": [
+        "+1974-03-10T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Lesbisk Front",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10559649",
+      "wikidataLabel": "Lesbian Front",
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [],
+      "p571": [
+        "+1975-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Lesbisk makt",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q104555405",
+      "wikidataLabel": "Lesbisk makt",
+      "enwikiTitle": null,
+      "p31": [
+        "Q31883598"
+      ],
+      "p31Labels": [
+        "ideell förening"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [
+        "https://lesbiskmakt.nu/"
+      ],
+      "p571": [
+        "+2013-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Lesbisk Nu",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q100260818",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q48204"
+      ],
+      "p31Labels": [
+        "voluntary association"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "LGBT+ Danmark",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q7061399",
+      "wikidataLabel": "LGBT+ Danmark",
+      "enwikiTitle": "LGBT+ Danmark",
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q35"
+      ],
+      "p17Labels": [
+        "Denmark"
+      ],
+      "p856": [
+        "http://lgbt.dk/"
+      ],
+      "p571": [
+        "+1948-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Lietuvos gėjų lyga",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q11761934",
+      "wikidataLabel": "Lithuanian Gay League",
+      "enwikiTitle": "Lithuanian Gay League",
+      "p31": [
+        "Q43229",
+        "Q6458277",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "organization",
+        "LGBTQ+ rights organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q37"
+      ],
+      "p17Labels": [
+        "Lithuania"
+      ],
+      "p856": [
+        "http://www.lgl.lt/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Log Cabin Republicans",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1502348",
+      "wikidataLabel": "Log Cabin Republicans",
+      "enwikiTitle": "Log Cabin Republicans",
+      "p31": [
+        "Q431603",
+        "Q113000774",
+        "Q18325483",
+        "Q120599946"
+      ],
+      "p31Labels": [
+        "advocacy group",
+        "LGBT wing",
+        "501(c)(4) organization",
+        "anti-transgender activism"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://logcabin.org"
+      ],
+      "p571": [
+        "+1977-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Nationella Regnbågsgruppen",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q11869670",
+      "wikidataLabel": "National Rainbow Group",
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229",
+        "Q64606659",
+        "Q7210356"
+      ],
+      "p31Labels": [
+        "organization",
+        "LGBTQ+ organization",
+        "political organization"
+      ],
+      "p17": [
+        "Q33"
+      ],
+      "p17Labels": [
+        "Finland"
+      ],
+      "p856": [
+        "https://kasary.fi/"
+      ],
+      "p571": [
+        "+2010-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Panteres Grogues",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3362465",
+      "wikidataLabel": "Panteres Grogues",
+      "enwikiTitle": null,
+      "p31": [
+        "Q847017",
+        "Q163740",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "sports club",
+        "nonprofit organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q29"
+      ],
+      "p17Labels": [
+        "Spain"
+      ],
+      "p856": [
+        "http://www.panteresgrogues.cat",
+        "https://panteresgrogues.cat/es/",
+        "https://panteresgrogues.cat/en/"
+      ],
+      "p571": [
+        "+1994-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Pro-Life Alliance of Gays and Lesbians",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3046129",
+      "wikidataLabel": "Pro-Life Alliance of Gays and Lesbians",
+      "enwikiTitle": "Rainbow Pro-Life Alliance",
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.plagal.org/"
+      ],
+      "p571": [
+        "+1990-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Rainbow Riots",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q55631108",
+      "wikidataLabel": "Rainbow Riots",
+      "enwikiTitle": "Rainbow Riots",
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "https://rainbowriots.com/"
+      ],
+      "p571": [
+        "+2012-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Regnbågsallians Svenskfinland",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q111444613",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q33"
+      ],
+      "p17Labels": [
+        "Finland"
+      ],
+      "p856": [
+        "https://www.regnbagsankan.fi/regnbagsankan/"
+      ],
+      "p571": [
+        "+2004-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "RFSL",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q667037",
+      "wikidataLabel": "Swedish Federation for Lesbian, Gay, Bisexual and Transgender Rights",
+      "enwikiTitle": "Swedish Federation for Lesbian, Gay, Bisexual and Transgender Rights",
+      "p31": [
+        "Q6458277",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [
+        "https://www.rfsl.se/"
+      ],
+      "p571": [
+        "+1950-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "RFSL Newcomers",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q130226323",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q874405"
+      ],
+      "p31Labels": [
+        "social group"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "RFSL Ungdom",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10648213",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740"
+      ],
+      "p31Labels": [
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [
+        "https://rfslungdom.se/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Schwules Museum",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q685162",
+      "wikidataLabel": "Schwules Museum",
+      "enwikiTitle": "Schwules Museum",
+      "p31": [
+        "Q61710650",
+        "Q61710689",
+        "Q2085381"
+      ],
+      "p31Labels": [
+        "LGBTQ museum",
+        "LGBT archive",
+        "publishing house"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://schwulesmuseum.de/",
+        "https://www.schwulesmuseum.de/?lang=en"
+      ],
+      "p571": [
+        "+1985-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Schwules Museum\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "Seta",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2987627",
+      "wikidataLabel": "SETA",
+      "enwikiTitle": "Seta (organization)",
+      "p31": [
+        "Q79913",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "non-governmental organization",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q33"
+      ],
+      "p17Labels": [
+        "Finland"
+      ],
+      "p856": [
+        "http://www.seta.fi"
+      ],
+      "p571": [
+        "+1974-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Shams (förening)",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q30503314",
+      "wikidataLabel": "Association Shams",
+      "enwikiTitle": "Association Shams",
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q948"
+      ],
+      "p17Labels": [
+        "Tunisia"
+      ],
+      "p856": [
+        "http://shams-tunisie.com/"
+      ],
+      "p571": [
+        "+2015-05-17T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Svenska Pride",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q108803113",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q1156831"
+      ],
+      "p31Labels": [
+        "umbrella organization"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Sveriges Förenade HBTQ-studenter",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10685901",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q1156831"
+      ],
+      "p31Labels": [
+        "umbrella organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "FPE",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer > Kategori:Transorganisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15695072",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [],
+      "p571": [
+        "+1966-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "FPES",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer > Kategori:Transorganisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q19631561",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q48204"
+      ],
+      "p31Labels": [
+        "voluntary association"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Föreningen Kön Identitet Mångfald",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer > Kategori:Transorganisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10501239",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q48204"
+      ],
+      "p31Labels": [
+        "voluntary association"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Patientföreningen Benjamin",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer > Kategori:Transorganisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10621686",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Transammans",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer > Kategori:Transorganisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q106006934",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q10655196",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "Riksförbund",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [
+        "https://transammans.se/"
+      ],
+      "p571": [
+        "+2013-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Transgender Europe",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer > Kategori:Transorganisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q661112",
+      "wikidataLabel": "Transgender Europe",
+      "enwikiTitle": "Transgender Europe",
+      "p31": [
+        "Q163740",
+        "Q1156831",
+        "Q125888609"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "umbrella organization",
+        "transgender organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.tgeu.org/"
+      ],
+      "p571": [
+        "+2005-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Transgender Europe e.V.\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "Trasek",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer > Kategori:Transorganisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q112914475",
+      "wikidataLabel": "Trasek",
+      "enwikiTitle": null,
+      "p31": [
+        "Q48204"
+      ],
+      "p31Labels": [
+        "voluntary association"
+      ],
+      "p17": [
+        "Q33"
+      ],
+      "p17Labels": [
+        "Finland"
+      ],
+      "p856": [
+        "https://trasek.fi/"
+      ],
+      "p571": [
+        "+1984-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "World Professional Association for Transgender Health",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer > Kategori:Transorganisationer"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2290184",
+      "wikidataLabel": "World Professional Association for Transgender Health",
+      "enwikiTitle": "World Professional Association for Transgender Health",
+      "p31": [
+        "Q1391517",
+        "Q16519632",
+        "Q125888609"
+      ],
+      "p31Labels": [
+        "trade association",
+        "scientific organization",
+        "transgender organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://www.wpath.org/"
+      ],
+      "p571": [
+        "+1979-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Harry Benjamin International Gender Dysphoria Association\",\"language\":\"en\"}",
+        "{\"text\":\"World Professional Association for Transgender Health\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "Centerpartiets HBT-nätverk",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer > Kategori:Politiska organisationer för sexuella minoriteter > Kategori:Svenska politiska organisationer för sexuella minoriteter"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10444850",
+      "wikidataLabel": "Centre Party's LGBT Network",
+      "enwikiTitle": null,
+      "p31": [
+        "Q7278"
+      ],
+      "p31Labels": [
+        "political party"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [],
+      "p571": [
+        "+2004-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Grönt HBTQ-nätverk",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer > Kategori:Politiska organisationer för sexuella minoriteter > Kategori:Svenska politiska organisationer för sexuella minoriteter"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10648085",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q177634"
+      ],
+      "p31Labels": [
+        "community"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "HBTQ-vänstern",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer > Kategori:Politiska organisationer för sexuella minoriteter > Kategori:Svenska politiska organisationer för sexuella minoriteter"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10513032",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q7278"
+      ],
+      "p31Labels": [
+        "political party"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "HBTQ+Socialdemokrater Sverige",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer > Kategori:Politiska organisationer för sexuella minoriteter > Kategori:Svenska politiska organisationer för sexuella minoriteter"
+      ],
+      "categoryCountries": [],
+      "qid": "Q10513030",
+      "wikidataLabel": "HBT-socialdemocrats",
+      "enwikiTitle": null,
+      "p31": [
+        "Q7210356"
+      ],
+      "p31Labels": [
+        "political organization"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [
+        "http://wordpress.hbts.se/"
+      ],
+      "p571": [
+        "+2008-07-28T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Homo-, bi- och transliberaler",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer > Kategori:Politiska organisationer för sexuella minoriteter > Kategori:Svenska politiska organisationer för sexuella minoriteter"
+      ],
+      "categoryCountries": [],
+      "qid": "Q110857",
+      "wikidataLabel": "Liberals",
+      "enwikiTitle": "Liberals (Sweden)",
+      "p31": [
+        "Q7278"
+      ],
+      "p31Labels": [
+        "political party"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [
+        "https://www.liberalerna.se/"
+      ],
+      "p571": [
+        "+1934-08-05T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Folkpartiet\",\"language\":\"sv\"}",
+        "{\"text\":\"Folkpartiet liberalerna\",\"language\":\"sv\"}",
+        "{\"text\":\"Liberalerna\",\"language\":\"sv\"}"
+      ]
+    },
+    {
+      "title": "Homosexuella socialister",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer > Kategori:Politiska organisationer för sexuella minoriteter > Kategori:Svenska politiska organisationer för sexuella minoriteter"
+      ],
+      "categoryCountries": [],
+      "qid": "Q26253155",
+      "wikidataLabel": "Homosexual socialists",
+      "enwikiTitle": null,
+      "p31": [
+        "Q7210356",
+        "Q6457915",
+        "Q43229"
+      ],
+      "p31Labels": [
+        "political organization",
+        "LGBT organizations",
+        "organization"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Regnbågspiraterna",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer > Kategori:Politiska organisationer för sexuella minoriteter > Kategori:Svenska politiska organisationer för sexuella minoriteter"
+      ],
+      "categoryCountries": [],
+      "qid": "Q208602",
+      "wikidataLabel": "Pirate Party",
+      "enwikiTitle": "Pirate Party (Sweden)",
+      "p31": [
+        "Q3664326",
+        "Q7278"
+      ],
+      "p31Labels": [
+        "Pirate Party",
+        "political party"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [
+        "http://www.piratpartiet.se",
+        "https://piratpartiet.se/en",
+        "https://piratpartiet.se/"
+      ],
+      "p571": [
+        "+2006-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Röda bögar",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer > Kategori:Politiska organisationer för sexuella minoriteter > Kategori:Svenska politiska organisationer för sexuella minoriteter"
+      ],
+      "categoryCountries": [],
+      "qid": "Q26253154",
+      "wikidataLabel": "Röda bögar",
+      "enwikiTitle": null,
+      "p31": [
+        "Q7210356"
+      ],
+      "p31Labels": [
+        "political organization"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Svenska politiska organisationer för sexuella minoriteter",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer > Kategori:Politiska organisationer för sexuella minoriteter > Kategori:Svenska politiska organisationer för sexuella minoriteter"
+      ],
+      "categoryCountries": [],
+      "qid": "Q18291950",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Öppna kristdemokrater",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer > Kategori:Politiska organisationer för sexuella minoriteter > Kategori:Svenska politiska organisationer för sexuella minoriteter"
+      ],
+      "categoryCountries": [],
+      "qid": "Q123403361",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [
+        "https://oppnakristdemokrater.se/"
+      ],
+      "p571": [
+        "+2019-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Öppna Moderater – Moderaternas hbt-förbund",
+      "roots": [
+        "Kategori:HBTQ-organisationer"
+      ],
+      "paths": [
+        "Kategori:HBTQ-organisationer > Kategori:Politiska organisationer för sexuella minoriteter > Kategori:Svenska politiska organisationer för sexuella minoriteter"
+      ],
+      "categoryCountries": [],
+      "qid": "Q21015886",
+      "wikidataLabel": "Open Moderates",
+      "enwikiTitle": "Open Moderates",
+      "p31": [
+        "Q113000774"
+      ],
+      "p31Labels": [
+        "LGBT wing"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [
+        "http://www.oppnamoderater.se/other-lang/english"
+      ],
+      "p571": [
+        "+1970-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    }
+  ]
+}
