@@ -407,6 +407,22 @@ for (let i = 0; i < toInsert.length; i += BATCH) {
              founded_at, dissolved_at, is_defunct, prov, enrich, roles)
      on conflict (slug) do nothing
   `);
+  // Owner decision 2027-01-01: a Wikipedia LGBTQ-organizations category (plus the
+  // hand-read filters above) counts as directory evidence, so new rows do not
+  // wait hidden in directory_decisions as `unchecked`.
+  if (ALL) {
+    const slugs = toInsert.slice(i, i + BATCH).map((r) => q(r.slug));
+    await sql(`
+      update api_private.directory_decisions d
+         set verdict = 'supported', revision = d.revision + 1, checked_at = now(),
+             evidence = jsonb_build_object('basis', 'wikipedia_category',
+               'qid', o.enrichment_status->'wikipedia_orgs'->>'qid',
+               'categories', o.enrichment_status->'wikipedia_orgs'->'categories')
+        from public.organizations o
+       where d.kind = 'organization' and d.entity_id = o.id and o.slug in (${slugs.join(',')})
+         and d.verdict = 'unchecked' and not d.locked
+    `);
+  }
   inserted += rows.length;
   process.stdout.write(`\r  inserted ${Math.min(i + BATCH, toInsert.length)}/${toInsert.length}`);
 }
