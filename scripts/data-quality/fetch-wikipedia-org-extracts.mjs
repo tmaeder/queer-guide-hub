@@ -25,7 +25,7 @@ const LANG = process.argv.includes('--lang')
   : null;
 if (
   LANG &&
-  !['de', 'fr', 'es', 'it', 'pt', 'nl', 'sv', 'pl', 'ru', 'ja', 'zh', 'ko'].includes(LANG)
+  !['de', 'fr', 'es', 'it', 'pt', 'nl', 'sv', 'pl', 'ru', 'ja', 'zh', 'ko', 'tr'].includes(LANG)
 )
   throw new Error(`unsupported --lang ${LANG}`);
 const LOCAL = Boolean(LANG);

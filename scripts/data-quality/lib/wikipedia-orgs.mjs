@@ -547,6 +547,10 @@ export const FULL_TREE_EXCLUSIONS = new Map([
     'LiGay Nacional de Futebol Society', // a competition
   ]),
   ["Peoples' Democratic Congress", 'Polish tree: a general Turkish political movement'],
+  ...reason('Turkish tree: not an organization', [
+    'Genetically Modified Tomato Awards', // awards
+    'İstanbul Onur Haftası', // Istanbul Pride Week, an event
+  ]),
   ...reason('Korean tree: events and overview articles', [
     'Gyeongnam Queer Culture Festival',
     '대전퀴어문화축제',
@@ -655,6 +659,11 @@ export const MANUAL_MERGES = new Map([
   ['Clóset de Sor Juana', 'el-closet-de-sor-juana'],
   ['Intersex UK', 'intersexuk-iuk'],
   ["Observatori contra l'LGTBI-fòbia", 'observatori-contra-l-homofobia'],
+  // Turkish tree (crawl --lang tr)
+  ['Oii-Chinese', 'organisation-intersex-international-chinese'],
+  ['Pembe Hayat', 'pink-life-lgbti-solidarity-association'],
+  ['Siyah Pembe Üçgen', 'black-pink-triangle-izmir-association-siyah-pembe-izmir'],
+  ['LİSTAG', 'listag-families-of-lgbt-in-istanbul'],
   // Korean tree (crawl --lang ko)
   [
     'Korean Sexual-minority Culture & Rights Center',
@@ -759,7 +768,7 @@ export function rolesForPaths(paths, isDefunct = false) {
   const text = (paths ?? []).join(' | ');
   const roles = new Set();
   if (
-    /political|advocacy|rights organi|affiliate organizations of political parties|Bürgerrechtsorganisation|défense des droits|Association politique|lobbying|lutte contre l'homophobie|defensa política|Frentes de liberación|diritti LGBT|direitos LGBT|Politiska organisationer|Правозащитные|LGBT政黨/i.test(
+    /political|advocacy|rights organi|affiliate organizations of political parties|Bürgerrechtsorganisation|défense des droits|Association politique|lobbying|lutte contre l'homophobie|defensa política|Frentes de liberación|diritti LGBT|direitos LGBT|Politiska organisationer|Правозащитные|LGBT政黨|hakları kuruluşları/i.test(
       text,
     )
   ) {

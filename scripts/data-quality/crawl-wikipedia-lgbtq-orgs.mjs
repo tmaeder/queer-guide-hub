@@ -18,7 +18,7 @@ const LANG = process.argv.includes('--lang')
   : null;
 if (
   LANG &&
-  !['de', 'fr', 'es', 'it', 'pt', 'nl', 'sv', 'pl', 'ru', 'ja', 'zh', 'ko'].includes(LANG)
+  !['de', 'fr', 'es', 'it', 'pt', 'nl', 'sv', 'pl', 'ru', 'ja', 'zh', 'ko', 'tr'].includes(LANG)
 )
   throw new Error(`unsupported --lang ${LANG}`);
 const LOCAL = Boolean(LANG);
@@ -52,6 +52,7 @@ const LOCAL_ROOT = {
   ja: 'Category:LGBT関連の組織',
   zh: 'Category:LGBT組織',
   ko: '분류:성소수자 단체',
+  tr: 'Kategori:LGBTİ+ kuruluşları',
 };
 const ROOTS = LOCAL ? [LOCAL_ROOT[LANG]] : ALL ? ['Category:LGBTQ organizations'] : POLITICAL_ROOTS;
 const MAX_DEPTH = ALL ? 5 : 3;
@@ -72,6 +73,7 @@ const OUT_FILE = LOCAL
  * members; the act itself is filed directly under its parent category.
  */
 const SKIP_BY_LANG = {
+  tr: /karşıtı|Kişiler|Üyeler|Aktivistler|Politikacılar|Onur Yürüyüşü|Festival|Film|Etkinlik|Barlar|Gece kulüpleri|Sauna|Kitapçı|Ödül|Dergi|Web siteleri|Listeler/i,
   ko: /반동성애|반성소수자|인물|회원|활동가|정치인|퍼레이드|축제|영화제|영화|행사|바\b|클럽|사우나|서점|상\b|잡지|웹사이트|목록/,
   zh: /反LGBT|反同性|人物|成员|成員|活动家|活動家|政治人物|遊行|游行|骄傲|驕傲|影展|电影|電影|活動|酒吧|夜店|桑拿|書店|书店|獎|奖|雜誌|杂志|網站|网站|列表/,
   ja: /反LGBT|反同性結婚|ブルームズベリー|人物|会員|活動家|政治家|パレード|プライド|映画祭|映画|イベント|バー|クラブ|サウナ|書店|賞|雑誌|ウェブサイト|一覧/,
