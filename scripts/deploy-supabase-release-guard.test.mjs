@@ -501,8 +501,8 @@ const docBase = {
     throw Error('documentary SQL must not be read as pending');
   },
 };
-test('actual mandatory 55-entry observed historical package passes exact original receipts, no pending execution', () => {
-  assert.equal(docs.length, 55);
+test('actual mandatory 59-entry observed historical package passes exact original receipts, no pending execution', () => {
+  assert.equal(docs.length, 59);
   assert.deepEqual(planMigrations(docBase), { ok: true, reason: 'aligned', pending: [] });
 });
 test('every missing native or local historical receipt fails closed including both absent', () => {
@@ -988,9 +988,9 @@ for (const flag of ['MOCK_OSM_SOURCE_FAIL', 'MOCK_OSM_UNAVAILABLE', 'MOCK_OSM_MI
     }),
   );
 
-test('all nineteen applied originals retained but none may become a pending execution identity', () => {
+test('all twenty-two applied originals retained but none may become a pending execution identity', () => {
   const applied = docs.filter((r) => r.version >= '99991798707761');
-  assert.equal(applied.length, 19);
+  assert.equal(applied.length, 22);
   for (const receipt of applied) {
     const without = docRows.filter((x) => x.version !== receipt.version);
     assert.equal(
@@ -1008,7 +1008,7 @@ test('all nineteen applied originals retained but none may become a pending exec
 });
 test('reviewed location migrations cannot be replayed under another version', () => {
   const locations = docs.filter((r) => r.version.startsWith('20270101'));
-  assert.equal(locations.length, 20);
+  assert.equal(locations.length, 21);
   for (const { blob } of locations) {
     const copy = file('99991798810001', 'unexpected_replay', blob);
     assert.equal(
@@ -1040,7 +1040,7 @@ test('known applied protected blob copied under new identity is blocked', () => 
 
 test('only unchanged, previously unapplied sources may be replaced by exact live receipts', () => {
   const moved = docs.filter((r) => r.replaces);
-  assert.equal(moved.length, 8);
+  assert.equal(moved.length, 11);
   for (const r of moved) {
     const original = { path: r.path.replace(r.version, r.replaces), blob: r.blob };
     const previous = inv([a, original]);
@@ -1056,11 +1056,9 @@ test('only unchanged, previously unapplied sources may be replaced by exact live
   }
 });
 
-test('eight renumbered SQL blobs cannot execute even under another version', () => {
-  const held = readdirSync('supabase/migrations').filter((p) => /^9999179882300[1-8]_/.test(p));
-  assert.equal(held.length, 8);
-  for (const path of held) {
-    const sql = readFileSync('supabase/migrations/' + path);
+test('renumbered SQL blobs cannot execute even under another version', () => {
+  for (const { path } of docs.filter((r) => r.replaces)) {
+    const sql = readFileSync(path);
     const blob = createHash('sha1')
       .update('blob ' + sql.length + '\0')
       .update(sql)
