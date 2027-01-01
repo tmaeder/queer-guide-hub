@@ -1,5 +1,4 @@
 -- Japanese addresses can identify premises by block, without a street.
-begin;
 set local lock_timeout = '5s';
 
 create function api_private.japanese_address_block(raw text)
@@ -65,4 +64,3 @@ begin
   end if;
 $new$ || anchor);
 end $patch$;
-commit;
