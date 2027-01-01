@@ -16,7 +16,7 @@ declare
   v_city uuid;
   v_country uuid;
 begin
-  perform set_config('app.actor', 'migration:99991798834060_lgbtq_archives_round3', true);
+  perform set_config('app.actor', 'migration:99991798839993_lgbtq_archives_round3', true);
 
   select c.id, c.country_id into v_city, v_country
     from public.cities c join public.countries co on co.id = c.country_id
