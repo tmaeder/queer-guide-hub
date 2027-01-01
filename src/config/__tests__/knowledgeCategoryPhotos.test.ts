@@ -44,6 +44,33 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'complex-post-traumatic-stress-disorder':
+    '1d39c067af434406d4e6e8c4fc9134e0e01764841eb8f64db139278daeb27996',
+  hallucinations: '6ccd3644a79077cd3244dd4f1356b8253fc30c7efa3a5a9bafa7224a68f39ff4',
+  'transformative-justice': 'ee2fe66489abee9c9abbafc29f81f710b977d295d0d883824b7aa6190b9a779d',
+  'sexual-function': '3a003f11d9e6a359b5e457a2aa3a5944eedd73ea6f0950a47bd4631b02f0602c',
+  'asexual-studies': 'b7acfc87375758615d909b884a62c4a8070422059d49bf66fb4d2f6ac4e34223',
+  st4t: 'e21269c7078de09ffdf5610897455ccaf788e821a958e323731f95a54e6ded73',
+  alprostadil: '0a7bb131df7a686ffced22027f65c37ed44a35e311378b2af9164634c4df0df8',
+  basorexic: '5878da3f1e7306289fdbe9f9d6d51e7fa87ffb78af36bf86473c01f400830808',
+  'cuddle-slut': '509a03abd6386e33feeca397bdd50e1597d5bb58385873714fd8f6925c8e50e2',
+  'dual-diagnosis': 'c8a8eabc373346f029e86ef2b0d27612f16f79c674f63b451be6ccda9f6a23d7',
+  'hate-group': '899be8b6e55b2993a3dfc9142bf61525200d6efc561dab3d9c7211ab1272ee55',
+  'lover-girl': 'dc166e0c2b38d05963a568bcc510a79e686eeba126d18934605cb90460e01375',
+  'muscle-chaser': '9ccc5de1e042ee8de4ee8e0fad0ef77bb7c7d5b0d9bfd2720763f03c7965a3b6',
+  panther: '41c1463bad48440a424ec5bf709f50d852c6d74b31f2f12ee29ff1443617f692',
+  paraphilias: '4dbb34304429bb693137623f13f78d5349b258616453bead908e9331b764dbe5',
+  'pleasure-based-education': '377f1cffdc9619039f6e6ae43f8f0e7e168374a8209a07f81dbcb43b044a58c1',
+  'post-traumatic-stress-disorder':
+    '5f2987afcb35e9c4b48a792df8fac62372216229ac9f3edcf82c8cf0a286fee2',
+  'postcoital-dysphoria': '9ff1e0ee71d9cfb32d2e9cbf9308b3f2cb6a70e5a2e983d498af120800cd41e8',
+  'racial-profiling': '789d7e3fdd5f05eaf0ee1b221baed7265c200c262562427b6e96bceb37f307a6',
+  'testicular-examination': 'fda180019d72a8b2520c3d98d26f1069ac139be1c6179b866d74b33e547a56a9',
+  transmisogyny: '14d2f8ead4d7ff8b3638187528dd409f3264ce8ea9dbad2e81fb2805e45f9e5f',
+  'victim-blaming': '711daf959537deb88a05d22b080b6bca1c89258cb8fb28423bf4525569f2deb3',
+  victim: 'dc338be5d64dc990330374d7392bac9f8d4f266a7ca901c7121e63bf9e0898de',
+  vulturing: 'eddb0c3c0eb7bd3f2244b062c1aadd187f767109b834865182bddf437aac5115',
+  'white-supremacy': '4811ca60270a8104c0b64c35b719ab4130dbf9a76be448b7d61b70e13dcd5eda',
   fweeb: '49c1afdea7e85859bb51be495136c759227230fcb7804f8c29233973f8826611',
   plecostomus: '5b87654dc8f0f0fe453a45cbf3b3ebabe189f00ec1862dffb030b8c55c78dbb4',
   sexuationship: 'c7cc071e226389de21708dd2f6f01b0fa39cdc5a490fd1bffe964726ef9f7982',
@@ -1484,7 +1511,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 881 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 906 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
