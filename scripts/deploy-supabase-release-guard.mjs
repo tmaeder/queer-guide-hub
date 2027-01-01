@@ -82,7 +82,7 @@ const FROZEN_TARGETS = new Set(['venue-contact-enrich', 'source-osm-venue']);
 export const FROZEN_DEPLOYMENT = Object.freeze({
   slug: 'venue-contact-enrich',
   status: 'ACTIVE',
-  version: 95,
+  version: 97,
   updated_at: 1798717574585,
   verify_jwt: true,
   ezbr_sha256: '309c3702ee6c6b5c44e237c5b9851cfb179c828df9060f92e59fef1b96c4587f',
@@ -134,7 +134,7 @@ export const OSM_FROZEN_DEPLOYMENT = Object.freeze({
   // whose 22 pinned source blobs equal OSM_FROZEN_SOURCE_BLOBS byte for byte.
   slug: 'source-osm-venue',
   status: 'ACTIVE',
-  version: 2019,
+  version: 2021,
   updated_at: 1798730205252,
   verify_jwt: false,
   ezbr_sha256: '749b837e8406cad7741c919fe6fc36666f0c41921e501dc26c5ee70a00e03bef',
