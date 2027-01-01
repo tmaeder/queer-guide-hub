@@ -501,8 +501,8 @@ const docBase = {
     throw Error('documentary SQL must not be read as pending');
   },
 };
-test('actual mandatory 72-entry observed historical package passes exact original receipts, no pending execution', () => {
-  assert.equal(docs.length, 72);
+test('actual mandatory 74-entry observed historical package passes exact original receipts, no pending execution', () => {
+  assert.equal(docs.length, 74);
   assert.deepEqual(planMigrations(docBase), { ok: true, reason: 'aligned', pending: [] });
 });
 test('every missing native or local historical receipt fails closed including both absent', () => {
@@ -1007,7 +1007,7 @@ test('all thirty-two applied originals retained but none may become a pending ex
 });
 test('reviewed location migrations cannot be replayed under another version', () => {
   const locations = docs.filter((r) => r.version.startsWith('20270101'));
-  assert.equal(locations.length, 24);
+  assert.equal(locations.length, 26);
   for (const { blob } of locations) {
     const copy = file('99991798810001', 'unexpected_replay', blob);
     assert.equal(
@@ -1144,5 +1144,19 @@ test('release only the four intact main migrations, in version order', () => {
       check(files.map((f) => (f === file ? { ...f, blob: 'e'.repeat(40) } : f))).ok,
       false,
     );
+  }
+});
+
+
+test('four exact native documentary sources cannot be replayed as fresh migration blobs', () => {
+  const ids = ['20270101205716','20270101211846','99991798820515','99991798820516'];
+  for (const version of ids) {
+    const r = REVIEWED_DOCUMENTARY.find(x => x.version === version);
+    assert.ok(r);
+    const sql = readFileSync(r.path);
+    const blob = createHash('sha1').update('blob ' + sql.length + '\0').update(sql).digest('hex');
+    assert.equal(blob, r.blob);
+    assert.equal(createHash('md5').update(sql).digest('hex'),r.digest);
+    assert.equal(planMigrations({...docBase,current:inv([a,...docFiles,file('99991798899999','unexpected_replay',blob)])}).reason,'held_execution_identity_present');
   }
 });
