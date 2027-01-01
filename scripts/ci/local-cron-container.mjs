@@ -110,6 +110,14 @@ export function assertInboxPolicySource(source) {
   );
 }
 
+export function assertEntityEmailGuardSource(source) {
+  requireValue(
+    createHash('sha256').update(source).digest('hex') ===
+      'be9b24aea0a3ed0ebf7f00103bd4340a7a92284d9397700e2658f6f6b0b5b670',
+    'Original entity email guard migration bytes changed',
+  );
+}
+
 export function dockerArguments(args) {
   return ['--host', HOST, ...args];
 }
@@ -146,7 +154,23 @@ export function psqlArguments(id) {
   ];
 }
 
-function docker(args, input) {
+// Never print arbitrary Docker/Postgres stderr. Return only fixed diagnostic
+// classifications from the local fixture and an optional numeric SQLSTATE.
+export function localGuardFailure(stderr) {
+  const raw = String(stderr ?? '');
+  const codes = [
+    'Local email guard requires the validated isolated container',
+    'Invalid local email guard proof',
+    'Existing local entity email event trigger function does not match the original',
+    'Unexpected local entity email event trigger definition',
+  ];
+  const known = codes.find((code) => raw.includes(code));
+  if (known) return 'Local email guard: ' + known;
+  const state = raw.match(/(?:ERROR|FATAL):\s+([0-9A-Z]{5}):/);
+  return 'Local email guard operation failed' + (state ? ' (SQLSTATE ' + state[1] + ')' : '');
+}
+
+function docker(args, input, localGuard = false) {
   const outcome = spawnSync('docker', dockerArguments(args), {
     input,
     encoding: 'utf8',
@@ -154,7 +178,10 @@ function docker(args, input) {
     stdio: ['pipe', 'pipe', 'pipe'],
     env: { PATH: process.env.PATH, HOME: process.env.HOME },
   });
-  requireValue(outcome.status === 0, 'Local Docker operation failed');
+  requireValue(
+    outcome.status === 0,
+    localGuard ? localGuardFailure(outcome.stderr) : 'Local Docker operation failed',
+  );
   return outcome.stdout.trim();
 }
 
@@ -225,7 +252,8 @@ function main() {
   }
   requireValue(
     ((mode === 'disable' && !expectedId) ||
-      (['verify', 'inbox-policy'].includes(mode) && HEX.test(expectedId ?? ''))) &&
+      (['verify', 'inbox-policy', 'entity-email-guard'].includes(mode) &&
+        HEX.test(expectedId ?? ''))) &&
       port &&
       started,
     'Invalid local cron action',
@@ -234,7 +262,7 @@ function main() {
   requireValue(HEX.test(id), 'Expected exactly one fresh local database container');
   const now = Date.now();
   validateContainer(inspect(id), id, port, started, now);
-  if (mode === 'verify' || mode === 'inbox-policy') {
+  if (['verify', 'inbox-policy', 'entity-email-guard'].includes(mode)) {
     requireValue(id === expectedId, 'Local database container changed since isolation');
     const result = docker(
       psqlArguments(id),
@@ -244,6 +272,18 @@ function main() {
       then current_setting('cron.launch_active_jobs',true) else 'invalid' end;\n`,
     );
     requireValue(result === 'off', 'Local cron launcher isolation not verified');
+    if (mode === 'entity-email-guard') {
+      const source = readFileSync(
+        '/tmp/migrations/99991798713605_entity_email_column_lockdown.sql',
+      );
+      assertEntityEmailGuardSource(source);
+      docker(
+        [...psqlArguments(id).slice(0, -2), '-v', 'VERBOSITY=verbose', '-f', '-'],
+        `create temp table qg_ci_local_cron_proof(port integer not null, container_id text not null);\ninsert into pg_temp.qg_ci_local_cron_proof values (${Number(port)},'${id}');\n` +
+          readFileSync('scripts/ci/restore-local-entity-email-guard.sql', 'utf8'),
+        true,
+      );
+    }
     if (mode === 'inbox-policy') {
       const source = readFileSync(
         '/tmp/migrations/99991795368571_inbox_counts_dm_dedupe_realtime.sql',
