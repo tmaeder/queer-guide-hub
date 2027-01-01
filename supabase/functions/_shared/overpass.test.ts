@@ -147,7 +147,7 @@ Deno.test('successful HTTP without an Overpass element array remains unknown', (
 })
 
 Deno.test('elementsNear assigns a batch answer back to each venue by distance', async () => {
-  const { elementsNear, buildBatchAroundQuery } = await import('./overpass.ts')
+  const { elementsNear, buildBatchAroundQuery } = await import('./overpass-batch.ts')
   const elements = [
     { type: 'node', id: 1, lat: 52.5000, lon: 13.4000, tags: { name: 'A' } }, // at venue 1
     { type: 'node', id: 2, lat: 52.5010, lon: 13.4000, tags: { name: 'B' } }, // ~111 m away: outside 60 m
