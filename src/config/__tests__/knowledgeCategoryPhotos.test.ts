@@ -44,6 +44,19 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'eternity-bracelet': '6f47f9a4ed4ab2b983a3127deb2cbbc79e4a23318570c18f59759209d613817d',
+  sogi: 'bdb471d62c49f9edbd112e0c0568ebf177ec801551543aae0fb9061191480ca0',
+  'civil-society': '33d60d6ca6b8d006ba55523773609fcf7cee2ea25725b22fc32457a954cf2f39',
+  'leather-dog': '64166c6e18cfe4dc83b485bf56fee539a8e365bc56cef6242b2bb52c22d3a679',
+  'service-rigger': '9d372df94fb610b465d1629001e60c344355a37449718307d337fb67a2ad9de5',
+  bunny: '0695289108e5aeb8686e58b25171e1963668726c0c5de863d0bd19d08e99689c',
+  leatherwoman: '91cb8f24956b94fe9736067a1c37b0c02c3f9c58b3ab50de67f2f298292aa154',
+  'common-ties-for-rope-bondage':
+    'cc55ba9c06317d96125637f40a681ef118311914798709bd00a902153970d799',
+  'self-tying': '60f26d28c46040d6cd5050d959eb31caadb653e78a2dd5f11cfa3832c66f9945',
+  unicorn: '7d914f6608a8039e1e8878065a6f108a4c7447eebc3d9d98fe1477ebeb66fa67',
+  'rope-brat': 'add202ad04c90fef4fe4e9ed9e7f1d319837992f747761008fc155c113e8aff0',
+  'ai-in-bdsm': 'bda9049490bf4d05995c98dbc3a5a50a0a788d6fd725768fe962250c82b266eb',
   'gender-role': '47ff5cf2b35c8ae7ca23a61b7b02d3081384ba358eda29ec5a0f6a9bc71f079b',
   'identity-politics': 'd9871d13a29ae72e62f22c22decd0e6a60a9a7f69d8f5313f9923974085c37c1',
   'community-accountability': 'f2cc5898256c002c0767c77d5c41f51506d5d4a1fba5bcc6066f77ad7c9d48b2',
@@ -528,6 +541,36 @@ const removedEnvato = [
 ] as const;
 
 const replacementDigests: Readonly<Record<string, string>> = {
+  'minority-stress': 'c6be92b5e1b6d1100f0b6b4afe1ad615bea95ef88c1e14456e34fcfe3a5c52cf',
+  gaslighting: '770a74f092caa2138df06a1d854f814f0668c022282a6229d80ce7da344f627b',
+  bromance: '9e09acda9abc0d3e96a688a7f396d9401bfdcc77bfabb8a200bc6add500de8c4',
+  gatekeeping: 'd9039c9729fd58b1d1c9ad8b962c766f31ad1cc0ec3b65544e5b81b79f6b636b',
+  'self-efficacy': '161c11fc62b7cc29af29974617e5d596f6053e143e987c5e842c37bf8221cf70',
+  frog: '08314cf9cc7baeec0272cf4b342494bfff32adb8901c2c1edacc9999374ba488',
+  'boot-licking': 'fc4783862e6d6f3d79f8c6da8e6f0b7f14dbef2e2c229f6be0252f71b9c7622c',
+  'wax-bottom': 'ed1dc7e143c9ec59569f5328d30f79cbffaa7d9473507db6948b627efbffb649',
+  'chain-top': 'd0f96191cdb62b207b523fb7dde1d5a70ae0305ad96d5a3a5c24de9519bff0e1',
+  puddle: 'e8457255a0c42a0ba968e5c1db20a5b00b780eea66c32c74b82fe6565dbd95f2',
+  shackler: '785806b173cd15799d83802ddfcdb2419f1f3e7061fb0bdd3d4e3dd55d4c37ea',
+  theanine: '9f23f85c59a4071accc4a08eb8308fdb05a6c2dd4b96bd55fa11456aa9d9d2e6',
+  xylophilia: '843e274ef4d0816b9185765ffed8e97260dfefa5f79e11dd5364674ebe31c133',
+  hammer: '11b32b913e9417779e3a0d862ed3214de5187dc3c4e8b7c89f41a26e51f6bd1e',
+  'operation-soap': '6e249d0bd985fd5e08c59d92ee51decffdd467ed2866963caa2b83e953de3e8e',
+  'sensory-play': 'e3dbed582ca3c3b1d3013e6da34e5aa4119bb813a6c14e3c0576c8f8ae22d2b6',
+  plushie: '93da04b06fe699f6fa9f932ec0592a7037855411e0f0934c946abf371786a373',
+  shaving: 'aa23c9a82b241c2dede1e11a44aa13f353f8510c1cdcafadd412d4550799ef31',
+  auralism: '47b0cff00a1af9ffac943935f4bfc1f52410698ca30bc5b26a489f04f7bc95a8',
+  graphoerotica: 'df62e80cf34378618cdfad9deacabbbb5bb9fbc8b21acdbc1ecc5b4f5ffde09b',
+  psychrocism: 'a39e21733bb8e5d85155d70d45e8b49e0757f7eec2c67dc849a3ba1883902aee',
+  katoptronophilia: '759dffd941e7c7dbcdc054249a6b2f8e7dbc1d816ad17c6c3f41468da5e99a17',
+  melolagnia: '7accd39c7900c2a36fb7cb0eb4af06aa627a64b43f4e227a5a113061af93fbbf',
+  'fidget-toy': 'fe2099fe3fa52b21f4e36acf85395db74eeafa6c4370324af002408c6bbe4f0b',
+  figging: 'ebd27326139dd28a62cb76406ceacb9cc98246b5186989784a9fae609805017f',
+  angel: '17f2d4c579dc984491b2a89156d5b330f6fedddeb00928b0e8443827464da0c0',
+  gentleman: 'c2bfe7f2f138bef7e64ed34f4bbaf2e3afb7ba032711657368215682df253e5c',
+  dungeon: '769a550dd0d7bfbdeffc0af58651236f4a76e6d7f39aa404a6fe49e12368d1cf',
+  boss: 'fbda5317bfe8238f1e869acad225c391be4e771a0ea24439c41d3fbb0fd0ed68',
+  prince: '07c80428581f7fdefd5ca6bf5ec80b6d68df81ab3b8e2c83120ebde3f5a4e9dc',
   oppression: '8e2d725aee5019726a48ed079c80160914e225d7b611861276fa9f77b0ac0690',
   reparations: '547782a6867eb47391f61068fc0f10ec2fdd4547149212c497e2a6e2ae822b3c',
   femininity: 'e378e7723e9ba96f50564765787d05bc10c755d486fa76c829d9e39dd423b2da',
@@ -692,7 +735,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 165 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 177 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
