@@ -500,8 +500,8 @@ const docBase = {
     throw Error('documentary SQL must not be read as pending');
   },
 };
-test('actual mandatory 26-entry observed historical package passes exact original receipts, no pending execution', () => {
-  assert.equal(docs.length, 26);
+test('actual mandatory 34-entry observed historical package passes exact original receipts, no pending execution', () => {
+  assert.equal(docs.length, 34);
   assert.deepEqual(planMigrations(docBase), { ok: true, reason: 'aligned', pending: [] });
 });
 test('every missing native or local historical receipt fails closed including both absent', () => {
@@ -989,6 +989,22 @@ test('all eight externally applied originals retained but none may become a pend
     );
   }
 });
+test('reviewed location migrations cannot be replayed under another version', () => {
+  const locations = docs.filter((r) => r.version.startsWith('20270101'));
+  assert.equal(locations.length, 10);
+  for (const { blob } of locations) {
+    const copy = file('99991798810001', 'unexpected_replay', blob);
+    assert.equal(
+      planMigrations({
+        ...docBase,
+        current: inv([a, ...docFiles, copy]),
+        readPendingSql: () => 'select 1;',
+      }).reason,
+      'held_execution_identity_present',
+    );
+  }
+});
+
 test('known applied protected blob copied under new identity is blocked', () => {
   const candidate = file(
     '99991798716831',
@@ -1019,4 +1035,40 @@ test('only the original unscheduled event email migration may advance from main'
   assert.deepEqual(decide(blob, sql).pending, [version]);
   assert.equal(decide('8'.repeat(40), sql).ok, false);
   assert.equal(decide(blob, sql + '\nselect cron.schedule(').ok, false);
+});
+
+test('release only the four intact main migrations, in version order', () => {
+  const paths = [
+    '99991798798060_event_emails_triggers',
+    '99991798799706_venue_memorials_to_landmarks',
+    '99991798803813_landmark_memorial_descriptions',
+    '99991798804925_landmarks_wikipedia_lgbtq_memorials',
+  ].map((name) => 'supabase/migrations/' + name + '.sql');
+  const files = paths.map((path) => {
+    const sql = readFileSync(path);
+    const blob = createHash('sha1')
+      .update('blob ' + sql.length + '\0')
+      .update(sql)
+      .digest('hex');
+    return { path, blob };
+  });
+  const check = (changed) => {
+    const current = inv([...docFiles, a, ...changed]);
+    return planMigrations({
+      ...docBase,
+      current,
+      previous: current,
+      readPendingSql: (f) => readFileSync(f.path, 'utf8'),
+    });
+  };
+  assert.deepEqual(
+    check(files).pending,
+    paths.map((p) => p.split('/').at(-1).slice(0, 14)),
+  );
+  for (const file of files) {
+    assert.equal(
+      check(files.map((f) => (f === file ? { ...f, blob: 'e'.repeat(40) } : f))).ok,
+      false,
+    );
+  }
 });

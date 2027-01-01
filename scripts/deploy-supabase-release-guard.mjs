@@ -35,6 +35,16 @@ const HOLD_BLOBS = new Set([
   '6d2cd6c3d875502917acfd3cbf3f3ad419b1af05',
   '332e8b4ec526f30676fe0f1b843e3392aa643420',
   '4cf2ae301acf5f6ffe3b0456d4ff8d614e756569',
+  '3ff512a7ea523e2b18174dcea18ddeed5eac8011',
+  'edc9e45f2ba6ace3317455fd27461b7faeecf4e5',
+  '13ca4a6e9d92a74450af9523cbf066dbab4c120b',
+  'e97a4ff9167d41daa9ffcbbaa8429826cc044ee4',
+  '6269d3271dc7a17a5e099f43eaa0a9b36c090bfe',
+  '07f3136e49579e5b50d2480941f38602472f0cc9',
+  '5f1392ebc1ac27f4d46b4f3ea74dd4db6b833928',
+  '8d395b47ea1e1182c4665a503d17ff253aa5effa',
+  '00715b91db4556abd953beb0a13099bf87b64e23',
+  'e118dd82e19127a689c826ffc804543cd855debb',
 ]);
 const FROZEN_TARGETS = new Set(['venue-contact-enrich', 'source-osm-venue']);
 // Intentional retention proposal for current externally deployed workers; no endorsement of the source behavior. These are independently observed
@@ -354,6 +364,54 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     blob: 'e97a4ff9167d41daa9ffcbbaa8429826cc044ee4',
     digest: '04111a8a4f5ae6e6d6e3c83d2c9ba4a2',
   },
+  {
+    version: '20270101122334',
+    path: 'supabase/migrations/20270101122334_preserve_reviewed_public_restrooms.sql',
+    blob: '6269d3271dc7a17a5e099f43eaa0a9b36c090bfe',
+    digest: 'b8af8cd261406c83a1cdd97423502e6a',
+  },
+  {
+    version: '20270101124236',
+    path: 'supabase/migrations/20270101124236_preserve_reviewed_public_city_links.sql',
+    blob: '07f3136e49579e5b50d2480941f38602472f0cc9',
+    digest: '15f11144842c706a0f752bab1629e7cd',
+  },
+  {
+    version: '20270101125004',
+    path: 'supabase/migrations/20270101125004_extend_verified_public_city_sources.sql',
+    blob: '5f1392ebc1ac27f4d46b4f3ea74dd4db6b833928',
+    digest: 'ab55daf7e17c25c3c61fea97ff4863ab',
+  },
+  {
+    version: '20270101125222',
+    path: 'supabase/migrations/20270101125222_restore_reviewed_restroom_place_id.sql',
+    blob: '8d395b47ea1e1182c4665a503d17ff253aa5effa',
+    digest: '263abce5ec54c8afd843384e05bf6101',
+  },
+  {
+    version: '20270101133145',
+    path: 'supabase/migrations/20270101133145_prevent_archived_partial_coordinate_replays.sql',
+    blob: '00715b91db4556abd953beb0a13099bf87b64e23',
+    digest: '8fda57b067f2ff2c725b74976397baca',
+  },
+  {
+    version: '20270101134126',
+    path: 'supabase/migrations/20270101134126_preserve_verified_locality_corrections.sql',
+    blob: '3ff512a7ea523e2b18174dcea18ddeed5eac8011',
+    digest: 'ea2822973bffcf4af1fa5b584d82a740',
+  },
+  {
+    version: '20270101134331',
+    path: 'supabase/migrations/20270101134331_protect_verified_ensemble_locality.sql',
+    blob: 'edc9e45f2ba6ace3317455fd27461b7faeecf4e5',
+    digest: '4d22550d053037181598e5eae7619cf7',
+  },
+  {
+    version: '20270101135225',
+    path: 'supabase/migrations/20270101135225_recheck_verified_rural_localities.sql',
+    blob: 'e118dd82e19127a689c826ffc804543cd855debb',
+    digest: '062384d35d6586f3dbd4e04ebfb50735',
+  },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept
 // caller-provided proof/authorization flags.
@@ -365,6 +423,27 @@ const REVIEWED = Object.freeze({
       path: 'supabase/migrations/99991798798060_event_emails_triggers.sql',
       blob: '7303d77bcdad4c79ecfb432fc2b29889575dedba',
       digest: 'fa9767ab832a4f79fcac34ddbfeca9a1',
+      scope: 'approved_prior_ordinary_no_schedule',
+    },
+    {
+      version: '99991798799706',
+      path: 'supabase/migrations/99991798799706_venue_memorials_to_landmarks.sql',
+      blob: 'ddf28abf6abf16181800d8de71528c592bdb4c1a',
+      digest: 'a3d458a63628aeb2d555a3f7329d2bb0',
+      scope: 'approved_prior_ordinary_no_schedule',
+    },
+    {
+      version: '99991798803813',
+      path: 'supabase/migrations/99991798803813_landmark_memorial_descriptions.sql',
+      blob: '6c5d71c86bfd79f19133c527d210697229abdb84',
+      digest: 'a1daec3efd3370d40bc34e8714c968af',
+      scope: 'approved_prior_ordinary_no_schedule',
+    },
+    {
+      version: '99991798804925',
+      path: 'supabase/migrations/99991798804925_landmarks_wikipedia_lgbtq_memorials.sql',
+      blob: '9535226ca435eb7a7bc1b67979d64be0d0cc04eb',
+      digest: '18c464f00d336abd0ded878dc2be1066',
       scope: 'approved_prior_ordinary_no_schedule',
     },
   ]),
