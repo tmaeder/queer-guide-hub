@@ -44,6 +44,56 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'bite-risk': 'c131bb7ac9ee4a3dc06f722f4cbf777dacbb93570b52593700e0e6d490dc92ae',
+  'impact-partner': '825ec031279f767b9120376815a535c74f14e48d4cd5411dd90a9a2a521fe587',
+  'impact-model': 'bd3e9871aa2cd7150b4030a5b9fa903c88cb0368a1ef6c91affaa487d5fa75f6',
+  'running-energy': '1c9ca249cca3382a217debfbdf0c6a31394aa1c1d302839d12f9ef67061857a8',
+  'breath-play': 'd5a7413a972efdfc2f7b89e35c14b6b52b47b64af33afdfb3c6c373cf4af2d68',
+  'group-sex': 'c53ed1a1d8d9bf5b41cc904126ae2fdd562a53d703325477e07b7096780ea77a',
+  'casual-sex': 'd5286704fcd56d5bda62be445f838c630cf4d4a9071cea6fb1d651d001f74efa',
+  fisting: '7230eb98cf79dd5582961d2ed294b5d063929c1a1fce554cc5552612a43b969a',
+  'orgasm-denial': '58b7714570c0c7c58105071a25b2e0f90f239e1c110a21ec9e738c16578b58eb',
+  'denial-player': 'ece046ee0cdd0cc1927e376d66d14e30e9554f7b51372f9c3fa1ce182b438e06',
+  squirting: 'a6d7878cf3c1332c346bb73be03429173dab8615665c06d85c7877112c214951',
+  bastinado: '26184848eb11742c6a190a51b3aeeb163dcf3784b830b1e73dffbfdd5d9a285f',
+  'body-worship': 'c4c3f56a65ddac9bc2abd24297075f29782894e7367a70e8e1f4d689eab7d939',
+  candaulism: 'a5103a3be0e7dc01dc7feb9b1d9c09954636ca41d1eb073619ffb9ff10e1f521',
+  'denial-bottom': 'd9c37b4537217331c563b96c3776b9c5a5d0f1dc107a23eb939da4eb26f603d0',
+  'devil-s-threesome': '7cfed2065e64b5e36af127853b27372c94a938d0d867c60eba3cded8e169699b',
+  'edge-bottom': 'c5fd6c893c30bdf63542f5a2752380babea0ee8c67776f6c89a29b00cbf40aae',
+  'edge-player': '2a2daaf1237f991713d2b6f3de46ad8d130df005f13d896544b4fdc31f77fbca',
+  'fff-threesome': 'd3d137d8405af9377b4d78dffc2b6ac7fc415a790ca68b5c4dc94d7e2de7f938',
+  'foot-fetishist': '2174f953ac5bac05f109ead364be8bb464d36358beb5f26e75f8d54141cde2c4',
+  'foot-lover': '9d0dc4e010671e6e040770b019722390ccc6bc8d5c3db22c01a6161fceda97e4',
+  'inspection-play': 'a002c17389fa65623f71b59a007d5527a54921befa781c4adb65f8ca25eb5499',
+  'mmm-threesome': '8cafcbdf6449a4fefab679750b16ac1047489046f28ebfb202954de3227bf27a',
+  'neglect-play': 'a67865d890b2991826d33a710214c7830b4293d64a73d02f8dee5ff539dd79c1',
+  'partial-power-exchange-ppe': '5fe9423911ad507013b5e373fc478d2c60cf2e22fb47284428be8fb044b2db9a',
+  'pick-up-play': '0b0bbb77fd86cafed3a99862f48430500538c9fa9c89eee286acc24e8144d349',
+  'self-spanking': 'a8b835c46f7fe1a03372eb0895e23f29a5f001536982434afbbbcfe5bef172be',
+  'wartenberg-wheel': 'bd719b5bb294ef70d95e76d8d38382b7dc89b815c3ec95c0a64e1c6b2cace6fb',
+  'impact-bottom': '5b719d398ba047a4ac1407107cbdbeb39b147421c92ad83f937d73ddcf320db8',
+  'bondage-bottom': 'b1be0358b8a57b52f25e5e92bba0b82a8d90b6301cb22b0b7600ed3a05baf31b',
+  'spanking-fetish': '8b0bbf034f10cf25d4342339e17a85db104eb9958dd3379ee8970c834446b06b',
+  'sensation-stimulation-devices':
+    '645ae87f76a63d9cc51e858560c2feb46d60caf0d4cfa8112e48c7d6fded13e9',
+  'device-bondage': '615f96c1c6eed8912c0b904a0a3d113199baec9659d5b8f266d1cd8a25e21a2b',
+  fetishist: '26202cd3d624b456d6c70811ebf6c3cfd6fcb7967781d8f273a03affed74bdc4',
+  monosexism: 'd795b178f49bf2033d272ff13d615f513606fb239c75161aed790355f45ec6d7',
+  dyke: '56b15095d50ed346a9e0f639ad4096b014b4c3543f6fec6e875a4682706aafe5',
+  'anti-lgbt-movement-in-the-united-states':
+    '31c9ff822de2cd12ee280fe93d88d9ba863a30084ac05f0cd9361d580ac6aa45',
+  cougar: 'a7dbc2cc6cbfb852848fa3b290b7a8bf9535537492f2630d7a83c6037c0c33c2',
+  'double-glazing': '3e7448dd24c56f8738bb50b7ce20ee1f5851fca8106ce7376c211a0bdc899542',
+  'sex-positive-feminism': '24682ddf9183716789c26232aa76baf456438608b0e7483def4a679f61d85283',
+  cratolagnia: '2d3029efa54920ac1984b2fe6c885fe89229564e96423d8c318b9dcbd8afbfe9',
+  cratosexual: 'e9ddc18260dbc31502acff59dc33af92b90a8ab1a90437ecc2663e81c739f21e',
+  'cub-chaser': '8fde5d3fc304dd047ee7051897dc0ca3228fe4e1f7ac77d82cac6b556c5af015',
+  fairy: 'd7c4638a4aa4ef0e709bed41c1af9d31d0507748d8d08a271bec34a251966b12',
+  homohysteria: '9bd5332cc5d6c068375292b5dd6ecc10db8107a0745a119d7ecb61f98c9b0601',
+  'otter-chaser': 'd2727e55b92f16ab05b02b6c8a4422a77a9fccf5b3211961c5b676e7a2e8ed7f',
+  sigma: 'b017efa1b24ed9f378528ca43ba2680ddb9115cdce76f32a931b97d66c87972a',
+  'white-privilege': '27182ec9e305d0dffbcf997f23df5f474b59a023ac40ef9126d393ff2c2100a2',
   'intersex-pride-flag': 'ca0a6d1ed602c66e592b6faccad7fa6a1166c8daf079238f80d54589105564a3',
   'gray-asexuality': '86a85543e82f94ed25fd2ae031839d938e60b70b5fba2ad08c8a48baaea400b9',
   transsexual: '1fdd6e7e1f8370acc00dfaad0f53ba51b720edcc0d78e8fc42b8d92b3ad719ae',
@@ -1393,6 +1443,7 @@ const removedEnvato = [
 ] as const;
 
 const replacementDigests: Readonly<Record<string, string>> = {
+  'whistleblower-protection': '21bd2748b4459a4523e0a9704c7f17e365d8ae75101f853c8231cca4f9b3e607',
   cat: '2c06ee734470fda6bc58b778c8813804fd70dc23cc5f0bd42c1f82be4deba178',
   'chew-toy': 'b9fdb01845c50999d773d8c9eddb5aba35cc84ef92cba7f87c6d1f353b9bf89d',
   transmasculine: 'bf00b6340d4e2bcabb45bb9d19eafe106423d2a46e6594aa1117bee35803669d',
@@ -1615,7 +1666,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 1008 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 1056 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
