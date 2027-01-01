@@ -46,6 +46,7 @@ import {
 } from '../_shared/personality-grounding.ts'
 
 import { applyOnce } from './confirmed-apply.ts'
+import { verifierResponse } from './verifier-response.ts'
 import { InvocationDeferred, requireBudget, withInvocationDeadline } from './strict-invocation-deadline.ts'
 import { boundSourceFetch } from './source-fetch.ts'
 
@@ -338,7 +339,5 @@ Deno.serve(async (req) => {
     tally[out.state] = (tally[out.state] ?? 0) + 1
     results.push({ id: c.id, name: c.name, ...out })
   }
-  return jsonResponse({ success: true, dry_run: dryRun, processed: results.length, examined: results.length, changed, tally, results,
-    ...(deferred > 0 ? { partial: true, reason: 'verifier_deadline_deferred', deferred } : {}),
-  }, 200, req)
+  return jsonResponse(verifierResponse(dryRun, changed, tally, results, deferred), 200, req)
 })

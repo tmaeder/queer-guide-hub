@@ -1060,8 +1060,8 @@
       "placesCount_other": "{{count}} lieux",
       "daysPlanned_one": "{{count}} jour planifié",
       "daysPlanned_other": "{{count}} jours planifiés",
-      "travelBuddies": "[FR] Let travellers heading to {{city}} find you",
-      "travelBuddiesNoCity": "[FR] Let other travellers on this trip find you",
+      "travelBuddies": "Laisse les autres personnes qui vont à {{city}} te trouver",
+      "travelBuddiesNoCity": "Laisse les autres personnes qui font ce voyage te trouver",
       "saveOfflineAria": "Enregistrer le voyage hors ligne",
       "savedOffline": "Enregistré pour une utilisation hors ligne",
       "savedOfflineDescription": "Ouvrez Aujourd’hui pour consulter votre itinéraire et vos réservations hors ligne.",
@@ -1963,8 +1963,8 @@
     },
     "inbox": {
       "openThread": "Vérifier dans le chat",
-      "forwardHint": "[FR] Forward Booking.com, Airbnb or airline confirmations to {{address}} — they appear in your Travel Inbox, ready to add to a trip. Or paste one here to add it straight to this trip.",
-      "forwardHintNoAddress": "[FR] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip.",
+      "forwardHint": "Transfère les confirmations de Booking.com, d’Airbnb ou des compagnies aériennes à {{address}}. Elles arrivent dans ta boîte de voyage, prêtes à être ajoutées à un voyage. Ou colle-en une ici pour l’ajouter directement à celui-ci.",
+      "forwardHintNoAddress": "Transfère tes confirmations de réservation à ton adresse queer.guide et elles arriveront dans ta boîte de voyage. Ou colle-en une ici pour l’ajouter directement à ce voyage.",
       "importConfirmation": "Importer une confirmation de réservation",
       "label": "Boîte de réservations",
       "title": "Boîte de réservations",
@@ -3087,10 +3087,10 @@
     "newArrival": "Nouveauté",
     "featured": "À la une",
     "reviews": "Avis",
-    "adultBadge": "[FR] 18+",
+    "adultBadge": "18+",
     "adBadge": "Pub",
     "outOfStock": "Épuisé",
-    "queerOwnedBadge": "[FR] Queer-owned",
+    "queerOwnedBadge": "Tenu par des queers",
     "showAdultMakerListings": "Afficher les annonces pour adultes (18+)",
     "noBrandListings": "Aucune annonce n’est visible avec vos paramètres actuels.",
     "sort": {
@@ -3495,11 +3495,7 @@
       "build": "Silhouette",
       "height": "Taille",
       "weight": "Poids",
-      "top": "Haut",
-      "trousers": "Pantalon",
-      "shoes": "Chaussures",
-      "underwear": "Sous-vêtements",
-      "title": "Corps et tailles"
+      "title": "Corps"
     },
     "contributions": {
       "hidden": "Contributions masquées pour cette visibilité.",
@@ -3910,7 +3906,119 @@
     "unkeep": "Ne plus garder",
     "visit_site": "Ouvrir leur site",
     "website": "Site web",
-    "see_all_lines": "Voir toutes les lignes"
+    "see_all_lines": "Voir toutes les lignes",
+    "need_title": "Que se passe-t-il ?",
+    "need_steps": "Que faire",
+    "need_services": "Services qui peuvent aider",
+    "need_read": "En savoir plus",
+    "need_lines": "Lignes qui peuvent aider",
+    "need_no_lines": "Nous n'avons pas encore de ligne à ce sujet pour ce pays. Les lignes LGBTQ+ ci-dessous peuvent t'orienter vers des services locaux.",
+    "countryTitle": "Lignes de crise LGBTQ+ : {{place}}",
+    "countryTitleIn": "{{country}}",
+    "countryTitleInt": "monde entier",
+    "safety_plan_download": "Télécharger le plan (PDF)",
+    "safety_plan_link_original": "Original de Stanley-Brown",
+    "need": {
+      "crisis": {
+        "label": "Santé mentale et crise",
+        "hint": "Parler à quelqu'un maintenant"
+      },
+      "sti": {
+        "label": "Exposition au VIH et aux IST",
+        "hint": "PEP, dépistage, traitement",
+        "urgent": "Si tu as peut-être été exposé·e au VIH, la PEP doit commencer dans les 72 heures, et le plus tôt est le mieux. Va maintenant aux urgences ou dans un centre de santé sexuelle.",
+        "step_1": "Dis « J'ai besoin d'une PEP » aux urgences ou au centre de santé sexuelle. C'est un traitement de 28 jours en comprimés.",
+        "step_2": "Fais-toi dépister pour le VIH et les autres IST. Certaines infections ne sont détectables que des semaines plus tard ; on te demandera peut-être de revenir.",
+        "step_3": "La plupart des IST se soignent, et beaucoup de centres dépistent gratuitement et anonymement.",
+        "step_4": "En attendant les résultats, utilise des préservatifs ou évite les rapports sexuels, et préviens tes partenaires récent·es si un test est positif."
+      },
+      "pregnancy": {
+        "label": "Grossesse non désirée",
+        "hint": "Contraception d'urgence, options",
+        "urgent": "Plus la contraception d'urgence est prise tôt, mieux elle agit : lévonorgestrel dans les 3 jours (72 heures), ulipristal dans les 5 jours, DIU au cuivre dans les 5 jours.",
+        "step_1": "Les pharmacies vendent la contraception d'urgence, souvent sans ordonnance. Un·e médecin ou un centre de santé sexuelle peut poser un DIU au cuivre.",
+        "step_2": "Toute personne ayant un utérus peut tomber enceinte, y compris les hommes trans et les personnes non binaires, même sous testostérone.",
+        "step_3": "Si tu es déjà enceinte, une clinique ou un service de conseil peut passer en revue toutes les options avec toi, sans pression.",
+        "step_4": "La loi sur l'avortement varie beaucoup d'un pays à l'autre. Renseigne-toi avant de voyager et choisis des services qui te disent ce qui est légal là où tu es.",
+        "service_1": "Informations sur l'avortement et télémédecine, en plusieurs langues"
+      },
+      "sexual-assault": {
+        "label": "Viol et agression sexuelle",
+        "hint": "Soins médicaux, tes choix",
+        "urgent": "Si tu es en danger, appelle le numéro d'urgence ci-dessus. Des soins dans les 72 heures peuvent éviter le VIH (PEP) et une grossesse (contraception d'urgence).",
+        "step_1": "Ce n'était pas ta faute, quoi qu'il se soit passé avant ou pendant.",
+        "step_2": "Tu peux recevoir des soins sans porter plainte. Porter plainte est ta décision, maintenant ou plus tard.",
+        "step_3": "Si tu envisages de porter plainte, les preuves se recueillent le mieux dans les 72 heures. Si tu peux, évite de te laver ou de te changer, et garde tes vêtements dans un sac en papier. Si tu l'as déjà fait, tu peux quand même obtenir de l'aide.",
+        "step_4": "Si tu penses avoir été drogué·e, demande un test d'urine dès que possible.",
+        "step_5": "Un service spécialisé dans les violences sexuelles peut t'accompagner, à la clinique ou à la police."
+      },
+      "violence": {
+        "label": "Violence et crimes de haine",
+        "hint": "Agressions, menaces, violences à la maison",
+        "urgent": "Si tu es en danger en ce moment, appelle le numéro d'urgence ci-dessus.",
+        "step_1": "Mets-toi d'abord en sécurité et fais soigner tes blessures.",
+        "step_2": "Note ce qui s'est passé tant que tu t'en souviens : date, heure, lieu, ce qui a été dit, qui l'a vu.",
+        "step_3": "Garde les preuves : photos des blessures et des dégâts, captures d'écran des messages, noms des témoins.",
+        "step_4": "Tu peux le signaler à la police ou, dans beaucoup d'endroits, à une association LGBTQ+ qui fait le signalement anonymement pour toi.",
+        "step_5": "Si la violence a lieu chez toi, un service d'aide aux victimes de violences domestiques peut t'aider à préparer un départ en sécurité."
+      },
+      "legal": {
+        "label": "Aide juridique",
+        "hint": "Discrimination, police, tes droits",
+        "step_1": "Vérifie ce que dit la loi là où tu es et là où tu vas.",
+        "step_2": "Garde une trace de tout ce qui s'est passé : lettres, e-mails, dates et noms.",
+        "step_3": "Dans beaucoup de pays, des associations LGBTQ+, des cliniques juridiques ou des services de médiation offrent des conseils juridiques gratuits.",
+        "step_4": "En cas d'arrestation, tu peux en général demander un·e avocat·e et tu n'as pas à t'expliquer sans cette personne."
+      },
+      "asylum": {
+        "label": "Asile et départ d'un pays",
+        "hint": "Persécution, réinstallation, refuge",
+        "step_1": "Être persécuté·e pour son orientation sexuelle ou son identité de genre est un motif d'asile reconnu selon les principes directeurs du HCR.",
+        "step_2": "Demande l'asile le plus tôt possible après ton arrivée. Un retard peut être retenu contre toi.",
+        "step_3": "Prends un conseil juridique avant ton entretien d'asile et dis la vérité, même quand c'est difficile.",
+        "step_4": "S'il est dangereux de garder des messages ou des photos sur ton téléphone, conserve une copie ailleurs.",
+        "service_1": "Aide les personnes LGBTQI+ à fuir les violences d'État",
+        "service_2": "Soutien aux personnes LGBTIQ réfugiées et demandeuses d'asile",
+        "service_3": "Informations sur l'asile, pays par pays"
+      },
+      "trans-health": {
+        "label": "Santé trans",
+        "hint": "Hormones, soins, trouver des soignant·es",
+        "step_1": "Si tu ne peux pas obtenir tes hormones, demande une ordonnance de dépannage à un·e médecin ou en pharmacie plutôt que d'arrêter brusquement.",
+        "step_2": "Les hormones de sources non contrôlées présentent de vrais risques. Si tu en prends, fais contrôler tes taux par des analyses de sang.",
+        "step_3": "Les associations trans tiennent souvent des listes de soignant·es qui traitent bien les personnes trans.",
+        "step_4": "Tu peux venir aux rendez-vous avec une personne de confiance."
+      },
+      "drugs": {
+        "label": "Drogues et chemsex",
+        "hint": "Overdose, réduction des risques, soutien",
+        "urgent": "Si quelqu'un ne se réveille pas, respire bizarrement ou bleuit : appelle les urgences, mets la personne sur le côté et reste avec elle.",
+        "step_1": "Dis aux secours ce qui a été pris. Leur rôle est de soigner, et cette information sauve des vies.",
+        "step_2": "Ne mélange jamais le G (GHB/GBL) avec de l'alcool, et laisse au moins 2 heures entre les doses.",
+        "step_3": "S'il peut y avoir des opioïdes, la naloxone inverse une overdose. Utilise-la si tu en as.",
+        "step_4": "Les services d'analyse de drogues testent ton produit avant que tu le prennes.",
+        "step_5": "Si tu sens que tu ne contrôles plus le chemsex, des services spécialisés accompagnent sans juger."
+      }
+    },
+    "need_links": {
+      "sti-testing": "Dépistage des IST",
+      "emergency-contraception": "Contraception d'urgence",
+      "morning-after-pill": "Pilule du lendemain",
+      "pregnancy": "Grossesse",
+      "sexual-assault": "Agression sexuelle",
+      "spiking": "Soumission chimique",
+      "consent": "Consentement",
+      "hate-crimes": "Crimes de haine",
+      "intimate-partner-violence": "Violences entre partenaires",
+      "domestic-violence": "Violences domestiques",
+      "rights-by-country": "Droits par pays",
+      "asylum": "Asile",
+      "gender-affirming-care": "Soins d'affirmation de genre",
+      "overdose": "Surdose",
+      "naloxone": "Naloxone",
+      "drug-checking": "Analyse de drogues",
+      "harm-reduction": "Réduction des risques"
+    }
   },
   "sos": {
     "button": "SOS",
@@ -3931,7 +4039,6 @@
     "noRecipients": "Choisis un contact SOS ou ajoute des ami·es pour utiliser le SOS.",
     "contacts": {
       "title": "Contacts SOS",
-      "description": "Qui est prévenu quand tu envoies un SOS. Ces personnes reçoivent une alerte sur Queer Guide, avec ta position si ton appareil la partage.",
       "toggle": "Contact SOS",
       "toggleLabel": "Contact SOS : {{name}}",
       "nobody": "Personne n’est choisi : un SOS n’atteindrait personne. Choisis au moins une personne.",
@@ -3985,6 +4092,29 @@
       "yesAccept": "Oui, et accepter",
       "noAccept": "Non, accepter seulement",
       "hint": "Tu peux changer cela à tout moment dans Profil → Contacts SOS."
+    },
+    "quick": {
+      "chooseTitle": "Choisis",
+      "choose": "Active les personnes qui doivent recevoir ton SOS.",
+      "sendTitle": "Envoie",
+      "send": "Ouvre le menu Hub, touche « SOS » en haut et confirme.",
+      "thenTitle": "Ce qui se passe",
+      "then": "Tes contacts reçoivent tout de suite un message, avec ta position si ton appareil la partage."
+    },
+    "practice": {
+      "button": "S’exercer au SOS",
+      "badge": "Exercice. Rien n’est envoyé.",
+      "tapTitle": "Touche SOS",
+      "tapBody": "En situation réelle, ce bouton se trouve en haut du menu Hub.",
+      "doneTitle": "Terminé. Personne n’a été prévenu.",
+      "doneBody": "Avec un vrai SOS, tes contacts voient ceci :",
+      "onPhone": "Sur leur téléphone",
+      "pushBody": "Quelqu’un a besoin de toi. Ouvre maintenant.",
+      "opened": "Quand ils l’ouvrent",
+      "location": "Où tu étais au moment de l’envoi, si la position a été partagée",
+      "locationHint": "Avec un vrai SOS, ton appareil peut demander ta position. Autorise-la pour que tes contacts puissent te trouver.",
+      "again": "Recommencer l’exercice",
+      "finish": "Terminé"
     }
   },
   "home": {
@@ -5718,11 +5848,11 @@
       "turnOff": "Désactiver"
     },
     "forwarding": {
-      "title": "[FR] Your queer.guide email",
-      "description": "[FR] Mail sent to your address appears in your inbox. Forward booking confirmations (Booking.com, Airbnb, Lufthansa and more) and they also show up as trip cards awaiting your approval.",
-      "copy": "[FR] Copy address",
-      "openInbox": "[FR] Open inbox",
-      "claimFirst": "[FR] Choose a username above to activate your address."
+      "title": "Ton adresse e-mail queer.guide",
+      "description": "Les e-mails envoyés à ton adresse arrivent dans ta boîte. Transfère tes confirmations de réservation (Booking.com, Airbnb, Lufthansa et d’autres) : elles apparaissent aussi comme cartes de voyage à valider.",
+      "copy": "Copier l’adresse",
+      "openInbox": "Ouvrir la boîte",
+      "claimFirst": "Choisis un nom d’utilisateur ci-dessus pour activer ton adresse."
     },
     "title": "Paramètres",
     "viewProfile": "Voir ton profil",
@@ -6345,7 +6475,7 @@
       },
       "sizes": {
         "title": "Tailles de vêtements",
-        "hint": "Sert à filtrer les articles de la boutique selon ta taille.",
+        "hint": "Sert à filtrer les articles de la boutique à ta taille. N’apparaît jamais sur ton profil.",
         "tops": "Hauts et chemises",
         "underwear": "Sous-vêtements",
         "trousers": "Pantalons",
@@ -6616,7 +6746,7 @@
       "vibeTitle": "Ton vibe et ce que tu cherches ici",
       "descriptions": {
         "dating": "Choisis qui tu veux rencontrer. Tes détails intimes facultatifs ne sont visibles que par les adultes qui l’ont activé.",
-        "body": "Ta silhouette, ta taille, ton poids, tes mensurations et tes tailles de vêtements. Privé sauf si tu l’affiches sur ton profil. La boutique utilise tes tailles pour filtrer les articles."
+        "body": "Ta silhouette, ta taille, ton poids et tes tailles de vêtements. Silhouette, taille et poids restent privés sauf si tu les affiches sur ton profil. Les tailles de vêtements n’y apparaissent jamais ; la boutique s’en sert pour filtrer les articles."
       }
     },
     "moderation": {
@@ -6767,7 +6897,7 @@
     "alsoShared": {
       "title": "Aussi partagé",
       "description": "Se règle à côté des informations concernées, hors de cette page.",
-      "body": "Corps et tailles",
+      "body": "Corps",
       "linkPage": "Page de liens",
       "intimate": "Profil intime",
       "dating": "Découverte de rencontres",
@@ -6980,7 +7110,7 @@
       "clearAll": "Tout effacer",
       "within": "Dans un rayon de {{km}} km",
       "accessible": "Accessible",
-      "queerOwned": "[FR] Queer-owned",
+      "queerOwned": "Tenu par des queers",
       "tags_one": "{{count}} tag",
       "tags_other": "{{count}} tags"
     },
@@ -8151,7 +8281,7 @@
     "groupMembers": "{{count}} membres",
     "titleCity": "Rencontrer des gens à {{city}}",
     "fullGuide": "Guide complet de {{city}}",
-    "lede": "[FR] The spaces, groups and events where queer people actually gather — plus the members, travel buddies and dates you can find here.",
+    "lede": "Les lieux, groupes et événements où les personnes queer se retrouvent vraiment, ainsi que les membres, compagnons de voyage et rencontres que tu peux trouver ici.",
     "safetyBody": "[FR] Meeting strangers carries different risk in different countries. Check the legal position for where you are before you arrange to meet someone.",
     "safetyCta": "[FR] LGBTQ+ rights by country",
     "sections": {
@@ -8167,8 +8297,8 @@
       "whatsOnKicker": "Se voir sur place vaut mieux que s’écrire",
       "regulars": "Bars et cafés",
       "regularsKicker": "Là où l’on prend ses habitudes",
-      "members": "[FR] Members",
-      "membersKicker": "[FR] People you can message directly",
+      "members": "Membres",
+      "membersKicker": "Des personnes à qui tu peux écrire directement",
       "safety": "[FR] Before you go",
       "elsewhere": "Ailleurs",
       "elsewhereKicker": "Les villes où la scène est la plus riche",
@@ -8179,62 +8309,62 @@
       "village": "Quartier queer"
     },
     "rail": {
-      "title": "[FR] Members to meet",
-      "titleCity": "[FR] Members in {{city}}",
-      "seeAll": "[FR] See all"
+      "title": "Membres à rencontrer",
+      "titleCity": "Membres à {{city}}",
+      "seeAll": "Tout voir"
     },
     "card": {
       "member": "Membre",
-      "match": "[FR] {{score}}% match",
+      "match": "{{score}} % d’affinité",
       "dating": "Rencontres",
       "youShare": "En commun :",
       "youShareMore": "+{{count}}"
     },
     "members": {
-      "emptyTitle": "[FR] No members are listed here yet",
-      "emptyBody": "[FR] Member profiles are new. Community spaces, groups and events are where people are meeting in the meantime.",
-      "emptyCtaAnon": "[FR] Create a profile",
-      "emptyCtaMember": "[FR] Set up your profile",
+      "emptyTitle": "Aucun membre ici pour le moment",
+      "emptyBody": "Les profils de membres sont récents. En attendant, on se retrouve dans les lieux communautaires, les groupes et les événements.",
+      "emptyCtaAnon": "Créer un profil",
+      "emptyCtaMember": "Compléter ton profil",
       "discoveryOffTitle": "[FR] You are not discoverable yet",
       "discoveryOffBody": "[FR] Discovery is off by default, so you are hidden — and so is everyone else who has left it off. Turn it on to appear to other members, and to see the {{count}} who are listed.",
       "discoveryOffCta": "[FR] Turn on discovery",
       "discoveryOnPending": "[FR] Turning on…",
-      "countHere": "[FR] {{count}} members listed in {{city}}",
-      "countTotal": "[FR] {{count}} members are listed",
+      "countHere": "Membres à {{city}} : {{count}}",
+      "countTotal": "Membres répertoriés : {{count}}",
       "signedOutBody": "[FR] Member profiles are only shown to signed-in members, never to visitors or search engines.",
-      "signedOutCta": "[FR] Sign in to view",
-      "noneInScope": "[FR] No members to suggest in {{city}} right now.",
-      "noneGlobal": "[FR] No members to suggest right now.",
-      "emptyBodyLink": "[FR] See where to go"
+      "signedOutCta": "Se connecter pour voir",
+      "noneInScope": "Aucun membre à suggérer à {{city}} pour le moment.",
+      "noneGlobal": "Aucun membre à suggérer pour le moment.",
+      "emptyBodyLink": "Voir où aller"
     },
     "community": {
       "groups": "Des groupes locaux ou thématiques à rejoindre",
       "feed": "Ce que publie la communauté",
-      "members": "[FR] Browse everyone who is listed"
+      "members": "Voir tous les membres répertoriés"
     },
     "tabs": {
       "friends": "Ami·es",
-      "dating": "[FR] Dating",
+      "dating": "Rencontres",
       "travel": "Compagnie de voyage",
-      "nearby": "[FR] Nearby"
+      "nearby": "À proximité"
     },
     "empty": {
-      "nearby": "[FR] No one nearby right now. Check back later."
+      "nearby": "Personne à proximité pour le moment. Reviens plus tard."
     },
     "signals": {
-      "chemistryHigh": "[FR] High chemistry",
-      "chemistry": "[FR] Chemistry",
-      "mutual": "[FR] {{count}} mutual",
-      "events_one": "[FR] {{count}} event",
-      "events_other": "[FR] {{count}} events",
-      "groups_one": "[FR] {{count}} group",
-      "groups_other": "[FR] {{count}} groups"
+      "chemistryHigh": "Forte affinité",
+      "chemistry": "Affinité",
+      "mutual": "{{count}} en commun",
+      "events_one": "{{count}} événement",
+      "events_other": "{{count}} événements",
+      "groups_one": "{{count}} groupe",
+      "groups_other": "{{count}} groupes"
     },
     "interests": {
-      "title": "[FR] What are you into?",
+      "title": "Qu’est-ce que tu aimes ?",
       "blurb": "Choisis-en quelques-uns. Ils orientent les lieux, événements et personnes que nous suggérons.",
-      "blurbSignedOut": "[FR] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
-      "count": "[FR] {{count}} selected",
+      "blurbSignedOut": "Connecte-toi et choisis-en quelques-uns. Ils orientent nos suggestions et aident les membres ayant des points communs avec toi à te trouver.",
+      "count": "Sélection : {{count}}",
       "signIn": "Connectez-vous pour choisir vos centres d’intérêt",
       "limit": "{{count}} sur {{max}} choisis",
       "atLimit": "La limite est atteinte. Retirez-en un pour en choisir un autre.",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 // Typed by the sibling wikipedia-orgs.d.mts so a signature change breaks here
 // rather than silently resolving to `any`.
@@ -366,10 +366,26 @@ describe('full tree (crawl --all)', () => {
   });
 
   it('no hand-read exclusion or manual merge is stale', () => {
-    const names = new Set(full.records.flatMap((r) => [r.title, r.wikidataLabel]));
+    // Every tree's corpus: the English one plus each `--lang` crawl.
+    const dir = join(process.cwd(), 'scripts/data-quality/out');
+    const corpora = readdirSync(dir)
+      .filter((f) => /^lgbtq-orgs-[a-z]+\.json$/.test(f))
+      .map(
+        (f) => JSON.parse(readFileSync(join(dir, f), 'utf8')) as { records: WikipediaOrgRecord[] },
+      );
+    const names = new Set(
+      corpora.flatMap((c) => c.records).flatMap((r) => [r.title, r.wikidataLabel]),
+    );
     for (const n of [...FULL_TREE_EXCLUSIONS.keys(), ...MANUAL_MERGES.keys()]) {
       expect(names.has(n), n).toBe(true);
     }
+  });
+
+  it('never imports a pedophile advocacy group', () => {
+    const kept = collapseRecords(full.records, FULL_TREE_EXCLUSIONS).map((e) => e.name);
+    expect(FULL_TREE_EXCLUSIONS.has('North American Man/Boy Love Association')).toBe(true);
+    expect(FULL_TREE_EXCLUSIONS.has('Vereniging Martijn')).toBe(true);
+    expect(kept.filter((n) => /man\/boy|martijn|p(a)?edophil|pederast/i.test(n))).toEqual([]);
   });
 
   it('excluded records do not survive the collapse', () => {

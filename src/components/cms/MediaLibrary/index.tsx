@@ -171,17 +171,13 @@ export function MediaLibrary() {
         and gutters admin content, and this wrapper was imposing a SECOND,
         narrower cap on top of it. */}
       <AdminArchetypeHeader
-        title={
-          <span className="flex items-center gap-4">
-            Media &amp; Assets
-            <span className="text-13 font-normal text-muted-foreground">
-              {isError
-                ? 'Count unavailable'
-                : isLoading
-                  ? 'Loading…'
-                  : totalCount.toLocaleString() + ' items'}
-            </span>
-          </span>
+        title="Media & Assets"
+        count={
+          isError
+            ? 'Count unavailable'
+            : isLoading
+              ? 'Loading…'
+              : totalCount.toLocaleString() + ' items'
         }
         actions={
           <>

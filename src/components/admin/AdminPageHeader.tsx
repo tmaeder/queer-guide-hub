@@ -1,6 +1,8 @@
+import { AdminBreadcrumbs } from './frames/AdminArchetypeHeader';
 import { AdminTitleBullet } from './AdminBullet';
 import * as React from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { hasAdminHeader } from '@/config/adminArchetypes';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { ArrowLeft } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { getNavItemByRoute } from '@/config/adminNavigation';
@@ -37,6 +39,7 @@ export function AdminPageHeader({
   className,
   children,
 }: AdminPageHeaderProps) {
+  const sharedHeader = hasAdminHeader(useLocation().pathname);
   const [searchParams] = useSearchParams();
 
   const resolvedEyebrow = eyebrow;
@@ -55,10 +58,12 @@ export function AdminPageHeader({
     <header
       className={cn(
         'mb-4 flex flex-col gap-4 md:mb-6 sm:flex-row sm:items-end sm:justify-between',
+        sharedHeader && 'pt-4',
         className,
       )}
     >
       <div className="min-w-0 flex-1">
+        {sharedHeader && !back && <AdminBreadcrumbs />}
         {back && (
           <Link
             to={back.route}

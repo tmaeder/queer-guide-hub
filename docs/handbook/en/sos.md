@@ -16,7 +16,7 @@ With SOS, a member alerts their friends on Queer Guide and, where possible, shar
 4. Every recipient gets an inbox alert and, where turned on, a push notification.
 5. The alert opens a page with the name, time and location. From there they can send a message.
 
-The next SOS is possible after 5 minutes. The server enforces this.
+The next SOS is possible after 5 minutes. The server enforces this. With **Practice SOS** above the list of SOS contacts, members can try the steps. It sends nothing and does not start the 5 minutes.
 
 ## Who receives an SOS
 
