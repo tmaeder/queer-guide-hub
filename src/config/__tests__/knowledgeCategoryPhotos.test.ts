@@ -44,6 +44,29 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'lesbian-community': 'e0f9c2dc22ad23e66eb8ca4f1d8420937be73fd68a947876396899ec07068827',
+  'questioning-sexuality-and-gender':
+    '039e3a31fc275dc9a3d2c9bcf951910b14a25c7a5b30357cf51a895659b6e2c7',
+  'lavender-menace': 'abdaf140e921f01915b9320fa9bfb0af569596c06f6c735a5b90374eb2b1682f',
+  'anal-august': '72853f185d91cde81262ded4fd3326e54bf855061d713921aea80f06e9c6064a',
+  warrior: 'b77016db173aa8d6ff153b312e7474be358eef0aa77099e86b6442f10495d6f6',
+  wolf: '9c9924fcda55f314a585145e7efe4321c808e436dc540b9fc734a191a588a9ce',
+  'platonic-with-benefits-pwb': 'db791d685be80179c5f256ba464e08cf1480b261ded9a92e5a296596c5cbaf6d',
+  'teddy-bear': '7a099cc5fb991725cb36a8ca3bb7a155cb5ccbffae3cb9119d7f7074b897cf0a',
+  'grizzly-bear': '9e0655ae6ce5fd9627bf2ea71e9828f0b0be853db3ad96a440aead0bc0d9ebf9',
+  squirrel: 'd6ea4ee06d2845cf836c8f26524f69fdc97698f41ef10933ee2eb0c66241fa0b',
+  'nesting-metamours': '13dee10f81e0a541f249e90741775fb1ccee578a5dcd7bb4b597c6810cd831d8',
+  ambiamorous: '950949c17086849ad6040c95f3fd9ad21659135d93cc1df98ef8c7ce7a129425',
+  'hinge-partner': '3b350d7909e348c98470801ecb02dc254d49069a6759ac56c7b2b9d7d4ebad9f',
+  'relationship-anarchist': '0dd1982aefdca3c1de4dc3f5eb9bc3f58b4c935f95f2d999f3703b480c4b9d5f',
+  'house-mother': 'd12fa80cb9cacf201d49b625a7baa402453f62ff27bd99e2b94c23af7e1d576f',
+  'disability-employment': '8379cd3cdff59a634d926c62162c4c8f1625c704c3a559b893c98163e32084c0',
+  'mixed-orientation-marriage': 'f38c79239ea95bb5054737ff4b74d8f230c32dbb901e3d99cc1d54cbb405f4ef',
+  'polar-bear': '0d34538380732a2cf0f9e7e2c8a3cedddbf32e065f90a01b58355f444e6d49a7',
+  polyfidelity: '5f97832f86f64ff078b88c05e7d825f2339600cde1b4bc787cbf12b01ec643d9',
+  'purple-hand': '0d0c883dbfd56e80a14412c20b11de62e8570210eb0ebf807434324ec0e99eea',
+  'silver-fox': '09d998eaf7dcd255533581dfa201f8232665b73ae71c99617b3d7e8ac88b7b9d',
+  'world-bdsm-day': '26fc063738db2338beab15fbfc49ae4dcb95d49ace99b623bd6c760ddae22e35',
   foursome: '02331e8cc33f024eb488f4a5e8cbf8db32d790994a19098ac0fff978b860e15b',
   sensualist: '71332c4386ba25802dd29427dc48fc3684428fb90bedb3668bca6cfa94aa6276',
   'exposure-play': '33cb97e8840ec68b13847f7f6958ff037bdf497e1c2984100a814cf259b47f11',
@@ -1088,6 +1111,8 @@ const removedEnvato = [
 ] as const;
 
 const replacementDigests: Readonly<Record<string, string>> = {
+  'don-t-ask-don-t-tell': 'ddc6f82abf7869d2fe7d9b95a7a9ac9ea561b5a6187e9a790deb4f46b2c37b85',
+  lambda: '9e6f58ea582110d16c3a1f775e3325a8ba29136c2dde5071990e84204e1907ce',
   uterus: '621fd56c855c4da436582a2bde5dc192856db0eb4e6a6ec69a397ff2c3d219bf',
   'human-trafficking': 'bfcb880d942de750be95969a8bc7a60418f2775910ecd0e98cc71d3dc90c5ce2',
   trauma: '2c6b55403ff6bec717e2124a8c070c128044d4d17b48de7562652c0948cc4347',
@@ -1302,7 +1327,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 709 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 731 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
