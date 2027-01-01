@@ -237,7 +237,9 @@ do $verify$
 declare v_bad int; v_links int;
 begin
   select count(*) into v_links from public.venue_reclassification_links where place_id is not null;
-  if v_links = 0 then
+  -- A database rebuilt from migrations has no venue rows, and then there is
+  -- nothing to move; only a missing move of an existing memorial is a failure.
+  if v_links = 0 and exists (select 1 from public.venues where id = '9b67883f-ef85-4b9e-abc3-5cb1f830b2ee') then
     raise exception 'P1 failed: no venue was moved to a landmark';
   end if;
 

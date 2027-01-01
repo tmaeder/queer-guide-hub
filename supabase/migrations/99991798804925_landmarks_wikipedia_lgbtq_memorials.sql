@@ -241,7 +241,11 @@ do $verify$
 declare v_n int;
 begin
   select count(*) into v_n from public.geo_places where data_source = 'wikipedia_lgbtq_memorials';
-  if v_n = 0 then raise exception 'P1 failed: no landmarks created'; end if;
+  -- A database rebuilt from migrations has no cities, so nothing can be created;
+  -- only an empty result against the real corpus is a failure.
+  if v_n = 0 and exists (select 1 from public.geo_places where id = '4b40014b-047f-4b3f-bf47-c081107b1e10') then
+    raise exception 'P1 failed: no landmarks created';
+  end if;
   select count(*) into v_n from public.venue_reclassification_links r
    where r.place_id is not null
      and not exists (select 1 from public.venue_reclassification_redirects x where x.old_slug = r.old_slug and x.target_kind = 'place');
