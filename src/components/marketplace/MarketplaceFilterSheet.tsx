@@ -1,5 +1,6 @@
 import { useMarketplaceTaxonomy } from '@/hooks/useMarketplaceTaxonomy';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -38,13 +39,12 @@ import {
 } from '@/hooks/useMarketplaceQueries';
 import {
   DEPARTMENT_ORDER,
-  departmentLabel,
   departmentOf,
   attributeFacetsForDepartment,
-  ATTRIBUTE_KIND_LABELS,
   type MarketplaceAttributeKind,
 } from '@/lib/marketplaceTaxonomy';
 import { PRICE_CEILING, isAttributeTag, hasActiveFilters } from '@/lib/marketplaceFilterParams';
+import { useMarketplaceLabels } from './useMarketplaceLabels';
 import { COMMUNITY_OWNED_OPTIONS } from './marketplaceFilterOptions';
 
 const PRICE_MIN = 0;
@@ -54,17 +54,21 @@ const PRICE_STEP = 5;
 const CURRENCY_OPTIONS = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'CHF', 'JPY', 'BRL', 'MXN'];
 
 const VERIFIED_WINDOW_DAYS = [
-  { value: 0, label: 'Any age' },
-  { value: 30, label: 'Within 30 days' },
-  { value: 90, label: 'Within 90 days' },
-  { value: 180, label: 'Within 6 months' },
+  { value: 0, key: 'anyAge', label: 'Any age' },
+  { value: 30, key: 'within30Days', label: 'Within 30 days' },
+  { value: 90, key: 'within90Days', label: 'Within 90 days' },
+  { value: 180, key: 'within6Months', label: 'Within 6 months' },
 ];
 
 function prettifySlug(slug: string): string {
   return slug.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-const businessTypes = ['online', 'physical', 'both'];
+const businessTypes = [
+  { value: 'online', label: 'Online' },
+  { value: 'physical', label: 'Physical' },
+  { value: 'both', label: 'Both' },
+];
 
 interface MarketplaceFilterSheetProps {
   open: boolean;
@@ -93,6 +97,8 @@ export function MarketplaceFilterSheet({
   resultCount,
 }: MarketplaceFilterSheetProps) {
   useMarketplaceTaxonomy();
+  const { t } = useTranslation();
+  const labels = useMarketplaceLabels();
   const { user } = useAuth();
   const { data: bodyProfile } = useBodyProfile(user?.id);
 
@@ -207,19 +213,19 @@ export function MarketplaceFilterSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="flex w-full flex-col gap-0 overflow-y-auto sm:max-w-md">
         <SheetHeader className="pb-2">
-          <SheetTitle>All filters</SheetTitle>
+          <SheetTitle>{t('marketplace.bar.allFilters', 'All filters')}</SheetTitle>
         </SheetHeader>
 
         {onIncludeAdultChange && (
           <div className="mb-4 flex items-center justify-between gap-4 rounded-element px-4 py-2 bg-surface-container">
             <Label htmlFor="show-adult" className="text-13 text-muted-foreground">
-              Show adult products (18+)
+              {t('marketplace.sheet.showAdult', 'Show adult products (18+)')}
             </Label>
             <Switch
               id="show-adult"
               checked={includeAdult}
               onCheckedChange={onIncludeAdultChange}
-              aria-label="Show adult products"
+              aria-label={t('marketplace.sheet.showAdult', 'Show adult products (18+)')}
             />
           </div>
         )}
@@ -227,21 +233,27 @@ export function MarketplaceFilterSheet({
         <Accordion type="multiple" defaultValue={['type-category', 'price']} className="w-full">
           <AccordionItem value="type-category">
             <AccordionTrigger className="text-13 uppercase tracking-wide text-muted-foreground">
-              Type & category
+              {t('marketplace.sheet.typeCategory', 'Type & category')}
             </AccordionTrigger>
             <AccordionContent>
               <div className="grid grid-cols-1 gap-4 pt-2">
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="department">Department</Label>
+                  <Label htmlFor="department">
+                    {t('marketplace.bar.department', 'Department')}
+                  </Label>
                   <Select value={filters.department ?? ''} onValueChange={handleDepartmentChange}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select department" />
+                      <SelectValue
+                        placeholder={t('marketplace.sheet.selectDepartment', 'Select department')}
+                      />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All departments</SelectItem>
+                      <SelectItem value="all">
+                        {t('marketplace.bar.allDepartments', 'All departments')}
+                      </SelectItem>
                       {departmentOptions.map((d) => (
                         <SelectItem key={d} value={d}>
-                          {departmentLabel(d)}
+                          {labels.department(d)}
                           {fmtCount(departmentCounts.get(d))}
                         </SelectItem>
                       ))}
@@ -252,16 +264,22 @@ export function MarketplaceFilterSheet({
                     flat 550-slug merchant vocabulary was noise. */}
                 {filters.department && (
                   <div className="flex flex-col gap-2">
-                    <Label htmlFor="subcategory">Category</Label>
+                    <Label htmlFor="subcategory">
+                      {t('marketplace.sheet.category', 'Category')}
+                    </Label>
                     <Select
                       value={filters.subcategory ?? ''}
                       onValueChange={(v) => patch({ subcategory: v === 'all' ? undefined : v })}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select category" />
+                        <SelectValue
+                          placeholder={t('marketplace.sheet.selectCategory', 'Select category')}
+                        />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">All categories</SelectItem>
+                        <SelectItem value="all">
+                          {t('marketplace.allCategories', 'All categories')}
+                        </SelectItem>
                         {visibleSubcategories.map((opt) => (
                           <SelectItem key={opt.slug} value={opt.slug}>
                             {prettifySlug(opt.slug)}
@@ -278,17 +296,19 @@ export function MarketplaceFilterSheet({
 
           <AccordionItem value="attributes">
             <AccordionTrigger className="text-13 uppercase tracking-wide text-muted-foreground">
-              Attributes
+              {t('marketplace.sheet.attributes', 'Attributes')}
             </AccordionTrigger>
             <AccordionContent>
               <div className="flex flex-col gap-4 pt-2">
                 {visibleKinds.includes('size') && sizeOptions.length > 0 && (
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between gap-2">
-                      <Label>{ATTRIBUTE_KIND_LABELS.size}</Label>
+                      <Label>{labels.kind('size')}</Label>
                       {mySizes.length > 0 && (
                         <ToggleChip pressed={mySizesOn} onPressedChange={toggleMySizes}>
-                          My sizes ({mySizes.map((s) => s.toUpperCase()).join(', ')})
+                          {t('marketplace.sheet.mySizes', 'My sizes ({{sizes}})', {
+                            sizes: mySizes.map((s) => s.toUpperCase()).join(', '),
+                          })}
                         </ToggleChip>
                       )}
                     </div>
@@ -301,7 +321,7 @@ export function MarketplaceFilterSheet({
                 )}
                 {visibleKinds.includes('color') && colorOptions.length > 0 && (
                   <div className="flex flex-col gap-2">
-                    <Label>{ATTRIBUTE_KIND_LABELS.color}</Label>
+                    <Label>{labels.kind('color')}</Label>
                     <ColorSwatchGrid
                       options={colorOptions}
                       selected={selectedColors}
@@ -314,7 +334,7 @@ export function MarketplaceFilterSheet({
                   if (opts.length === 0) return null;
                   return (
                     <div key={kind} className="flex flex-col gap-2">
-                      <Label>{ATTRIBUTE_KIND_LABELS[kind]}</Label>
+                      <Label>{labels.kind(kind)}</Label>
                       <div className="flex flex-wrap gap-2">
                         {opts.map((opt) => {
                           const active = attributeTags.includes(opt.slug);
@@ -330,7 +350,7 @@ export function MarketplaceFilterSheet({
                                   : 'border-border bg-background text-foreground hover:bg-muted'
                               }`}
                             >
-                              {opt.name}
+                              {labels.tag(opt.slug, opt.name)}
                             </button>
                           );
                         })}
@@ -344,12 +364,14 @@ export function MarketplaceFilterSheet({
 
           <AccordionItem value="price">
             <AccordionTrigger className="text-13 uppercase tracking-wide text-muted-foreground">
-              Price
+              {t('marketplace.bar.price', 'Price')}
             </AccordionTrigger>
             <AccordionContent>
               <div className="flex flex-col gap-2 pt-2">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="price-range">Price range (USD)</Label>
+                  <Label htmlFor="price-range">
+                    {t('marketplace.sheet.priceRangeUsd', 'Price range (USD)')}
+                  </Label>
                   <span className="text-xs text-muted-foreground tabular-nums">
                     ${priceMin}
                     {' – '}
@@ -368,7 +390,7 @@ export function MarketplaceFilterSheet({
                       priceRange: { min: v[0], max: v[1] >= PRICE_MAX ? PRICE_CEILING : v[1] },
                     });
                   }}
-                  aria-label="Price range"
+                  aria-label={t('marketplace.sheet.priceRange', 'Price range')}
                 />
                 {priceTouched && (
                   <button
@@ -376,7 +398,7 @@ export function MarketplaceFilterSheet({
                     className="self-start text-xs text-muted-foreground underline underline-offset-2"
                     onClick={() => patch({ priceRange: undefined })}
                   >
-                    Reset price
+                    {t('marketplace.sheet.resetPrice', 'Reset price')}
                   </button>
                 )}
               </div>
@@ -385,12 +407,12 @@ export function MarketplaceFilterSheet({
 
           <AccordionItem value="values">
             <AccordionTrigger className="text-13 uppercase tracking-wide text-muted-foreground">
-              Identity & values
+              {t('marketplace.sheet.identityValues', 'Identity & values')}
             </AccordionTrigger>
             <AccordionContent>
               <div className="flex flex-col gap-4 pt-2">
                 <div className="flex flex-col gap-2">
-                  <Label>Community-owned</Label>
+                  <Label>{t('marketplace.ownership', 'Ownership')}</Label>
                   <div className="flex flex-wrap gap-x-4 gap-y-2">
                     {COMMUNITY_OWNED_OPTIONS.map((opt) => (
                       <label
@@ -400,9 +422,9 @@ export function MarketplaceFilterSheet({
                         <Checkbox
                           checked={(filters.communityOwned ?? []).includes(opt.value)}
                           onCheckedChange={() => toggleCommunityOwned(opt.value)}
-                          aria-label={opt.label}
+                          aria-label={labels.ownership(opt.value)}
                         />
-                        {opt.label}
+                        {labels.ownership(opt.value)}
                       </label>
                     ))}
                   </div>
@@ -413,14 +435,17 @@ export function MarketplaceFilterSheet({
 
           <AccordionItem value="product-tags">
             <AccordionTrigger className="text-13 uppercase tracking-wide text-muted-foreground">
-              Tags
+              {t('marketplace.sheet.tags', 'Tags')}
             </AccordionTrigger>
             <AccordionContent>
               <div className="pt-2">
                 <TagSelector
                   selectedTags={vocabTags}
                   onTagsChange={(next) => setTags(attributeTags, next)}
-                  placeholder="Filter by identity, product or service tags…"
+                  placeholder={t(
+                    'marketplace.sheet.tagsPlaceholder',
+                    'Filter by identity, product or service tags…',
+                  )}
                   maxTags={10}
                   categories={['identity', 'business', 'commerce', 'product', 'service']}
                 />
@@ -430,35 +455,41 @@ export function MarketplaceFilterSheet({
 
           <AccordionItem value="business-location">
             <AccordionTrigger className="text-13 uppercase tracking-wide text-muted-foreground">
-              Business & location
+              {t('marketplace.sheet.businessLocation', 'Business & location')}
             </AccordionTrigger>
             <AccordionContent>
               <div className="grid grid-cols-1 gap-4 pt-2">
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="businessType">Business type</Label>
+                  <Label htmlFor="businessType">
+                    {t('marketplace.sheet.businessType', 'Business type')}
+                  </Label>
                   <Select
                     value={filters.businessType ?? ''}
                     onValueChange={(v) => patch({ businessType: v === 'all' ? undefined : v })}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Select type" />
+                      <SelectValue placeholder={t('marketplace.sheet.selectType', 'Select type')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All types</SelectItem>
+                      <SelectItem value="all">
+                        {t('marketplace.sheet.allTypes', 'All types')}
+                      </SelectItem>
                       {businessTypes.map((type) => (
-                        <SelectItem key={type} value={type}>
-                          {type.charAt(0).toUpperCase() + type.slice(1)}
-                          {fmtCount(facets.business_type.get(type))}
+                        <SelectItem key={type.value} value={type.value}>
+                          {t(`marketplace.sheet.businessTypes.${type.value}`, {
+                            defaultValue: type.label,
+                          })}
+                          {fmtCount(facets.business_type.get(type.value))}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="location">Location</Label>
+                  <Label htmlFor="location">{t('marketplace.sheet.location', 'Location')}</Label>
                   <Input
                     id="location"
-                    placeholder="Enter city, state…"
+                    placeholder={t('marketplace.sheet.locationPlaceholder', 'Enter city, state…')}
                     value={location}
                     onChange={(e) => handleLocation(e.target.value)}
                   />
@@ -469,22 +500,26 @@ export function MarketplaceFilterSheet({
 
           <AccordionItem value="quality">
             <AccordionTrigger className="text-13 uppercase tracking-wide text-muted-foreground">
-              Quality & freshness
+              {t('marketplace.sheet.qualityFreshness', 'Quality & freshness')}
             </AccordionTrigger>
             <AccordionContent>
               <div className="flex flex-col gap-4 pt-2">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="flex flex-col gap-2">
-                    <Label htmlFor="currency">Currency</Label>
+                    <Label htmlFor="currency">{t('marketplace.sheet.currency', 'Currency')}</Label>
                     <Select
                       value={filters.currency || 'all'}
                       onValueChange={(v) => patch({ currency: v === 'all' ? undefined : v })}
                     >
                       <SelectTrigger id="currency">
-                        <SelectValue placeholder="Any currency" />
+                        <SelectValue
+                          placeholder={t('marketplace.sheet.anyCurrency', 'Any currency')}
+                        />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">Any currency</SelectItem>
+                        <SelectItem value="all">
+                          {t('marketplace.sheet.anyCurrency', 'Any currency')}
+                        </SelectItem>
                         {CURRENCY_OPTIONS.map((c) => (
                           <SelectItem key={c} value={c}>
                             {c}
@@ -494,7 +529,9 @@ export function MarketplaceFilterSheet({
                     </Select>
                   </div>
                   <div className="flex flex-col gap-2">
-                    <Label htmlFor="verified">Last verified</Label>
+                    <Label htmlFor="verified">
+                      {t('marketplace.sheet.lastVerified', 'Last verified')}
+                    </Label>
                     <Select
                       value={String(filters.verifiedWithinDays ?? 0)}
                       onValueChange={(v) =>
@@ -507,7 +544,7 @@ export function MarketplaceFilterSheet({
                       <SelectContent>
                         {VERIFIED_WINDOW_DAYS.map((w) => (
                           <SelectItem key={w.value} value={String(w.value)}>
-                            {w.label}
+                            {t(`marketplace.sheet.${w.key}`, { defaultValue: w.label })}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -516,7 +553,7 @@ export function MarketplaceFilterSheet({
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <Label htmlFor="in-stock" className="cursor-pointer">
-                    Hide sold-out
+                    {t('marketplace.sheet.hideSoldOut', 'Hide sold-out listings')}
                   </Label>
                   <Switch
                     id="in-stock"
@@ -524,7 +561,7 @@ export function MarketplaceFilterSheet({
                     onCheckedChange={(checked) =>
                       patch({ availability: checked ? 'in_stock' : 'any' })
                     }
-                    aria-label="Hide sold-out listings"
+                    aria-label={t('marketplace.sheet.hideSoldOut', 'Hide sold-out listings')}
                   />
                 </div>
               </div>
@@ -536,11 +573,17 @@ export function MarketplaceFilterSheet({
           {hasActiveFilters(filters) && (
             <Button variant="outline" onClick={clearAll}>
               <X size={16} />
-              Clear all
+              {t('marketplace.bar.clearAll', 'Clear all')}
             </Button>
           )}
           <Button className="flex-1" onClick={() => onOpenChange(false)}>
-            {resultCount != null ? `Show ${resultCount.toLocaleString()} results` : 'Show results'}
+            {resultCount != null
+              ? t('marketplace.sheet.showCount', {
+                  count: resultCount,
+                  n: resultCount.toLocaleString(),
+                  defaultValue: 'Show {{n}} results',
+                })
+              : t('marketplace.sheet.showResults', 'Show results')}
           </Button>
         </SheetFooter>
       </SheetContent>

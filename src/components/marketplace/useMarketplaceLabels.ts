@@ -1,6 +1,11 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { departmentLabel } from '@/lib/marketplaceTaxonomy';
+import {
+  ATTRIBUTE_KIND_LABELS,
+  departmentLabel,
+  groupLabel,
+  type MarketplaceAttributeKind,
+} from '@/lib/marketplaceTaxonomy';
 import { COMMUNITY_OWNED_OPTIONS } from './marketplaceFilterOptions';
 
 const OWNERSHIP = new Map(COMMUNITY_OWNED_OPTIONS.map((o) => [o.value, o.label]));
@@ -29,6 +34,14 @@ export function useMarketplaceLabels() {
         english || !slug
           ? departmentLabel(slug)
           : t(`marketplace.departments.${slug}`, { defaultValue: departmentLabel(slug) }),
+      group: (slug: string) =>
+        english
+          ? groupLabel(slug)
+          : t(`marketplace.groups.${slug}`, { defaultValue: groupLabel(slug) }),
+      kind: (kind: MarketplaceAttributeKind) =>
+        t(`marketplace.kinds.${kind}`, { defaultValue: ATTRIBUTE_KIND_LABELS[kind] }),
+      /** A label inside an English sentence is lowercase; other languages keep their own case. */
+      inline: (label: string) => (english ? label.toLowerCase() : label),
       /** Occasion and vibe chips; `name` is the managed name of the tag. */
       tag: (slug: string, name: string) =>
         english ? name : t(`marketplace.tagNames.${slug}`, { defaultValue: name }),
