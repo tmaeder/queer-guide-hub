@@ -73,6 +73,19 @@ describe('usePersonalityRelated', () => {
         data: [{ events: { id: 'e1', title: 'Marsha tribute', start_date: '2026-01-03' } }],
         error: null,
       },
+      {
+        data: [
+          {
+            geo_places: {
+              id: 'm1',
+              slug: 'a-love-letter-to-marsha',
+              name: 'A Love Letter to Marsha',
+              image_url: null,
+            },
+          },
+        ],
+        error: null,
+      },
     );
 
     const { result } = renderHook(() => usePersonalityRelated('person-1'));
@@ -80,9 +93,11 @@ describe('usePersonalityRelated', () => {
 
     expect(result.current.news.map((n) => n.id)).toEqual(['n1']);
     expect(result.current.events.map((e) => e.id)).toEqual(['e1']);
+    expect(result.current.memorials.map((m) => m.slug)).toEqual(['a-love-letter-to-marsha']);
     expect(state.calls.map((c) => c.table)).toEqual([
       'news_article_entities',
       'event_personality_links',
+      'landmark_personalities',
     ]);
   });
 
@@ -90,7 +105,7 @@ describe('usePersonalityRelated', () => {
     withResults({ data: [], error: null }, { data: [], error: null });
     renderHook(() => usePersonalityRelated('person-1'));
 
-    await waitFor(() => expect(state.calls).toHaveLength(2));
+    await waitFor(() => expect(state.calls).toHaveLength(3));
     expect(state.calls[0].chain).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ method: 'eq', args: ['entity_type', 'personality'] }),
@@ -101,6 +116,11 @@ describe('usePersonalityRelated', () => {
       expect.arrayContaining([
         expect.objectContaining({ method: 'eq', args: ['personality_id', 'person-1'] }),
         expect.objectContaining({ method: 'eq', args: ['status', 'approved'] }),
+      ]),
+    );
+    expect(state.calls[2].chain).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ method: 'eq', args: ['personality_id', 'person-1'] }),
       ]),
     );
   });

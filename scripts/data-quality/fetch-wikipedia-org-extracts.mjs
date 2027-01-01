@@ -23,16 +23,26 @@ const API = 'https://en.wikipedia.org/w/api.php';
 const LANG = process.argv.includes('--lang')
   ? process.argv[process.argv.indexOf('--lang') + 1]
   : null;
-if (LANG && !['de', 'fr', 'es', 'it', 'pt', 'nl', 'sv'].includes(LANG))
+if (
+  LANG &&
+  !['de', 'fr', 'es', 'it', 'pt', 'nl', 'sv', 'pl', 'ru', 'ja', 'zh', 'ko', 'tr', 'uk'].includes(
+    LANG,
+  )
+)
   throw new Error(`unsupported --lang ${LANG}`);
 const LOCAL = Boolean(LANG);
 const ALL = process.argv.includes('--all');
+const SKIPPED = process.argv.includes('--roots')
+  ? '-roots'
+  : process.argv.includes('--skipped')
+    ? '-skipped'
+    : '';
 const IN = new URL(
-  `./out/${LOCAL ? `lgbtq-orgs-${LANG}` : ALL ? 'lgbtq-orgs-all' : 'lgbtq-political-orgs'}.json`,
+  `./out/${LOCAL ? `lgbtq-orgs-${LANG}` : ALL ? 'lgbtq-orgs-all' : 'lgbtq-political-orgs'}${SKIPPED}.json`,
   import.meta.url,
 ).pathname;
 const OUT = new URL(
-  `./out/${LOCAL ? `lgbtq-orgs-${LANG}-extracts` : ALL ? 'lgbtq-orgs-all-extracts' : 'lgbtq-political-org-extracts'}.json`,
+  `./out/${LOCAL ? `lgbtq-orgs-${LANG}${SKIPPED}-extracts` : ALL ? `lgbtq-orgs-all${SKIPPED}-extracts` : 'lgbtq-political-org-extracts'}.json`,
   import.meta.url,
 ).pathname;
 

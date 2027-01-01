@@ -66,6 +66,17 @@ const HOLD_BLOBS = new Set([
   '19da58a6d10a177de7915daaac99939352a03323',
   '858145d0af2258af8cbf4d35652a43a510398b47',
   'f4e247ab99f410caaef361c27979edd2269184a4',
+  '8d5a40884c7ea9499d2e4a2e120bf9aa058518dc',
+  '004b5c89fd4bf447f48d617497f2e3af087bb15f',
+  '7d82c8450bbaf8752079381d50ed72a0bcf50dad',
+  'f91903bad9af13fbe168bf3908956dc54a78331f',
+  '1070a877d925d386b3a131bab2d84076c6672ceb',
+  '127fbec63728d5c1551d0947d1fd70079e037113',
+  'be08ad32e8e045d4ef2681d0e3aaae0f37970898',
+  'ba146a3c005e6c678a67fa0a3adb8c55a4299888',
+  '101f5a1c74a7075e9f7739544c296adca492bf5a',
+  '853ee73b416a7c86ac80fdd18c4f1da1c70b67eb',
+  '2ef277b51567f020db01d712e604ba3606e2789b',
 ]);
 const FROZEN_TARGETS = new Set(['venue-contact-enrich', 'source-osm-venue']);
 // Intentional retention proposal for current externally deployed workers; no endorsement of the source behavior. These are independently observed
@@ -74,7 +85,7 @@ const FROZEN_TARGETS = new Set(['venue-contact-enrich', 'source-osm-venue']);
 export const FROZEN_DEPLOYMENT = Object.freeze({
   slug: 'venue-contact-enrich',
   status: 'ACTIVE',
-  version: 95,
+  version: 97,
   updated_at: 1798717574585,
   verify_jwt: true,
   ezbr_sha256: '309c3702ee6c6b5c44e237c5b9851cfb179c828df9060f92e59fef1b96c4587f',
@@ -126,7 +137,7 @@ export const OSM_FROZEN_DEPLOYMENT = Object.freeze({
   // whose 22 pinned source blobs equal OSM_FROZEN_SOURCE_BLOBS byte for byte.
   slug: 'source-osm-venue',
   status: 'ACTIVE',
-  version: 2019,
+  version: 2021,
   updated_at: 1798730205252,
   verify_jwt: false,
   ezbr_sha256: '749b837e8406cad7741c919fe6fc36666f0c41921e501dc26c5ee70a00e03bef',
@@ -561,6 +572,84 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     blob: '1ee253f765da8f8ddcfb8f2e151971f8e5cb9c03',
     digest: 'ccba6b671864371b797283f275f5f155',
   },
+  {
+    version: '20270101180439',
+    path: 'supabase/migrations/20270101180439_venue_osm_accessibility_due_index.sql',
+    blob: '8d5a40884c7ea9499d2e4a2e120bf9aa058518dc',
+    digest: '0bcd7f787eae0da6cebe557720620e88',
+  },
+  {
+    version: '20270101180947',
+    path: 'supabase/migrations/20270101180947_merchant_overview_covering_indexes.sql',
+    blob: '004b5c89fd4bf447f48d617497f2e3af087bb15f',
+    digest: 'ca1ad58f70930fdfd157de915eeb41ee',
+  },
+  {
+    version: '99991798824885',
+    replaces: '99991798739212',
+    path: 'supabase/migrations/99991798824885_berlin_motzstrasse_google_comparison.sql',
+    blob: '7d82c8450bbaf8752079381d50ed72a0bcf50dad',
+    digest: '9347f079a93a6a8aced780ecc884963a',
+  },
+  {
+    version: '99991798825792',
+    replaces: '99991798811590',
+    path: 'supabase/migrations/99991798825792_location_stamps_observe.sql',
+    blob: 'f91903bad9af13fbe168bf3908956dc54a78331f',
+    digest: '2d422203cc3fe9149958636b94688b90',
+  },
+  {
+    version: '99991798825793',
+    replaces: '99991798823009',
+    path: 'supabase/migrations/99991798825793_body_profile_sizes_owner_only.sql',
+    blob: '1070a877d925d386b3a131bab2d84076c6672ceb',
+    digest: 'af456e7758e06dd957e2420617f057be',
+  },
+  {
+    version: '99991798827267',
+    replaces: '99991798823100',
+    originalBlob: 'be08ad32e8e045d4ef2681d0e3aaae0f37970898',
+    path: 'supabase/migrations/99991798827267_landmark_personalities.sql',
+    blob: '127fbec63728d5c1551d0947d1fd70079e037113',
+    digest: '1f0ad07262cad20998f956e7b3895ca6',
+  },
+  {
+    version: '99991798827268',
+    replaces: '99991798824226',
+    path: 'supabase/migrations/99991798827268_lgbtq_archive_orgs_city_fix.sql',
+    blob: 'ba146a3c005e6c678a67fa0a3adb8c55a4299888',
+    digest: '97edfab0566af9e8141bc470b366aeb6',
+  },
+  {
+    version: '20270101185105',
+    path: 'supabase/migrations/20270101185105_memorial_people_ready_for_approval.sql',
+    blob: '101f5a1c74a7075e9f7739544c296adca492bf5a',
+    digest: '602692524af13c6e752224ef2f844c88',
+  },
+  {
+    version: '20270101185654',
+    path: 'supabase/migrations/20270101185654_landmark_long_description_and_sources.sql',
+    blob: '853ee73b416a7c86ac80fdd18c4f1da1c70b67eb',
+    digest: '789276260a1fbccba72ef788dc3920c1',
+  },
+  {
+    version: '99991798827269',
+    path: 'supabase/migrations/99991798827269_cms_web_search.sql',
+    blob: '2ef277b51567f020db01d712e604ba3606e2789b',
+    digest: '94b17a282a587b7c2fcf87dd3dbc7588',
+  },
+  {
+    version: '99991798830552',
+    path: 'supabase/migrations/99991798830552_lgbtq_archives_wikidata_sweep.sql',
+    blob: 'e09c82eea514ca304fd200a15b83f099361e7f6b',
+    digest: '1ffb425193b151a9beef557ecc4b2499',
+  },
+  {
+    version: '99991798830633',
+    path: 'supabase/migrations/99991798830633_landmark_page_content.sql',
+    blob: '7077e4be5f6556163e18bf4631d48fc19d798792',
+    digest: '51629aad309e16eae0fb1a22fc4b6c6e',
+  },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept
 // caller-provided proof/authorization flags.
@@ -748,14 +837,14 @@ export function planMigrations({
     for (const f of prior.values()) {
       const next = current.get(f.version);
       if (exact(next, f)) continue;
-      // Only the eight unchanged files moved above the address migrations.
+      // The memorial policy was tightened before deployment. Pin both blobs for that move.
       // Their new native receipts have already been verified above.
       const replacement = reviewed.documentary.find((r) => r.replaces === f.version);
       if (
         replacement &&
         !next &&
         !remote.has(f.version) &&
-        replacement.blob === f.blob &&
+        (replacement.originalBlob ?? replacement.blob) === f.blob &&
         current.get(replacement.version)?.name === f.name
       ) continue;
       if ([...current.values()].some((moved) => approvedReorder(f, moved))) continue;

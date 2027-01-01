@@ -1,0 +1,240 @@
+{
+  "generatedAt": "2027-01-01T19:05:34.634Z",
+  "roots": [
+    "Categoría:Organizaciones LGBT"
+  ],
+  "maxDepth": 5,
+  "categoriesVisited": 69,
+  "distinctArticles": 6,
+  "rootCounts": {
+    "Categoría:Organizaciones LGBT": 6
+  },
+  "records": [
+    {
+      "title": "Gay Games de 1982",
+      "roots": [
+        "Categoría:Organizaciones LGBT"
+      ],
+      "paths": [
+        "Categoría:Organizaciones LGBT > Categoría:Gay Games"
+      ],
+      "categoryCountries": [],
+      "qid": "Q18344426",
+      "wikidataLabel": "1982 Gay Games",
+      "skippedVia": [
+        "Categoría:Gay Games"
+      ],
+      "enwikiTitle": "1982 Gay Games",
+      "p31": [
+        "Q13406554",
+        "Q114609228"
+      ],
+      "p31Labels": [
+        "sports competition",
+        "recurring sporting event edition"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Gay Games de 2018",
+      "roots": [
+        "Categoría:Organizaciones LGBT"
+      ],
+      "paths": [
+        "Categoría:Organizaciones LGBT > Categoría:Gay Games"
+      ],
+      "categoryCountries": [],
+      "qid": "Q55978808",
+      "wikidataLabel": "2018 Gay Games",
+      "skippedVia": [
+        "Categoría:Gay Games"
+      ],
+      "enwikiTitle": "2018 Gay Games",
+      "p31": [
+        "Q13406554",
+        "Q114609228"
+      ],
+      "p31Labels": [
+        "sports competition",
+        "recurring sporting event edition"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [
+        "https://paris2018.com"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Paris 2018 Gay Games 10 All equal\",\"language\":\"en\"}"
+      ],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Gay Games de 2023",
+      "roots": [
+        "Categoría:Organizaciones LGBT"
+      ],
+      "paths": [
+        "Categoría:Organizaciones LGBT > Categoría:Gay Games"
+      ],
+      "categoryCountries": [],
+      "qid": "Q65213485",
+      "wikidataLabel": "2023 Gay Games",
+      "skippedVia": [
+        "Categoría:Gay Games"
+      ],
+      "enwikiTitle": "2023 Gay Games",
+      "p31": [
+        "Q167170",
+        "Q114609228"
+      ],
+      "p31Labels": [
+        "multi-sport event",
+        "recurring sporting event edition"
+      ],
+      "p17": [
+        "Q8646",
+        "Q96"
+      ],
+      "p17Labels": [
+        "Hong Kong",
+        "Mexico"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Gay Games de 2026",
+      "roots": [
+        "Categoría:Organizaciones LGBT"
+      ],
+      "paths": [
+        "Categoría:Organizaciones LGBT > Categoría:Gay Games"
+      ],
+      "categoryCountries": [],
+      "qid": "Q109784051",
+      "wikidataLabel": "2026 Gay Games",
+      "skippedVia": [
+        "Categoría:Gay Games"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q167170"
+      ],
+      "p31Labels": [
+        "multi-sport event"
+      ],
+      "p17": [
+        "Q29"
+      ],
+      "p17Labels": [
+        "Spain"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Gay Games",
+      "roots": [
+        "Categoría:Organizaciones LGBT"
+      ],
+      "paths": [
+        "Categoría:Organizaciones LGBT > Categoría:Gay Games"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1130199",
+      "wikidataLabel": "Gay Games",
+      "skippedVia": [
+        "Categoría:Gay Games"
+      ],
+      "enwikiTitle": "Gay Games",
+      "p31": [
+        "Q18608583",
+        "Q167170"
+      ],
+      "p31Labels": [
+        "recurring sporting event",
+        "multi-sport event"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://gaygames.org/"
+      ],
+      "p571": [
+        "+1982-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Kinnon MacKinnon",
+      "roots": [
+        "Categoría:Organizaciones LGBT"
+      ],
+      "paths": [
+        "Categoría:Organizaciones LGBT > Categoría:Gay Games"
+      ],
+      "categoryCountries": [],
+      "qid": "Q92364099",
+      "wikidataLabel": "Kinnon MacKinnon",
+      "skippedVia": [
+        "Categoría:Gay Games"
+      ],
+      "enwikiTitle": "Kinnon MacKinnon",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [
+        "+1985-00-00T00:00:00Z"
+      ],
+      "p570": []
+    }
+  ]
+}

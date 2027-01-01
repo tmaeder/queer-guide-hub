@@ -28,9 +28,8 @@ import {
   DEPARTMENT_LABELS,
   GROUP_FINE,
   departmentOf,
-  fineLabel,
-  groupLabel,
 } from '@/lib/marketplaceTaxonomy';
+import { useMarketplaceLabels } from '@/components/marketplace/useMarketplaceLabels';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { groupChipLabel } from '@/lib/marketplaceListingKind';
 import type { MarketplaceFiltersInput } from '@/hooks/useMarketplace';
@@ -60,6 +59,7 @@ export default function MarketplaceCategory() {
   const taxonomyRevision = useMarketplaceTaxonomy();
 
   const { t } = useTranslation();
+  const labels = useMarketplaceLabels();
   const { slug } = useParams<{ slug: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const subcategory = (slug ?? '').toLowerCase();
@@ -67,7 +67,7 @@ export default function MarketplaceCategory() {
   // The route serves both grains: department umbrellas (apparel, intimacy, …) from
   // the browse tiles, and fine subcategory slugs (sex_toys, …) from legacy links.
   const isDepartment = subcategory in DEPARTMENT_LABELS;
-  const name = isDepartment ? DEPARTMENT_LABELS[subcategory] : prettify(subcategory);
+  const name = isDepartment ? labels.department(subcategory) : prettify(subcategory);
 
   // 18+ state drives what the grid shows AND what the counts count — one source, so
   // a sub-tile / tag count always matches the grid it produces. Confirming the age
@@ -84,7 +84,12 @@ export default function MarketplaceCategory() {
   // A department's catch-all group shares its slug ("apparel" under Apparel)
   // and the vocabulary calls it "Clothing" — a chip that read as a sibling of
   // Tops and Bottoms while holding their leftovers. Name it for what it is.
-  const labelOfGroup = (g: string) => groupChipLabel(g, subcategory, groupLabel(g), name);
+  const labelOfGroup = (g: string) =>
+    labels.english
+      ? groupChipLabel(g, subcategory, labels.group(g), name)
+      : g === subcategory
+        ? t('marketplace.groups.rest', 'Other {{name}}', { name })
+        : labels.group(g);
   const heading = isDepartment && activeGroup ? labelOfGroup(activeGroup) : name;
   const categoryGlyph = isDepartment
     ? fineIcon(activeFine, activeGroup, subcategory)
@@ -159,9 +164,16 @@ export default function MarketplaceCategory() {
   let scopeLine: string | null = null;
   if (isDepartment && !activeGroup && groupTiles.length >= 2) {
     const total = groupTiles.reduce((n, g) => n + g.count, 0);
-    const named = groupTiles.slice(0, 3).map((g) => labelOfGroup(g.slug).toLowerCase());
+    const named = groupTiles.slice(0, 3).map((g) => labels.inline(labelOfGroup(g.slug)));
     const more = groupTiles.length - named.length;
-    const list = more > 0 ? `${named.join(', ')} and ${more} more types` : named.join(', ');
+    const list =
+      more > 0
+        ? t('marketplace.category.andMoreTypes', {
+            count: more,
+            list: named.join(', '),
+            defaultValue: '{{list}} and {{count}} more types',
+          })
+        : named.join(', ');
     scopeLine = t('marketplace.categoryScope', '{{total}} listings: {{list}}.', {
       total: total.toLocaleString(),
       list,
@@ -255,15 +267,17 @@ export default function MarketplaceCategory() {
   if (!subcategory) {
     return (
       <PageContainer>
-        <h1 className="font-display text-display leading-[0.95]">No such category.</h1>
+        <h1 className="font-display text-display leading-[0.95]">
+          {t('marketplace.category.notFound', 'No such category.')}
+        </h1>
         <p className="mt-4 max-w-reading text-body-lg text-muted-foreground">
-          That category does not exist on this line.
+          {t('marketplace.category.notFoundHint', 'That category does not exist on this line.')}
         </p>
-        <DeadEndTrack className="mt-10" label="Unknown" type="marketplace" />
+        <DeadEndTrack className="mt-10" label={t('common.unknown', 'Unknown')} type="marketplace" />
         <div className="mt-8">
           <Button asChild>
             <LocalizedLink to="/marketplace/categories" className="no-underline">
-              All categories
+              {t('marketplace.allCategories', 'All categories')}
             </LocalizedLink>
           </Button>
         </div>
@@ -275,8 +289,15 @@ export default function MarketplaceCategory() {
     <div className="min-h-screen">
       <MarketplaceMasthead
         size="page"
-        backTo={{ label: 'All categories', to: '/marketplace/categories' }}
-        eyebrow={heading !== name ? `Marketplace · ${name}` : 'Marketplace'}
+        backTo={{
+          label: t('marketplace.allCategories', 'All categories'),
+          to: '/marketplace/categories',
+        }}
+        eyebrow={
+          heading !== name
+            ? `${t('breadcrumb.marketplace', 'Marketplace')} · ${name}`
+            : t('breadcrumb.marketplace', 'Marketplace')
+        }
         title={heading}
         glyph={categoryGlyph}
         // A scope line built from this department's own product types, so
@@ -302,15 +323,19 @@ export default function MarketplaceCategory() {
           <div className="mb-4 min-h-20" aria-busy={groupsLoading}>
             {(groupsLoading || groupTiles.length > 1) && (
               <p className="mb-2 text-2xs font-bold uppercase tracking-label text-muted-foreground">
-                Product type
+                {t('marketplace.category.productType', 'Product type')}
               </p>
             )}
             {(groupsLoading || groupTiles.length > 1) && (
               <div
                 className="-mx-4 flex gap-1.5 overflow-x-auto px-4 py-1 no-scrollbar sm:mx-0 sm:px-0"
-                aria-label="Filter by subcategory"
+                aria-label={t('marketplace.category.filterByType', 'Filter by product type')}
               >
-                <FilterChip active={!activeGroup} label="All" onClick={() => setGroup('')} />
+                <FilterChip
+                  active={!activeGroup}
+                  label={t('marketplace.category.all', 'All')}
+                  onClick={() => setGroup('')}
+                />
                 {groupTiles.map((g) => (
                   <FilterChip
                     key={g.slug}
@@ -338,15 +363,19 @@ export default function MarketplaceCategory() {
             </p>
             <div
               className="flex gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible"
-              aria-label="Filter by fine category"
+              aria-label={t('marketplace.category.filterFurther', 'Filter further')}
             >
-              <FilterChip active={!activeFine} label="All" onClick={() => setFine('')} />
+              <FilterChip
+                active={!activeFine}
+                label={t('marketplace.category.all', 'All')}
+                onClick={() => setFine('')}
+              />
               {fineTiles.map((f) => (
                 <FilterChip
                   key={f.slug}
                   active={activeFine === f.slug}
                   label={chipLabel(
-                    fineLabel(f.slug),
+                    labels.fine(f.slug),
                     f.count,
                     activeFine === f.slug,
                     fineIcon(f.slug, activeGroup, subcategory),
@@ -362,7 +391,7 @@ export default function MarketplaceCategory() {
           <div className="mb-4 min-h-[72px]" aria-busy={facetsLoading}>
             {(facetsLoading || tagFacets.length > 0) && (
               <p className="mb-2 text-2xs font-bold uppercase tracking-label text-muted-foreground">
-                Refine
+                {t('marketplace.category.refine', 'Refine')}
               </p>
             )}
             <AttributeFacetGroups
@@ -376,7 +405,10 @@ export default function MarketplaceCategory() {
         )}
 
         {selectedTags.length > 0 && (
-          <div className="mb-4 flex flex-wrap items-center gap-2" aria-label="Selected filters">
+          <div
+            className="mb-4 flex flex-wrap items-center gap-2"
+            aria-label={t('marketplace.category.selectedFilters', 'Selected filters')}
+          >
             <span className="text-13 text-muted-foreground">
               {t('marketplace.selectedFilters', 'Filtered by')}
             </span>
@@ -387,7 +419,7 @@ export default function MarketplaceCategory() {
                 label={
                   <>
                     <span className="sr-only">{t('marketplace.removeFilter', 'Remove')} </span>
-                    {tagNames.get(slug) ?? prettify(slug.replace(/^[a-z]+-/, ''))}
+                    {labels.tag(slug, tagNames.get(slug) ?? prettify(slug.replace(/^[a-z]+-/, '')))}
                     <span aria-hidden="true"> ×</span>
                   </>
                 }
@@ -415,8 +447,13 @@ export default function MarketplaceCategory() {
 
         <MarketplaceFilteredView
           filters={filters}
-          emptyTitle={`No ${heading.toLowerCase()} listings yet.`}
-          emptyAction={{ label: 'Browse all departments', to: '/marketplace/categories' }}
+          emptyTitle={t('marketplace.category.empty', 'No {{name}} listings yet.', {
+            name: labels.inline(heading),
+          })}
+          emptyAction={{
+            label: t('marketplace.category.browseDepartments', 'Browse all departments'),
+            to: '/marketplace/categories',
+          }}
         />
 
         {/* Where the generated shortlists moved to. On the hub they restated
@@ -429,7 +466,7 @@ export default function MarketplaceCategory() {
             not. */}
         {isDepartment && (
           <GuidesRail
-            title={`${name} guides`}
+            title={t('marketplace.category.guides', '{{name}} guides', { name })}
             filters={{ entityType: 'marketplace', department: subcategory, limit: 3 }}
           />
         )}

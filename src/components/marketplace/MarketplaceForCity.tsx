@@ -1,14 +1,15 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MarketplaceRailShell } from './MarketplaceRailShell';
 import {
   useCityUpcomingOccasion,
   useMarketplaceListingsForOccasion,
 } from '@/hooks/useMarketplaceQueries';
 
-const OCCASION_SUBTITLES: Record<string, (city: string) => string> = {
-  'occ-pride': (city) => `Pride is coming to ${city}.`,
-  'occ-drag': (city) => `Drag nights ahead in ${city}.`,
-  'occ-wedding': (city) => `Wedding season in ${city}.`,
+const OCCASION_SUBTITLES: Record<string, string> = {
+  'occ-pride': 'Pride is coming to {{city}}.',
+  'occ-drag': 'Drag nights ahead in {{city}}.',
+  'occ-wedding': 'Wedding season in {{city}}.',
 };
 
 /**
@@ -31,6 +32,7 @@ export function MarketplaceForCity({
   cityId?: string;
   limit?: number;
 }) {
+  const { t } = useTranslation();
   const { data: occ } = useCityUpcomingOccasion(cityId);
   const { data: occasion, loading } = useMarketplaceListingsForOccasion(occ ?? undefined, 6);
 
@@ -41,8 +43,17 @@ export function MarketplaceForCity({
   return (
     <MarketplaceRailShell
       id="city-marketplace"
-      title={`From the marketplace in ${cityName}`}
-      subtitle={occ ? OCCASION_SUBTITLES[occ]?.(cityName) : undefined}
+      title={t('marketplace.rails.cityTitle', 'From the marketplace in {{city}}', {
+        city: cityName,
+      })}
+      subtitle={
+        occ && OCCASION_SUBTITLES[occ]
+          ? t(`marketplace.rails.${occ}`, {
+              city: cityName,
+              defaultValue: OCCASION_SUBTITLES[occ],
+            })
+          : undefined
+      }
       listings={items}
       loading={false}
       surface="city_rail"

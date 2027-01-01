@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
@@ -70,7 +70,9 @@ beforeEach(async () => {
        '${BERLIN}', null, null);
     insert into public.review_queue values ('venue', '${EISENHERZ}', 'directory_evidence', 'pending', null);
   `);
-});
+}, 60_000);
+
+afterEach(() => db?.close());
 
 describe('Motzstraße venues compared with Google Maps', () => {
   it('completes Romeo, releases two venues, adds MLoY and is idempotent', async () => {
