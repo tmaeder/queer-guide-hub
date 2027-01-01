@@ -6,6 +6,7 @@ const feedHosts = new Set([
   'rss.pdrl.fm',
   'feeds.megaphone.fm',
   'feeds.libsyn.com',
+  'rss.libsyn.com',
   'feeds.simplecast.com',
   'rss.art19.com',
   'www.omnycontent.com',
