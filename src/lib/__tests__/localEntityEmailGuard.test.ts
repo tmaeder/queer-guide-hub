@@ -44,7 +44,7 @@ async function database() {
 const trigger = async (db: PGlite) =>
   (
     await db.query(
-      "select evtevent,evtenabled,evttags,evtfoid::regprocedure::text f from pg_event_trigger where evtname='entity_email_grant_guard'",
+      "select evtevent,evtenabled,evttags,evtfoid::regprocedure::text f, evtowner::regrole::text owner from pg_event_trigger where evtname='entity_email_grant_guard'",
     )
   ).rows;
 
@@ -71,6 +71,7 @@ describe('restore exact entity email event trigger for disposable snapshots', ()
           evtenabled: 'O',
           evttags: ['ALTER TABLE', 'GRANT', 'REVOKE'],
           f: 'api_private.entity_email_grant_guard()',
+          owner: 'postgres',
         },
       ]);
       await db.exec('alter table public.synthetic_venue add column marker text');
@@ -101,6 +102,18 @@ describe('restore exact entity email event trigger for disposable snapshots', ()
       );
       await db.exec('rollback');
       expect((await trigger(db))[0]).toMatchObject({ evtenabled: 'D' });
+    } finally {
+      await db.close();
+    }
+  }, 20_000);
+
+  it('rejects an identical function with the wrong owner', async () => {
+    const db = await database();
+    try {
+      await db.exec('alter function api_private.entity_email_grant_guard() owner to fixture_viewer');
+      await expect(db.exec(synthetic)).rejects.toThrow(/does not match the original/);
+      await db.exec('rollback');
+      expect(await trigger(db)).toEqual([]);
     } finally {
       await db.close();
     }

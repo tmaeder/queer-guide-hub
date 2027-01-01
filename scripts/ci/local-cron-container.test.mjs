@@ -165,7 +165,11 @@ test('entity email guard restoration is pinned to original bytes and isolated co
   assert(sql.includes("current_user <> 'supabase_admin'"));
   assert(sql.includes("inet_server_addr() is distinct from '127.0.0.1'::inet"));
   assert(sql.includes("md5(p.prosrc)='535a20b0371fa003b79b31c485247a87'"));
-  assert(!/drop event trigger|alter event trigger/i.test(sql));
+  assert(sql.includes('p.proowner=original_owner'));
+  assert(sql.includes('actual.evtowner is distinct from original_owner'));
+  assert(sql.indexOf('set local role postgres;') < sql.indexOf('create event trigger entity_email_grant_guard'));
+  assert(sql.indexOf('reset role;') > sql.indexOf('create event trigger entity_email_grant_guard'));
+  assert(!/drop event trigger|alter event trigger|alter function|grant .* to/i.test(sql));
 });
 
 test('local guard diagnostics never forward arbitrary stderr or contextual SQL', () => {
