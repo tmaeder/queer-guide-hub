@@ -18,6 +18,7 @@ import {
   deploymentPinMatches,
   fetchPinnedDeployment,
   REVIEWED_DOCUMENTARY,
+  REVIEWED,
 } from './deploy-supabase-release-guard.mjs';
 
 const H = '99991798706662',
@@ -500,8 +501,8 @@ const docBase = {
     throw Error('documentary SQL must not be read as pending');
   },
 };
-test('actual mandatory 22-entry observed historical package passes exact original receipts, no pending execution', () => {
-  assert.equal(docs.length, 22);
+test('actual mandatory 54-entry observed historical package passes exact original receipts, no pending execution', () => {
+  assert.equal(docs.length, 54);
   assert.deepEqual(planMigrations(docBase), { ok: true, reason: 'aligned', pending: [] });
 });
 test('every missing native or local historical receipt fails closed including both absent', () => {
@@ -568,6 +569,7 @@ import {
   mkdtempSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
   writeFileSync,
   copyFileSync,
   chmodSync,
@@ -971,9 +973,9 @@ for (const flag of ['MOCK_OSM_SOURCE_FAIL', 'MOCK_OSM_UNAVAILABLE', 'MOCK_OSM_MI
     }),
   );
 
-test('all six externally applied originals retained but none may become a pending execution identity', () => {
+test('all nineteen applied originals retained but none may become a pending execution identity', () => {
   const applied = docs.filter((r) => r.version >= '99991798707761');
-  assert.equal(applied.length, 6);
+  assert.equal(applied.length, 19);
   for (const receipt of applied) {
     const without = docRows.filter((x) => x.version !== receipt.version);
     assert.equal(
@@ -989,6 +991,22 @@ test('all six externally applied originals retained but none may become a pendin
     );
   }
 });
+test('reviewed location migrations cannot be replayed under another version', () => {
+  const locations = docs.filter((r) => r.version.startsWith('20270101'));
+  assert.equal(locations.length, 19);
+  for (const { blob } of locations) {
+    const copy = file('99991798810001', 'unexpected_replay', blob);
+    assert.equal(
+      planMigrations({
+        ...docBase,
+        current: inv([a, ...docFiles, copy]),
+        readPendingSql: () => 'select 1;',
+      }).reason,
+      'held_execution_identity_present',
+    );
+  }
+});
+
 test('known applied protected blob copied under new identity is blocked', () => {
   const candidate = file(
     '99991798716831',
@@ -1003,4 +1021,108 @@ test('known applied protected blob copied under new identity is blocked', () => 
     }).reason,
     'held_execution_identity_present',
   );
+});
+
+test('only unchanged, previously unapplied sources may be replaced by exact live receipts', () => {
+  const moved = docs.filter((r) => r.replaces);
+  assert.equal(moved.length, 8);
+  for (const r of moved) {
+    const original = { path: r.path.replace(r.version, r.replaces), blob: r.blob };
+    const previous = inv([a, original]);
+    assert.equal(planMigrations({ ...docBase, previous, successful: previous }).reason, 'aligned');
+    for (const changed of [
+      { ...original, blob: '1'.repeat(40) },
+      { ...original, path: original.path.replace('.sql', '_changed.sql') },
+    ]) {
+      assert.equal(planMigrations({ ...docBase, previous: inv([a, changed]) }).ok, false);
+    }
+    const remote = ledger([row(old), ...docRows, row(r.replaces)], docs.length + 2);
+    assert.equal(planMigrations({ ...docBase, previous, remote }).ok, false);
+  }
+});
+
+test('eight renumbered SQL blobs cannot execute even under another version', () => {
+  const held = readdirSync('supabase/migrations').filter((p) => /^9999179882300[1-8]_/.test(p));
+  assert.equal(held.length, 8);
+  for (const path of held) {
+    const sql = readFileSync('supabase/migrations/' + path);
+    const blob = createHash('sha1')
+      .update('blob ' + sql.length + '\0')
+      .update(sql)
+      .digest('hex');
+    const copy = file('99991798899999', 'renamed_hold', blob);
+    assert.equal(
+      planMigrations({ ...docBase, current: inv([a, ...docFiles, copy]) }).reason,
+      'held_execution_identity_present',
+    );
+  }
+});
+
+// Replay the earlier release against its ledger before the newer address receipts.
+const historicalDocs = docs.filter((r) => r.version < '99991798820205');
+const historicalFiles = historicalDocs.map(({ path, blob }) => ({ path, blob }));
+const historicalBase = {
+  ...docBase,
+  reviewed: { ...REVIEWED, documentary: historicalDocs },
+  remote: ledger(
+    [row(old), ...docRows.filter((r) => r.version < '99991798820205')],
+    historicalDocs.length + 1,
+  ),
+};
+
+test('only the original unscheduled event email migration may advance from main', () => {
+  const version = '99991798798060';
+  const path = 'supabase/migrations/99991798798060_event_emails_triggers.sql';
+  const sql = readFileSync(path, 'utf8');
+  const blob = createHash('sha1')
+    .update('blob ' + Buffer.byteLength(sql) + '\0' + sql)
+    .digest('hex');
+  const decide = (id, text) => {
+    const current = inv([...historicalFiles, a, { path, blob: id }]);
+    return planMigrations({
+      ...historicalBase,
+      current,
+      previous: current,
+      readPendingSql: () => text,
+    });
+  };
+  assert.deepEqual(decide(blob, sql).pending, [version]);
+  assert.equal(decide('8'.repeat(40), sql).ok, false);
+  assert.equal(decide(blob, sql + '\nselect cron.schedule(').ok, false);
+});
+
+test('release only the four intact main migrations, in version order', () => {
+  const paths = [
+    '99991798798060_event_emails_triggers',
+    '99991798799706_venue_memorials_to_landmarks',
+    '99991798803813_landmark_memorial_descriptions',
+    '99991798804925_landmarks_wikipedia_lgbtq_memorials',
+  ].map((name) => 'supabase/migrations/' + name + '.sql');
+  const files = paths.map((path) => {
+    const sql = readFileSync(path);
+    const blob = createHash('sha1')
+      .update('blob ' + sql.length + '\0')
+      .update(sql)
+      .digest('hex');
+    return { path, blob };
+  });
+  const check = (changed) => {
+    const current = inv([...historicalFiles, a, ...changed]);
+    return planMigrations({
+      ...historicalBase,
+      current,
+      previous: current,
+      readPendingSql: (f) => readFileSync(f.path, 'utf8'),
+    });
+  };
+  assert.deepEqual(
+    check(files).pending,
+    paths.map((p) => p.split('/').at(-1).slice(0, 14)),
+  );
+  for (const file of files) {
+    assert.equal(
+      check(files.map((f) => (f === file ? { ...f, blob: 'e'.repeat(40) } : f))).ok,
+      false,
+    );
+  }
 });

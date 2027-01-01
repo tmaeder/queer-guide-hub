@@ -93,6 +93,8 @@ const MAX_PAGES_PER_INVOCATION = 25
 
 let fetchCounter = 0
 
+class PublisherDenied extends Error {}
+
 async function fetchPage(url: string, userAgent: string, attempt = 0): Promise<string> {
   assertPublicHttpUrl(url) // source.url + crawled links are operator/DB-supplied — refuse private targets
   const controller = new AbortController()
@@ -111,10 +113,15 @@ async function fetchPage(url: string, userAgent: string, attempt = 0): Promise<s
       await response.body?.cancel()
       return await fetchPublisherDocument(url, controller.signal, { workerUrl: Deno.env.get('EXTRACT_WORKER_URL'), workerSecret: Deno.env.get('EXTRACT_WORKER_SECRET') ?? Deno.env.get('INTERNAL_INVOKE_SECRET') })
     }
+    if ([401, 403, 429].includes(response.status) || response.headers.get('cf-mitigated') === 'challenge') {
+      await response.body?.cancel()
+      throw new PublisherDenied(`Publisher denied access (HTTP ${response.status})`)
+    }
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     return await readScrapeBody(response, /xml/i.test(response.headers.get('content-type') || '') ? 4_000_000 : 1_000_000)
   } catch (err) {
     clearTimeout(timeout)
+    if (err instanceof PublisherDenied) throw err
     if (attempt < 2) {
       await delay(1000 * Math.pow(2, attempt))
       return fetchPage(url, userAgent, attempt + 1)
@@ -174,6 +181,10 @@ export async function crawlViaSitemap(
       const html = await fetchPage(url, source.user_agent)
       pages.push({ url, html })
     } catch (err) {
+      if (err instanceof PublisherDenied) {
+        if (pages.length) break
+        throw err
+      }
       console.warn(`[${source.slug}] Failed to fetch ${url}: ${(err as Error).message}`)
     }
     if (pages.length < productUrls.length) {
@@ -263,6 +274,7 @@ async function parseSitemap(
       if (urls.length >= limit) break
     }
   } catch (err) {
+    if (err instanceof PublisherDenied) throw err
     console.error(`Failed to parse sitemap ${sitemapUrl}:`, (err as Error).message)
   }
 
@@ -369,6 +381,10 @@ export async function crawlNative(
       // Rate limit
       await delay(rateLimitMs)
     } catch (err) {
+      if (err instanceof PublisherDenied) {
+        if (pages.length) break
+        throw err
+      }
       console.warn(`[${source.slug}] Crawl failed for ${normalizedUrl}: ${(err as Error).message}`)
     }
   }

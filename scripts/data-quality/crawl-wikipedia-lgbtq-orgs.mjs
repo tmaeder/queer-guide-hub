@@ -14,7 +14,11 @@ const UA = 'QueerGuideResearch/1.0 (contact: tmaeder@me.com; research task, low 
 const WIKI_API = 'https://en.wikipedia.org/w/api.php';
 const WD_API = 'https://www.wikidata.org/w/api.php';
 
-const ROOTS = [
+// `--all` crawls the whole `Category:LGBTQ organizations` tree instead of the
+// political branch (design doc § "Full-tree extension").
+const ALL = process.argv.includes('--all');
+
+const POLITICAL_ROOTS = [
   'Category:LGBTQ political organizations',
   'Category:LGBTQ political advocacy groups',
   'Category:LGBTQ political advocacy groups by country',
@@ -24,9 +28,27 @@ const ROOTS = [
   'Category:LGBTQ affiliate organizations of political parties',
 ];
 
-const MAX_DEPTH = 3;
+const ROOTS = ALL ? ['Category:LGBTQ organizations'] : POLITICAL_ROOTS;
+const MAX_DEPTH = ALL ? 5 : 3;
+const OUT_FILE = ALL ? 'lgbtq-orgs-all.json' : 'lgbtq-political-orgs.json';
 
-function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+/**
+ * Categories the full-tree walk neither records nor descends into. Measured on
+ * the 2027-01-01 crawl: without this the tree leaks into 218 Romanian
+ * politicians (via party categories), member/people/clergy lists of eponymous
+ * groups, anti-LGBTQ organizations, and venues/events that have their own
+ * tables (bars, nightclubs, bookstores, film festivals). Affirming churches are
+ * general congregations that accept LGBTQ members, not LGBTQ organizations.
+ * Eponymous categories of a drag act or ballroom house hold its works and
+ * members; the act itself is filed directly under its parent category.
+ */
+const SKIP_CATEGORY = ALL
+  ? /(?:members|people|politicians|MEPs|clergy|songs|albums)$|Chairpersons|Presidents of|oppose LGBTQ|drinking establishments|bars\b|nightclubs|bookstores|bookshops|film festivals|Affirming|National Liberal Party|Social Democratic Party|House of |Trixie and Katya|Hinge and Bracket|Trockaderos|DWV \(group\)|Sisters of Perpetual Indulgence|Mattachine Society$/i
+  : null;
+
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms));
+}
 
 async function fetchJSON(url, { retries = 6 } = {}) {
   let attempt = 0;
@@ -99,6 +121,13 @@ async function getCategoryMembers(categoryTitle) {
 
 function deriveCountryFromCategoryTitle(catTitle) {
   const name = catTitle.replace(/^Category:/, '');
+  if (ALL) {
+    // "<LGBTQ … organizations|groups|centers|…> (based) in X" -> X
+    const g = name.match(
+      /(?:organi[sz]ations|groups|centers|centres|choirs|associations|charities|archives|parties)(?: based)? in (.+)$/i,
+    );
+    if (g) return g[1].trim();
+  }
   // "LGBTQ political advocacy groups in X" -> X
   let m = name.match(/^LGBTQ political advocacy groups in (.+)$/i);
   if (m) return m[1].trim();
@@ -157,10 +186,14 @@ async function walkRoot(rootTitle) {
     if (!country) {
       for (let i = path.length - 1; i >= 0; i--) {
         const c = deriveCountryFromCategoryTitle(path[i]);
-        if (c) { country = c; break; }
+        if (c) {
+          country = c;
+          break;
+        }
       }
     }
 
+    if (SKIP_CATEGORY && depth > 0 && SKIP_CATEGORY.test(title)) continue;
     for (const p of members.pages) {
       recordArticle(p.title, rootTitle, path, country);
     }
@@ -173,7 +206,9 @@ async function walkRoot(rootTitle) {
       }
     }
   }
-  console.error(`[root done] ${rootTitle} :: categories processed=${categoriesProcessed}, distinct articles=${rootArticleSets.get(rootTitle)?.size || 0}`);
+  console.error(
+    `[root done] ${rootTitle} :: categories processed=${categoriesProcessed}, distinct articles=${rootArticleSets.get(rootTitle)?.size || 0}`,
+  );
 }
 
 // ---------- Wikidata QID resolution ----------
@@ -338,16 +373,23 @@ async function main() {
     });
   }
 
-  const outPath = new URL('./out/lgbtq-political-orgs.json', import.meta.url).pathname;
-  await writeFile(outPath, JSON.stringify({
-    generatedAt: new Date().toISOString(),
-    roots: ROOTS,
-    maxDepth: MAX_DEPTH,
-    categoriesVisited: categoriesVisitedGlobal.size,
-    distinctArticles: articles.size,
-    rootCounts: Object.fromEntries([...rootArticleSets.entries()].map(([r, s]) => [r, s.size])),
-    records,
-  }, null, 2));
+  const outPath = new URL(`./out/${OUT_FILE}`, import.meta.url).pathname;
+  await writeFile(
+    outPath,
+    JSON.stringify(
+      {
+        generatedAt: new Date().toISOString(),
+        roots: ROOTS,
+        maxDepth: MAX_DEPTH,
+        categoriesVisited: categoriesVisitedGlobal.size,
+        distinctArticles: articles.size,
+        rootCounts: Object.fromEntries([...rootArticleSets.entries()].map(([r, s]) => [r, s.size])),
+        records,
+      },
+      null,
+      2,
+    ),
+  );
   console.error(`\nWrote ${outPath}`);
   console.error('DONE');
 }

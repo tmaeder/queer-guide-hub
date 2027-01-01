@@ -63,4 +63,14 @@ export function mayAutoMerge(input: {
 }): MergeVerdict;
 export function collapseRecords(
   records: WikipediaOrgRecord[],
+  extraExclusions?: Map<string, string>,
 ): (WikipediaOrgRecord & { titles: string[]; name: string })[];
+
+/** Full-tree (crawl --all) decisions. */
+export const NON_ORG_P31: RegExp;
+export const ORG_P31: RegExp;
+export const FULL_TREE_EXCLUSIONS: Map<string, string>;
+/** Wikipedia name -> existing organization slug; null = distinct namesake, insert. */
+export const MANUAL_MERGES: Map<string, string | null>;
+export function isNonOrg(p31Labels: string[] | null | undefined): boolean;
+export function rolesForPaths(paths: string[] | null | undefined, isDefunct?: boolean): string[];

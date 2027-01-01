@@ -43,10 +43,11 @@ with inserted as (
   on conflict(id) do nothing returning id
 ) insert into ci_directory_added select 'organization',id from inserted;
 with inserted as (
-  insert into public.venues(id,name,slug,category,review_status,address,description,website,organization_id,city_id,country_id,hours,amenities,is_featured,data_source,images)
+  insert into public.venues(id,name,slug,category,review_status,address,description,website,organization_id,city_id,country_id,hours,amenities,is_featured,data_source,images,latitude,longitude)
   select f.id::uuid,f.name,f.slug,'bar','approved','Synthetic CI address',f.description,f.website,
     case when f.slug='ci-venue-dual' then '00000000-0000-4000-a000-000000004601'::uuid else null end,
-    c.id,c.country_id,f.hours::jsonb,null,f.featured,'manual',case when f.featured then array['https://rich.example.invalid/images/logo.png'] else null end
+    c.id,c.country_id,f.hours::jsonb,null,f.featured,'manual',case when f.featured then array['https://rich.example.invalid/images/logo.png'] else null end,
+    52.52,13.405
   from (values
     ('00000000-0000-4000-a000-000000004611','CI Rich Venue','ci-venue-rich','Synthetic CI rich profile','https://rich.example.invalid','{"monday":{"open":"09:00","close":"17:00"}}',true),
     ('00000000-0000-4000-a000-000000004612','CI Dual Venue','ci-venue-dual','Synthetic CI dual profile','https://dual.example.invalid',null,false),
@@ -60,6 +61,17 @@ with inserted as (
 update public.organizations set primary_venue_id='00000000-0000-4000-a000-000000004612'
 where id='00000000-0000-4000-a000-000000004601' and slug='ci-organization-dual'
   and exists(select 1 from ci_directory_added where kind='organization' and id=public.organizations.id);
+-- Exercise both sides of the 24-card page boundary without copying hotel records.
+insert into public.hotels(id,name,slug,hotel_type,city,city_id,country,country_id,latitude,longitude,description,verified,lgbtq_friendly)
+select ('00000000-0000-4000-a000-' || lpad((4800+n)::text,12,'0'))::uuid,
+  initcap(c.slug) || ' CI Stay ' || n, 'ci-' || c.slug || '-stay-' || n,
+  case when n=1 then 'resort' when n=2 then 'bnb' else 'hotel' end,
+  initcap(c.slug),c.id,case when n<=6 then 'Spain' else 'Germany' end,c.country_id,
+  (case when n<=6 then 27.76 else 52.52 end)+n*0.0001,case when n<=6 then -15.58 else 13.405 end,
+  'Synthetic hotel for directory tests',true,true
+from generate_series(1,26) n cross join public.cities c
+where c.slug=case when n<=6 then 'maspalomas' else 'berlin' end and c.duplicate_of_id is null
+on conflict(id) do nothing;
 do $shape$
 begin
   if (select count(*) from public.venues v join public.cities c on c.id=v.city_id
@@ -106,6 +118,9 @@ select set_config('request.jwt.claims','{"role":"anon"}',true);
 set local role anon;
 do $visible$
 begin
+  if (select count(*) from public.hotels where slug like 'ci-maspalomas-stay-%' or slug like 'ci-berlin-stay-%') <> 26 then
+    raise exception 'Synthetic hotels are not visible to anon';
+  end if;
   if (select count(*) from public.venues where slug in ('ci-venue-rich','ci-venue-dual','ci-venue-sparse','ci-venue-ordinary'))<>4
     or not exists(select 1 from public.organizations where slug='ci-organization-dual') then
     raise exception 'Synthetic directory fixtures are not genuinely visible to anon';

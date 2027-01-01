@@ -140,13 +140,13 @@ export function KnowledgeProposalEditor({
               dangerouslySetInnerHTML={{ __html: sanitizeArticle(body) }}
             />
             {entry.portrait && (
-              <figure className="mt-6">
+              <figure className="@container mt-6 flex flex-wrap items-center justify-center gap-4">
                 <img
                   src={entry.portrait.url}
                   alt={entry.portrait.alt}
-                  className="max-h-80 object-contain"
+                  className="h-auto max-h-80 max-w-full rounded-element @max-sm:max-h-[min(26rem,128cqw)]"
                 />
-                <figcaption className="mt-2 text-13">
+                <figcaption className="min-w-0 flex-[1_1_9rem] break-words text-13">
                   {entry.portrait.caption} · {entry.portrait.attribution} · {entry.portrait.license}{' '}
                   · {entry.portrait.status}
                 </figcaption>
@@ -342,7 +342,7 @@ export function KnowledgeBatchReview({
       <summary className="cursor-pointer py-4 font-bold">
         Pilot acceptance and automation review
       </summary>
-      <div className="grid gap-6 pt-4 md:grid-cols-2">
+      <div className="grid items-start gap-6 pt-4 md:grid-cols-2">
         <section className="space-y-4">
           <h2 className="font-bold">Record actual reader testing</h2>
           <Label htmlFor="pilot-readers">
@@ -467,7 +467,7 @@ export function KnowledgeBatchReview({
             </button>
           </p>
         )}
-        <div className="grid gap-8 xl:grid-cols-2">
+        <div className="mt-4 gap-6 xl:columns-2 [&>figure]:mt-0 [&>figure]:mb-6 [&>figure]:break-inside-avoid">
           {PILOT_FIGURES.map((figure) => (
             <KnowledgeFigure
               key={figure.id}

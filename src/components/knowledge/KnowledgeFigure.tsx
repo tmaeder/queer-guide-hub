@@ -25,7 +25,7 @@ export function KnowledgeFigure({
       aria-labelledby={`${id}-title`}
       lang="en"
     >
-      <div className="px-6 pt-6 md:px-8 md:pt-8">
+      <div className={draft ? 'px-6 pt-4 md:px-8' : 'px-6 pt-6 md:px-8 md:pt-8'}>
         <h3 id={`${id}-title`} className="text-headline font-bold">
           {figure.title}
         </h3>
@@ -39,7 +39,7 @@ export function KnowledgeFigure({
         )}
       </div>
       <div
-        className="hidden px-4 py-6 sm:block md:px-6"
+        className={`hidden px-4 sm:block md:px-6 ${draft ? 'py-2' : 'py-6'}`}
         role="img"
         aria-label={figure.summary}
         aria-describedby={`${id}-text`}

@@ -1057,8 +1057,8 @@
       "days_one": "{{count}} 天",
       "placesCount_one": "{{count}} 个地点",
       "daysPlanned_one": "{{count}} 天已规划",
-      "travelBuddies": "[ZH] Let travellers heading to {{city}} find you",
-      "travelBuddiesNoCity": "[ZH] Let other travellers on this trip find you",
+      "travelBuddies": "让前往{{city}}的旅行者找到你",
+      "travelBuddiesNoCity": "让同行程的其他旅行者找到你",
       "saveOfflineAria": "保存行程以供离线使用",
       "savedOffline": "已保存，可离线使用",
       "savedOfflineDescription": "打开「今天」即可离线查看行程和预订。",
@@ -1959,8 +1959,8 @@
     },
     "inbox": {
       "openThread": "在聊天中核对",
-      "forwardHint": "[ZH] Forward Booking.com, Airbnb or airline confirmations to {{address}} — they appear in your Travel Inbox, ready to add to a trip. Or paste one here to add it straight to this trip.",
-      "forwardHintNoAddress": "[ZH] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip.",
+      "forwardHint": "将 Booking.com、Airbnb 或航空公司的确认邮件转发到 {{address}}。它们会出现在你的旅行收件箱中，可随时加入行程。也可以在此粘贴一封，直接加入本次行程。",
+      "forwardHintNoAddress": "将预订确认邮件转发到你的 queer.guide 地址，它们会出现在旅行收件箱中。也可以在此粘贴一封，直接加入本次行程。",
       "importConfirmation": "导入预订确认",
       "label": "预订收件箱",
       "title": "预订收件箱",
@@ -3083,10 +3083,10 @@
     "newArrival": "新品",
     "featured": "精选",
     "reviews": "评价",
-    "adultBadge": "[ZH] 18+",
+    "adultBadge": "18+",
     "adBadge": "广告",
     "outOfStock": "缺货",
-    "queerOwnedBadge": "[ZH] Queer-owned",
+    "queerOwnedBadge": "酷儿经营",
     "showAdultMakerListings": "显示成人商品（18岁以上）",
     "noBrandListings": "当前设置下没有可显示的商品。",
     "sort": {
@@ -3491,11 +3491,7 @@
       "build": "体型",
       "height": "身高",
       "weight": "体重",
-      "top": "上装",
-      "trousers": "裤子",
-      "shoes": "鞋",
-      "underwear": "内衣",
-      "title": "体型与尺码"
+      "title": "身体"
     },
     "contributions": {
       "hidden": "在此可见范围下贡献已隐藏。",
@@ -3927,7 +3923,6 @@
     "noRecipients": "选择 SOS 联系人或添加朋友以使用 SOS。",
     "contacts": {
       "title": "SOS 联系人",
-      "description": "你发送 SOS 时会通知的人。他们会在 Queer Guide 上收到提醒；如果你的设备共享位置，也会包含你的位置。",
       "toggle": "SOS 联系人",
       "toggleLabel": "SOS 联系人：{{name}}",
       "nobody": "你没有选择任何人，SOS 不会送达任何人。请至少选择一人。",
@@ -3981,6 +3976,29 @@
       "yesAccept": "是，并接受",
       "noAccept": "否，仅接受",
       "hint": "你可以随时在 个人资料 → SOS 联系人 中更改。"
+    },
+    "quick": {
+      "chooseTitle": "选择",
+      "choose": "开启应收到你 SOS 的人。",
+      "sendTitle": "发送",
+      "send": "打开“中心”菜单，点按顶部的“SOS”并确认。",
+      "thenTitle": "接下来",
+      "then": "你的联系人会立即收到消息；如果你的设备共享位置，也会包含你的位置。"
+    },
+    "practice": {
+      "button": "练习 SOS",
+      "badge": "练习模式，不会发送任何内容。",
+      "tapTitle": "点按 SOS",
+      "tapBody": "真正需要时，这个按钮在“中心”菜单顶部。",
+      "doneTitle": "完成。没有通知任何人。",
+      "doneBody": "发送真正的 SOS 时，你的联系人会看到：",
+      "onPhone": "在对方手机上",
+      "pushBody": "有人需要你。请立即打开。",
+      "opened": "对方打开后",
+      "location": "你发送时所在的位置（如已共享）",
+      "locationHint": "发送真正的 SOS 时，设备可能会请求你的位置。请允许，以便联系人找到你。",
+      "again": "再练习一次",
+      "finish": "完成"
     }
   },
   "home": {
@@ -5714,11 +5732,11 @@
       "turnOff": "关闭"
     },
     "forwarding": {
-      "title": "[ZH] Your queer.guide email",
-      "description": "[ZH] Mail sent to your address appears in your inbox. Forward booking confirmations (Booking.com, Airbnb, Lufthansa and more) and they also show up as trip cards awaiting your approval.",
-      "copy": "[ZH] Copy address",
-      "openInbox": "[ZH] Open inbox",
-      "claimFirst": "[ZH] Choose a username above to activate your address."
+      "title": "你的 queer.guide 邮箱",
+      "description": "发送到你地址的邮件会出现在收件箱中。转发预订确认（Booking.com、Airbnb、Lufthansa 等），它们还会显示为待你确认的行程卡片。",
+      "copy": "复制地址",
+      "openInbox": "打开收件箱",
+      "claimFirst": "请在上方选择用户名以启用你的地址。"
     },
     "title": "设置",
     "viewProfile": "查看你的个人资料",
@@ -6341,7 +6359,7 @@
       },
       "sizes": {
         "title": "服装尺码",
-        "hint": "用于按你的尺码筛选商店商品。",
+        "hint": "用于按你的尺码筛选商店商品。不会显示在个人资料中。",
         "tops": "上衣和衬衫",
         "underwear": "内衣",
         "trousers": "裤子",
@@ -6612,7 +6630,7 @@
       "vibeTitle": "你的氛围和来这里的目的",
       "descriptions": {
         "dating": "选择你想认识的人。你可选的私密信息只向已选择加入的成年人显示。",
-        "body": "你的体型、身高、体重、身体尺寸和衣服尺码。除非你在个人资料中显示，否则仅自己可见。商店会用你的尺码筛选商品。"
+        "body": "你的体型、身高、体重和服装尺码。体型、身高和体重默认保密，除非你在个人资料中展示。服装尺码不会显示在那里，仅供商店筛选商品。"
       }
     },
     "moderation": {
@@ -6763,7 +6781,7 @@
     "alsoShared": {
       "title": "其他共享内容",
       "description": "在各自的资料旁设置，不在此页面。",
-      "body": "身体与尺码",
+      "body": "身体",
       "linkPage": "链接页面",
       "intimate": "私密资料",
       "dating": "约会发现",
@@ -6976,7 +6994,7 @@
       "clearAll": "全部清除",
       "within": "{{km}}公里内",
       "accessible": "无障碍",
-      "queerOwned": "[ZH] Queer-owned",
+      "queerOwned": "酷儿经营",
       "tags_one": "{{count}} 个标签",
       "tags_other": "{{count}} 个标签"
     },
@@ -8147,7 +8165,7 @@
     "groupMembers": "{{count}} 位成员",
     "titleCity": "在{{city}}认识朋友",
     "fullGuide": "{{city}}完整指南",
-    "lede": "[ZH] The spaces, groups and events where queer people actually gather — plus the members, travel buddies and dates you can find here.",
+    "lede": "酷儿真正聚集的空间、群组和活动，以及你在这里能找到的成员、旅伴和约会对象。",
     "safetyBody": "[ZH] Meeting strangers carries different risk in different countries. Check the legal position for where you are before you arrange to meet someone.",
     "safetyCta": "[ZH] LGBTQ+ rights by country",
     "sections": {
@@ -8163,8 +8181,8 @@
       "whatsOnKicker": "亲自到场胜过发消息",
       "regulars": "酒吧与咖啡馆",
       "regularsKicker": "常客聚集的地方",
-      "members": "[ZH] Members",
-      "membersKicker": "[ZH] People you can message directly",
+      "members": "成员",
+      "membersKicker": "可以直接发消息的人",
       "safety": "[ZH] Before you go",
       "elsewhere": "其他地方",
       "elsewhereKicker": "酷儿圈子最丰富的城市",
@@ -8175,62 +8193,62 @@
       "village": "酷儿街区"
     },
     "rail": {
-      "title": "[ZH] Members to meet",
-      "titleCity": "[ZH] Members in {{city}}",
-      "seeAll": "[ZH] See all"
+      "title": "可以认识的成员",
+      "titleCity": "{{city}}的成员",
+      "seeAll": "查看全部"
     },
     "card": {
       "member": "成员",
-      "match": "[ZH] {{score}}% match",
+      "match": "匹配度 {{score}}%",
       "dating": "约会",
       "youShare": "共同点:",
       "youShareMore": "+{{count}}"
     },
     "members": {
-      "emptyTitle": "[ZH] No members are listed here yet",
-      "emptyBody": "[ZH] Member profiles are new. Community spaces, groups and events are where people are meeting in the meantime.",
-      "emptyCtaAnon": "[ZH] Create a profile",
-      "emptyCtaMember": "[ZH] Set up your profile",
+      "emptyTitle": "这里还没有成员",
+      "emptyBody": "成员资料是新功能。目前大家在社群空间、群组和活动中见面。",
+      "emptyCtaAnon": "创建个人资料",
+      "emptyCtaMember": "完善个人资料",
       "discoveryOffTitle": "[ZH] You are not discoverable yet",
       "discoveryOffBody": "[ZH] Discovery is off by default, so you are hidden — and so is everyone else who has left it off. Turn it on to appear to other members, and to see the {{count}} who are listed.",
       "discoveryOffCta": "[ZH] Turn on discovery",
       "discoveryOnPending": "[ZH] Turning on…",
-      "countHere": "[ZH] {{count}} members listed in {{city}}",
-      "countTotal": "[ZH] {{count}} members are listed",
+      "countHere": "{{city}}有 {{count}} 位成员",
+      "countTotal": "共有 {{count}} 位成员",
       "signedOutBody": "[ZH] Member profiles are only shown to signed-in members, never to visitors or search engines.",
-      "signedOutCta": "[ZH] Sign in to view",
-      "noneInScope": "[ZH] No members to suggest in {{city}} right now.",
-      "noneGlobal": "[ZH] No members to suggest right now.",
-      "emptyBodyLink": "[ZH] See where to go"
+      "signedOutCta": "登录后查看",
+      "noneInScope": "目前{{city}}没有可推荐的成员。",
+      "noneGlobal": "目前没有可推荐的成员。",
+      "emptyBodyLink": "看看可以去哪里"
     },
     "community": {
       "groups": "可加入的本地群组和兴趣群组",
       "feed": "社区里的最新帖子",
-      "members": "[ZH] Browse everyone who is listed"
+      "members": "浏览所有成员"
     },
     "tabs": {
       "friends": "好友",
-      "dating": "[ZH] Dating",
+      "dating": "约会",
       "travel": "旅伴",
-      "nearby": "[ZH] Nearby"
+      "nearby": "附近"
     },
     "empty": {
-      "nearby": "[ZH] No one nearby right now. Check back later."
+      "nearby": "目前附近没有人，请稍后再看。"
     },
     "signals": {
-      "chemistryHigh": "[ZH] High chemistry",
-      "chemistry": "[ZH] Chemistry",
-      "mutual": "[ZH] {{count}} mutual",
-      "events_one": "[ZH] {{count}} event",
-      "events_other": "[ZH] {{count}} events",
-      "groups_one": "[ZH] {{count}} group",
-      "groups_other": "[ZH] {{count}} groups"
+      "chemistryHigh": "非常投缘",
+      "chemistry": "投缘",
+      "mutual": "{{count}} 个共同点",
+      "events_one": "{{count}} 个活动",
+      "events_other": "{{count}} 个活动",
+      "groups_one": "{{count}} 个群组",
+      "groups_other": "{{count}} 个群组"
     },
     "interests": {
-      "title": "[ZH] What are you into?",
+      "title": "你喜欢什么？",
       "blurb": "选几个吧。它们决定我们为你推荐的地点、活动和人。",
-      "blurbSignedOut": "[ZH] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
-      "count": "[ZH] {{count}} selected",
+      "blurbSignedOut": "登录后选几项。它们决定我们推荐的内容，也让有共同点的成员找到你。",
+      "count": "已选 {{count}} 项",
       "signIn": "登录以选择兴趣",
       "limit": "已选择 {{count}} / {{max}} 项",
       "atLimit": "已达到上限。取消一项后即可选择其他兴趣。",

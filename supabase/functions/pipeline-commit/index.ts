@@ -1,3 +1,4 @@
+import { commitCountries } from './country-batch.ts'
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import { commitGayOutDirect } from './gayout.ts'
 import { logPipelineError } from '../_shared/pipeline-error-log.ts'
@@ -71,13 +72,15 @@ async function commitSimple(
   ctx: { batchSize: number; pipelineRunId?: string },
   req: Request,
 ): Promise<Response> {
-  const args = {
-    p_limit: ctx.batchSize,
-    ...(cfg.passPipelineRunId ? { p_pipeline_run_id: ctx.pipelineRunId ?? null } : {}),
-  }
-  const { data, error, circuitOpen } = await rpcWithBreaker<SimpleCommitRow[]>(
-    supabase, `rpc.${cfg.rpc}`, cfg.rpc, args,
+  const commit = (limit: number) => rpcWithBreaker<SimpleCommitRow[]>(
+    supabase, `rpc.${cfg.rpc}`, cfg.rpc, {
+      p_limit: limit,
+      ...(cfg.passPipelineRunId ? { p_pipeline_run_id: ctx.pipelineRunId ?? null } : {}),
+    },
   )
+  const { data, error, circuitOpen } = target === 'countries'
+    ? await commitCountries(ctx.batchSize, commit)
+    : await commit(ctx.batchSize)
   if (circuitOpen) {
     return jsonResponse({ success: false, error: error?.message, circuit_open: true, retry: true }, 503, req)
   }

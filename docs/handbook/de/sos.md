@@ -16,7 +16,7 @@ Mit SOS alarmiert ein Mitglied die eigenen Freund*innen auf Queer Guide und teil
 4. Alle Empfänger*innen bekommen einen Eintrag im Postfach und, wo eingeschaltet, eine Push-Nachricht.
 5. Der Eintrag öffnet eine Seite mit Name, Zeitpunkt und Standort. Von dort können sie direkt schreiben.
 
-Das nächste SOS ist nach 5 Minuten möglich. Diese Sperre setzt der Server durch.
+Das nächste SOS ist nach 5 Minuten möglich. Diese Sperre setzt der Server durch. Mit **SOS üben** über der Liste der SOS-Kontakte können Mitglieder den Ablauf ausprobieren. Dabei wird nichts verschickt, und die 5 Minuten beginnen nicht.
 
 ## Wer ein SOS bekommt
 

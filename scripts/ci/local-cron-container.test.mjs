@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   assertLocalRunner,
+  localGuardFailure,
   assertInboxPolicySource,
+  assertEntityEmailGuardSource,
   assertFresh,
   validateContainer,
   dockerArguments,
@@ -129,4 +131,49 @@ test('local inbox policy restoration is pinned to the exact original migration b
     () => assertInboxPolicySource(Buffer.concat([original, Buffer.from('\n-- changed')])),
     /migration bytes changed/,
   );
+});
+
+test('entity email guard restoration is pinned to original bytes and isolated container', () => {
+  const original = readFileSync(
+    'supabase/migrations/99991798713605_entity_email_column_lockdown.sql',
+  );
+  assert.doesNotThrow(() => assertEntityEmailGuardSource(original));
+  assert.throws(
+    () => assertEntityEmailGuardSource(Buffer.concat([original, Buffer.from('changed')])),
+    /migration bytes changed/,
+  );
+  const runner = readFileSync('scripts/ci/local-cron-container.mjs', 'utf8');
+  const script = readFileSync('scripts/ci/prepare-local-db.sh', 'utf8');
+  const sql = readFileSync('scripts/ci/restore-local-entity-email-guard.sql', 'utf8');
+  assert(runner.includes("['verify', 'inbox-policy', 'entity-email-guard'].includes(mode)"));
+  assert(
+    runner.indexOf('requireValue(id === expectedId') <
+      runner.indexOf("if (mode === 'entity-email-guard')"),
+  );
+  assert(
+    runner.indexOf("requireValue(result === 'off'") <
+      runner.indexOf("if (mode === 'entity-email-guard')"),
+  );
+  assert(script.indexOf('scripts/ci/db-snapshot.sh load') < script.indexOf(' entity-email-guard '));
+  assert(script.indexOf(' entity-email-guard ') < script.indexOf('for f in $(ls /tmp/migrations/'));
+  assert(script.includes("if grep -qx '99991798713605' snapshot/versions.txt; then"));
+  assert(
+    /create event trigger entity_email_grant_guard\s+on ddl_command_end\s+when tag in \('ALTER TABLE', 'GRANT', 'REVOKE'\)\s+execute function api_private.entity_email_grant_guard\(\)/.test(
+      sql,
+    ),
+  );
+  assert(sql.includes("current_user <> 'supabase_admin'"));
+  assert(sql.includes("inet_server_addr() is distinct from '127.0.0.1'::inet"));
+  assert(sql.includes("md5(p.prosrc)='535a20b0371fa003b79b31c485247a87'"));
+  assert(sql.includes('p.proowner=original_owner'));
+  assert(sql.includes('actual.evtowner is distinct from original_owner'));
+  assert(sql.indexOf('set local role postgres;') < sql.indexOf('create event trigger entity_email_grant_guard'));
+  assert(sql.indexOf('reset role;') > sql.indexOf('create event trigger entity_email_grant_guard'));
+  assert(!/drop event trigger|alter event trigger|alter function|grant .* to/i.test(sql));
+});
+
+test('local guard diagnostics never forward arbitrary stderr or contextual SQL', () => {
+  assert.equal(localGuardFailure('ERROR:  42501: arbitrary secret\nDETAIL: do not emit'), 'Local email guard operation failed (SQLSTATE 42501)');
+  assert.equal(localGuardFailure('ERROR: Existing local entity email event trigger function does not match the original\nsecret'), 'Local email guard: Existing local entity email event trigger function does not match the original');
+  assert.equal(localGuardFailure('unclassified private text'), 'Local email guard operation failed');
 });
