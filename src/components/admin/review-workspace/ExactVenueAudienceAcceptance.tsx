@@ -7,6 +7,8 @@ type Preview = {
   open: number;
   already_decided: number;
   eligible: number;
+  public_eligible: number;
+  internal_eligible: number;
   excluded: number;
   all_cited_tags_reviewed: number;
   eligible_digest: string;
@@ -21,11 +23,16 @@ function isPreview(value: Preview | null): value is Preview {
     Number.isInteger(value.open) &&
     Number.isInteger(value.already_decided) &&
     Number.isInteger(value.eligible) &&
+    Number.isInteger(value.public_eligible) &&
+    Number.isInteger(value.internal_eligible) &&
     Number.isInteger(value.excluded) &&
     Number.isInteger(value.all_cited_tags_reviewed) &&
     value.open >= 0 &&
     value.already_decided >= 0 &&
     value.eligible >= 0 &&
+    value.public_eligible >= 0 &&
+    value.internal_eligible >= 0 &&
+    value.public_eligible + value.internal_eligible === value.eligible &&
     value.excluded >= 0 &&
     value.all_cited_tags_reviewed >= 0 &&
     value.all_cited_tags_reviewed <= value.eligible &&
@@ -51,19 +58,32 @@ export function ExactVenueAudienceAcceptance({ onApplied }: { onApplied: () => v
     setConfirmation(false);
     try {
       if (apply && preview) {
-        const { data, error } = await untypedRpc<{ accepted: number; excluded: number }>(rpc, {
+        const { data, error } = await untypedRpc<{
+          accepted: number;
+          accepted_public: number;
+          accepted_internal: number;
+          excluded: number;
+        }>(rpc, {
           p_apply: true,
           p_expected_eligible: preview.eligible,
           p_expected_digest: preview.eligible_digest,
         });
         setPreview(null);
-        if (error || !data || data.accepted !== preview.eligible) {
+        if (
+          error ||
+          !data ||
+          data.accepted !== preview.eligible ||
+          data.accepted_public !== preview.public_eligible ||
+          data.accepted_internal !== preview.internal_eligible
+        ) {
           setMessage(
             'Approval unavailable or scope changed. No further action without a fresh preview.',
           );
           return;
         }
-        setMessage(`${data.accepted} approved; ${data.excluded} still held.`);
+        setMessage(
+          `${data.accepted} approved (${data.accepted_public} public, ${data.accepted_internal} internal); ${data.excluded} still held.`,
+        );
         onApplied();
       } else {
         setPreview(null);
@@ -88,9 +108,9 @@ export function ExactVenueAudienceAcceptance({ onApplied }: { onApplied: () => v
         Exact venue audience review (2027-01-01)
       </summary>
       <p className="my-2 text-muted-foreground">
-        Owner-approved interpretation of existing public venue tags only. This is not independent
-        source verification. Protected, private, adult-sensitive, uncertain or already-decided
-        records are excluded.
+        Owner-approved interpretation of existing venue tags only. This is not independent source
+        verification. Eligible internal directory-held venues stay hidden. Protected, private,
+        adult-sensitive, uncertain, stale-index or already-decided records are excluded.
       </p>
       <Button
         type="button"
@@ -104,8 +124,9 @@ export function ExactVenueAudienceAcceptance({ onApplied }: { onApplied: () => v
       {preview && (
         <div className="my-2 space-y-2">
           <p>
-            {preview.eligible} eligible · {preview.excluded} excluded · {preview.already_decided}{' '}
-            already decided.
+            {preview.eligible} eligible: {preview.public_eligible} public,{' '}
+            {preview.internal_eligible} internal (remain hidden). {preview.excluded} excluded ·{' '}
+            {preview.already_decided} already decided.
             {preview.all_cited_tags_reviewed} eligible records have all cited tag assignments
             individually reviewed.
           </p>
@@ -116,7 +137,8 @@ export function ExactVenueAudienceAcceptance({ onApplied }: { onApplied: () => v
               disabled={busy || preview.eligible === 0}
               onChange={(event) => setConfirmation(event.target.checked)}
             />
-            Apply only this exact preview of existing public venue audience facets.
+            Apply only this exact preview of existing venue audience facets, without changing public
+            or internal visibility.
           </label>
           <Button
             type="button"

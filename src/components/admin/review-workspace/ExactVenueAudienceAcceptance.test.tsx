@@ -15,6 +15,8 @@ const p = {
   open: 1920,
   already_decided: 36,
   eligible: 76,
+  public_eligible: 32,
+  internal_eligible: 44,
   excluded: 1844,
   all_cited_tags_reviewed: 1,
   eligible_digest: 'a'.repeat(32),
@@ -25,7 +27,10 @@ describe('exact owner venue audience approval entry', () => {
   it('does nothing on mount and accepts only after exact preview and explicit confirmation', async () => {
     rpc
       .mockResolvedValueOnce({ data: p, error: null })
-      .mockResolvedValueOnce({ data: { accepted: 76, excluded: 1844 }, error: null });
+      .mockResolvedValueOnce({
+        data: { accepted: 76, accepted_public: 32, accepted_internal: 44, excluded: 1844 },
+        error: null,
+      });
     const done = vi.fn();
     render(<ExactVenueAudienceAcceptance onApplied={done} />);
     expect(rpc).not.toHaveBeenCalled();
@@ -33,6 +38,7 @@ describe('exact owner venue audience approval entry', () => {
     await waitFor(() =>
       expect(rpc).toHaveBeenCalledWith('accept_exact_venue_audience_20270101', { p_apply: false }),
     );
+    expect(await screen.findByText(/32 public, 44 internal/)).toBeTruthy();
     const apply = await screen.findByText('Approve 76 exact eligible audience proposals');
     expect((apply as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole('checkbox'));
@@ -44,11 +50,16 @@ describe('exact owner venue audience approval entry', () => {
         p_expected_digest: p.eligible_digest,
       }),
     );
-    expect(await screen.findByText('76 approved; 1844 still held.')).toBeTruthy();
+    expect(
+      await screen.findByText('76 approved (32 public, 44 internal); 1844 still held.'),
+    ).toBeTruthy();
     expect(done).toHaveBeenCalledTimes(1);
   });
   it('invalid or denied preview never renders an apply action', async () => {
-    rpc.mockResolvedValueOnce({ data: { ...p, eligible_digest: 'wrong' }, error: null });
+    rpc.mockResolvedValueOnce({
+      data: { ...p, public_eligible: 31, eligible_digest: 'wrong' },
+      error: null,
+    });
     render(<ExactVenueAudienceAcceptance onApplied={vi.fn()} />);
     fireEvent.click(screen.getByText('Preview exact eligible audience proposals'));
     expect(

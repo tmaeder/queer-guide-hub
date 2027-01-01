@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { PGlite } from '@electric-sql/pglite';
 import { readFileSync } from 'node:fs';
 import { it } from 'vitest';
-it('accepts only exact owner-authorized current ordinary public venue audience facets', async () => {
+it('accepts only exact owner-authorized current ordinary public and zero-doc held venue audience facets', async () => {
   const db = new PGlite();
   try {
     const sql = (s: string) => db.exec(s);
@@ -21,10 +21,11 @@ create role anon;create role authenticated;create role service_role;
 create type public.app_role as enum('admin','member');
 create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('app.actor',true),'')::uuid $$;
 create function public.has_any_role_jwt(public.app_role[]) returns bool language sql as $$ select current_setting('app.admin',true)='yes' $$;
-create table public.venues(id uuid primary key,category text,review_status text,seo_indexable bool,closed_at timestamptz,duplicate_of_id uuid,country_id uuid,city_id uuid,safety_gated bool,gated_location_private bool,booking_url text,website text,tags text[],target_groups text[],needs_attention bool,updated_at timestamptz, field_provenance jsonb,enrichment_status jsonb,high_risk bool, catalog_indexable bool,sensitivity_flags jsonb);
+create table public.venues(id uuid primary key,category text,review_status text,seo_indexable bool,closed_at timestamptz,duplicate_of_id uuid,country_id uuid,city_id uuid,safety_gated bool,gated_location_private bool,booking_url text,website text,tags text[],target_groups text[],needs_attention bool,updated_at timestamptz, field_provenance jsonb,enrichment_status jsonb,high_risk bool, catalog_indexable bool,sensitivity_flags jsonb,amenities text[],services text[]);
 create table public.entity_review_queue(id uuid primary key,entity_type text,entity_id uuid,field text,proposed_value jsonb,citations jsonb,confidence numeric,model text,status text default 'open',reviewer_id uuid,reviewed_at timestamptz,reviewer_note text,created_at timestamptz);
 create table public.venue_consensus_audit(id bigint generated always as identity primary key,venue_id uuid,field text,winning_value jsonb,winning_source text,confidence numeric,agreeing_sources text[],action text,details jsonb);
-create table api_private.directory_decisions(entity_id uuid primary key,visible bool);
+create table api_private.directory_decisions(kind text,entity_id uuid,verdict text,locked bool,revision int,primary key(kind,entity_id));
+create table public.search_documents(entity_type text,entity_id uuid,facets jsonb);
 create table public.venue_quality_rollout(id int);
 create table public.venue_quality_snapshots(id int);
 create table public.geo_country_profiles(place_id uuid primary key,lgbti_criminalization jsonb);
@@ -38,12 +39,12 @@ create table public.tag_suggestions(entity_id uuid,entity_type text,suggested_ta
 create view public.venue_catalog_public as select id,catalog_indexable from public.venues;
 create function public.location_is_high_risk(c uuid,ci uuid) returns bool language sql as $$ select high_risk from public.venues where city_id=ci $$;
 create function public.is_private_host_listing(b text,w text) returns bool language sql as $$ select coalesce(b='private',false) $$;
-create function api_private.directory_visible(k text,i uuid) returns bool language sql as $$ select not exists(select 1 from api_private.directory_decisions where entity_id=i and not visible) $$;
+create function api_private.directory_visible(k text,i uuid) returns bool language sql as $$ select not exists(select 1 from api_private.directory_decisions where kind=k and entity_id=i and verdict<>'supported') $$;
 create function public.test_venue(n int) returns uuid language sql as $$ select md5('venue'||n)::uuid $$;
 create function public.test_proposal(n int) returns uuid language sql as $$ select md5('proposal'||n)::uuid $$;
-insert into public.venues select public.test_venue(i),'bar','approved',true,null,null,md5('country')::uuid,md5('city'||i)::uuid,false,false,null,'public.example','{gay}', '{}',true,now(),'{}','{}',false,true,null from generate_series(1,20)i;
+insert into public.venues select public.test_venue(i),'bar','approved',true,null,null,md5('country')::uuid,md5('city'||i)::uuid,false,false,null,'public.example','{gay}', '{}',true,now(),'{}','{}',false,true,null,'{}','{}' from generate_series(1,28)i;
 insert into public.entity_review_queue(id,entity_type,entity_id,field,proposed_value,citations,confidence,model,created_at)
- select public.test_proposal(i),'venue',public.test_venue(i),'target_groups','["gay"]','[{"source":"venue tags","tag":"gay","target_group":"gay"}]',0.60,'tag-audience-map','2027-01-01 21:18:46.23792+00' from generate_series(1,20)i;
+ select public.test_proposal(i),'venue',public.test_venue(i),'target_groups','["gay"]','[{"source":"venue tags","tag":"gay","target_group":"gay"}]',0.60,'tag-audience-map','2027-01-01 21:18:46.23792+00' from generate_series(1,28)i;
 insert into public.target_groups values ('gay'),('leather-kink'),('sex-positive'),('men');
 update public.entity_review_queue set proposed_value='["leather-kink"]',citations='[{"source":"venue tags","tag":"leather","target_group":"leather-kink"}]' where id=public.test_proposal(17);
 update public.venues set tags='{leather}' where id=public.test_venue(17);
@@ -66,7 +67,12 @@ update public.venues set tags='{}' where id=public.test_venue(11);
 update public.venues set target_groups='{lgbtq}' where id=public.test_venue(12);
 update public.venues set field_provenance='{"target_groups":{"manual_hold":true}}' where id=public.test_venue(13);
 insert into public.tag_suggestions values(public.test_venue(14),'venue','gay','rejected');
-insert into api_private.directory_decisions values(public.test_venue(15),false);
+insert into api_private.directory_decisions values('venue',public.test_venue(15),'review',false,1),('venue',public.test_venue(21),'unchecked',false,1),('venue',public.test_venue(22),'unchecked',true,1),('venue',public.test_venue(23),'unsupported',true,2),('venue',public.test_venue(24),'review',false,1),('venue',public.test_venue(26),'unchecked',false,1),('venue',public.test_venue(28),'review',false,1);
+insert into public.search_documents values('venue',public.test_venue(24),'{"target_groups":[]}');
+update public.venues set tags='{gay,adult-entertainment}' where id=public.test_venue(25);
+update public.venues set amenities='{private-cabins}' where id=public.test_venue(26);
+update public.venues set amenities='{private-events}' where id=public.test_venue(27);
+update public.venues set closed_at=now() where id=public.test_venue(28);
 update public.venues set closed_at=now() where id=public.test_venue(16);
 set timezone='UTC';
 `);
@@ -79,7 +85,7 @@ set timezone='UTC';
       'supabase/migrations/99991798839993_accept_exact_venue_audience.sql',
       'utf8',
     )
-      .replace('1956;', '20;')
+      .replace('1956;', '28;')
       .replace('451e776404dfa5d5015022333bee5552', d.ids)
       .replace('0491e9e5350784b8b104ca24d64c5e5e', d.content);
     await sql(candidate);
@@ -87,6 +93,8 @@ set timezone='UTC';
       venues: await query('select * from venues order by id'),
       proposals: await query('select * from entity_review_queue order by id'),
       audit: await query('select * from venue_consensus_audit order by id'),
+      directory: await query('select * from api_private.directory_decisions order by entity_id'),
+      search: await query('select * from public.search_documents order by entity_id'),
     });
     await sql(
       "update public.entity_review_queue set status='rejected',reviewer_note='historical terminal',reviewed_at=now() where id=public.test_proposal(16)",
@@ -95,6 +103,8 @@ set timezone='UTC';
     const preview = 'select public.accept_exact_venue_audience_20270101() result';
     await reject(preview, /admin authorization required/);
     await sql("set app.actor='00000000-0000-0000-0000-000000000001';set app.admin='no'");
+    await reject(preview, /admin authorization required/);
+    await sql("set app.admin=''");
     await reject(preview, /admin authorization required/);
     await sql("set app.admin='yes'");
     for (const role of ['anon', 'service_role'])
@@ -117,14 +127,16 @@ set timezone='UTC';
       true,
     );
     const p = (await query(preview))[0].result;
-    check(p.eligible, 2);
-    check(p.excluded, 17);
+    check(p.eligible, 5);
+    check(p.public_eligible, 3);
+    check(p.internal_eligible, 2);
+    check(p.excluded, 22);
     check(p.already_decided, 1);
-    check(p.open, 19);
+    check(p.open, 27);
     check(p.all_cited_tags_reviewed, 1);
     check(await snap(), before);
     const invoke =
-      "select public.accept_exact_venue_audience_20270101(true,2,'" +
+      "select public.accept_exact_venue_audience_20270101(true,5,'" +
       p.eligible_digest +
       "') result";
     const probe = async (m: string, re: RegExp) => {
@@ -165,6 +177,18 @@ set timezone='UTC';
       /preview drift/,
     );
     await probe(
+      "update api_private.directory_decisions set verdict='supported',revision=revision+1 where entity_id=public.test_venue(15)",
+      /preview drift/,
+    );
+    await probe(
+      'update api_private.directory_decisions set locked=true where entity_id=public.test_venue(15)',
+      /preview drift/,
+    );
+    await probe(
+      "insert into public.search_documents values('venue',public.test_venue(15),'{}')",
+      /preview drift/,
+    );
+    await probe(
       'update public.geo_country_profiles set lgbti_criminalization=\'{"legal":false,"death_penalty":"no"}\'',
       /preview drift/,
     );
@@ -188,14 +212,30 @@ set timezone='UTC';
     await reject(invoke, /forced audit failure/);
     check(await snap(), before);
     await sql('drop trigger fail_audit on venue_consensus_audit');
+    await sql(
+      "create function expose_search() returns trigger language plpgsql as $tr$ begin if new.id=public.test_venue(15) then insert into public.search_documents values('venue',new.id,'{}');end if;return new;end $tr$;create trigger expose_search after update on public.venues for each row execute function expose_search();",
+    );
+    await reject(invoke, /directory or index visibility drift/);
+    check(await snap(), before);
+    await sql('drop trigger expose_search on public.venues');
+    await sql(
+      "create function promote_directory() returns trigger language plpgsql as $tr$ begin if new.id=public.test_venue(15) then update api_private.directory_decisions set verdict='supported' where entity_id=new.id;end if;return new;end $tr$;create trigger promote_directory after update on public.venues for each row execute function promote_directory();",
+    );
+    await reject(invoke, /directory or index visibility drift/);
+    check(await snap(), before);
+    await sql('drop trigger promote_directory on public.venues');
     await sql('set role authenticated');
     const a = (await query(invoke))[0].result;
     await sql('reset role');
-    check(a.accepted, 2);
-    check(a.excluded, 17);
+    check(a.accepted, 5);
+    check(a.accepted_public, 3);
+    check(a.accepted_internal, 2);
+    check(a.excluded, 22);
     check(a.already_decided, 1);
     const after = await snap();
-    check(after.audit.length, 2);
+    check(after.audit.length, 5);
+    check(after.directory, before.directory);
+    check(after.search, before.search);
     for (const v of after.venues) {
       const b = before.venues.find((x) => x.id === v.id);
       check({ ...v, target_groups: b.target_groups }, b);
@@ -207,7 +247,7 @@ set timezone='UTC';
       before.proposals.find((y) => y.status === 'rejected'),
     );
     const applied = after.proposals.filter((x) => x.status === 'approved');
-    check(applied.length, 2);
+    check(applied.length, 5);
     check(
       applied.every((x) => x.reviewer_id === null && x.reviewer_note.includes('Owner approved')),
       true,
@@ -219,6 +259,11 @@ set timezone='UTC';
         b,
       );
     }
+    check(
+      after.audit.filter((x) => x.details.visibility_scope === 'internal_directory_held').length,
+      2,
+    );
+    check(after.audit.filter((x) => x.details.visibility_scope === 'public').length, 3);
     for (const a of after.audit) {
       check(a.winning_source, 'owner-approved-existing-tags:20270101');
       check(a.details.individual_source_verification, false);
@@ -226,7 +271,7 @@ set timezone='UTC';
     }
     await reject(invoke, /already applied/);
     check(await snap(), after);
-    assert.equal(checks, 102);
+    assert.equal(checks, 149);
   } finally {
     await db.close();
   }

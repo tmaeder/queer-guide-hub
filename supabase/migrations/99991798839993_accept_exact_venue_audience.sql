@@ -20,15 +20,15 @@ declare
   expected_content constant text := '0491e9e5350784b8b104ca24d64c5e5e';
   cohort_timestamp constant timestamptz := '2027-01-01 21:18:46.23792+00';
   audit_source constant text := 'owner-approved-existing-tags:20270101';
-  review_note constant text := 'Owner approved interpretation of existing public venue tags as audience facets; no independent source verification claimed.';
+  review_note constant text := 'Owner approved interpretation of existing venue tags as audience facets; public versus internal directory-held scope preserved; no independent source verification claimed.';
   actor uuid := auth.uid();
   n integer; distinct_entities integer; open_n integer; open_total integer; invalid_n integer;
   id_digest text; content_digest text;
-  eligible_n integer; eligible_digest text; fully_reviewed_n integer;
+  eligible_n integer; public_n integer; internal_n integer; eligible_digest text; fully_reviewed_n integer;
   audit_n integer; changed_n integer; approved_n integer; audit_inserted integer;
-  eligible_ids uuid[]; before_rows jsonb; mismatch_n integer;
+  eligible_ids uuid[]; internal_ids uuid[]; scope_by_id jsonb; before_rows jsonb; mismatch_n integer;
 begin
-  if actor is null or not public.has_any_role_jwt(array['admin'::public.app_role]) then
+  if actor is null or public.has_any_role_jwt(array['admin'::public.app_role]) is not true then
     raise exception 'admin authorization required' using errcode='42501';
   end if;
   if p_apply is null then raise exception 'explicit mode required' using errcode='22023'; end if;
@@ -40,6 +40,9 @@ begin
     lock table api_private.directory_decisions in share mode nowait;
     lock table public.venue_quality_rollout, public.venue_quality_snapshots in share mode nowait;
     lock table public.geo_country_profiles in share mode nowait;
+    -- Directory-held records with any existing search document remain excluded.
+    -- Prevent a concurrent reindex from creating a document before the post-check.
+    lock table public.search_documents in share mode nowait;
     lock table public.target_groups,public.review_field_registry in share mode nowait;
     lock table public.unified_tags,public.unified_tag_assignments,public.tag_suggestions in share mode nowait;
     -- Row-lock the reviewed venue set, never inspect or export protected details.
@@ -95,6 +98,8 @@ begin
     ('lgbtq-bar','lgbtq'),('lgbtq-club','lgbtq'),('lgbtq-venue','lgbtq')
   ), eligible as (
     select q.id, v.id venue_id, v.updated_at, v.tags, q.proposed_value,
+      api_private.directory_visible('venue',v.id) directory_public,
+      jsonb_build_object('verdict',dd.verdict,'locked',dd.locked,'revision',dd.revision) directory_snapshot,
       not exists(select from jsonb_array_elements(q.citations) c
         where not exists(select from public.unified_tags t join public.unified_tag_assignments a on a.tag_id=t.id
           where t.slug=c->>'tag' and t.status='active' and a.entity_id=v.id
@@ -102,6 +107,7 @@ begin
     from public.entity_review_queue q
     join public.venues v on v.id=q.entity_id
     join public.venue_catalog_public cat on cat.id=v.id
+    left join api_private.directory_decisions dd on dd.kind='venue' and dd.entity_id=v.id
     where q.entity_type='venue' and q.field='target_groups' and q.model='tag-audience-map'
       and q.created_at=cohort_timestamp and q.status='open'
       and v.review_status='approved' and v.seo_indexable is true and cat.catalog_indexable is true
@@ -116,9 +122,19 @@ begin
         and lower(coalesce(cp.lgbti_criminalization->>'death_penalty',''))='no'
         and public.death_penalty_risk(cp.lgbti_criminalization)='none')
       and public.is_private_host_listing(v.booking_url,v.website) is false
-      and api_private.directory_visible('venue',v.id) is true
+      and (api_private.directory_visible('venue',v.id) is true
+        or (api_private.directory_visible('venue',v.id) is false
+          and dd.verdict in ('unchecked','review') and dd.locked is false
+          and not exists(select 1 from public.search_documents sd where sd.entity_type='venue' and sd.entity_id=v.id)))
       and cardinality(coalesce(v.target_groups,'{}'::text[]))=0
       and coalesce(v.sensitivity_flags,'{}'::jsonb)='{}'::jsonb
+      and not exists(select 1 from unnest(coalesce(v.tags,'{}'::text[]) || coalesce(v.amenities,'{}'::text[]) || coalesce(v.services,'{}'::text[])) t
+        where lower(regexp_replace(btrim(t),'[ _]+','-','g')) = any(array[
+          'adult','adult-entertainment','adult-only','adults-only','18+','21+','18-plus','21-plus','age-restricted',
+          'cruising','cruising-area','darkroom','dark-room','sex','sex-club','sex-positive','sexual-health',
+          'fetish','fetish-club','kink','leather','leather-bar','men-only','private','private-host',
+          'private-host-listing','private-cabins','private-residence','private-home','private-club',
+          'private-access','members-only','membership-required','restricted-access','access-restricted','appointment-only']))
       and not (q.proposed_value ?| array['leather-kink','sex-positive'])
       and not exists(select from jsonb_array_elements(q.citations) c where c->>'tag'='men-only')
       -- Manual/editorial target-area holds or existing field provenance are never overwritten.
@@ -137,15 +153,18 @@ begin
       and q.proposed_value @> (select jsonb_agg(distinct to_jsonb(c->>'target_group')) from jsonb_array_elements(q.citations) c)
       and q.proposed_value <@ (select jsonb_agg(distinct to_jsonb(c->>'target_group')) from jsonb_array_elements(q.citations) c)
   )
-  select count(*),count(*) filter(where fully_reviewed),
-    coalesce(md5(string_agg(md5(concat_ws(E'\n',id,venue_id,updated_at::text,to_jsonb(tags)::text,proposed_value::text,fully_reviewed)),E'\n' order by id)),md5('')),
-    coalesce(array_agg(id order by id),'{}'::uuid[])
-  into eligible_n,fully_reviewed_n,eligible_digest,eligible_ids from eligible;
+  select count(*),count(*) filter(where directory_public is true),count(*) filter(where directory_public is false),
+    count(*) filter(where fully_reviewed),
+    coalesce(md5(string_agg(md5(concat_ws(E'\n',id,venue_id,updated_at::text,to_jsonb(tags)::text,proposed_value::text,fully_reviewed,directory_public,directory_snapshot::text)),E'\n' order by id)),md5('')),
+    coalesce(array_agg(id order by id),'{}'::uuid[]),
+    coalesce(array_agg(id order by id) filter(where directory_public is false),'{}'::uuid[]),
+    coalesce(jsonb_object_agg(id::text,jsonb_build_object('public',directory_public,'decision',directory_snapshot)),'{}'::jsonb)
+  into eligible_n,public_n,internal_n,fully_reviewed_n,eligible_digest,eligible_ids,internal_ids,scope_by_id from eligible;
 
   if not p_apply then
-    return jsonb_build_object('cohort',expected_n,'open',open_total,'already_decided',expected_n-open_total,'eligible',eligible_n,'excluded',open_total-eligible_n,
+    return jsonb_build_object('cohort',expected_n,'open',open_total,'already_decided',expected_n-open_total,'eligible',eligible_n,'public_eligible',public_n,'internal_eligible',internal_n,'excluded',open_total-eligible_n,
       'all_cited_tags_reviewed',fully_reviewed_n,'eligible_digest',eligible_digest,
-      'interpretation','owner-approved existing venue tags; no independent evidence claimed');
+      'interpretation','owner-approved existing venue tags, visibility unchanged; no independent evidence claimed');
   end if;
   if eligible_n=0 or p_expected_eligible is distinct from eligible_n or p_expected_digest is distinct from eligible_digest then
     raise exception 'current eligible preview drift; no changes' using errcode='22023';
@@ -166,6 +185,19 @@ begin
       or to_jsonb(v.target_groups) is distinct from to_jsonb(array(select distinct x from jsonb_array_elements_text(q.proposed_value) x order by x)));
   if changed_n<>eligible_n or mismatch_n<>0 then raise exception 'audience record mutation mismatch' using errcode='22023'; end if;
 
+  -- Recheck actual directory visibility and decision revision after triggers;
+  -- internal records must still have no public search document. Never change
+  -- visibility decisions or directly update/remove index documents.
+  select count(*) into mismatch_n from public.venues v join public.entity_review_queue q on q.entity_id=v.id
+    left join api_private.directory_decisions dd on dd.kind='venue' and dd.entity_id=v.id
+    left join public.venue_catalog_public cat on cat.id=v.id
+    where q.id=any(eligible_ids) and (
+      jsonb_build_object('public',api_private.directory_visible('venue',v.id),'decision',
+        jsonb_build_object('verdict',dd.verdict,'locked',dd.locked,'revision',dd.revision)) is distinct from scope_by_id->q.id::text
+      or cat.catalog_indexable is distinct from true
+      or (q.id=any(internal_ids) and exists(select 1 from public.search_documents sd where sd.entity_type='venue' and sd.entity_id=v.id)));
+  if mismatch_n<>0 then raise exception 'audience directory or index visibility drift' using errcode='22023'; end if;
+
   with approved as (
     update public.entity_review_queue set status='approved',reviewer_id=null,reviewed_at=statement_timestamp(),reviewer_note=review_note
     where id=any(eligible_ids) and status='open' returning id,entity_id,field,proposed_value,citations,confidence,model
@@ -174,13 +206,15 @@ begin
     select entity_id,field,proposed_value,audit_source,confidence,array[]::text[],'auto_commit',
       jsonb_build_object('review_id',id,'decision','owner_approved_existing_tag_interpretation',
         'executed_by',actor,'individual_source_verification',false,'cohort_content_digest',expected_content,
-        'citations',citations,'original_model',model,'eligible_digest',eligible_digest)
+        'citations',citations,'original_model',model,'eligible_digest',eligible_digest,
+        'visibility_scope',case when id=any(internal_ids) then 'internal_directory_held' else 'public' end,
+        'directory_visibility_unchanged',true)
     from approved returning 1
   ) select (select count(*) from approved),(select count(*) from audited) into approved_n,audit_inserted;
   if approved_n<>eligible_n or audit_inserted<>eligible_n then
     raise exception 'audience approval audit mismatch' using errcode='22023';
   end if;
-  return jsonb_build_object('cohort',expected_n,'already_decided',expected_n-open_total,'accepted',approved_n,'excluded',open_total-approved_n,
+  return jsonb_build_object('cohort',expected_n,'already_decided',expected_n-open_total,'accepted',approved_n,'accepted_public',public_n,'accepted_internal',internal_n,'excluded',open_total-approved_n,
     'all_cited_tags_reviewed',fully_reviewed_n,'eligible_digest',eligible_digest);
 end
 $f$;
