@@ -1,4 +1,3 @@
-import { fetchPublisherDocument } from '../source-rss-news/publisher-feed.ts'
 import { robotsSitemaps, sitemapLocations, sitemapPathMatchers, readScrapeBody } from './scrape-bounds.ts'
 /**
  * scrape-web-sources — unified web scraper edge function
@@ -109,10 +108,6 @@ async function fetchPage(url: string, userAgent: string, attempt = 0): Promise<s
       },
       signal: controller.signal,
     })
-    if (response.status === 403 && url === 'https://www.travelgay.com/gay-pride-calendar') {
-      await response.body?.cancel()
-      return await fetchPublisherDocument(url, controller.signal, { workerUrl: Deno.env.get('EXTRACT_WORKER_URL'), workerSecret: Deno.env.get('EXTRACT_WORKER_SECRET') ?? Deno.env.get('INTERNAL_INVOKE_SECRET') })
-    }
     if ([401, 403, 429].includes(response.status) || response.headers.get('cf-mitigated') === 'challenge') {
       await response.body?.cancel()
       throw new PublisherDenied(`Publisher denied access (HTTP ${response.status})`)
