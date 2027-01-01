@@ -1036,3 +1036,39 @@ test('only the original unscheduled event email migration may advance from main'
   assert.equal(decide('8'.repeat(40), sql).ok, false);
   assert.equal(decide(blob, sql + '\nselect cron.schedule(').ok, false);
 });
+
+test('release only the four intact main migrations, in version order', () => {
+  const paths = [
+    '99991798798060_event_emails_triggers',
+    '99991798799706_venue_memorials_to_landmarks',
+    '99991798803813_landmark_memorial_descriptions',
+    '99991798804925_landmarks_wikipedia_lgbtq_memorials',
+  ].map((name) => 'supabase/migrations/' + name + '.sql');
+  const files = paths.map((path) => {
+    const sql = readFileSync(path);
+    const blob = createHash('sha1')
+      .update('blob ' + sql.length + '\0')
+      .update(sql)
+      .digest('hex');
+    return { path, blob };
+  });
+  const check = (changed) => {
+    const current = inv([...docFiles, a, ...changed]);
+    return planMigrations({
+      ...docBase,
+      current,
+      previous: current,
+      readPendingSql: (f) => readFileSync(f.path, 'utf8'),
+    });
+  };
+  assert.deepEqual(
+    check(files).pending,
+    paths.map((p) => p.split('/').at(-1).slice(0, 14)),
+  );
+  for (const file of files) {
+    assert.equal(
+      check(files.map((f) => (f === file ? { ...f, blob: 'e'.repeat(40) } : f))).ok,
+      false,
+    );
+  }
+});

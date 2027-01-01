@@ -404,6 +404,27 @@ const REVIEWED = Object.freeze({
       digest: 'fa9767ab832a4f79fcac34ddbfeca9a1',
       scope: 'approved_prior_ordinary_no_schedule',
     },
+    {
+      version: '99991798799706',
+      path: 'supabase/migrations/99991798799706_venue_memorials_to_landmarks.sql',
+      blob: 'ddf28abf6abf16181800d8de71528c592bdb4c1a',
+      digest: 'a3d458a63628aeb2d555a3f7329d2bb0',
+      scope: 'approved_prior_ordinary_no_schedule',
+    },
+    {
+      version: '99991798803813',
+      path: 'supabase/migrations/99991798803813_landmark_memorial_descriptions.sql',
+      blob: '6c5d71c86bfd79f19133c527d210697229abdb84',
+      digest: 'a1daec3efd3370d40bc34e8714c968af',
+      scope: 'approved_prior_ordinary_no_schedule',
+    },
+    {
+      version: '99991798804925',
+      path: 'supabase/migrations/99991798804925_landmarks_wikipedia_lgbtq_memorials.sql',
+      blob: '9535226ca435eb7a7bc1b67979d64be0d0cc04eb',
+      digest: '18c464f00d336abd0ded878dc2be1066',
+      scope: 'approved_prior_ordinary_no_schedule',
+    },
   ]),
   compatibleEdges: Object.freeze([]),
 });
