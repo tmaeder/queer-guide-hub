@@ -135,22 +135,6 @@ load)
   done
   begin 'neutralize dangling references'
   psql "$db" -X -q -v ON_ERROR_STOP=1 -f "$(dirname "$0")/neutralize-dangling-redirects.sql"
-  # The Supabase CLI leaves event triggers out of a schema dump. Migrations check that
-  # this one exists (entity_email_exposure), so recreate it as 99991798713605 does.
-  # Older snapshots lack the function; that migration then creates both.
-  begin 'event triggers'
-  psqlq -q <<'SQL'
-do $$
-begin
-  if to_regprocedure('api_private.entity_email_grant_guard()') is not null
-     and not exists (select 1 from pg_event_trigger where evtname = 'entity_email_grant_guard') then
-    create event trigger entity_email_grant_guard
-      on ddl_command_end
-      when tag in ('ALTER TABLE', 'GRANT', 'REVOKE')
-      execute function api_private.entity_email_grant_guard();
-  end if;
-end $$;
-SQL
   # /cities lists api_private.cities_directory_members, which triggers maintain.
   # The snapshot copies public rows only and loads with triggers off, so seed it
   # with production's own refresh. Snapshots older than the function skip this:
