@@ -1152,7 +1152,7 @@ test('native venue audience history remains documentary only; exact protection i
   const receipt = REVIEWED_DOCUMENTARY.find(r => r.version === '20270101211846');
   assert.ok(receipt);
   const original = file(receipt.version, 'venue_target_group_review', receipt.blob);
-  const prospective = file('99991798839993', 'guard_venue_audience_proposal_retirement', 'a'.repeat(40));
+  const prospective = file('99991798839993', 'accept_exact_venue_audience', 'a'.repeat(40));
   const rr = [...remote, row(receipt.version, 'venue_target_group_review', receipt.digest)];
   const approved = { documentary: [receipt], priorPending: [], compatibleEdges: [] };
   const settings = {
@@ -1160,7 +1160,7 @@ test('native venue audience history remains documentary only; exact protection i
     remote: ledger(rr, rr.length),
     readPendingSql: (f) => {
       assert.equal(f.version, '99991798839993');
-      return 'create or replace function api_private.propose_venue_target_groups(p_limit int) returns int language sql as $$ select 0 $$;';
+      return 'create or replace function public.accept_exact_venue_audience_20270101(p_apply boolean) returns jsonb language sql as $ select null::jsonb $;';
     },
     reviewed: approved,
   };
