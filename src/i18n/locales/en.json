@@ -1073,7 +1073,19 @@
     "filters": "Filters",
     "stepOf": "Step {{n}} of {{total}}",
     "next": "Next",
-    "notSet": "Not set"
+    "notSet": "Not set",
+    "unknownUser": "Someone",
+    "copy": "Copy",
+    "copied": "Copied",
+    "showLess": "Show less",
+    "dismiss": "Dismiss",
+    "clearAll": "Clear all",
+    "counting": "Counting…",
+    "previous": "Previous",
+    "undo": "Undo",
+    "video": "Video",
+    "loadingPage": "Loading this station",
+    "loadingSlow": "This is taking longer than expected."
   },
   "navigation": {
     "home": "Home",
@@ -2092,7 +2104,26 @@
     "moreFromSeller": "More from {{name}}",
     "inStock": "In stock",
     "shipping": "Shipping",
-    "listingsHeading": "Listings"
+    "listingsHeading": "Listings",
+    "showMoreMakers": "Show {{count}} more",
+    "variantsGrouped": "Variants of one product, such as sizes and colours, share one card.",
+    "variantCount": "{{n}} variants",
+    "makersTitle": "Makers.",
+    "makersLede": "Every brand with something listed on the marketplace.",
+    "brandsInView_one": "{{count}} brand in view",
+    "brandsInView_other": "{{count}} brands in view",
+    "searchMakers": "Search makers",
+    "viewMakers": "View makers",
+    "viewGallery": "Gallery",
+    "viewAz": "A–Z index",
+    "makersCounterEyebrow": "The counter",
+    "makersCounterTitle": "On the counter today",
+    "makersCounterSubtitle": "A different set of makers each day, drawn from everyone with photographed goods on the shelf. Not a ranking.",
+    "noMakers": "No makers match that.",
+    "browseAll": "Browse the marketplace",
+    "makersFloorTitle": "Every other maker",
+    "showMoreWithPhotos": "Show {{count}} more with photos",
+    "makersNonAlpha": "Makers filed under numbers and symbols"
   },
   "profile": {
     "username": {
@@ -3705,7 +3736,16 @@
       "directions": "Open day in Google Maps"
     },
     "suggestions": {
-      "accessMatch": "Matches your needs"
+      "accessMatch": "Matches your needs",
+      "stayTitle": "Places to stay",
+      "bookCta": "View and book",
+      "getToTitle": "Getting there",
+      "searchCta": "Search connections",
+      "mode": {
+        "flight": "Flight",
+        "rail": "Train",
+        "bus": "Bus"
+      }
     },
     "journal": {
       "placeholder": "What happened today? Small moments count.",
@@ -4399,7 +4439,8 @@
       "empty": "No city guides are available right now."
     },
     "sectionError": {
-      "title": "This section could not load"
+      "title": "This section could not load",
+      "description": "Your place on the page is saved. Try this section again when you are ready."
     },
     "yourLines": {
       "reasonInterest": "Matches your interests",
@@ -4592,7 +4633,8 @@
       "tripsBadge": "{{count}} trip items need attention",
       "hub": "Hub",
       "openHub": "Open Hub",
-      "admin": "Admin"
+      "admin": "Admin",
+      "more": "More"
     },
     "signInToContribute": "Sign in to contribute",
     "inbox": {
@@ -7988,7 +8030,12 @@
     "minReadFull": "full article: {{count}} min read",
     "readAtNamedSource": "Read at {{source}}",
     "excerptFrom": "Excerpt from {{source}}",
-    "excerpt": "Excerpt"
+    "excerpt": "Excerpt",
+    "aboutShow": "About the show",
+    "sourceEpisodes_one": "{{count}} episode on Queer Guide",
+    "sourceEpisodes_other": "{{count}} episodes on Queer Guide",
+    "backToShow": "Back to {{show}}",
+    "audioUnavailable": "Audio unavailable here. See the publisher for access."
   },
   "pwa": {
     "updateAvailable": {
@@ -8385,7 +8432,8 @@
       "nextMission": "Next mission",
       "post": "Post"
     },
-    "moreSections": "More in your Hub"
+    "moreSections": "More in your Hub",
+    "vibeHint": "How you feel and what you’re here for"
   },
   "city": {
     "rights": {
@@ -8482,7 +8530,8 @@
       "heading": "Filter the timeline",
       "categoryGroup": "Category",
       "scopeGroup": "Depth",
-      "impactGroup": "Impact"
+      "impactGroup": "Impact",
+      "refine": "Refine"
     },
     "category": {
       "uprising-movement": "Uprising / Movement",
@@ -8722,7 +8771,8 @@
     "rail": {
       "title": "Guides",
       "titleWorldwide": "Guides from everywhere",
-      "seeAll": "All guides"
+      "seeAll": "All guides",
+      "empty": "Editorial lists and buying guides, written by the community."
     },
     "filters": {
       "label": "Filter guides",
@@ -9915,7 +9965,8 @@
     "listenOn": "Listen on",
     "applePodcasts": "Apple Podcasts",
     "spotify": "Spotify",
-    "youtube": "YouTube"
+    "youtube": "YouTube",
+    "follow": "Follow"
   },
   "audio": {
     "playerLabel": "Podcast player",
@@ -11105,6 +11156,9 @@
       "building": "Building",
       "viewpoint": "Viewpoint",
       "landmark": "Landmark"
+    },
+    "landmarks": {
+      "railTitle": "Parks, beaches & landmarks"
     }
   },
   "stiGuide": {
@@ -11335,7 +11389,14 @@
       "private": "Only me",
       "unlisted": "Anyone with the link",
       "public": "Anyone"
-    }
+    },
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} items",
+    "description": "Keep the things you love together, ready to revisit or share.",
+    "new": "New wishlist",
+    "name": "List name",
+    "nameExample": "For example, Pride weekend",
+    "creating": "Creating…"
   },
   "venueCategories": {
     "other": "Other"
@@ -11919,5 +11980,57 @@
         "cta": "Legal hub"
       }
     }
+  },
+  "claimOrRegister": {
+    "signInAction": "Sign in",
+    "event": "Event",
+    "registerAction": "Add something new",
+    "step": "Step",
+    "metaTitle": "Claim Ownership or Register a Listing | Queer Guide",
+    "metaDescription": "Learn how to request ownership of an existing listing or submit a new venue, organisation, event or product to Queer Guide for review.",
+    "title": "Claim ownership or register something new",
+    "helpLink": "How to claim ownership or register something new",
+    "intro": "Already listed on Queer Guide? Verify your connection to claim and manage your listing. Missing from the guide? Submit a new venue, organisation, event or product.",
+    "accountReady": "Your member account is ready",
+    "accountStart": "First, your member account",
+    "accountReadyBody": "You’re signed in. Choose a route below and keep your submissions and verified listings together.",
+    "accountBody": "Join Queer Guide or sign in before you start. One account keeps your submissions and verified listings together.",
+    "checkingAccount": "Checking your account…",
+    "chooseRoute": "Choose your route",
+    "join": "Join Queer Guide",
+    "claimTitle": "Claim an existing listing",
+    "claimIntro": "Owners and authorised representatives can request access to existing venues, organisations, events, accommodation and marketplace listings.",
+    "findStep": "Find your place on the map",
+    "find": "Find your listing",
+    "findProcess": "search by name and city, open its page, then choose “Claim or manage listing”.",
+    "verifyStep": "Show your connection",
+    "verifyProcess": "Use an available email-domain, emailed-link or website-code option. Available methods depend on the listing.",
+    "evidence": "If those options do not work for you, provide an official evidence URL and explain your role in the claim form, then choose “Request verification”. An admin reviews this evidence before granting editing access.",
+    "manageStep": "Make the details yours",
+    "claimNote": "Some claims need admin review even after an email or website check. Track your claim in My listings; once verified, use Edit listing to update its details.",
+    "claimAction": "Find a listing to claim",
+    "signInClaim": "Sign in to claim a listing",
+    "myListings": "My listings",
+    "claimHelp": "Get help with a claim",
+    "registerTitle": "Register something new",
+    "registerIntro": "A new space, a gathering or something you make. Help people find it by adding its details to the guide.",
+    "chooseTypeStep": "Choose what you’re adding",
+    "checkFirst": "Search the guide first to avoid creating a duplicate listing.",
+    "types": "New listing types",
+    "venue": "Venue or accommodation",
+    "organization": "Organisation",
+    "product": "Product or service",
+    "detailsStep": "Add the useful details",
+    "details": "Choose a submission type and complete the form. Include the name, description, location and official contact details. For events, add dates and a ticket or website link where available.",
+    "reviewStep": "Send it for review",
+    "submit": "Review your details and submit them for moderation. Submission does not mean immediate publication or ownership verification.",
+    "signInRegister": "Sign in to add something new",
+    "photos": {
+      "gathering": "Friends laughing together while playing a board game.",
+      "owners": "Two people smiling together behind a café counter."
+    }
+  },
+  "news": {
+    "podcastEpisode": "Podcast episode"
   }
 }

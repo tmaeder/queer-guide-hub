@@ -817,7 +817,19 @@
     "saving": "جارٍ الحفظ",
     "filters": "عوامل التصفية",
     "stepOf": "الخطوة {{n}} من {{total}}",
-    "notSet": "غير محدد"
+    "notSet": "غير محدد",
+    "unknownUser": "شخص ما",
+    "copy": "نسخ",
+    "copied": "تم النسخ",
+    "showLess": "عرض أقل",
+    "dismiss": "تجاهل",
+    "clearAll": "مسح الكل",
+    "counting": "جارٍ العد…",
+    "previous": "السابق",
+    "undo": "تراجع",
+    "video": "فيديو",
+    "loadingPage": "جارٍ تحميل هذه المحطة",
+    "loadingSlow": "يستغرق هذا وقتًا أطول من المتوقع."
   },
   "navigation": {
     "home": "الرئيسية",
@@ -1937,7 +1949,16 @@
       "directions": "فتح اليوم في خرائط Google"
     },
     "suggestions": {
-      "accessMatch": "يلبي احتياجاتك"
+      "accessMatch": "يلبي احتياجاتك",
+      "stayTitle": "أماكن الإقامة",
+      "bookCta": "عرض وحجز",
+      "getToTitle": "كيفية الوصول",
+      "searchCta": "البحث عن وسائل السفر",
+      "mode": {
+        "flight": "طيران",
+        "rail": "قطار",
+        "bus": "حافلة"
+      }
     },
     "journal": {
       "placeholder": "ماذا حدث اليوم؟ اللحظات الصغيرة مهمة أيضًا.",
@@ -3209,7 +3230,30 @@
     "shipping": "الشحن",
     "listingsHeading": "القوائم",
     "preorder": "طلب مسبق",
-    "backorder": "قيد إعادة التوريد"
+    "backorder": "قيد إعادة التوريد",
+    "showMoreMakers": "عرض {{count}} أخرى",
+    "variantsGrouped": "تظهر خيارات المنتج الواحد، مثل المقاسات والألوان، في بطاقة واحدة.",
+    "variantCount": "عدد الخيارات: {{n}}",
+    "makersTitle": "العلامات.",
+    "makersLede": "كل العلامات التي لها منتجات في السوق.",
+    "brandsInView_zero": "لا علامات معروضة",
+    "brandsInView_one": "علامة واحدة معروضة",
+    "brandsInView_two": "علامتان معروضتان",
+    "brandsInView_few": "{{count}} علامات معروضة",
+    "brandsInView_many": "{{count}} علامة معروضة",
+    "brandsInView_other": "{{count}} علامة معروضة",
+    "searchMakers": "البحث في العلامات",
+    "viewMakers": "عرض العلامات",
+    "viewGallery": "معرض",
+    "viewAz": "فهرس A–Z",
+    "makersCounterEyebrow": "الواجهة",
+    "makersCounterTitle": "في الواجهة اليوم",
+    "makersCounterSubtitle": "علامات مختلفة كل يوم، من بين كل من لديه منتجات بصور. ليس ترتيبًا.",
+    "noMakers": "لا توجد علامات مطابقة.",
+    "browseAll": "تصفّح السوق",
+    "makersFloorTitle": "كل العلامات الأخرى",
+    "showMoreWithPhotos": "عرض {{count}} أخرى مع صور",
+    "makersNonAlpha": "علامات تبدأ بأرقام ورموز"
   },
   "profile": {
     "username": {
@@ -4250,7 +4294,8 @@
       "empty": "لا تتوفر أدلة مدن حاليًا."
     },
     "sectionError": {
-      "title": "تعذّر تحميل هذا القسم"
+      "title": "تعذّر تحميل هذا القسم",
+      "description": "موضعك في الصفحة محفوظ. أعد محاولة تحميل هذا القسم متى شئت."
     },
     "yourLines": {
       "reasonInterest": "يطابق اهتماماتك",
@@ -4442,7 +4487,8 @@
       "tripsBadge": "{{count}} عناصر رحلة تحتاج إلى انتباه",
       "hub": "المركز",
       "openHub": "فتح المركز",
-      "admin": "الإدارة"
+      "admin": "الإدارة",
+      "more": "المزيد"
     },
     "primaryNavigation": "الرئيسية",
     "signInToContribute": "سجّل الدخول للمساهمة",
@@ -8201,7 +8247,16 @@
     "minReadFull": "المقال الكامل: {{count}} دقيقة قراءة",
     "readAtNamedSource": "اقرأ في {{source}}",
     "excerptFrom": "مقتطف من {{source}}",
-    "excerpt": "مقتطف"
+    "excerpt": "مقتطف",
+    "aboutShow": "عن البرنامج",
+    "sourceEpisodes_zero": "لا حلقات على Queer Guide",
+    "sourceEpisodes_one": "حلقة واحدة على Queer Guide",
+    "sourceEpisodes_two": "حلقتان على Queer Guide",
+    "sourceEpisodes_few": "{{count}} حلقات على Queer Guide",
+    "sourceEpisodes_many": "{{count}} حلقة على Queer Guide",
+    "sourceEpisodes_other": "{{count}} حلقة على Queer Guide",
+    "backToShow": "العودة إلى {{show}}",
+    "audioUnavailable": "الصوت غير متاح هنا. راجع موقع الناشر للاستماع."
   },
   "pwa": {
     "updateAvailable": {
@@ -8607,7 +8662,8 @@
       "nextMission": "المهمة التالية",
       "post": "نشر"
     },
-    "moreSections": "المزيد في Hub"
+    "moreSections": "المزيد في Hub",
+    "vibeHint": "كيف تشعر وما الذي تبحث عنه هنا"
   },
   "city": {
     "rights": {
@@ -8704,7 +8760,8 @@
       "heading": "تصفية الخط الزمني",
       "categoryGroup": "الفئة",
       "scopeGroup": "العمق",
-      "impactGroup": "الأثر"
+      "impactGroup": "الأثر",
+      "refine": "تضييق النتائج"
     },
     "category": {
       "uprising-movement": "انتفاضة / حركة",
@@ -8944,7 +9001,8 @@
     "rail": {
       "title": "الأدلة",
       "seeAll": "كل الأدلة",
-      "titleWorldwide": "أدلة من كل مكان"
+      "titleWorldwide": "أدلة من كل مكان",
+      "empty": "قوائم تحريرية وأدلة شراء كتبها المجتمع."
     },
     "filters": {
       "label": "تصفية الأدلة",
@@ -10147,7 +10205,8 @@
     "listenOn": "استمع على",
     "applePodcasts": "Apple Podcasts",
     "spotify": "Spotify",
-    "youtube": "YouTube"
+    "youtube": "YouTube",
+    "follow": "متابعة"
   },
   "audio": {
     "playerLabel": "مشغّل البودكاست",
@@ -11464,6 +11523,9 @@
       "building": "مبنى",
       "viewpoint": "نقطة مشاهدة",
       "landmark": "مَعلم"
+    },
+    "landmarks": {
+      "railTitle": "الحدائق والشواطئ والمعالم"
     }
   },
   "stiGuide": {
@@ -11694,7 +11756,18 @@
       "private": "أنا فقط",
       "unlisted": "أي شخص لديه الرابط",
       "public": "أي شخص"
-    }
+    },
+    "itemCount_zero": "لا عناصر",
+    "itemCount_one": "عنصر واحد",
+    "itemCount_two": "عنصران",
+    "itemCount_few": "{{count}} عناصر",
+    "itemCount_many": "{{count}} عنصرًا",
+    "itemCount_other": "{{count}} عنصر",
+    "description": "اجمع ما يعجبك في مكان واحد لتعود إليه أو تشاركه.",
+    "new": "قائمة رغبات جديدة",
+    "name": "اسم القائمة",
+    "nameExample": "مثلًا: عطلة أسبوع الفخر",
+    "creating": "جارٍ الإنشاء…"
   },
   "venueCategories": {
     "other": "أخرى"
@@ -12318,5 +12391,57 @@
         "cta": "معلومات قانونية"
       }
     }
+  },
+  "claimOrRegister": {
+    "signInAction": "تسجيل الدخول",
+    "event": "فعالية",
+    "registerAction": "إضافة شيء جديد",
+    "step": "الخطوة",
+    "metaTitle": "المطالبة بإدراج أو تسجيل جديد | Queer Guide",
+    "metaDescription": "كيفية المطالبة بإدراج موجود أو إرسال مكان أو منظمة أو فعالية أو منتج جديد إلى Queer Guide للمراجعة.",
+    "title": "طالِب بإدراج أو سجّل شيئًا جديدًا",
+    "helpLink": "كيفية المطالبة بإدراج أو تسجيل شيء جديد",
+    "intro": "هل أنت مدرج بالفعل في Queer Guide؟ أثبت صلتك للمطالبة بإدراجك وإدارته. غير موجود في الدليل؟ أرسل مكانًا أو منظمة أو فعالية أو منتجًا جديدًا.",
+    "accountReady": "حساب عضويتك جاهز",
+    "accountStart": "أولًا، حساب عضويتك",
+    "accountReadyBody": "تم تسجيل دخولك. اختر مسارًا أدناه واحتفظ بمساهماتك وإدراجاتك الموثّقة في مكان واحد.",
+    "accountBody": "انضم إلى Queer Guide أو سجّل الدخول قبل أن تبدأ. حساب واحد يجمع مساهماتك وإدراجاتك الموثّقة.",
+    "checkingAccount": "جارٍ التحقق من حسابك…",
+    "chooseRoute": "اختر مسارك",
+    "join": "انضم إلى Queer Guide",
+    "claimTitle": "المطالبة بإدراج موجود",
+    "claimIntro": "يمكن للمالكين والممثلين المفوّضين طلب الوصول إلى إدراجات موجودة للأماكن والمنظمات والفعاليات وأماكن الإقامة والسوق.",
+    "findStep": "اعثر على مكانك على الخريطة",
+    "find": "اعثر على إدراجك",
+    "findProcess": "ابحث بالاسم والمدينة، وافتح الصفحة، ثم اختر «المطالبة بالإدراج أو إدارته».",
+    "verifyStep": "أثبت صلتك",
+    "verifyProcess": "استخدم أحد الخيارات المتاحة: نطاق البريد أو رابط بالبريد أو رمز على الموقع. تختلف الخيارات حسب الإدراج.",
+    "evidence": "إذا لم تناسبك هذه الخيارات، فأدخل في نموذج المطالبة رابطًا لإثبات رسمي واشرح دورك، ثم اختر «طلب التحقق». تراجع الإدارة الإثبات قبل منح صلاحية التعديل.",
+    "manageStep": "حدّث التفاصيل",
+    "claimNote": "تحتاج بعض المطالبات إلى مراجعة الإدارة حتى بعد التحقق بالبريد أو الموقع. تابع مطالبتك في «إدراجاتي»، وبعد التحقق استخدم «تعديل الإدراج» لتحديث التفاصيل.",
+    "claimAction": "اعثر على إدراج للمطالبة به",
+    "signInClaim": "سجّل الدخول للمطالبة بإدراج",
+    "myListings": "إدراجاتي",
+    "claimHelp": "مساعدة بشأن مطالبة",
+    "registerTitle": "تسجيل شيء جديد",
+    "registerIntro": "مكان جديد أو لقاء أو شيء تصنعه. أضف تفاصيله إلى الدليل ليعثر عليه الناس.",
+    "chooseTypeStep": "اختر ما تضيفه",
+    "checkFirst": "ابحث في الدليل أولًا لتجنّب إدراج مكرر.",
+    "types": "أنواع الإدراجات الجديدة",
+    "venue": "مكان أو إقامة",
+    "organization": "منظمة",
+    "product": "منتج أو خدمة",
+    "detailsStep": "أضف التفاصيل المفيدة",
+    "details": "اختر نوع المساهمة وأكمل النموذج: الاسم والوصف والموقع وبيانات الاتصال الرسمية. وللفعاليات أضف التواريخ ورابط التذاكر أو الموقع إن وجد.",
+    "reviewStep": "أرسله للمراجعة",
+    "submit": "راجع تفاصيلك وأرسلها للإشراف. الإرسال لا يعني النشر الفوري ولا إثبات الملكية.",
+    "signInRegister": "سجّل الدخول لإضافة شيء جديد",
+    "photos": {
+      "gathering": "أصدقاء يضحكون معًا أثناء لعبة لوحية.",
+      "owners": "شخصان يبتسمان معًا خلف منضدة مقهى."
+    }
+  },
+  "news": {
+    "podcastEpisode": "حلقة بودكاست"
   }
 }

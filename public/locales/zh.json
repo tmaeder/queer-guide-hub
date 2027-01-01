@@ -781,7 +781,19 @@
     "saving": "正在保存",
     "filters": "筛选",
     "stepOf": "第 {{n}} 步，共 {{total}} 步",
-    "notSet": "未设置"
+    "notSet": "未设置",
+    "unknownUser": "某人",
+    "copy": "复制",
+    "copied": "已复制",
+    "showLess": "收起",
+    "dismiss": "关闭",
+    "clearAll": "全部清除",
+    "counting": "统计中…",
+    "previous": "上一页",
+    "undo": "撤销",
+    "video": "视频",
+    "loadingPage": "正在加载此站",
+    "loadingSlow": "加载时间比预期长。"
   },
   "navigation": {
     "home": "首页",
@@ -1882,7 +1894,16 @@
       "directions": "在 Google 地图中打开这一天"
     },
     "suggestions": {
-      "accessMatch": "符合您的需求"
+      "accessMatch": "符合您的需求",
+      "stayTitle": "住宿",
+      "bookCta": "查看并预订",
+      "getToTitle": "前往方式",
+      "searchCta": "搜索交通方案",
+      "mode": {
+        "flight": "航班",
+        "rail": "火车",
+        "bus": "巴士"
+      }
     },
     "journal": {
       "placeholder": "今天发生了什么？小小的瞬间也值得记录。",
@@ -3095,7 +3116,26 @@
     "shipping": "配送",
     "listingsHeading": "商品列表",
     "preorder": "预购",
-    "backorder": "缺货预订"
+    "backorder": "缺货预订",
+    "showMoreMakers": "再显示 {{count}} 个",
+    "variantsGrouped": "同一商品的不同款式（如尺码和颜色）合并为一张卡片。",
+    "variantCount": "{{n}} 种款式",
+    "makersTitle": "品牌。",
+    "makersLede": "所有在集市上有商品的品牌。",
+    "brandsInView_one": "显示 {{count}} 个品牌",
+    "brandsInView_other": "显示 {{count}} 个品牌",
+    "searchMakers": "搜索品牌",
+    "viewMakers": "查看品牌",
+    "viewGallery": "图库",
+    "viewAz": "A–Z 索引",
+    "makersCounterEyebrow": "柜台",
+    "makersCounterTitle": "今日柜台",
+    "makersCounterSubtitle": "每天展示不同品牌，从所有有商品照片的品牌中选取。并非排名。",
+    "noMakers": "没有匹配的品牌。",
+    "browseAll": "浏览集市",
+    "makersFloorTitle": "所有其他品牌",
+    "showMoreWithPhotos": "再显示 {{count}} 个有照片的",
+    "makersNonAlpha": "以数字和符号开头的品牌"
   },
   "profile": {
     "username": {
@@ -4124,7 +4164,8 @@
       "empty": "目前没有可用的城市指南。"
     },
     "sectionError": {
-      "title": "此部分无法加载"
+      "title": "此部分无法加载",
+      "description": "你在页面上的位置已保留。可随时重试此部分。"
     },
     "yourLines": {
       "reasonInterest": "符合你的兴趣",
@@ -4316,7 +4357,8 @@
       "tripsBadge": "{{count}} 个行程项目需要关注",
       "hub": "中心",
       "openHub": "打开中心",
-      "admin": "管理"
+      "admin": "管理",
+      "more": "更多"
     },
     "primaryNavigation": "主导航",
     "signInToContribute": "登录后参与贡献",
@@ -7919,7 +7961,12 @@
     "minReadFull": "全文：阅读需 {{count}} 分钟",
     "readAtNamedSource": "在 {{source}} 阅读",
     "excerptFrom": "节选自 {{source}}",
-    "excerpt": "节选"
+    "excerpt": "节选",
+    "aboutShow": "关于节目",
+    "sourceEpisodes_one": "Queer Guide 上有 {{count}} 集",
+    "sourceEpisodes_other": "Queer Guide 上有 {{count}} 集",
+    "backToShow": "返回 {{show}}",
+    "audioUnavailable": "此处无法播放音频，请前往发布方网站收听。"
   },
   "pwa": {
     "updateAvailable": {
@@ -8321,7 +8368,8 @@
       "nextMission": "下一个任务",
       "post": "发布"
     },
-    "moreSections": "Hub 中的更多内容"
+    "moreSections": "Hub 中的更多内容",
+    "vibeHint": "你的心情和来这里的目的"
   },
   "city": {
     "rights": {
@@ -8418,7 +8466,8 @@
       "heading": "筛选时间线",
       "categoryGroup": "类别",
       "scopeGroup": "深度",
-      "impactGroup": "影响"
+      "impactGroup": "影响",
+      "refine": "筛选"
     },
     "category": {
       "uprising-movement": "起义 / 运动",
@@ -8658,7 +8707,8 @@
     "rail": {
       "title": "指南",
       "seeAll": "所有指南",
-      "titleWorldwide": "来自各地的指南"
+      "titleWorldwide": "来自各地的指南",
+      "empty": "由社群撰写的编辑清单和购物指南。"
     },
     "filters": {
       "label": "筛选指南",
@@ -9853,7 +9903,8 @@
     "listenOn": "收听平台",
     "applePodcasts": "Apple Podcasts",
     "spotify": "Spotify",
-    "youtube": "YouTube"
+    "youtube": "YouTube",
+    "follow": "关注"
   },
   "audio": {
     "playerLabel": "播客播放器",
@@ -11138,6 +11189,9 @@
       "building": "建筑",
       "viewpoint": "观景点",
       "landmark": "地标"
+    },
+    "landmarks": {
+      "railTitle": "公园、海滩和地标"
     }
   },
   "stiGuide": {
@@ -11368,7 +11422,14 @@
       "private": "仅自己",
       "unlisted": "任何拥有链接的人",
       "public": "任何人"
-    }
+    },
+    "itemCount_one": "{{count}} 件商品",
+    "itemCount_other": "{{count}} 件商品",
+    "description": "把喜欢的东西收在一起，方便再看或分享。",
+    "new": "新建心愿单",
+    "name": "清单名称",
+    "nameExample": "例如：骄傲周末",
+    "creating": "正在创建…"
   },
   "venueCategories": {
     "other": "其他"
@@ -11952,5 +12013,57 @@
         "cta": "法律信息"
       }
     }
+  },
+  "claimOrRegister": {
+    "signInAction": "登录",
+    "event": "活动",
+    "registerAction": "添加新内容",
+    "step": "步骤",
+    "metaTitle": "认领或登记条目 | Queer Guide",
+    "metaDescription": "了解如何申请认领现有条目，或向 Queer Guide 提交新的场所、组织、活动或商品以供审核。",
+    "title": "认领条目或登记新内容",
+    "helpLink": "如何认领条目或登记新内容",
+    "intro": "已收录在 Queer Guide？验证你与条目的关系即可认领和管理。尚未收录？提交新的场所、组织、活动或商品。",
+    "accountReady": "你的会员账号已就绪",
+    "accountStart": "首先，你的会员账号",
+    "accountReadyBody": "你已登录。在下方选择一种方式，提交内容和已验证的条目会集中在一起。",
+    "accountBody": "开始前请加入 Queer Guide 或登录。一个账号即可集中管理提交内容和已验证的条目。",
+    "checkingAccount": "正在检查你的账号…",
+    "chooseRoute": "选择方式",
+    "join": "加入 Queer Guide",
+    "claimTitle": "认领现有条目",
+    "claimIntro": "所有者和授权代表可申请管理现有的场所、组织、活动、住宿和集市条目。",
+    "findStep": "在地图上找到你的位置",
+    "find": "查找你的条目",
+    "findProcess": "按名称和城市搜索，打开页面，然后选择“认领或管理条目”。",
+    "verifyStep": "证明你的关系",
+    "verifyProcess": "使用可用的方式：邮箱域名、邮件链接或网站代码。可用方式因条目而异。",
+    "evidence": "如果这些方式都不适用，请在认领表单中提供官方证明链接并说明你的身份，然后选择“申请验证”。管理员审核后才会授予编辑权限。",
+    "manageStep": "更新详细信息",
+    "claimNote": "部分认领在邮箱或网站验证后仍需管理员审核。可在“我的条目”中查看进度；验证通过后，用“编辑条目”更新信息。",
+    "claimAction": "查找要认领的条目",
+    "signInClaim": "登录以认领条目",
+    "myListings": "我的条目",
+    "claimHelp": "获取认领帮助",
+    "registerTitle": "登记新内容",
+    "registerIntro": "新空间、聚会或你制作的东西。把信息加入指南，让更多人找到。",
+    "chooseTypeStep": "选择要添加的内容",
+    "checkFirst": "请先在指南中搜索，避免重复条目。",
+    "types": "新条目类型",
+    "venue": "场所或住宿",
+    "organization": "组织",
+    "product": "商品或服务",
+    "detailsStep": "补充有用的信息",
+    "details": "选择提交类型并填写表单，包括名称、描述、地点和官方联系方式。活动请注明日期，如有购票或网站链接也请附上。",
+    "reviewStep": "提交审核",
+    "submit": "检查信息后提交审核。提交不代表会立即发布，也不代表已验证所有权。",
+    "signInRegister": "登录以添加新内容",
+    "photos": {
+      "gathering": "朋友们一边玩桌游一边大笑。",
+      "owners": "两个人在咖啡馆柜台后一起微笑。"
+    }
+  },
+  "news": {
+    "podcastEpisode": "播客单集"
   }
 }

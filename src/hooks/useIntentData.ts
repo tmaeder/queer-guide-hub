@@ -147,6 +147,8 @@ export function useNightlifeVenues(
         )
         .eq('city_id', cityId!)
         .is('duplicate_of_id', null)
+        // Archived venues have no public page; listing them is a dead link.
+        .neq('review_status', 'archived')
         .in('category', [...categories]);
       const { data, error } = await applyInterests(base, interests)
         .order('quality_score', { ascending: false, nullsFirst: false })
@@ -483,6 +485,7 @@ export function useMeetSpaces(
             .from('venues')
             .select(venueCols)
             .eq('category', 'community_center')
+            .neq('review_status', 'archived')
             .is('closed_at', null)
             .is('closed_on', null)
             .eq(column, value)

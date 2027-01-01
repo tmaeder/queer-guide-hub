@@ -781,7 +781,19 @@
     "saving": "Enregistrement",
     "filters": "Filtres",
     "stepOf": "Étape {{n}} sur {{total}}",
-    "notSet": "Non renseigné"
+    "notSet": "Non renseigné",
+    "unknownUser": "Quelqu’un",
+    "copy": "Copier",
+    "copied": "Copié",
+    "showLess": "Afficher moins",
+    "dismiss": "Ignorer",
+    "clearAll": "Tout effacer",
+    "counting": "Comptage…",
+    "previous": "Précédent",
+    "undo": "Annuler",
+    "video": "Vidéo",
+    "loadingPage": "Chargement de cette station",
+    "loadingSlow": "C’est plus long que prévu."
   },
   "navigation": {
     "home": "Accueil",
@@ -1886,7 +1898,16 @@
       "directions": "Ouvrir la journée dans Google Maps"
     },
     "suggestions": {
-      "accessMatch": "Correspond à vos besoins"
+      "accessMatch": "Correspond à vos besoins",
+      "stayTitle": "Hébergements",
+      "bookCta": "Voir et réserver",
+      "getToTitle": "S’y rendre",
+      "searchCta": "Rechercher un trajet",
+      "mode": {
+        "flight": "Avion",
+        "rail": "Train",
+        "bus": "Bus"
+      }
     },
     "journal": {
       "placeholder": "Que s'est-il passé aujourd'hui ? Les petits moments comptent aussi.",
@@ -3099,7 +3120,26 @@
     "shipping": "Livraison",
     "listingsHeading": "Annonces",
     "preorder": "Précommande",
-    "backorder": "En réapprovisionnement"
+    "backorder": "En réapprovisionnement",
+    "showMoreMakers": "Afficher {{count}} de plus",
+    "variantsGrouped": "Les variantes d’un produit, comme les tailles et les couleurs, partagent une carte.",
+    "variantCount": "{{n}} variantes",
+    "makersTitle": "Marques.",
+    "makersLede": "Toutes les marques présentes sur la marketplace.",
+    "brandsInView_one": "{{count}} marque affichée",
+    "brandsInView_other": "{{count}} marques affichées",
+    "searchMakers": "Rechercher des marques",
+    "viewMakers": "Voir les marques",
+    "viewGallery": "Galerie",
+    "viewAz": "Index A–Z",
+    "makersCounterEyebrow": "Le comptoir",
+    "makersCounterTitle": "Aujourd’hui au comptoir",
+    "makersCounterSubtitle": "Chaque jour d’autres marques, prises parmi toutes celles qui ont des produits avec photo. Ce n’est pas un classement.",
+    "noMakers": "Aucune marque ne correspond.",
+    "browseAll": "Parcourir la marketplace",
+    "makersFloorTitle": "Toutes les autres marques",
+    "showMoreWithPhotos": "Afficher {{count}} de plus avec photos",
+    "makersNonAlpha": "Marques classées sous chiffres et symboles"
   },
   "profile": {
     "username": {
@@ -4128,7 +4168,8 @@
       "empty": "Aucun guide de ville disponible pour le moment."
     },
     "sectionError": {
-      "title": "Cette section n’a pas pu se charger"
+      "title": "Cette section n’a pas pu se charger",
+      "description": "Ta position sur la page est conservée. Réessaie cette section quand tu veux."
     },
     "yourLines": {
       "reasonInterest": "Correspond à tes centres d’intérêt",
@@ -4320,7 +4361,8 @@
       "tripsBadge": "{{count}} éléments de voyage à vérifier",
       "hub": "Hub",
       "openHub": "Ouvrir le Hub",
-      "admin": "Admin"
+      "admin": "Admin",
+      "more": "Plus"
     },
     "primaryNavigation": "Principale",
     "signInToContribute": "Se connecter pour contribuer",
@@ -7923,7 +7965,12 @@
     "minReadFull": "article complet : {{count}} min de lecture",
     "readAtNamedSource": "Lire sur {{source}}",
     "excerptFrom": "Extrait de {{source}}",
-    "excerpt": "Extrait"
+    "excerpt": "Extrait",
+    "aboutShow": "À propos de l'émission",
+    "sourceEpisodes_one": "{{count}} épisode sur Queer Guide",
+    "sourceEpisodes_other": "{{count}} épisodes sur Queer Guide",
+    "backToShow": "Retour à {{show}}",
+    "audioUnavailable": "L’audio n’est pas disponible ici. Consulte le site de l’éditeur."
   },
   "pwa": {
     "updateAvailable": {
@@ -8325,7 +8372,8 @@
       "nextMission": "Prochaine mission",
       "post": "Publier"
     },
-    "moreSections": "Plus dans ton Hub"
+    "moreSections": "Plus dans ton Hub",
+    "vibeHint": "Comment tu te sens et ce que tu cherches ici"
   },
   "city": {
     "rights": {
@@ -8422,7 +8470,8 @@
       "heading": "Filtrer la chronologie",
       "categoryGroup": "Catégorie",
       "scopeGroup": "Profondeur",
-      "impactGroup": "Impact"
+      "impactGroup": "Impact",
+      "refine": "Affiner"
     },
     "category": {
       "uprising-movement": "Soulèvement / Mouvement",
@@ -8662,7 +8711,8 @@
     "rail": {
       "title": "Guides",
       "seeAll": "Tous les guides",
-      "titleWorldwide": "Guides du monde entier"
+      "titleWorldwide": "Guides du monde entier",
+      "empty": "Listes éditoriales et guides d’achat, écrits par la communauté."
     },
     "filters": {
       "label": "Filtrer les guides",
@@ -9857,7 +9907,8 @@
     "listenOn": "Écouter sur",
     "applePodcasts": "Apple Podcasts",
     "spotify": "Spotify",
-    "youtube": "YouTube"
+    "youtube": "YouTube",
+    "follow": "Suivre"
   },
   "audio": {
     "playerLabel": "Lecteur de podcast",
@@ -11142,6 +11193,9 @@
       "building": "Bâtiment",
       "viewpoint": "Point de vue",
       "landmark": "Site remarquable"
+    },
+    "landmarks": {
+      "railTitle": "Parcs, plages et monuments"
     }
   },
   "stiGuide": {
@@ -11372,7 +11426,14 @@
       "private": "Moi seulement",
       "unlisted": "Toute personne ayant le lien",
       "public": "Tout le monde"
-    }
+    },
+    "itemCount_one": "{{count}} article",
+    "itemCount_other": "{{count}} articles",
+    "description": "Garde ce que tu aimes au même endroit, pour y revenir ou le partager.",
+    "new": "Nouvelle liste d’envies",
+    "name": "Nom de la liste",
+    "nameExample": "Par exemple : week-end de la Pride",
+    "creating": "Création…"
   },
   "venueCategories": {
     "other": "Autre"
@@ -11956,5 +12017,57 @@
         "cta": "Informations légales"
       }
     }
+  },
+  "claimOrRegister": {
+    "signInAction": "Se connecter",
+    "event": "Événement",
+    "registerAction": "Ajouter quelque chose",
+    "step": "Étape",
+    "metaTitle": "Revendiquer ou enregistrer une fiche | Queer Guide",
+    "metaDescription": "Comment revendiquer une fiche existante ou proposer à Queer Guide un nouveau lieu, une organisation, un événement ou un produit à vérifier.",
+    "title": "Revendiquer une fiche ou en enregistrer une nouvelle",
+    "helpLink": "Comment revendiquer une fiche ou en enregistrer une nouvelle",
+    "intro": "Déjà sur Queer Guide ? Prouve ton lien pour revendiquer et gérer ta fiche. Absent du guide ? Propose un nouveau lieu, une organisation, un événement ou un produit.",
+    "accountReady": "Ton compte est prêt",
+    "accountStart": "D’abord, ton compte",
+    "accountReadyBody": "Tu es connecté·e. Choisis un parcours ci-dessous et garde tes propositions et fiches vérifiées au même endroit.",
+    "accountBody": "Rejoins Queer Guide ou connecte-toi avant de commencer. Un seul compte regroupe tes propositions et tes fiches vérifiées.",
+    "checkingAccount": "Vérification de ton compte…",
+    "chooseRoute": "Choisis ton parcours",
+    "join": "Rejoindre Queer Guide",
+    "claimTitle": "Revendiquer une fiche existante",
+    "claimIntro": "Les propriétaires et leurs représentant·es autorisé·es peuvent demander l’accès aux fiches existantes de lieux, d’organisations, d’événements, d’hébergements et de la marketplace.",
+    "findStep": "Trouve ta place sur la carte",
+    "find": "Trouve ta fiche",
+    "findProcess": "cherche par nom et ville, ouvre sa page, puis choisis « Revendiquer ou gérer la fiche ».",
+    "verifyStep": "Montre ton lien",
+    "verifyProcess": "Utilise l’une des options proposées : domaine de l’e-mail, lien reçu par e-mail ou code sur le site web. Elles dépendent de la fiche.",
+    "evidence": "Si ces options ne te conviennent pas, indique dans le formulaire un lien vers un justificatif officiel, explique ton rôle, puis choisis « Demander la vérification ». L’équipe d’administration l’examine avant d’ouvrir l’accès en modification.",
+    "manageStep": "Mets les informations à jour",
+    "claimNote": "Certaines demandes sont examinées par l’administration même après la vérification par e-mail ou site web. Suis la tienne dans « Mes fiches » ; une fois vérifiée, utilise « Modifier la fiche » pour mettre à jour les informations.",
+    "claimAction": "Trouver une fiche à revendiquer",
+    "signInClaim": "Connecte-toi pour revendiquer une fiche",
+    "myListings": "Mes fiches",
+    "claimHelp": "Aide pour revendiquer une fiche",
+    "registerTitle": "Enregistrer du nouveau",
+    "registerIntro": "Un nouveau lieu, une rencontre ou quelque chose que tu fabriques. Ajoute ses informations au guide pour qu’on le trouve.",
+    "chooseTypeStep": "Choisis ce que tu ajoutes",
+    "checkFirst": "Cherche d’abord dans le guide pour éviter les doublons.",
+    "types": "Types de nouvelles fiches",
+    "venue": "Lieu ou hébergement",
+    "organization": "Organisation",
+    "product": "Produit ou service",
+    "detailsStep": "Ajoute les informations utiles",
+    "details": "Choisis un type de proposition et remplis le formulaire : nom, description, lieu et coordonnées officielles. Pour un événement, ajoute les dates et, si possible, un lien vers la billetterie ou le site.",
+    "reviewStep": "Envoie-la en vérification",
+    "submit": "Relis tes informations et envoie-les à la modération. L’envoi n’entraîne ni publication immédiate ni confirmation que la fiche t’appartient.",
+    "signInRegister": "Connecte-toi pour ajouter quelque chose",
+    "photos": {
+      "gathering": "Des ami·es rient ensemble autour d’un jeu de société.",
+      "owners": "Deux personnes sourient ensemble derrière le comptoir d’un café."
+    }
+  },
+  "news": {
+    "podcastEpisode": "Épisode de podcast"
   }
 }
