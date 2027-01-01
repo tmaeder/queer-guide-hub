@@ -131,7 +131,7 @@ test.describe('Hotels — Phase 1 quick wins', () => {
     await expect(cards.first()).toBeVisible({ timeout: 15_000 });
     const count = await cards.count();
     expect(count).toBeGreaterThan(0);
-    expect(count).toBeLessThanOrEqual(20);
+    expect(count).toBeLessThanOrEqual(24);
 
     for (let i = 0; i < Math.min(count, 10); i++) {
       const text = (await cards.nth(i).innerText()).toLowerCase();

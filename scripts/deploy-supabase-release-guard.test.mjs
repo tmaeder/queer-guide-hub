@@ -18,7 +18,6 @@ import {
   deploymentPinMatches,
   fetchPinnedDeployment,
   REVIEWED_DOCUMENTARY,
-  REVIEWED_DEFERRED,
 } from './deploy-supabase-release-guard.mjs';
 
 const H = '99991798706662',
@@ -41,11 +40,7 @@ const held = file(
 );
 const a = file(old, 'ordinary', '1'.repeat(40)),
   b = file(high, 'ordinary', '2'.repeat(40));
-const row = (version, name = 'ordinary', digest = md5) => ({
-  version,
-  name,
-  digest,
-});
+const row = (version, name = 'ordinary', digest = md5) => ({ version, name, digest });
 const stable = [a, b],
   remote = [row(old), row(high)];
 const inv = inventory;
@@ -95,16 +90,12 @@ test('held variant prior audit marker blob reappears under arbitrary name', () =
   ));
 test('held slug under arbitrary version and changed blob', () =>
   reason(
-    {
-      current: inv([...stable, file(next, 'org_contact_crawl_and_email_sync', '4'.repeat(40))]),
-    },
+    { current: inv([...stable, file(next, 'org_contact_crawl_and_email_sync', '4'.repeat(40))]) },
     'held_execution_identity_present',
   ));
 test('held slug in remote under arbitrary version', () =>
   reason(
-    {
-      remote: ledger([...remote, row(next, 'org_contact_crawl_and_email_sync')], 3),
-    },
+    { remote: ledger([...remote, row(next, 'org_contact_crawl_and_email_sync')], 3) },
     'held_name_already_applied',
   ));
 test('held SQL under unrelated filename, changed audit marker', () =>
@@ -171,12 +162,7 @@ test('prior pending ordinary exact reviewed identity may proceed', () => {
     reviewed: {
       documentary: [],
       priorPending: [
-        {
-          ...f,
-          version: next,
-          scope: 'approved_prior_ordinary_no_schedule',
-          digest: md5,
-        },
+        { ...f, version: next, scope: 'approved_prior_ordinary_no_schedule', digest: md5 },
       ],
       compatibleEdges: [],
     },
@@ -207,18 +193,13 @@ for (const sql of [
 ])
   test('new coupled scheduler/network requires dedicated proof: ' + sql, () =>
     reason(
-      {
-        current: inv([...stable, file(next, 'other', '4'.repeat(40))]),
-        readPendingSql: () => sql,
-      },
+      { current: inv([...stable, file(next, 'other', '4'.repeat(40))]), readPendingSql: () => sql },
       'coupled_pending_requires_release_capability',
     ),
   );
 test('out of order ordinary pending fails closed', () =>
   reason(
-    {
-      current: inv([...stable, file('20260102000000', 'other', '4'.repeat(40))]),
-    },
+    { current: inv([...stable, file('20260102000000', 'other', '4'.repeat(40))]) },
     'out_of_order_pending',
   ));
 test('whole checkout remote-only drift retained even with no changed migration', () =>
@@ -283,12 +264,7 @@ for (const state of ['unchanged', 'applied'])
         artifact,
         pinVerified: true,
       }),
-      {
-        allowed: ['ordinary-edge'],
-        held: [],
-        retained: ['venue-contact-enrich'],
-        failRun: false,
-      },
+      { allowed: ['ordinary-edge'], held: [], retained: ['venue-contact-enrich'], failRun: false },
     ),
   );
 for (const state of ['blocked', 'failed', 'pending', 'unknown'])
@@ -300,12 +276,7 @@ for (const state of ['blocked', 'failed', 'pending', 'unknown'])
         artifact,
         pinVerified: true,
       }),
-      {
-        allowed: [],
-        held: ['ordinary-edge'],
-        retained: ['venue-contact-enrich'],
-        failRun: true,
-      },
+      { allowed: [], held: ['ordinary-edge'], retained: ['venue-contact-enrich'], failRun: true },
     ),
   );
 test('missing or mismatched live pin cannot make selected frozen target green', () =>
@@ -316,21 +287,11 @@ test('missing or mismatched live pin cannot make selected frozen target green', 
       artifact,
       pinVerified: false,
     }),
-    {
-      allowed: [],
-      held: ['venue-contact-enrich'],
-      retained: [],
-      failRun: true,
-    },
+    { allowed: [], held: ['venue-contact-enrich'], retained: [], failRun: true },
   ));
 test('persistent pin required even with no frozen target selected', () =>
   assert.equal(
-    planEdges({
-      targets: [],
-      schemaState: 'unchanged',
-      artifact,
-      pinVerified: false,
-    }).failRun,
+    planEdges({ targets: [], schemaState: 'unchanged', artifact, pinVerified: false }).failRun,
     true,
   ));
 test('exact independent compatible edge may deploy while run stays red', () => {
@@ -358,12 +319,7 @@ test('exact independent compatible edge may deploy while run stays red', () => {
       pinVerified: true,
       reviewed,
     }),
-    {
-      allowed: ['ordinary-edge'],
-      held: [],
-      retained: ['venue-contact-enrich'],
-      failRun: true,
-    },
+    { allowed: ['ordinary-edge'], held: [], retained: ['venue-contact-enrich'], failRun: true },
   );
 });
 test('stale transitive artifact proof cannot deploy', () =>
@@ -388,31 +344,17 @@ test('stale transitive artifact proof cannot deploy', () =>
   ));
 test('no raw caller proof flags, duplicate target or invalid target', () => {
   assert.throws(() =>
-    planEdges({
-      targets: ['ordinary-edge', 'ordinary-edge'],
-      artifact,
-      schemaState: 'applied',
-    }),
+    planEdges({ targets: ['ordinary-edge', 'ordinary-edge'], artifact, schemaState: 'applied' }),
   );
   assert.throws(() => planEdges({ targets: ['../../unsafe'], artifact, schemaState: 'applied' }));
 });
 test('empty clean edge set succeeds with pin, blocked empty remains red', () => {
   assert.equal(
-    planEdges({
-      targets: [],
-      artifact,
-      schemaState: 'unchanged',
-      pinVerified: true,
-    }).failRun,
+    planEdges({ targets: [], artifact, schemaState: 'unchanged', pinVerified: true }).failRun,
     false,
   );
   assert.equal(
-    planEdges({
-      targets: [],
-      artifact,
-      schemaState: 'blocked',
-      pinVerified: true,
-    }).failRun,
+    planEdges({ targets: [], artifact, schemaState: 'blocked', pinVerified: true }).failRun,
     true,
   );
 });
@@ -429,12 +371,7 @@ test('exact intended source closure (18 worker files plus lock) matches, no unkn
     plannedPinMatches(
       [
         ...pinnedEntries,
-        {
-          path: FROZEN_ABSENT_DESCRIPTORS[0],
-          blob,
-          type: 'blob',
-          mode: '100644',
-        },
+        { path: FROZEN_ABSENT_DESCRIPTORS[0], blob, type: 'blob', mode: '100644' },
       ],
       FROZEN_GLOBAL_CONFIG_DIGEST,
       true,
@@ -503,17 +440,12 @@ test('pin metadata GET only fixed slug/project, no body endpoint or fallback', a
     }),
   );
   await assert.rejects(
-    fetchPinnedDeployment('synthetic', 'xqeacpakadqfxjxjcewc', async () => ({
-      ok: false,
-    })),
+    fetchPinnedDeployment('synthetic', 'xqeacpakadqfxjxjcewc', async () => ({ ok: false })),
   );
   assert.equal(
     await fetchPinnedDeployment('synthetic', 'xqeacpakadqfxjxjcewc', async () => ({
       ok: true,
-      json: async () => ({
-        ...FROZEN_DEPLOYMENT,
-        version: FROZEN_DEPLOYMENT.version + 1,
-      }),
+      json: async () => ({ ...FROZEN_DEPLOYMENT, version: FROZEN_DEPLOYMENT.version + 1 }),
     })),
     false,
   );
@@ -561,7 +493,6 @@ const docRows = docs.map(({ version, path, digest }) =>
 );
 const docBase = {
   current: inv([a, ...docFiles]),
-  deferredArchives: new Map(REVIEWED_DEFERRED.map((f) => [f.archive, f.blob])),
   previous: inv([a]),
   successful: inv([a]),
   remote: ledger([row(old), ...docRows], docs.length + 1),
@@ -569,13 +500,9 @@ const docBase = {
     throw Error('documentary SQL must not be read as pending');
   },
 };
-test('actual mandatory 30-entry observed historical package passes exact original receipts, no pending execution', () => {
-  assert.equal(docs.length, 30);
-  assert.deepEqual(planMigrations(docBase), {
-    ok: true,
-    reason: 'aligned',
-    pending: [],
-  });
+test('actual mandatory 33-entry observed historical package passes exact original receipts, no pending execution', () => {
+  assert.equal(docs.length, 33);
+  assert.deepEqual(planMigrations(docBase), { ok: true, reason: 'aligned', pending: [] });
 });
 test('every missing native or local historical receipt fails closed including both absent', () => {
   for (let i = 0; i < docs.length; i++) {
@@ -586,10 +513,7 @@ test('every missing native or local historical receipt fails closed including bo
       'documentary_receipt_missing_or_mismatch',
     );
     assert.equal(
-      planMigrations({
-        ...docBase,
-        remote: ledger([row(old), ...r], docs.length),
-      }).reason,
+      planMigrations({ ...docBase, remote: ledger([row(old), ...r], docs.length) }).reason,
       'documentary_receipt_missing_or_mismatch',
     );
     assert.equal(
@@ -607,18 +531,11 @@ test('every historical local blob and native digest mismatch fails closed even i
     const f = docFiles.map((x, j) => (j === i ? { ...x, blob: '8'.repeat(40) } : x));
     const r = docRows.map((x, j) => (j === i ? { ...x, digest: '8'.repeat(32) } : x));
     assert.equal(
-      planMigrations({
-        ...docBase,
-        current: inv([a, ...f]),
-        previous: inv([a, ...f]),
-      }).reason,
+      planMigrations({ ...docBase, current: inv([a, ...f]), previous: inv([a, ...f]) }).reason,
       'documentary_receipt_missing_or_mismatch',
     );
     assert.equal(
-      planMigrations({
-        ...docBase,
-        remote: ledger([row(old), ...r], docs.length + 1),
-      }).reason,
+      planMigrations({ ...docBase, remote: ledger([row(old), ...r], docs.length + 1) }).reason,
       'documentary_receipt_missing_or_mismatch',
     );
   }
@@ -629,11 +546,7 @@ test('additional unreviewed remote historical identity cannot slip into approved
   const rr = ledger([row(old), ...docRows, extraRow], docs.length + 2);
   assert.equal(planMigrations({ ...docBase, remote: rr }).reason, 'remote_only_migration');
   assert.equal(
-    planMigrations({
-      ...docBase,
-      remote: rr,
-      current: inv([a, ...docFiles, extra]),
-    }).reason,
+    planMigrations({ ...docBase, remote: rr, current: inv([a, ...docFiles, extra]) }).reason,
     'new_historical_receipt_unverified',
   );
 });
@@ -683,7 +596,7 @@ function step(name) {
     out.push(lines[j].slice(10));
   return out.join('\n');
 }
-function fixture(fn, withDeferral = false) {
+function fixture(fn) {
   const dir = mkdtempSync(join(tmpdir(), 'qg-release-guard-'));
   const env = {
     PATH: process.env.PATH,
@@ -716,9 +629,7 @@ function fixture(fn, withDeferral = false) {
   try {
     env.PATH = join(dir, 'bin') + ':' + env.PATH;
     const realGit = execFileSync('which', ['git'], { encoding: 'utf8' }).trim();
-    const realPython = execFileSync('which', ['python3'], {
-      encoding: 'utf8',
-    }).trim();
+    const realPython = execFileSync('which', ['python3'], { encoding: 'utf8' }).trim();
     // Synthetic exact source metadata ONLY for the pin observer; normal
     // migration inventory, git commits/diff and actual shell selection are real.
     write(
@@ -773,7 +684,6 @@ globalThis.fetch=async(url,init)=>{
  }
  if(url!=='https://api.supabase.com/v1/projects/xqeacpakadqfxjxjcewc/database/query'||init.method!=='POST') throw Error('unexpected network');
  const rows=[{version:'20260101000000',name:'ordinary',digest:'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'}];
- if(process.env.MOCK_DEFERRED_APPLIED==='true') rows.push({version:'99991798798060',name:'event_emails_triggers',digest:'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'});
  if(process.env.MOCK_DRIFT==='true') rows.push({version:'20260102000000',name:'missing',digest:'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'});
  if(fs.existsSync(process.env.RUNNER_TEMP+'/mock-applied')) rows.push({version:'99991798706664',name:'new',digest:'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'});
  return {ok:true,json:async()=>[{count:rows.length,migrations:rows}]};
@@ -788,9 +698,6 @@ globalThis.fetch=async(url,init)=>{
     ))
       write(path, 'export const osmFrozen = true;\n');
     write('supabase/migrations/20260101000000_ordinary.sql', 'select 1;\n');
-    const def = REVIEWED_DEFERRED[0];
-    const deferredBytes = readFileSync(join(repo, def.archive));
-    if (withDeferral) write(def.path, deferredBytes);
     mkdirSync(join(dir, 'scripts'), { recursive: true });
     // This miniature fabricated ledger intentionally contains no historical
     // package. Substitute ONLY the static table binding in its disposable
@@ -801,11 +708,7 @@ globalThis.fetch=async(url,init)=>{
     assert.equal(source.split(binding).length, 2);
     write(
       'scripts/deploy-supabase-release-guard.mjs',
-      withDeferral
-        ? source.replace(binding, 'documentary: Object.freeze([]),')
-        : source
-            .replace(binding, 'documentary: Object.freeze([]),')
-            .replace('deferred: REVIEWED_DEFERRED,', 'deferred: Object.freeze([]),'),
+      source.replace(binding, 'documentary: Object.freeze([]),'),
     );
     copyFileSync(
       join(repo, 'scripts/supabase-function-config-changes.py'),
@@ -815,10 +718,6 @@ globalThis.fetch=async(url,init)=>{
     git('add', '.');
     git('commit', '-qm', 'synthetic base');
     env.DIFF_BASE = git('rev-parse', 'HEAD');
-    if (withDeferral) {
-      rmSync(join(dir, def.path));
-      write(def.archive, deferredBytes);
-    }
     write('supabase/functions/ordinary-edge/index.ts', 'export const x = 2;\n');
     const commit = () => {
       git('add', 'supabase');
@@ -905,12 +804,7 @@ test('aligned history, pinned worker retention not deployment', () => {
       artifact,
       pinVerified: true,
     }),
-    {
-      allowed: [],
-      held: [],
-      retained: ['venue-contact-enrich'],
-      failRun: false,
-    },
+    { allowed: [], held: [], retained: ['venue-contact-enrich'], failRun: false },
   );
 });
 test('actual ordinary clean release with frozen not selected advances normal baseline, pin remains', () =>
@@ -927,10 +821,7 @@ for (const flag of ['MOCK_PIN_MISMATCH', 'MOCK_PIN_UNAVAILABLE', 'MOCK_PIN_SOURC
     fixture(({ commit, guard, run, actions }) => {
       commit();
       assert.equal(guard('preflight', { [flag]: 'true' }), 'blocked');
-      run('Deploy changed edge functions', {
-        REDEPLOY_ALL: 'true',
-        [flag]: 'true',
-      });
+      run('Deploy changed edge functions', { REDEPLOY_ALL: 'true', [flag]: 'true' });
       assert.equal(actions(), '');
       assert.throws(() => guard('final', { [flag]: 'true' }));
     }),
@@ -984,10 +875,7 @@ const firstRenamed = file(
 );
 test('prior applied or pending migration identities are never deleted after external execution', () => {
   reason(
-    {
-      previous: inv([...stable, secondHeld, firstRenamed]),
-      successful: inv([a, held]),
-    },
+    { previous: inv([...stable, secondHeld, firstRenamed]), successful: inv([a, held]) },
     'base_migration_identity_changed',
   );
 });
@@ -1006,9 +894,7 @@ test('second migration cannot be deleted with altered body or renamed path', () 
 test('new second migration cannot be present or applied after deferral', () => {
   reason({ current: inv([...stable, secondHeld]) }, 'held_execution_identity_present');
   reason(
-    {
-      remote: ledger([...remote, row('99991798707761', 'venue_email_payload_backfill')], 3),
-    },
+    { remote: ledger([...remote, row('99991798707761', 'venue_email_payload_backfill')], 3) },
     'held_version_already_applied',
   );
   reason(
@@ -1016,9 +902,7 @@ test('new second migration cannot be present or applied after deferral', () => {
     'held_execution_identity_present',
   );
   reason(
-    {
-      current: inv([...stable, file(next, 'venue_email_payload_backfill', '3'.repeat(40))]),
-    },
+    { current: inv([...stable, file(next, 'venue_email_payload_backfill', '3'.repeat(40))]) },
     'held_execution_identity_present',
   );
 });
@@ -1081,10 +965,7 @@ for (const flag of ['MOCK_OSM_SOURCE_FAIL', 'MOCK_OSM_UNAVAILABLE', 'MOCK_OSM_MI
     fixture(({ commit, guard, run, actions }) => {
       commit();
       assert.equal(guard('preflight', { [flag]: 'true' }), 'blocked');
-      run('Deploy changed edge functions', {
-        REDEPLOY_ALL: 'true',
-        [flag]: 'true',
-      });
+      run('Deploy changed edge functions', { REDEPLOY_ALL: 'true', [flag]: 'true' });
       assert.equal(actions(), '');
       assert.throws(() => guard('final', { [flag]: 'true' }));
     }),
@@ -1096,10 +977,7 @@ test('all eight externally applied originals retained but none may become a pend
   for (const receipt of applied) {
     const without = docRows.filter((x) => x.version !== receipt.version);
     assert.equal(
-      planMigrations({
-        ...docBase,
-        remote: ledger([row(old), ...without], docs.length),
-      }).ok,
+      planMigrations({ ...docBase, remote: ledger([row(old), ...without], docs.length) }).ok,
       false,
     );
     assert.equal(
@@ -1111,6 +989,22 @@ test('all eight externally applied originals retained but none may become a pend
     );
   }
 });
+test('reviewed location migrations cannot be replayed under another version', () => {
+  const locations = docs.filter((r) => r.version.startsWith('20270101'));
+  assert.equal(locations.length, 9);
+  for (const { blob } of locations) {
+    const copy = file('99991798810001', 'unexpected_replay', blob);
+    assert.equal(
+      planMigrations({
+        ...docBase,
+        current: inv([a, ...docFiles, copy]),
+        readPendingSql: () => 'select 1;',
+      }).reason,
+      'held_execution_identity_present',
+    );
+  }
+});
+
 test('known applied protected blob copied under new identity is blocked', () => {
   const candidate = file(
     '99991798716831',
@@ -1127,124 +1021,54 @@ test('known applied protected blob copied under new identity is blocked', () => 
   );
 });
 
-test('exact deferred original is accepted only absent from active and native, archived without replay', () => {
-  const def = REVIEWED_DEFERRED[0];
-  const previous = inv([a, ...docFiles, def]);
-  const ctx = { ...docBase, previous, successful: previous };
-  const result = planMigrations(ctx);
-  assert.deepEqual(result, { ok: true, reason: 'aligned', pending: [] });
-  assert.equal(planMigrations({ ...ctx, deferredArchives: new Map() }).ok, false);
-  assert.equal(
-    planMigrations({ ...ctx, deferredArchives: new Map([[def.archive, blob]]) }).ok,
-    false,
-  );
-  assert.equal(planMigrations({ ...ctx, current: inv([a, ...docFiles, def]) }).ok, false);
-  assert.equal(
-    planMigrations({
-      ...ctx,
-      remote: ledger(
-        [row(old), ...docRows, row(def.version, 'event_emails_triggers')],
-        docs.length + 2,
-      ),
-    }).ok,
-    false,
-  );
-  assert.equal(
-    planMigrations({
-      ...ctx,
-      previous: inv([a, ...docFiles, { ...def, blob }]),
-    }).ok,
-    false,
-  );
-  assert.equal(
-    planMigrations({
-      ...ctx,
-      current: inv([a, ...docFiles, file('99991798810000', 'recreated', def.blob)]),
-    }).ok,
-    false,
-  );
-  assert.equal(
-    planMigrations({
-      ...ctx,
-      current: inv([a, ...docFiles, file('99991798810000', 'recreated', blob)]),
-      readPendingSql: () =>
-        'create function refresh_event_emails_for() returns void language sql as $$select 1$$;',
-    }).ok,
-    false,
-  );
+test('only the original unscheduled event email migration may advance from main', () => {
+  const version = '99991798798060';
+  const path = 'supabase/migrations/99991798798060_event_emails_triggers.sql';
+  const sql = readFileSync(path, 'utf8');
+  const blob = createHash('sha1')
+    .update('blob ' + Buffer.byteLength(sql) + '\0' + sql)
+    .digest('hex');
+  const decide = (id, text) => {
+    const current = inv([...docFiles, a, { path, blob: id }]);
+    return planMigrations({ ...docBase, current, previous: current, readPendingSql: () => text });
+  };
+  assert.deepEqual(decide(blob, sql).pending, [version]);
+  assert.equal(decide('8'.repeat(40), sql).ok, false);
+  assert.equal(decide(blob, sql + '\nselect cron.schedule(').ok, false);
 });
-test('actual shell release retains exact inert archive, never executes deferred source', () =>
-  fixture(({ commit, guard, run, actions }) => {
-    commit();
-    assert.equal(guard('preflight'), 'unchanged');
-    run('Deploy changed edge functions');
-    assert.equal(actions(), 'deploy ordinary-edge\n');
-    assert.equal(guard('final'), '');
-  }, true));
-test('actual shell release blocks if deferred migration appears natively', () =>
-  fixture(({ commit, guard, run, actions }) => {
-    commit();
-    assert.equal(guard('preflight', { MOCK_DEFERRED_APPLIED: 'true' }), 'blocked');
-    run('Deploy changed edge functions', { MOCK_DEFERRED_APPLIED: 'true' });
-    assert.equal(actions(), '');
-    assert.throws(() => guard('final', { MOCK_DEFERRED_APPLIED: 'true' }));
-  }, true));
-test('actual guard fails closed on altered or missing deferred archive', () =>
-  fixture(({ write, commit, guard, actions }) => {
-    const def = REVIEWED_DEFERRED[0];
-    write(def.archive, 'select 1;\n');
-    commit();
-    assert.throws(() => guard('preflight'));
-    assert.equal(actions(), '');
-  }, true));
 
-test('new exact documentary originals cannot be copied under another execution identity', () => {
-  for (const receipt of docs.filter((r) =>
-    [
-      '99991798781001',
-      '99991798781002',
-      '20270101113019',
-      '20270101114119',
-      '20270101122334',
-      '20270101124236',
-      '20270101125004',
-      '20270101125222',
-    ].includes(r.version),
-  )) {
-    const renamed = file('99991798810001', 'unexpected_replay', receipt.blob);
+test('release only the four intact main migrations, in version order', () => {
+  const paths = [
+    '99991798798060_event_emails_triggers',
+    '99991798799706_venue_memorials_to_landmarks',
+    '99991798803813_landmark_memorial_descriptions',
+    '99991798804925_landmarks_wikipedia_lgbtq_memorials',
+  ].map((name) => 'supabase/migrations/' + name + '.sql');
+  const files = paths.map((path) => {
+    const sql = readFileSync(path);
+    const blob = createHash('sha1')
+      .update('blob ' + sql.length + '\0')
+      .update(sql)
+      .digest('hex');
+    return { path, blob };
+  });
+  const check = (changed) => {
+    const current = inv([...docFiles, a, ...changed]);
+    return planMigrations({
+      ...docBase,
+      current,
+      previous: current,
+      readPendingSql: (f) => readFileSync(f.path, 'utf8'),
+    });
+  };
+  assert.deepEqual(
+    check(files).pending,
+    paths.map((p) => p.split('/').at(-1).slice(0, 14)),
+  );
+  for (const file of files) {
     assert.equal(
-      planMigrations({
-        ...docBase,
-        current: inv([a, ...docFiles, renamed]),
-        readPendingSql: () => 'select 1;',
-      }).reason,
-      'held_execution_identity_present',
+      check(files.map((f) => (f === file ? { ...f, blob: 'e'.repeat(40) } : f))).ok,
+      false,
     );
   }
 });
-
-test('native appearance of the deferred original after preflight holds deployment', () =>
-  fixture(({ commit, guard, run, actions }) => {
-    commit();
-    assert.equal(guard('preflight'), 'unchanged');
-    run('Deploy changed edge functions', { MOCK_DEFERRED_APPLIED: 'true' });
-    assert.equal(actions(), '');
-    assert.throws(() => guard('final', { MOCK_DEFERRED_APPLIED: 'true' }));
-  }, true));
-
-test('missing committed inert archive cannot pass the actual CLI', () =>
-  fixture(({ dir, commit, guard, actions }) => {
-    rmSync(join(dir, REVIEWED_DEFERRED[0].archive));
-    commit();
-    assert.throws(() => guard('preflight'));
-    assert.equal(actions(), '');
-  }, true));
-
-test('modified archive after a clean checkout is rejected before deployment', () =>
-  fixture(({ write, commit, guard, actions }) => {
-    commit();
-    assert.equal(guard('preflight'), 'unchanged');
-    write(REVIEWED_DEFERRED[0].archive, 'select 1;\n');
-    assert.throws(() => guard('filter'));
-    assert.equal(actions(), '');
-  }, true));

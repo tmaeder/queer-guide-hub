@@ -75,13 +75,27 @@ export interface PlaceDetailRow {
   latitude: number | null;
   longitude: number | null;
   safety_gated: boolean;
+  city_id: string | null;
   geo_landmark_profiles: {
     landmark_kind: string;
     address: string | null;
     website: string | null;
     accessibility_notes: string | null;
     tags: string[] | null;
+    closure_status: string | null;
+    opened_on: string | null;
+    opened_on_precision: string | null;
+    closed_on: string | null;
+    closed_on_precision: string | null;
   } | null;
+}
+
+export interface LandmarkNearbyVenue {
+  id: string;
+  name: string;
+  slug: string;
+  category: string | null;
+  distanceM: number;
 }
 
 export interface GeoIntegrityViolation {
@@ -144,16 +158,91 @@ export function usePlaceDetail(slug: string | undefined) {
       const { data, error } = await supabase
         .from('geo_places')
         .select(
-          'id, name, slug, description, image_url, latitude, longitude, safety_gated, geo_landmark_profiles!inner(landmark_kind, address, website, accessibility_notes, tags)',
+          'id, name, slug, description, image_url, latitude, longitude, safety_gated, city_id, geo_landmark_profiles!inner(landmark_kind, address, website, accessibility_notes, tags, closure_status, opened_on, opened_on_precision, closed_on, closed_on_precision)',
         )
         .eq('place_type', 'landmark')
         .eq('slug', slug!)
+        // Unreviewed landmarks are kept out of search and the sitemap; the
+        // detail page must not publish them either.
+        .eq('geo_landmark_profiles.needs_review', false)
         .is('duplicate_of_id', null)
         .maybeSingle();
       if (error) throw error;
       return data ? unwrapProfile<PlaceDetailRow>(data as Record<string, unknown>) : null;
     },
   });
+}
+
+const NEARBY_RADIUS_M = 1500;
+
+function distanceM(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const r = 6371000;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+  return 2 * r * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+/**
+ * Venues within walking distance of a landmark, nearest first. A bounding box
+ * keeps the read small; venue RLS hides safety-gated rows from anon.
+ */
+export function useLandmarkNearbyVenues(
+  lat: number | null | undefined,
+  lng: number | null | undefined,
+) {
+  const hasPoint = lat != null && lng != null && Number.isFinite(lat) && Number.isFinite(lng);
+  return useQuery({
+    queryKey: ['landmark-nearby-venues', lat, lng],
+    enabled: hasPoint,
+    queryFn: async (): Promise<LandmarkNearbyVenue[]> => {
+      const dLat = NEARBY_RADIUS_M / 111_000;
+      const dLng = dLat / Math.max(0.2, Math.cos(((lat as number) * Math.PI) / 180));
+      const { data, error } = await supabase
+        .from('venues')
+        .select('id, name, slug, category, latitude, longitude')
+        .gte('latitude', (lat as number) - dLat)
+        .lte('latitude', (lat as number) + dLat)
+        .gte('longitude', (lng as number) - dLng)
+        .lte('longitude', (lng as number) + dLng)
+        .is('duplicate_of_id', null)
+        .is('closed_at', null)
+        .neq('review_status', 'archived')
+        .not('slug', 'is', null)
+        .limit(200);
+      if (error) throw error;
+      return rankLandmarkNearby(lat as number, lng as number, data ?? []);
+    },
+  });
+}
+
+/** Pure: keep rows inside the radius, nearest first, at most six. */
+export function rankLandmarkNearby(
+  lat: number,
+  lng: number,
+  rows: Array<{
+    id: string;
+    name: string;
+    slug: string | null;
+    category: string | null;
+    latitude: number | null;
+    longitude: number | null;
+  }>,
+): LandmarkNearbyVenue[] {
+  return rows
+    .filter((v) => v.slug && v.latitude != null && v.longitude != null)
+    .map((v) => ({
+      id: v.id,
+      name: v.name,
+      slug: v.slug as string,
+      category: v.category,
+      distanceM: distanceM(lat, lng, Number(v.latitude), Number(v.longitude)),
+    }))
+    .filter((v) => v.distanceM <= NEARBY_RADIUS_M)
+    .sort((a, b) => a.distanceM - b.distanceM)
+    .slice(0, 6);
 }
 
 /** Ancestor chain (root first) for any geo node. */
@@ -327,7 +416,9 @@ export function useCityResolveQueue() {
     queryFn: async (): Promise<CityResolveQueueRow[]> => {
       const { data, error } = await supabase
         .from('city_resolve_queue')
-        .select('id, raw_name, birth_place, requester, state, last_error, attempts, updated_at, candidates')
+        .select(
+          'id, raw_name, birth_place, requester, state, last_error, attempts, updated_at, candidates',
+        )
         .in('state', ['pending', 'data_unavailable'])
         .order('updated_at', { ascending: false })
         .limit(200);

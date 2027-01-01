@@ -48,3 +48,34 @@ export function landmarkIsUseful(p: LandmarkContentInput): boolean {
 export function landmarkHasOverview(p: LandmarkContentInput): boolean {
   return filled(p.website) || filled(p.accessibility_notes) || hasCoordinates(p);
 }
+
+/**
+ * A partial date as the record knows it: `1993`, `June 2016`, `1990s`, or a
+ * full date. Precision is stored beside the date because most landmark dates
+ * are known only to the year; printing 1 January would invent a day.
+ */
+export function formatLandmarkDate(
+  iso: string | null | undefined,
+  precision: string | null | undefined,
+  locale?: string,
+): string | null {
+  if (!iso) return null;
+  const d = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return null;
+  const year = d.getUTCFullYear();
+  switch (precision) {
+    case 'decade':
+      return `${Math.floor(year / 10) * 10}s`;
+    case 'year':
+      return String(year);
+    case 'month':
+      return d.toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    default:
+      return d.toLocaleDateString(locale, {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      });
+  }
+}

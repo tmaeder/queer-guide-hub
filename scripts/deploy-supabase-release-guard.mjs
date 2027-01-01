@@ -20,7 +20,6 @@ const HOLD_NAMES = new Set([
   'venue_email_payload_backfill',
   'entity_email_column_lockdown',
   'email_backfill_gated_and_freemail',
-  'event_emails_triggers',
 ]);
 const HOLD_VERSIONS = new Set([
   '99991798706662',
@@ -29,7 +28,6 @@ const HOLD_VERSIONS = new Set([
   '99991798707761',
   '99991798713605',
   '99991798716184',
-  '99991798798060',
 ]);
 const HOLD_BLOBS = new Set([
   '04afc5a59065a5ec36bd842b0906dcccde27b594',
@@ -37,15 +35,15 @@ const HOLD_BLOBS = new Set([
   '6d2cd6c3d875502917acfd3cbf3f3ad419b1af05',
   '332e8b4ec526f30676fe0f1b843e3392aa643420',
   '4cf2ae301acf5f6ffe3b0456d4ff8d614e756569',
-  '7303d77bcdad4c79ecfb432fc2b29889575dedba',
-  '0b14e24ff5575b6dea07fb8a87d313e89ee7fa1c',
-  '06724acc4a0134555ff3d2f8785a2cccf8f4db82',
+  '3ff512a7ea523e2b18174dcea18ddeed5eac8011',
+  'edc9e45f2ba6ace3317455fd27461b7faeecf4e5',
   '13ca4a6e9d92a74450af9523cbf066dbab4c120b',
   'e97a4ff9167d41daa9ffcbbaa8429826cc044ee4',
   '6269d3271dc7a17a5e099f43eaa0a9b36c090bfe',
   '07f3136e49579e5b50d2480941f38602472f0cc9',
   '5f1392ebc1ac27f4d46b4f3ea74dd4db6b833928',
   '8d395b47ea1e1182c4665a503d17ff253aa5effa',
+  '00715b91db4556abd953beb0a13099bf87b64e23',
 ]);
 const FROZEN_TARGETS = new Set(['venue-contact-enrich', 'source-osm-venue']);
 // Intentional retention proposal for current externally deployed workers; no endorsement of the source behavior. These are independently observed
@@ -294,42 +292,6 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     digest: '527b9fccd3ed69c69e2e0b3a5e31447f',
   },
   {
-    version: '20270101113019',
-    path: 'supabase/migrations/20270101113019_protect_reviewed_miches_links.sql',
-    blob: '13ca4a6e9d92a74450af9523cbf066dbab4c120b',
-    digest: '1a8914158dc01eb584e1c2d751ec5afc',
-  },
-  {
-    version: '20270101114119',
-    path: 'supabase/migrations/20270101114119_preserve_verified_event_country.sql',
-    blob: 'e97a4ff9167d41daa9ffcbbaa8429826cc044ee4',
-    digest: '04111a8a4f5ae6e6d6e3c83d2c9ba4a2',
-  },
-  {
-    version: '20270101122334',
-    path: 'supabase/migrations/20270101122334_preserve_reviewed_public_restrooms.sql',
-    blob: '6269d3271dc7a17a5e099f43eaa0a9b36c090bfe',
-    digest: 'b8af8cd261406c83a1cdd97423502e6a',
-  },
-  {
-    version: '20270101124236',
-    path: 'supabase/migrations/20270101124236_preserve_reviewed_public_city_links.sql',
-    blob: '07f3136e49579e5b50d2480941f38602472f0cc9',
-    digest: '15f11144842c706a0f752bab1629e7cd',
-  },
-  {
-    version: '20270101125004',
-    path: 'supabase/migrations/20270101125004_extend_verified_public_city_sources.sql',
-    blob: '5f1392ebc1ac27f4d46b4f3ea74dd4db6b833928',
-    digest: 'ab55daf7e17c25c3c61fea97ff4863ab',
-  },
-  {
-    version: '20270101125222',
-    path: 'supabase/migrations/20270101125222_restore_reviewed_restroom_place_id.sql',
-    blob: '8d395b47ea1e1182c4665a503d17ff253aa5effa',
-    digest: '263abce5ec54c8afd843384e05bf6101',
-  },
-  {
     version: '99991798680531',
     path: 'supabase/migrations/99991798680531_cms_source_discovery.sql',
     blob: '32edf7624a8c8ae94b518c88789a296280f55dce',
@@ -389,21 +351,95 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     blob: '06724acc4a0134555ff3d2f8785a2cccf8f4db82',
     digest: 'e8d15876ca11a3efad4bc43629fe27e2',
   },
+  {
+    version: '20270101113019',
+    path: 'supabase/migrations/20270101113019_protect_reviewed_miches_links.sql',
+    blob: '13ca4a6e9d92a74450af9523cbf066dbab4c120b',
+    digest: '1a8914158dc01eb584e1c2d751ec5afc',
+  },
+  {
+    version: '20270101114119',
+    path: 'supabase/migrations/20270101114119_preserve_verified_event_country.sql',
+    blob: 'e97a4ff9167d41daa9ffcbbaa8429826cc044ee4',
+    digest: '04111a8a4f5ae6e6d6e3c83d2c9ba4a2',
+  },
+  {
+    version: '20270101122334',
+    path: 'supabase/migrations/20270101122334_preserve_reviewed_public_restrooms.sql',
+    blob: '6269d3271dc7a17a5e099f43eaa0a9b36c090bfe',
+    digest: 'b8af8cd261406c83a1cdd97423502e6a',
+  },
+  {
+    version: '20270101124236',
+    path: 'supabase/migrations/20270101124236_preserve_reviewed_public_city_links.sql',
+    blob: '07f3136e49579e5b50d2480941f38602472f0cc9',
+    digest: '15f11144842c706a0f752bab1629e7cd',
+  },
+  {
+    version: '20270101125004',
+    path: 'supabase/migrations/20270101125004_extend_verified_public_city_sources.sql',
+    blob: '5f1392ebc1ac27f4d46b4f3ea74dd4db6b833928',
+    digest: 'ab55daf7e17c25c3c61fea97ff4863ab',
+  },
+  {
+    version: '20270101125222',
+    path: 'supabase/migrations/20270101125222_restore_reviewed_restroom_place_id.sql',
+    blob: '8d395b47ea1e1182c4665a503d17ff253aa5effa',
+    digest: '263abce5ec54c8afd843384e05bf6101',
+  },
+  {
+    version: '20270101133145',
+    path: 'supabase/migrations/20270101133145_prevent_archived_partial_coordinate_replays.sql',
+    blob: '00715b91db4556abd953beb0a13099bf87b64e23',
+    digest: '8fda57b067f2ff2c725b74976397baca',
+  },
+  {
+    version: '20270101134126',
+    path: 'supabase/migrations/20270101134126_preserve_verified_locality_corrections.sql',
+    blob: '3ff512a7ea523e2b18174dcea18ddeed5eac8011',
+    digest: 'ea2822973bffcf4af1fa5b584d82a740',
+  },
+  {
+    version: '20270101134331',
+    path: 'supabase/migrations/20270101134331_protect_verified_ensemble_locality.sql',
+    blob: 'edc9e45f2ba6ace3317455fd27461b7faeecf4e5',
+    digest: '4d22550d053037181598e5eae7619cf7',
+  },
 ]);
-export const REVIEWED_DEFERRED = Object.freeze([
-  Object.freeze({
-    version: '99991798798060',
-    path: PREFIX + '99991798798060_event_emails_triggers.sql',
-    archive: 'supabase/deferred-migrations/99991798798060_event_emails_triggers.sql.disabled',
-    blob: '7303d77bcdad4c79ecfb432fc2b29889575dedba',
-  }),
-]);
-// No prospective/coupled/compatible exceptions approved. Never accept
+// No scheduled writer or compatible edge exceptions approved. Never accept
 // caller-provided proof/authorization flags.
 const REVIEWED = Object.freeze({
   documentary: REVIEWED_DOCUMENTARY,
-  deferred: REVIEWED_DEFERRED,
-  priorPending: Object.freeze([]),
+  priorPending: Object.freeze([
+    {
+      version: '99991798798060',
+      path: 'supabase/migrations/99991798798060_event_emails_triggers.sql',
+      blob: '7303d77bcdad4c79ecfb432fc2b29889575dedba',
+      digest: 'fa9767ab832a4f79fcac34ddbfeca9a1',
+      scope: 'approved_prior_ordinary_no_schedule',
+    },
+    {
+      version: '99991798799706',
+      path: 'supabase/migrations/99991798799706_venue_memorials_to_landmarks.sql',
+      blob: 'ddf28abf6abf16181800d8de71528c592bdb4c1a',
+      digest: 'a3d458a63628aeb2d555a3f7329d2bb0',
+      scope: 'approved_prior_ordinary_no_schedule',
+    },
+    {
+      version: '99991798803813',
+      path: 'supabase/migrations/99991798803813_landmark_memorial_descriptions.sql',
+      blob: '6c5d71c86bfd79f19133c527d210697229abdb84',
+      digest: 'a1daec3efd3370d40bc34e8714c968af',
+      scope: 'approved_prior_ordinary_no_schedule',
+    },
+    {
+      version: '99991798804925',
+      path: 'supabase/migrations/99991798804925_landmarks_wikipedia_lgbtq_memorials.sql',
+      blob: '9535226ca435eb7a7bc1b67979d64be0d0cc04eb',
+      digest: '18c464f00d336abd0ded878dc2be1066',
+      scope: 'approved_prior_ordinary_no_schedule',
+    },
+  ]),
   compatibleEdges: Object.freeze([]),
 });
 const SHA256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -455,10 +491,6 @@ export function heldSql(sql) {
     s.includes('venue-contact-enrich') ||
     [...HOLD_NAMES].some((name) => s.includes(name)) ||
     s.includes('venue_contact_enrich') ||
-    s.includes('refresh_event_emails_for') ||
-    s.includes('event_emails_from_event') ||
-    s.includes('event_emails_from_venue') ||
-    s.includes('event_emails_from_organization') ||
     (s.includes('venue_sources') && /\bset\s+email\s*=/.test(s)) ||
     (s.includes('primary_venue_id') &&
       s.includes('organizations') &&
@@ -483,7 +515,6 @@ export function planMigrations({
   successful,
   remote,
   readPendingSql,
-  deferredArchives = new Map(),
   reviewed = REVIEWED,
 }) {
   if (![current, previous, successful, remote].every((m) => m instanceof Map))
@@ -510,25 +541,6 @@ export function planMigrations({
       return bad('documentary_receipt_missing_or_mismatch');
     docSeen.add(receipt.version);
   }
-  // Defer only the exact unpublished migration with byte-identical inert
-  // archive proof. Never treat a native receipt as safe historical deferral.
-  const deferrals = reviewed.deferred ?? [];
-  if (!Array.isArray(deferrals) || !(deferredArchives instanceof Map))
-    return bad('deferred_inventory_unknown');
-  const deferred = new Map();
-  for (const receipt of deferrals) {
-    if (
-      deferred.has(receipt.version) ||
-      !HOLD_VERSIONS.has(receipt.version) ||
-      !HOLD_BLOBS.has(receipt.blob) ||
-      !receipt.path.startsWith(PREFIX + receipt.version + '_') ||
-      current.has(receipt.version) ||
-      remote.has(receipt.version) ||
-      deferredArchives.get(receipt.archive) !== receipt.blob
-    )
-      return bad('deferred_original_present_applied_or_unverified');
-    deferred.set(receipt.version, receipt);
-  }
   for (const version of HOLD_VERSIONS)
     if (remote.has(version) && !exactHistorical(version))
       return bad('held_version_already_applied');
@@ -545,7 +557,6 @@ export function planMigrations({
     for (const f of prior.values()) {
       const next = current.get(f.version);
       if (exact(next, f)) continue;
-      if (!next && exact(f, deferred.get(f.version))) continue;
       return bad('base_migration_identity_changed');
     }
   }
@@ -648,12 +659,7 @@ export function planEdges({
       allowed.push(target);
     else held.push(target);
   }
-  return {
-    allowed,
-    held,
-    retained,
-    failRun: !clean || held.length > 0 || pinVerified !== true,
-  };
+  return { allowed, held, retained, failRun: !clean || held.length > 0 || pinVerified !== true };
 }
 
 const git = (args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
@@ -704,10 +710,7 @@ function verifyPlannedPin(head, slug) {
   const py =
     "import sys,tomllib,json,hashlib; c=tomllib.loads(sys.stdin.read()); f=c.pop('functions',{}); slug=sys.argv[1]; valid=(f.get(slug)=={'verify_jwt':False}) if slug=='source-osm-venue' else slug not in f; print(json.dumps([hashlib.sha256(json.dumps(c,sort_keys=True,separators=(',',':')).encode()).hexdigest(),valid]))";
   const [digest, matches] = JSON.parse(
-    execFileSync('python3', ['-c', py, slug], {
-      input: config,
-      encoding: 'utf8',
-    }),
+    execFileSync('python3', ['-c', py, slug], { input: config, encoding: 'utf8' }),
   );
   return plannedPinMatches(entries, digest, matches, slug);
 }
@@ -764,10 +767,7 @@ export async function fetchLedger(token, project, fetcher = fetch) {
     throw new Error('ledger authority unavailable');
   const res = await fetcher('https://api.supabase.com/v1/projects/' + project + '/database/query', {
     method: 'POST',
-    headers: {
-      Authorization: 'Bearer ' + token,
-      'Content-Type': 'application/json',
-    },
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
     body: JSON.stringify({ query: LEDGER_QUERY }),
     signal: AbortSignal.timeout(30000),
     redirect: 'error',
@@ -788,7 +788,6 @@ function currentContext() {
       'HEAD',
       '--',
       'supabase/migrations',
-      'supabase/deferred-migrations',
       'supabase/functions',
       'supabase/config.toml',
       'deno.json',
@@ -825,28 +824,7 @@ function currentContext() {
       .digest('hex');
     if (blob !== e.blob) throw new Error('migration checkout differs from committed tree');
   }
-  const deferredArchives = new Map();
-  for (const receipt of REVIEWED.deferred) {
-    const rows = gitEntries(head, [receipt.archive]);
-    const entry = rows.length === 1 ? rows[0] : null;
-    if (
-      !entry ||
-      entry.path !== receipt.archive ||
-      entry.type !== 'blob' ||
-      entry.mode !== '100644' ||
-      entry.blob !== receipt.blob ||
-      !lstatSync(receipt.archive).isFile()
-    )
-      throw new Error('deferred original archive unverified');
-    const bytes = readFileSync(receipt.archive);
-    const blob = createHash('sha1')
-      .update('blob ' + bytes.length + '\0')
-      .update(bytes)
-      .digest('hex');
-    if (blob !== entry.blob) throw new Error('deferred original archive unverified');
-    deferredArchives.set(receipt.archive, blob);
-  }
-  return { head, artifact: artifactDigest(head), current, deferredArchives };
+  return { head, artifact: artifactDigest(head), current };
 }
 function parents(head) {
   const previous = git(['rev-parse', head + '^']).trim();
@@ -863,10 +841,7 @@ function parents(head) {
   // Only that success branch may set DIFF_BASE_VERIFIED, not HEAD~1 fallback.
   if (git(['rev-parse', successful + '^{commit}']).trim() !== successful)
     throw new Error('unverified successful base');
-  return {
-    previous: migrationTree(previous),
-    successful: migrationTree(successful),
-  };
+  return { previous: migrationTree(previous), successful: migrationTree(successful) };
 }
 const save = (path, state) => writeFileSync(path, JSON.stringify(state), { mode: 0o600 });
 function loadState(path, context) {
