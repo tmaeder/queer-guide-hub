@@ -44,6 +44,65 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'uk-gay-liberation-front-festival-of-light-action':
+    '9215b581ac10175452da93c342b6efa443970774433070945b79f853f13af542',
+  panromantic: '53e5b0783505e03683777979c7cbf794516427b5d37b5f5abc285987a97509f9',
+  'gender-questioning': 'c940861d87a0fc4af78b97965bfaee5fc6e6a014fff5212f4b471c370e2ffb77',
+  glitchgender: '5c1d8ae1d74160e6fbd5cf703ae4c928c44f8bed093b3cc644bfe3f27c01e229',
+  grayromantic: 'aad27b772ffcc979df9f259110fc377d030fa1b04bd4fb3134d89a1cdd27354a',
+  nebularomantic: 'a9dc80507ac75d314db3044c6bb35d6271dee744fef95d1fb21af12adf32cbb5',
+  neptunic: 'f087eb0913b611f2178756e39910bea57e74c56d473e22f785bc752ed4ce4169',
+  sapioromantic: '9968f26a848faf92f023fc6f811343c56d9170b42aa6d09a602bc98d0a0a9c9d',
+  saturnian: '64e756025f0a0a69f9d9fd9ab3f737bca79f5775bda6dd92d74bd02da0ba23cb',
+  uranic: 'd6bd6781416a047dd16ed223e95e3e22ee0370dc5398dbdd527af171d669d474',
+  tianeptine: '93f4bf6702cbe12834bd8c20883e5441e37895fa64b88212e163254d7c9c1e9c',
+  oxymorphone: '5ff8c8d368e67fdb8fd09636492d904f95a93c9d69cb353049fcf0df9bfd2e63',
+  'story-of-o': 'f4b22fedeaabc9386da689f7c254ef31815acd32becd3c3ff0537251247f9551',
+  'ethical-slut': '4a875df2d8dbbb8fc409a0f6fc19ad011fd2d55bee7da93601eb37cd0163bda7',
+  'lavender-rhinoceros': '1c27eed0dca2b2acd31c7a07cc222870e506d02590b41c53b4e78d2e3625cb13',
+  yoke: '720ab8d311ee27bc63ecc3d3838c47c3fafccc47d0bf4a286fcb13b7039e7928',
+  vampiress: '1a6334c26b40fa7e2cdfb4ef0a639af120197a2fd5c83f998716b6e1b6197657',
+  theyfriend: '33b93f869b028dc309e490db31960bb18fd087da24910ef5bf3e390f9ca71fd3',
+  'st-andrews-cross': 'c68654f3f2f105cedf12a9ac080252630482f9d15f0853bfe8f715151b94b00a',
+  lycan: '9de6b1fbebceeb15cf6711b73e22c61c774143461e3c62121570ffaa9ee43b05',
+  hyena: 'bdb8b2bc0928c8b60d7d73a97cf937859a9f225116a17e52dd2a0edd046b50c7',
+  lioness: 'dc4e25534143198c650da478fa72468cde96ed2ca68d313dea0a61db6b3bd200',
+  skunk: 'ea2a8e390e4e3b77484546d3509e24ef5d291508d0a7c4057bb09c11fcd71b0a',
+  bobcat: '8a82253a7af9383e82188480eff91ffbdb57ec56e302fc18f1ba7e1a6226274d',
+  warlock: '74231eed2bb75d314ebcbc1cfcf049846b7ab6bd925e22ac89da3a258b9cbe1d',
+  hellion: '5bb9d590a0fdedc60986926c6f35f9bd8c4f3928d31762f61858620ea040f432',
+  jarl: '3b2b6b7dbabbcc9e9af80c773c8c0ca44e3b2a6a529207de847c093366d04068',
+  'panther-girl': '8e275745ead0637f9555901bd953c49c48870bbd4e20bf38de700a1b5e6d8892',
+  'shadow-daddy': 'cb24ca5214231748c2f6ce4f99fdc35be17e9229a51fbe07b8db1f8303aa2864',
+  buck: '7f0c8d3f5b4b26604fbfde834e5a0c3bba02ef0f054f8f78a4be67f54d43d501',
+  doe: '886e2589b6c6405bf70933681397c542ebc32e8ca16baace35461949b0d4849e',
+  'silly-goose': '74049bfbaddb3ada01bfd88dcc3ff418dfc384f49cebbb8a34a2381072ef029f',
+  raccoon: '1bc716aba24203f49f822cb5bc1684fea67ff54e29324b757077fffde7487f06',
+  'badge-bunny': 'ff566d8ed7cae8dbe5105ee9b7ccf767e1674b936accbbc2488235ff2857cba9',
+  fae: '1e431607b7fe0c1a4921918f052ce39c81e1c138e9f3bdda794aba7665b356b6',
+  'golden-retriever': '94fdc1a150b2a3a75cc2707e4907fd8842875658f75cfceb1d5892b61e410205',
+  'little-bear': '42c85723c29d17cbca98f634c602d1d192b4ea992ddd16b778ad7ed30243e3d2',
+  possum: '609695356548fd669b61a01de0c4eb926f16e7c0223863c23b8d90a4f2f10cd4',
+  'primal-mate': '95b0d24b66d7fa0f6dda22041c6282e52d25f40dee5b22c12fb0ed0d50e6ff76',
+  ragdoll: '9af846eddf7536fd8e0473c085522fc66f302f4fffb339ca1f4d16bf13e6b837',
+  'biza-ah': '99a1ccf1c1cdd97be75bcf8e7831a0e9bdd92eb8af4c684f4b17f393bb7ddbfa',
+  brotherboy: 'a329f81f45e0cd9ea7d8b4156a2735f74b96cd26f1dc7ffd6a43a83642ed08fd',
+  kitsune: '0e44d46f6784d86181a6f1d868cad49959458b527af7b1f0bba3d0e1c95b7d34',
+  'communion-dress': '332a51e4ac02a66becd8e291eb47b11bc705a26551db3086080b63b5ad7324a0',
+  'drag-mother': '02ab4ec1b2cc5b367ba819a7b302a7b3311daa6414b2dd65a062487cd7364111',
+  merkin: '1e677150b6f72ad52b239a901ffd48d255bed8350e9456a108c20a4592e2252e',
+  otherkin: 'de9da9154108b2084fb7ba0e1bc6b83c6f33519002ecae42ad62b277b60a60a8',
+  otters: '99c88f25e88c596abf32ced5574636731588e13f67962cc11ab8e31b16729b5d',
+  'queer-of-color-critique': '6d9614f447f78b486a073e1ea7daa94eba725cc7330f92dd1fbcdb3ebaa72c3f',
+  therian: '868c8f684fd88873d4abe44cf50ac9f369048f0a71f5050572f3212f0bfb2a26',
+  vetted: '1820f2d4d2d5cbf6572bae4f57949536506644ff004c4ed4a212b98817065fdf',
+  'mak-nyah': '200538dc1c37c0540da70a12d2526595aa50a5434dba2148ef7b7c6ae4e10ce2',
+  'nadleehi-navajo': 'aca5b15e2549afb6af5cc947a51abe7841136d02c711afe0a3e1510e7f671ce7',
+  'balkan-sworn-virgins': '662c949194e379175715853438a965d63f59a564abcfb69441c62694a83974e3',
+  'fa-afafine-samoa': 'b2c2ec1dab57e6205ab4ef069435f6abc2d863d74a33ded9ab942a7e8c63ed88',
+  'akava-ine': '9793a114bef2daa76669f170ba22b0a85ac757e0024c3bb65da558eb985519fe',
+  kothis: '380741ed5992795061c741f2265883f52b845ea2ebd09368f8b1d54421d77997',
+  'hijra-south-asia': '4f1e80fbfa9181fa2ae826528d1d088c1ba995f4e8efbb9a8567e25ac152a61d',
   'complex-post-traumatic-stress-disorder':
     '1d39c067af434406d4e6e8c4fc9134e0e01764841eb8f64db139278daeb27996',
   hallucinations: '6ccd3644a79077cd3244dd4f1356b8253fc30c7efa3a5a9bafa7224a68f39ff4',
@@ -1290,6 +1349,7 @@ const removedEnvato = [
 ] as const;
 
 const replacementDigests: Readonly<Record<string, string>> = {
+  cat: '2c06ee734470fda6bc58b778c8813804fd70dc23cc5f0bd42c1f82be4deba178',
   'chew-toy': 'b9fdb01845c50999d773d8c9eddb5aba35cc84ef92cba7f87c6d1f353b9bf89d',
   transmasculine: 'bf00b6340d4e2bcabb45bb9d19eafe106423d2a46e6594aa1117bee35803669d',
   coulrophilia: 'b58abd41c67a88548e52a20e94bf817cddf077d31423b8065b9b34fea9d3a8a4',
@@ -1511,7 +1571,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 906 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 964 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
