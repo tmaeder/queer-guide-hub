@@ -44,6 +44,38 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'donor-identity-disclosure': '0725bccca9893ce53305c1158e005091cc78c347dd6974e5168f9e1ba66bb7af',
+  'healing-justice': 'aee6193358708efcac92e6fe26d21500c89fbb8376079b1cac6394fec862a202',
+  hyperfixation: '862b2482f3db242025245ba11ca27db953869a75937f4e17498020f4f1c541ed',
+  'intersex-peer-support': 'a840c3f540b1a70b17b406dcf4111abe14e606f666621f3b231d2a76d600cde8',
+  'latex-princess': '3a6d417785fdfd34e2b780863dec6afa6467786f08ea12c3da9dc183bf14ff60',
+  leatherboi: '9b35f9b9df5cadeaf40270eb56d8dd8657550b0cdc1f3e8363bc5e29d335c43e',
+  'peer-rope': 'b1405bc37590257bedacdbd9e490f9992690d6f1c46817f519c21783a20e3f4d',
+  'platonic-partner': 'be95d72bd88cfed5e8b3bab5843996d0d589212ac7e2baa322b1dda583a31a97',
+  'primary-partner': 'afce07e60ff7839b0aa9e5a08a50f63594e9fb116bc1c43398a1ab0502723928',
+  chastity: '7c868e3653740509752b7662b74b699574a20d41819654535e7097477392c05c',
+  electro: '314c1b9c273f0b81ba8774ae4d87dd8e684fe2488379c47208433fe857836bcc',
+  transformation: '30751c8d3995f7d34a8a39eebb56fab0dcf70efff351155833f7d48fa8465a0d',
+  objectification: '744067e6ff7d1b2106445ed84b114b8fe9509202d31d03baea070db50d275a64',
+  scene: '034b784c86282bd2ecfdea182f8c2f7cfaf359acdc40be1ace4939e88b06329d',
+  protocol: '0f1e946c4ca0987511a44829ffe44c0b28770069588cba41d554817af0589b00',
+  'primal-hunter': '40a3d5c27ee5eb40a10e369c9a7b77c8afa35018651eb831cbb210079ffbb816',
+  'giantess-fetish': 'e42292b2528b1dbe4dc18aa48371c22651eda0daf7fade947662614aaef8a3f9',
+  'neck-fetish': 'fe65a76376a843a0af34469caec8c4f225efa75b251ffcc7b53c43da505d467f',
+  'head-of-household': '8ea9a2fbd53657ea765372bbc860abb1d191f7e8f8ece47b02bec186dc6c30f6',
+  'tower-bridge': '6979b8dc8f9b2427fbdbd12720249bf4416632eb93996d82529d4c2282a65b55',
+  'road-head': '9f082d199eb1e749531868851f31cabd9e2a3f65d7aae40f717cb0413923d8e6',
+  'inflation-kink': '209b87388e4dcf0b06fa69cad5a210aed8d6469d3136a8036ee968e9eb9e8b25',
+  'play-fighting': 'a12135140e689b70e2afc784420ad0f78ee8bf40f40632555b80636f20ee6129',
+  'eiffel-tower': '8fe11a4d7be2a21875c7e9a23c6b9735c4c6278ff9377ba1e90cca990936e45b',
+  'sports-kink': '551ed524d6906a10f161f89a06441d995e30994dd76a5d5264de95667e6219a8',
+  'sword-play': '570172529b075bd68a0b9723bc178242256f7ebd46462964848aaec8f30e4394',
+  'food-player': '98e54e7e26bf40066816b7f0a4c4816fbe6001f64f9f4f99d5981432a386bc6e',
+  splosh: '76f29018589f353a79b353478a52f7a74787a90ea2ff77f37a869ee31a44a097',
+  ludophilia: 'db803148ce10872a4201be35bc54e77e8bffa3d1bb026da0916ca6b16f695f49',
+  stigmatophilia: 'cf3c1af458f5e416c0e40028c54224ca83532f41bc61375420203d76c11f1b65',
+  trampling: '2c88da31cfb1ed41fa2608ec30dc435a0acd03375878d45eb417509c92387b92',
+  'dungeon-master-dm': 'a12d0cdb86290355d8dad32b5b8761f31c4b28e7243b6e590baa3d4ff894db8f',
   compersion: '2d8287255b1d0ca4aca87fce08c3b85ba1de304f7eb7ca719d2ea6bf63aa3db2',
   'relationship-anarchy': 'a2cae9da133dd7a6f2684ee196a622b2860718b05c251c7edb12001a6147ebcc',
   'friends-with-benefits': '51e02f3b94767e3f2f2667eabaf3f6f01b561f63cf9dbd29b9edc3919313b927',
@@ -620,6 +652,7 @@ const removedEnvato = [
 ] as const;
 
 const replacementDigests: Readonly<Record<string, string>> = {
+  infidelity: '4c452360bb9fcb5dbf45efce83f1003a6099e433414e95940fe1cd77cab83402',
   'testosterone-replacement-therapy':
     'f7c807b17d3fcb4337e257ec99032d652c247e41c35737bf7429923746d89ae6',
   miscarriage: '3ee232d8717ab1325095d75a02c1e3e428fdbced5fdfd8a6ed450d4328398c2d',
@@ -818,7 +851,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 253 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 285 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
