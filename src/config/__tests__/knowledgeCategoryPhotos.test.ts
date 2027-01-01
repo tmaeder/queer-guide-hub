@@ -44,6 +44,28 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  maestro: '1530f5fc191ccd3fac9ea5b955209f924677f9457b5106069b7f3ccb2e052bbd',
+  werewolf: '230e1af79942580b6e2f9ab1a33ebbb8c09c3360777758ed4da83f525c764868',
+  stag: 'dbed70663d79a17644d5618965823f193bea3f8a5cb82dc6db87b9569b3d911a',
+  dormaphilia: '39a938d20396b91c76d0ae2f8a3d772e27f8328fcaa500b8e9dabc547f14af1b',
+  claustrophilia: 'fce923700e408c307522f20e545d9435cc93fb60c65444bb98e2f76ff814266d',
+  narratophilia: '1cbab11141002b54c395de2db15d2c50ed242a437ecc016cc40ce5a5ccd5f855',
+  onychophilia: 'f200cb6fe2a72697fe6f366008f5dfc1c2ca933fbbd025d3ad2a3d41cbf63702',
+  'shoe-stealing': '4309bc2908c22fbbade727cacca563e3bb8c9512b2a1ddc1eda22d140b8740fb',
+  pincushion: 'eba8f7ad4bc802406f54e21137482407988e1b17cb8b0f8b175cff72f34cfccb',
+  inflator: '3bdb6585ff44490c05abf7f870254e25b8a5e9d6d68304bdece1708d5a90d524',
+  'distance-control': '25f7d343da4515f9cf58871f10336b52f12152a8b087c1f114fdfa577cc53c2d',
+  dollification: '6add26ccce66199bbc835f4827a0fe2646e20ed9b6dbacdcaeda51233266b778',
+  'blood-play': 'd909dd5112046614a7de9bbb3c1ed0610882b314273b89db66a7c2e6b92b35dd',
+  'glass-licking-fetish': '04e53b8ae89e518f078d6ccff1a7d6080c46af88f57343b0217eb3d2f26c740d',
+  bat: '92d58fc0005cd9ea686591e2fa47bdeed712f097096aa8dc61f68ea2a17273a7',
+  incubus: '07df93c927c33e52066c26c761853a445827f0c6208268280da37c34c44e3ea4',
+  monarch: '5069866efe692fd9ce7ca9a44b017beebcf52f3d5375985bdbc6758a51ccdda4',
+  reynard: 'a17f4221a5c84febd7434eb944c84c82ecf47c3bd195f007dd10d5a1cbc6214c',
+  'sacred-play': '007e9c4127a4fce40644fefcfece12a4392b2b5df5f17df944aee78615235f75',
+  squire: 'dd5a81adc63df973f203d2b00a75e5ed6d9c9d2abb2aa1b52c9fe4eae0c9fe89',
+  'vacuum-pump': 'fdeb9e668b80d15aad2e195738ecc6cc60e80b94a7c68b46bcceabc12d974b56',
+  warlord: '0d5cf906dd54a27594b726b9cb2e57383469a1d60a3bcf48349967396053c08d',
   craving: '814488a5d67d1e0af6ba924ce0fe90b87e253c8cd771f7691da51f3b9e2fda88',
   'drug-tolerance': '59f993258b6a643e83d2404872aae64c3735fed470923d38ffe353b9fcd2ebb1',
   'circulatory-shock': 'b0ecfef7a1b91e90e850a0448fa4a1f5e52c8fb74081e787a3ea556e3ef1eda3',
@@ -952,7 +974,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 380 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 402 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
