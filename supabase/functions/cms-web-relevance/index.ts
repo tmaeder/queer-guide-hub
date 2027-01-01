@@ -4,6 +4,7 @@ import {
   jsonResponse,
   requireInternalOrAdmin,
 } from '../_shared/supabase-client.ts'
+import { knownFeed, publisherFeed, retry } from './retry.ts'
 import { check, webLookup } from './discovery.ts'
 import { type Item, type Page } from './evidence.ts'
 
@@ -48,8 +49,8 @@ Deno.serve(async (req) => {
         }),
       })
       if (!response.ok) {
-        await response.body?.cancel()
-        throw Error('Extractor failed')
+        const details = await response.json().catch(() => null)
+        throw Error(details?.error ?? 'Extractor failed')
       }
       const page = await response.json()
       if (page.method !== 'fetch' || !page.finalUrl || !(raw ? page.rawHtml : page.markdown)) {
@@ -88,7 +89,12 @@ Deno.serve(async (req) => {
   }
   const feeds = new Map<string, Promise<string>>()
   const feed = (url: URL) => {
-    if (!feeds.has(url.href)) feeds.set(url.href, extract(url, true).then((r) => r.xml ?? ''))
+    if (!feeds.has(url.href)) {
+      feeds.set(
+        url.href,
+        knownFeed(url) ? publisherFeed(url) : extract(url, true).then((r) => r.xml ?? ''),
+      )
+    }
     return feeds.get(url.href)!
   }
   const search = webLookup(Deno.env.get('FIRECRAWL_API_KEY'))
@@ -102,13 +108,16 @@ Deno.serve(async (req) => {
           t: item.table,
           id: item.id,
           lease: item.lease,
-          ...await check(item, read, feed, search),
+          ...await (item.retry ? retry : check)(item, read, feed, search),
         })
       }
     }
     await Promise.all(Array.from({ length: 6 }, consume))
     if (!results.length) break
-    const { data: count, error: failure } = await db.rpc('cms_web_save', { results })
+    const { data: count, error: failure } = await db.rpc(
+      batch === 0 ? 'cms_web_save' : 'cms_web_retry_save',
+      { results },
+    )
     if (failure) return errorResponse('Save failed', 500, req)
     examined += results.length
     saved += count
@@ -116,9 +125,9 @@ Deno.serve(async (req) => {
     unavailable += results.filter((r) => r.verdict === 'unavailable').length
 
     // One search budget and one host lock per invocation. Never extend a slow run.
-    if (batch === 4 || todo.length || Date.now() >= until - 26000 || unavailable * 2 >= examined) break
-    const extra = await db.rpc('cms_web_run_claim')
-    if (extra.error) return errorResponse('Backfill claim failed', 500, req)
+    if (batch === 4 || todo.length || Date.now() >= until - 26000) break
+    const extra = await db.rpc('cms_web_retry_claim')
+    if (extra.error) return errorResponse('Retry claim failed', 500, req)
     todo = extra.data as Item[]
   }
   return jsonResponse(
