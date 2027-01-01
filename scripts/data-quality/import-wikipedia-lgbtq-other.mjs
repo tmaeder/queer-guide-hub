@@ -198,7 +198,7 @@ function extractFor(e) {
   }
   for (const k of Object.keys(extractsByLang)) {
     const x = extractsByLang[k];
-    const lang = k.replace('-skipped', '');
+    const lang = k.replace(/-(skipped|roots)$/, '');
     const local = x[lang] ?? (lang === 'all' ? x : null);
     for (const t of e.titles)
       if (local?.[t]) return lang === 'all' ? { en: local[t] } : { [lang]: local[t] };
@@ -238,13 +238,40 @@ for (const r of [...routed.festival, ...routed.person, ...routed.venue]) r.extra
 // ---------------------------------------------------------------------------
 
 const festivals = await sql(
-  'select id, name, slug from public.festivals where merged_into_id is null',
+  'select id, name, slug, city, country from public.festivals where merged_into_id is null',
 );
 const festByName = new Map(festivals.map((f) => [nameKey(f.name), f]));
 const festBySlug = new Map(festivals.map((f) => [f.slug, f]));
 for (const [n, slug] of FESTIVAL_SAME) {
   if (!festBySlug.has(slug)) throw new Error(`FESTIVAL_SAME target missing: ${slug}`);
   festByName.set(nameKey(n), festBySlug.get(slug));
+}
+// A Pride named after its city is the city's one existing Pride when there is
+// exactly one ("Madrid Pride" = "Orgullo de Madrid"); two or more is ambiguous.
+const PRIDE_RE = /pride|csd|orgullo|parade|parada|march|marcha|fiert|diversi/i;
+const fold = (s) =>
+  String(s ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+function prideInCity(f) {
+  if (festivalType(f) !== 'pride' || !f.place || !f.country) return null;
+  const city = fold(f.place);
+  if (!fold(f.label).includes(city)) return null;
+  // A trans, dyke or lesbian march is its own event beside the city's Pride.
+  if (/trans|dyke|lesb/i.test(f.label)) return null;
+  const hits = festivals.filter(
+    (x) =>
+      PRIDE_RE.test(x.name) &&
+      (x.country ?? '').toUpperCase() === f.country.code &&
+      (fold(x.city) === city || fold(x.name).includes(city)),
+  );
+  return hits.length === 1 ? hits[0] : null;
+}
+for (const f of routed.festival) {
+  if (festByName.has(nameKey(f.label))) continue;
+  const hit = prideInCity(f);
+  if (hit) festByName.set(nameKey(f.label), { ...hit, matchedBy: f.label });
 }
 const persons = await sql(
   'select wikidata_qid from public.personalities where wikidata_qid is not null',
@@ -258,6 +285,7 @@ const venueStaged = new Set(venueSeen.map((v) => v.source_entity_id));
 const plan = {
   festivalNew: routed.festival.filter((f) => !festByName.has(nameKey(f.label))),
   festivalExisting: routed.festival.filter((f) => festByName.has(nameKey(f.label))),
+  festivalByCity: routed.festival.filter((f) => festByName.get(nameKey(f.label))?.matchedBy),
   personNew: routed.person.filter((p) => !p.qid || !personQids.has(p.qid)),
   personExisting: routed.person.filter((p) => p.qid && personQids.has(p.qid)),
   venueNew: routed.venue.filter((v) => !venueStaged.has(v.qid ?? v.titles[0])),
@@ -278,6 +306,9 @@ console.log(
   `  venues         to stage ${plan.venueNew.length} (defunct ${plan.venueNew.filter(isDefunct).length})`,
 );
 if (LIST) {
+  console.log('\n  festival matched by city:');
+  for (const f of plan.festivalByCity)
+    console.log(`    = ${f.label} -> ${festByName.get(nameKey(f.label)).name}`);
   for (const [k, rows] of Object.entries({
     festival: plan.festivalNew,
     person: plan.personNew,
@@ -370,6 +401,15 @@ async function stage(rows, targetTable, entityType, toNorm) {
       on conflict do nothing
       returning 1`);
     staged += r.length;
+    // A row the pipeline has not picked up yet takes the current payload, so a
+    // fixed extract (or any other correction) reaches rows staged earlier.
+    await sql(`
+      update public.ingestion_staging s set normalized_data = n,
+        payload_hash = encode(extensions.digest(n::text, 'sha256'), 'hex')
+      from jsonb_array_elements($WPJ$${json}$WPJ$::jsonb) as n
+      where s.source_name = ${q(SOURCE_NAME)} and s.target_table = ${q(targetTable)}
+        and s.source_entity_id = n->>'sourceId' and s.target_record_id is null
+        and s.ai_validation_status = 'pending' and s.normalized_data is distinct from n`);
   }
   return staged;
 }

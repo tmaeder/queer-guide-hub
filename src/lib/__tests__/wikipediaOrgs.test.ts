@@ -436,6 +436,13 @@ describe('routing the non-organizations', () => {
     expect(h('Kategorie:LGBT-Aktivist')).toBe('person');
   });
 
+  it('routes no dated single edition of a recurring event', () => {
+    const f = (label: string) => classifyOther({ name: label, label, p31Labels: ['Pride parade'] });
+    expect(f('WorldPride Madrid 2017')).toBeNull();
+    expect(f('1977 Barcelona Gay Pride demonstration')).toBeNull();
+    expect(f('Madrid Pride')).toBe('festival');
+  });
+
   it('routes no list, concept or single edition', () => {
     expect(classifyOther({ name: 'list of X', p31Labels: ['Wikimedia list article'] })).toBeNull();
     expect(classifyOther({ name: 'Pride parade', p31Labels: ['recurring event'] })).toBeNull();
