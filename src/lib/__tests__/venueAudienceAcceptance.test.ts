@@ -2,11 +2,43 @@ import assert from 'node:assert/strict';
 import { PGlite } from '@electric-sql/pglite';
 import { readFileSync } from 'node:fs';
 import { it } from 'vitest';
+
+type VenueRow = Record<string, unknown> & { id: string; target_groups: string[] | null };
+type ProposalRow = Record<string, unknown> & {
+  id: string;
+  status: string;
+  reviewer_id: string | null;
+  reviewed_at: unknown;
+  reviewer_note: string | null;
+};
+type AuditRow = Record<string, unknown> & {
+  details: { visibility_scope: string; individual_source_verification: boolean };
+  winning_source: string;
+  agreeing_sources: string[];
+};
+type PreviewResult = {
+  eligible: number;
+  public_eligible: number;
+  internal_eligible: number;
+  excluded: number;
+  already_decided: number;
+  open: number;
+  all_cited_tags_reviewed: number;
+  eligible_digest: string;
+};
+type AcceptanceResult = {
+  accepted: number;
+  accepted_public: number;
+  accepted_internal: number;
+  excluded: number;
+  already_decided: number;
+};
+
 it('accepts only exact owner-authorized current ordinary public and zero-doc held venue audience facets', async () => {
   const db = new PGlite();
   try {
     const sql = (s: string) => db.exec(s);
-    const query = async (s: string) => (await db.query(s)).rows;
+    const query = async <T = Record<string, unknown>>(s: string) => (await db.query<T>(s)).rows;
     let checks = 0;
     const check = (a: unknown, b: unknown) => {
       assert.deepEqual(a, b);
@@ -77,7 +109,7 @@ update public.venues set closed_at=now() where id=public.test_venue(16);
 set timezone='UTC';
 `);
     const d = (
-      await query(
+      await query<{ ids: string; content: string }>(
         `select md5(string_agg(id::text,E'\\n' order by id)) ids,md5(string_agg(md5(concat_ws(E'\\n',id,entity_type,entity_id,field,proposed_value::text,citations::text,confidence,model,created_at::text)),E'\\n' order by id)) content from public.entity_review_queue`,
       )
     )[0];
@@ -92,7 +124,9 @@ set timezone='UTC';
       '4008a63e-2468-4965-8d74-10ecfd152d3d',
     ];
     const holdIds = (
-      await query('select public.test_proposal(i) id from generate_series(29,36)i order by i')
+      await query<{ id: string }>(
+        'select public.test_proposal(i) id from generate_series(29,36)i order by i',
+      )
     ).map((r) => String(r.id));
     const candidate = holds
       .reduce(
@@ -104,9 +138,9 @@ set timezone='UTC';
       .replace('0491e9e5350784b8b104ca24d64c5e5e', d.content);
     await sql(candidate);
     const snap = async () => ({
-      venues: await query('select * from venues order by id'),
-      proposals: await query('select * from entity_review_queue order by id'),
-      audit: await query('select * from venue_consensus_audit order by id'),
+      venues: await query<VenueRow>('select * from venues order by id'),
+      proposals: await query<ProposalRow>('select * from entity_review_queue order by id'),
+      audit: await query<AuditRow>('select * from venue_consensus_audit order by id'),
       directory: await query('select * from api_private.directory_decisions order by entity_id'),
       search: await query('select * from public.search_documents order by entity_id'),
     });
@@ -124,7 +158,7 @@ set timezone='UTC';
     for (const role of ['anon', 'service_role'])
       check(
         (
-          await query(
+          await query<{ ok: boolean }>(
             "select has_function_privilege('" +
               role +
               "','public.accept_exact_venue_audience_20270101(boolean,integer,text)','EXECUTE') ok",
@@ -134,13 +168,13 @@ set timezone='UTC';
       );
     check(
       (
-        await query(
+        await query<{ ok: boolean }>(
           "select has_function_privilege('authenticated','public.accept_exact_venue_audience_20270101(boolean,integer,text)','EXECUTE') ok",
         )
       )[0].ok,
       true,
     );
-    const p = (await query(preview))[0].result;
+    const p = (await query<{ result: PreviewResult }>(preview))[0].result;
     check(p.eligible, 5);
     check(p.public_eligible, 3);
     check(p.internal_eligible, 2);
@@ -239,7 +273,7 @@ set timezone='UTC';
     check(await snap(), before);
     await sql('drop trigger promote_directory on public.venues');
     await sql('set role authenticated');
-    const a = (await query(invoke))[0].result;
+    const a = (await query<{ result: AcceptanceResult }>(invoke))[0].result;
     await sql('reset role');
     check(a.accepted, 5);
     check(a.accepted_public, 3);
@@ -252,13 +286,14 @@ set timezone='UTC';
     check(after.search, before.search);
     for (const v of after.venues) {
       const b = before.venues.find((x) => x.id === v.id);
+      assert.ok(b);
       check({ ...v, target_groups: b.target_groups }, b);
     }
+    const terminal = before.proposals.find((y) => y.status === 'rejected');
+    assert.ok(terminal);
     check(
-      after.proposals.find(
-        (x) => x.id === before.proposals.find((y) => y.status === 'rejected').id,
-      ),
-      before.proposals.find((y) => y.status === 'rejected'),
+      after.proposals.find((x) => x.id === terminal.id),
+      terminal,
     );
     for (const id of holdIds)
       check(
@@ -268,11 +303,12 @@ set timezone='UTC';
     const applied = after.proposals.filter((x) => x.status === 'approved');
     check(applied.length, 5);
     check(
-      applied.every((x) => x.reviewer_id === null && x.reviewer_note.includes('Owner approved')),
+      applied.every((x) => x.reviewer_id === null && x.reviewer_note?.includes('Owner approved')),
       true,
     );
     for (const p of after.proposals) {
       const b = before.proposals.find((x) => x.id === p.id);
+      assert.ok(b);
       check(
         { ...p, status: b.status, reviewed_at: b.reviewed_at, reviewer_note: b.reviewer_note },
         b,
