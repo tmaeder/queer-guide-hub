@@ -2,6 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import '@/i18n';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
@@ -53,7 +54,9 @@ describe('SavedSearchesButton', () => {
     render(inRoute(<SavedSearchesButton />));
     fireEvent.click(screen.getByRole('button', { name: /Saved searches/i }));
     expect(screen.getByRole('button', { name: /Save search/i })).toBeDisabled();
-    fireEvent.change(screen.getByPlaceholderText(/Name this search/i), { target: { value: 'My new' } });
+    fireEvent.change(screen.getByPlaceholderText(/Name this search/i), {
+      target: { value: 'My new' },
+    });
     expect(screen.getByRole('button', { name: /Save search/i })).not.toBeDisabled();
   });
 

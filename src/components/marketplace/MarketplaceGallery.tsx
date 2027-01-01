@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useListingImages } from '@/hooks/useListingImages';
 import { cn } from '@/lib/utils';
 import { Image } from '@/components/ui/Image';
@@ -18,6 +19,7 @@ interface MarketplaceGalleryProps {
  * the subtree instead of updating it.
  */
 function NoImage({ label }: { label: string }) {
+  const { t } = useTranslation();
   return (
     <div
       className="flex aspect-square w-full items-center justify-center rounded-panel bg-card"
@@ -28,7 +30,7 @@ function NoImage({ label }: { label: string }) {
         aria-hidden="true"
         className="text-2xs font-bold uppercase tracking-label text-muted-foreground"
       >
-        No photo
+        {t('marketplace.product.noPhoto', 'No photo')}
       </span>
     </div>
   );
@@ -36,6 +38,8 @@ function NoImage({ label }: { label: string }) {
 
 /** Product photos retain their complete silhouette in a paper gallery with keyboard-selectable thumbnails. */
 export function MarketplaceGallery({ listingId, images, title }: MarketplaceGalleryProps) {
+  const { t } = useTranslation();
+  const noImage = t('marketplace.product.noImage', 'No image for {{name}}', { name: title });
   const { images: gallery } = useListingImages(listingId, images);
   const [active, setActive] = useState(0);
   const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -83,7 +87,7 @@ export function MarketplaceGallery({ listingId, images, title }: MarketplaceGall
   }, [gallery, safeActive]);
 
   if (gallery.length === 0) {
-    return <NoImage label={`No image for ${title}`} />;
+    return <NoImage label={noImage} />;
   }
 
   const showStrip = gallery.length > 1;
@@ -112,10 +116,10 @@ export function MarketplaceGallery({ listingId, images, title }: MarketplaceGall
           sizes={HERO_SIZES}
           priority
           className="lg:max-h-[calc(100svh-var(--header-pinned-bottom)-10rem)]"
-          fallbackArtwork={<NoImage label={`No image for ${title}`} />}
+          fallbackArtwork={<NoImage label={noImage} />}
         />
       ) : (
-        <NoImage label={`No image for ${title}`} />
+        <NoImage label={noImage} />
       )}
 
       {showStrip && (
@@ -129,7 +133,10 @@ export function MarketplaceGallery({ listingId, images, title }: MarketplaceGall
               type="button"
               onClick={() => setActive(i)}
               onKeyDown={onThumbKeyDown}
-              aria-label={`Show image ${i + 1} of ${gallery.length}`}
+              aria-label={t('marketplace.product.showImage', 'Show image {{n}} of {{total}}', {
+                n: i + 1,
+                total: gallery.length,
+              })}
               aria-current={i === safeActive}
               className={cn(
                 'w-16 flex-shrink-0 snap-start overflow-hidden rounded-element transition-colors md:w-20',
