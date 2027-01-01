@@ -1,3 +1,4 @@
+import { PGlite } from '@electric-sql/pglite';
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -177,3 +178,45 @@ describe('unmerge_venues restores a venue merge', () => {
     );
   });
 });
+
+it('blocks distant mileposts on the same interstate before moving sources', async () => {
+  const db = new PGlite();
+  try {
+    await db.exec(`
+      create table venues(id uuid primary key,country_id int,data_source text,external_id text);
+      create table venue_sources(venue_id uuid,source_slug text,source_entity_id text,is_primary boolean,payload jsonb);
+      create function public._venue_merge_core(p_keep_id uuid,p_drop_id uuid,p_actor uuid) returns boolean
+      language plpgsql as $$
+      declare v_drop_dup uuid;
+      begin
+        if v_drop_dup is not null then raise exception 'drop venue already merged'; end if;
+        return true;
+      end $$;
+      insert into venues select gen_random_uuid(),1,'refuge-restrooms',n::text from generate_series(1,2) n;
+      insert into venue_sources select id,data_source,external_id,true,
+        jsonb_build_object('raw',jsonb_build_object('name','Nebraska rest area ','state','Nebraska ',
+        'street','Interstate 80 westbound exit milepost '||case external_id when '1' then '194' else '316' end)) from venues;
+    `);
+    await db.exec(
+      readFileSync(
+        join(MIGRATIONS, '20270101140458_prevent_distinct_rest_area_merges.sql'),
+        'utf8',
+      ),
+    );
+    const merge = `select public._venue_merge_core(a.id,b.id,null) ok from venues a, venues b where a.external_id='1' and b.external_id='2'`;
+    await expect(db.query(merge)).rejects.toThrow('distinct rest area mileposts');
+    for (const street of [
+      'Interstate 80 westbound milepost 193.75',
+      'Interstate 80 westbound',
+      'Interstate 90 westbound milepost 316',
+    ]) {
+      await db.query(
+        "update venue_sources set payload=jsonb_set(payload,'{raw,street}',to_jsonb($1::text)) where source_entity_id='2'",
+        [street],
+      );
+      expect((await db.query(merge)).rows).toEqual([{ ok: true }]);
+    }
+  } finally {
+    await db.close();
+  }
+}, 60000);
