@@ -501,8 +501,8 @@ const docBase = {
     throw Error('documentary SQL must not be read as pending');
   },
 };
-test('actual mandatory 61-entry observed historical package passes exact original receipts, no pending execution', () => {
-  assert.equal(docs.length, 61);
+test('actual mandatory 64-entry observed historical package passes exact original receipts, no pending execution', () => {
+  assert.equal(docs.length, 64);
   assert.deepEqual(planMigrations(docBase), { ok: true, reason: 'aligned', pending: [] });
 });
 test('every missing native or local historical receipt fails closed including both absent', () => {
@@ -987,9 +987,9 @@ for (const flag of ['MOCK_OSM_SOURCE_FAIL', 'MOCK_OSM_UNAVAILABLE', 'MOCK_OSM_MI
     }),
   );
 
-test('all twenty-four applied originals retained but none may become a pending execution identity', () => {
+test('all twenty-five applied originals retained but none may become a pending execution identity', () => {
   const applied = docs.filter((r) => r.version >= '99991798707761');
-  assert.equal(applied.length, 24);
+  assert.equal(applied.length, 25);
   for (const receipt of applied) {
     const without = docRows.filter((x) => x.version !== receipt.version);
     assert.equal(
@@ -1007,7 +1007,7 @@ test('all twenty-four applied originals retained but none may become a pending e
 });
 test('reviewed location migrations cannot be replayed under another version', () => {
   const locations = docs.filter((r) => r.version.startsWith('20270101'));
-  assert.equal(locations.length, 21);
+  assert.equal(locations.length, 23);
   for (const { blob } of locations) {
     const copy = file('99991798810001', 'unexpected_replay', blob);
     assert.equal(
