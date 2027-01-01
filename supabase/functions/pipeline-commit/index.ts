@@ -81,11 +81,28 @@ async function commitSimple(
   const { data, error, circuitOpen } = target === 'countries'
     ? await commitCountries(ctx.batchSize, commit)
     : await commit(ctx.batchSize)
+  const rows = data ?? []
+  // Only acknowledge earlier successful country RPCs; the failing chunk is
+  // unconfirmed and is deliberately not counted. Preserve the error status.
+  if (target === 'countries' && rows.length && (error || circuitOpen)) {
+    const inserted = rows.filter((row) => row.action === 'inserted').length
+    const updated = rows.filter((row) => row.action === 'updated').length
+    return jsonResponse({
+      success: false,
+      partial: true,
+      error: error?.message ?? 'Country commit circuit opened',
+      ...(circuitOpen ? { circuit_open: true, retry: true } : {}),
+      items: rows.length,
+      items_processed: rows.length,
+      items_succeeded: inserted + updated,
+      items_failed: rows.filter((row) => row.action === 'error' || row.action === 'rejected').length,
+      inserted, updated, target,
+    }, circuitOpen ? 503 : 500, req)
+  }
   if (circuitOpen) {
     return jsonResponse({ success: false, error: error?.message, circuit_open: true, retry: true }, 503, req)
   }
   if (error) return errorResponse(`commit fn: ${error.message}`, 500, req)
-  const rows = data ?? []
   await persistSocialLinks(supabase, target, rows, cfg.idColumn)
   const inserted = rows.filter((r) => r.action === 'inserted').length
   const updated  = rows.filter((r) => r.action === 'updated').length

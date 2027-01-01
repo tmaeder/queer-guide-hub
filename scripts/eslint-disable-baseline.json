@@ -1,5 +1,5 @@
 {
-  "total": 388,
+  "total": 387,
   "files": {
     "src/components/admin/CloudflareDashboard.tsx": {
       "react-hooks/set-state-in-effect": 1
@@ -798,9 +798,6 @@
     },
     "src/pages/admin/AdminMailbox.tsx": {
       "jsx-a11y/no-noninteractive-element-interactions": 1
-    },
-    "src/pages/admin/AdminReviewQueue.tsx": {
-      "queerguide/admin-ui-primitives": 1
     },
     "src/pages/admin/AdminUsers.tsx": {
       "react-hooks/purity": 1

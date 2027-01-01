@@ -34,6 +34,7 @@ export const SOS_GUIDE: Record<'en' | 'de', SosGuide> = {
         items: [
           'At first, all your friends on Queer Guide get your SOS. Under Profile → SOS contacts you can switch each person off or on. When you add or accept a friend, we ask you.',
           'Open the Hub menu, tap “SOS” at the top and confirm.',
+          'You can try it first: “Practice SOS” above your SOS contacts shows every step and sends nothing.',
           'Your device may ask to share your location. If you decline, or it takes longer than 5 seconds, the SOS is sent without it. You see which one happened.',
           'You can send the next SOS after 5 minutes.',
         ],
@@ -84,6 +85,7 @@ export const SOS_GUIDE: Record<'en' | 'de', SosGuide> = {
         items: [
           'Am Anfang bekommen alle deine Freund*innen auf Queer Guide dein SOS. Unter Profil → SOS-Kontakte kannst du jede Person aus- oder einschalten. Bei jeder neuen Freundschaft fragen wir dich.',
           'Öffne das Hub-Menü, tippe oben auf „SOS“ und bestätige.',
+          'Du kannst es vorher ausprobieren: „SOS üben“ über deinen SOS-Kontakten zeigt jeden Schritt und verschickt nichts.',
           'Dein Gerät fragt eventuell, ob es deinen Standort teilen darf. Lehnst du ab oder dauert es länger als 5 Sekunden, geht das SOS ohne Standort raus. Du siehst danach, ob er dabei war.',
           'Das nächste SOS kannst du nach 5 Minuten senden.',
         ],

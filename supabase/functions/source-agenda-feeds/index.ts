@@ -46,7 +46,7 @@ import { htmlToText } from '../_shared/ics-parse.ts'
 import { firecrawlScrape, firecrawlPage } from '../_shared/firecrawl.ts'
 import {
   type AgendaEvent, type AgendaFeed, type AgendaVenue, type LlmEventRow,
-  parseTribePage, parseSquarespace, parseSociableKit, icsToAgenda, jsonLdToAgenda, itemListUrls,
+  parseTribePage, parseSociableKit, icsToAgenda, jsonLdToAgenda, itemListUrls,
   listingLinks, listingPageUrl, placeToAgendaVenue, chunkByEncodedLength,
   llmRowsToAgenda, chunkText, LLM_SYSTEM, normalizeAgendaEvent, normalizeAgendaVenue, sourceNameFor,
   guidleOfferUrls, parseOdsRecords, isQueerEvent, collapseDailyRun, parseVisitBerlin,
@@ -54,6 +54,7 @@ import {
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.50.5'
 import { flagSeriesAnomalies } from '../_shared/series-anomaly.ts'
 import { knownSourceAnomaly } from './known-source-anomalies.ts'
+import { parseSquarespaceSource } from './squarespace-source.ts'
 import { BRUSSELS_FEED, scanBrussels } from '../_shared/visit-brussels.ts'
 
 const UA = 'Mozilla/5.0 (compatible; QueerGuideBot/1.0; +https://queer.guide)'
@@ -246,7 +247,7 @@ async function fetchOds(feed: AgendaFeed): Promise<AgendaEvent[]> {
 async function fetchSquarespace(feed: AgendaFeed): Promise<AgendaEvent[]> {
   const u = new URL(feed.url)
   u.searchParams.set('format', 'json')
-  return parseSquarespace(await getJson(u.toString()), feed)
+  return parseSquarespaceSource(await getJson(u.toString()), feed)
 }
 
 async function fetchSociableKit(feed: AgendaFeed): Promise<AgendaEvent[]> {

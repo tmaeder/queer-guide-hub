@@ -1057,8 +1057,8 @@
       "days_one": "{{count}} 日",
       "placesCount_one": "{{count}} 件の場所",
       "daysPlanned_one": "{{count}} 日プラン済み",
-      "travelBuddies": "[JA] Let travellers heading to {{city}} find you",
-      "travelBuddiesNoCity": "[JA] Let other travellers on this trip find you",
+      "travelBuddies": "{{city}}へ行く旅行者に自分を見つけてもらう",
+      "travelBuddiesNoCity": "同じ旅をする人に自分を見つけてもらう",
       "saveOfflineAria": "旅行をオフライン用に保存",
       "savedOffline": "オフライン用に保存しました",
       "savedOfflineDescription": "「今日」を開くと、旅程と予約をオフラインで確認できます。",
@@ -1959,8 +1959,8 @@
     },
     "inbox": {
       "openThread": "チャットで確認",
-      "forwardHint": "[JA] Forward Booking.com, Airbnb or airline confirmations to {{address}} — they appear in your Travel Inbox, ready to add to a trip. Or paste one here to add it straight to this trip.",
-      "forwardHintNoAddress": "[JA] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip.",
+      "forwardHint": "Booking.com、Airbnb、航空会社の予約確認を{{address}}に転送してください。旅行用の受信箱に届き、旅に追加できます。ここに貼り付けると、この旅に直接追加できます。",
+      "forwardHintNoAddress": "予約確認を自分のqueer.guideアドレスに転送すると、旅行用の受信箱に届きます。ここに貼り付けると、この旅に直接追加できます。",
       "importConfirmation": "予約確認を取り込む",
       "label": "予約の受信箱",
       "title": "予約の受信箱",
@@ -3083,10 +3083,10 @@
     "newArrival": "新着",
     "featured": "注目",
     "reviews": "レビュー",
-    "adultBadge": "[JA] 18+",
+    "adultBadge": "18+",
     "adBadge": "広告",
     "outOfStock": "在庫切れ",
-    "queerOwnedBadge": "[JA] Queer-owned",
+    "queerOwnedBadge": "クィア経営",
     "showAdultMakerListings": "成人向け商品を表示（18歳以上）",
     "noBrandListings": "現在の設定で表示できる商品はありません。",
     "sort": {
@@ -3491,11 +3491,7 @@
       "build": "体型",
       "height": "身長",
       "weight": "体重",
-      "top": "トップス",
-      "trousers": "パンツ",
-      "shoes": "靴",
-      "underwear": "下着",
-      "title": "体型とサイズ"
+      "title": "体型"
     },
     "contributions": {
       "hidden": "この公開範囲では貢献は非表示です。",
@@ -3906,7 +3902,119 @@
     "unkeep": "保存を解除",
     "visit_site": "公式サイトを開く",
     "website": "ウェブサイト",
-    "see_all_lines": "すべての窓口を見る"
+    "see_all_lines": "すべての窓口を見る",
+    "need_title": "何がありましたか？",
+    "need_steps": "まずすること",
+    "need_services": "助けになるサービス",
+    "need_read": "詳しく読む",
+    "need_lines": "助けになる相談窓口",
+    "need_no_lines": "この国について、この内容の窓口はまだ登録されていません。下のLGBTQ+相談窓口で、地域のサービスを案内してもらえることがあります。",
+    "countryTitle": "LGBTQ+の危機相談窓口：{{place}}",
+    "countryTitleIn": "{{country}}",
+    "countryTitleInt": "世界各国",
+    "safety_plan_download": "プランをダウンロード（PDF）",
+    "safety_plan_link_original": "スタンレー・ブラウンの原本",
+    "need": {
+      "crisis": {
+        "label": "こころの健康と危機",
+        "hint": "今すぐ誰かに話す"
+      },
+      "sti": {
+        "label": "性感染症・HIVの不安",
+        "hint": "PEP、検査、治療",
+        "urgent": "HIVに感染した可能性がある場合、PEPは72時間以内に始める必要があります。早いほど効果的です。今すぐ救急外来か性の健康クリニックに行ってください。",
+        "step_1": "救急外来か性の健康クリニックで「PEPが必要です」と伝えてください。28日間、薬を飲む治療です。",
+        "step_2": "HIVとその他の性感染症の検査を受けてください。数週間たたないと検査で分からない感染症もあるため、再検査を求められることがあります。",
+        "step_3": "ほとんどの性感染症は治療できます。無料・匿名で検査できるクリニックも多くあります。",
+        "step_4": "結果が出るまではコンドームを使うか、セックスを控えてください。陽性だった場合は、最近のパートナーに伝えてください。"
+      },
+      "pregnancy": {
+        "label": "望まない妊娠",
+        "hint": "緊急避妊、選択肢",
+        "urgent": "緊急避妊は早いほど効果があります。レボノルゲストレルは3日（72時間）以内、ウリプリスタルは5日以内、銅付加IUDは5日以内です。",
+        "step_1": "緊急避妊薬は薬局で買え、多くの場合処方箋は不要です。銅付加IUDは医師か性の健康クリニックで装着できます。",
+        "step_2": "子宮のある人は誰でも妊娠する可能性があります。トランス男性やノンバイナリーの人も、テストステロンの使用中も同じです。",
+        "step_3": "すでに妊娠している場合は、クリニックや相談窓口で、圧力を受けずにすべての選択肢について話せます。",
+        "step_4": "中絶に関する法律は国によって大きく異なります。移動する前に確認し、今いる場所で何が合法かを教えてくれるサービスを利用してください。",
+        "service_1": "中絶の情報と遠隔医療、多言語対応"
+      },
+      "sexual-assault": {
+        "label": "レイプ・性暴力",
+        "hint": "医療、選ぶのはあなた",
+        "urgent": "危険な状況にある場合は、上の緊急番号に電話してください。72時間以内に医療を受けると、HIV（PEP）と妊娠（緊急避妊）を防げる可能性があります。",
+        "step_1": "その前や最中に何があったとしても、あなたのせいではありません。",
+        "step_2": "警察に届け出なくても医療を受けられます。届け出るかどうかは、今でも後でも、あなたが決めることです。",
+        "step_3": "届け出る可能性がある場合、証拠は72時間以内が最も採取しやすいです。できれば体を洗ったり着替えたりせず、着ていた服は紙袋に入れて保管してください。すでに洗ったり着替えたりしていても、支援は受けられます。",
+        "step_4": "薬物を飲まされたと思う場合は、できるだけ早く尿検査を頼んでください。",
+        "step_5": "性暴力の専門支援機関が、病院や警察に付き添ってくれることがあります。"
+      },
+      "violence": {
+        "label": "暴力・ヘイトクライム",
+        "hint": "襲撃、脅迫、家庭での虐待",
+        "urgent": "今危険な状況にある場合は、上の緊急番号に電話してください。",
+        "step_1": "まず安全な場所に移動し、けがの手当てを受けてください。",
+        "step_2": "覚えているうちに、日付、時刻、場所、言われたこと、目撃した人を書き留めてください。",
+        "step_3": "けがや被害の写真、メッセージのスクリーンショット、目撃者の名前など、証拠を残してください。",
+        "step_4": "警察に届け出るほか、多くの地域では、代わりに匿名で報告してくれるLGBTQ+団体に相談できます。",
+        "step_5": "家庭で暴力を受けている場合は、DV支援機関が安全に離れるための計画を手伝ってくれます。"
+      },
+      "legal": {
+        "label": "法律の相談",
+        "hint": "差別、警察、あなたの権利",
+        "step_1": "今いる場所と、これから行く場所の法律を確認してください。",
+        "step_2": "手紙、メール、日付、名前など、起きたことの記録を残してください。",
+        "step_3": "多くの国では、LGBTQ+団体、法律相談所、オンブズマンの窓口で無料の法律相談ができます。",
+        "step_4": "逮捕された場合、通常は弁護士を求めることができ、弁護士なしで説明する必要はありません。"
+      },
+      "asylum": {
+        "label": "庇護・国を離れる",
+        "hint": "迫害、移住、避難",
+        "step_1": "性的指向や性自認を理由とする迫害は、UNHCRの指針で庇護の理由として認められています。",
+        "step_2": "到着後、できるだけ早く庇護を申請してください。遅れると不利に扱われることがあります。",
+        "step_3": "庇護の面接の前に法律相談を受け、つらいことでも本当のことを話してください。",
+        "step_4": "スマートフォンにメッセージや写真を残すのが危険な場合は、別の場所にコピーを保管してください。",
+        "service_1": "国家による暴力からLGBTQI+の人々が逃れるのを支援",
+        "service_2": "LGBTIQの難民・庇護申請者への支援",
+        "service_3": "国別の庇護情報"
+      },
+      "trans-health": {
+        "label": "トランスの健康",
+        "hint": "ホルモン、ケア、医療機関探し",
+        "step_1": "ホルモン剤が手に入らない場合は、急にやめずに、医師や薬局につなぎの処方を相談してください。",
+        "step_2": "規制されていない入手先のホルモン剤には実際のリスクがあります。使っている場合は、血液検査で値を確認してください。",
+        "step_3": "トランス当事者の団体が、トランスの人にきちんと対応する医療機関のリストを持っていることがよくあります。",
+        "step_4": "診察には信頼できる人に付き添ってもらえます。"
+      },
+      "drugs": {
+        "label": "ドラッグ・ケムセックス",
+        "hint": "過剰摂取、ハームリダクション、支援",
+        "urgent": "目を覚まさない、呼吸がおかしい、顔色が青くなっている人がいたら、緊急番号に電話し、体を横向きに寝かせて、そばを離れないでください。",
+        "step_1": "何を使ったかを救急隊員に伝えてください。救急隊員は治療のために来ています。その情報が命を救います。",
+        "step_2": "G（GHB/GBL）は絶対にアルコールと混ぜず、次に使うまで少なくとも2時間あけてください。",
+        "step_3": "オピオイドの可能性がある場合、ナロキソンで過剰摂取の作用を打ち消せます。手元にあれば使ってください。",
+        "step_4": "ドラッグチェックのサービスでは、使う前に成分を検査できます。",
+        "step_5": "ケムセックスを自分でコントロールできないと感じたら、責めずに支えてくれる専門の支援があります。"
+      }
+    },
+    "need_links": {
+      "sti-testing": "性感染症の検査",
+      "emergency-contraception": "緊急避妊",
+      "morning-after-pill": "アフターピル",
+      "pregnancy": "妊娠",
+      "sexual-assault": "性暴力",
+      "spiking": "薬物の混入",
+      "consent": "同意",
+      "hate-crimes": "ヘイトクライム",
+      "intimate-partner-violence": "親密なパートナーからの暴力",
+      "domestic-violence": "家庭内暴力",
+      "rights-by-country": "国別の権利",
+      "asylum": "庇護",
+      "gender-affirming-care": "ジェンダー肯定ケア",
+      "overdose": "過剰摂取",
+      "naloxone": "ナロキソン",
+      "drug-checking": "ドラッグチェック",
+      "harm-reduction": "ハームリダクション"
+    }
   },
   "sos": {
     "button": "SOS",
@@ -3927,7 +4035,6 @@
     "noRecipients": "SOS を使うには、SOS 連絡先を選ぶか友だちを追加してください。",
     "contacts": {
       "title": "SOS 連絡先",
-      "description": "SOS を送ったときに通知される人です。Queer Guide 上でアラートが届き、端末が共有していれば位置情報も含まれます。",
       "toggle": "SOS 連絡先",
       "toggleLabel": "SOS 連絡先: {{name}}",
       "nobody": "誰も選ばれていないため、SOS は誰にも届きません。少なくとも 1 人を選んでください。",
@@ -3981,6 +4088,29 @@
       "yesAccept": "はい、承認する",
       "noAccept": "いいえ、承認だけする",
       "hint": "プロフィール → SOS 連絡先 でいつでも変更できます。"
+    },
+    "quick": {
+      "chooseTitle": "選ぶ",
+      "choose": "SOS を届けたい人をオンにします。",
+      "sendTitle": "送る",
+      "send": "ハブメニューを開き、上部の「SOS」をタップして確認します。",
+      "thenTitle": "送信後",
+      "then": "連絡先にすぐメッセージが届きます。端末が共有していれば位置情報も含まれます。"
+    },
+    "practice": {
+      "button": "SOS を練習",
+      "badge": "練習です。何も送信されません。",
+      "tapTitle": "SOS をタップ",
+      "tapBody": "実際のときは、このボタンはハブメニューの上部にあります。",
+      "doneTitle": "完了です。誰にも通知していません。",
+      "doneBody": "実際の SOS では、連絡先にこう表示されます。",
+      "onPhone": "相手のスマートフォン",
+      "pushBody": "あなたを必要としている人がいます。今すぐ開いてください。",
+      "opened": "相手が開いたとき",
+      "location": "送信したときの場所（共有された場合）",
+      "locationHint": "実際の SOS では、端末が位置情報の許可を求めることがあります。連絡先があなたを見つけられるよう、許可してください。",
+      "again": "もう一度練習",
+      "finish": "完了"
     }
   },
   "home": {
@@ -5714,11 +5844,11 @@
       "turnOff": "オフ"
     },
     "forwarding": {
-      "title": "[JA] Your queer.guide email",
-      "description": "[JA] Mail sent to your address appears in your inbox. Forward booking confirmations (Booking.com, Airbnb, Lufthansa and more) and they also show up as trip cards awaiting your approval.",
-      "copy": "[JA] Copy address",
-      "openInbox": "[JA] Open inbox",
-      "claimFirst": "[JA] Choose a username above to activate your address."
+      "title": "あなたのqueer.guideメール",
+      "description": "あなたのアドレス宛てのメールは受信箱に届きます。予約確認（Booking.com、Airbnb、Lufthansaなど）を転送すると、承認待ちの旅行カードとしても表示されます。",
+      "copy": "アドレスをコピー",
+      "openInbox": "受信箱を開く",
+      "claimFirst": "上でユーザー名を選ぶとアドレスが有効になります。"
     },
     "title": "設定",
     "viewProfile": "プロフィールを見る",
@@ -6341,7 +6471,7 @@
       },
       "sizes": {
         "title": "服のサイズ",
-        "hint": "ショップの商品をあなたのサイズで絞り込むために使います。",
+        "hint": "ショップの商品をサイズで絞り込むために使います。プロフィールには表示されません。",
         "tops": "トップス・シャツ",
         "underwear": "下着",
         "trousers": "パンツ",
@@ -6612,7 +6742,7 @@
       "vibeTitle": "あなたの雰囲気と目的",
       "descriptions": {
         "dating": "会いたい相手を選びます。任意の親密な情報は、オプトインした成人にのみ表示されます。",
-        "body": "体型、身長、体重、サイズ、服のサイズ。プロフィールに表示しない限り非公開です。ショップではあなたのサイズで商品を絞り込みます。"
+        "body": "体型、身長、体重、服のサイズ。体型、身長、体重は、プロフィールに表示しない限り非公開です。服のサイズはプロフィールに表示されず、ショップの商品の絞り込みに使われます。"
       }
     },
     "moderation": {
@@ -6763,7 +6893,7 @@
     "alsoShared": {
       "title": "ほかに共有しているもの",
       "description": "それぞれの項目の横で設定します（このページの外）。",
-      "body": "体型とサイズ",
+      "body": "体型",
       "linkPage": "リンクページ",
       "intimate": "親密なプロフィール",
       "dating": "デート検索",
@@ -6976,7 +7106,7 @@
       "clearAll": "すべてクリア",
       "within": "{{km}}km以内",
       "accessible": "バリアフリー",
-      "queerOwned": "[JA] Queer-owned",
+      "queerOwned": "クィア経営",
       "tags_one": "タグ{{count}}件",
       "tags_other": "タグ{{count}}件"
     },
@@ -8147,7 +8277,7 @@
     "groupMembers": "{{count}}人のメンバー",
     "titleCity": "{{city}}で人と出会う",
     "fullGuide": "{{city}}の総合ガイド",
-    "lede": "[JA] The spaces, groups and events where queer people actually gather — plus the members, travel buddies and dates you can find here.",
+    "lede": "クィアの人たちが実際に集まる場所、グループ、イベント。そして、ここで出会えるメンバー、旅の仲間、デート相手。",
     "safetyBody": "[JA] Meeting strangers carries different risk in different countries. Check the legal position for where you are before you arrange to meet someone.",
     "safetyCta": "[JA] LGBTQ+ rights by country",
     "sections": {
@@ -8163,8 +8293,8 @@
       "whatsOnKicker": "メッセージより、まず足を運ぶ",
       "regulars": "バーとカフェ",
       "regularsKicker": "常連が生まれる場所",
-      "members": "[JA] Members",
-      "membersKicker": "[JA] People you can message directly",
+      "members": "メンバー",
+      "membersKicker": "直接メッセージを送れる人たち",
       "safety": "[JA] Before you go",
       "elsewhere": "ほかの場所",
       "elsewhereKicker": "シーンが特に充実した都市",
@@ -8175,62 +8305,62 @@
       "village": "クィアエリア"
     },
     "rail": {
-      "title": "[JA] Members to meet",
-      "titleCity": "[JA] Members in {{city}}",
-      "seeAll": "[JA] See all"
+      "title": "出会えるメンバー",
+      "titleCity": "{{city}}のメンバー",
+      "seeAll": "すべて見る"
     },
     "card": {
       "member": "メンバー",
-      "match": "[JA] {{score}}% match",
+      "match": "一致度{{score}}%",
       "dating": "出会い",
       "youShare": "共通:",
       "youShareMore": "+{{count}}"
     },
     "members": {
-      "emptyTitle": "[JA] No members are listed here yet",
-      "emptyBody": "[JA] Member profiles are new. Community spaces, groups and events are where people are meeting in the meantime.",
-      "emptyCtaAnon": "[JA] Create a profile",
-      "emptyCtaMember": "[JA] Set up your profile",
+      "emptyTitle": "ここにはまだメンバーがいません",
+      "emptyBody": "メンバープロフィールは新しい機能です。今のところ、みんなはコミュニティスペース、グループ、イベントで出会っています。",
+      "emptyCtaAnon": "プロフィールを作成",
+      "emptyCtaMember": "プロフィールを設定",
       "discoveryOffTitle": "[JA] You are not discoverable yet",
       "discoveryOffBody": "[JA] Discovery is off by default, so you are hidden — and so is everyone else who has left it off. Turn it on to appear to other members, and to see the {{count}} who are listed.",
       "discoveryOffCta": "[JA] Turn on discovery",
       "discoveryOnPending": "[JA] Turning on…",
-      "countHere": "[JA] {{count}} members listed in {{city}}",
-      "countTotal": "[JA] {{count}} members are listed",
+      "countHere": "{{city}}のメンバー：{{count}}人",
+      "countTotal": "掲載中のメンバー：{{count}}人",
       "signedOutBody": "[JA] Member profiles are only shown to signed-in members, never to visitors or search engines.",
-      "signedOutCta": "[JA] Sign in to view",
-      "noneInScope": "[JA] No members to suggest in {{city}} right now.",
-      "noneGlobal": "[JA] No members to suggest right now.",
-      "emptyBodyLink": "[JA] See where to go"
+      "signedOutCta": "ログインして見る",
+      "noneInScope": "今のところ{{city}}でおすすめできるメンバーはいません。",
+      "noneGlobal": "今のところおすすめできるメンバーはいません。",
+      "emptyBodyLink": "行き先を見る"
     },
     "community": {
       "groups": "参加できる地域や趣味のグループ",
       "feed": "コミュニティの投稿",
-      "members": "[JA] Browse everyone who is listed"
+      "members": "掲載中の全員を見る"
     },
     "tabs": {
       "friends": "友達",
-      "dating": "[JA] Dating",
+      "dating": "デート",
       "travel": "旅の仲間",
-      "nearby": "[JA] Nearby"
+      "nearby": "近く"
     },
     "empty": {
-      "nearby": "[JA] No one nearby right now. Check back later."
+      "nearby": "今は近くに誰もいません。またあとで確認してください。"
     },
     "signals": {
-      "chemistryHigh": "[JA] High chemistry",
-      "chemistry": "[JA] Chemistry",
-      "mutual": "[JA] {{count}} mutual",
-      "events_one": "[JA] {{count}} event",
-      "events_other": "[JA] {{count}} events",
-      "groups_one": "[JA] {{count}} group",
-      "groups_other": "[JA] {{count}} groups"
+      "chemistryHigh": "相性がとても良い",
+      "chemistry": "相性が良い",
+      "mutual": "共通{{count}}件",
+      "events_one": "イベント{{count}}件",
+      "events_other": "イベント{{count}}件",
+      "groups_one": "グループ{{count}}件",
+      "groups_other": "グループ{{count}}件"
     },
     "interests": {
-      "title": "[JA] What are you into?",
+      "title": "何が好きですか？",
       "blurb": "いくつか選んでください。おすすめする場所・イベント・人に反映されます。",
-      "blurbSignedOut": "[JA] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
-      "count": "[JA] {{count}} selected",
+      "blurbSignedOut": "ログインしていくつか選んでください。おすすめの内容が決まり、共通点のあるメンバーがあなたを見つける手がかりになります。",
+      "count": "{{count}}件選択中",
       "signIn": "ログインして興味を選ぶ",
       "limit": "{{max}}件中{{count}}件を選択",
       "atLimit": "上限に達しました。別のものを選ぶには一つ削除してください。",
