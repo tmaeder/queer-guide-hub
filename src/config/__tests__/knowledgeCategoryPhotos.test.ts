@@ -44,6 +44,25 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  cardiophilia: 'b85b6b0bf0f67eba0b84b6b549d5b62233f8645b56131db9ab0195cd563f1848',
+  'cake-sitting': '15b1a0453e2f4f092dfe390ae931bcd673ec0a94adaab8948b82de629c307978',
+  agalmatophilia: '0ba39db833ebeda61c5e3533aae6eda21d76f7eb3d48dc518ebd7eb3e49fcbf4',
+  captive: '104ce755824836632b211044c2cdcedd53198dc7e47d3555e1a2134675fb838a',
+  alien: '270b4ca39c89fa7bb1178157c7ed0958c588ccd24e63c423ad67e938f60bb490',
+  empress: 'a617834fc401dd59ccd0a778515ecf189b53ab9f1eb069098e151d2919c1b40c',
+  lion: 'b433d672b064e8d5954b546a09276c14e9020f86fe8d34f353b57a4104d305ff',
+  dragon: '92a0ad2c31eda84fe92011b6187dd528e2a99884d72323a9411c607e8fd94eb1',
+  fool: '12f03c1c0f11c8a96c3c00cc32d9599baa2b6fe622dcfca5d5f657bb1c2230b0',
+  'electricity-play': 'fadd98045858e4177a2dba260bb16861e65bb843c4b8d1104e1a3ed3ecb91a43',
+  'scent-freak': '6b0bef6b8e22b4b2dc218078579ca9998986eb5552de36b4e6ce7c2ca1fb9fd2',
+  trichophilia: 'b0fec15b31a6c2f7822e808ca839ba7b6f7cf84b93fb4d18105e7cc4a82d3e94',
+  'rope-top': '93b79564274edafa87481b4708ca92dbbfe545efc193dcfdc563cc0b739ee2f4',
+  'rope-family': '9ae4ee9926efc5e0e72c7ce7a806bd72f5f2f8d191b405a5b8f538bdca886a59',
+  servant: 'c8066b1cd412e383e4c4e05a1576b13cb38996823d80f808051cb23b26a67c08',
+  housewife: '1463e8412a8fedfb244275281779d5b85c77cd211cb52372421f808fa0e50fb9',
+  'findom-me': 'a88d6284f7905c5094bba97fb08046bf18f260d7ab0596ffa78c2ad6c54048e4',
+  cuddlee: '01727fa9a2b0615ceb5095a336f15e0f0534ce6fac26e16b17448764dca53fe0',
+  'whip-wielder': 'ab12016d90974b9a5e3bc3470156c61def702cf0291f1092cab397971a37b614',
   'lgbtq-history-month': '984437f45e700ccf2fd5d2c804621e2ca2a9953ab3fe7c78661d90892f6eb1da',
   'homophile-movement': '55e307672688c8bc2da704305912b7633cb3e93df0453808d42b1f3406b9df22',
   'dance-of-the-forty-one': 'f669ce9dece12cb9cb9d1fe21439ff660493290710790c676499a3964ebe270f',
@@ -488,6 +507,11 @@ const removedEnvato = [
 ] as const;
 
 const replacementDigests: Readonly<Record<string, string>> = {
+  auralist: '9d9f16d658e603db9ce1015ad8cab0d0dd2b1f52a4cf3c6a2dcd2e61da258042',
+  princess: '120a4ba6f87a8b706be3a465c27cbccb83685a39acd0e6fd5a95ea1fa7d94ea8',
+  'fire-play': 'fb7193b8aa54842826ba33b28148e0fd3816a8a159ba1432806ddb88b8257ea0',
+  'leather-pony': 'f7a401fd93b960074573276d7e55a5d11982af4f0f5946f9b9fe47093d289aba',
+  'pride-history': '58f6be90d0f959498182f7f685954597b6c08af5f0cb4b869cdb4c51b7ff8680',
   'section-28': '784fed726e05fdd1b42a534bcef967c879a339ace26fa2ca7c25b830b6dda1ce',
   'white-night-riots': 'c948c754f0cb3573b5b0820eda9c19d8f7fac463059a5e3ef8656bd2778236ab',
   'lavender-scare': 'b967d26044f067562b9880ae00dd08790ab6a765639f28a34b73783fb328490b',
@@ -636,7 +660,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 125 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 144 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
