@@ -74,7 +74,9 @@ describe('no client-side tag slug derivation', () => {
 
   it('the workspace delegates creation to the canonical CMS editor', () => {
     const src = statementsOf(ADMIN);
-    expect(src).toContain('<ContentListPanel contentTypeId="unified_tags" />');
+    expect(src).toContain(
+      '<ContentListPanel contentTypeId="unified_tags" afterHeader={navigation} />',
+    );
     expect(src).not.toContain('createTag(');
   });
 
