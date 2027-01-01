@@ -790,3 +790,105 @@ export function rolesForPaths(paths, isDefunct = false) {
   if (roles.size === 0) roles.add('community');
   return [...roles];
 }
+
+// ---------------------------------------------------------------------------
+// Non-organizations in the trees (import-wikipedia-lgbtq-other.mjs)
+// ---------------------------------------------------------------------------
+
+/** Skipped branches that are never routed: not the LGBTQ movement. */
+const NEVER_VIA =
+  /Romania|Moldova|oppose LGBTQ|anti-LGBT|反LGBT|反同性|Affirming|ブルームズベリー|Associação ILGA Portugal|Prémio|Assembleia|Partido/i;
+const FESTIVAL_VIA = /film festivals|Marche des fiertés|Gay Games/i;
+const VENUE_VIA =
+  /drinking establishments|bars\b|nightclubs|bookstores|bookshops|Commerce LGBT|Librairie|Гей-бары/i;
+
+const FESTIVAL_P31 =
+  /pride|festival|recurring event|annual event|LGBTQ\+ event|convention|conference|sporting event|competition/i;
+const VENUE_P31 =
+  /\bbar\b|nightclub|bookshop|bookstore|book vendor|sex club|bathhouse|sauna|restaurant|caf[eé]|bed and breakfast|cabaret|hotel|gay village/i;
+/** Never a thing to route: lists, overviews, awareness days. */
+const JUNK_P31 =
+  /Wikimedia list article|Wikimedia category|aspect in a geographic region|awareness day|disambiguation/i;
+
+/** Hand-read: concepts, single editions, awards, chains and buildings. */
+const NOT_ROUTED = new Set([
+  'Pride parade',
+  'Christopher Street Day',
+  'Dyke March',
+  'Gay Shame',
+  'Trans March',
+  'Queer Culture Festival',
+  'Day Without Art',
+  '1982 Gay Games',
+  '2018 Gay Games',
+  '2023 Gay Games',
+  '2026 Gay Games',
+  'Valais/Wallis Pride 2015',
+  'Lesbian and Gay Pride & Friends (in Sion, CH)',
+  '5th International AIDS Conference',
+  'Atlanta Film Festival',
+  'QCinema International Film Festival', // general film festivals
+  'Inter-LGBT',
+  'FestiGays',
+  'Out On Screen', // organizations
+  'gay bar',
+  'Monbijou',
+  'Magic-City',
+  'Le Palace',
+  'Axel Hotels',
+  "Hamburger Mary's",
+  'Building at 813–815 W. Second Street',
+  'Le Badaboum',
+]);
+
+/** Wikipedia name -> existing festival slug (same festival, different name). */
+export const FESTIVAL_SAME = new Map([
+  ['Pride London', 'london-pride'],
+  ['Berlin Pride', 'berlin-pride-csd'],
+  ['Dublin Pride', 'dublin-gay-pride'],
+  ['Tbilisi Pride', 'tbilisi-pride-week'],
+  ['Fierté Montréal', 'montreal-pride-fierte'],
+  ['Sydney Mardi Gras', 'sydney-gay-and-lesbian-mardi-gras'],
+  ['Inside Out Film and Video Festival', 'inside-out-toronto-2slgbtq-film-festival'],
+  ['Iris Prize', 'iris-prize-lgbtq-film-festival'],
+  ['In&Out', 'inandout-festival-nice'],
+  ['Queer Lisboa', 'queer-lisboa-international-queer-film-festival'],
+  ['BFI Flare: London LGBTQIA+ Film Festival', 'bfi-flare'],
+  ['Paris Pride', 'marche-des-fiertes-paris'],
+  ['NYC Pride March', 'nyc-pride-weekend'],
+  ['St. Pete Pride', 'st-pete-pride-weekend'],
+  ['Pride Toronto', 'toronto-pride-weekend'],
+]);
+
+export function classifyOther(rec) {
+  if (NOT_ROUTED.has(rec.name) || NOT_ROUTED.has(rec.label)) return null;
+  const l = (rec.p31Labels ?? []).join(' | ');
+  const via = (rec.skippedVia ?? []).join(' | ');
+  if (NEVER_VIA.test(via)) return null;
+  if (JUNK_P31.test(l)) return null;
+  if (/(^|\| )human( \||$)/.test(l)) return 'person';
+  if (FESTIVAL_P31.test(l) || FESTIVAL_VIA.test(via)) return 'festival';
+  if (VENUE_P31.test(l) || VENUE_VIA.test(via)) return 'venue';
+  return null;
+}
+
+export function festivalType(rec) {
+  const l = `${(rec.p31Labels ?? []).join(' ')} ${rec.name} ${(rec.skippedVia ?? []).join(' ')}`;
+  if (/film/i.test(l)) return 'film';
+  if (/pride|fiert|parade|march|orgullo|onur|queer culture festival/i.test(l)) return 'pride';
+  if (/sport|games|tournament|rugby/i.test(l)) return 'sports';
+  if (/leather|fetish/i.test(l)) return 'fetish';
+  if (/festival/i.test(l)) return 'festival';
+  return 'other';
+}
+
+export function venueCategory(rec) {
+  const l = `${(rec.p31Labels ?? []).join(' ')} ${(rec.skippedVia ?? []).join(' ')}`;
+  if (/nightclub|discoth|club/i.test(l)) return 'club';
+  if (/sauna|bathhouse/i.test(l)) return 'sauna';
+  if (/book|librair/i.test(l)) return 'shop';
+  if (/restaurant/i.test(l)) return 'restaurant';
+  if (/caf[eé]/i.test(l)) return 'cafe';
+  if (/hotel|bed and breakfast/i.test(l)) return 'hotel';
+  return 'bar';
+}
