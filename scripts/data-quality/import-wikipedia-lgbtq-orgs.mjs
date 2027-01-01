@@ -52,7 +52,7 @@ const LIMIT = Number(args[args.indexOf('--limit') + 1]) || Infinity;
 const LANG = process.argv.includes('--lang')
   ? process.argv[process.argv.indexOf('--lang') + 1]
   : null;
-if (LANG && !['de', 'fr', 'es'].includes(LANG)) throw new Error(`unsupported --lang ${LANG}`);
+if (LANG && !['de', 'fr', 'es', 'it'].includes(LANG)) throw new Error(`unsupported --lang ${LANG}`);
 const LOCAL = Boolean(LANG);
 const ALL = LOCAL || args.includes('--all');
 // A 300-row organizations UPDATE fans out through the unscoped

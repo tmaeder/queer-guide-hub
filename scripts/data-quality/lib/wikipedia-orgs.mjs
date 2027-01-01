@@ -528,6 +528,11 @@ export const FULL_TREE_EXCLUSIONS = new Map([
     'Entendido', // a magazine
   ]),
   ['LGB Alliance', 'out of scope: an anti-trans campaign group'],
+  ...reason('Italian tree: not an LGBTQ organization', [
+    'Libreria Babele', // a bookshop: venues table
+    "Women's Freedom League", // a suffrage organization
+    'Association for Women in Psychology',
+  ]),
 ]);
 
 /**
@@ -586,6 +591,13 @@ export const MANUAL_MERGES = new Map([
   ['Clóset de Sor Juana', 'el-closet-de-sor-juana'],
   ['Intersex UK', 'intersexuk-iuk'],
   ["Observatori contra l'LGTBI-fòbia", 'observatori-contra-l-homofobia'],
+  // Italian tree (crawl --lang it)
+  ['Gay Lib', null], // Italian; the existing "GayLib" is French
+  ['Federation of Gay Games', 'federation-of-gay-games-org'],
+  [
+    'Associazione Ricreativa Circoli Omosessuali',
+    'arco-associazione-ricreativa-circoli-omosessuali',
+  ],
   [
     'Transgender Education Advocates (TEA) of Utah',
     'transgender-education-advocates-of-utah-identity-aefd400b-7fbb-472f-a3e3-f903e8a889ad',
@@ -659,7 +671,7 @@ export function rolesForPaths(paths, isDefunct = false) {
   const text = (paths ?? []).join(' | ');
   const roles = new Set();
   if (
-    /political|advocacy|rights organi|affiliate organizations of political parties|Bürgerrechtsorganisation|défense des droits|Association politique|lobbying|lutte contre l'homophobie|defensa política|Frentes de liberación/i.test(
+    /political|advocacy|rights organi|affiliate organizations of political parties|Bürgerrechtsorganisation|défense des droits|Association politique|lobbying|lutte contre l'homophobie|defensa política|Frentes de liberación|diritti LGBT/i.test(
       text,
     )
   ) {
