@@ -52,7 +52,12 @@ const LIMIT = Number(args[args.indexOf('--limit') + 1]) || Infinity;
 const LANG = process.argv.includes('--lang')
   ? process.argv[process.argv.indexOf('--lang') + 1]
   : null;
-if (LANG && !['de', 'fr', 'es', 'it', 'pt', 'nl', 'sv'].includes(LANG))
+if (
+  LANG &&
+  !['de', 'fr', 'es', 'it', 'pt', 'nl', 'sv', 'pl', 'ru', 'ja', 'zh', 'ko', 'tr', 'uk'].includes(
+    LANG,
+  )
+)
   throw new Error(`unsupported --lang ${LANG}`);
 const LOCAL = Boolean(LANG);
 const ALL = LOCAL || args.includes('--all');
@@ -95,9 +100,34 @@ async function sql(query, attempt = 0) {
 const q = (v) => (v === null || v === undefined ? 'null' : `'${String(v).replace(/'/g, "''")}'`);
 const qJson = (v) => `${q(JSON.stringify(v))}::jsonb`;
 
+// Cyrillic -> Latin (simplified ISO 9 / BGN), so a Russian or Ukrainian name
+// yields a readable slug instead of collapsing to `organization-N`.
+const CYRILLIC = Object.fromEntries(
+  [...'абвгдезийклмнопрстуфыэі']
+    .map((c, i) => [c, 'abvgdeziyklmnoprstufyei'[i]])
+    .concat([
+      ['ё', 'yo'],
+      ['ж', 'zh'],
+      ['х', 'kh'],
+      ['ц', 'ts'],
+      ['ч', 'ch'],
+      ['ш', 'sh'],
+      ['щ', 'shch'],
+      ['ı', 'i'],
+      ['ъ', ''],
+      ['ь', ''],
+      ['ю', 'yu'],
+      ['я', 'ya'],
+      ['є', 'ye'],
+      ['ї', 'yi'],
+      ['ґ', 'g'],
+    ]),
+);
+const transliterate = (s) => [...s.toLowerCase()].map((c) => CYRILLIC[c] ?? c).join('');
+
 function slugify(name) {
   return (
-    name
+    transliterate(name)
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
@@ -204,6 +234,7 @@ for (const o of allRows) if (o.qid && !byQid.has(o.qid)) byQid.set(o.qid, surviv
 const byName = new Map();
 for (const o of existing) {
   const k = nameKey(o.name);
+  if (!k) continue;
   if (!byName.has(k)) byName.set(k, []);
   byName.get(k).push(o);
 }
@@ -322,7 +353,16 @@ for (const e of entities) {
   }
 
   // 3. New organization.
+  // A Japanese name slugifies to nothing or to its few Latin letters
+  // (`LGBTの家族と…` -> `lgbt`, `Tネット` -> `t`); fall back to the English
+  // article title, then to the QID.
   let slug = slugify(e.name);
+  if (slug === 'organization' || /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/u.test(e.name)) {
+    const fromEn = e.enwikiTitle
+      ? slugify(e.enwikiTitle.replace(/ \([^)]*\)$/, ''))
+      : 'organization';
+    slug = fromEn !== 'organization' ? fromEn : e.qid ? `org-${e.qid.toLowerCase()}` : slug;
+  }
   if (takenSlugs.has(slug)) {
     let n = 2;
     while (takenSlugs.has(`${slug}-${n}`)) n += 1;
