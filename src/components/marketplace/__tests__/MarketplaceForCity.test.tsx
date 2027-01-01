@@ -2,6 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import '@/i18n';
 import { render, screen } from '@testing-library/react';
 
 const { occMock, occListingsMock } = vi.hoisted(() => ({

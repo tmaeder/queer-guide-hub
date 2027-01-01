@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,13 +25,14 @@ interface TagSelectorProps {
 export const TagSelector = ({
   selectedTags,
   onTagsChange,
-  placeholder = 'Select tags...',
+  placeholder,
   maxTags = 10,
   allowCustomTags = false,
   className,
   borderless = false,
   compact = false,
 }: TagSelectorProps) => {
+  const { t } = useTranslation();
   const { allTags, tagsByCategory, searchTags } = useCentralizedTags();
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -72,7 +74,7 @@ export const TagSelector = ({
   };
   return (
     <div className={className}>
-      {!compact && <Label className="text-sm font-medium">Tags</Label>}
+      {!compact && <Label className="text-sm font-medium">{t('tagSelector.label', 'Tags')}</Label>}
 
       {/* Selected Tags */}
       {selectedTags.length > 0 && (
@@ -126,7 +128,9 @@ export const TagSelector = ({
           >
             <span className="flex items-center gap-2">
               <Plus size={16} />
-              {selectedTags.length >= maxTags ? `Maximum ${maxTags} tags selected` : placeholder}
+              {selectedTags.length >= maxTags
+                ? t('tagSelector.max', 'Maximum {{n}} tags selected', { n: maxTags })
+                : (placeholder ?? t('tagSelector.placeholder', 'Select tags...'))}
             </span>
           </Button>
         </PopoverTrigger>
@@ -147,7 +151,7 @@ export const TagSelector = ({
               />
               <Input
                 className={borderless ? 'border-0 bg-surface-container' : undefined}
-                placeholder="Search tags..."
+                placeholder={t('tagSelector.search', 'Search tags...')}
                 value={searchQuery}
                 onChange={(e) => handleSearch(e.target.value)}
                 style={{ paddingLeft: 36 }}
@@ -198,10 +202,12 @@ export const TagSelector = ({
             {/* Custom Tag Input (if enabled) */}
             {allowCustomTags && (
               <div className="pt-4">
-                <Label className="text-sm">Create custom tag</Label>
+                <Label className="text-sm">
+                  {t('tagSelector.createCustom', 'Create custom tag')}
+                </Label>
                 <div className="flex gap-2 mt-2">
                   <Input
-                    placeholder="Tag name..."
+                    placeholder={t('tagSelector.name', 'Tag name...')}
                     onKeyPress={(e) => {
                       if (e.key === 'Enter') {
                         const value = e.currentTarget.value.trim();
@@ -221,7 +227,10 @@ export const TagSelector = ({
 
       {!compact && (
         <p className="text-xs text-muted-foreground mt-1">
-          {selectedTags.length}/{maxTags} tags selected
+          {t('tagSelector.count', '{{n}}/{{max}} tags selected', {
+            n: selectedTags.length,
+            max: maxTags,
+          })}
         </p>
       )}
     </div>

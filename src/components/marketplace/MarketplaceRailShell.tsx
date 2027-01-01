@@ -1,4 +1,5 @@
 import { useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { MarketplaceCard } from './MarketplaceCard';
@@ -38,6 +39,7 @@ export function MarketplaceRailShell({
   showFavoriteButton,
   className,
 }: MarketplaceRailShellProps) {
+  const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const listingIds = useMemo(() => listings.map((l) => l.id), [listings]);
   const { assets } = useEntityImageAssets('marketplace_listing', listingIds, listings);
@@ -64,7 +66,7 @@ export function MarketplaceRailShell({
             variant="outline"
             size="icon"
             onClick={() => scroll(-1)}
-            aria-label={`Scroll ${title} left`}
+            aria-label={t('marketplace.rails.scrollLeft', 'Scroll {{name}} left', { name: title })}
           >
             <ChevronLeft size={16} />
           </Button>
@@ -72,7 +74,9 @@ export function MarketplaceRailShell({
             variant="outline"
             size="icon"
             onClick={() => scroll(1)}
-            aria-label={`Scroll ${title} right`}
+            aria-label={t('marketplace.rails.scrollRight', 'Scroll {{name}} right', {
+              name: title,
+            })}
           >
             <ChevronRight size={16} />
           </Button>
