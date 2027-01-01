@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import '@/i18n';
 import { MarketplaceGallery } from '../MarketplaceGallery';
 
 vi.mock('@/hooks/useListingImages', () => ({
