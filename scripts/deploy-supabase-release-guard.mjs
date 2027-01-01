@@ -606,6 +606,18 @@ export const REVIEWED = Object.freeze({
       name: 'berlin_motzstrasse_google_comparison',
       blob: '7d82c8450bbaf8752079381d50ed72a0bcf50dad',
     },
+    {
+      from: '99991798811590',
+      to: '99991798825792',
+      name: 'location_stamps_observe',
+      blob: 'f91903bad9af13fbe168bf3908956dc54a78331f',
+    },
+    {
+      from: '99991798823009',
+      to: '99991798825793',
+      name: 'body_profile_sizes_owner_only',
+      blob: '1070a877d925d386b3a131bab2d84076c6672ceb',
+    },
   ]),
   compatibleEdges: Object.freeze([]),
 });
