@@ -1943,4 +1943,39 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     alt: 'Black binoculars beside a stack of smooth stones',
     credit: 'Anastasia Martynova · Pexels · WebP rendition',
   },
+
+  'fur-clothing': {
+    file: 'articles/fur-clothing',
+    alt: 'Long fur coat from the Metropolitan Museum of Art collection',
+    source: 'https://commons.wikimedia.org/wiki/File:Coat_MET_1993.359_B.jpg',
+    credit: 'Révillon Frères · The Metropolitan Museum of Art · WebP rendition',
+    license: 'CC0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
+  whip: {
+    file: 'articles/whip-0022fb6f9e',
+    alt: 'Coiled brown leather bullwhip on a wooden surface',
+    source: 'https://commons.wikimedia.org/wiki/File:Bullwhip-001.jpg',
+    credit: 'puuikibeach · WebP rendition',
+    license: 'CC BY 2.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
+  },
+  cane: {
+    file: 'articles/cane',
+    alt: 'Historical cane and stand at the Hong Kong Correctional Services Museum',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Caning_stand_and_cane_at_Hong_Kong_Correctional_Services_Museum.jpg',
+    credit: 'Daniel Case · WebP rendition',
+    license: 'CC BY-SA 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+  },
+  'whipping-post': {
+    file: 'articles/whipping-post',
+    alt: 'Historic whipping post on the right of the Old Market Square in Poland',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Poland-00552_-_Whipping_Post_(29733262383).jpg',
+    credit: 'Dennis G. Jarvis · WebP rendition',
+    license: 'CC BY-SA 2.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0/',
+  },
 };

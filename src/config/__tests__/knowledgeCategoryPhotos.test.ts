@@ -44,6 +44,9 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'fur-clothing': '7a67872016bb16d1ad04951f6e745ca6b43c214362e82e81f60c2c4d004ef1a9',
+  cane: '01243b72013f1612df295737c9c7dfae4528f3e11035e54e29cdc4be985a9285',
+  'whipping-post': 'c672c9d93d7551dc7f12ce34d193195d948f2d81c10d4e7a176ae5219269f15e',
   chauffeur: 'ca2e193d82410de38230df5e9d58c91e58d50a46a918f8033cd55b8e79980260',
   'circus-mistress': '8d751c6582d523b466f6ae09528af9eb52a3fc31aada6ddfdde6edd2a2fbcc95',
   'evil-scientist': 'aefd2838bfea18ec88546e106f3c33536091c8a80b716d2ed1472d16fa0c00b8',
@@ -456,6 +459,7 @@ const removedEnvato = [
 ] as const;
 
 const replacementDigests: Readonly<Record<string, string>> = {
+  whip: '0022fb6f9e7797cb6cf38657e1a86319193177d2928732c165a66eafb5804e95',
   'board-member': '5cf35f4c2d063f13dcadd7380d8a2617e7c03b608fa77f41459b6ed6a986b3e2',
   doctor: 'a4891261aff25d7abe9d7990e3ebc746b6a6f58adab9047a83e7b46c4fdc7fdb',
   flirt: '4496511062dd2c552ba468c2d87adef123b312d5566835809dcfeecefe6a4b65',
@@ -578,7 +582,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 93 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 96 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
