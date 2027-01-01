@@ -510,7 +510,9 @@ export const FULL_TREE_EXCLUSIONS = new Map([
     'Sex and Love Addicts Anonymous',
     'Sexual Recovery Anonymous', // not LGBTQ bodies
     'North Star', // LDS same-sex-attraction ministry promoting celibacy, not an affirming body
+    'The Queer Insurrection and Liberation Army', // an armed unit in the Syrian war
   ]),
+  ...reason('German tree: a general article about a kind of thing', ['Lederclub']),
 ]);
 
 /**
@@ -524,6 +526,20 @@ export const MANUAL_MERGES = new Map([
   ['CHAPS', null], // UK gay men's HIV partnership vs a Hong Kong "Chaps"
   ['Lesbian, Gay, Bisexual & Transgender Community Center', null], // NYC; existing row is San Francisco
   ['Jerusalem Open House', null], // shares a domain with its clinic programme, a separate row
+  // German tree (crawl --lang de)
+  [
+    'Liberale Schwule, Lesben, Bi, Trans und Queer',
+    'lisl-liberale-schwule-lesben-bi-trans-und-queer-lisl-liberal-gays-lesbians-bisexuals-trans-and-queers',
+  ],
+  [
+    'Norwegian National Association for Lesbian, Gay, Bisexual and Transgender People',
+    'fri-foreningen-for-kjonns-og-seksualitetsmangfold-location-2b887d57-e3d7-4dcf-88df-370827313a65',
+  ],
+  [
+    'HOSI Linz',
+    'homosexuelle-initiative-linz-hosi-linz-the-lesbian-and-gay-movement-in-upper-austria',
+  ],
+  ['SPDqueer', 'spdqueer-working-group-in-the-spd-for-acceptance-and-equality'],
   [
     'Transgender Education Advocates (TEA) of Utah',
     'transgender-education-advocates-of-utah-identity-aefd400b-7fbb-472f-a3e3-f903e8a889ad',
@@ -596,7 +612,11 @@ export const MANUAL_MERGES = new Map([
 export function rolesForPaths(paths, isDefunct = false) {
   const text = (paths ?? []).join(' | ');
   const roles = new Set();
-  if (/political|advocacy|rights organi|affiliate organizations of political parties/i.test(text)) {
+  if (
+    /political|advocacy|rights organi|affiliate organizations of political parties|Bürgerrechtsorganisation/i.test(
+      text,
+    )
+  ) {
     roles.add('advocacy');
   }
   if (/health organi|family and peer support|community cent(er|re)s|youth organi/i.test(text)) {

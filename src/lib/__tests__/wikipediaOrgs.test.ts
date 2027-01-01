@@ -366,7 +366,12 @@ describe('full tree (crawl --all)', () => {
   });
 
   it('no hand-read exclusion or manual merge is stale', () => {
-    const names = new Set(full.records.flatMap((r) => [r.title, r.wikidataLabel]));
+    const de: { records: WikipediaOrgRecord[] } = JSON.parse(
+      readFileSync(join(process.cwd(), 'scripts/data-quality/out/lgbtq-orgs-de.json'), 'utf8'),
+    );
+    const names = new Set(
+      [...full.records, ...de.records].flatMap((r) => [r.title, r.wikidataLabel]),
+    );
     for (const n of [...FULL_TREE_EXCLUSIONS.keys(), ...MANUAL_MERGES.keys()]) {
       expect(names.has(n), n).toBe(true);
     }

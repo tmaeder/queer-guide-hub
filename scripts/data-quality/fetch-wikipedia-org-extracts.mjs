@@ -18,11 +18,17 @@ import { readFile, writeFile } from 'node:fs/promises';
 const UA = 'QueerGuideResearch/1.0 (contact: tmaeder@me.com; low volume)';
 const API = 'https://en.wikipedia.org/w/api.php';
 // `--all`: the full `Category:LGBTQ organizations` corpus.
+// `--lang de`: the German corpus — German extracts by title, plus English ones
+// for records that also have an English article.
+const DE =
+  process.argv.includes('--lang') && process.argv[process.argv.indexOf('--lang') + 1] === 'de';
 const ALL = process.argv.includes('--all');
-const IN = new URL(`./out/${ALL ? 'lgbtq-orgs-all' : 'lgbtq-political-orgs'}.json`, import.meta.url)
-  .pathname;
+const IN = new URL(
+  `./out/${DE ? 'lgbtq-orgs-de' : ALL ? 'lgbtq-orgs-all' : 'lgbtq-political-orgs'}.json`,
+  import.meta.url,
+).pathname;
 const OUT = new URL(
-  `./out/${ALL ? 'lgbtq-orgs-all-extracts' : 'lgbtq-political-org-extracts'}.json`,
+  `./out/${DE ? 'lgbtq-orgs-de-extracts' : ALL ? 'lgbtq-orgs-all-extracts' : 'lgbtq-political-org-extracts'}.json`,
   import.meta.url,
 ).pathname;
 
@@ -63,31 +69,46 @@ function trimExtract(text) {
 }
 
 const corpus = JSON.parse(await readFile(IN, 'utf8'));
-const titles = [...new Set(corpus.records.map((r) => r.title))];
-console.log(`fetching extracts for ${titles.length} titles`);
 
-const out = {};
-for (let i = 0; i < titles.length; i += 20) {
-  const batch = titles.slice(i, i + 20);
-  const url =
-    `${API}?action=query&format=json&formatversion=2&redirects=1` +
-    `&prop=extracts&exintro=1&explaintext=1&exlimit=20` +
-    `&titles=${encodeURIComponent(batch.join('|'))}`;
-  const json = await fetchJSON(url);
-
-  // `redirects=1` rewrites requested titles to their targets, so map back or the
-  // four redirect pages in this corpus would silently get no extract.
-  const alias = new Map((json.query?.redirects ?? []).map((r) => [r.to, r.from]));
-  for (const page of json.query?.pages ?? []) {
-    const extract = trimExtract(page.extract);
-    if (!extract) continue;
-    out[page.title] = extract;
-    if (alias.has(page.title)) out[alias.get(page.title)] = extract;
+async function fetchExtracts(api, titles) {
+  const out = {};
+  for (let i = 0; i < titles.length; i += 20) {
+    const batch = titles.slice(i, i + 20);
+    const url =
+      `${api}?action=query&format=json&formatversion=2&redirects=1` +
+      `&prop=extracts&exintro=1&explaintext=1&exlimit=20` +
+      `&titles=${encodeURIComponent(batch.join('|'))}`;
+    const json = await fetchJSON(url);
+    // `redirects=1` rewrites requested titles to their targets, so map back or
+    // redirect pages would silently get no extract.
+    const alias = new Map((json.query?.redirects ?? []).map((r) => [r.to, r.from]));
+    for (const page of json.query?.pages ?? []) {
+      const extract = trimExtract(page.extract);
+      if (!extract) continue;
+      out[page.title] = extract;
+      if (alias.has(page.title)) out[alias.get(page.title)] = extract;
+    }
+    process.stdout.write(`\r  ${Math.min(i + 20, titles.length)}/${titles.length}`);
+    await sleep(150);
   }
-  process.stdout.write(`\r  ${Math.min(i + 20, titles.length)}/${titles.length}`);
-  await sleep(150);
+  console.log();
+  return out;
 }
 
-console.log(`\nresolved ${Object.keys(out).length} / ${titles.length}`);
+const titles = [...new Set(corpus.records.map((r) => r.title))];
+let out;
+if (DE) {
+  const enTitles = [...new Set(corpus.records.map((r) => r.enwikiTitle).filter(Boolean))];
+  console.log(`fetching ${titles.length} German and ${enTitles.length} English extracts`);
+  out = {
+    de: await fetchExtracts('https://de.wikipedia.org/w/api.php', titles),
+    en: await fetchExtracts(API, enTitles),
+  };
+  console.log(`resolved de ${Object.keys(out.de).length}, en ${Object.keys(out.en).length}`);
+} else {
+  console.log(`fetching extracts for ${titles.length} titles`);
+  out = await fetchExtracts(API, titles);
+  console.log(`resolved ${Object.keys(out).length} / ${titles.length}`);
+}
 await writeFile(OUT, `${JSON.stringify(out, null, 1)}\n`);
 console.log(`wrote ${OUT}`);
