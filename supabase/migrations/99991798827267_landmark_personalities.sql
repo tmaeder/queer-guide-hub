@@ -21,10 +21,20 @@ create index if not exists landmark_personalities_personality_idx
 
 alter table public.landmark_personalities enable row level security;
 
-do $$ begin
-  create policy landmark_personalities_public_read on public.landmark_personalities
-    for select to anon, authenticated using (true);
-exception when duplicate_object then null; end $$;
+-- A direct query of the junction must not reveal draft IDs or hidden places.
+create policy landmark_personalities_public_read on public.landmark_personalities
+  for select to anon, authenticated using (
+    exists (
+      select 1 from public.personalities p
+      where p.id = landmark_personalities.personality_id
+        and p.visibility = 'public' and p.duplicate_of_id is null
+    ) and exists (
+      select 1 from public.geo_places g
+      join public.geo_landmark_profiles l on l.place_id = g.id
+      where g.id = landmark_personalities.place_id and g.place_type = 'landmark'
+        and g.duplicate_of_id is null and not l.needs_review
+    )
+  );
 
 revoke all on public.landmark_personalities from anon, authenticated;
 grant select on public.landmark_personalities to anon, authenticated;
