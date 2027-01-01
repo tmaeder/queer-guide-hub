@@ -8,7 +8,7 @@
 -- `venues` rows in category `outdoor`/`other`, rendered with bar-shaped pages
 -- (hours, amenities, check-ins).
 --
--- This moves 37 hand-reviewed rows into the landmark type and folds 4 duplicate
+-- This moves 35 hand-reviewed rows into the landmark type and folds 4 duplicate
 -- venue rows into them:
 --   Berlin   c0186be1 -> 924bc73f  (same Tiergarten memorial; c0186be1 carried
 --                                   the S-Bahn station as its address)
@@ -24,6 +24,11 @@
 -- Puerta del Sol (the queer memorial could not be confirmed as a separate
 -- site), and Lohana Berkins Monument (linked to a Spanish village; the
 -- monument is in Argentina, so the row's geography is wrong).
+-- Also left as venues after sourcing each text: "Federico García Lorca Plaque
+-- (Hotel Continental)" — no source puts a Lorca plaque there (Hotel Continental
+-- is Orwell's; Lorca's plaque is at the Hotel Majestic and carries no stated
+-- queer framing) — and "LGBT Monument" on Calle del Sol, Santo Domingo, which
+-- no source shows exists.
 --
 -- Nothing is deleted. Each venue is archived through decide_venue_nonvenue
 -- (which records its prior state) and linked in venue_reclassification_links,
@@ -130,10 +135,8 @@ begin
       ('a6929a2c-46cd-45bd-8d68-eea286989f87','memorial'),
       ('1342cdb6-c21a-4321-8e1a-b801293878a5','memorial'),
       ('97f02c16-ce40-487b-a072-55646db79d8f','memorial'),
-      ('34bbbbf7-43e4-4c52-a824-9067d5b50d33','memorial'),
       ('2a468b89-8094-4a64-b88f-9f2c72d16f9a','memorial'),
       ('c1109e57-6480-4886-b07e-65a22fe530f8','monument'),
-      ('ae2fa69f-d6c6-4db3-8df9-b7ce7b167be8','monument'),
       ('92ba96bf-11d9-4701-8c68-47cddfd53a82','memorial'),
       ('eed931e4-9193-4d2d-8a19-596fb03234e0','memorial'),
       ('4643de1f-8225-4d76-b6df-0f6304b40a06','memorial'),
