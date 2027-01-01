@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 
-const MIGRATION = '99991798739212_berlin_motzstrasse_google_comparison';
+const MIGRATION = '99991798824885_berlin_motzstrasse_google_comparison';
 const sql = readFileSync(
   resolve(__dirname, `../../../supabase/migrations/${MIGRATION}.sql`),
   'utf8',
