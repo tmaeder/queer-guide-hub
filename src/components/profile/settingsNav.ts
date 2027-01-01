@@ -6,6 +6,7 @@ import {
   Palette,
   Plane,
   Shield,
+  Siren,
   User,
   UserCog,
   UserRound,
@@ -17,7 +18,7 @@ import type { ProfileEditorSection, SettingsSection } from '@/lib/profileEditing
 export const SETTINGS_GROUPS: { label: string; sections: SettingsSection[] }[] = [
   { label: 'You', sections: ['profile', 'body', 'identity', 'dating'] },
   { label: 'Preferences', sections: ['travel', 'notifications', 'display'] },
-  { label: 'Account', sections: ['privacy', 'security', 'data'] },
+  { label: 'Account', sections: ['privacy', 'security', 'sos', 'data'] },
 ];
 
 export const SETTINGS_NAV: Record<SettingsSection, { label: string; icon: typeof User }> = {
@@ -27,6 +28,7 @@ export const SETTINGS_NAV: Record<SettingsSection, { label: string; icon: typeof
   body: { label: 'Body & about', icon: UserRound },
   privacy: { label: 'Privacy & visibility', icon: Shield },
   security: { label: 'Sign-in & security', icon: KeyRound },
+  sos: { label: 'SOS contacts', icon: Siren },
   notifications: { label: 'Notifications', icon: Bell },
   travel: { label: 'Travel', icon: Plane },
   display: { label: 'Language & display', icon: Palette },
@@ -43,6 +45,7 @@ export function useSettingsSectionTitles(): Record<ProfileEditorSection, string>
     body: t('settings.sections.body.title', 'Body & about'),
     privacy: t('settings.sections.privacy.title', 'Privacy & visibility'),
     security: t('settings.sections.security.title', 'Sign-in & security'),
+    sos: t('sos.contacts.title', 'SOS contacts'),
     notifications: t('settings.sections.notifications.title', 'Notifications'),
     travel: t('settings.sections.travel.title', 'Travel'),
     display: t('settings.sections.display.title', 'Language & display'),

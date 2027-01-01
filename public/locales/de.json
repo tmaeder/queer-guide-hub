@@ -6844,6 +6844,7 @@
       "avatarTitle": "Avatar & Profilbild",
       "vibeTitle": "Dein Vibe & wofür du hier bist",
       "descriptions": {
+        "sos": "Wer eine Nachricht bekommt, wenn du ein SOS sendest.",
         "dating": "Wähle, wen du treffen möchtest. Deine optionalen intimen Angaben sehen nur Erwachsene, die sich dafür entschieden haben.",
         "body": "Dein Körperbau, deine Größe, dein Gewicht und deine Kleidergrößen. Körperbau, Größe und Gewicht sind privat, außer du zeigst sie in deinem Profil. Kleidergrößen erscheinen dort nie, der Shop filtert damit Angebote."
       }
