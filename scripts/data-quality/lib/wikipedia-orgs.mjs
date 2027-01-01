@@ -540,6 +540,7 @@ export const FULL_TREE_EXCLUSIONS = new Map([
     'A Trajetória do Albergue David Miranda: De CPA IV a Espaço de Homenagem', // an article about a history
     'LiGay Nacional de Futebol Society', // a competition
   ]),
+  ["Peoples' Democratic Congress", 'Polish tree: a general Turkish political movement'],
   ...reason('Swedish tree: not a queer organization', [
     'Liberals',
     'Pirate Party', // general parties that entered via their LGBT wings
@@ -613,6 +614,13 @@ export const MANUAL_MERGES = new Map([
   ['Clóset de Sor Juana', 'el-closet-de-sor-juana'],
   ['Intersex UK', 'intersexuk-iuk'],
   ["Observatori contra l'LGTBI-fòbia", 'observatori-contra-l-homofobia'],
+  // Polish tree (crawl --lang pl)
+  ['Fundacja Równości', 'fundacja-rownosci-equality-foundation'],
+  ['Fundusz dla Odmiany', 'fundusz-dla-odmiany-for-a-change-fund'],
+  [
+    'Stowarzyszenie na rzecz osób LGBT Tolerado',
+    'tolerado-stowarzyszenie-na-rzecz-osob-lgbt-identity-2e6f4d1c-6d5d-43c9-baf9-521f81fe0449',
+  ],
   // Dutch tree (crawl --lang nl)
   ['Sappho (vereniging)', null], // Dutch; the existing "Sappho" is not this body
   ['Apollo (homojongerenvereniging)', null], // Dutch; the existing "Apollo" is Swiss
