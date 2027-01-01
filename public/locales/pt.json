@@ -3491,11 +3491,7 @@
       "build": "Porte",
       "height": "Altura",
       "weight": "Peso",
-      "top": "Camisa",
-      "trousers": "Calça",
-      "shoes": "Sapatos",
-      "underwear": "Roupa íntima",
-      "title": "Corpo e tamanhos"
+      "title": "Corpo"
     },
     "contributions": {
       "hidden": "Contribuições ocultas nesta visibilidade.",
@@ -6363,7 +6359,7 @@
       },
       "sizes": {
         "title": "Tamanhos de roupa",
-        "hint": "Usado para filtrar os itens da loja pelo seu tamanho.",
+        "hint": "Usado para filtrar os itens da loja pelo seu tamanho. Nunca aparece no seu perfil.",
         "tops": "Blusas e camisas",
         "underwear": "Roupa íntima",
         "trousers": "Calças",
@@ -6634,7 +6630,7 @@
       "vibeTitle": "Sua vibe e o que você busca aqui",
       "descriptions": {
         "dating": "Escolha quem você quer conhecer. Seus detalhes íntimos opcionais aparecem só para adultos que optaram por isso.",
-        "body": "Seu tipo físico, altura, peso, medidas e tamanhos de roupa. Privado, a menos que você mostre no perfil. A loja usa seus tamanhos para filtrar os produtos."
+        "body": "Seu porte, altura, peso e tamanhos de roupa. Porte, altura e peso são privados, a menos que você os mostre no perfil. Os tamanhos nunca aparecem lá; a loja os usa para filtrar os itens."
       }
     },
     "moderation": {
@@ -6785,7 +6781,7 @@
     "alsoShared": {
       "title": "Também compartilhado",
       "description": "Definido junto aos próprios dados, fora desta página.",
-      "body": "Corpo e tamanhos",
+      "body": "Corpo",
       "linkPage": "Página de links",
       "intimate": "Perfil íntimo",
       "dating": "Descoberta de encontros",

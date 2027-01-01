@@ -210,7 +210,7 @@ function ProfileSettingsContent({
     ),
     body: t(
       'settings.editor.descriptions.body',
-      'Your build, height, weight, measurements and clothing sizes. Private unless you show them on your profile. The shop uses your sizes to filter listings.',
+      'Your build, height, weight and clothing sizes. Build, height and weight are private unless you show them on your profile. Sizes are never shown there; the shop uses them to filter listings.',
     ),
     privacy: t(
       'settings.sections.privacy.description',
