@@ -30,6 +30,7 @@ const HOLD_VERSIONS = new Set([
   '99991798716184',
 ]);
 const HOLD_BLOBS = new Set([
+  '4afa190c32571da43ee5ada2d205a3bd9a1e7240',
   // Already applied under new versions. Never replay these sources.
   'a155043c578ee9674893f2b4b6a9293241ed962d', // merchant_overview_reads
   'b51fc1b134c0248e507a4e7c866c461cc8d83e9e', // overpass_query_via_db
@@ -649,6 +650,12 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     path: 'supabase/migrations/99991798830633_landmark_page_content.sql',
     blob: '7077e4be5f6556163e18bf4631d48fc19d798792',
     digest: '51629aad309e16eae0fb1a22fc4b6c6e',
+  },
+  {
+    version: '20270101205716',
+    path: 'supabase/migrations/20270101205716_landmark_kind_stolperstein.sql',
+    blob: '4afa190c32571da43ee5ada2d205a3bd9a1e7240',
+    digest: '2dbbe306fe3ffdc3f9a36ea2ef315a1c',
   },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept
