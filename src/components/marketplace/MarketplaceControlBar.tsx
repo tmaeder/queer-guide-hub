@@ -11,6 +11,7 @@ import {
   Zap,
   type LucideIcon,
 } from '@/components/icons';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { useMarketplaceTaxonomy } from '@/hooks/useMarketplaceTaxonomy';
 import { useEffect, useRef, useState } from 'react';
@@ -39,7 +40,6 @@ import {
 import {
   DEPARTMENT_ORDER,
   SIZE_ORDER,
-  departmentLabel,
   // Still used by pickDepartment below to drop a raw subcategory that left the
   // chosen umbrella. It is no longer used to COUNT anything — see the note at
   // the department popover.
@@ -48,6 +48,7 @@ import {
   OCCASION_CHIPS,
 } from '@/lib/marketplaceTaxonomy';
 import { PRICE_BANDS, countActiveFilters, priceToToken } from '@/lib/marketplaceFilterParams';
+import { useMarketplaceLabels } from './useMarketplaceLabels';
 import { describeActiveFilters } from './marketplaceEmptyState';
 
 const QUEER_OWNED_VALUES = ['queer_owned', 'trans_owned'];
@@ -115,6 +116,8 @@ export function MarketplaceControlBar({
   onClearAll,
 }: MarketplaceControlBarProps) {
   useMarketplaceTaxonomy();
+  const { t } = useTranslation();
+  const labels = useMarketplaceLabels();
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -278,8 +281,18 @@ export function MarketplaceControlBar({
   const activeSizeCount = selectedTags.filter((t) => t.startsWith('size-')).length;
   const activeGenreCount = selectedTags.filter((t) => t.startsWith('genre-')).length;
 
+  // Only the cheapest band carries a word; the others are figures.
+  const bandLabel = (band: (typeof PRICE_BANDS)[number]) =>
+    band.min === 0
+      ? t('marketplace.bar.under', 'Under {{price}}', { price: `$${band.max}` })
+      : band.label;
+  const viewLabel = {
+    grid: t('marketplace.bar.grid', 'Grid'),
+    list: t('marketplace.bar.list', 'List'),
+  };
+
   const activeCount = countActiveFilters(filters);
-  const facets = describeActiveFilters(filters);
+  const facets = describeActiveFilters(filters, labels);
 
   return (
     // The band this sits in is sticky with overflow-hidden and the chip row
@@ -295,7 +308,7 @@ export function MarketplaceControlBar({
           />
           <Input
             ref={inputRef}
-            placeholder="Search products and services..."
+            placeholder={t('marketplace.bar.searchPlaceholder', 'Search products and services...')}
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}
             onKeyDown={(e) => {
@@ -309,7 +322,7 @@ export function MarketplaceControlBar({
             role="combobox"
             aria-autocomplete="list"
             aria-expanded={false}
-            aria-label="Search products and services"
+            aria-label={t('marketplace.bar.search', 'Search products and services')}
           />
           <MarketplaceSearchSuggestions
             query={search}
@@ -325,10 +338,10 @@ export function MarketplaceControlBar({
           variant="ghost"
           className="h-12 rounded-container bg-card px-4 shadow-soft hover:bg-foreground hover:text-background"
           onClick={() => setSheetOpen(true)}
-          aria-label="All filters"
+          aria-label={t('marketplace.bar.allFilters', 'All filters')}
         >
           <TransitIcon name="filter" size={22} />
-          <span className="hidden sm:inline">All filters</span>
+          <span className="hidden sm:inline">{t('marketplace.bar.allFilters', 'All filters')}</span>
           {activeCount > 0 && (
             <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center bg-foreground px-1.5 text-2xs font-bold text-background">
               {activeCount}
@@ -343,11 +356,13 @@ export function MarketplaceControlBar({
             <PopoverTrigger asChild>
               <FilterChip
                 active={Boolean(filters.department)}
-                aria-label="Filter by department"
+                aria-label={t('marketplace.bar.filterByDepartment', 'Filter by department')}
                 label={
                   <>
                     <TransitIcon name={departmentGlyph(filters.department)} size={16} />
-                    {filters.department ? departmentLabel(filters.department) : 'Department'}
+                    {filters.department
+                      ? labels.department(filters.department)
+                      : t('marketplace.bar.department', 'Department')}
                   </>
                 }
               />
@@ -359,7 +374,7 @@ export function MarketplaceControlBar({
                     selected={!filters.department}
                     onClick={() => pickDepartment(undefined)}
                   >
-                    All departments
+                    {t('marketplace.bar.allDepartments', 'All departments')}
                   </PickerRow>
                 </li>
                 {departments.map((d) => (
@@ -370,7 +385,7 @@ export function MarketplaceControlBar({
                     >
                       <span className="flex items-center gap-1.5">
                         <TransitIcon name={departmentGlyph(d)} size={16} className="shrink-0" />
-                        {departmentLabel(d)}
+                        {labels.department(d)}
                         <span className="ml-1.5 text-xs tabular-nums opacity-70">
                           {(departmentCounts.get(d) ?? 0).toLocaleString()}
                         </span>
@@ -388,7 +403,7 @@ export function MarketplaceControlBar({
             label={
               <>
                 <Rainbow className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Queer-owned
+                {labels.ownership('queer_owned')}
               </>
             }
           />
@@ -397,15 +412,15 @@ export function MarketplaceControlBar({
             <PopoverTrigger asChild>
               <FilterChip
                 active={Boolean(filters.priceRange)}
-                aria-label="Filter by price"
+                aria-label={t('marketplace.bar.filterByPrice', 'Filter by price')}
                 label={
                   <>
                     <DollarSign className="h-4 w-4 shrink-0" aria-hidden="true" />
                     {activeBand
-                      ? activeBand.label
+                      ? bandLabel(activeBand)
                       : filters.priceRange
                         ? `$${filters.priceRange.min}+`
-                        : 'Price'}
+                        : t('marketplace.bar.price', 'Price')}
                   </>
                 }
               />
@@ -414,13 +429,13 @@ export function MarketplaceControlBar({
               <ul className="m-0 flex list-none flex-col p-0">
                 <li>
                   <PickerRow selected={!filters.priceRange} onClick={() => pickBand(undefined)}>
-                    Any price
+                    {t('marketplace.bar.anyPrice', 'Any price')}
                   </PickerRow>
                 </li>
                 {PRICE_BANDS.map((b) => (
                   <li key={b.token}>
                     <PickerRow selected={activeBand?.token === b.token} onClick={() => pickBand(b)}>
-                      {b.label}
+                      {bandLabel(b)}
                     </PickerRow>
                   </li>
                 ))}
@@ -433,15 +448,19 @@ export function MarketplaceControlBar({
               <PopoverTrigger asChild>
                 <FilterChip
                   active={wantGenreChip ? activeGenreCount > 0 : activeSizeCount > 0}
-                  aria-label={wantGenreChip ? 'Filter by genre' : 'Filter by size'}
+                  aria-label={
+                    wantGenreChip
+                      ? t('marketplace.bar.filterByGenre', 'Filter by genre')
+                      : t('marketplace.bar.filterBySize', 'Filter by size')
+                  }
                   label={
                     wantGenreChip
                       ? activeGenreCount > 0
-                        ? `Genre · ${activeGenreCount}`
-                        : 'Genre'
+                        ? `${t('marketplace.bar.genre', 'Genre')} · ${activeGenreCount}`
+                        : t('marketplace.bar.genre', 'Genre')
                       : activeSizeCount > 0
-                        ? `Size · ${activeSizeCount}`
-                        : 'Size'
+                        ? `${t('marketplace.bar.size', 'Size')} · ${activeSizeCount}`
+                        : t('marketplace.bar.size', 'Size')
                   }
                 />
               </PopoverTrigger>
@@ -452,7 +471,7 @@ export function MarketplaceControlBar({
                     const label = wantGenreChip
                       ? (genreNameBySlug.get(opt.slug) ?? opt.slug)
                       : opt.slug === 'one-size'
-                        ? 'One size'
+                        ? t('marketplace.bar.oneSize', 'One size')
                         : opt.slug.toUpperCase();
                     return (
                       <li key={opt.slug}>
@@ -494,7 +513,7 @@ export function MarketplaceControlBar({
                     const Icon = occasionIcon(c.slug);
                     return <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />;
                   })()}
-                  {c.label}
+                  {labels.tag(c.slug, c.label)}
                 </>
               }
             />
@@ -511,7 +530,7 @@ export function MarketplaceControlBar({
             <TransitIcon name="sort" size={18} aria-hidden />
             <select
               id="marketplace-sort"
-              aria-label="Sort listings"
+              aria-label={t('marketplace.sortLabel', 'Sort listings')}
               value={sortBy}
               onChange={(e) => onSortChange(e.target.value)}
               className="absolute inset-0 cursor-pointer opacity-0"
@@ -526,7 +545,7 @@ export function MarketplaceControlBar({
           {/* View as one segmented icon control. */}
           <div
             role="group"
-            aria-label="View"
+            aria-label={t('marketplace.bar.view', 'View')}
             className="inline-flex shrink-0 gap-0.5 rounded-element bg-muted p-0.5"
           >
             {(['grid', 'list'] as const).map((mode) => (
@@ -534,8 +553,8 @@ export function MarketplaceControlBar({
                 key={mode}
                 type="button"
                 aria-pressed={viewMode === mode}
-                aria-label={mode === 'grid' ? 'Grid' : 'List'}
-                title={mode === 'grid' ? 'Grid' : 'List'}
+                aria-label={viewLabel[mode]}
+                title={viewLabel[mode]}
                 onClick={() => onViewModeChange(mode)}
                 className={cn(
                   'grid size-10 place-items-center rounded-element transition-colors',
@@ -557,7 +576,7 @@ export function MarketplaceControlBar({
                 18+
               </>
             }
-            aria-label="Show 18+"
+            aria-label={t('marketplace.bar.showAdult', 'Show 18+')}
           />
         </div>
       </div>
@@ -569,14 +588,16 @@ export function MarketplaceControlBar({
       {facets.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 border-t border-border-hairline pt-4">
           <span className="text-2xs font-bold uppercase tracking-label text-muted-foreground">
-            Filtering by
+            {t('marketplace.selectedFilters', 'Filtered by')}
           </span>
           {facets.map((facet) => (
             <FilterChip
               key={facet.noun}
               active
               onClick={() => onFiltersChange(facet.next)}
-              aria-label={`Remove filter: ${facet.noun}`}
+              aria-label={t('marketplace.bar.removeFilter', 'Remove filter: {{name}}', {
+                name: facet.noun,
+              })}
               label={
                 <>
                   {facet.noun}
@@ -591,7 +612,7 @@ export function MarketplaceControlBar({
               onClick={onClearAll}
               className="text-13 font-bold underline underline-offset-2"
             >
-              Clear all
+              {t('marketplace.bar.clearAll', 'Clear all')}
             </button>
           )}
         </div>

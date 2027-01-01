@@ -1,5 +1,7 @@
+import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
+import { isOwnershipTag, useMarketplaceLabels } from './useMarketplaceLabels';
 import { NestedEntityCard } from '@/components/transit/NestedEntityCard';
 import { useMarketplaceBrand } from '@/hooks/useMarketplaceBrands';
 import { brandSlug } from '@/lib/marketplaceTaxonomy';
@@ -7,15 +9,6 @@ import type { Database } from '@/integrations/supabase/types';
 import { buildCfSrcSet } from '@/utils/cloudflareOptimizations';
 
 type MarketplaceListing = Database['public']['Tables']['marketplace_listings']['Row'];
-
-const OWNERSHIP_LABELS: Record<string, string> = {
-  queer_owned: 'Queer-owned',
-  trans_owned: 'Trans-owned',
-  bipoc_owned: 'BIPOC-owned',
-  women_owned: 'Women-owned',
-  disabled_owned: 'Disabled-owned',
-  nonprofit: 'Non-profit',
-};
 
 /**
  * Module 08 — the nested entity. The spec's own example for this module is
@@ -34,27 +27,25 @@ const OWNERSHIP_LABELS: Record<string, string> = {
  * from it would manufacture a dead link.
  */
 export function BrandStoryBlock({ listing }: { listing: MarketplaceListing }) {
+  const { t: tr } = useTranslation();
+  const labels = useMarketplaceLabels();
   const slug = brandSlug(listing.brand);
   const { data: brand } = useMarketplaceBrand(slug ?? undefined);
 
   if (!brand) return null;
 
-  const ownership = (brand.ownership_tags ?? []).filter((t) => OWNERSHIP_LABELS[t]);
+  const ownership = (brand.ownership_tags ?? []).filter(isOwnershipTag);
 
   if (!brand.story) {
     return (
       <NestedEntityCard
         className="rounded-panel bg-card p-6 text-card-foreground md:p-8"
         type="marketplace"
-        eyebrow="About the brand"
+        eyebrow={tr('marketplace.aboutBrand', 'About the brand')}
         name={brand.display_name}
-        description={
-          brand.product_count
-            ? `${brand.product_count.toLocaleString()} product${brand.product_count !== 1 ? 's' : ''}`
-            : null
-        }
+        description={brand.product_count ? labels.listingCount(brand.product_count) : null}
         href={brand.slug ? `/marketplace/brands/${brand.slug}` : undefined}
-        actionLabel="Visit brand page"
+        actionLabel={tr('marketplace.visitBrandPage', 'Visit brand page')}
       />
     );
   }
@@ -66,7 +57,7 @@ export function BrandStoryBlock({ listing }: { listing: MarketplaceListing }) {
     >
       <div className="max-w-prose">
         <p className="mb-4 text-2xs font-bold uppercase tracking-label text-inherit">
-          About the brand
+          {tr('marketplace.aboutBrand', 'About the brand')}
         </p>
         {/* Monogram fallback: ink border, and Space Grotesk at rank 4 — #2744
             unified `text-title` on font-bold, so Anton stops at rank 3. */}
@@ -97,7 +88,7 @@ export function BrandStoryBlock({ listing }: { listing: MarketplaceListing }) {
               // `soft`, never a track colour: ownership is an attribute, and
               // track colours are wayfinding, never a state.
               <Badge key={t} variant="soft">
-                {OWNERSHIP_LABELS[t]}
+                {labels.ownership(t)}
               </Badge>
             ))}
           </div>
@@ -107,7 +98,10 @@ export function BrandStoryBlock({ listing }: { listing: MarketplaceListing }) {
           to={`/marketplace/brands/${brand.slug}`}
           className="mt-6 inline-flex items-center gap-2 text-sm font-bold underline underline-offset-4 hover:no-underline"
         >
-          Visit brand page →
+          {tr('marketplace.visitBrandPage', 'Visit brand page')}{' '}
+          <span aria-hidden="true" className="inline-block rtl:-scale-x-100">
+            →
+          </span>
         </LocalizedLink>
       </div>
     </section>
