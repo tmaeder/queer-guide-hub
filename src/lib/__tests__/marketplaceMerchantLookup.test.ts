@@ -113,9 +113,8 @@ describe('marketplace commit resolves merchants, not affiliate partners', () => 
 });
 
 describe('merchant overview', () => {
-  const { sql } = latestMigrationContaining(
-    'CREATE OR REPLACE FUNCTION api_private.admin_merchant_overview(',
-  );
+  // Supabase's native timestamp for this release sorts before the earlier 9999-series SQL.
+  const { sql } = latestMigrationContaining('CREATE INDEX merchant_listings_mirrored_idx');
   const body = stripComments(sql);
 
   it('keeps listing reads bounded and deduplicates overlapping merchant matches', () => {
