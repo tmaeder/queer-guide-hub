@@ -44,6 +44,31 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  prolintane: '8050ef43f2f49f4d1f95f28ea765efd74dae561862adcc810a2ecfc161e5fe94',
+  'ab-pinaca': '47854217f110de0605305806de0d1f7dd08b0c524887eb0ba0d544621a2e70f2',
+  pcp: '6bd3256ffd2c78147306ed946e0e02f8d5d7b699b602088f506ede1a23266ea8',
+  'mdmb-pinaca': '95eb946ca34a00a73dc8a2abdb95afe5113505a174bd944a2e31da9753783139',
+  pentedrone: 'b971d8174a6e857e48a0485b61930d8dd4356bdc3502e5a4c0b77184f010af26',
+  '3-ho-pce': '8ff062461b55b3b1d6098b168a37ba46ecd4ef54160fe1d23e2087296f5343d7',
+  adrafinil: 'e5b339f5c5e5a0555848703c8248e6ec31a6da90f6c40c092c5a4ad9a20740d1',
+  '2-fma': 'c20e365b36400aec4de4039a293d29991eccbc9a245d0453803425c66d50079e',
+  '3-meo-pcp': '1909f14acf073a00b8c22bb6f065172b8f45e96af79ea7db5e34f3836014d4ae',
+  '4f-eph': 'da5d9cd748b08313b5061c3a7a7f2cc9051c3a1f3ee3e624d688a29c86edb516',
+  'ab-chminaca': '547be598b94cdc123cd20c3bd7be57102b959158f418e873cc53ab71f0c20351',
+  'adb-fubinaca': 'a0cb899f569ee7e5490d9a0234c6f449be1e4f3b7b367a8900f92163be96b677',
+  'alpha-pvp': '036b9782dd1cb36e6dbe374f94d475ae0894470995155ded1c2e39325d6bbf1c',
+  apica: 'a42bd1659b22f693e00fa0a27da579112acf27ea485119af61238b1fd25ec3ca',
+  bromantane: 'c55703af3cc5e6be0d32a00fee1a98ab7e2b069ed4a9996193de9d88ec09ec8f',
+  butyrfentanyl: 'b9a87852d6e10e133a9f485b97d7ac2b68ba0a1f0ad267f68c5fdc8ca49b3b46',
+  dichloropane: 'e1abeb1a3bdf68a1d80dc2ba97d994d50370d2d75ff3eaedd6d09f6f812839ff',
+  dipentylone: 'c389125d0334c3bab24421597ba50715b32c46d3c795a634c3da42645358ad74',
+  'jwh-081': '24ef94bf33a05a395fe85acacf95c92c2ffe4242a26757dbf016083290d173ac',
+  'mdmb-4en-pica': '5e39de7ff640730ec323d8906aeb532c5528327f2a3532716dfc4b4c29689c02',
+  mdpv: 'a41eabd3b0717af7bba2f1672c1c85cc2bfd977c4f9732a01d16f62b7907f112',
+  nifoxipam: '60f69d9d48887881722bc5aaf5af85f1363cc08a036dae45b73d989366de86d7',
+  'o-pce': 'd89fcd8c72afb29ed5a57a85961bd3c63c02cc02a53a78309ab347c645bf3a72',
+  protonitazene: 'f99755be475a72fecbbda539c27630e22bc24b94e2dfd9258bf94544e1532026',
+  transnormativity: 'f5e739295076fe453088ede0cee58cefead78343ac424411c327ce885a5e811b',
   'brat-enabler': '7f6bac802b35245b798dcad39a69ab51770fe0833ecd2e4fe0aa4f2cf7bc0a1d',
   'brat-breaker': '0efb302e66424dc9964f345f06db4711d4960ea874b6543f14b39e347ef5be3a',
   'good-boy': 'c119d59431ec331b5ecfb884db9e451ad6005d8b43e004f11500151c4ab42c2d',
@@ -1509,6 +1534,7 @@ const removedEnvato = [
 ] as const;
 
 const replacementDigests: Readonly<Record<string, string>> = {
+  'gay-liberation-front-glf': 'd9dfe05c903893e876864f54352b520daa674d2b479b267009386ec99a6d8709',
   heterosexuality: '3332312ae32ce639f0ddb32056ac74cee26b9af69917f57a2ec335d32b0f8a83',
   'whistleblower-protection': '21bd2748b4459a4523e0a9704c7f17e365d8ae75101f853c8231cca4f9b3e607',
   cat: '2c06ee734470fda6bc58b778c8813804fd70dc23cc5f0bd42c1f82be4deba178',
@@ -1733,7 +1759,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 1121 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 1146 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
