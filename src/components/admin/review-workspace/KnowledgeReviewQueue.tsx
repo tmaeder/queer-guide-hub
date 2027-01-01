@@ -128,8 +128,8 @@ export function KnowledgeReviewQueue() {
               const state = knowledgeReviewState(item);
               return (
                 <li key={item.entry.id} className="flex flex-col gap-4 py-4">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0 space-y-1">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                    <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
                       <p className="font-bold">{item.entry.name}</p>
                       <p className="text-sm">{state.label}</p>
                       {state.detail && (
@@ -140,7 +140,7 @@ export function KnowledgeReviewQueue() {
                     </div>
                     <Button
                       variant="outline"
-                      className="shrink-0 self-start"
+                      className="h-auto w-full whitespace-normal [overflow-wrap:anywhere] sm:w-auto sm:max-w-[45%] sm:shrink-0"
                       disabled={busy}
                       aria-expanded={selectedEntry === item.entry.id}
                       aria-controls={`knowledge-review-${item.entry.id}`}
