@@ -44,6 +44,16 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'munch-organizer': '7545c9c633707c9cb251f120a99aa78f49937676313e7b392c4184b7cd336604',
+  cuddler: '3b57309fafe4dc0fdb24e8b0ab74bc8d0d0e35fff22cf501c298897cf36141ac',
+  'platonic-crush': '7e4afadfa38dba712086164c194dddafdbc8247670ee64285a783fa7f3070847',
+  'pay-pig': '371c5c8be356440969ab5a1449f892079b5346e1961e87d1b44f1b7d4f47ffbc',
+  'scarf-bondage': 'f9096649c9ebdedb829dc22d148d4d717803c18eb12d68ece775ebc672590fb5',
+  'chaos-rope': 'f45ebc28aa7cadc5a3c67e928ff1fdcb759ec7d018285efc22af6e947c248094',
+  'posture-clothing': 'b14d8f8abab168fd869143ef2ade0208fc40fdac6163d619ab2257fda38afbd0',
+  olfactophilia: 'd46620712a8824fdc891684e888f176916e527372f1cde84efa09fe32b49c3ac',
+  hardpoint: '503b9351a9dae3391eae61d4aef678db11393ba19dbfce891274e623dec2f9a7',
+  'duct-tape-bondage': '923655885fa523e60a8162423738e6963eeecea34e47464f454a656265636bae',
   'heretic-fork': '970b30630c1faf901618f42884a21a9ee5d6e42dc043abc0a3cb9fc911298c4b',
   'nylon-fetish': 'ff34b8c7d58ce5d61556f379d4db962e41a808bd3b85a7b76b78f7be2d29cb96',
   retifism: 'c282723ca02a2e3a67a88f826d892b25976784690da6dfb75d61837257f8fe1b',
@@ -463,6 +473,17 @@ const removedEnvato = [
 ] as const;
 
 const replacementDigests: Readonly<Record<string, string>> = {
+  companion: '2d55dfd285e26a1f02cc82e67f0141fb3e9ea87a272a95808096acc8d37a4a74',
+  'best-friend': '447408ecd5f3af6594579651dad4fbe406214e4f8a1e95a64e83bcf356cfb7ab',
+  wife: '29405ca8cfeb39b7b89b1973f9e7608d0fed7fec4c532cd3ff07ea7093f8ad4e',
+  retreat: '0127898e8b6dc4fe0ed238cbcbe5d7f52862588db2f7dfae95ed9ed0ca4062bc',
+  ropetober: 'fcb938ea4406b0c2287cee9ab208522e80ea300423d5637e01c18aff7f8b9577',
+  relationship: 'bc10e2a2ac1a2bbdb68ef509a4177fdc66936ae5c32299c96aabdaa3fbead99a',
+  girlfriend: 'd322d476f7e6ef76c109a178ab9771230ffb44e65ad20d37c82a4271837db22f',
+  'leather-daddy': '2854564ba4aa98b825f37557c9d08faab8c6983bf3c9cd007003a60bbbdc385f',
+  wireplay: 'be7ffcf29c233fb0e93f47998a0a9c539a599f0d2a09ac3c3e62fd71f26ef74a',
+  'needle-play': 'f03802c0b29e464d157b01f9705bbb6d114f11d99be37adef654605888ab56cc',
+  'rope-bondage-terms': '439b0e02ad70e9c7594e38421f83608ccafbc493a0fa238c562d046fde35c182',
   whip: '0022fb6f9e7797cb6cf38657e1a86319193177d2928732c165a66eafb5804e95',
   'board-member': '5cf35f4c2d063f13dcadd7380d8a2617e7c03b608fa77f41459b6ed6a986b3e2',
   doctor: 'a4891261aff25d7abe9d7990e3ebc746b6a6f58adab9047a83e7b46c4fdc7fdb',
@@ -571,7 +592,7 @@ const activeAdditions = Object.entries(candidateDigests).filter(
 describe('Knowledge article photos', () => {
   it('excludes the exact release-held entries from every public cover registry', () => {
     expect(held.size).toBe(72);
-    for (const slug of held) {
+    for (const slug of [...held, ...sourceExcluded]) {
       expect(candidateDigests[slug as keyof typeof candidateDigests], slug).toBeDefined();
       const digest = replacementDigests[slug];
       if (digest) {
@@ -586,7 +607,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 100 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 110 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
@@ -617,9 +638,6 @@ describe('Knowledge article photos', () => {
     for (const slug of sourceExcluded) {
       expect(candidateDigests[slug as keyof typeof candidateDigests], slug).toBeDefined();
       expect(held.has(slug), slug).toBe(false);
-      expect(ARTICLE_PHOTOS[slug], slug).toBeUndefined();
-      expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
-      expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
       expect(existsSync(`public/images/knowledge/articles/${slug}.webp`), slug).toBe(false);
     }
     const stock = [...Object.values(ARTICLE_PHOTOS), ...Object.values(OBSERVANCE_PHOTOS)]
