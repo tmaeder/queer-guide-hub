@@ -14,7 +14,9 @@ it('preserves only reviewed location transitions on matching service imports', a
       create table review_queue(entity_id uuid,entity_type text,status text,review_type text,details jsonb);
       create table hotels(id uuid,city_id uuid,city text,state text,postal_code text,address text,
         latitude numeric,longitude numeric,data_source text,safety_gated boolean,duplicate_of_id uuid);
-      create table venues(like hotels,organization_id uuid,city_raw text);
+      create table venues(like hotels,organization_id uuid,city_raw text,timezone text,country_id uuid,gated_location_private boolean);
+      create table venue_sources(id uuid,venue_id uuid,source_slug text,is_primary boolean,payload_hash text);
+      grant select,update on venues,venue_sources to service_role;
       create table organizations(like hotels,primary_venue_id uuid,city_raw text);
       create table events(like hotels,city_raw text,country_id uuid,timezone text,description text,city_place_id bigint,country text,currency text,price_min numeric,price_max numeric);
       grant select on review_queue to service_role;
@@ -29,7 +31,21 @@ it('preserves only reviewed location transitions on matching service imports', a
         'utf8',
       ),
     );
+    await db.exec(
+      readFileSync(
+        'supabase/migrations/20270101122334_preserve_reviewed_public_restrooms.sql',
+        'utf8',
+      ),
+    );
     await db.exec(`
+      insert into venues(id,country_id,city_id,city,data_source,safety_gated,gated_location_private)
+        values(gen_random_uuid(),gen_random_uuid(),gen_random_uuid(),'Town','refuge-restrooms',false,false);
+      insert into venue_sources select gen_random_uuid(),id,data_source,true,'original' from venues;
+      insert into review_queue select id,'venue','resolved','city_link_conflict',
+        jsonb_build_object('verified_source','original','verified_transitions',jsonb_build_array(
+          api_private.reviewed_location_key('venues',to_jsonb(v)) || ':' ||
+          api_private.reviewed_location_key('venues',to_jsonb(v)||jsonb_build_object('city_id',id))))
+        from venues v;
       insert into events(id,city_id,country_id,country,currency,timezone,city,data_source,safety_gated)
         values(gen_random_uuid(),gen_random_uuid(),gen_random_uuid(),'IL','ILS','Asia/Jerusalem','Tel Aviv','gaycities',false);
       insert into review_queue select id,'city','resolved','city_link_conflict',
@@ -67,6 +83,14 @@ it('preserves only reviewed location transitions on matching service imports', a
     ]);
     await db.exec(replay + ",description='Changed venue'");
     expect((await db.query('select city from events')).rows).toEqual([{ city: 'Long Island' }]);
+    await db.exec('update venues set city_id=id');
+    expect((await db.query('select city_id<>id as kept from venues')).rows).toEqual([
+      { kept: true },
+    ]);
+    await db.exec("update venue_sources set payload_hash='changed'; update venues set city_id=id");
+    expect((await db.query('select city_id=id as allowed from venues')).rows).toEqual([
+      { allowed: true },
+    ]);
   } finally {
     await db.close();
   }
