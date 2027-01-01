@@ -17,19 +17,29 @@ vi.mock('@/hooks/useGeoPlaces', () => ({
       latitude: null,
       longitude: null,
       safety_gated: false,
+      city_id: 'c1',
+      image_metadata: { photographer: 'A. Photographer', license: 'CC BY-SA 4.0' },
       geo_landmark_profiles: {
         landmark_kind: 'park',
         address: 'Straße des 17. Juni, Berlin',
         website: null,
         accessibility_notes: null,
         tags: [],
+        closure_status: 'open',
+        opened_on: '1993-01-01',
+        opened_on_precision: 'year',
+        closed_on: null,
+        closed_on_precision: null,
       },
     },
     isLoading: false,
     error: null,
   }),
   useGeoBreadcrumbs: () => ({ data: [] }),
+  useCityLandmarks: () => ({ data: [] }),
+  useLandmarkNearbyVenues: () => ({ data: [] }),
 }));
+vi.mock('@/hooks/useDetailMeta', () => ({ useDetailMeta: () => undefined }));
 vi.mock('@/components/entity/EntityDetailLayout', () => ({
   EntityDetailLayout: ({ hero }: { hero: ReactNode }) => <div>{hero}</div>,
 }));
@@ -63,8 +73,14 @@ describe('PlaceDetail admin menu', () => {
     );
     const image = getByRole('img', { name: 'Tiergarten' });
     for (const copy of ['A large public park in central Berlin.', 'Straße des 17. Juni, Berlin']) {
-      expect(getByText(copy).compareDocumentPosition(image) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(
+        getByText(copy).compareDocumentPosition(image) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
     }
+    // A year-precision date prints the year, never an invented 1 January.
+    expect(getByText('1993')).toBeInTheDocument();
+    // The Commons credit is shown with the photo.
+    expect(getByText(/A\. Photographer/)).toBeInTheDocument();
     const btn = getByTestId('admin-edit');
     expect(btn).toHaveAttribute('data-type', 'landmarks');
     expect(btn).toHaveAttribute('data-id', 'l1');

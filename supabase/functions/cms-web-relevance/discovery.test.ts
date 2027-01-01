@@ -94,3 +94,18 @@ Deno.test('skip unsafe and internal and cached results', async () => {
   eq(read, false)
   eq(result.verdict, 'missing')
 })
+Deno.test('Buzzsprout episode identifier yields a direct HTML candidate only on its own feed host', async () => {
+  const { buzzsproutPage } = await import('./discovery.ts')
+  const feed = new URL('https://rss.buzzsprout.com/123.rss')
+  eq(buzzsproutPage(feed, 'Buzzsprout-456'), 'https://www.buzzsprout.com/123/episodes/456')
+  eq(buzzsproutPage(new URL('https://example.org/123.rss'), 'Buzzsprout-456'), null)
+  eq(buzzsproutPage(feed, 'Buzzsprout-456/other'), null)
+})
+Deno.test('feed migration requires unique exact episode title on changed GUID', () => {
+  const title = 'Interview with two local activists'
+  const entry = '<item><title>' + title +
+    '</title><guid>migrated</guid><link>https://example.org/episode</link></item>'
+  eq(episodePage(entry, 'old', title), 'https://example.org/episode')
+  eq(episodePage(entry + entry, 'old', title), null)
+  eq(episodePage(entry, 'old', title.slice(0, -1)), null)
+})

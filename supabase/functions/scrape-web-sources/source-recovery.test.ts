@@ -63,3 +63,24 @@ Deno.test('Travel Gay calendar preserves explicit dates and excludes month place
   const rows = mod.extractEventsFromPage(html,'https://www.travelgay.com/gay-pride-calendar',source({slug:'travelgay-pride',scrape_config:{}}))
   assertEquals(rows.map(r=>[r.name,r.start_date,r.venue_name]),[['Perth PrideFest 2026','2026-11-08T00:00:00.000Z',undefined]])
 })
+
+Deno.test('publisher refusals remain explicit and stop retries on native and sitemap requests', async () => {
+  const savedFetch = globalThis.fetch
+  try {
+    for (const crawl of [mod.crawlNative, mod.crawlViaSitemap]) {
+      for (const status of [401, 403, 429]) {
+        let calls = 0
+        globalThis.fetch = async () => {
+          calls++
+          return new Response('Denied', { status })
+        }
+        const fixture = source({ max_pages_per_run: 3, scrape_config: { sitemap_url: 'https://shop.example/sitemap.xml' } })
+        const message = await crawl(fixture).then(() => '', error => error.message)
+        assertEquals(message, `Publisher denied access (HTTP ${status})`)
+        assertEquals(calls, 1)
+      }
+    }
+  } finally {
+    globalThis.fetch = savedFetch
+  }
+})
