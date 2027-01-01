@@ -693,6 +693,7 @@ globalThis.fetch=async(url,init)=>{
     );
     env.NODE_OPTIONS = '--import=' + join(dir, 'mock-fetch.mjs');
     write('supabase/config.toml', '[functions.ordinary-edge]\nverify_jwt = true\n');
+    write('supabase/functions/README.md', 'Function inventory');
     write('supabase/functions/ordinary-edge/index.ts', 'export const x = 1;\n');
     write('supabase/functions/venue-contact-enrich/index.ts', 'export const frozen = true;\n');
     for (const path of Object.keys(OSM_FROZEN_SOURCE_BLOBS).filter((p) =>
@@ -741,6 +742,20 @@ globalThis.fetch=async(url,init)=>{
     rmSync(dir, { recursive: true, force: true });
   }
 }
+test('Tripadvisor helper selects its consumer and ignores root documentation', () =>
+  fixture(({ write, commit, guard, run, actions, env, dir }) => {
+    write('supabase/functions/venue-enrich-tripadvisor/index.ts', 'export const x = 1;');
+    commit();
+    env.DIFF_BASE = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim();
+    write('supabase/functions/README.md', 'Updated documentation');
+    write('supabase/functions/_shared/tripadvisor-match.ts', 'export const match = true;');
+    commit();
+    assert.equal(guard('preflight'), 'unchanged');
+    run('Deploy changed edge functions');
+    assert.equal(actions(), 'deploy venue-enrich-tripadvisor\n');
+    assert.equal(guard('final'), '');
+  }));
+
 test('actual force selection retains exact verified frozen worker; clean final', () =>
   fixture(({ commit, guard, run, actions }) => {
     commit();
