@@ -500,8 +500,8 @@ const docBase = {
     throw Error('documentary SQL must not be read as pending');
   },
 };
-test('actual mandatory 26-entry observed historical package passes exact original receipts, no pending execution', () => {
-  assert.equal(docs.length, 26);
+test('actual mandatory 30-entry observed historical package passes exact original receipts, no pending execution', () => {
+  assert.equal(docs.length, 30);
   assert.deepEqual(planMigrations(docBase), { ok: true, reason: 'aligned', pending: [] });
 });
 test('every missing native or local historical receipt fails closed including both absent', () => {
@@ -989,6 +989,22 @@ test('all eight externally applied originals retained but none may become a pend
     );
   }
 });
+test('reviewed location migrations cannot be replayed under another version', () => {
+  const locations = docs.filter((r) => r.version.startsWith('20270101'));
+  assert.equal(locations.length, 6);
+  for (const { blob } of locations) {
+    const copy = file('99991798810001', 'unexpected_replay', blob);
+    assert.equal(
+      planMigrations({
+        ...docBase,
+        current: inv([a, ...docFiles, copy]),
+        readPendingSql: () => 'select 1;',
+      }).reason,
+      'held_execution_identity_present',
+    );
+  }
+});
+
 test('known applied protected blob copied under new identity is blocked', () => {
   const candidate = file(
     '99991798716831',
