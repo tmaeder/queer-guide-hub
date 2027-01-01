@@ -44,6 +44,48 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  acespec: '0ed7bfa396ab4a13ee9a6fc230d5c7f3db87e3e7f15d85ec200ddd5603716b88',
+  'bi-erasure': '3810be93bafc58e467ab42f683eedf85fd633adcbec3d0ca3e8965906d1b1ba5',
+  'two-spirit': '0aa29716647d793884bffefcb3a722df1f845ea153189a90a0d0efd311d85b85',
+  'gender-theory': '68adb9fb019e3ad03939b35fef252bdce585b897b419285209273dcf5bf8fd33',
+  'bear-brotherhood-flag': '2cf90591c5b781aef9058fc9152269fb8eaae5461fc457819296fc540242a8f6',
+  leathergirl: '42f65b0a60eeabd9f22b872804cf2c20cee779ac38f15dc71477c8b266087057',
+  anthropologist: 'ff614fe391ef40a2730a2243ca6c3d96c14b1cc53ec64872e408291cad9063c3',
+  switch: '137b2dd492b5ce87e314a8f8a121c3eb2eff720b39fee566d6659c7f0a4bb0ff',
+  'versatile-switch': '100ae5dc6a67e5241addbf6ebb4bacf5223a3126701bca6b6b54fc72c862b88a',
+  'service-switch': '6a98015a9d66cabd41466e292d57eb3de31894043102b5639980f6876ec6a550',
+  'top-leaning-switch': 'f3a9cf55aa97fa7be1675a18f507a1130d80af8fc4b34a8a0a4596045fc0ce1d',
+  'chaos-switch': '3f016334754410c049ccc26a2034e56917ec6b6151ba2e3c56538dce858c138a',
+  'sensual-switch': '2e8f7b30177eb655afaa5151a4da33725f5b8808a41d2459d88f8def175aac50',
+  'fire-fairy': 'c31bdf2afb0e5a21856c5246fd11b454f94d51c95e1823dbc403e304367f5dd3',
+  'fire-bottom': '0863c2ff6b878640cea8495586a22d05badca93271f61fbae2d7792b8012912b',
+  firefly: '420a36fe5fbf0cf0951429990225530baa4ac31c34bcc903a0e1889cf36f39d1',
+  'clown-handler': 'b40a39379857a53ea7a17bd3f31587df6abb41ccb947a9dfc1b6780e552988da',
+  'foot-goddess': 'fa9ca8bad39d02d0552b91cb3a7fc4e00f1f16114be0cb1073513fe9b6350150',
+  dollmaker: '02fe05dd7239274e214dc739d051a7e262b5a41a9aa5640fe60a23db376fe170',
+  doll: 'de8273172616917798c7fad7f990f8e94fda36b88ea00a7b9309d9ec189bdf94',
+  'princess-domme': '9beac389d822256c864894cc13d1ff5b74f1f4830d2d8ed8f734b43c5bbd6f92',
+  'pleasure-princess': 'a75a41f9d15d1f748419ac91bfecd6689155a9ccbe51da8f5cf818635fa602b5',
+  'spoiled-brat': '91e092eaf7689292e9e3620c4a58854dd447ef7cac7d2a95fae9cd00da80cced',
+  'soft-goddess': '51d072b4ccf549a4b458b301778019ad63a9dbc5496c246d809745b0b682894f',
+  'queendom-queendomme': 'a60bffb508a47daa31913364982664196638fb78bcaec59bad06f2b52b9d1026',
+  'praise-princess': 'a17c28132b40486f91c3384e4c9b596f475e58d7d7eb65932b91806cc60d930a',
+  'service-brat': '31c8c6a3db7b1d3268e35cf4057feb8619efb07c1e4d700ad21784420d3d95bd',
+  'service-slave': 'f1e95f8e49b5b6fbff69b7b11f53ac297c051c9fd52356bdc693fe1d008a9f8f',
+  'service-dom-me': '40ca634fb448cdd3339f45285ffb9f09918fa67d3d9243719d6d8a0222b67667',
+  'needle-top': 'a740891b9226f0e76dc4cb56e3cdd3ae00acab5f0c8470048332171a1b368fe3',
+  'needle-bottom': '136749d12d6c9aa51b4ee62edf575260f6447ba4a22820130450c2ebd938fc17',
+  patient: '64f02648458d180460ebfab205cf239628b01fcc3c0a8c70035503b1fd082bde',
+  cowboy: 'c7c0e090ccb9dfc0a2a9869f299c5ce5019203ccd8eee0555f72ed2672c3281f',
+  dominatrix: '4c6b50e38f19a8e5ff08c13d3ce72d2d755cba5d970dddecc5d22f1177b14c42',
+  demon: 'c698049b5497b0f72fbd65f381669de0d1841bb4dedc65600e53f26a2bc1d7fa',
+  princette: '3e42ae2214b03c1c756a21a1f3c781a4666ede712f97197db247b2cc7255c3fd',
+  'brat-king': '9c8a6f7c990e45b5aefb7c0d7ec75f5b085bdce1bb2c97523d173623f9b3d845',
+  'brat-queen': 'ddbf9dc2e361b9c2b6e4673c82040dd4d8d42192dcd3e2c3f6c25290e2903573',
+  'brat-tamer': '86f1ef7d647c329f336347edb7556b6adc42f0c91b7b545bc0df28b7f2a4ad9a',
+  'fire-top': 'f2aca7641850fa6d14f8910290fa7eb62d5d80307a05dfbcaa135bbc3365f0a0',
+  puppeteer: '8666a8e6f627769485e9093c3dfb76fb9d2225ab1d4ea53e2e3be15456dbd2c4',
+  'tickle-switch': 'f71494fea9698b593d64c53c58699e71b7b99ca862c32aebfd05112109e405b4',
   'spandex-clothing': '501265fa14a9ae317fbff6322e380e71ee80ce0ac93f758bc7f0b8c0a3357dee',
   'pleather-clothing': '2a875227f8d46f65650437d16b9b5a5b6e63cc419c64df436455836648982f24',
   'polyurethane-clothing': '5f87afc8383a3d2f9bf3d4e1820f2b394ef15005f8791cbaf8081c144a0b4dd4',
@@ -889,7 +931,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 322 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 364 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
