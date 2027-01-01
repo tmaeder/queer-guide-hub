@@ -2174,7 +2174,7 @@ async function placeDetail(env: Env, slug: string, pathname: string): Promise<De
   const rows = await fetchRows(
     env,
     'geo_places',
-    'id,name,slug,description,latitude,longitude,image_url,seo_indexable,safety_gated,city_id,parent_id,parent_type,geo_landmark_profiles!inner(landmark_kind,address,website,accessibility_notes,needs_review)',
+    'id,name,slug,description,latitude,longitude,image_url,seo_indexable,safety_gated,city_id,parent_id,parent_type,geo_landmark_profiles!inner(landmark_kind,address,website,accessibility_notes,needs_review,long_description,sources)',
     `slug=eq.${encodeURIComponent(slug)}&place_type=eq.landmark&duplicate_of_id=is.null&geo_landmark_profiles.needs_review=eq.false`,
     1,
   );
@@ -2194,6 +2194,14 @@ async function placeDetail(env: Env, slug: string, pathname: string): Promise<De
   const address = stringField(profile, 'address');
   const website = stringField(profile, 'website');
   const accessibility = stringField(profile, 'accessibility_notes');
+  const longDescription = stringField(profile, 'long_description');
+  const sources = (Array.isArray(profile.sources) ? profile.sources : []).filter(
+    (src): src is { title: string; url: string } =>
+      !!src &&
+      typeof (src as { title?: unknown }).title === 'string' &&
+      typeof (src as { url?: unknown }).url === 'string' &&
+      /^https:\/\//.test((src as { url: string }).url),
+  );
   const kind = stringField(profile, 'landmark_kind') ?? 'landmark';
   const kindLabel =
     kind === 'landmark' || kind === 'other' ? 'Landmark' : kind[0].toUpperCase() + kind.slice(1);
@@ -2248,6 +2256,17 @@ async function placeDetail(env: Env, slug: string, pathname: string): Promise<De
       <h1>${escape(name)}</h1>
       <p>${escape(kindLabel)}${where ? ` in ${escape(where)}` : ''}</p>
       ${description ? paragraphsHtmlLinked(description, glossary) : ''}
+      ${longDescription ? `<section><h2>About</h2>${paragraphsHtmlLinked(longDescription, glossary)}</section>` : ''}
+      ${
+        sources.length > 0
+          ? `<section><h2>Sources</h2><ul>${sources
+              .map(
+                (src) =>
+                  `<li><a href="${escape(src.url)}" rel="nofollow noopener">${escape(src.title)}</a></li>`,
+              )
+              .join('')}</ul></section>`
+          : ''
+      }
       ${
         address || safeWebsite || accessibility
           ? `<section><h2>Visiting</h2><dl>${address ? `<dt>Address</dt><dd>${escape(address)}</dd>` : ''}${

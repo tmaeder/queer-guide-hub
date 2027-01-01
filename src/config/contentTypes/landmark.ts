@@ -47,6 +47,22 @@ export const landmarkFields: FieldConfig[] = [
     options: LANDMARK_KINDS.map((value) => ({ value, label: KIND_LABELS[value] ?? value })),
   },
   { name: 'description', label: 'Description', type: 'textarea', group: 'basic', colSpan: 2 },
+  {
+    name: 'long_description',
+    label: 'Page text',
+    type: 'textarea',
+    group: 'basic',
+    colSpan: 2,
+    helpText: 'Body of the landmark page. Separate paragraphs with a blank line.',
+  },
+  {
+    name: 'sources',
+    label: 'Sources',
+    type: 'json',
+    group: 'details',
+    colSpan: 2,
+    helpText: 'JSON array of {"title", "url"}; every url must be https.',
+  },
   { name: 'address', label: 'Address', type: 'text', group: 'location' },
   { name: 'latitude', label: 'Latitude', type: 'number', group: 'location', min: -90, max: 90 },
   {

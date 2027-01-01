@@ -261,11 +261,15 @@ export function wikidataDate(value) {
 
 /** Normalized key for name comparison: unaccented, alphanumerics only. */
 export function nameKey(value) {
-  return (value ?? '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, '');
+  return (
+    (value ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      // Any script's letters, not just a-z: stripping to ASCII turned every
+      // Cyrillic name into "" and made them all "match" one another.
+      .replace(/[^\p{L}\p{N}]/gu, '')
+  );
 }
 
 /**
@@ -328,7 +332,9 @@ export function collapseRecords(records, extraExclusions = new Map()) {
   }
   return [...byKey.values()].map((r) => ({
     ...r,
-    name: r.wikidataLabel || r.title,
+    // Without an English label, drop the article disambiguator from the title
+    // (`Выход (организация)` -> `Выход`).
+    name: r.wikidataLabel || r.title.replace(/ \([^)]*\)$/, ''),
   }));
 }
 
@@ -540,6 +546,46 @@ export const FULL_TREE_EXCLUSIONS = new Map([
     'A Trajetória do Albergue David Miranda: De CPA IV a Espaço de Homenagem', // an article about a history
     'LiGay Nacional de Futebol Society', // a competition
   ]),
+  ["Peoples' Democratic Congress", 'Polish tree: a general Turkish political movement'],
+  ...reason('Turkish tree: not an organization', [
+    'Genetically Modified Tomato Awards', // awards
+    'İstanbul Onur Haftası', // Istanbul Pride Week, an event
+  ]),
+  ...reason('Korean tree: events and overview articles', [
+    'Gyeongnam Queer Culture Festival',
+    '대전퀴어문화축제',
+    'Busan Queer Culture Festival',
+    'Seoul Queer Culture Festival',
+    'Jeonju Queer Culture Festival',
+    'Jeju Queer Culture Festival',
+    'LGBTI+ rights organization in South Korea', // an overview article
+    'Day of Silence', // an awareness day
+  ]),
+  ...reason('Chinese tree: not an organization', [
+    '普吉賽門歌舞團',
+    '蒂芬妮歌舞團',
+    '阿克莎歌舞團', // cabaret shows (venues)
+    '紅頂藝人', // a drag performance troupe
+    '台灣LGBT組織列表', // a list article
+    '10號書坊', // a bookshop
+    '全國中學學生權益研究會', // a student-rights group, not an LGBTQ body
+  ]),
+  ...reason('Japanese tree: not an LGBTQ organization', [
+    // general churches from LGBTの教会, which lists affirming denominations
+    'Evangelical Lutheran Church in America',
+    'Church of Sweden',
+    'Liberal Catholic Church',
+    'Counter-Racist Action Collective', // an anti-racism group
+    'Mark Kendall Bingham Memorial Tournament', // a recurring rugby tournament
+    '二丁目の魁カミングアウト', // an idol group
+    'グラマーエンジェルス', // a wrestling unit (performers)
+  ]),
+  ...reason('Russian tree: not an LGBTQ organization', [
+    'The Satanic Temple', // a religious organization, not an LGBTQ body
+    'Frameline Film Festival', // an event
+    'Axel Hotels', // a hotel chain: hotels table
+    'Equaldex', // a website
+  ]),
   ...reason('Swedish tree: not a queer organization', [
     'Liberals',
     'Pirate Party', // general parties that entered via their LGBT wings
@@ -613,6 +659,34 @@ export const MANUAL_MERGES = new Map([
   ['Clóset de Sor Juana', 'el-closet-de-sor-juana'],
   ['Intersex UK', 'intersexuk-iuk'],
   ["Observatori contra l'LGTBI-fòbia", 'observatori-contra-l-homofobia'],
+  // Ukrainian tree (crawl --lang uk)
+  ['Гей-альянс Україна', 'gay-alliance-ukraine'],
+  ['Gender Zed', 'gender-z'],
+  ['Точка опори', 'all-ukrainian-charitable-organization-tochka-opory'],
+  // Turkish tree (crawl --lang tr)
+  ['Oii-Chinese', 'organisation-intersex-international-chinese'],
+  ['Pembe Hayat', 'pink-life-lgbti-solidarity-association'],
+  ['Siyah Pembe Üçgen', 'black-pink-triangle-izmir-association-siyah-pembe-izmir'],
+  ['LİSTAG', 'listag-families-of-lgbt-in-istanbul'],
+  // Korean tree (crawl --lang ko)
+  [
+    'Korean Sexual-minority Culture & Rights Center',
+    'korean-sexual-minority-culture-and-rights-center',
+  ],
+  // Chinese tree (crawl --lang zh)
+  ['香港女同盟會', 'women-coalition-of-hksar'],
+  // Japanese tree (crawl --lang ja)
+  ['PinkNews', 'pinknews-qc-listing-7131'],
+  ['Tokyo Rainbow Pride', 'tokyo-rainbow-pride-npo-identity-d5f70f95-1a28-4861-909d-a4ba9e47cd97'],
+  // Russian tree (crawl --lang ru)
+  ['Гей-Форум Украины', 'all-ukrainian-public-organization-gay-forum-of-ukraine'],
+  // Polish tree (crawl --lang pl)
+  ['Fundacja Równości', 'fundacja-rownosci-equality-foundation'],
+  ['Fundusz dla Odmiany', 'fundusz-dla-odmiany-for-a-change-fund'],
+  [
+    'Stowarzyszenie na rzecz osób LGBT Tolerado',
+    'tolerado-stowarzyszenie-na-rzecz-osob-lgbt-identity-2e6f4d1c-6d5d-43c9-baf9-521f81fe0449',
+  ],
   // Dutch tree (crawl --lang nl)
   ['Sappho (vereniging)', null], // Dutch; the existing "Sappho" is not this body
   ['Apollo (homojongerenvereniging)', null], // Dutch; the existing "Apollo" is Swiss
@@ -698,7 +772,7 @@ export function rolesForPaths(paths, isDefunct = false) {
   const text = (paths ?? []).join(' | ');
   const roles = new Set();
   if (
-    /political|advocacy|rights organi|affiliate organizations of political parties|Bürgerrechtsorganisation|défense des droits|Association politique|lobbying|lutte contre l'homophobie|defensa política|Frentes de liberación|diritti LGBT|direitos LGBT|Politiska organisationer/i.test(
+    /political|advocacy|rights organi|affiliate organizations of political parties|Bürgerrechtsorganisation|défense des droits|Association politique|lobbying|lutte contre l'homophobie|defensa política|Frentes de liberación|diritti LGBT|direitos LGBT|Politiska organisationer|Правозащитные|LGBT政黨|hakları kuruluşları/i.test(
       text,
     )
   ) {
@@ -715,4 +789,106 @@ export function rolesForPaths(paths, isDefunct = false) {
   if (/publishing companies/i.test(text)) roles.add('publisher');
   if (roles.size === 0) roles.add('community');
   return [...roles];
+}
+
+// ---------------------------------------------------------------------------
+// Non-organizations in the trees (import-wikipedia-lgbtq-other.mjs)
+// ---------------------------------------------------------------------------
+
+/** Skipped branches that are never routed: not the LGBTQ movement. */
+const NEVER_VIA =
+  /Romania|Moldova|oppose LGBTQ|anti-LGBT|反LGBT|反同性|Affirming|ブルームズベリー|Associação ILGA Portugal|Prémio|Assembleia|Partido/i;
+const FESTIVAL_VIA = /film festivals|Marche des fiertés|Gay Games/i;
+const VENUE_VIA =
+  /drinking establishments|bars\b|nightclubs|bookstores|bookshops|Commerce LGBT|Librairie|Гей-бары/i;
+
+const FESTIVAL_P31 =
+  /pride|festival|recurring event|annual event|LGBTQ\+ event|convention|conference|sporting event|competition/i;
+const VENUE_P31 =
+  /\bbar\b|nightclub|bookshop|bookstore|book vendor|sex club|bathhouse|sauna|restaurant|caf[eé]|bed and breakfast|cabaret|hotel|gay village/i;
+/** Never a thing to route: lists, overviews, awareness days. */
+const JUNK_P31 =
+  /Wikimedia list article|Wikimedia category|aspect in a geographic region|awareness day|disambiguation/i;
+
+/** Hand-read: concepts, single editions, awards, chains and buildings. */
+const NOT_ROUTED = new Set([
+  'Pride parade',
+  'Christopher Street Day',
+  'Dyke March',
+  'Gay Shame',
+  'Trans March',
+  'Queer Culture Festival',
+  'Day Without Art',
+  '1982 Gay Games',
+  '2018 Gay Games',
+  '2023 Gay Games',
+  '2026 Gay Games',
+  'Valais/Wallis Pride 2015',
+  'Lesbian and Gay Pride & Friends (in Sion, CH)',
+  '5th International AIDS Conference',
+  'Atlanta Film Festival',
+  'QCinema International Film Festival', // general film festivals
+  'Inter-LGBT',
+  'FestiGays',
+  'Out On Screen', // organizations
+  'gay bar',
+  'Monbijou',
+  'Magic-City',
+  'Le Palace',
+  'Axel Hotels',
+  "Hamburger Mary's",
+  'Building at 813–815 W. Second Street',
+  'Le Badaboum',
+]);
+
+/** Wikipedia name -> existing festival slug (same festival, different name). */
+export const FESTIVAL_SAME = new Map([
+  ['Pride London', 'london-pride'],
+  ['Berlin Pride', 'berlin-pride-csd'],
+  ['Dublin Pride', 'dublin-gay-pride'],
+  ['Tbilisi Pride', 'tbilisi-pride-week'],
+  ['Fierté Montréal', 'montreal-pride-fierte'],
+  ['Sydney Mardi Gras', 'sydney-gay-and-lesbian-mardi-gras'],
+  ['Inside Out Film and Video Festival', 'inside-out-toronto-2slgbtq-film-festival'],
+  ['Iris Prize', 'iris-prize-lgbtq-film-festival'],
+  ['In&Out', 'inandout-festival-nice'],
+  ['Queer Lisboa', 'queer-lisboa-international-queer-film-festival'],
+  ['BFI Flare: London LGBTQIA+ Film Festival', 'bfi-flare'],
+  ['Paris Pride', 'marche-des-fiertes-paris'],
+  ['NYC Pride March', 'nyc-pride-weekend'],
+  ['St. Pete Pride', 'st-pete-pride-weekend'],
+  ['Pride Toronto', 'toronto-pride-weekend'],
+]);
+
+export function classifyOther(rec) {
+  if (NOT_ROUTED.has(rec.name) || NOT_ROUTED.has(rec.label)) return null;
+  const l = (rec.p31Labels ?? []).join(' | ');
+  const via = (rec.skippedVia ?? []).join(' | ');
+  if (NEVER_VIA.test(via)) return null;
+  if (JUNK_P31.test(l)) return null;
+  if (/(^|\| )human( \||$)/.test(l)) return 'person';
+  if (FESTIVAL_P31.test(l) || FESTIVAL_VIA.test(via)) return 'festival';
+  if (VENUE_P31.test(l) || VENUE_VIA.test(via)) return 'venue';
+  return null;
+}
+
+export function festivalType(rec) {
+  const l = `${(rec.p31Labels ?? []).join(' ')} ${rec.name} ${(rec.skippedVia ?? []).join(' ')}`;
+  if (/film/i.test(l)) return 'film';
+  if (/pride|fiert|parade|march|orgullo|onur|queer culture festival/i.test(l)) return 'pride';
+  if (/sport|games|tournament|rugby/i.test(l)) return 'sports';
+  if (/leather|fetish/i.test(l)) return 'fetish';
+  if (/festival/i.test(l)) return 'festival';
+  return 'other';
+}
+
+export function venueCategory(rec) {
+  const l = `${(rec.p31Labels ?? []).join(' ')} ${(rec.skippedVia ?? []).join(' ')}`;
+  if (/nightclub|discoth|club/i.test(l)) return 'club';
+  if (/sauna|bathhouse/i.test(l)) return 'sauna';
+  if (/book|librair/i.test(l)) return 'shop';
+  if (/restaurant/i.test(l)) return 'restaurant';
+  if (/caf[eé]/i.test(l)) return 'cafe';
+  if (/hotel|bed and breakfast/i.test(l)) return 'hotel';
+  return 'bar';
 }

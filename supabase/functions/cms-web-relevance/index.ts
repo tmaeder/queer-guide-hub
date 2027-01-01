@@ -5,8 +5,8 @@ import {
   requireInternalOrAdmin,
 } from '../_shared/supabase-client.ts'
 import { knownFeed, publisherFeed, retry } from './retry.ts'
-import { check, webLookup } from './discovery.ts'
-import { type Item, type Page } from './evidence.ts'
+import { check, pageUrl, webLookup } from './discovery.ts'
+import { type Item, type Page, verify } from './evidence.ts'
 
 Deno.serve(async (req) => {
   const db = getServiceClient()
@@ -99,7 +99,20 @@ Deno.serve(async (req) => {
   }
   const search = webLookup(Deno.env.get('FIRECRAWL_API_KEY'))
   let examined = 0, saved = 0, confirmed = 0, unavailable = 0
-  for (let batch = 0; batch < 5 && todo.length; batch++) {
+  let searching = false
+  for (let batch = 0; batch < 5; batch++) {
+    if (batch > 0 || !todo.length) {
+      const extra = await db.rpc('cms_web_search_claim')
+      if (extra.error) return errorResponse('Search claim failed', 500, req)
+      todo = extra.data as Item[]
+      searching = todo.length > 0
+      if (!searching) {
+        const pending = await db.rpc('cms_web_retry_claim')
+        if (pending.error) return errorResponse('Retry claim failed', 500, req)
+        todo = pending.data as Item[]
+      }
+      if (!todo.length) break
+    }
     const results: (Awaited<ReturnType<typeof check>> & { t: string; id: string; lease: string })[] = []
     const consume = async () => {
       while (todo.length && Date.now() < until - 10000) {
@@ -108,14 +121,16 @@ Deno.serve(async (req) => {
           t: item.table,
           id: item.id,
           lease: item.lease,
-          ...await (item.retry ? retry : check)(item, read, feed, search),
+          ...await (searching
+            ? verify({ ...item, links: item.links.flatMap((link) => pageUrl(link) ?? []) }, read)
+            : (item.retry ? retry : check)(item, read, feed, search)),
         })
       }
     }
     await Promise.all(Array.from({ length: 6 }, consume))
     if (!results.length) break
     const { data: count, error: failure } = await db.rpc(
-      batch === 0 ? 'cms_web_save' : 'cms_web_retry_save',
+      searching ? 'cms_web_search_save' : batch === 0 ? 'cms_web_save' : 'cms_web_retry_save',
       { results },
     )
     if (failure) return errorResponse('Save failed', 500, req)
@@ -126,9 +141,6 @@ Deno.serve(async (req) => {
 
     // One search budget and one host lock per invocation. Never extend a slow run.
     if (batch === 4 || todo.length || Date.now() >= until - 26000) break
-    const extra = await db.rpc('cms_web_retry_claim')
-    if (extra.error) return errorResponse('Retry claim failed', 500, req)
-    todo = extra.data as Item[]
   }
   return jsonResponse(
     {
