@@ -44,6 +44,49 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  monoamorous: '2366dd107e388791bf60f049ec23c23054b897c5e3fb1c605b3fdf42d3acf036',
+  'in-cahoots': 'f5df07ccccfa5a745a8591952d554c9c91c65c7940683a76827f8563fe8765e7',
+  promised: '3f30ae5fec47e62e8476fc5c803f6219051e5ceee0eb68584b4fc0db6a23b126',
+  'shared-wife': '0c54077a844b17f0f70db66201b5cec0ec35c6922884b7bebe2109b8994c52b6',
+  polycurious: 'cf0b1fe8e02f0061289797463f4bab625c0518c1325130c7a15e8e7455a5b8e5',
+  switchuationship: 'a11d29a0ae901eb4f1a2118cc4dbb4187037357f2bfd7ed4d9e7c3546dcb99f9',
+  polysaturation: '9611e2e5a9231d00bd22d446369d78c79b845088a749255b155e8b56790f5374',
+  emophilia: '8ecbb0d0a71c949ecc2db338c00b852a8a880d0e626db4786afaa53d6e6c0e2b',
+  celibate: '20717662b29a85f8a2d30c2d85948f72f4d87a761ea6deb2c53e34f0f371fcfc',
+  hotwife: '66a186570d278368d9cf7bbe1f7bb0bfa9b2f86f25840b97d200f68eac0b56b5',
+  hothusband: '06545e74ee81db890230496a0aa0b282fb1924ff80910b7137f04259e9c5c774',
+  'body-count': 'd063c1d19450b906c487280c0d5cfac3ab3d6cfdb9a7326025ac43e473ccfd4e',
+  'size-queen': '8d9683835b84329fdca918f9968e7065ad9b122d48695b1299747e7703779c41',
+  'demon-daddy': '3539cc2045470aa6db421ad285d42e6a8b1805de7e114ba65f132496cb1480ed',
+  zaddy: 'cd2545aa7b0541618845cfe5c0a3766674a5ba4bd333ecd26c2441cb8de663e5',
+  clan: '137effadab7f20e5eec2edc7a3b3521dab0d13249362c141939fe9be292a84c0',
+  'evil-twin': '3c24b8b029ab80ddec643399fd178752b85a227653fcb8f61bc5c412876247ed',
+  'non-monogamous': '39597a65d52004afc3eb4ec6d65ec2eb0fd7981532344ac42a99849e9264e736',
+  polyplatonic: 'e5368cae0794c2b9d85ae7ec126d461e5bbc94a683c4bbfb01382f66401ddbb5',
+  'spaghetti-straight': '04ccdadf09d2da637dc1bd35edc0020eb2df62379408406e12d56522b0a5334f',
+  'swiss-army-slut': 'fc31b44d0e2ca7a7017ac2d8114e2b63321702d5ae8ecd10e34ac47b5dabeccc',
+  tradhusband: 'fb3158ffa0972c2b9bf8ec56e2c21a09e97f7649b8b5b1f319dbec78783ae0d6',
+  tradwife: 'e1d2ee5ae2669486acf780b57315f8491fb7515d4bd5b942f847c88f6b2e6fb7',
+  'rope-princess': '80ef447181dd7cf7a1521fb1c1325d5d66e75a7c4cefca98335e0b5c03f012b6',
+  'rope-bat': '48917004c8ab7c6e52df884d4eafc6771c2d02bf14798ac0f9909d9857e0c3fc',
+  'rope-eel': '472441f0e6dcf13827a8193092905ce2b1b12df938bbeea3aedc7b51bf7c3c5e',
+  'western-bondage': 'c7aa482b562562d6cee00a528b618b3547d6480deb93ca86d914116d103b46ef',
+  'rope-gremlin': '2f266148df61ff56fc2973ec82407874d14fcdac5bcd3c09c816b5a7d0ea74a0',
+  'rope-slut': '035141f20631765e62f979d83e2064e173153a18ac43b42afc685e12dabcf3e2',
+  aibunawa: '2d118e3598ba10cd8daa6baaa18dbf841dc836ba91e0129ca79cb28c212242ee',
+  'rope-kitten': '374959f455c10f43b29314b41334c02d80ea654c47fcccb4869b4272baa04e61',
+  'rope-toy': '43e71e204425ec56ce0e4ed733302aeba336ddfdeda8a6f23248dd56d03c32ba',
+  'rope-model': '693efd91c48ec9b7ba657b5414df758a5d2aad073f0c45b8206b7f813307df28',
+  semenawa: '34a62ebc3fdbb90a453a1345ffdd4724f1b51ea05f74d2e744ac25c985e81e74',
+  'rope-partner': '291d36f2c2c850923906461531ab4ee28748a8e5c6023e3397a318ac566224d5',
+  'bondage-top': 'd6351e35c2a3c804a3e4208796e4a8467a3f13292a3509f9e2927427731a6cd2',
+  quacking: '72b009b75fa8f95e9f71fb9c8b3038a1db1318a9760ffe10bbbbf21bee888f80',
+  anvil: 'f327aae2bc816b62f472c03f41fee855de57c54aa9b887dffdabc429f89649ff',
+  'serve-on-tiptoe': '1025357e2c7728394c505f615feb84fcf845d8228b2d44cef04bbdc7e553a0d7',
+  'over-the-knee-otk-spanking': '1f0696e3e150927d1d2834e99ae5b1b5d7938932984d5e22be97608346a9115a',
+  cheirophilia: 'badba01ba6202c7565a7e10c9ec63abbc3af0492d94d7472508acf163202b252',
+  'foot-worship': 'ff8747c2bf526348bb356a0dfbfdba45b38d4c60aa0d6147bfb482a1bae09774',
+  teabagging: '97c5ce058e7cea992368483de924c060c08ba6607d29031b06d17254ec371191',
   maestro: '1530f5fc191ccd3fac9ea5b955209f924677f9457b5106069b7f3ccb2e052bbd',
   werewolf: '230e1af79942580b6e2f9ab1a33ebbb8c09c3360777758ed4da83f525c764868',
   stag: 'dbed70663d79a17644d5618965823f193bea3f8a5cb82dc6db87b9569b3d911a',
@@ -772,6 +815,8 @@ const removedEnvato = [
 ] as const;
 
 const replacementDigests: Readonly<Record<string, string>> = {
+  'rope-dressing': 'c8e8742ccec55a7ddd84d8b5a11efbed5f1f95ed20754c02e655d029b30452dc',
+  'rope-bunny': '894dff5c0b0fbc4e777e3fb4b2ae47ac2a5a87e496c363b5032763d0d75d69ed',
   'substance-use-disorder': 'c52ee1c7885cff9213bc2cd61c1de89ee66759042e64352966ba28cea780efcc',
   neurodivergence: '848599a7aae8fc0d32f552a670428f81f9a522f204e4fb9984e6c212c2d10ae0',
   misgendering: 'fee4c0cffa47b5fae4e11d69d83147e7fd480dc0ee3550d8940150ee0decc890',
@@ -974,7 +1019,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 402 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 445 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
