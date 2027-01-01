@@ -30,6 +30,8 @@ const HOLD_VERSIONS = new Set([
   '99991798716184',
 ]);
 const HOLD_BLOBS = new Set([
+  '8b4cf3b5b878b153f634bd2f0ab111ee7b8d3b02',
+  '55617a2a04ede6040841bfcba75238931bff6757',
   // Already applied under new versions. Never replay these sources.
   'a155043c578ee9674893f2b4b6a9293241ed962d', // merchant_overview_reads
   'b51fc1b134c0248e507a4e7c866c461cc8d83e9e', // overpass_query_via_db
@@ -515,6 +517,18 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     path: 'supabase/migrations/99991798820514_separate_address_locality.sql',
     blob: 'f4e247ab99f410caaef361c27979edd2269184a4',
     digest: 'd78ede06e512dad8c813a87addcb7e0b',
+  },
+  {
+    version: '99991798820515',
+    path: 'supabase/migrations/99991798820515_japanese_address_blocks.sql',
+    blob: '55617a2a04ede6040841bfcba75238931bff6757',
+    digest: 'e2059f0680e31b9b91ad97460da54ae9',
+  },
+  {
+    version: '99991798820516',
+    path: 'supabase/migrations/99991798820516_validate_japanese_address_blocks.sql',
+    blob: '8b4cf3b5b878b153f634bd2f0ab111ee7b8d3b02',
+    digest: '3c00eea71417c66ada774aa57a3fe938',
   },
   {
     version: '99991798823001',
