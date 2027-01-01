@@ -84,6 +84,8 @@ beforeAll(async () => {
   await db.exec(
     part('create or replace function public.entity_email_exposure', '-- 12. Postconditions'),
   );
+  // A database restored from a dump has no event triggers; the migration must still apply.
+  await db.exec(`begin; drop event trigger entity_email_grant_guard; ${migration} rollback;`);
   await db.exec(`begin; ${migration} commit;`);
 }, 60_000);
 afterAll(() => db.close());

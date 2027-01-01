@@ -357,9 +357,11 @@ export const REVIEWED_PRIOR_PENDING = Object.freeze([
   Object.freeze({
     version: '99991798770596',
     path: PREFIX + '99991798770596_venue_private_columns.sql',
-    blob: '0b440562e9345e614efa6540d5d6f046017b88e9',
-    digest: '01fcf8d42be3a64be1730830af0ab398',
+    blob: 'caaceb34befecc62b217ee0916ddf265faa8db6e',
+    digest: '37db4bd17a9220a38a18bb32d8489186',
     scope: SCOPE_PRIOR,
+    // Same: on main, never applied. The edit relaxes one postcondition.
+    replaces: '0b440562e9345e614efa6540d5d6f046017b88e9',
   }),
 ]);
 // No coupled/compatible exceptions approved. Never accept
