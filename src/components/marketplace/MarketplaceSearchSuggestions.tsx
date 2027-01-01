@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { useMarketplaceLabels } from './useMarketplaceLabels';
 import { useMarketplaceTaxonomy } from '@/hooks/useMarketplaceTaxonomy';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { fetchAutocomplete, type SearchHit } from '@/lib/searchClient';
@@ -20,12 +22,15 @@ interface Suggestion {
 function buildLocalSuggestions(
   q: string,
   brands: Array<{ display_name: string; slug: string }>,
+  departmentName: (slug: string) => string,
 ): Suggestion[] {
   const needle = q.toLowerCase();
   const out: Suggestion[] = [];
-  for (const [slug, label] of Object.entries(DEPARTMENT_LABELS)) {
+  for (const [slug, managed] of Object.entries(DEPARTMENT_LABELS)) {
     if (slug === 'other') continue;
-    if (label.toLowerCase().startsWith(needle)) {
+    const label = departmentName(slug);
+    // The English name still matches, so a reader can type either.
+    if ([label, managed].some((name) => name.toLowerCase().startsWith(needle))) {
       out.push({ kind: 'department', label, href: `/marketplace/category/${slug}` });
     }
   }
@@ -77,6 +82,8 @@ export function MarketplaceSearchSuggestions({
   onPick: (q: string) => void;
   inputRef?: RefObject<HTMLInputElement | null>;
 }) {
+  const { t } = useTranslation();
+  const labels = useMarketplaceLabels();
   const taxonomyRevision = useMarketplaceTaxonomy();
 
   const navigate = useLocalizedNavigate();
@@ -113,11 +120,11 @@ export function MarketplaceSearchSuggestions({
     void taxonomyRevision;
 
     if (!visible) return [];
-    const local = buildLocalSuggestions(query.trim(), brands);
+    const local = buildLocalSuggestions(query.trim(), brands, labels.department);
     const listings = hits.filter((h) => h.title).map(hitToSuggestion);
     // Flat, grouped-by-kind order: products first (most specific intent).
     return [...listings, ...local];
-  }, [visible, query, brands, hits, taxonomyRevision]);
+  }, [visible, query, brands, hits, taxonomyRevision, labels]);
 
   const select = (s: Suggestion) => {
     setOpen(false);
@@ -174,7 +181,7 @@ export function MarketplaceSearchSuggestions({
     <ul
       className="absolute left-0 right-0 top-full z-30 mt-1 overflow-hidden rounded-element bg-surface-container"
       role="listbox"
-      aria-label="Search suggestions"
+      aria-label={t('marketplace.suggest.title', 'Search suggestions')}
     >
       {suggestions.map((s, i) => {
         const showGroup = s.kind !== lastKind;
@@ -184,7 +191,7 @@ export function MarketplaceSearchSuggestions({
           <li key={`${s.kind}:${s.label}:${i}`}>
             {showGroup && (
               <p className="px-4 pb-1 pt-2 text-2xs uppercase tracking-wider text-muted-foreground">
-                {GROUP_LABELS[s.kind]}
+                {t(`marketplace.suggest.${s.kind}`, { defaultValue: GROUP_LABELS[s.kind] })}
               </p>
             )}
             <button
