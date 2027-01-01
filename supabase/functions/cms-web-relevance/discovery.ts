@@ -3,7 +3,7 @@ import { external, type Item, type Page, verify } from './evidence.ts'
 
 const agent = 'QueerGuide-CMS/1.0 (https://queer.guide)'
 const userAgent = { 'User-Agent': agent }
-const pageUrl = (url: string) => {
+export const pageUrl = (url: string) => {
   const u = external(url)
   if (
     !u ||
