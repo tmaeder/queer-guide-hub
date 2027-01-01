@@ -30,6 +30,11 @@ vi.mock('@/hooks/useGeoPlaces', () => ({
         opened_on_precision: 'year',
         closed_on: null,
         closed_on_precision: null,
+        long_description: 'First paragraph about the park.\n\nSecond paragraph about its history.',
+        sources: [
+          { title: 'Tiergarten — Wikipedia', url: 'https://en.wikipedia.org/wiki/Tiergarten' },
+          { title: 'Not a link', url: 'javascript:alert(1)' },
+        ],
       },
     },
     isLoading: false,
@@ -44,9 +49,18 @@ vi.mock('@/hooks/useGeoPlaces', () => ({
 }));
 vi.mock('@/hooks/useDetailMeta', () => ({ useDetailMeta: () => undefined }));
 vi.mock('@/components/entity/EntityDetailLayout', () => ({
-  EntityDetailLayout: ({ hero, sidebar }: { hero: ReactNode; sidebar?: ReactNode }) => (
+  EntityDetailLayout: ({
+    hero,
+    sidebar,
+    tabs,
+  }: {
+    hero: ReactNode;
+    sidebar?: ReactNode;
+    tabs: Array<{ content: ReactNode }>;
+  }) => (
     <div>
       {hero}
+      <main>{tabs[0]?.content}</main>
       <aside data-testid="sidebar">{sidebar}</aside>
     </div>
   ),
@@ -72,7 +86,7 @@ import PlaceDetail from '../PlaceDetail';
 
 describe('PlaceDetail admin menu', () => {
   it('puts the story beside the photo, the facts in the sidebar, and keeps the staff edit menu', () => {
-    const { getByTestId, getByText, getByRole } = render(
+    const { getByTestId, getByText, getByRole, queryByText } = render(
       <MemoryRouter initialEntries={['/place/tiergarten']}>
         <Routes>
           <Route path="/place/:slug" element={<PlaceDetail />} />
@@ -98,6 +112,14 @@ describe('PlaceDetail admin menu', () => {
       'href',
       '/personalities/magnus-hirschfeld',
     );
+    // The page text splits into paragraphs; only https sources are linked.
+    expect(getByText('First paragraph about the park.')).toBeInTheDocument();
+    expect(getByText('Second paragraph about its history.')).toBeInTheDocument();
+    expect(getByRole('link', { name: 'Tiergarten — Wikipedia' })).toHaveAttribute(
+      'href',
+      'https://en.wikipedia.org/wiki/Tiergarten',
+    );
+    expect(queryByText('Not a link')).toBeNull();
     const btn = getByTestId('admin-edit');
     expect(btn).toHaveAttribute('data-type', 'landmarks');
     expect(btn).toHaveAttribute('data-id', 'l1');

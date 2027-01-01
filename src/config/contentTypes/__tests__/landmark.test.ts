@@ -25,17 +25,31 @@ const MIGRATION = readdirSync(join(process.cwd(), 'supabase/migrations')).find((
   f.endsWith('_cms_landmarks_content_type.sql'),
 )!;
 const sql = readFileSync(join(process.cwd(), 'supabase/migrations', MIGRATION), 'utf8');
+// The field whitelist and view columns come from the restatement of
+// cms_landmark_save with the widest whitelist; the grants are asserted against
+// the original. Not "newest filename": a migration applied live is committed
+// under the version prod stamped, which can sort below an older file.
+const latestSql = readdirSync(join(process.cwd(), 'supabase/migrations'))
+  .filter((f) => f.endsWith('.sql'))
+  .map((f) => readFileSync(join(process.cwd(), 'supabase/migrations', f), 'utf8'))
+  .filter((text) => /create or replace function public\.cms_landmark_save/i.test(text))
+  .sort(
+    (a, b) =>
+      (/v_profile_keys[^;]*/.exec(a)?.[0].length ?? 0) -
+      (/v_profile_keys[^;]*/.exec(b)?.[0].length ?? 0),
+  )
+  .at(-1)!;
 
 function arrayLiteral(name: string): string[] {
-  const m = new RegExp(`${name} constant text\\[\\] := array\\[([^\\]]*)\\]`).exec(sql);
+  const m = new RegExp(`${name} constant text\\[\\] := array\\[([^\\]]*)\\]`).exec(latestSql);
   if (!m) throw new Error(`no ${name} in migration`);
   return [...m[1].matchAll(/'([a-z_]+)'/g)].map((x) => x[1]);
 }
 
 function viewColumns(): string[] {
   const body =
-    /create or replace view public\.cms_landmarks[\s\S]*?select([\s\S]*?)from public\.geo_places/.exec(
-      sql,
+    /create or replace view public\.cms_landmarks[\s\S]*?select([\s\S]*?)from \(?(?:public\.)?geo_places/i.exec(
+      latestSql,
     );
   if (!body) throw new Error('no cms_landmarks view in migration');
   return [...body[1].matchAll(/\b[pl]\.([a-z_0-9]+)/g)].map((x) => x[1]);
