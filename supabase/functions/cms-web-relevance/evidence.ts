@@ -10,6 +10,9 @@ export type Item = {
   links: string[]
   utility: boolean
   discover?: boolean
+  alternatives?: string[]
+  strictDate?: boolean
+  retry?: boolean
   noSearch?: boolean
   feed?: string
   guid?: string
@@ -49,8 +52,7 @@ export function external(value: string): URL | null {
 }
 const normalize = (s: string) =>
   s.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
-const matches = (body: string, term: string) =>
-  Boolean(term) && (' ' + body + ' ').includes(' ' + term + ' ')
+const matches = (body: string, term: string) => Boolean(term) && (' ' + body + ' ').includes(' ' + term + ' ')
 const community =
   /\b(?:queer\w*|lgbt[a-z]*|lsbti[a-z]*|lesbi[a-z]+|schwul[a-z]*|gay[s]?|asexual\w*|aromantic\w*|transgender|nonbinary|non binary|bisex[a-z]+|intersex[a-z]*|same sex|homophob[a-z]*|transphob[a-z]*|homosex[a-z]+|regenbogenfamilien)\b|同性恋|同性戀|동성애|クィア|酷儿|酷兒|лгбт|квир|مجتمع الميم/u
 const role =
@@ -100,6 +102,20 @@ export function assess(item: Item, page: Page, requested: URL): Result {
     if (item.day && !page.eventDate) {
       const [year, month, day] = item.day.split('-')
       const dates = text.slice(0, 1200).match(/\b(?:\d{4}-\d{2}-\d{2}|\d{2}[./-]\d{2}[./-]\d{4})\b/g)
+      if (item.strictDate && !dates?.length) {
+        const monthName =
+          'january february march april may june july august september october november december'.split(
+            ' ',
+          )[Number(month) - 1]
+        const header = normalize(text.slice(0, 1200))
+        const found = monthName &&
+          [monthName, monthName.slice(0, 3)].some((m) =>
+            [Number(day), day].some((d) =>
+              matches(header, [m, d, year].join(' ')) || matches(header, [d, m, year].join(' '))
+            )
+          )
+        if (!found) return { verdict: 'mismatch', url }
+      }
       if (
         dates?.length &&
         !dates.some((d) =>

@@ -51,12 +51,12 @@ import {
   CONTROL_QUERY,
   OVERPASS_ENDPOINTS,
   RETRYABLE_PROBE_VERDICTS,
-  buildAroundQuery,
   classifyOverpassResponse,
   isPlanetControlResult,
   pickMatchingElement,
   type OverpassElement,
 } from '../_shared/overpass.ts'
+import { buildBatchAroundQuery, elementsNear } from './batchQuery.ts'
 import { decideField, VENUE_FIELDS } from '../_shared/venue-consensus.ts'
 import { resolveContradictions } from '../_shared/accessibility-vocab.ts'
 import { loadReviewQueueGuard } from '../_shared/review-queue-guard.ts'
@@ -74,14 +74,12 @@ const AUTOMATION_SLUG = 'venue_accessibility_osm'
 // field, so the pre-select below is what keeps the two jobs from overwriting each other.
 // Named rather than inlined so the pre-select, the insert and the skip key cannot drift.
 const GATED_FIELD = 'accessibility_attributes'
-const UA = 'QueerGuideBot/1.0 (https://queer.guide; contact@queer.guide)'
 const DEFAULT_RADIUS_M = 60
-// A single hung mirror must never be able to consume the whole budget. Measured
-// 2026-09-02: a healthy overpass-api.de answers in 1.1s, so 25s is already an
-// order of magnitude of headroom, and two of them still fit inside WALL_CLOCK_MS
-// with room to write the summary. At the old 60s, two hung calls alone blew the
-// budget before any venue was written.
-const PER_CALL_MS = 25_000
+// A single hung mirror must never be able to consume the whole budget. The
+// request now runs inside public.overpass_query, whose 7 s curl timeout (under
+// service_role's 8 s statement_timeout) is the per-call bound; the Overpass
+// query asks the server to stop at 6 s.
+const OVERPASS_QUERY_TIMEOUT_S = 6
 // THE BINDING LIMIT IS THE GATEWAY, NOT THE EDGE WALL. This said "the edge wall
 // is 546s" and budgeted 240s against it; prod disagrees. Measured 2026-09-04,
 // four fires in one morning:
@@ -100,6 +98,7 @@ const WALL_CLOCK_MS = 120_000
 // OSM asks for one request per second from bulk consumers. This is a policy
 // obligation, not a tuning knob: do not parallelise around it.
 const POLITENESS_MS = 1_100
+const FETCH_BATCH = 10
 
 const ACCESS_SPEC = VENUE_FIELDS.find((f) => f.field === 'accessibility_attributes')!
 
@@ -126,16 +125,23 @@ interface VenueRow {
   category: string | null
 }
 
+/**
+ * POST one query to a mirror, sent from the database (public.overpass_query).
+ * The edge runtime appends "SupabaseEdgeRuntime" to every User-Agent and
+ * overpass-api.de answers that with 406 (measured 2027-01-01), so a direct
+ * fetch from here never reaches Overpass. Status 0 = no answer in time.
+ */
+async function postOverpass(supabase: ReturnType<typeof getServiceClient>, endpoint: string, query: string) {
+  const { data, error } = await supabase.rpc('overpass_query', { p_endpoint: endpoint, p_query: query })
+  if (error) throw new Error(`overpass_query: ${error.message}`)
+  const status: number = data?.status ?? 0
+  return { status: status === 0 ? 504 : status, body: data?.body ?? null }
+}
+
 /** POST one query to a specific mirror and classify the answer. */
-async function askOverpass(endpoint: string, query: string) {
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': UA },
-    body: `data=${encodeURIComponent(query)}`,
-    signal: AbortSignal.timeout(PER_CALL_MS),
-  })
-  const body = await res.json().catch(() => null)
-  return { verdict: classifyOverpassResponse(res.status, body), body, status: res.status }
+async function askOverpass(supabase: ReturnType<typeof getServiceClient>, endpoint: string, query: string) {
+  const { status, body } = await postOverpass(supabase, endpoint, query)
+  return { verdict: classifyOverpassResponse(status, body), body, status }
 }
 
 /**
@@ -144,6 +150,7 @@ async function askOverpass(endpoint: string, query: string) {
  * only place the distinction can be made.
  */
 async function probeEndpoints(
+  supabase: ReturnType<typeof getServiceClient>,
   deadline: number,
 ): Promise<{ healthy: string[]; probe: Record<string, string>; allBusy: boolean }> {
   const healthy: string[] = []
@@ -175,20 +182,17 @@ async function probeEndpoints(
     // live stall of this job was exactly that (one fire wrote nothing).
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': UA },
-          body: `data=${encodeURIComponent(CONTROL_QUERY)}`,
-          signal: AbortSignal.timeout(PER_CALL_MS),
-        })
-        const body = await res.json().catch(() => null)
+        const res = await postOverpass(supabase, endpoint, CONTROL_QUERY)
+        const body = res.body
         if (isPlanetControlResult(res.status, body)) {
           healthy.push(endpoint)
           probe[endpoint] = 'planet'
           break
         }
         const verdict = classifyOverpassResponse(res.status, body)
-        probe[endpoint] = verdict
+        // The status travels with the verdict: "error" alone could not tell a
+        // 403 block from a 406 or a malformed query (2027-01-01).
+        probe[endpoint] = verdict === 'error' ? `error:${res.status}` : verdict
         // `regional` is a property of the endpoint, not of this moment — a
         // retry cannot change it, so condemn immediately.
         if (!RETRYABLE_PROBE_VERDICTS.has(verdict)) break
@@ -249,7 +253,7 @@ Deno.serve(async (req: Request) => {
   }
 
   // --- endpoint health -------------------------------------------------------
-  const { healthy, probe, allBusy } = await probeEndpoints(deadline)
+  const { healthy, probe, allBusy } = await probeEndpoints(supabase, deadline)
   if (healthy.length === 0) {
     // Every mirror failed the control query. Write NOTHING and stamp NOTHING —
     // an outage is absence of evidence, and recording it as evidence of absence
@@ -332,21 +336,31 @@ Deno.serve(async (req: Request) => {
     ...(guard.precheckFailed ? { queue_precheck_failed: true } : {}),
   })
 
-  for (const v of venues) {
+  // One Overpass request per FETCH_BATCH venues; see buildBatchAroundQuery.
+  // A failed batch leaves its venues absent from `prefetched`, so each is
+  // stamped `unknown` (retryable) exactly as a failed single fetch was.
+  const prefetched = new Map<string, OverpassElement[]>()
+  const fetchedBatch = new Set<number>()
+  for (const [i, v] of venues.entries()) {
     if (Date.now() > deadline) break
     const started = Date.now()
 
     // ---- fetch ----
-    let elements: OverpassElement[] | null = null
-    let verdict = 'unknown'
-    try {
-      const query = buildAroundQuery(v.latitude, v.longitude, radiusM)
+    const batchNo = Math.floor(i / FETCH_BATCH)
+    const fetchedNow = !fetchedBatch.has(batchNo)
+    const pace = () => (fetchedNow ? sleep(POLITENESS_MS) : Promise.resolve())
+    let verdict = prefetched.has(v.id) ? 'ok' : 'unknown'
+    if (fetchedNow) try {
+      fetchedBatch.add(batchNo)
+      const batch = venues.slice(batchNo * FETCH_BATCH, (batchNo + 1) * FETCH_BATCH)
+      const query = buildBatchAroundQuery(batch.map((b) => ({ lat: b.latitude, lon: b.longitude })), radiusM, OVERPASS_QUERY_TIMEOUT_S)
+      let batchElements: OverpassElement[] | null = null
       // Two attempts, rotating the mirror. `busy` is normal under load and must
       // not be filed as a breaker failure; only a genuinely broken call is.
-      for (let attempt = 0; attempt < 2 && elements === null; attempt++) {
+      for (let attempt = 0; attempt < 2 && batchElements === null; attempt++) {
         const endpoint = healthy[endpointIdx++ % healthy.length]
         const r = await withCircuitBreaker(supabase, 'osm.overpass', async () => {
-          const out = await askOverpass(endpoint, query)
+          const out = await askOverpass(supabase, endpoint, query)
           // The breaker here guards TRANSPORT health, and only a transport error
           // or a 4xx counts against it. A busy mirror (429/5xx) and a query
           // timeout are both "ask again later", not "this API is broken" —
@@ -364,10 +378,13 @@ Deno.serve(async (req: Request) => {
         })
         verdict = r.verdict
         if (r.verdict === 'ok' || r.verdict === 'regional') {
-          elements = ((r.body as { elements?: OverpassElement[] })?.elements ?? []) as OverpassElement[]
+          batchElements = ((r.body as { elements?: OverpassElement[] })?.elements ?? []) as OverpassElement[]
         } else {
           await sleep(1_500 * (attempt + 1))
         }
+      }
+      if (batchElements) {
+        for (const b of batch) prefetched.set(b.id, elementsNear(batchElements, b.latitude, b.longitude, radiusM))
       }
     } catch (e) {
       if (e instanceof CircuitOpenError) {
@@ -376,6 +393,7 @@ Deno.serve(async (req: Request) => {
       }
       verdict = 'error'
     }
+    const elements: OverpassElement[] | null = prefetched.get(v.id) ?? null
     probed++
 
     // A timeout or a dead call is UNKNOWN. Stamp it as retryable rather than
@@ -385,7 +403,7 @@ Deno.serve(async (req: Request) => {
       unknown++
       if (!dryRun) await stamp(supabase, v.id, { state: 'unknown', verdict })
       results.push({ id: v.id, name: v.name, state: 'unknown', verdict })
-      await sleep(POLITENESS_MS)
+      await pace()
       continue
     }
 
@@ -401,7 +419,7 @@ Deno.serve(async (req: Request) => {
         }
       }
       results.push({ id: v.id, name: v.name, state: pick.reason, candidates: elements.length })
-      await sleep(POLITENESS_MS)
+      await pace()
       continue
     }
     matched++
@@ -487,7 +505,7 @@ Deno.serve(async (req: Request) => {
         id: v.id, name: v.name, state: 'none', matched: true,
         filled: extra.filled, disagreed: extra.disagreed,
       })
-      await sleep(POLITENESS_MS)
+      await pace()
       continue
     }
 
@@ -599,7 +617,7 @@ Deno.serve(async (req: Request) => {
       applied: [...winner].sort(), conflict: hasConflict ? conflict.conflicts : undefined,
       filled: extra.filled, disagreed: extra.disagreed,
     })
-    await sleep(POLITENESS_MS)
+    await pace()
   }
 
   const summary = {

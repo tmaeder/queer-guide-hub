@@ -2624,7 +2624,6 @@
     "noRecipients": "Wähle einen SOS-Kontakt oder füge Freund*innen hinzu, um SOS zu nutzen.",
     "contacts": {
       "title": "SOS-Kontakte",
-      "description": "Wer benachrichtigt wird, wenn du SOS sendest. Die Personen bekommen einen Alarm auf Queer Guide, mit deinem Standort, falls dein Gerät ihn teilt.",
       "toggle": "SOS-Kontakt",
       "toggleLabel": "SOS-Kontakt: {{name}}",
       "nobody": "Niemand ist ausgewählt. Ein SOS würde niemanden erreichen. Wähle mindestens eine Person.",
@@ -2678,6 +2677,29 @@
       "yesAccept": "Ja, und annehmen",
       "noAccept": "Nein, nur annehmen",
       "hint": "Du kannst das jederzeit unter Profil → SOS-Kontakte ändern."
+    },
+    "quick": {
+      "chooseTitle": "Auswählen",
+      "choose": "Schalte ein, wer dein SOS bekommen soll.",
+      "sendTitle": "Senden",
+      "send": "Öffne das Hub-Menü, tippe oben auf „SOS“ und bestätige.",
+      "thenTitle": "Was passiert",
+      "then": "Deine Kontakte bekommen sofort eine Nachricht, mit deinem Standort, falls dein Gerät ihn teilt."
+    },
+    "practice": {
+      "button": "SOS üben",
+      "badge": "Übung. Es wird nichts verschickt.",
+      "tapTitle": "Tippe auf SOS",
+      "tapBody": "Im Ernstfall findest du diesen Knopf oben im Hub-Menü.",
+      "doneTitle": "Geschafft. Niemand wurde alarmiert.",
+      "doneBody": "Bei einem echten SOS sehen deine Kontakte das:",
+      "onPhone": "Auf ihrem Handy",
+      "pushBody": "Jemand braucht dich. Jetzt öffnen.",
+      "opened": "Wenn sie es öffnen",
+      "location": "Wo du beim Senden warst, falls der Standort geteilt wurde",
+      "locationHint": "Bei einem echten SOS fragt dein Gerät eventuell nach deinem Standort. Erlaube es, damit deine Kontakte dich finden.",
+      "again": "Noch einmal üben",
+      "finish": "Fertig"
     }
   },
   "events": {
@@ -3735,11 +3757,7 @@
       "build": "Statur",
       "height": "Größe",
       "weight": "Gewicht",
-      "top": "Oberteil",
-      "trousers": "Hose",
-      "shoes": "Schuhe",
-      "underwear": "Unterwäsche",
-      "title": "Körper & Größen"
+      "title": "Körper"
     },
     "contributions": {
       "hidden": "Beiträge sind bei dieser Sichtbarkeit verborgen.",
@@ -6341,7 +6359,7 @@
       },
       "sizes": {
         "title": "Kleidergrößen",
-        "hint": "Wird genutzt, um Shop-Angebote nach deiner Größe zu filtern.",
+        "hint": "Wird genutzt, um Shop-Angebote nach deiner Größe zu filtern. Erscheint nie in deinem Profil.",
         "tops": "Oberteile & Shirts",
         "underwear": "Unterwäsche",
         "trousers": "Hosen",
@@ -6612,7 +6630,7 @@
       "vibeTitle": "Dein Vibe & wofür du hier bist",
       "descriptions": {
         "dating": "Wähle, wen du treffen möchtest. Deine optionalen intimen Angaben sehen nur Erwachsene, die sich dafür entschieden haben.",
-        "body": "Dein Körperbau, deine Größe, dein Gewicht, deine Maße und Kleidergrößen. Privat, außer du zeigst sie in deinem Profil. Der Shop filtert Angebote nach deinen Größen."
+        "body": "Dein Körperbau, deine Größe, dein Gewicht und deine Kleidergrößen. Körperbau, Größe und Gewicht sind privat, außer du zeigst sie in deinem Profil. Kleidergrößen erscheinen dort nie, der Shop filtert damit Angebote."
       }
     },
     "moderation": {
@@ -6763,7 +6781,7 @@
     "alsoShared": {
       "title": "Ebenfalls geteilt",
       "description": "Wird bei den jeweiligen Angaben eingestellt, nicht auf dieser Seite.",
-      "body": "Körper & Größen",
+      "body": "Körper",
       "linkPage": "Link-Seite",
       "intimate": "Intimes Profil",
       "dating": "Dating-Entdeckung",

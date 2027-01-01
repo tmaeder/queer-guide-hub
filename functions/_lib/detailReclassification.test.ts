@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resolveDetailRoute, resolveSlugRedirect } from './detail';
 import type { Env } from './sitemap';
+import { isIndexable } from './routeMeta';
 
 const env = {
   SUPABASE_URL: 'https://project.example',
@@ -115,6 +116,12 @@ describe('/place/:slug crawler page', () => {
       'geo_landmark_profiles.needs_review=eq.false',
     ])
       expect(q).toContain(f);
+  });
+
+  it('leaves indexability to the row, not the path', () => {
+    // /place was blanket-noindexed until this resolver existed; a described
+    // landmark must not be held out by the path rule.
+    expect(isIndexable('/place/homomonument')).toBe(true);
   });
 
   it('keeps a landmark with neither description nor location out of the index', async () => {

@@ -30,6 +30,15 @@ const HOLD_VERSIONS = new Set([
   '99991798716184',
 ]);
 const HOLD_BLOBS = new Set([
+  // Already applied under new versions. Never replay these sources.
+  'a155043c578ee9674893f2b4b6a9293241ed962d', // merchant_overview_reads
+  'b51fc1b134c0248e507a4e7c866c461cc8d83e9e', // overpass_query_via_db
+  '7af0e59688ee57efeda36b134f439dfb95bb66b9', // venue_social_links_from_sources
+  'bf14be7d7800974cdab22906337fbf150ac98e00', // venue_hours_from_sources
+  '2e2dc34dda18cf8746f0abcdac210956da34170a', // tripadvisor_venue_enrichment
+  '46d573c577527bac682790ff39d5eee96dc89c66', // lgbtq_museums_archives_wikipedia
+  '379cd2a3de7b6f768c52f30e70d6c03ff3534c3c', // lgbtq_archives_duplicate_merges
+  '1ee253f765da8f8ddcfb8f2e151971f8e5cb9c03', // landmark_photos
   '04afc5a59065a5ec36bd842b0906dcccde27b594',
   'ec9c606be281f2903b2883272ab55e51007b227c',
   '6d2cd6c3d875502917acfd3cbf3f3ad419b1af05',
@@ -45,6 +54,18 @@ const HOLD_BLOBS = new Set([
   '8d395b47ea1e1182c4665a503d17ff253aa5effa',
   '00715b91db4556abd953beb0a13099bf87b64e23',
   'e118dd82e19127a689c826ffc804543cd855debb',
+  '3f203c853ac99ba4f8b3bd0a5c15e686fbc258d8',
+  '6f16e03c9ab73d07780afcf323e1925b7625d431',
+  '4032fb08bda6e695744c9c1ca3b3f0e9b0ab2a9a',
+  '96969e768781303a924f0b4aeb4ae03fa3765eeb',
+  '5a1d6938724a5f860f3488efc0967e877dd74159',
+  '34126c41744b922050d2fe8c3da6d1ea0f63c3ac',
+  'f97360b30ec74029576380359759a57c24d660bd',
+  'ee2ba1901ed8bdd7a6e7efc97eb34174d281cd71',
+  '190ae8830f4dc77d710bc98776c558610d1acabf',
+  '19da58a6d10a177de7915daaac99939352a03323',
+  '858145d0af2258af8cbf4d35652a43a510398b47',
+  'f4e247ab99f410caaef361c27979edd2269184a4',
 ]);
 const FROZEN_TARGETS = new Set(['venue-contact-enrich', 'source-osm-venue']);
 // Intentional retention proposal for current externally deployed workers; no endorsement of the source behavior. These are independently observed
@@ -412,10 +433,138 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     blob: 'e118dd82e19127a689c826ffc804543cd855debb',
     digest: '062384d35d6586f3dbd4e04ebfb50735',
   },
+  {
+    version: '20270101140458',
+    path: 'supabase/migrations/20270101140458_prevent_distinct_rest_area_merges.sql',
+    blob: '3f203c853ac99ba4f8b3bd0a5c15e686fbc258d8',
+    digest: '45e0478dd78d3906c1176c2f64884498',
+  },
+  {
+    version: '20270101141300',
+    path: 'supabase/migrations/20270101141300_protect_reviewed_mobile_unit_locations.sql',
+    blob: '6f16e03c9ab73d07780afcf323e1925b7625d431',
+    digest: 'fe254f8c316625f5c08c3febd58036eb',
+  },
+  {
+    version: '20270101142621',
+    path: 'supabase/migrations/20270101142621_guard_reviewed_city_centres.sql',
+    blob: '4032fb08bda6e695744c9c1ca3b3f0e9b0ab2a9a',
+    digest: '22f674bd87346e2f59b1a9267303fdc2',
+  },
+  {
+    version: '20270101152148',
+    path: 'supabase/migrations/20270101152148_protect_corroborated_source_regions.sql',
+    blob: '96969e768781303a924f0b4aeb4ae03fa3765eeb',
+    digest: '038ad915f74d2492b4ddbb15d4ed8c72',
+  },
+  {
+    version: '20270101153151',
+    path: 'supabase/migrations/20270101153151_exclude_archived_nonvenues_from_city_conflicts.sql',
+    blob: '5a1d6938724a5f860f3488efc0967e877dd74159',
+    digest: '86c159ccffe9845199c379eee501a445',
+  },
+  {
+    version: '20270101154915',
+    path: 'supabase/migrations/20270101154915_guard_reviewed_event_pin_context.sql',
+    blob: '34126c41744b922050d2fe8c3da6d1ea0f63c3ac',
+    digest: 'ed2f9e671130d06b8fa0824f357607bd',
+  },
+  {
+    version: '20270101155810',
+    path: 'supabase/migrations/20270101155810_preserve_reviewed_organization_country.sql',
+    blob: 'f97360b30ec74029576380359759a57c24d660bd',
+    digest: 'fc8e80236d5dca2e51f96a5d0c3018cf',
+  },
+  {
+    version: '20270101161050',
+    path: 'supabase/migrations/20270101161050_protect_reviewed_branch_localities.sql',
+    blob: 'ee2ba1901ed8bdd7a6e7efc97eb34174d281cd71',
+    digest: '46ef2b582ebb5bcc87c796906e2f1166',
+  },
+  {
+    version: '20270101162335',
+    path: 'supabase/migrations/20270101162335_protect_verified_street_addresses.sql',
+    blob: '190ae8830f4dc77d710bc98776c558610d1acabf',
+    digest: 'c9241ad301e5b7b03fc7219c1a80c66c',
+  },
+  {
+    version: '99991798820205',
+    path: 'supabase/migrations/99991798820205_fill_venue_address_parts.sql',
+    blob: '19da58a6d10a177de7915daaac99939352a03323',
+    digest: 'e2a79a836abf6184209fb9670da3a9e1',
+  },
+  {
+    version: '99991798820349',
+    path: 'supabase/migrations/99991798820349_refine_directory_address_parts.sql',
+    blob: '858145d0af2258af8cbf4d35652a43a510398b47',
+    digest: '3636e68add2b1d6b347bd4e56c28501c',
+  },
+  {
+    version: '99991798820514',
+    path: 'supabase/migrations/99991798820514_separate_address_locality.sql',
+    blob: 'f4e247ab99f410caaef361c27979edd2269184a4',
+    digest: 'd78ede06e512dad8c813a87addcb7e0b',
+  },
+  {
+    version: '99991798823001',
+    replaces: '99991798813961',
+    path: 'supabase/migrations/99991798823001_merchant_overview_reads.sql',
+    blob: 'a155043c578ee9674893f2b4b6a9293241ed962d',
+    digest: '08dd8cffc5a72b22f1d9bc097e26bd70',
+  },
+  {
+    version: '99991798823002',
+    replaces: '99991798806198',
+    path: 'supabase/migrations/99991798823002_overpass_query_via_db.sql',
+    blob: 'b51fc1b134c0248e507a4e7c866c461cc8d83e9e',
+    digest: '4fcc045b0488f0a66d34864987c698da',
+  },
+  {
+    version: '99991798823003',
+    replaces: '99991798810064',
+    path: 'supabase/migrations/99991798823003_venue_social_links_from_sources.sql',
+    blob: '7af0e59688ee57efeda36b134f439dfb95bb66b9',
+    digest: '9471d24ad77831d9d8a4e53d9512a0bc',
+  },
+  {
+    version: '99991798823004',
+    replaces: '99991798810079',
+    path: 'supabase/migrations/99991798823004_venue_hours_from_sources.sql',
+    blob: 'bf14be7d7800974cdab22906337fbf150ac98e00',
+    digest: '846947062da831fafcc3486aeebfd3bc',
+  },
+  {
+    version: '99991798823005',
+    replaces: '99991798811038',
+    path: 'supabase/migrations/99991798823005_tripadvisor_venue_enrichment.sql',
+    blob: '2e2dc34dda18cf8746f0abcdac210956da34170a',
+    digest: '50d8818766acb0125ee19c15e55cec0e',
+  },
+  {
+    version: '99991798823006',
+    replaces: '99991798811151',
+    path: 'supabase/migrations/99991798823006_lgbtq_museums_archives_wikipedia.sql',
+    blob: '46d573c577527bac682790ff39d5eee96dc89c66',
+    digest: '129ff540743c0850be74434897768a24',
+  },
+  {
+    version: '99991798823007',
+    replaces: '99991798811648',
+    path: 'supabase/migrations/99991798823007_lgbtq_archives_duplicate_merges.sql',
+    blob: '379cd2a3de7b6f768c52f30e70d6c03ff3534c3c',
+    digest: '065d651e0090c8e9f18186e4039d91e9',
+  },
+  {
+    version: '99991798823008',
+    replaces: '99991798812075',
+    path: 'supabase/migrations/99991798823008_landmark_photos.sql',
+    blob: '1ee253f765da8f8ddcfb8f2e151971f8e5cb9c03',
+    digest: 'ccba6b671864371b797283f275f5f155',
+  },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept
 // caller-provided proof/authorization flags.
-const REVIEWED = Object.freeze({
+export const REVIEWED = Object.freeze({
   documentary: REVIEWED_DOCUMENTARY,
   priorPending: Object.freeze([
     {
@@ -564,6 +713,16 @@ export function planMigrations({
     for (const f of prior.values()) {
       const next = current.get(f.version);
       if (exact(next, f)) continue;
+      // Only the eight unchanged files moved above the address migrations.
+      // Their new native receipts have already been verified above.
+      const replacement = reviewed.documentary.find((r) => r.replaces === f.version);
+      if (
+        replacement &&
+        !next &&
+        !remote.has(f.version) &&
+        replacement.blob === f.blob &&
+        current.get(replacement.version)?.name === f.name
+      ) continue;
       return bad('base_migration_identity_changed');
     }
   }

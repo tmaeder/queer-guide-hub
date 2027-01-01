@@ -3491,11 +3491,7 @@
       "build": "Porte",
       "height": "Altura",
       "weight": "Peso",
-      "top": "Camisa",
-      "trousers": "Calça",
-      "shoes": "Sapatos",
-      "underwear": "Roupa íntima",
-      "title": "Corpo e tamanhos"
+      "title": "Corpo"
     },
     "contributions": {
       "hidden": "Contribuições ocultas nesta visibilidade.",
@@ -3927,7 +3923,6 @@
     "noRecipients": "Escolha um contato SOS ou adicione amigos para usar o SOS.",
     "contacts": {
       "title": "Contatos SOS",
-      "description": "Quem é avisado quando você envia um SOS. Essas pessoas recebem um alerta no Queer Guide, com sua localização se o dispositivo a compartilhar.",
       "toggle": "Contato SOS",
       "toggleLabel": "Contato SOS: {{name}}",
       "nobody": "Ninguém foi escolhido, então um SOS não chegaria a ninguém. Escolha pelo menos uma pessoa.",
@@ -3981,6 +3976,29 @@
       "yesAccept": "Sim, e aceitar",
       "noAccept": "Não, só aceitar",
       "hint": "Você pode mudar isso a qualquer momento em Perfil → Contatos SOS."
+    },
+    "quick": {
+      "chooseTitle": "Escolha",
+      "choose": "Ative quem deve receber seu SOS.",
+      "sendTitle": "Envie",
+      "send": "Abra o menu Hub, toque em “SOS” no topo e confirme.",
+      "thenTitle": "O que acontece",
+      "then": "Seus contatos recebem uma mensagem na hora, com sua localização se o dispositivo a compartilhar."
+    },
+    "practice": {
+      "button": "Praticar o SOS",
+      "badge": "Treino. Nada é enviado.",
+      "tapTitle": "Toque em SOS",
+      "tapBody": "Em um caso real, este botão fica no topo do menu Hub.",
+      "doneTitle": "Pronto. Ninguém foi avisado.",
+      "doneBody": "Em um SOS real, seus contatos veem isto:",
+      "onPhone": "No telefone deles",
+      "pushBody": "Alguém precisa de você. Abra agora.",
+      "opened": "Quando abrem",
+      "location": "Onde você estava ao enviar, se a localização foi compartilhada",
+      "locationHint": "Em um SOS real, seu dispositivo pode pedir sua localização. Permita, para que seus contatos possam encontrar você.",
+      "again": "Praticar de novo",
+      "finish": "Pronto"
     }
   },
   "home": {
@@ -6341,7 +6359,7 @@
       },
       "sizes": {
         "title": "Tamanhos de roupa",
-        "hint": "Usado para filtrar os itens da loja pelo seu tamanho.",
+        "hint": "Usado para filtrar os itens da loja pelo seu tamanho. Nunca aparece no seu perfil.",
         "tops": "Blusas e camisas",
         "underwear": "Roupa íntima",
         "trousers": "Calças",
@@ -6612,7 +6630,7 @@
       "vibeTitle": "Sua vibe e o que você busca aqui",
       "descriptions": {
         "dating": "Escolha quem você quer conhecer. Seus detalhes íntimos opcionais aparecem só para adultos que optaram por isso.",
-        "body": "Seu tipo físico, altura, peso, medidas e tamanhos de roupa. Privado, a menos que você mostre no perfil. A loja usa seus tamanhos para filtrar os produtos."
+        "body": "Seu porte, altura, peso e tamanhos de roupa. Porte, altura e peso são privados, a menos que você os mostre no perfil. Os tamanhos nunca aparecem lá; a loja os usa para filtrar os itens."
       }
     },
     "moderation": {
@@ -6763,7 +6781,7 @@
     "alsoShared": {
       "title": "Também compartilhado",
       "description": "Definido junto aos próprios dados, fora desta página.",
-      "body": "Corpo e tamanhos",
+      "body": "Corpo",
       "linkPage": "Página de links",
       "intimate": "Perfil íntimo",
       "dating": "Descoberta de encontros",
