@@ -261,11 +261,15 @@ export function wikidataDate(value) {
 
 /** Normalized key for name comparison: unaccented, alphanumerics only. */
 export function nameKey(value) {
-  return (value ?? '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, '');
+  return (
+    (value ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      // Any script's letters, not just a-z: stripping to ASCII turned every
+      // Cyrillic name into "" and made them all "match" one another.
+      .replace(/[^\p{L}\p{N}]/gu, '')
+  );
 }
 
 /**
@@ -328,7 +332,9 @@ export function collapseRecords(records, extraExclusions = new Map()) {
   }
   return [...byKey.values()].map((r) => ({
     ...r,
-    name: r.wikidataLabel || r.title,
+    // Without an English label, drop the article disambiguator from the title
+    // (`Выход (организация)` -> `Выход`).
+    name: r.wikidataLabel || r.title.replace(/ \([^)]*\)$/, ''),
   }));
 }
 
@@ -541,6 +547,12 @@ export const FULL_TREE_EXCLUSIONS = new Map([
     'LiGay Nacional de Futebol Society', // a competition
   ]),
   ["Peoples' Democratic Congress", 'Polish tree: a general Turkish political movement'],
+  ...reason('Russian tree: not an LGBTQ organization', [
+    'The Satanic Temple', // a religious organization, not an LGBTQ body
+    'Frameline Film Festival', // an event
+    'Axel Hotels', // a hotel chain: hotels table
+    'Equaldex', // a website
+  ]),
   ...reason('Swedish tree: not a queer organization', [
     'Liberals',
     'Pirate Party', // general parties that entered via their LGBT wings
@@ -614,6 +626,8 @@ export const MANUAL_MERGES = new Map([
   ['Clóset de Sor Juana', 'el-closet-de-sor-juana'],
   ['Intersex UK', 'intersexuk-iuk'],
   ["Observatori contra l'LGTBI-fòbia", 'observatori-contra-l-homofobia'],
+  // Russian tree (crawl --lang ru)
+  ['Гей-Форум Украины', 'all-ukrainian-public-organization-gay-forum-of-ukraine'],
   // Polish tree (crawl --lang pl)
   ['Fundacja Równości', 'fundacja-rownosci-equality-foundation'],
   ['Fundusz dla Odmiany', 'fundusz-dla-odmiany-for-a-change-fund'],
@@ -706,7 +720,7 @@ export function rolesForPaths(paths, isDefunct = false) {
   const text = (paths ?? []).join(' | ');
   const roles = new Set();
   if (
-    /political|advocacy|rights organi|affiliate organizations of political parties|Bürgerrechtsorganisation|défense des droits|Association politique|lobbying|lutte contre l'homophobie|defensa política|Frentes de liberación|diritti LGBT|direitos LGBT|Politiska organisationer/i.test(
+    /political|advocacy|rights organi|affiliate organizations of political parties|Bürgerrechtsorganisation|défense des droits|Association politique|lobbying|lutte contre l'homophobie|defensa política|Frentes de liberación|diritti LGBT|direitos LGBT|Politiska organisationer|Правозащитные/i.test(
       text,
     )
   ) {
