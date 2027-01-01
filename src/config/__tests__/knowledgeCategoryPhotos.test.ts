@@ -44,6 +44,45 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'little-lamb': '843d61e3b76d8a54b5f620176eae10d556a63ada350f85f1d4e602c6e4d877b8',
+  'step-mommy': '579332ef777265229dbaf9219936198adccd85f3e53449f210ca3b82b73ee232',
+  'soft-bottom': '280ccef9ae01710b3d1ad8263adcd2090ebfacfa98b42cc64279d5f71fd11381',
+  castratrix: 'a948df297e68dfe85a323a6d437f3b7c200e123710a9b2fa6bf65557c367509b',
+  concubine: 'c886021c9441a2104effa29f79b140f5ac3f022c37bcc61cccc3fb16243d4f74',
+  'mummification-bottom': 'bb1cdc6386b5b0904dac1a2c279e4cbdbfb34b75b1feee20d12ab01eeadd61ae',
+  anguisette: '138c7c9acb4f4a99d477b2ec9539f6fce6c6ab0edd43cdc06c849ec9c0fec6c0',
+  'baby-bat': '2f0db0679b76d6b6c48666f7ba3604dc012c5064ec2fbde5c9e47efc98afd411',
+  babyghoul: '322835942821d58240cf1554eb69d559a0db8685380ada3831c84b795fd2f2f1',
+  'big-brother': 'd0cc1459a7b0ecccefeaf03f8871259eabf0297f40167024572af3177de20534',
+  bimbo: '9b2511f63dc87a1e8a7482839dae49f85e76e9885145d742f80142f6ba28dc63',
+  'dom-me-tamer': 'c959aaed9a0be85d12efbfbbed70aad6aabc8cb0fcddede6a9a07fe9df137175',
+  'feral-muse': '1260bd0e5b8a94d6e13a5f4e9c7b462de2b5675c3a7b121138ca37a0f36abd15',
+  'first-girl': 'e237a8451fc64bb3f1a3e5f43bf5d77e4caa8486318fca56ba9bb54f3d1affeb',
+  'fuck-puppet': '1bdf64c6df468a71233458e2d89a8163c94b2506a624f64f59494ca45cd50e73',
+  gremlin: '5a2b416a1360fdfa2f88c3010086e344e1cdb468c828d1568d97ab9d18a48d90',
+  guru: 'f59fbbd552543ff978d3759d9a614a4b502c54fcbd38524975e37d92a61c99f4',
+  hole: 'eba449993d821566edbd5f5e2b2007c05e4d5fe0aebb30fd17beab90eeb41482',
+  'latex-toy': '60d18be4c1edd477fdf27d5258ae1944cb31196a07f9810015e687a013b8bcfb',
+  'little-cow': '81430b78c61ba26bb3ca40a608c99bf322ab92211e1797d9a3a5e0052b1a0c8c',
+  'little-goddess': 'b53c2f794887238ab723ca652ee3ad2efdb8f41e5cdf2bdc4c6b87638b3dc779',
+  meatbag: '0d38e2f360bd69294cdfc7447c8c0d5a7ff5ee6e333f5b8cee6830a26e8b8993',
+  'pain-bringer': 'a748ebe982b0108620b3a6ce0eafd95809919533b4cfac3b06d94c4a22c39c69',
+  pixie: 'f085fd04057d4672ad0d3860b09ebd280c673980220fa9578f2f39c84344f191',
+  'pleasure-sadomasochist': '95f5d56660a6aef388d0a3ecdd699768c93818418985c3453230174f567858ab',
+  'porcelain-doll': '2b4276252238c273a64cb8dabd1d7d0c96d6ac288b2709579034d97311688bdb',
+  rascal: '630e2f6a2b716d9a11a4bcdb88c686e1d437e2d4b6d42d0ca22122b5e2b8922c',
+  'sexual-sadist': '31031237daa6430cd7284202f52292a4cde60c3c845b82550d78cc96512cea65',
+  'slave-girl-slave-boy': '0efc4fd5c54b516977c3d358fa23349f29d34114a72bfc8810ddb73390591d41',
+  'struggle-slut': 'c408d9609d81e7ffac52573bcf1852c3c70ad7ff182cf191ba8003ccde53669b',
+  subject: '75d0b36e7afa34ca6fc33ea0a7454d9454c366ce4bd3786a9f6fdb51d782d266',
+  'submissive-sister': 'b2b021b323aaeb1a8aed7c8dd50723cb5ea52165955eb4d17f210f939e536bbf',
+  succubus: '45db9df823e14946e8f4cac6fe7afa1655a6b51f9b1b2e63b5b949ac329fd6d2',
+  'topping-from-the-bottom': '64515538c519ccb150be04bd2b77cfbc3a1faf96611c77e38a269e25d5d6b427',
+  virgin: 'cf300a031bf029bef5ea414fd7524fb03da5a7fd250a845550e36a6b31c3f011',
+  sistergirl: '200e58453968051152bdd416b31054dfa0bafa49396cff439c64f0900e6e4ee9',
+  bantut: '6b32c744f72df4aafc3197ba374bd331611233af793255ab459bfc569cf2904e',
+  takatapui: '5a6bee83a0e708aea4ca2a417a7095a63b7662dcce283de53a405fac218562c6',
+  'ashtime-ethiopia': 'd43a571b60a26da122331c31e02ecf442a19bd756f8c88eab60f35fc397e28a7',
   almasexual: '018450dcaaf2b18d8ade0d461e20708722095cd5df54d56112481aa1971a06b7',
   alyha: '1896060c8427028ebb6c0e4d405921ac7011ac46868b3c6a3836d48c93cd9c59',
   'sex-favorable-asexual': '629a9e418d63e9fe95b4668141cf13725d1d62e0a31e46a0c8926a409c74d322',
@@ -2509,7 +2548,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 1882 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 1921 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
