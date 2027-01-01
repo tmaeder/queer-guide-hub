@@ -110,6 +110,14 @@ export function assertInboxPolicySource(source) {
   );
 }
 
+export function assertEntityEmailGuardSource(source) {
+  requireValue(
+    createHash('sha256').update(source).digest('hex') ===
+      'be9b24aea0a3ed0ebf7f00103bd4340a7a92284d9397700e2658f6f6b0b5b670',
+    'Original entity email guard migration bytes changed',
+  );
+}
+
 export function dockerArguments(args) {
   return ['--host', HOST, ...args];
 }
@@ -225,7 +233,8 @@ function main() {
   }
   requireValue(
     ((mode === 'disable' && !expectedId) ||
-      (['verify', 'inbox-policy'].includes(mode) && HEX.test(expectedId ?? ''))) &&
+      (['verify', 'inbox-policy', 'entity-email-guard'].includes(mode) &&
+        HEX.test(expectedId ?? ''))) &&
       port &&
       started,
     'Invalid local cron action',
@@ -234,7 +243,7 @@ function main() {
   requireValue(HEX.test(id), 'Expected exactly one fresh local database container');
   const now = Date.now();
   validateContainer(inspect(id), id, port, started, now);
-  if (mode === 'verify' || mode === 'inbox-policy') {
+  if (['verify', 'inbox-policy', 'entity-email-guard'].includes(mode)) {
     requireValue(id === expectedId, 'Local database container changed since isolation');
     const result = docker(
       psqlArguments(id),
@@ -244,6 +253,17 @@ function main() {
       then current_setting('cron.launch_active_jobs',true) else 'invalid' end;\n`,
     );
     requireValue(result === 'off', 'Local cron launcher isolation not verified');
+    if (mode === 'entity-email-guard') {
+      const source = readFileSync(
+        '/tmp/migrations/99991798713605_entity_email_column_lockdown.sql',
+      );
+      assertEntityEmailGuardSource(source);
+      docker(
+        psqlArguments(id),
+        `create temp table qg_ci_local_cron_proof(port integer not null, container_id text not null);\ninsert into pg_temp.qg_ci_local_cron_proof values (${Number(port)},'${id}');\n` +
+          readFileSync('scripts/ci/restore-local-entity-email-guard.sql', 'utf8'),
+      );
+    }
     if (mode === 'inbox-policy') {
       const source = readFileSync(
         '/tmp/migrations/99991795368571_inbox_counts_dm_dedupe_realtime.sql',
