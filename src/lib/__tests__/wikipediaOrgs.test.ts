@@ -358,7 +358,9 @@ describe('full tree (crawl --all)', () => {
 
   it('skipped categories left no leak in the corpus', () => {
     const leaked = full.records.filter((r) =>
-      r.paths.some((p) => /politicians|film festivals|nightclubs|oppose LGBTQ|Affirming/i.test(p)),
+      (r.paths ?? []).some((p) =>
+        /politicians|film festivals|nightclubs|oppose LGBTQ|Affirming/i.test(p),
+      ),
     );
     expect(leaked).toEqual([]);
   });
