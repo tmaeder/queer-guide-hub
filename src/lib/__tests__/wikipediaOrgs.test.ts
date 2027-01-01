@@ -5,7 +5,11 @@ import { join } from 'node:path';
 // rather than silently resolving to `any`.
 import {
   EXCLUSIONS,
+  FULL_TREE_EXCLUSIONS,
+  MANUAL_MERGES,
   collapseRecords,
+  isNonOrg,
+  rolesForPaths,
   decideCountry,
   decideLifespan,
   mayAutoMerge,
@@ -318,5 +322,58 @@ describe('collapseRecords against the real corpus', () => {
     // Before state resolution this was 82. If this climbs back into the dozens,
     // the SUBNATIONAL map has gone stale against a re-crawled corpus.
     expect(conflicts.length).toBeLessThan(10);
+  });
+});
+
+describe('full tree (crawl --all)', () => {
+  const full: { records: WikipediaOrgRecord[] } = JSON.parse(
+    readFileSync(join(process.cwd(), 'scripts/data-quality/out/lgbtq-orgs-all.json'), 'utf8'),
+  );
+
+  it('drops a non-org class, but keeps the body that runs it', () => {
+    expect(isNonOrg(['Pride parade'])).toBe(true);
+    expect(isNonOrg(['human'])).toBe(true);
+    expect(isNonOrg(['nightclub', 'gay bar'])).toBe(true);
+    expect(isNonOrg(['organization', 'Pride parade'])).toBe(false);
+    expect(isNonOrg(['LGBT community center', 'church building', 'gay bar'])).toBe(false);
+    expect(isNonOrg(['choir', 'musical group'])).toBe(false);
+    // No class claim is not evidence of not being an organization.
+    expect(isNonOrg([])).toBe(false);
+  });
+
+  it('files help-directory bodies under support, never a defunct one', () => {
+    expect(
+      rolesForPaths(['Category:LGBTQ organizations > Category:LGBTQ health organizations']),
+    ).toEqual(['support']);
+    expect(
+      rolesForPaths(['Category:LGBTQ organizations > Category:LGBTQ health organizations'], true),
+    ).toEqual(['community']);
+    expect(
+      rolesForPaths(['Category:LGBTQ organizations > Category:LGBTQ political organizations']),
+    ).toEqual(['advocacy']);
+    expect(
+      rolesForPaths(['Category:LGBTQ organizations > Category:LGBTQ sports organizations']),
+    ).toEqual(['community']);
+  });
+
+  it('skipped categories left no leak in the corpus', () => {
+    const leaked = full.records.filter((r) =>
+      (r.paths ?? []).some((p) =>
+        /politicians|film festivals|nightclubs|oppose LGBTQ|Affirming/i.test(p),
+      ),
+    );
+    expect(leaked).toEqual([]);
+  });
+
+  it('no hand-read exclusion or manual merge is stale', () => {
+    const names = new Set(full.records.flatMap((r) => [r.title, r.wikidataLabel]));
+    for (const n of [...FULL_TREE_EXCLUSIONS.keys(), ...MANUAL_MERGES.keys()]) {
+      expect(names.has(n), n).toBe(true);
+    }
+  });
+
+  it('excluded records do not survive the collapse', () => {
+    const kept = new Set(collapseRecords(full.records, FULL_TREE_EXCLUSIONS).map((e) => e.name));
+    for (const n of FULL_TREE_EXCLUSIONS.keys()) expect(kept.has(n), n).toBe(false);
   });
 });

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Place photos for countries, cities and queer villages from Wikidata / Wikimedia Commons.
+// Place photos for countries, cities, queer villages and landmarks from Wikidata / Wikimedia Commons.
 //
 // Accuracy: a photo is taken only when it is
 //   (a) the entity's own Wikidata image (P18) on the entity's own QID, and the QID's
@@ -18,7 +18,12 @@
 // Output: <out>/<entity>.sql, appended as it goes, one UPDATE per row, guarded on `image_url is null` so a
 // row filled meanwhile is never overwritten. Apply them in order.
 //
-// Usage: node scripts/data-quality/backfill-place-photos.mjs --out <dir> [--entity city|country|village] [--limit N]
+// Landmarks (--entity landmark) take the lead image of their own English Wikipedia article,
+// only when the article's coordinates sit within 1 km of the row (a namesake article cannot
+// donate its photo), else a Commons file geotagged within 300 m whose title names the landmark.
+// --wiki-titles <json> maps a landmark name to its article title when they differ.
+//
+// Usage: node scripts/data-quality/backfill-place-photos.mjs --out <dir> [--entity city|country|village|landmark] [--limit N]
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -31,8 +36,8 @@ const SUPABASE_URL = process.env.SUPABASE_URL ?? 'https://xqeacpakadqfxjxjcewc.s
 const ANON = process.env.SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_ANON_KEY
 const UA = 'QueerGuidePlacePhotos/1.0 (https://queer.guide; hello@queer.guide)'
 const QUEER_MIN_VENUES = 10
-const MAX_KM = { country: 1500, city: 25, village: 3 }
-const GEO_RADIUS_M = { city: 3000, village: 800 }
+const MAX_KM = { country: 1500, city: 25, village: 3, landmark: 1 }
+const GEO_RADIUS_M = { city: 3000, village: 800, landmark: 300 }
 
 export const REJECT_TITLE = /(\.svg|\.gif|\.tiff?|(^|[^a-z])(map|maps|osm|seal|logo|plan|chart|graph)([^a-z]|$)|karte|carte|mapa|locator|location[_ ]map|flag|flagge|bandera|drapeau|coat[_ ]of[_ ]arms|wappen|blason|escudo|stemma|emblem|signature|diagram|satellite|population|(^|[^a-z])iss\d*([^a-z]|$)|from iss|modis|terra-\d{4}|interior|innenraum|obres|obras|construction|baustelle|stuhl|chair|discoteca|nightclub|obstru)/i
 const QUEER_TOKEN = /(\bpride\b|\bcsd\b|christopher[ _-]street|\bgay\b|\blgbt|\blesbian|\bqueer|\bdrag[ _-]?(queen|king)|\btrans(gender)? (march|pride)|\bdyke march|regenbogen|orgullo|parada gay|marche des fiert|gay[ _-]?village)/i
@@ -169,6 +174,27 @@ async function imageInfo(titles) {
   }
   return out
 }
+/** Lead image and coordinates of English Wikipedia articles, keyed by the requested title. */
+async function wikiArticles(titles) {
+  const out = new Map()
+  for (let i = 0; i < titles.length; i += 50) {
+    const batch = titles.slice(i, i + 50)
+    const data = await getJson('https://en.wikipedia.org/w/api.php?' + new URLSearchParams({
+      action: 'query', format: 'json', formatversion: '2', redirects: '1', prop: 'pageimages|coordinates',
+      piprop: 'name', titles: batch.join('|'),
+    }))
+    const alias = new Map()
+    for (const n of [...(data.query?.normalized ?? []), ...(data.query?.redirects ?? [])]) alias.set(n.to, n.from)
+    const origin = (t) => { let x = t; for (let k = 0; k < 3 && alias.has(x); k++) x = alias.get(x); return x }
+    for (const p of data.query?.pages ?? []) {
+      if (p.missing || !p.pageimage) continue
+      const c = p.coordinates?.[0]
+      out.set(origin(p.title), { file: p.pageimage, point: c ? [c.lat, c.lon] : null, article: p.title })
+    }
+    await sleep(100)
+  }
+  return out
+}
 async function geoFiles(point, radius) {
   const data = await commonsApi({
     action: 'query', list: 'geosearch', gscoord: `${point[0]}|${point[1]}`,
@@ -181,9 +207,10 @@ async function searchFiles(query) {
   return (data.query?.search ?? []).map((s) => s.title)
 }
 
-function usable(info, used) {
+function usable(info, used, t) {
   if (!info || !/^image\/(jpeg|png|webp)$/.test(info.mime)) return false
-  if (info.width < 1000 || info.height < 560 || info.width < info.height) return false
+  // A memorial or plaque photo is often upright and smaller than a city panorama.
+  if (t === 'landmark' ? info.width < 600 || info.height < 400 : info.width < 1000 || info.height < 560 || info.width < info.height) return false
   if (REJECT_TITLE.test(info.title) || RAINBOW_ONLY.test(info.title.replace(/^File:/, ''))) return false
   return !photoKeys(info.thumb).some((k) => used.has(k))
 }
@@ -194,6 +221,7 @@ async function main() {
   if (!OUT) throw new Error('--out <dir> required')
   if (!ANON) throw new Error('SUPABASE_ANON_KEY required (read-only)')
   fs.mkdirSync(OUT, { recursive: true })
+  if (ONLY === 'landmark') return landmarks()
   const [countries, cities, villages] = await Promise.all([
     rest('countries', 'id,name,code,image_url,image_metadata,latitude,longitude'),
     rest('cities', 'id,name,image_url,curated_image_url,image_metadata,latitude,longitude,wikidata_qid,duplicate_of_id,shell_status'),
@@ -308,6 +336,77 @@ async function main() {
     }
   }
   console.error('done', stats)
+}
+
+/** Significant words (4+ letters) two titles have in common. */
+export function sharedWords(a, b) {
+  const words = (x) => new Set(norm(String(x).replace(/^File:/, '').replace(/\.[a-z]+$/i, '')).split(' ').filter((w) => w.length >= 4))
+  const wb = words(b)
+  return [...words(a)].filter((w) => wb.has(w)).length
+}
+
+function metaFor(pick, method, qid) {
+  return {
+    source: 'wikimedia', source_id: pick.title.replace(/^File:/, ''), thumbnail: pick.thumb,
+    alt: pick.desc || pick.title.replace(/^File:/, '').replace(/\.[a-z]+$/i, '').replace(/_/g, ' '),
+    photographer: pick.artist || null, photographer_url: pick.page, license: pick.license || null,
+    license_url: pick.licenseUrl, width: pick.width, height: pick.height, has_queer_content: false,
+    photo_verification: { method, qid, actor: 'backfill-place-photos', at: new Date().toISOString() },
+  }
+}
+
+async function landmarks() {
+  const rows = await rest('geo_places',
+    'id,name,image_url,image_metadata,latitude,longitude,geo_landmark_profiles!inner(needs_review)&place_type=eq.landmark&duplicate_of_id=is.null&geo_landmark_profiles.needs_review=eq.false')
+  const used = new Set()
+  for (const t of ['countries', 'cities', 'queer_villages'])
+    for (const r of await rest(t, 'image_url,image_metadata')) if (r.image_url) for (const k of photoKeys(r.image_url, r.image_metadata)) used.add(k)
+  for (const r of rows) if (r.image_url) for (const k of photoKeys(r.image_url, r.image_metadata)) used.add(k)
+  const titleOf = args['wiki-titles'] ? JSON.parse(fs.readFileSync(args['wiki-titles'], 'utf8')) : {}
+  const targets = rows.filter((r) => !r.image_url).slice(0, LIMIT)
+  const articles = await wikiArticles([...new Set(targets.map((r) => titleOf[r.name] ?? r.name))])
+  const stats = { article: 0, geo: 0, miss: 0, far: 0 }
+  const lines = []
+  for (const row of targets) {
+    try {
+      const point = row.latitude != null && row.longitude != null ? [Number(row.latitude), Number(row.longitude)] : null
+      let pick = null, method = null
+      const art = articles.get(titleOf[row.name] ?? row.name)
+      // The article must be about this place: both sides geolocated and within 1 km, or,
+      // where either side has no coordinates, the article IS the landmark's own article
+      // (same name) or the file title shares three significant words with the landmark.
+      // A list article's lead image (a map, another memorial) fails both.
+      if (art) {
+        const located = point && art.point
+        if (located && km(point, art.point) > MAX_KM.landmark) stats.far++
+        else {
+          const info = (await imageInfo([art.file])).get(`File:${art.file}`)
+          const ok = located || norm(art.article) === norm(row.name) || sharedWords(info?.title ?? '', row.name) >= 3
+          if (ok && usable(info, used, 'landmark')) {
+            pick = info
+            method = located ? 'wikipedia_article_image_within_1km' : 'wikipedia_own_article_image'
+          }
+        }
+      }
+      if (!pick && point) {
+        const titles = (await geoFiles(point, GEO_RADIUS_M.landmark)).filter((t) => titleNames(t, row.name))
+        const infos = await imageInfo(titles)
+        pick = titles.map((t) => infos.get(t)).find((info) => usable(info, used, 'landmark')) ?? null
+        if (pick) method = 'commons_geotag_and_title_names_landmark'
+      }
+      if (!pick) { stats.miss++; continue }
+      for (const k of photoKeys(pick.thumb)) used.add(k)
+      stats[method.startsWith('wikipedia') ? 'article' : 'geo']++
+      const meta = metaFor(pick, method, null)
+      meta.article = art?.article ?? null
+      lines.push(`update public.geo_places set image_url = ${sqlLit(pick.thumb)}, image_metadata = coalesce(image_metadata,'{}'::jsonb) || ${sqlLit(JSON.stringify(meta))}::jsonb where id = ${sqlLit(row.id)} and place_type = 'landmark' and image_url is null;`)
+    } catch (e) {
+      stats.miss++
+      console.error(`skip landmark ${row.name}: ${e.message.slice(0, 120)}`)
+    }
+  }
+  fs.writeFileSync(path.join(OUT, 'landmark.sql'), lines.join('\n') + '\n')
+  console.error(`landmarks: ${targets.length} without photo`, stats)
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main().catch((e) => { console.error(e); process.exit(1) })
