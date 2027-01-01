@@ -44,6 +44,25 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  craving: '814488a5d67d1e0af6ba924ce0fe90b87e253c8cd771f7691da51f3b9e2fda88',
+  'drug-tolerance': '59f993258b6a643e83d2404872aae64c3735fed470923d38ffe353b9fcd2ebb1',
+  'circulatory-shock': 'b0ecfef7a1b91e90e850a0448fa4a1f5e52c8fb74081e787a3ea556e3ef1eda3',
+  'aromatase-deficiency': 'da415249d68028edc27b203cd357352c5652a613e83b65f1f39758e36f73021e',
+  'aromatase-excess-syndrome': 'f6bb9024d9c97543002aaa41efbf8c178cf6ef8e892e6b44358aa51932a49bf9',
+  '5-alpha-reductase-deficiency':
+    '1e789be2b5ab7e64287a8f193fd1a918d6d710d29849b498434fa0ab57713577',
+  '17-beta-hydroxysteroid-dehydrogenase-3-deficiency':
+    '426808e671d31cb5a5eda0098571c8488700c0927f21c6954c5dcf1aedcba77a',
+  'isolated-17-20-lyase-deficiency':
+    '7032ee550aee73733dac7087a957407ac79ced9e72da84cb3f73716ef846d79c',
+  labiaplasty: 'a755e50d638cc8183649e5a981f89e5d4122bf9ee02783e3950d4b061b50a6ba',
+  'self-harm': 'c14e55fead66f5cbc4ee47a192a76c3599fce502b811181cd978704e65a23494',
+  'trauma-awareness': '8288d3d29d1c494012c402ee68cdbaeb9401bde8b813ae70e7c10f78e01c00f8',
+  detransition: '0c3ce3fa184fec8fc440ceb79b9d81e958b9307b68e59b73b3da9f944243a7d5',
+  'genetic-mosaicism': '7d616ff5832c6bb2d28588f86bfbd808bc65098ba1c043b2b4d32627b6a704e3',
+  'safer-plugging': '7fc62fe8a4d9146e4dbd2b764d1d5ab8e0affe9920e6710b8efaeda65139211c',
+  spiking: '0915fc5200a532ece584135988bb3d0abc3fb393996faf505c67536d858147b2',
+  'survivor-centred-approach': '46021f515573f188d8024f76277f4ab9b134b49a07d7cb175af2c7a7907f912d',
   acespec: '0ed7bfa396ab4a13ee9a6fc230d5c7f3db87e3e7f15d85ec200ddd5603716b88',
   'bi-erasure': '3810be93bafc58e467ab42f683eedf85fd633adcbec3d0ca3e8965906d1b1ba5',
   'two-spirit': '0aa29716647d793884bffefcb3a722df1f845ea153189a90a0d0efd311d85b85',
@@ -731,6 +750,8 @@ const removedEnvato = [
 ] as const;
 
 const replacementDigests: Readonly<Record<string, string>> = {
+  'substance-use-disorder': 'c52ee1c7885cff9213bc2cd61c1de89ee66759042e64352966ba28cea780efcc',
+  neurodivergence: '848599a7aae8fc0d32f552a670428f81f9a522f204e4fb9984e6c212c2d10ae0',
   misgendering: 'fee4c0cffa47b5fae4e11d69d83147e7fd480dc0ee3550d8940150ee0decc890',
   infidelity: '4c452360bb9fcb5dbf45efce83f1003a6099e433414e95940fe1cd77cab83402',
   'testosterone-replacement-therapy':
@@ -931,7 +952,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 364 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 380 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
