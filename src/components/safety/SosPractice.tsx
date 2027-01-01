@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bell, MapPin, Siren } from '@/components/icons';
-import { SOS_PILL, SOS_PILL_ALARM } from '@/components/safety/sosPill';
+import { SOS_ROUND, SOS_ROUND_ALARM } from '@/components/safety/sosRound';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -58,9 +58,8 @@ function PracticeSteps({ confirmText, onClose }: { confirmText: string; onClose:
           <button
             type="button"
             onClick={() => setStep('confirm')}
-            className={cn(SOS_PILL, SOS_PILL_ALARM)}
+            className={cn(SOS_ROUND, SOS_ROUND_ALARM)}
           >
-            <Siren size={16} aria-hidden />
             {t('sos.button', 'SOS')}
           </button>
         </div>

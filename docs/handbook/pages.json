@@ -113,7 +113,7 @@
     "reviewed": {
       "src/components/safety/sosGuideContent.ts": "860096bd25c7e9c07656a36ac9e04601302dc323",
       "src/components/community/FriendsPanel.tsx": "55a9c619697abb8e7c3a3c72241b8fa478faccca",
-      "src/components/safety/SosSendBar.tsx": "392e39c812a8c95385ab367e74e4eaea6cef12a6",
+      "src/components/safety/SosSendBar.tsx": "9ae8df4986b08621d258c22726dbac3583f9522c",
       "src/components/profile/settings/SosContactsSettings.tsx": "bc18d437b05c61250e36911f2191989fe95d5eb9",
       "src/hooks/useSOS.tsx": "b7015f5254e6197395d33232362e2f23600d888d",
       "src/hooks/useSosContacts.ts": "d33e505f874b953c7098905c7a635e5f47bdb3d3",

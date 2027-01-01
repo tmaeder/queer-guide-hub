@@ -12,13 +12,13 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { SOS_PILL, SOS_PILL_ALARM } from '@/components/safety/sosPill';
+import { SOS_ROUND, SOS_ROUND_ALARM } from '@/components/safety/sosRound';
 import { useSOS } from '@/hooks/useSOS';
 import { useSosAudience } from '@/hooks/useSosAudience';
 import { cn } from '@/lib/utils';
 
 /**
- * The compact SOS button in the Hub menu's status row, two taps from any page. It
+ * The round SOS button in the Hub menu's status row, two taps from any page. It
  * always asks before sending. Who it alerts is in its accessible name and in the
  * confirmation. Members without friends do not see it: nobody could be alerted.
  */
@@ -39,10 +39,9 @@ export function SosSendBar({ onNavigate }: { onNavigate: () => void }) {
         onClick={() => void refetch()}
         aria-label={`${title}. ${loadError}`}
         title={loadError}
-        className={cn(SOS_PILL, SOS_PILL_ALARM)}
+        className={cn(SOS_ROUND, SOS_ROUND_ALARM)}
       >
-        <RefreshCw size={16} aria-hidden />
-        {short}
+        <RefreshCw size={20} aria-hidden />
       </button>
     );
   }
@@ -58,9 +57,8 @@ export function SosSendBar({ onNavigate }: { onNavigate: () => void }) {
         onClick={onNavigate}
         aria-label={`${title}. ${nobody}`}
         title={nobody}
-        className={cn(SOS_PILL, 'bg-muted text-foreground')}
+        className={cn(SOS_ROUND, 'bg-muted text-foreground')}
       >
-        <Siren size={16} aria-hidden />
         {short}
       </LocalizedLink>
     );
@@ -84,9 +82,8 @@ export function SosSendBar({ onNavigate }: { onNavigate: () => void }) {
           type="button"
           disabled={!canSend}
           aria-label={detail ? `${title}, ${detail}` : title}
-          className={cn(SOS_PILL, SOS_PILL_ALARM)}
+          className={cn(SOS_ROUND, SOS_ROUND_ALARM)}
         >
-          <Siren size={16} aria-hidden />
           {cooldownSeconds > 0 ? wait : short}
         </button>
       </AlertDialogTrigger>
