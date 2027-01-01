@@ -632,7 +632,9 @@ export function formatHoursForCrawler(raw: unknown): string | null {
  * tomtom_rating is not read: TomTom's search API has no review rating, and the
  * column only ever held search scores (cleared in 99991798811038).
  */
-export function venueRatingOutOf5(row: Record<string, unknown>): { value: number; sources: number } | null {
+export function venueRatingOutOf5(
+  row: Record<string, unknown>,
+): { value: number; sources: number } | null {
   const fsq = numField(row, 'foursquare_rating');
   const ta = numField(row, 'tripadvisor_rating');
   const ratings = [fsq === undefined ? undefined : fsq / 2, ta].filter(
@@ -805,7 +807,11 @@ async function venueDetail(env: Env, slug: string, pathname: string): Promise<De
   const taRating = numField(row, 'tripadvisor_rating');
   const taReviews = numField(row, 'tripadvisor_review_count');
   const aggregate =
-    taRating !== undefined && taRating >= 1 && taRating <= 5 && taReviews !== undefined && taReviews > 0
+    taRating !== undefined &&
+    taRating >= 1 &&
+    taRating <= 5 &&
+    taReviews !== undefined &&
+    taReviews > 0
       ? { ratingValue: taRating, ratingCount: taReviews }
       : null;
 

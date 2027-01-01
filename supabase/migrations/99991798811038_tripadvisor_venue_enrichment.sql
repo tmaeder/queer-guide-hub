@@ -58,6 +58,11 @@ as $$
    limit least(greatest(coalesce(p_limit, 75), 1), 500);
 $$;
 
+-- Breaker for the job; without a row the breaker can never trip.
+insert into public.api_circuit_breakers (api_name, state, threshold, reset_timeout_seconds)
+values ('tripadvisor', 'closed', 5, 900)
+on conflict (api_name) do nothing;
+
 revoke all on function public.tripadvisor_calls_this_month() from public, anon, authenticated;
 revoke all on function public.venues_due_for_tripadvisor(integer) from public, anon, authenticated;
 grant execute on function public.tripadvisor_calls_this_month() to service_role;
