@@ -500,8 +500,8 @@ const docBase = {
     throw Error('documentary SQL must not be read as pending');
   },
 };
-test('actual mandatory 22-entry observed historical package passes exact original receipts, no pending execution', () => {
-  assert.equal(docs.length, 22);
+test('actual mandatory 26-entry observed historical package passes exact original receipts, no pending execution', () => {
+  assert.equal(docs.length, 26);
   assert.deepEqual(planMigrations(docBase), { ok: true, reason: 'aligned', pending: [] });
 });
 test('every missing native or local historical receipt fails closed including both absent', () => {
@@ -971,9 +971,9 @@ for (const flag of ['MOCK_OSM_SOURCE_FAIL', 'MOCK_OSM_UNAVAILABLE', 'MOCK_OSM_MI
     }),
   );
 
-test('all six externally applied originals retained but none may become a pending execution identity', () => {
+test('all eight externally applied originals retained but none may become a pending execution identity', () => {
   const applied = docs.filter((r) => r.version >= '99991798707761');
-  assert.equal(applied.length, 6);
+  assert.equal(applied.length, 8);
   for (const receipt of applied) {
     const without = docRows.filter((x) => x.version !== receipt.version);
     assert.equal(
@@ -1003,4 +1003,20 @@ test('known applied protected blob copied under new identity is blocked', () => 
     }).reason,
     'held_execution_identity_present',
   );
+});
+
+test('only the original unscheduled event email migration may advance from main', () => {
+  const version = '99991798798060';
+  const path = 'supabase/migrations/99991798798060_event_emails_triggers.sql';
+  const sql = readFileSync(path, 'utf8');
+  const blob = createHash('sha1')
+    .update('blob ' + Buffer.byteLength(sql) + '\0' + sql)
+    .digest('hex');
+  const decide = (id, text) => {
+    const current = inv([...docFiles, a, { path, blob: id }]);
+    return planMigrations({ ...docBase, current, previous: current, readPendingSql: () => text });
+  };
+  assert.deepEqual(decide(blob, sql).pending, [version]);
+  assert.equal(decide('8'.repeat(40), sql).ok, false);
+  assert.equal(decide(blob, sql + '\nselect cron.schedule(').ok, false);
 });

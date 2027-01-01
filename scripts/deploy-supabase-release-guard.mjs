@@ -330,12 +330,44 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     blob: '04afc5a59065a5ec36bd842b0906dcccde27b594',
     digest: '648b9d811613d328bbb816087685ed9e',
   },
+  {
+    version: '99991798781001',
+    path: 'supabase/migrations/99991798781001_cms_web_retry.sql',
+    blob: '0b14e24ff5575b6dea07fb8a87d313e89ee7fa1c',
+    digest: 'd3261dc2f65a7b6eb2a375b15bb854af',
+  },
+  {
+    version: '99991798781002',
+    path: 'supabase/migrations/99991798781002_cms_web_alternatives.sql',
+    blob: '06724acc4a0134555ff3d2f8785a2cccf8f4db82',
+    digest: 'e8d15876ca11a3efad4bc43629fe27e2',
+  },
+  {
+    version: '20270101113019',
+    path: 'supabase/migrations/20270101113019_protect_reviewed_miches_links.sql',
+    blob: '13ca4a6e9d92a74450af9523cbf066dbab4c120b',
+    digest: '1a8914158dc01eb584e1c2d751ec5afc',
+  },
+  {
+    version: '20270101114119',
+    path: 'supabase/migrations/20270101114119_preserve_verified_event_country.sql',
+    blob: 'e97a4ff9167d41daa9ffcbbaa8429826cc044ee4',
+    digest: '04111a8a4f5ae6e6d6e3c83d2c9ba4a2',
+  },
 ]);
-// No prospective/coupled/compatible exceptions approved. Never accept
+// No scheduled writer or compatible edge exceptions approved. Never accept
 // caller-provided proof/authorization flags.
 const REVIEWED = Object.freeze({
   documentary: REVIEWED_DOCUMENTARY,
-  priorPending: Object.freeze([]),
+  priorPending: Object.freeze([
+    {
+      version: '99991798798060',
+      path: 'supabase/migrations/99991798798060_event_emails_triggers.sql',
+      blob: '7303d77bcdad4c79ecfb432fc2b29889575dedba',
+      digest: 'fa9767ab832a4f79fcac34ddbfeca9a1',
+      scope: 'approved_prior_ordinary_no_schedule',
+    },
+  ]),
   compatibleEdges: Object.freeze([]),
 });
 const SHA256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
