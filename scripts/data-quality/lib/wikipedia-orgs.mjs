@@ -808,10 +808,19 @@ const VENUE_P31 =
   /\bbar\b|nightclub|bookshop|bookstore|book vendor|sex club|bathhouse|sauna|restaurant|caf[eé]|bed and breakfast|cabaret|hotel|gay village/i;
 /** Never a thing to route: lists, overviews, awareness days. */
 const JUNK_P31 =
-  /Wikimedia list article|Wikimedia category|aspect in a geographic region|awareness day|disambiguation/i;
+  /Wikimedia list article|Wikimedia category|aspect in a geographic region|awareness day|awareness period|group of awards|event edition|conference|pageant|frazione|disambiguation/i;
+
+// Event trees list award winners and festival jurors as people; being in one
+// is no evidence of an LGBTQ connection, so people come only from activist trees.
+const PERSON_NEVER_VIA =
+  /^(Catégorie:Événement LGBT|Catégorie:Marche des fiertés|Catégorie:Festival (de cinéma )?LGBT|Kategorie:LGBT-Veranstaltung)$/;
 
 /** Hand-read: concepts, single editions, awards, chains and buildings. */
 const NOT_ROUTED = new Set([
+  // fr: Catégorie:Événement LGBT, not LGBTQ events
+  'Espoo Ciné International Film Festival',
+  "Equis, Ecuador's feminist film festival",
+  'Lyon Antifa Fest',
   'Badminton bei den Gay Games', // a sport at the Gay Games, not an event
   'Pride parade',
   'Christopher Street Day',
@@ -875,7 +884,10 @@ export function classifyOther(rec) {
   const via = (rec.skippedVia ?? []).join(' | ');
   if (NEVER_VIA.test(via)) return null;
   if (JUNK_P31.test(l)) return null;
-  if (/(^|\| )human( \||$)/.test(l)) return 'person';
+  if (/(^|\| )human( \||$)/.test(l)) {
+    const vias = rec.skippedVia ?? [];
+    return vias.length && vias.every((v) => PERSON_NEVER_VIA.test(v)) ? null : 'person';
+  }
   if (FESTIVAL_P31.test(l) || FESTIVAL_VIA.test(via)) return 'festival';
   if (VENUE_P31.test(l) || VENUE_VIA.test(via)) return 'venue';
   return null;

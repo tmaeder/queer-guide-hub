@@ -73,7 +73,11 @@ const OUT_BASE = LOCAL
   : ALL
     ? 'lgbtq-orgs-all.json'
     : 'lgbtq-political-orgs.json';
-const OUT_FILE = SKIPPED ? OUT_BASE.replace(/\.json$/, '-skipped.json') : OUT_BASE;
+const OUT_FILE = EXTRA_ROOTS
+  ? OUT_BASE.replace(/\.json$/, '-roots.json')
+  : SKIPPED
+    ? OUT_BASE.replace(/\.json$/, '-skipped.json')
+    : OUT_BASE;
 
 /**
  * Categories the full-tree walk neither records nor descends into. Measured on
