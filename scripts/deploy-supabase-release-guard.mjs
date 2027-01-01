@@ -652,6 +652,18 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     blob: '2ef277b51567f020db01d712e604ba3606e2789b',
     digest: '94b17a282a587b7c2fcf87dd3dbc7588',
   },
+  {
+    version: '99991798830552',
+    path: 'supabase/migrations/99991798830552_lgbtq_archives_wikidata_sweep.sql',
+    blob: 'e09c82eea514ca304fd200a15b83f099361e7f6b',
+    digest: '1ffb425193b151a9beef557ecc4b2499',
+  },
+  {
+    version: '99991798830633',
+    path: 'supabase/migrations/99991798830633_landmark_page_content.sql',
+    blob: '7077e4be5f6556163e18bf4631d48fc19d798792',
+    digest: '51629aad309e16eae0fb1a22fc4b6c6e',
+  },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept
 // caller-provided proof/authorization flags.
