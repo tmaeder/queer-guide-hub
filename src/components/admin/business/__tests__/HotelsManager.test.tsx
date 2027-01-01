@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { MemoryRouter } from 'react-router';
@@ -50,6 +50,23 @@ describe('HotelsManager', () => {
     render(<HotelsManager />, { wrapper });
     expect(listProps.current.workspace).toBe(true);
     expect(listProps.current.tools).toBeUndefined();
+  });
+
+  it('opens the full editor and keeps edits across sections', () => {
+    render(<HotelsManager />, { wrapper });
+    act(() => (listProps.current.onCreate as () => void)());
+    expect(screen.getByRole('heading', { level: 1, name: 'New hotel' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    const input = screen.getByLabelText(/Name/);
+    fireEvent.change(input, { target: { value: 'Test hotel' } });
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Location' }), { button: 0 });
+    expect(screen.getByRole('tab', { name: 'Location' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Property' }), { button: 0 });
+    expect(input).toHaveValue('Test hotel');
+    fireEvent.change(input, { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Close editor' }));
+    expect(screen.getByText('list')).toBeVisible();
   });
 
   it('renders without crashing', () => {

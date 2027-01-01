@@ -18,6 +18,7 @@ import { MemoryRouter } from 'react-router';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Tag } from '@/components/icons';
 import type { ContentTypeConfig, FieldConfig } from '@/types/cms';
+import { WorkspaceHeaderContext } from '../workspaceTypes';
 import type { Filter } from '../viewSpec';
 import {
   brandListConfig,
@@ -121,6 +122,28 @@ function renderPanel(
 }
 
 describe('ContentListPanel toolbarActions', () => {
+  it.each([true, false])(
+    'only places active list controls beside the workspace title (active: %s)',
+    (active) => {
+      const count = document.createElement('span');
+      const actions = document.createElement('div');
+      controller.config = hotelListConfig;
+      render(
+        <MemoryRouter>
+          <TooltipProvider>
+            <WorkspaceHeaderContext.Provider
+              value={{ activeId: active ? hotelListConfig.id : 'organizations', count, actions }}
+            >
+              <ContentListPanel configOverride={hotelListConfig} workspace hideHeader />
+            </WorkspaceHeaderContext.Provider>
+          </TooltipProvider>
+        </MemoryRouter>,
+      );
+      expect(count.textContent).toBe(active ? '0' : '');
+      expect(!!actions.querySelector('button')).toBe(active);
+    },
+  );
+
   it('keeps creation visible and reveals refresh through supporting tools', () => {
     renderPanel(baseConfig());
     expect(screen.getByRole('button', { name: /New Redirect/ })).toBeVisible();
