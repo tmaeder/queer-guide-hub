@@ -75,14 +75,12 @@ const AUTOMATION_SLUG = 'venue_accessibility_osm'
 // field, so the pre-select below is what keeps the two jobs from overwriting each other.
 // Named rather than inlined so the pre-select, the insert and the skip key cannot drift.
 const GATED_FIELD = 'accessibility_attributes'
-const UA = 'QueerGuideBot/1.0 (https://queer.guide; contact@queer.guide)'
 const DEFAULT_RADIUS_M = 60
-// A single hung mirror must never be able to consume the whole budget. Measured
-// 2026-09-02: a healthy overpass-api.de answers in 1.1s, so 25s is already an
-// order of magnitude of headroom, and two of them still fit inside WALL_CLOCK_MS
-// with room to write the summary. At the old 60s, two hung calls alone blew the
-// budget before any venue was written.
-const PER_CALL_MS = 25_000
+// A single hung mirror must never be able to consume the whole budget. The
+// request now runs inside public.overpass_query, whose 7 s curl timeout (under
+// service_role's 8 s statement_timeout) is the per-call bound; the Overpass
+// query asks the server to stop at 6 s.
+const OVERPASS_QUERY_TIMEOUT_S = 6
 // THE BINDING LIMIT IS THE GATEWAY, NOT THE EDGE WALL. This said "the edge wall
 // is 546s" and budgeted 240s against it; prod disagrees. Measured 2026-09-04,
 // four fires in one morning:
@@ -128,16 +126,25 @@ interface VenueRow {
   category: string | null
 }
 
+/**
+ * POST one query to a mirror, sent from the database (public.overpass_query).
+ * The edge runtime appends "SupabaseEdgeRuntime" to every User-Agent and
+ * overpass-api.de answers that with 406 (measured 2027-01-01), so a direct
+ * fetch from here never reaches Overpass. Status 0 = no answer in time.
+ */
+// deno-lint-ignore no-explicit-any
+async function postOverpass(supabase: any, endpoint: string, query: string) {
+  const { data, error } = await supabase.rpc('overpass_query', { p_endpoint: endpoint, p_query: query })
+  if (error) throw new Error(`overpass_query: ${error.message}`)
+  const status: number = data?.status ?? 0
+  return { status: status === 0 ? 504 : status, body: data?.body ?? null }
+}
+
 /** POST one query to a specific mirror and classify the answer. */
-async function askOverpass(endpoint: string, query: string) {
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': UA },
-    body: `data=${encodeURIComponent(query)}`,
-    signal: AbortSignal.timeout(PER_CALL_MS),
-  })
-  const body = await res.json().catch(() => null)
-  return { verdict: classifyOverpassResponse(res.status, body), body, status: res.status }
+// deno-lint-ignore no-explicit-any
+async function askOverpass(supabase: any, endpoint: string, query: string) {
+  const { status, body } = await postOverpass(supabase, endpoint, query)
+  return { verdict: classifyOverpassResponse(status, body), body, status }
 }
 
 /**
@@ -146,6 +153,8 @@ async function askOverpass(endpoint: string, query: string) {
  * only place the distinction can be made.
  */
 async function probeEndpoints(
+  // deno-lint-ignore no-explicit-any
+  supabase: any,
   deadline: number,
 ): Promise<{ healthy: string[]; probe: Record<string, string>; allBusy: boolean }> {
   const healthy: string[] = []
@@ -177,20 +186,17 @@ async function probeEndpoints(
     // live stall of this job was exactly that (one fire wrote nothing).
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': UA },
-          body: `data=${encodeURIComponent(CONTROL_QUERY)}`,
-          signal: AbortSignal.timeout(PER_CALL_MS),
-        })
-        const body = await res.json().catch(() => null)
+        const res = await postOverpass(supabase, endpoint, CONTROL_QUERY)
+        const body = res.body
         if (isPlanetControlResult(res.status, body)) {
           healthy.push(endpoint)
           probe[endpoint] = 'planet'
           break
         }
         const verdict = classifyOverpassResponse(res.status, body)
-        probe[endpoint] = verdict
+        // The status travels with the verdict: "error" alone could not tell a
+        // 403 block from a 406 or a malformed query (2027-01-01).
+        probe[endpoint] = verdict === 'error' ? `error:${res.status}` : verdict
         // `regional` is a property of the endpoint, not of this moment — a
         // retry cannot change it, so condemn immediately.
         if (!RETRYABLE_PROBE_VERDICTS.has(verdict)) break
@@ -251,7 +257,7 @@ Deno.serve(async (req: Request) => {
   }
 
   // --- endpoint health -------------------------------------------------------
-  const { healthy, probe, allBusy } = await probeEndpoints(deadline)
+  const { healthy, probe, allBusy } = await probeEndpoints(supabase, deadline)
   if (healthy.length === 0) {
     // Every mirror failed the control query. Write NOTHING and stamp NOTHING —
     // an outage is absence of evidence, and recording it as evidence of absence
@@ -351,14 +357,14 @@ Deno.serve(async (req: Request) => {
     if (fetchedNow) try {
       fetchedBatch.add(batchNo)
       const batch = venues.slice(batchNo * FETCH_BATCH, (batchNo + 1) * FETCH_BATCH)
-      const query = buildBatchAroundQuery(batch.map((b) => ({ lat: b.latitude, lon: b.longitude })), radiusM)
+      const query = buildBatchAroundQuery(batch.map((b) => ({ lat: b.latitude, lon: b.longitude })), radiusM, OVERPASS_QUERY_TIMEOUT_S)
       let batchElements: OverpassElement[] | null = null
       // Two attempts, rotating the mirror. `busy` is normal under load and must
       // not be filed as a breaker failure; only a genuinely broken call is.
       for (let attempt = 0; attempt < 2 && batchElements === null; attempt++) {
         const endpoint = healthy[endpointIdx++ % healthy.length]
         const r = await withCircuitBreaker(supabase, 'osm.overpass', async () => {
-          const out = await askOverpass(endpoint, query)
+          const out = await askOverpass(supabase, endpoint, query)
           // The breaker here guards TRANSPORT health, and only a transport error
           // or a 4xx counts against it. A busy mirror (429/5xx) and a query
           // timeout are both "ask again later", not "this API is broken" —
