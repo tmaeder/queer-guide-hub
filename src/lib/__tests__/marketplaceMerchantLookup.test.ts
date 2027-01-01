@@ -119,7 +119,14 @@ describe('merchant overview', () => {
   const body = stripComments(sql);
 
   it('keeps listing reads bounded and deduplicates overlapping merchant matches', () => {
-    expect(body.match(/\b(?:from|join)\s+public\.marketplace_listings\b/gi)).toHaveLength(1);
+    const listings = body.split('WITH listings AS MATERIALIZED (')[1].split('listing_map AS (')[0];
+    expect(listings).toMatch(
+      /true AS mirrored\s+FROM public.marketplace_listings\s+WHERE image_hashes IS NOT NULL AND image_hashes <> '\[\]'::jsonb\s+UNION ALL/,
+    );
+    expect(listings).toMatch(
+      /false AS mirrored\s+FROM public.marketplace_listings\s+WHERE image_hashes IS NULL OR image_hashes = '\[\]'::jsonb/,
+    );
+    expect(body.match(/\b(?:from|join)\s+public\.marketplace_listings\b/gi)).toHaveLength(2);
     const mapping = body.split('listing_map AS (')[1].split('listing_stats AS (')[0];
     expect(mapping).toContain('s.source_slug = m.slug');
     expect(mapping).toContain('l.source_type = m.slug');
