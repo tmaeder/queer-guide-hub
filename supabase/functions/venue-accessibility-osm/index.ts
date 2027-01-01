@@ -132,8 +132,7 @@ interface VenueRow {
  * overpass-api.de answers that with 406 (measured 2027-01-01), so a direct
  * fetch from here never reaches Overpass. Status 0 = no answer in time.
  */
-// deno-lint-ignore no-explicit-any
-async function postOverpass(supabase: any, endpoint: string, query: string) {
+async function postOverpass(supabase: ReturnType<typeof getServiceClient>, endpoint: string, query: string) {
   const { data, error } = await supabase.rpc('overpass_query', { p_endpoint: endpoint, p_query: query })
   if (error) throw new Error(`overpass_query: ${error.message}`)
   const status: number = data?.status ?? 0
@@ -141,8 +140,7 @@ async function postOverpass(supabase: any, endpoint: string, query: string) {
 }
 
 /** POST one query to a specific mirror and classify the answer. */
-// deno-lint-ignore no-explicit-any
-async function askOverpass(supabase: any, endpoint: string, query: string) {
+async function askOverpass(supabase: ReturnType<typeof getServiceClient>, endpoint: string, query: string) {
   const { status, body } = await postOverpass(supabase, endpoint, query)
   return { verdict: classifyOverpassResponse(status, body), body, status }
 }
@@ -153,8 +151,7 @@ async function askOverpass(supabase: any, endpoint: string, query: string) {
  * only place the distinction can be made.
  */
 async function probeEndpoints(
-  // deno-lint-ignore no-explicit-any
-  supabase: any,
+  supabase: ReturnType<typeof getServiceClient>,
   deadline: number,
 ): Promise<{ healthy: string[]; probe: Record<string, string>; allBusy: boolean }> {
   const healthy: string[] = []
