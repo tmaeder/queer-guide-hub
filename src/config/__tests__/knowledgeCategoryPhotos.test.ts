@@ -44,6 +44,21 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  chauffeur: 'ca2e193d82410de38230df5e9d58c91e58d50a46a918f8033cd55b8e79980260',
+  'circus-mistress': '8d751c6582d523b466f6ae09528af9eb52a3fc31aada6ddfdde6edd2a2fbcc95',
+  'evil-scientist': 'aefd2838bfea18ec88546e106f3c33536091c8a80b716d2ed1472d16fa0c00b8',
+  'leather-top': '31ffb9c0e04e7a9cf469ff68eb2b13bf04629a98254e77a9007584125419e902',
+  looner: '865b76600108121f448a284d9556c0dd1b58161695b1b0d4bf3c75fe357b1d1f',
+  lord: '94fcb8dbaa8740b67c512a1f95e107ca8324145b6e5642bac667359d99cf1efd',
+  macaron: '8c68f5037037072bb11e4931cac009f26396e863e5965e32aec94f7bac5cc418',
+  monsieur: 'f40801794a2dce599cc472d7bb4ad2f922a8ac1b25e69be89dbc1f57e27e0419',
+  'mouth-soaping': '5fd87efd226d1c6f9c5ff316fddcef248a2404d91b7d91e11c43af34ba09bf64',
+  'mummification-top': 'cab891a09077c9ed3a87affece018e53274e7d6d594f76c6383a73372cc1d4c6',
+  'pillow-princess': 'b39a096756705ecf4071f4e1747f229a69ede043eefb0ccd114420917a9d1d3b',
+  'pillow-queen': '002482168df4ac4e59ea2accba4a2e661441ef6258d141943cbc8ab1dd7c44fb',
+  sir: '32e8defc1245a36a125e05359c10932d3404e15173cc6192f6849b9ee3395d8a',
+  tickler: 'd2ce67379d9e347764fed32bfee5a54bf1f3cff9d2089d4c753b36a3363d69d9',
+  voyeur: 'e0b15f9bf5543060490b8c834d07a7bc7278b0a2d45dcdb8f7fe7fc2c3e4022e',
   'homosexuality-in-pre-columbian-peru':
     '512e4d84ed7e968b824456ca1b3217a5fb122a713bd2c710fae1a6479881f9d5',
   'asexual-history': 'e460346428fff00272694c4d8b475849521171ee0b00ed2ec340deba173e547f',
@@ -563,7 +578,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 78 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 93 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
