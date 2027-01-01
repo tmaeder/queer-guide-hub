@@ -44,6 +44,58 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  '2-fa': '33321c38c452c8a4ba5b7febecf90c6f0693652873db259c5678468068157379',
+  pmma: '616e123fb6318958c4b7d904c38d58b17af3a3c027b085fcca5af9ab41032ee6',
+  'jwh-359': '78c77c079c45c32714f89ba57db9188ccc4845fd98632563dd71941906606ea4',
+  '4-aco-dipt': '40e62f7a349be6195a73013bf55c0d16894aa7cc77181f33405a69251bcf2090',
+  phenobarbital: '866fd071de277796b8bf67d4697381408a98009b8349a62da8ba343e4023fde5',
+  'tma-2': 'ec9118fada3deea33bf1f6b0d39517977a48d8ff248a40ae48f532811d38e810',
+  '4f-mph': '1899934841dd81a41cdaaa9de0952ed06e300441c13b9f5179d2f1397927565a',
+  'cumyl-ch-megaclone': '77745a91eb4a057ed92742d077c735788db9b74d8cdb1a990dc5f3106ac2c9c6',
+  'phenyl-fentanyl': '68153d4a35cedf651d556612b47acc910bfa5eb6e3d19b94afd31a67c63359b0',
+  '5f-mdmb-pica': '59d06e2cbfd2147ff69d5c35dbda82701a00d9b94bdc22525d3c865d9945527c',
+  proscaline: 'fee8ed5ba90e870281855a751564e67bb5bda99959c71bc70bb9388804c57c9f',
+  '25c-nboh': 'dfac227d41dbc563594b8541043b6bce86f93e5a9cdc25c0c8e50e0f86eb475b',
+  '25i-nboh': '8593f2826f14a632c3ef1504df8d17bffbc38aa1aff997ffd9f26ebe4f8a746a',
+  '2m2b': '9ca8bf8444df26e22f8efb2b119750e68995152980172da1ff1d144f82598d61',
+  '4-fluorofentanyl': '614e5c8186afecbdd6db2ebe9eb35074f0d0166f053cfdbf5ed93731625906fd',
+  '4-fluoroisobutyrylfentanyl': '5c663fd2fb9f99bdd5de5618caee2465652b4a949e19516c3e0b074013f50f89',
+  '4f-mdmb-bica': '8cf576d445af3b600b24ba240ce0e712300e34262bcffbb3dfeb208bf3d74351',
+  '4f-mdmb-pinaca': '04fa24fd022ee91adb7c3c1b0e265d98f52f3ac08596203d6da302c44fba4b7f',
+  '5f-ab-pinaca': '907ac4936affb420f789a633805580dddd068993f3c7213e637ab03c8a0b7eb9',
+  '5f-akb48': '23199602e5115a13957a3d3e1a4bd399657e17047ba6097069e2a02fd4c424eb',
+  'ald-52': '45aec0f781e5c04451d6aca99b6f0529aaa7d17a1eda38082495a915ef80d3e8',
+  carfentanil: '95e3ee4564ea141bf0c92c8b01e4322edace4b60ed2d83c8fd82c8dab3fb2e21',
+  clonidine: '73eecf00898b7dc62275376206c04ea65a2423a6ed0ec1aeb585cbdd98f815fb',
+  'cumyl-pinaca': '5444785cd44ef783e088b041c938a713b887aa38912562160c3e938a7cf28440',
+  deschloroketamine: '6a8d3dbf953c74393dedc9effa51a8c272ac28108f599c4f9ecb9b7ea9574f02',
+  dipt: '650446bd3ef9e17278d964bbd0bf24d986b73d27d72d82b6a0b3268d9905d028',
+  'edmb-4en-pinaca': '11f468499677aef1d4dc96e701e714b4c116154644e696c14aad53dcdbf91fff',
+  etonitazepyne: '69f6a4cc07974935ef1e12e35d073ef6a4c450a28b0e37bcec8c4182420da1fc',
+  flubromazolam: '89e29f514efb02a05639d3f949c38bfbb9df35cd1ee12f840e52334f5a9e8daf',
+  'jwh-210': 'e201232ec0c6808dc7944194934909c63f3b6dad0099ea99d296eb69920fa081',
+  methiopropamine: 'c253314db221cd2e2646c5a3f08766d2bdd5a63cd579e98f159e500b878a1de9',
+  methoxyacetylfentanyl: '4dc71617051ab19854ebf6596e4384d165792e8a60c14e135534998ab28cfc52',
+  nala: '732c2061545bf8e768540d5c2a5fc82244b0fabd491546077496a4dbb20c89dd',
+  'pain-princess': 'ecf9add94fa31899c72dcf088ba1710ebaf509582389c29c885e244d19fe6376',
+  'dominant-masochist': '784a809b1ad575a3200df1c8308d0c7fa101b6d159033e5bfcb50413f985ad04',
+  vivisector: '363bf99a83b05f57b167e80a2b91a8426c111edd8f404ce30f4141c9da251ceb',
+  'sharps-bottom': '29b8624d3df6bca0c3fd0f9feaadf016c8563416411de527e6a7b8ac7e1e7a0d',
+  familiar: '096740f782a7dcca4663e3912bc8f3055a17a91b0a971d4b85f7f48751b7616a',
+  'bedroom-submissive': '87647fb51bf139c1e9faed450fe44375ec5999bea4ea247f8e1db73fdb3cdcc7',
+  'maid-service': '9bf51240a5423f6bcd9a5bf9363fa871539df16080ccee6465cf6f2724473421',
+  'latex-bottom': '72221ceacf467d6be2d1f2e7782efe2cd1bd86e264738327a87cfe429f0069a2',
+  'praise-slut': 'bdfc538d581aef28724d59b094b26e7a441163a5e403a76a85c501be4f5f8992',
+  sadist: '7cd44b42b63e51e9d97209602d95a88dd58e5c59a235b8824ce5da62b0a8ba2e',
+  'total-top': 'b801681853fbf1d59fbe31510da6f927a064b8624ba6a340aa9be5c996019a5b',
+  'total-bottom': '233004e35e4ed03d196dabd04eb1a84bf579ba8d4a7425e2dae087cf3982ab59',
+  'latex-pup': '23bd0801a842891fa20d8d0ae648538e74b53af7a364c21ef902abf6fad83bbb',
+  otherpaw: '27f86f8b01d22d0c24bf2b3a4ae9e223bb89b13ee9587eed729516db67f4daca',
+  demonette: '70cdce28bc3c22406a1446b9e9f96e8953433eef48282d3b2ed4aae577fc0ded',
+  cuckquean: '74078863e6a25976ab5cc4cbc2add4e85ed1dd4dd5a465b110e3e679868816cb',
+  'battle-sub': '18e168ffa58d5886966c5089efbc10b755348c77b2b1197b4108db179ff6a11b',
+  mxstress: '76df6aaad8d854343a163b1bef650d8d0b0d0f80c33963f9912d1c16ac53ca76',
+  'service-sadist': '8628d971c5a8a960c5d3df397788b800dbc5a6f998dbc53a3708878ac4c10a00',
   mipt: '8de3caf78548d53c3b71b8889e5512575cb4e4a08bf4deddd172fc4abb9857f7',
   '4-aco-met': 'ea64d0f6444f242a4d8dd7b1470a5c59baa188f65d39bbb2f11f89495027d7e7',
   ept: 'e94d646219faf5c0f6fbf84c7cab7ea2fbf3157531f5d28d59d7ac2afc8c2b65',
@@ -2041,7 +2093,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 1425 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 1477 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
