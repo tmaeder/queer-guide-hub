@@ -372,8 +372,14 @@ describe('full tree (crawl --all)', () => {
     const fr: { records: WikipediaOrgRecord[] } = JSON.parse(
       readFileSync(join(process.cwd(), 'scripts/data-quality/out/lgbtq-orgs-fr.json'), 'utf8'),
     );
+    const es: { records: WikipediaOrgRecord[] } = JSON.parse(
+      readFileSync(join(process.cwd(), 'scripts/data-quality/out/lgbtq-orgs-es.json'), 'utf8'),
+    );
     const names = new Set(
-      [...full.records, ...de.records, ...fr.records].flatMap((r) => [r.title, r.wikidataLabel]),
+      [...full.records, ...de.records, ...fr.records, ...es.records].flatMap((r) => [
+        r.title,
+        r.wikidataLabel,
+      ]),
     );
     for (const n of [...FULL_TREE_EXCLUSIONS.keys(), ...MANUAL_MERGES.keys()]) {
       expect(names.has(n), n).toBe(true);

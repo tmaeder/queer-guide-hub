@@ -23,7 +23,7 @@ const API = 'https://en.wikipedia.org/w/api.php';
 const LANG = process.argv.includes('--lang')
   ? process.argv[process.argv.indexOf('--lang') + 1]
   : null;
-if (LANG && !['de', 'fr'].includes(LANG)) throw new Error(`unsupported --lang ${LANG}`);
+if (LANG && !['de', 'fr', 'es'].includes(LANG)) throw new Error(`unsupported --lang ${LANG}`);
 const LOCAL = Boolean(LANG);
 const ALL = process.argv.includes('--all');
 const IN = new URL(

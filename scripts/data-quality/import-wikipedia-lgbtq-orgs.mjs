@@ -52,7 +52,7 @@ const LIMIT = Number(args[args.indexOf('--limit') + 1]) || Infinity;
 const LANG = process.argv.includes('--lang')
   ? process.argv[process.argv.indexOf('--lang') + 1]
   : null;
-if (LANG && !['de', 'fr'].includes(LANG)) throw new Error(`unsupported --lang ${LANG}`);
+if (LANG && !['de', 'fr', 'es'].includes(LANG)) throw new Error(`unsupported --lang ${LANG}`);
 const LOCAL = Boolean(LANG);
 const ALL = LOCAL || args.includes('--all');
 // A 300-row organizations UPDATE fans out through the unscoped
@@ -222,6 +222,14 @@ const countryNameById = new Map(countries.map((c) => [c.id, c.name]));
 // Plan
 // ---------------------------------------------------------------------------
 
+// Local-language trees mostly file by country, not by kind, so a Wikidata
+// "rights organization" class is the better advocacy signal there.
+function localRoles(roles, p31Labels) {
+  if (!LOCAL || !(p31Labels ?? []).some((l) => /rights organi|advocacy group/i.test(l)))
+    return roles;
+  return [...new Set([...roles.filter((r) => r !== 'community'), 'advocacy'])];
+}
+
 const plan = {
   insert: [],
   mergeQid: [],
@@ -260,7 +268,7 @@ for (const e of entities) {
     is_defunct: life.isDefunct,
     defunct_source: life.defunctSource,
     categories: e.paths ?? [],
-    roles: ALL ? rolesForPaths(e.paths, life.isDefunct) : ['advocacy'],
+    roles: ALL ? localRoles(rolesForPaths(e.paths, life.isDefunct), e.p31Labels) : ['advocacy'],
   };
 
   // 1. QID is the only identifier that cannot be a namesake.

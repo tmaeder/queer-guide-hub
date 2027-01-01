@@ -522,6 +522,12 @@ export const FULL_TREE_EXCLUSIONS = new Map([
   ]),
   // A 1970s group advocating pederasty; out of scope for a safety-first platform.
   ["Comité d'action pédérastique révolutionnaire", 'out of scope'],
+  ...reason('Spanish tree: not an organization', [
+    'Homosexual Revolutionary Action Front', // a disambiguation page
+    'ex-ex-gay', // a concept
+    'Entendido', // a magazine
+  ]),
+  ['LGB Alliance', 'out of scope: an anti-trans campaign group'],
 ]);
 
 /**
@@ -567,6 +573,19 @@ export const MANUAL_MERGES = new Map([
     'Universités d’été euroméditerranéennes des homosexualités',
     'universites-des-ete-euro-mediterraneennes-des-homosexualites',
   ],
+  // Spanish tree (crawl --lang es)
+  ['Togayher', null], // Spanish; the existing "Togayther" is Swiss
+  ['COMCAVIS TRANS', 'comcavis-trans'],
+  ['CIPAC', 'cipac'],
+  ['MULABI', 'mulabi'],
+  ['Intersex Peer Support Australia', 'intersex-peer-support-australia-ipsa'],
+  [
+    'Red Empresarial por la Diversidad e Inclusión LGBTI (REDI)',
+    'asociacion-red-empresarial-por-la-diversidad-e-inclusion',
+  ],
+  ['Clóset de Sor Juana', 'el-closet-de-sor-juana'],
+  ['Intersex UK', 'intersexuk-iuk'],
+  ["Observatori contra l'LGTBI-fòbia", 'observatori-contra-l-homofobia'],
   [
     'Transgender Education Advocates (TEA) of Utah',
     'transgender-education-advocates-of-utah-identity-aefd400b-7fbb-472f-a3e3-f903e8a889ad',
@@ -640,7 +659,7 @@ export function rolesForPaths(paths, isDefunct = false) {
   const text = (paths ?? []).join(' | ');
   const roles = new Set();
   if (
-    /political|advocacy|rights organi|affiliate organizations of political parties|Bürgerrechtsorganisation|défense des droits|Association politique|lobbying|lutte contre l'homophobie/i.test(
+    /political|advocacy|rights organi|affiliate organizations of political parties|Bürgerrechtsorganisation|défense des droits|Association politique|lobbying|lutte contre l'homophobie|defensa política|Frentes de liberación/i.test(
       text,
     )
   ) {
