@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MarketplaceCard } from './MarketplaceCard';
 import { useMarketplace, type MarketplaceFiltersInput } from '@/hooks/useMarketplace';
 import { useEntityImageAssets } from '@/hooks/useEntityImageAssets';
@@ -10,6 +11,7 @@ import {
   buildLooseningSuggestion,
   buildRelaxationSteps,
 } from './marketplaceEmptyState';
+import { useMarketplaceLabels } from './useMarketplaceLabels';
 import { countActiveFilters } from '@/lib/marketplaceFilterParams';
 
 interface ZeroResultRescueProps {
@@ -41,8 +43,10 @@ export function ZeroResultRescue({
   onClear,
   onListBusiness,
 }: ZeroResultRescueProps) {
+  const { t } = useTranslation();
+  const labels = useMarketplaceLabels();
   const active = countActiveFilters(filters) > 0;
-  const steps = useMemo(() => buildRelaxationSteps(filters), [filters]);
+  const steps = useMemo(() => buildRelaxationSteps(filters, labels), [filters, labels]);
 
   // Closest matches: same search, facets stripped. Only worth fetching
   // when a facet was actually narrowing the result set.
@@ -65,10 +69,14 @@ export function ZeroResultRescue({
     <div className="flex flex-col gap-10">
       <div>
         <h2 className="font-display text-headline leading-tight">
-          {active ? buildEmptyTitle(filters) : 'No listings yet.'}
+          {active
+            ? buildEmptyTitle(filters, labels)
+            : t('marketplace.rescue.none', 'No listings yet.')}
         </h2>
         <p className="mt-2 max-w-reading text-muted-foreground">
-          {active ? buildLooseningSuggestion(filters) : 'Nothing is listed on this line right now.'}
+          {active
+            ? buildLooseningSuggestion(filters, labels)
+            : t('marketplace.rescue.noneHint', 'Nothing is listed on this line right now.')}
         </p>
         <div className="mt-6 flex flex-wrap gap-2">
           {didYouMean && (
@@ -76,22 +84,31 @@ export function ZeroResultRescue({
               variant="outline"
               onClick={() => onFiltersChange({ ...filters, search: didYouMean })}
             >
-              Did you mean “{didYouMean}”?
+              {t('search.didYouMean', 'Did you mean "{{q}}"?', { q: didYouMean })}
             </Button>
           )}
           {active ? (
-            <Button onClick={onClear}>Clear filters</Button>
+            <Button onClick={onClear}>{t('marketplace.clearFilters', 'Clear filters')}</Button>
           ) : (
-            <Button onClick={onListBusiness}>List your business</Button>
+            <Button onClick={onListBusiness}>
+              {t('marketplace.rescue.listBusiness', 'List your business')}
+            </Button>
           )}
         </div>
       </div>
 
-      <DeadEndTrack label={active ? 'Filtered out' : 'No service'} type="marketplace" />
+      <DeadEndTrack
+        label={
+          active
+            ? t('marketplace.rescue.filteredOut', 'Filtered out')
+            : t('marketplace.rescue.noService', 'No service')
+        }
+        type="marketplace"
+      />
 
       {steps.length > 0 && (
         <div className="flex flex-col gap-4">
-          <p className={SECTION_LABEL}>Loosen one filter</p>
+          <p className={SECTION_LABEL}>{t('marketplace.rescue.loosenOne', 'Loosen one filter')}</p>
           <div className="flex flex-wrap gap-2">
             {steps.map((s) => (
               <FilterChip
@@ -108,7 +125,7 @@ export function ZeroResultRescue({
       {hasFacetsBeyondSearch && nearestFour.length > 0 && (
         <section aria-labelledby="nearest-matches">
           <h2 id="nearest-matches" className={`mb-4 ${SECTION_LABEL}`}>
-            Closest matches without your filters
+            {t('marketplace.rescue.closest', 'Closest matches without your filters')}
           </h2>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {nearestFour.map((l) => (

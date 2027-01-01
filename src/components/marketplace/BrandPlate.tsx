@@ -2,11 +2,9 @@ import { fitPhotoStrip } from '@/components/ui/photoGrid';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Image } from '@/components/ui/Image';
 import { Badge } from '@/components/ui/badge';
-import { COMMUNITY_OWNED_OPTIONS } from './marketplaceFilterOptions';
+import { isOwnershipTag, useMarketplaceLabels } from './useMarketplaceLabels';
 import { BrandMark } from './BrandMark';
 import type { BrandWithCovers } from '@/hooks/useMarketplaceBrands';
-
-const OWNERSHIP_LABEL = new Map(COMMUNITY_OWNED_OPTIONS.map((o) => [o.value, o.label]));
 
 /**
  * One maker at the head of the directory — the page's only image-bearing tile.
@@ -37,7 +35,8 @@ const OWNERSHIP_LABEL = new Map(COMMUNITY_OWNED_OPTIONS.map((o) => [o.value, o.l
  * it to nothing.
  */
 export function BrandPlate({ brand }: { brand: BrandWithCovers }) {
-  const tags = (brand.ownership_tags ?? []).filter((t) => OWNERSHIP_LABEL.has(t));
+  const labels = useMarketplaceLabels();
+  const tags = (brand.ownership_tags ?? []).filter(isOwnershipTag);
   const count = brand.product_count ?? 0;
   const covers = brand.covers.slice(0, 3);
 
@@ -90,7 +89,7 @@ export function BrandPlate({ brand }: { brand: BrandWithCovers }) {
         <div className="min-w-0 flex-1">
           <p className="text-title font-bold leading-tight text-balance">{brand.display_name}</p>
           <p className="mt-0.5 text-2xs uppercase tracking-label tabular-nums text-muted-foreground">
-            {count.toLocaleString()} listing{count !== 1 ? 's' : ''}
+            {labels.listingCount(count)}
           </p>
         </div>
       </div>
@@ -99,7 +98,7 @@ export function BrandPlate({ brand }: { brand: BrandWithCovers }) {
         <div className="flex flex-wrap gap-1.5 px-4 pb-4">
           {tags.map((t) => (
             <Badge key={t} variant="soft">
-              {OWNERSHIP_LABEL.get(t)}
+              {labels.ownership(t)}
             </Badge>
           ))}
         </div>
