@@ -44,6 +44,73 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  daddy: '238858fb20dfcf9ce3e8da868afbc1b960894b44978cd596990b65e0b0a98ee9',
+  'hole-dozer': '4a24ca5d40b29687e8538fba5c35cda396caabee53eb4cf577f5985b519829ee',
+  'trans-new-world-order-tnwo': '359cad27eb5aca695943e18d974e19e36e269a7b1a9b744cf6f681d9fb1245f6',
+  crurophilia: 'fcab108ac8420570db9e4f606110f767004512df09da017db7492a287cab041b',
+  dickdash: '94dcfca5983be550cb24f0414ac744846c24a1e5c3cffd70d1b58b91f93fbe6d',
+  '69-position': '3883ba8c8ac327103b85edbbb5b532a65f0c836dbd880ede3593c85f5a384bd4',
+  'affection-slut': '88648cd66d58e247b131e11cf1df56da01fbeaead5dae09cf750b89293d295fe',
+  'age-dreaming': 'cd804ceff4331701f88c8f3a214eae24c4cdc6c8abb34625b5808f691cb0d448',
+  'age-play': 'c1ed4cded84fe0895d4da3d9e41c06710cc3552343dcd95f4877bdf5468d8804',
+  'ball-busting': '5d06d4212488b2fd6de4c4a3c1d7045c4e81fc10c963c5ef10722adf3386f31e',
+  'breast-bondage': '3baac50928389ac9ae5534a1385db9335fe3d44cd260ba3f57672c7397820351',
+  breeding: '2533cf4088191b1afc19eac3e7dee36e0dd05b5dedd3c4c62f7edeaec47588cd',
+  chaser: '850613ba889631e539b00fe7eeb0cb86a3c26466fe1e37bf03f3aa5d8fef5360',
+  'dry-humping': '208f43f863e1f1c77b58fc660caeb06b0c5a1e2fcb3096267696ccaa9b6df4bc',
+  'edge-top': '49b994a4478e12ca7691b14865b9dcf30f61373cbe5b9a48928dd6b36195ec2a',
+  'face-sitting': '7edfb7c8b2f21cbe0d25ff0c698829a3dc5f6297f97f96b6708ad9012a009d5d',
+  fotboth: '08630b62937af4326bfeac1053a649fa72ac486823c839d6cd217e79fc138442',
+  'group-worship': '1c5fed609937c6f6813ceeb8fd3bf7655dbfac7569e6cd8b55e5a4748ac9c17b',
+  himbo: '9bbcc4732f7ee30e131d0ac8351bb3c26e12a05110444454f903ed630bdf7d33',
+  homiesexual: '205662300226674e3d5fefc10a806f5aa579d965c44a8c56a2279f1f58d6d36d',
+  'jerk-off-instructions': '0a27fa27c183fb48719160fe4852f5faefb8f12b337ed8131acbeb352d33400c',
+  'lap-dance': 'adb2670d3b8564a09a24e515520c641df6086bcbae4cbb09d9872b0ad07f3dac',
+  masturbation: 'd53191c6fc43d018e66e18b7cc26e33a824904822672529e74f5cfe2e8c7e6ae',
+  muva: 'b73ee4eb3389727fa0ea7e11987fddf4dd8570cef42a8874b236d0b5a79aebce',
+  padded: '2dd0694bf799ec5577674e4e59d5e60cfec509e909ee9d10012dacc3828e2101',
+  passing: '0b52e5a8e731e9b6aefb547666bad23d684d7bc272caa9ed347eb68e856f229d',
+  pegging: '5b4cfcd14094c7b08beaa3dfaae9ce6295f26dfc083cd7d6a3c689eead842719',
+  'play-styles': 'be5995eb1d1bf95da17fb24aca45b9af86eddbcf1593656dfb26cea095ad790f',
+  'pregnancy-fetish': '2b8256dc544c868db2c8adfba3c796ce7fe94358f563006082c59ea9330511ce',
+  'proclivities-sexual': 'efcf1fd4278b04ef3666af347d58999e839b1553e29f534a8105214b8d6f5a34',
+  sissygasm: '2c96c66981208b8a68ee44fe266f2d75984243e21b5af4d71a8ac020fbe75e98',
+  'spit-roast': '60dac148b0a2325f208a2ea6d9c96d368ecb0e2069b9581577b106d96b4ef864',
+  'age-regression': '15327bb12be78062688e2cb5a0cba8380ab6d9662f7768316c50ae97ddee80f7',
+  'mommy-domme-little-boy': '88b95d1ccdd240efa880a395301cbe4a68c98f209c3c7b12dd0ad032cf401b79',
+  baby: '012868387170209195c6b7440e75af80aec71f71ef6979f33cb572f8f29d293b',
+  babyfur: 'b43bcde57fdaaa1d0e8b7cf62a9b9eecb57143fff38d03c220cf0fc3593a9b00',
+  'adult-baby': 'fea8286e07e1230c876eb2659b8045c60f2301e57cc242551088fec507e1e065',
+  'age-regressor': '889af1bff581aec6d0ede8f96b3d7645caf01f9e178501e37620f91048ba546d',
+  babyboy: 'cf9d0f493250f45db9c6471e0321b1088430edcc7cd6579b5b4ef485b7792ea7',
+  babygirl: 'dee7366561953cb738f167ae6c7e1813652aeb75c114eea423ae894359360818',
+  babysitter: '2f3b71ed16ac40bbe7225479af2e4662fde2ba2a41909c33e86551a7e4256401',
+  big: '63dbff54c13848908685826111f0dac2670a077278c71bb9bf6557056b73ad4b',
+  'bratty-little': '3ebf25944403460d71e89ab2c125186b38cae0d43253a3fd21af336f56a51519',
+  cousin: 'a7bae36f05d208c394ae5631808615baff7f152e3a0db5a5b294d26999b97eee',
+  'daddy-dom': '0226f1cafd6de0b8a992d187031a6fd960191aadb26ba9910980e8e90f25c424',
+  daddyspace: 'a5454ef356920acb7d5915093e8dda337f2c6a10461d2208e65b1d580aa80df4',
+  'ddlb-kink-dynamic': 'ea8d6304254e2aa5c44cdd77830b305ba0d8e0651ea241716add8e2bbbea8f9f',
+  ddlg: '14598057e7ab979c32dc03e7687d59faec8d9764f3c46df49845a66197b1bc7c',
+  'dominant-little': '853a908390c1753c2c57b86c0f0e213799c1aba3f63b858ed932d3065f6090c0',
+  'foster-daddy': '3348d04812e26fdd1050d9060af17a8a49a0eddf5e9878241e93ffd8480af525',
+  'foster-mommy': 'dbbd22714e979c6e62eed9ed7a6d8dada4b93786f1d2f22a86ce815926f18307',
+  'hot-aunty': 'f9efdb1d2e9e8d042a90f8684c275934cfc1b10cf1ecb866419e4d152501b3bb',
+  kiddo: '82ed186930473619795d45365392da1d43dd429c613ccd46b53a397c561d62df',
+  kinderfur: '780dc0c92e5235d14d8fe28d92967446786af45ce626124c8693a15e51a9d6d9',
+  'little-boy': '1f9457d14b9468a8d2e26f1faf4edf50674499bcce752de86be92830e33abca2',
+  'little-brother': '6b26b2679eb9e30aaec351fc1548ae3d64a0a69fe212a4619081c4ea1f49d7c7',
+  'little-girl': '5a7476d942c83bacd39db5069bfe67fe837cf58a99c16700e126d1ebe473b28b',
+  'little-one': '2211e63aca0bb99ef069e1369d752e5f1db872838e5c4683e38fe747b2272728',
+  'little-princess': '00af6b7e858a71447bb96d6b7b814007981165a21667d8c2a7a6081dbcfca037',
+  'little-thing': 'a6c1cd2c1104b3ce184e244e3512c64ece0f7e53017f359c7ee7b771d592d89e',
+  little: '7c528c1212d1a721fa8d03b03d3772a51f968092765eea922f370193290f1ef3',
+  middlespace: '427b716189a5f9875bc7cdccdf35102367863f8c8e2c375c841ff8ed00a916f6',
+  nephew: 'e92b02d6f7d0149029bba428b2c701bf95332c7c93a5426c2a2b8c67e0da4e44',
+  sitter: '815b67b926348ae46e94f47f7f0d95a998e791f382f13fd731d96735d94bd889',
+  'sour-patch-kid': '01b55df3eeae3a9ea9d863e1a191632f2fb73b2c92ca83027be835796e0e8635',
+  'step-sister': '5b018ac2dc8ccb4e8af42fbb8b8e9f5626277512899190de3a31c14819afc004',
+  stepbrother: '02145e7b388ba25924a68488c0b391fc529a8109437be9d8a7478336dd22c374',
   'little-lamb': '843d61e3b76d8a54b5f620176eae10d556a63ada350f85f1d4e602c6e4d877b8',
   'step-mommy': '579332ef777265229dbaf9219936198adccd85f3e53449f210ca3b82b73ee232',
   'soft-bottom': '280ccef9ae01710b3d1ad8263adcd2090ebfacfa98b42cc64279d5f71fd11381',
@@ -2548,7 +2615,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 1921 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 1988 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
@@ -2664,14 +2731,16 @@ describe('Knowledge article photos', () => {
       'https://commons.wikimedia.org/wiki/File:2-strap_harness_with_pink_dildo_01.jpg',
     );
   });
+  it('uses only the reviewed hand shadow for masturbation', () => {
+    expect(KNOWLEDGE_TOPIC_MEDIA.masturbation).toBeUndefined();
+    expect(ARTICLE_PHOTOS.masturbation).toMatchObject({
+      file: 'articles/masturbation',
+      alt: 'Shadow of an open hand against a bright wall',
+    });
+  });
+
   it('keeps mismatched images off sensitive terms', () => {
-    for (const slug of [
-      'sti-guide',
-      'shibari',
-      'harness',
-      'sexual-response-cycle',
-      'masturbation',
-    ]) {
+    for (const slug of ['sti-guide', 'shibari', 'harness', 'sexual-response-cycle']) {
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
       expect(ARTICLE_PHOTOS[slug], slug).toBeUndefined();
     }
