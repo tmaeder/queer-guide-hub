@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   useMarketplaceCollections,
   useMarketplaceCollectionListings,
@@ -35,6 +36,7 @@ import { useAuth } from '@/hooks/useAuth';
  * lead listings underneath. Hides when no published hero exists.
  */
 export function MarketplaceHeroCover() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { collections } = useMarketplaceCollections('hero');
   const hero = collections[0] ?? null;
@@ -61,7 +63,9 @@ export function MarketplaceHeroCover() {
     <section aria-labelledby={`hero-collection-${hero.slug}`} className="mb-16 lg:mb-24">
       <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
         <header className="order-2 lg:order-1 lg:col-span-5">
-          <p className="mb-2 text-2xs uppercase tracking-wider text-muted-foreground">This week</p>
+          <p className="mb-2 text-2xs uppercase tracking-wider text-muted-foreground">
+            {t('marketplace.rails.thisWeek', 'This week')}
+          </p>
           <h2
             id={`hero-collection-${hero.slug}`}
             className="mb-4 font-display text-display leading-tight lg:text-hero"
@@ -77,7 +81,10 @@ export function MarketplaceHeroCover() {
             to={`/marketplace/collection/${hero.slug}`}
             className="inline-flex items-center gap-2 text-sm font-medium underline underline-offset-4 hover:no-underline"
           >
-            See the collection →
+            {t('marketplace.rails.seeCollection', 'See the collection')}{' '}
+            <span aria-hidden="true" className="inline-block rtl:-scale-x-100">
+              →
+            </span>
           </LocalizedLink>
         </header>
         <div className="order-1 lg:order-2 lg:col-span-7">

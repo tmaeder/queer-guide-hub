@@ -15,10 +15,14 @@ import {
   trustPillsFor,
 } from '@/components/marketplace/marketplaceHelpers';
 import {
-  departmentLabel,
   attributeKindOfSlug,
-  ATTRIBUTE_KIND_LABELS,
+  departmentLabel,
+  type MarketplaceAttributeKind,
 } from '@/lib/marketplaceTaxonomy';
+import {
+  isOwnershipTag,
+  useMarketplaceLabels,
+} from '@/components/marketplace/useMarketplaceLabels';
 import { TagChipRow } from '@/components/tags/TagChipRow';
 import { FactGrid } from '@/components/transit/FactGrid';
 import { SingleSection } from '@/components/transit/SinglePage';
@@ -38,10 +42,6 @@ import {
   isbnFromUrl,
   listingOfferKind,
   makerDiffersFromSeller,
-  makerRoleLabel,
-  offerCtaLabel,
-  offerKindLabel,
-  offerNote,
   sameLabel,
   sellerNameOf,
 } from '@/lib/marketplaceListingKind';
@@ -58,15 +58,6 @@ const MarketplacePriceHistory = lazy(() =>
 export type MarketplaceListing = Database['public']['Tables']['marketplace_listings']['Row'];
 export type MarketplaceReview = Database['public']['Tables']['marketplace_reviews']['Row'] & {
   profiles: { display_name: string; avatar_url: string | null } | null;
-};
-
-const COMMUNITY_TAG_LABELS: Record<string, string> = {
-  queer_owned: 'Queer-owned',
-  trans_owned: 'Trans-owned',
-  bipoc_owned: 'BIPOC-owned',
-  women_owned: 'Women-owned',
-  disabled_owned: 'Disabled-owned',
-  nonprofit: 'Nonprofit',
 };
 
 function humanize(value: string) {
@@ -119,9 +110,9 @@ export function LinkHealthNote({
   checkedAt?: string | null;
   hasContact?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const date = checkedAt
-    ? new Date(checkedAt).toLocaleDateString(undefined, {
+    ? new Date(checkedAt).toLocaleDateString(i18n?.language, {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
@@ -196,12 +187,17 @@ export function MarketplaceBuyBox({ listing, compact = false, curatedName }: Buy
   }, [listing.id, compact]);
 
   const { t } = useTranslation();
+  const labels = useMarketplaceLabels();
   // The CTA names the SELLER the link goes to, never the maker: a book's
   // `brand` is its authors, and "Take me to <authors>" landed on a bookshop.
   const seller = sellerNameOf(listing, curatedName);
   const kind = listingOfferKind(listing);
-  const ctaLabel = seller ? offerCtaLabel(kind, seller) : outbound?.label;
-  const note = seller ? offerNote(kind, seller) : null;
+  const ctaLabel = seller
+    ? labels.offerCta(kind, seller)
+    : outbound?.isAffiliate
+      ? t('marketplace.product.shopNow', 'Shop now')
+      : t('marketplace.product.visitWebsite', 'Visit website');
+  const note = seller ? labels.offerNote(kind, seller) : null;
   const pills = trustPillsFor(listing);
   const linkState = linkHealthState(listing);
 
@@ -246,7 +242,7 @@ export function MarketplaceBuyBox({ listing, compact = false, curatedName }: Buy
 
   return (
     <SidebarCard
-      eyebrow={kind === 'product' ? 'Buy' : (offerKindLabel(kind) ?? 'Buy')}
+      eyebrow={labels.offerKind(kind) ?? t('marketplace.product.buy', 'Buy')}
       className="rounded-panel bg-card p-6 text-card-foreground md:p-8"
     >
       <div className="flex flex-col gap-4">
@@ -254,11 +250,11 @@ export function MarketplaceBuyBox({ listing, compact = false, curatedName }: Buy
           <div className="flex items-baseline gap-2">
             {price.modifier && (
               <span className="text-2xs uppercase tracking-label text-muted-foreground">
-                {price.modifier}
+                {labels.price(price.modifier)}
               </span>
             )}
             <span className="font-sans text-title font-semibold leading-tight tabular-nums">
-              {price.primary}
+              {labels.price(price.primary)}
             </span>
           </div>
           {price.secondary && (
@@ -269,7 +265,11 @@ export function MarketplaceBuyBox({ listing, compact = false, curatedName }: Buy
         {pills.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {pills.map((p) => (
-              <TrustChip key={p.key} label={p.label} title={p.title} />
+              <TrustChip
+                key={p.key}
+                label={t(`marketplace.trust.${p.key}`, { defaultValue: p.label })}
+                title={t(`marketplace.trust.${p.key}Title`, { defaultValue: p.title })}
+              />
             ))}
           </div>
         )}
@@ -290,18 +290,22 @@ export function MarketplaceBuyBox({ listing, compact = false, curatedName }: Buy
           {cta}
           {contactEmail(listing.contact_email) && (
             <Button variant="outline" className="w-full" asChild>
-              <a href={`mailto:${contactEmail(listing.contact_email)}`}>Send email</a>
+              <a href={`mailto:${contactEmail(listing.contact_email)}`}>
+                {t('marketplace.product.sendEmail', 'Send email')}
+              </a>
             </Button>
           )}
           {listing.contact_phone && (
             <Button variant="outline" className="w-full" asChild>
-              <a href={`tel:${listing.contact_phone}`}>Call {listing.contact_phone}</a>
+              <a href={`tel:${listing.contact_phone}`}>
+                {t('marketplace.product.call', 'Call {{phone}}', { phone: listing.contact_phone })}
+              </a>
             </Button>
           )}
           {!outbound && listing.website && (
             <Button variant="outline" className="w-full" asChild>
               <a href={listing.website} target="_blank" rel="noopener noreferrer">
-                Visit website
+                {t('marketplace.product.visitWebsite', 'Visit website')}
               </a>
             </Button>
           )}
@@ -309,7 +313,9 @@ export function MarketplaceBuyBox({ listing, compact = false, curatedName }: Buy
         </div>
 
         {listing.shipping_available && (
-          <p className="bg-muted rounded-element p-2 text-13">Shipping available</p>
+          <p className="bg-muted rounded-element p-2 text-13">
+            {t('marketplace.product.shippingAvailable', 'Shipping available')}
+          </p>
         )}
 
         {outbound?.isAffiliate && <AffiliateDisclosure compact />}
@@ -328,6 +334,7 @@ export function MarketplaceBuyBox({ listing, compact = false, curatedName }: Buy
  * link still went somewhere.
  */
 export function ProductStats({ listing }: { listing: MarketplaceListing }) {
+  const { t, i18n } = useTranslation();
   return (
     <StatLine
       className="rounded-panel bg-card p-6 text-card-foreground"
@@ -337,9 +344,9 @@ export function ProductStats({ listing }: { listing: MarketplaceListing }) {
         // that was wrong for every large maker. The maker block links to the
         // whole catalogue instead, and the maker page states the real count.
         {
-          label: 'Last checked',
+          label: t('marketplace.product.lastChecked', 'Last checked'),
           value: listing.link_checked_at
-            ? new Date(listing.link_checked_at).toLocaleDateString(undefined, {
+            ? new Date(listing.link_checked_at).toLocaleDateString(i18n?.language, {
                 year: 'numeric',
                 month: 'long',
                 day: 'numeric',
@@ -383,6 +390,7 @@ export function ProductFacts({
   colorsShownAsVariants?: boolean;
 }) {
   const { t, i18n } = useTranslation();
+  const labels = useMarketplaceLabels();
   const kind = listingOfferKind(listing);
   const seller = sellerNameOf(listing, curatedName);
   // The maker as the feed credits it, only where it is NOT the seller (when it
@@ -397,16 +405,24 @@ export function ProductFacts({
       : null;
   const dept =
     listing.department && listing.department !== 'other'
-      ? departmentLabel(listing.department)
+      ? labels.department(listing.department)
       : null;
-  const subcat = listing.subcategory ? humanize(listing.subcategory) : null;
+  const subcat = !listing.subcategory
+    ? null
+    : labels.english
+      ? humanize(listing.subcategory)
+      : t(`marketplace.groups.${listing.subcategory.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`, {
+          defaultValue: humanize(listing.subcategory),
+        });
   const availability =
     listing.in_stock === true
-      ? 'In stock'
+      ? t('marketplace.inStock', 'In stock')
       : listing.in_stock === false
-        ? 'Out of stock'
+        ? t('marketplace.outOfStock', 'Out of stock')
         : listing.availability && listing.availability !== 'unknown'
-          ? humanize(listing.availability)
+          ? t(`marketplace.availability.${listing.availability}`, {
+              defaultValue: humanize(listing.availability),
+            })
           : null;
   const isAdult = listing.content_rating === 'adult' || listing.content_rating === 'explicit';
 
@@ -430,11 +446,11 @@ export function ProductFacts({
   const attrs = (listing.attributes ?? {}) as { color?: string[]; material?: string[] };
   const colorFact =
     !colorsShownAsVariants && Array.isArray(attrs.color) && attrs.color.length > 0
-      ? attrs.color.map((c) => humanize(c)).join(', ')
+      ? attrs.color.map((c) => labels.tag(`color-${c}`, humanize(c))).join(', ')
       : null;
   const materialFact =
     Array.isArray(attrs.material) && attrs.material.length > 0
-      ? attrs.material.map((m) => humanize(m)).join(', ')
+      ? attrs.material.map((m) => labels.tag(`mat-${m}`, humanize(m))).join(', ')
       : null;
   // Only facts the page does not already state. Measured on /marketplace/
   // raider-lithium-5481c0cd, five of the strip's cells repeated something on
@@ -448,14 +464,20 @@ export function ProductFacts({
   // for a definite `in_stock`, so a feed-only `availability` string (e.g.
   // "preorder") has nowhere else to appear.
   const facts = [
-    { label: makerRoleLabel(listing.department), value: maker },
-    { label: 'Sold by', value: maker ? seller : null },
-    { label: 'Type', value: offerKindLabel(kind) },
+    {
+      label:
+        listing.department === 'books_art'
+          ? t('marketplace.product.by', 'By')
+          : t('marketplace.product.brand', 'Brand'),
+      value: maker,
+    },
+    { label: t('marketplace.product.soldBy', 'Sold by'), value: maker ? seller : null },
+    { label: t('marketplace.product.type', 'Type'), value: labels.offerKind(kind) },
     // Department is not repeated here: the eyebrow above the title states it.
     {
       // Feed subcategories under Services are the shop's own shelf name
       // ("Apparel and Accessories" on a zip-fitting service) — not a type.
-      label: 'Category',
+      label: t('marketplace.sheet.category', 'Category'),
       value: kind === 'product' && subcat && !sameLabel(subcat, dept) ? subcat : null,
     },
     { label: 'ISBN', value: isbn },
@@ -482,14 +504,21 @@ export function ProductFacts({
       value: billingIntervalLabel(listing.billing_interval, t),
     },
     { label: t('marketplace.detail.recipient', 'Donation goes to'), value: listing.recipient },
-    { label: 'Color', value: colorFact },
-    { label: 'Material', value: materialFact },
+    { label: labels.kind('color'), value: colorFact },
+    { label: labels.kind('material'), value: materialFact },
     {
-      label: 'Availability',
+      label: t('marketplace.product.availability', 'Availability'),
       value: listing.in_stock == null && !hidesStockState(kind) ? availability : null,
     },
-    { label: 'Ships from', value: listing.location },
-    ...(isAdult ? [{ label: 'Content', value: <Badge variant="outline">Adult</Badge> }] : []),
+    { label: t('marketplace.product.shipsFrom', 'Ships from'), value: listing.location },
+    ...(isAdult
+      ? [
+          {
+            label: t('marketplace.product.content', 'Content'),
+            value: <Badge variant="outline">{t('marketplace.product.adult', 'Adult')}</Badge>,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -501,7 +530,7 @@ export function ProductFacts({
   );
 }
 
-const ATTRIBUTE_ORDER: Array<keyof typeof ATTRIBUTE_KIND_LABELS> = [
+const ATTRIBUTE_ORDER: MarketplaceAttributeKind[] = [
   'size',
   'color',
   'material',
@@ -532,12 +561,14 @@ export function ProductTags({
   tags: ListingTag[];
   department?: string | null;
 }) {
+  const { t: tr } = useTranslation();
+  const labels = useMarketplaceLabels();
   if (!tags.length) return null;
 
   const kindOf = (t: ListingTag) => attributeKindOfSlug(t.slug);
   const grouped = ATTRIBUTE_ORDER.map((kind) => ({
     kind,
-    label: ATTRIBUTE_KIND_LABELS[kind],
+    label: labels.kind(kind),
     items: tags.filter((t) => kindOf(t) === kind),
   })).filter((g) => g.items.length > 0);
   const concepts = tags.filter((t) => kindOf(t) === null);
@@ -553,7 +584,10 @@ export function ProductTags({
     <div className="flex flex-col gap-4 rounded-panel bg-card p-6 text-card-foreground md:p-8">
       {grouped.length > 0 && (
         <p className="text-13 text-muted-foreground">
-          Browse similar items. These links open marketplace search.
+          {tr(
+            'marketplace.product.browseSimilar',
+            'Browse similar items. These links open marketplace search.',
+          )}
         </p>
       )}
       {grouped.map((g) => (
@@ -562,10 +596,16 @@ export function ProductTags({
             id={`browse-${g.kind}`}
             className="mb-2 text-2xs font-bold uppercase tracking-label text-muted-foreground"
           >
-            {`Other items by ${g.label.toLowerCase()}`}
+            {tr('marketplace.product.otherBy', 'Other items by {{name}}', {
+              name: labels.inline(g.label),
+            })}
           </p>
           <TagChipRow
-            tags={g.items.map((t) => ({ tag: t.slug, name: t.name, to: filterHref(t.slug) }))}
+            tags={g.items.map((t) => ({
+              tag: t.slug,
+              name: labels.tag(t.slug, t.name),
+              to: filterHref(t.slug),
+            }))}
             max={Infinity}
           />
         </div>
@@ -578,13 +618,14 @@ export function ProductTags({
 }
 
 export function CommunityTags({ listing }: { listing: MarketplaceListing }) {
-  const tags = (listing.community_owned_tags ?? []).filter((t) => COMMUNITY_TAG_LABELS[t]);
+  const labels = useMarketplaceLabels();
+  const tags = (listing.community_owned_tags ?? []).filter(isOwnershipTag);
   if (tags.length === 0) return null;
   return (
     <div className="flex flex-wrap gap-2 rounded-panel bg-card p-6 text-card-foreground">
       {tags.map((t) => (
         <Badge key={t} variant="soft">
-          {COMMUNITY_TAG_LABELS[t]}
+          {labels.ownership(t)}
         </Badge>
       ))}
     </div>
@@ -606,7 +647,11 @@ export function MarketplaceContent({
   onContentUpdated,
   opening = '',
 }: ContentProps) {
-  const provenance = sourceProvenanceLine(listing);
+  const { t, i18n } = useTranslation();
+  const provenance =
+    listing.source_type === 'user_submission'
+      ? t('marketplace.product.communitySubmission', 'Community submission')
+      : sourceProvenanceLine(listing);
   // The masthead lead shows the description's opening. When that WAS the whole
   // description, this section repeated it word for word.
   // Formatted HTML is never split: it is shown whole and has no lead.
@@ -620,7 +665,7 @@ export function MarketplaceContent({
         <SingleSection
           variant="product"
           id="listing-details"
-          title="About this listing"
+          title={t('marketplace.product.about', 'About this listing')}
           className="rounded-panel bg-card p-6 text-card-foreground md:p-8"
           note={provenance ?? undefined}
         >
@@ -642,7 +687,7 @@ export function MarketplaceContent({
         <SingleSection
           variant="product"
           id="listing-shipping"
-          title="Shipping"
+          title={t('marketplace.shipping', 'Shipping')}
           className="rounded-panel bg-card p-6 text-card-foreground md:p-8"
         >
           <p className="max-w-reading leading-relaxed text-muted-foreground">
@@ -663,7 +708,7 @@ export function MarketplaceContent({
       {reviews.length > 0 && (
         <SingleSection
           variant="product"
-          title={`Reviews (${reviews.length})`}
+          title={t('marketplace.product.reviews', 'Reviews ({{n}})', { n: reviews.length })}
           className="rounded-panel bg-card p-6 text-card-foreground md:p-8"
         >
           <ul className="m-0 list-none bg-muted rounded-element p-0">
@@ -675,18 +720,25 @@ export function MarketplaceContent({
                 <div className="flex flex-wrap items-baseline justify-between gap-4">
                   <div className="flex items-center gap-4">
                     <span className="text-15 font-bold">
-                      {review.profiles?.display_name || 'Anonymous'}
+                      {review.profiles?.display_name ||
+                        t('marketplace.product.anonymous', 'Anonymous')}
                     </span>
                     <RatingRings value={review.rating} />
-                    <span className="sr-only">{review.rating} out of 5</span>
+                    <span className="sr-only">
+                      {t('marketplace.product.rating', '{{n}} out of 5', { n: review.rating })}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    {review.purchase_verified && <Badge variant="outline">Verified</Badge>}
+                    {review.purchase_verified && (
+                      <Badge variant="outline">
+                        {t('marketplace.product.verified', 'Verified')}
+                      </Badge>
+                    )}
                     <time
                       dateTime={review.created_at}
                       className="text-13 tabular-nums text-muted-foreground"
                     >
-                      {new Date(review.created_at).toLocaleDateString()}
+                      {new Date(review.created_at).toLocaleDateString(i18n?.language)}
                     </time>
                   </div>
                 </div>
@@ -761,17 +813,22 @@ export function displayBrandOf(
  * clickable in the rail, where `MakerCard` gives it a whole card instead of
  * four words of tinted text.
  */
-export function productEyebrow(listing: MarketplaceListing, curatedName?: string | null): string {
+export function productEyebrow(
+  listing: MarketplaceListing,
+  curatedName?: string | null,
+  departmentName: (slug: string) => string = departmentLabel,
+  fallback = 'Marketplace',
+): string {
   const dept =
     listing.department && listing.department !== 'other'
-      ? departmentLabel(listing.department)
+      ? departmentName(listing.department)
       : null;
   // When the maker is not the seller (a book's authors, a retailer's brand),
   // the fact strip names it under "By"/"Brand" beside "Sold by"; the eyebrow
   // would only repeat it without saying which role it is.
   const brand = displayBrandOf(listing, curatedName);
   const showBrand = !makerDiffersFromSeller(listing.brand, sellerNameOf(listing, curatedName));
-  return [dept, showBrand ? brand : null].filter(Boolean).join(' · ') || 'Marketplace';
+  return [dept, showBrand ? brand : null].filter(Boolean).join(' · ') || fallback;
 }
 
 /**
