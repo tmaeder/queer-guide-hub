@@ -30,6 +30,10 @@ const HOLD_VERSIONS = new Set([
   '99991798716184',
 ]);
 const HOLD_BLOBS = new Set([
+  '4afa190c32571da43ee5ada2d205a3bd9a1e7240', // landmark_kind_stolperstein
+  '03a9dfe589c143fa6662c6fd430b1cd2c01a7cc6', // venue_target_group_review
+  '5204c1fe4e04da9daebed9bb3b8656cc25f307a6', // japanese_address_blocks
+  '8b4cf3b5b878b153f634bd2f0ab111ee7b8d3b02', // validate_japanese_address_blocks
   // Already applied under new versions. Never replay these sources.
   'a155043c578ee9674893f2b4b6a9293241ed962d', // merchant_overview_reads
   'b51fc1b134c0248e507a4e7c866c461cc8d83e9e', // overpass_query_via_db
@@ -649,6 +653,30 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     path: 'supabase/migrations/99991798830633_landmark_page_content.sql',
     blob: '7077e4be5f6556163e18bf4631d48fc19d798792',
     digest: '51629aad309e16eae0fb1a22fc4b6c6e',
+  },
+  {
+    version: '20270101205716',
+    path: 'supabase/migrations/20270101205716_landmark_kind_stolperstein.sql',
+    blob: '4afa190c32571da43ee5ada2d205a3bd9a1e7240',
+    digest: '2dbbe306fe3ffdc3f9a36ea2ef315a1c',
+  },
+  {
+    version: '20270101211846',
+    path: 'supabase/migrations/20270101211846_venue_target_group_review.sql',
+    blob: '03a9dfe589c143fa6662c6fd430b1cd2c01a7cc6',
+    digest: '70fbe778600d133b4500976a06119a4c',
+  },
+  {
+    version: '99991798820515',
+    path: 'supabase/migrations/99991798820515_japanese_address_blocks.sql',
+    blob: '5204c1fe4e04da9daebed9bb3b8656cc25f307a6',
+    digest: 'e2059f0680e31b9b91ad97460da54ae9',
+  },
+  {
+    version: '99991798820516',
+    path: 'supabase/migrations/99991798820516_validate_japanese_address_blocks.sql',
+    blob: '8b4cf3b5b878b153f634bd2f0ab111ee7b8d3b02',
+    digest: '3c00eea71417c66ada774aa57a3fe938',
   },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept

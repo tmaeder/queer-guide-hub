@@ -501,8 +501,8 @@ const docBase = {
     throw Error('documentary SQL must not be read as pending');
   },
 };
-test('actual mandatory 66-entry observed historical package passes exact original receipts, no pending execution', () => {
-  assert.equal(docs.length, 66);
+test('actual mandatory 70-entry observed historical package passes exact original receipts, no pending execution', () => {
+  assert.equal(docs.length, 70);
   assert.deepEqual(planMigrations(docBase), { ok: true, reason: 'aligned', pending: [] });
 });
 test('every missing native or local historical receipt fails closed including both absent', () => {
@@ -987,9 +987,9 @@ for (const flag of ['MOCK_OSM_SOURCE_FAIL', 'MOCK_OSM_UNAVAILABLE', 'MOCK_OSM_MI
     }),
   );
 
-test('all twenty-seven applied originals retained but none may become a pending execution identity', () => {
+test('all twenty-nine applied originals retained but none may become a pending execution identity', () => {
   const applied = docs.filter((r) => r.version >= '99991798707761');
-  assert.equal(applied.length, 27);
+  assert.equal(applied.length, 29);
   for (const receipt of applied) {
     const without = docRows.filter((x) => x.version !== receipt.version);
     assert.equal(
@@ -1007,7 +1007,7 @@ test('all twenty-seven applied originals retained but none may become a pending 
 });
 test('reviewed location migrations cannot be replayed under another version', () => {
   const locations = docs.filter((r) => r.version.startsWith('20270101'));
-  assert.equal(locations.length, 23);
+  assert.equal(locations.length, 25);
   for (const { blob } of locations) {
     const copy = file('99991798810001', 'unexpected_replay', blob);
     assert.equal(
@@ -1144,5 +1144,42 @@ test('release only the four intact main migrations, in version order', () => {
       check(files.map((f) => (f === file ? { ...f, blob: 'e'.repeat(40) } : f))).ok,
       false,
     );
+  }
+});
+
+
+test('native venue audience history remains documentary only; exact protection is sole new pending', () => {
+  const receipt = REVIEWED_DOCUMENTARY.find(r => r.version === '20270101211846');
+  assert.ok(receipt);
+  const original = file(receipt.version, 'venue_target_group_review', receipt.blob);
+  const prospective = file('99991798839993', 'guard_venue_audience_proposal_retirement', 'a'.repeat(40));
+  const rr = [...remote, row(receipt.version, 'venue_target_group_review', receipt.digest)];
+  const approved = { documentary: [receipt], priorPending: [], compatibleEdges: [] };
+  const settings = {
+    current: inv([...stable, original, prospective]),
+    remote: ledger(rr, rr.length),
+    readPendingSql: (f) => {
+      assert.equal(f.version, '99991798839993');
+      return 'create or replace function api_private.propose_venue_target_groups(p_limit int) returns int language sql as $$ select 0 $$;';
+    },
+    reviewed: approved,
+  };
+  assert.deepEqual(plan(settings), { ok: true, reason: 'ordinary_or_exact_reviewed_pending', pending: ['99991798839993'] });
+  reason({ ...settings, remote: ledger([...remote, row(receipt.version, 'venue_target_group_review', '0'.repeat(32))], rr.length) }, 'documentary_receipt_missing_or_mismatch');
+  reason({ ...settings, current: inv([...stable, file(receipt.version, 'venue_target_group_review', '0'.repeat(40)), prospective]) }, 'documentary_receipt_missing_or_mismatch');
+  reason({ ...settings, remote: ledger(remote, remote.length) }, 'documentary_receipt_missing_or_mismatch');
+  reason({ ...settings, remote: ledger([...rr, row('20270101205716', 'unreviewed_unrelated')], rr.length+1) }, 'remote_only_migration');
+});
+
+test('four exact native documentary sources cannot be replayed as fresh migration blobs', () => {
+  const ids = ['20270101205716','20270101211846','99991798820515','99991798820516'];
+  for (const version of ids) {
+    const r = REVIEWED_DOCUMENTARY.find(x => x.version === version);
+    assert.ok(r);
+    const sql = readFileSync(r.path);
+    const blob = createHash('sha1').update('blob ' + sql.length + '\0').update(sql).digest('hex');
+    assert.equal(blob, r.blob);
+    assert.equal(createHash('md5').update(sql).digest('hex'),r.digest);
+    assert.equal(planMigrations({...docBase,current:inv([a,...docFiles,file('99991798899999','unexpected_replay',blob)])}).reason,'held_execution_identity_present');
   }
 });
