@@ -9,6 +9,7 @@ import {
   MANUAL_MERGES,
   collapseRecords,
   isNonOrg,
+  classifyOther,
   nameKey,
   rolesForPaths,
   decideCountry,
@@ -399,5 +400,35 @@ describe('full tree (crawl --all)', () => {
   it('excluded records do not survive the collapse', () => {
     const kept = new Set(collapseRecords(full.records, FULL_TREE_EXCLUSIONS).map((e) => e.name));
     for (const n of FULL_TREE_EXCLUSIONS.keys()) expect(kept.has(n), n).toBe(false);
+  });
+});
+
+describe('routing the non-organizations', () => {
+  it('sends people, festivals and venues to their own content types', () => {
+    expect(classifyOther({ name: 'Sylvia Rivera', p31Labels: ['human'] })).toBe('person');
+    expect(classifyOther({ name: 'Tbilisi Pride', p31Labels: ['Pride parade'] })).toBe('festival');
+    expect(
+      classifyOther({ name: 'X', p31Labels: [], skippedVia: ['Category:LGBTQ film festivals'] }),
+    ).toBe('festival');
+    expect(classifyOther({ name: 'Le Monocle', p31Labels: ['lesbian bar'] })).toBe('venue');
+  });
+
+  it('routes nobody from branches outside the LGBTQ movement', () => {
+    // Party politicians, anti-LGBT organizations and award recipients are in
+    // the trees only through party, opposition or prize categories.
+    for (const via of [
+      'Category:National Liberal Party (Romania) politicians',
+      'Category:Organizations that oppose LGBTQ rights in Romania',
+      'Categoria:Associação ILGA Portugal',
+      'Category:反同性結婚の組織',
+    ]) {
+      expect(classifyOther({ name: 'X', p31Labels: ['human'], skippedVia: [via] })).toBeNull();
+    }
+  });
+
+  it('routes no list, concept or single edition', () => {
+    expect(classifyOther({ name: 'list of X', p31Labels: ['Wikimedia list article'] })).toBeNull();
+    expect(classifyOther({ name: 'Pride parade', p31Labels: ['recurring event'] })).toBeNull();
+    expect(classifyOther({ name: '2018 Gay Games', p31Labels: ['sports competition'] })).toBeNull();
   });
 });

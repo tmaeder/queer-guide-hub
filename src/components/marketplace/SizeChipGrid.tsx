@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useMarketplaceTaxonomy } from '@/hooks/useMarketplaceTaxonomy';
 import { FilterChip } from '@/components/transit/FilterChip';
 import { SIZE_ORDER } from '@/lib/marketplaceTaxonomy';
@@ -11,7 +12,6 @@ interface SizeChipGridProps {
 }
 
 function sizeLabel(slug: string): string {
-  if (slug === 'one-size') return 'One size';
   if (slug.startsWith('eu-')) return `EU ${slug.slice(3)}`;
   if (/^w\d+$/.test(slug)) return `W${slug.slice(1)}`;
   return slug.toUpperCase();
@@ -31,6 +31,9 @@ function sizeSort(a: string, b: string): number {
 
 export function SizeChipGrid({ options, selected, onToggle }: SizeChipGridProps) {
   useMarketplaceTaxonomy('sizes');
+  const { t } = useTranslation();
+  const nameOf = (slug: string) =>
+    slug === 'one-size' ? t('marketplace.bar.oneSize', 'One size') : sizeLabel(slug);
 
   if (options.length === 0) return null;
   const sorted = [...options].sort((a, b) => sizeSort(a.slug, b.slug));
@@ -41,8 +44,11 @@ export function SizeChipGrid({ options, selected, onToggle }: SizeChipGridProps)
           key={opt.slug}
           active={selected.includes(opt.slug)}
           onClick={() => onToggle(opt.slug)}
-          aria-label={`Size ${sizeLabel(opt.slug)} (${opt.count.toLocaleString()} items)`}
-          label={sizeLabel(opt.slug)}
+          aria-label={t('marketplace.facets.sizeOption', 'Size {{name}} ({{n}})', {
+            name: nameOf(opt.slug),
+            n: opt.count.toLocaleString(),
+          })}
+          label={nameOf(opt.slug)}
         />
       ))}
     </div>

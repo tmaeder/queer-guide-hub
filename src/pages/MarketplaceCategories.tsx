@@ -1,6 +1,7 @@
 import { packPhotoGrid, fitPhotoStrip } from '@/components/ui/photoGrid';
 import { useMarketplaceTaxonomy } from '@/hooks/useMarketplaceTaxonomy';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useMeta } from '@/hooks/useMeta';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { MarketplaceMasthead } from '@/components/marketplace/MarketplaceMasthead';
@@ -9,13 +10,8 @@ import {
   useMarketplaceSubcategoryGroupCounts,
 } from '@/hooks/useMarketplaceQueries';
 import { useAdultAcknowledgement } from '@/hooks/useAdultContent';
-import {
-  ADULT_DEPARTMENTS,
-  DEPARTMENT_GROUPS,
-  DEPARTMENT_ORDER,
-  departmentLabel,
-  groupLabel,
-} from '@/lib/marketplaceTaxonomy';
+import { ADULT_DEPARTMENTS, DEPARTMENT_GROUPS, DEPARTMENT_ORDER } from '@/lib/marketplaceTaxonomy';
+import { useMarketplaceLabels } from '@/components/marketplace/useMarketplaceLabels';
 import { groupIcon, toyGroupMeta } from '@/lib/marketplaceCategoryMeta';
 import { DepartmentArt } from '@/components/marketplace/DepartmentArt';
 import { PageContainer } from '@/components/layout/PageContainer';
@@ -59,6 +55,8 @@ import type { TransitIconName } from '@/components/transit/transitIconPaths';
  */
 export default function MarketplaceCategories() {
   const taxonomyRevision = useMarketplaceTaxonomy();
+  const { t } = useTranslation();
+  const labels = useMarketplaceLabels();
 
   // Same source as the hub, so a group's number here matches the grid it opens
   // and the department tile it sits under. Hardcoding SFW would make this page
@@ -128,16 +126,23 @@ export default function MarketplaceCategories() {
     <div className="min-h-screen">
       <MarketplaceMasthead
         size="page"
-        backTo={{ label: 'Marketplace', to: '/marketplace' }}
-        eyebrow="Marketplace · Every stop"
-        title="All categories."
+        backTo={{ label: t('breadcrumb.marketplace', 'Marketplace'), to: '/marketplace' }}
+        eyebrow={t('marketplace.categories.eyebrow', 'Marketplace · Every stop')}
+        title={t('marketplace.categories.title', 'All categories.')}
         // No longer "ranked by active listings" — the order is the canonical
         // one the department pages use, so the two agree.
-        lede="Every queer-friendly marketplace category, grouped by department."
+        lede={t(
+          'marketplace.categories.lede',
+          'Every queer-friendly marketplace category, grouped by department.',
+        )}
         count={
           loading
-            ? 'Counting…'
-            : `${stopCount.toLocaleString()} categor${stopCount === 1 ? 'y' : 'ies'} in ${sections.length + singles.length} department${sections.length + singles.length === 1 ? '' : 's'}`
+            ? t('common.counting', 'Counting…')
+            : t('marketplace.categories.count', {
+                count: stopCount,
+                departments: sections.length + singles.length,
+                defaultValue: '{{count}} categories in {{departments}} departments',
+              })
         }
       />
 
@@ -159,9 +164,9 @@ export default function MarketplaceCategories() {
           </ul>
         ) : sections.length === 0 && singles.length === 0 && orphans.length === 0 ? (
           <p className="text-muted-foreground">
-            No categories yet.{' '}
+            {t('marketplace.categories.none', 'No categories yet.')}{' '}
             <LocalizedLink to="/marketplace" className="underline underline-offset-4">
-              Browse the marketplace
+              {t('marketplace.browseAll', 'Browse the marketplace')}
             </LocalizedLink>
           </p>
         ) : (
@@ -177,13 +182,18 @@ export default function MarketplaceCategories() {
                       repeats up to ten times under a hero masthead, and the
                       rank ladder wants a step down from the page title. */}
                   <h2 id={`dept-${section.slug}`} className="font-display text-headline">
-                    {departmentLabel(section.slug)}
+                    {labels.department(section.slug)}
                   </h2>
                   <LocalizedLink
                     to={`/marketplace/category/${section.slug}`}
                     className="text-15 font-bold no-underline hover:underline"
                   >
-                    All {departmentLabel(section.slug).toLowerCase()} →
+                    {t('marketplace.categories.allOf', 'All {{name}}', {
+                      name: labels.inline(labels.department(section.slug)),
+                    })}{' '}
+                    <span aria-hidden="true" className="inline-block rtl:-scale-x-100">
+                      →
+                    </span>
                   </LocalizedLink>
                 </div>
 
@@ -201,7 +211,7 @@ export default function MarketplaceCategories() {
                           glyph={groupIcon(stop.slug, section.slug)}
                           index={i}
                           count={section.stops.length}
-                          label={groupLabel(stop.slug)}
+                          label={labels.group(stop.slug)}
                           photos={groupPhotos[`${section.slug}/${stop.slug}`]}
                           blurb={meta?.blurb}
                         />
@@ -216,7 +226,7 @@ export default function MarketplaceCategories() {
               <section aria-labelledby="dept-pooled" className="mb-12">
                 <div className="mb-6">
                   <h2 id="dept-pooled" className="font-display text-headline">
-                    More departments
+                    {t('marketplace.categories.moreDepartments', 'More departments')}
                   </h2>
                 </div>
                 <ul
@@ -237,8 +247,8 @@ export default function MarketplaceCategories() {
                           glyph={groupIcon(stop.slug, section.slug)}
                           index={0}
                           count={1}
-                          label={groupLabel(stop.slug)}
-                          context={departmentLabel(section.slug)}
+                          label={labels.group(stop.slug)}
+                          context={labels.department(section.slug)}
                           photos={groupPhotos[`${section.slug}/${stop.slug}`]}
                           blurb={toyGroupMeta(stop.slug)?.blurb}
                         />
@@ -253,7 +263,7 @@ export default function MarketplaceCategories() {
               <section aria-labelledby="dept-more" className="mb-12">
                 <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <h2 id="dept-more" className="font-display text-headline">
-                    More
+                    {t('common.more', 'More')}
                   </h2>
                 </div>
                 <ul
@@ -268,7 +278,7 @@ export default function MarketplaceCategories() {
                         glyph={groupIcon(stop.slug, null)}
                         index={i}
                         count={orphans.length}
-                        label={groupLabel(stop.slug)}
+                        label={labels.group(stop.slug)}
                       />
                     </li>
                   ))}
