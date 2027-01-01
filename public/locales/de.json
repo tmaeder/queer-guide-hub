@@ -2593,7 +2593,6 @@
     "noRecipients": "Wähle einen SOS-Kontakt oder füge Freund*innen hinzu, um SOS zu nutzen.",
     "contacts": {
       "title": "SOS-Kontakte",
-      "description": "Wer benachrichtigt wird, wenn du SOS sendest. Die Personen bekommen einen Alarm auf Queer Guide, mit deinem Standort, falls dein Gerät ihn teilt.",
       "toggle": "SOS-Kontakt",
       "toggleLabel": "SOS-Kontakt: {{name}}",
       "nobody": "Niemand ist ausgewählt. Ein SOS würde niemanden erreichen. Wähle mindestens eine Person.",
@@ -2647,6 +2646,29 @@
       "yesAccept": "Ja, und annehmen",
       "noAccept": "Nein, nur annehmen",
       "hint": "Du kannst das jederzeit unter Profil → SOS-Kontakte ändern."
+    },
+    "quick": {
+      "chooseTitle": "Auswählen",
+      "choose": "Schalte ein, wer dein SOS bekommen soll.",
+      "sendTitle": "Senden",
+      "send": "Öffne das Hub-Menü, tippe oben auf „SOS“ und bestätige.",
+      "thenTitle": "Was passiert",
+      "then": "Deine Kontakte bekommen sofort eine Nachricht, mit deinem Standort, falls dein Gerät ihn teilt."
+    },
+    "practice": {
+      "button": "SOS üben",
+      "badge": "Übung. Es wird nichts verschickt.",
+      "tapTitle": "Tippe auf SOS",
+      "tapBody": "Im Ernstfall findest du diesen Knopf oben im Hub-Menü.",
+      "doneTitle": "Geschafft. Niemand wurde alarmiert.",
+      "doneBody": "Bei einem echten SOS sehen deine Kontakte das:",
+      "onPhone": "Auf ihrem Handy",
+      "pushBody": "Jemand braucht dich. Jetzt öffnen.",
+      "opened": "Wenn sie es öffnen",
+      "location": "Wo du beim Senden warst, falls der Standort geteilt wurde",
+      "locationHint": "Bei einem echten SOS fragt dein Gerät eventuell nach deinem Standort. Erlaube es, damit deine Kontakte dich finden.",
+      "again": "Noch einmal üben",
+      "finish": "Fertig"
     }
   },
   "events": {

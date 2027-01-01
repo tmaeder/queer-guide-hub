@@ -12,16 +12,10 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { useAuth } from '@/hooks/useAuth';
-import { useFriendProfiles } from '@/hooks/useFriendProfiles';
+import { SOS_PILL, SOS_PILL_ALARM } from '@/components/safety/sosPill';
 import { useSOS } from '@/hooks/useSOS';
-import { useSosContacts } from '@/hooks/useSosContacts';
-import { useUserRelationships } from '@/hooks/useUserRelationships';
+import { useSosAudience } from '@/hooks/useSosAudience';
 import { cn } from '@/lib/utils';
-
-const PILL =
-  'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-element px-4 text-15 font-bold tabular-nums no-underline';
-const ALARM = 'bg-destructive text-destructive-foreground disabled:opacity-60';
 
 /**
  * The compact SOS button in the Hub menu's status row, two taps from any page. It
@@ -30,19 +24,9 @@ const ALARM = 'bg-destructive text-destructive-foreground disabled:opacity-60';
  */
 export function SosSendBar({ onNavigate }: { onNavigate: () => void }) {
   const { t } = useTranslation();
-  const { user } = useAuth();
-  const { getFriends, hasLoaded, error, refetch } = useUserRelationships();
-  const { reaches, loaded } = useSosContacts();
-
-  const friendIds = getFriends().map((f) =>
-    f.user_id === user?.id ? f.target_user_id : f.user_id,
-  );
-  // Until the choice is known everyone counts, so the button stays usable: the
-  // server picks the recipients, and a failed load must not block an SOS.
-  const recipientIds = friendIds.filter(reaches);
-  const everyone = recipientIds.length === friendIds.length;
+  const { friendIds, recipientIds, confirmText, hasLoaded, loaded, error, refetch } =
+    useSosAudience();
   const { sendSOS, canSend, loading, cooldownSeconds } = useSOS(recipientIds);
-  const profiles = useFriendProfiles(recipientIds, !everyone);
 
   const title = t('sos.sendTitle', 'Send SOS');
   const short = t('sos.button', 'SOS');
@@ -55,7 +39,7 @@ export function SosSendBar({ onNavigate }: { onNavigate: () => void }) {
         onClick={() => void refetch()}
         aria-label={`${title}. ${loadError}`}
         title={loadError}
-        className={cn(PILL, ALARM)}
+        className={cn(SOS_PILL, SOS_PILL_ALARM)}
       >
         <RefreshCw size={16} aria-hidden />
         {short}
@@ -74,7 +58,7 @@ export function SosSendBar({ onNavigate }: { onNavigate: () => void }) {
         onClick={onNavigate}
         aria-label={`${title}. ${nobody}`}
         title={nobody}
-        className={cn(PILL, 'bg-muted text-foreground')}
+        className={cn(SOS_PILL, 'bg-muted text-foreground')}
       >
         <Siren size={16} aria-hidden />
         {short}
@@ -82,12 +66,6 @@ export function SosSendBar({ onNavigate }: { onNavigate: () => void }) {
     );
   }
 
-  const names = recipientIds
-    .map(
-      (id) =>
-        profiles.find((p) => p.user_id === id)?.display_name || t('common.unknown', 'Unknown'),
-    )
-    .join(', ');
   const wait = `${Math.floor(cooldownSeconds / 60)}:${String(cooldownSeconds % 60).padStart(2, '0')}`;
   let detail = '';
   if (loading) detail = t('sos.sending');
@@ -106,7 +84,7 @@ export function SosSendBar({ onNavigate }: { onNavigate: () => void }) {
           type="button"
           disabled={!canSend}
           aria-label={detail ? `${title}, ${detail}` : title}
-          className={cn(PILL, ALARM)}
+          className={cn(SOS_PILL, SOS_PILL_ALARM)}
         >
           <Siren size={16} aria-hidden />
           {cooldownSeconds > 0 ? wait : short}
@@ -115,15 +93,7 @@ export function SosSendBar({ onNavigate }: { onNavigate: () => void }) {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{t('sos.confirmTitle')}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {!everyone
-              ? t('sos.contacts.confirmChosen', {
-                  names,
-                  defaultValue:
-                    'This alerts {{names}} right away. Your location is shared if available.',
-                })
-              : t('sos.confirmBody', { count: friendIds.length })}
-          </AlertDialogDescription>
+          <AlertDialogDescription>{confirmText}</AlertDialogDescription>
         </AlertDialogHeader>
         <p className="text-sm">
           {t(

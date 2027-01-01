@@ -3896,7 +3896,6 @@
     "noRecipients": "Escolha um contato SOS ou adicione amigos para usar o SOS.",
     "contacts": {
       "title": "Contatos SOS",
-      "description": "Quem é avisado quando você envia um SOS. Essas pessoas recebem um alerta no Queer Guide, com sua localização se o dispositivo a compartilhar.",
       "toggle": "Contato SOS",
       "toggleLabel": "Contato SOS: {{name}}",
       "nobody": "Ninguém foi escolhido, então um SOS não chegaria a ninguém. Escolha pelo menos uma pessoa.",
@@ -3950,6 +3949,29 @@
       "yesAccept": "Sim, e aceitar",
       "noAccept": "Não, só aceitar",
       "hint": "Você pode mudar isso a qualquer momento em Perfil → Contatos SOS."
+    },
+    "quick": {
+      "chooseTitle": "Escolha",
+      "choose": "Ative quem deve receber seu SOS.",
+      "sendTitle": "Envie",
+      "send": "Abra o menu Hub, toque em “SOS” no topo e confirme.",
+      "thenTitle": "O que acontece",
+      "then": "Seus contatos recebem uma mensagem na hora, com sua localização se o dispositivo a compartilhar."
+    },
+    "practice": {
+      "button": "Praticar o SOS",
+      "badge": "Treino. Nada é enviado.",
+      "tapTitle": "Toque em SOS",
+      "tapBody": "Em um caso real, este botão fica no topo do menu Hub.",
+      "doneTitle": "Pronto. Ninguém foi avisado.",
+      "doneBody": "Em um SOS real, seus contatos veem isto:",
+      "onPhone": "No telefone deles",
+      "pushBody": "Alguém precisa de você. Abra agora.",
+      "opened": "Quando abrem",
+      "location": "Onde você estava ao enviar, se a localização foi compartilhada",
+      "locationHint": "Em um SOS real, seu dispositivo pode pedir sua localização. Permita, para que seus contatos possam encontrar você.",
+      "again": "Praticar de novo",
+      "finish": "Pronto"
     }
   },
   "home": {

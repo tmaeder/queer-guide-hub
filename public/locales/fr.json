@@ -3900,7 +3900,6 @@
     "noRecipients": "Choisis un contact SOS ou ajoute des ami·es pour utiliser le SOS.",
     "contacts": {
       "title": "Contacts SOS",
-      "description": "Qui est prévenu quand tu envoies un SOS. Ces personnes reçoivent une alerte sur Queer Guide, avec ta position si ton appareil la partage.",
       "toggle": "Contact SOS",
       "toggleLabel": "Contact SOS : {{name}}",
       "nobody": "Personne n’est choisi : un SOS n’atteindrait personne. Choisis au moins une personne.",
@@ -3954,6 +3953,29 @@
       "yesAccept": "Oui, et accepter",
       "noAccept": "Non, accepter seulement",
       "hint": "Tu peux changer cela à tout moment dans Profil → Contacts SOS."
+    },
+    "quick": {
+      "chooseTitle": "Choisis",
+      "choose": "Active les personnes qui doivent recevoir ton SOS.",
+      "sendTitle": "Envoie",
+      "send": "Ouvre le menu Hub, touche « SOS » en haut et confirme.",
+      "thenTitle": "Ce qui se passe",
+      "then": "Tes contacts reçoivent tout de suite un message, avec ta position si ton appareil la partage."
+    },
+    "practice": {
+      "button": "S’exercer au SOS",
+      "badge": "Exercice. Rien n’est envoyé.",
+      "tapTitle": "Touche SOS",
+      "tapBody": "En situation réelle, ce bouton se trouve en haut du menu Hub.",
+      "doneTitle": "Terminé. Personne n’a été prévenu.",
+      "doneBody": "Avec un vrai SOS, tes contacts voient ceci :",
+      "onPhone": "Sur leur téléphone",
+      "pushBody": "Quelqu’un a besoin de toi. Ouvre maintenant.",
+      "opened": "Quand ils l’ouvrent",
+      "location": "Où tu étais au moment de l’envoi, si la position a été partagée",
+      "locationHint": "Avec un vrai SOS, ton appareil peut demander ta position. Autorise-la pour que tes contacts puissent te trouver.",
+      "again": "Recommencer l’exercice",
+      "finish": "Terminé"
     }
   },
   "home": {
