@@ -34,7 +34,6 @@ export const CORE_EN_KEYS = [
   'events.state',
   'footer',
   'header',
-  'help',
   'home',
   'hub',
   'i18n',
@@ -44,6 +43,8 @@ export const CORE_EN_KEYS = [
   'status',
   'theme',
   // Partial namespaces: only the keys startup modules render.
+  'help.quick_exit', // QuickExitFloating
+  'help.quick_exit_aria', // QuickExitFloating
   'score.levelUp', // CommunityLevelUpToast
   'sos.alert.needsHelp', // inbox alert title (header)
   'sos.button', // breadcrumb

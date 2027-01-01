@@ -240,6 +240,66 @@ test('sampling stays bounded and anonymous while retaining breadcrumb parents', 
   assert.throws(() => manifestSql({ rowCap: NaN }));
 });
 
+test('tables with column grants export readable columns only, and never profiles', () => {
+  const pg =
+    process.env.PG_BIN ??
+    (existsSync('/opt/homebrew/opt/postgresql@17/bin/initdb')
+      ? '/opt/homebrew/opt/postgresql@17/bin'
+      : '/usr/lib/postgresql/16/bin');
+  const directory = mkdtempSync(join(tmpdir(), 'qg-snapshot-manifest-'));
+  const run = (name, args, input) =>
+    execFileSync(join(pg, name), args, {
+      input,
+      encoding: 'utf8',
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+  const connection = ['-h', directory, '-p', '55490', '-U', 'postgres', '-d', 'postgres'];
+  const sql = (input) =>
+    run('psql', [...connection, '-X', '-qAt', '-F', '|', '-v', 'ON_ERROR_STOP=1'], input);
+  const data = join(directory, 'data');
+  let started = false;
+  try {
+    run('initdb', ['-D', data, '-A', 'trust', '-U', 'postgres']);
+    run('pg_ctl', [
+      '-w',
+      '-D',
+      data,
+      '-l',
+      join(directory, 'server.log'),
+      '-o',
+      `-p 55490 -k ${directory} -h ''`,
+      'start',
+    ]);
+    started = true;
+    sql(`create role anon;
+      create table public.venues(id int, slug text, email text);
+      create table public.hotels(id int, slug text, email text);
+      create table public.organizations(id int, slug text, email text);
+      create table public.cities(id int, slug text);
+      create table public.profiles(id int, username text, email text);
+      create table public.private_notes(id int);
+      grant select(id, slug) on public.venues, public.hotels, public.organizations to anon;
+      grant select on public.cities to anon;
+      grant select(id, username) on public.profiles to anon;`);
+    const exported = sql(manifestSql({ slugs: [] }))
+      .trim()
+      .split('\n')
+      .map((line) => line.split('|').slice(0, 2).join(':'));
+    assert.deepEqual(exported, [
+      'cities:id,slug',
+      'hotels:id,slug',
+      'organizations:id,slug',
+      'venues:id,slug',
+    ]);
+  } finally {
+    try {
+      if (started) run('pg_ctl', ['-w', '-D', data, 'stop', '-m', 'fast']);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  }
+});
+
 test('synthetic records cannot be seeded into production or lookalike hosts', () => {
   for (const hostname of ['localhost', '127.0.0.1', '[::1]']) {
     assert.doesNotThrow(() =>
