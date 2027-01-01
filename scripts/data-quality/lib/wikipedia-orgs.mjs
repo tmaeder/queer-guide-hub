@@ -528,6 +528,18 @@ export const FULL_TREE_EXCLUSIONS = new Map([
     'Entendido', // a magazine
   ]),
   ['LGB Alliance', 'out of scope: an anti-trans campaign group'],
+  // Pedophile advocacy groups that Wikipedia files under LGBT organizations.
+  // Never imported, whatever tree they appear in.
+  ['North American Man/Boy Love Association', 'out of scope: pedophile advocacy'],
+  ['Vereniging Martijn', 'out of scope: pedophile advocacy'],
+  ...reason('Portuguese tree: not an organization', [
+    'Signs',
+    'Urania',
+    'LGBT library',
+    'LGBTQ+ bookshop', // journals and concepts
+    'A Trajetória do Albergue David Miranda: De CPA IV a Espaço de Homenagem', // an article about a history
+    'LiGay Nacional de Futebol Society', // a competition
+  ]),
   ...reason('Italian tree: not an LGBTQ organization', [
     'Libreria Babele', // a bookshop: venues table
     "Women's Freedom League", // a suffrage organization
@@ -591,6 +603,8 @@ export const MANUAL_MERGES = new Map([
   ['Clóset de Sor Juana', 'el-closet-de-sor-juana'],
   ['Intersex UK', 'intersexuk-iuk'],
   ["Observatori contra l'LGTBI-fòbia", 'observatori-contra-l-homofobia'],
+  // Portuguese tree (crawl --lang pt)
+  ['European Pride Organisers Association', 'european-pride-organisers-association'],
   // Italian tree (crawl --lang it)
   ['Gay Lib', null], // Italian; the existing "GayLib" is French
   ['Federation of Gay Games', 'federation-of-gay-games-org'],
@@ -671,7 +685,7 @@ export function rolesForPaths(paths, isDefunct = false) {
   const text = (paths ?? []).join(' | ');
   const roles = new Set();
   if (
-    /political|advocacy|rights organi|affiliate organizations of political parties|Bürgerrechtsorganisation|défense des droits|Association politique|lobbying|lutte contre l'homophobie|defensa política|Frentes de liberación|diritti LGBT/i.test(
+    /political|advocacy|rights organi|affiliate organizations of political parties|Bürgerrechtsorganisation|défense des droits|Association politique|lobbying|lutte contre l'homophobie|defensa política|Frentes de liberación|diritti LGBT|direitos LGBT/i.test(
       text,
     )
   ) {

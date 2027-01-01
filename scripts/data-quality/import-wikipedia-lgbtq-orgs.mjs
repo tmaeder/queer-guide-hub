@@ -52,7 +52,8 @@ const LIMIT = Number(args[args.indexOf('--limit') + 1]) || Infinity;
 const LANG = process.argv.includes('--lang')
   ? process.argv[process.argv.indexOf('--lang') + 1]
   : null;
-if (LANG && !['de', 'fr', 'es', 'it'].includes(LANG)) throw new Error(`unsupported --lang ${LANG}`);
+if (LANG && !['de', 'fr', 'es', 'it', 'pt'].includes(LANG))
+  throw new Error(`unsupported --lang ${LANG}`);
 const LOCAL = Boolean(LANG);
 const ALL = LOCAL || args.includes('--all');
 // A 300-row organizations UPDATE fans out through the unscoped
@@ -436,7 +437,7 @@ for (let i = 0; i < toInsert.length; i += BATCH) {
       r.description_local ? qJson({ [LANG]: r.description_local }) : 'null',
     ].join(',')})`;
   });
-  await sql(`
+  const insertedRows = await sql(`
     insert into public.organizations
       (slug, name, description, website, website_domain, country_id,
        founded_at, dissolved_at, is_defunct, field_provenance, enrichment_status,
@@ -448,18 +449,16 @@ for (let i = 0; i < toInsert.length; i += BATCH) {
         as v(slug, name, description, website, website_domain, country_id,
              founded_at, dissolved_at, is_defunct, prov, enrich, roles, descr_i18n)
      on conflict (slug) do nothing
+     returning id
   `);
   // Owner decision 2027-01-01: a Wikipedia LGBTQ-organizations category (plus the
   // hand-read filters above) counts as directory evidence, so new rows do not
   // wait hidden in directory_decisions as `unchecked`.
   if (ALL) {
-    // Keyed on the QID, not the slug: an insert trigger may rewrite a colliding
-    // slug (`rosa-lila-villa` -> `rosa-lila-villa-org`), and a slug match then
-    // leaves that row hidden as `unchecked`.
-    const qids = toInsert
-      .slice(i, i + BATCH)
-      .filter((r) => r.qid)
-      .map((r) => q(r.qid));
+    // Keyed on the ids the insert returned: a slug match misses rows whose
+    // slug an insert trigger rewrote (`rosa-lila-villa` -> `-org`), and a QID
+    // match misses the records that have no QID.
+    const ids = insertedRows.map((r) => q(r.id));
     await sql(`
       update api_private.directory_decisions d
          set verdict = 'supported', revision = d.revision + 1, checked_at = now(),
@@ -467,7 +466,7 @@ for (let i = 0; i < toInsert.length; i += BATCH) {
                'qid', o.enrichment_status->'wikipedia_orgs'->>'qid',
                'categories', o.enrichment_status->'wikipedia_orgs'->'categories')
         from public.organizations o
-       where d.kind = 'organization' and d.entity_id = o.id and o.enrichment_status->'wikipedia_orgs'->>'qid' in (${qids.join(',') || 'null'})
+       where d.kind = 'organization' and d.entity_id = o.id and o.id in (${ids.join(',') || 'null'}::uuid)
          and d.verdict = 'unchecked' and not d.locked
     `);
   }
