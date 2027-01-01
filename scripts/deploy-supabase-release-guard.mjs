@@ -30,7 +30,6 @@ const HOLD_VERSIONS = new Set([
   '99991798716184',
 ]);
 const HOLD_BLOBS = new Set([
-  '55617a2a04ede6040841bfcba75238931bff6757',
   '46ed2cf3c113c7c05d3a2f0c2a1924f05f87620e', // lgbtq_archives_round3
   '4afa190c32571da43ee5ada2d205a3bd9a1e7240', // landmark_kind_stolperstein
   '03a9dfe589c143fa6662c6fd430b1cd2c01a7cc6', // venue_target_group_review
@@ -83,7 +82,6 @@ const HOLD_BLOBS = new Set([
   '101f5a1c74a7075e9f7739544c296adca492bf5a',
   '853ee73b416a7c86ac80fdd18c4f1da1c70b67eb',
   '2ef277b51567f020db01d712e604ba3606e2789b',
-  '46ed2cf3c113c7c05d3a2f0c2a1924f05f87620e', // lgbtq_archives_round3, applied as 20270101215048
 ]);
 const FROZEN_TARGETS = new Set(['venue-contact-enrich', 'source-osm-venue']);
 // Intentional retention proposal for current externally deployed workers; no endorsement of the source behavior. These are independently observed
@@ -524,12 +522,6 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     digest: 'd78ede06e512dad8c813a87addcb7e0b',
   },
   {
-    version: '99991798820516',
-    path: 'supabase/migrations/99991798820516_validate_japanese_address_blocks.sql',
-    blob: '8b4cf3b5b878b153f634bd2f0ab111ee7b8d3b02',
-    digest: '3c00eea71417c66ada774aa57a3fe938',
-  },
-  {
     version: '99991798823001',
     replaces: '99991798813961',
     path: 'supabase/migrations/99991798823001_merchant_overview_reads.sql',
@@ -680,6 +672,12 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     path: 'supabase/migrations/99991798820515_japanese_address_blocks.sql',
     blob: '5204c1fe4e04da9daebed9bb3b8656cc25f307a6',
     digest: 'e2059f0680e31b9b91ad97460da54ae9',
+  },
+  {
+    version: '99991798820516',
+    path: 'supabase/migrations/99991798820516_validate_japanese_address_blocks.sql',
+    blob: '8b4cf3b5b878b153f634bd2f0ab111ee7b8d3b02',
+    digest: '3c00eea71417c66ada774aa57a3fe938',
   },
   {
     version: '99991798832862',
