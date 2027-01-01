@@ -51,7 +51,9 @@ The typecheck and eslint-disable baselines shrank with the deleted code.
 
 - **Public venues fell from over 15,000 to about 3,370 in the sitemap on
   2026-12-30.** `directory_evidence_hold` hides venues without reviewed evidence,
-  and the sitemap now follows it. 36,734 venues pass the sitemap's own filter. If
+  and the sitemap now follows it. 36,734 venues pass the sitemap's own filter; 31,595 of
+  the hidden ones have verdict `unchecked`, so nobody has looked at them yet, and
+  their pages answer 404 (measured on `/venues/mylord`). If
   the hold is meant to be this strict, lower the floor in
   `scripts/sitemap-freshness.mjs`; if not, the hold needs work. Hotels: 13 of 324
   are marked indexable, against a floor of 200.
