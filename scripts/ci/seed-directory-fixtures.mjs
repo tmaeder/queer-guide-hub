@@ -64,12 +64,13 @@ where id='00000000-0000-4000-a000-000000004601' and slug='ci-organization-dual'
 -- Exercise both sides of the 24-card page boundary without copying hotel records.
 insert into public.hotels(id,name,slug,hotel_type,city,city_id,country,country_id,latitude,longitude,description,verified,lgbtq_friendly)
 select ('00000000-0000-4000-a000-' || lpad((4800+n)::text,12,'0'))::uuid,
-  'Maspalomas CI Stay ' || n, 'ci-maspalomas-stay-' || n,
+  initcap(c.slug) || ' CI Stay ' || n, 'ci-' || c.slug || '-stay-' || n,
   case when n=1 then 'resort' when n=2 then 'bnb' else 'hotel' end,
-  'Maspalomas',c.id,'Spain',c.country_id,27.76+n*0.0001,-15.58,
+  initcap(c.slug),c.id,case when n<=6 then 'Spain' else 'Germany' end,c.country_id,
+  (case when n<=6 then 27.76 else 52.52 end)+n*0.0001,case when n<=6 then -15.58 else 13.405 end,
   'Synthetic hotel for directory tests',true,true
 from generate_series(1,26) n cross join public.cities c
-where c.slug='maspalomas' and c.duplicate_of_id is null
+where c.slug=case when n<=6 then 'maspalomas' else 'berlin' end and c.duplicate_of_id is null
 on conflict(id) do nothing;
 do $shape$
 begin
@@ -117,7 +118,7 @@ select set_config('request.jwt.claims','{"role":"anon"}',true);
 set local role anon;
 do $visible$
 begin
-  if (select count(*) from public.hotels where slug like 'ci-maspalomas-stay-%') <> 26 then
+  if (select count(*) from public.hotels where slug like 'ci-maspalomas-stay-%' or slug like 'ci-berlin-stay-%') <> 26 then
     raise exception 'Synthetic hotels are not visible to anon';
   end if;
   if (select count(*) from public.venues where slug in ('ci-venue-rich','ci-venue-dual','ci-venue-sparse','ci-venue-ordinary'))<>4
