@@ -3,6 +3,7 @@
  */
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import '@/i18n';
 
 const departmentCounts = vi.fn();
 

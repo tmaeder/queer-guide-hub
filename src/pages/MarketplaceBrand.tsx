@@ -9,7 +9,10 @@ import { AdultContentGate } from '@/components/marketplace/AdultContentGate';
 import { useAdultAcknowledgement } from '@/hooks/useAdultContent';
 import { BrandMark } from '@/components/marketplace/BrandMark';
 import { ImageCredit } from '@/components/ui/ImageCredit';
-import { COMMUNITY_OWNED_OPTIONS } from '@/components/marketplace/marketplaceFilterOptions';
+import {
+  isOwnershipTag,
+  useMarketplaceLabels,
+} from '@/components/marketplace/useMarketplaceLabels';
 import { MarketplaceLineArt } from '@/components/marketplace/MarketplaceLineArt';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { DeadEndTrack } from '@/components/transit/DeadEndTrack';
@@ -25,8 +28,6 @@ import { descriptionRemainder } from '@/lib/marketplaceListingKind';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { AdminEditButton } from '@/components/admin/AdminEditButton';
 import { PageContainer } from '@/components/layout/PageContainer';
-
-const OWNERSHIP_LABEL = new Map(COMMUNITY_OWNED_OPTIONS.map((o) => [o.value, o.label]));
 
 /**
  * `brand.website` is merchant-feed data, not a validated column — `new URL()`
@@ -63,6 +64,7 @@ function hostnameOf(url: string | null): string | null {
  */
 export default function MarketplaceBrand() {
   const { t } = useTranslation();
+  const labels = useMarketplaceLabels();
   const { acknowledged } = useAdultAcknowledgement();
   const [adultRequested, setAdultRequested] = useState(false);
   const { slug } = useParams<{ slug: string }>();
@@ -113,7 +115,7 @@ export default function MarketplaceBrand() {
   }
   if (!brand) return null;
 
-  const ownership = brand.ownership_tags.filter((o) => OWNERSHIP_LABEL.has(o));
+  const ownership = brand.ownership_tags.filter(isOwnershipTag);
 
   const host = hostnameOf(brand.website);
   // The story leads with ONE short paragraph; the rest moves below the
@@ -168,7 +170,7 @@ export default function MarketplaceBrand() {
                       <>
                         {ownership.map((o) => (
                           <Badge key={o} variant="soft">
-                            {OWNERSHIP_LABEL.get(o)}
+                            {labels.ownership(o)}
                           </Badge>
                         ))}
                         <span className="text-muted-foreground">
