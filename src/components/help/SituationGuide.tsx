@@ -122,7 +122,7 @@ export function SituationGuide({
                 {t('help.need_services', 'Services that can help')}
               </h3>
               <ul className="m-0 mt-4 list-none space-y-2 p-0">
-                {situation.external.map((e) => (
+                {situation.external.map((e, i) => (
                   <li key={e.href}>
                     <a
                       href={e.href}
@@ -132,7 +132,9 @@ export function SituationGuide({
                     >
                       <span>
                         <span className="block text-15 font-bold">{e.name}</span>
-                        <span className="block text-13 opacity-80">{e.note}</span>
+                        <span className="block text-13 opacity-80">
+                          {t(`${key}.service_${i + 1}`, e.note)}
+                        </span>
                       </span>
                       <ExternalLink size={16} aria-hidden className="mt-1 shrink-0" />
                     </a>
@@ -154,7 +156,7 @@ export function SituationGuide({
                       to={l.to}
                       className="inline-flex min-h-11 items-center gap-1.5 rounded-element bg-muted px-4 text-13 font-bold text-inherit no-underline hover:bg-foreground hover:text-background"
                     >
-                      {l.label}
+                      {t(`help.need_links.${l.to.split('/').pop()}`, l.label)}
                       <ArrowRight size={14} aria-hidden className="rtl:rotate-180" />
                     </LocalizedLink>
                   </li>
