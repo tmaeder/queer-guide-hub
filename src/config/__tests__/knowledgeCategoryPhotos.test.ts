@@ -44,6 +44,8 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'sexual-minority': 'b862ab3cd3a4d8adab0f42fafc1b752f29bb21043210d948f53932651cd0368e',
+  'pink-money': '5d4d8d5fe7c9eb78314d2e807d1ea46a17db0ce22792ee7ac83498c761686330',
   'crucifixion-play': '70265ec416064ba7a17af2ffd46656428dea945a03e389b122a70464ffb1e12b',
   dacryphilia: '6f2c1eda15c4b07c7e47436ebb8751922e67af2252945e248967285617830697',
   'food-mommy': '11a874dbaf2ca1c11f8cb219bb9397d16cfe73f17c83cf0123b1975682859ab6',
@@ -858,7 +860,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 292 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 294 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);

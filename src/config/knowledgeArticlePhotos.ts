@@ -3643,4 +3643,22 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://unsplash.com/photos/TshMWHE35qA',
     credit: 'Marcus Urbenz · Unsplash · WebP rendition',
   },
+
+  'sexual-minority': {
+    file: 'articles/sexual-minority',
+    alt: 'Rainbow Pride flags at Rockefeller Center in New York City',
+    source: 'https://commons.wikimedia.org/wiki/File:Pride_flags_at_Rockefeller_Center_02.jpg',
+    credit: 'Joe Mabel · WebP rendition',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+  },
+  'pink-money': {
+    file: 'articles/pink-money',
+    alt: 'Rainbow flags outside the Fairmont Hotel in San Francisco',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Pride_flags_at_the_Fairmont_Hotel_in_San_Francisco_(52193573517).jpg',
+    credit: 'Daniel Ramirez from Honolulu, USA · WebP rendition',
+    license: 'CC BY 2.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
+  },
 };
