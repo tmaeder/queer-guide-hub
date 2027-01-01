@@ -34,6 +34,18 @@ describe('SecurityMonitoringDashboard', () => {
     expect(container).toBeTruthy();
   });
 
+  it('gives the only populated log its own row above compact empty panels', async () => {
+    vi.mocked(listFrom).mockResolvedValueOnce([
+      { id: 'event-1', event_type: 'TEST_EVENT', created_at: new Date().toISOString() },
+    ]);
+    render(<SecurityMonitoringDashboard />, { wrapper });
+    const event = await screen.findByText('TEST EVENT');
+    expect(event.closest('[data-slot="card"]')).toHaveClass('md:col-span-2');
+    for (const text of ['No recent role changes', 'No recent failed login attempts']) {
+      expect(screen.getByText(text).closest('[data-slot="card"]')).not.toHaveClass('md:col-span-2');
+    }
+  });
+
   it('announces the page while security events are still loading', () => {
     vi.mocked(listFrom).mockImplementation(() => new Promise(() => {}));
     render(<SecurityMonitoringDashboard />, { wrapper });
