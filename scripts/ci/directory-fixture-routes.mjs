@@ -1,6 +1,7 @@
 import { assertLocalTestEnvironment } from './local-test-backend.mjs';
 
 const routes = Object.freeze({
+  '/hotels/hotel-ritual-maspalomas-243907': '/hotels/ci-maspalomas-stay-1',
   '/venues/scum-and-villainy-cantina': '/venues/ci-venue-rich',
   '/venues/lehighton': '/venues/ci-venue-sparse',
   '/venues/demask': '/venues/ci-venue-dual',
