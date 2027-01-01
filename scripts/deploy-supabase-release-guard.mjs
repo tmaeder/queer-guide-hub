@@ -31,8 +31,8 @@ const HOLD_VERSIONS = new Set([
 ]);
 const HOLD_BLOBS = new Set([
   'db8cabd385dd7c68ddb86a7183e8159e1be181d6',
-  '46ed2cf3c113c7c05d3a2f0c2a1924f05f87620e', // Archive SQL with trailing newline in #7873
   '55617a2a04ede6040841bfcba75238931bff6757',
+  '46ed2cf3c113c7c05d3a2f0c2a1924f05f87620e', // lgbtq_archives_round3
   '4afa190c32571da43ee5ada2d205a3bd9a1e7240', // landmark_kind_stolperstein
   '03a9dfe589c143fa6662c6fd430b1cd2c01a7cc6', // venue_target_group_review
   '5204c1fe4e04da9daebed9bb3b8656cc25f307a6', // japanese_address_blocks
@@ -702,7 +702,7 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
   {
     version: '20270101215048',
     path: 'supabase/migrations/20270101215048_lgbtq_archives_round3.sql',
-    blob: 'db8cabd385dd7c68ddb86a7183e8159e1be181d6',
+    blob: '46ed2cf3c113c7c05d3a2f0c2a1924f05f87620e',
     digest: 'c4256810c62e0d3d9c149154b982448f',
   },
 ]);
