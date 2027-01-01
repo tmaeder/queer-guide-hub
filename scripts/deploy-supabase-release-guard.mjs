@@ -381,6 +381,12 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     blob: '8d395b47ea1e1182c4665a503d17ff253aa5effa',
     digest: '263abce5ec54c8afd843384e05bf6101',
   },
+  {
+    version: '20270101133145',
+    path: 'supabase/migrations/20270101133145_prevent_archived_partial_coordinate_replays.sql',
+    blob: '00715b91db4556abd953beb0a13099bf87b64e23',
+    digest: '8fda57b067f2ff2c725b74976397baca',
+  },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept
 // caller-provided proof/authorization flags.
