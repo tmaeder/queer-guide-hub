@@ -243,7 +243,8 @@ export function BodyProfileEditor({ essentials = false }: { essentials?: boolean
             </CardTitle>
             <p className="text-sm text-muted-foreground">
               {t('settings.body.sizes.hint', {
-                defaultValue: 'Used to filter shop listings to your size.',
+                defaultValue:
+                  'Used to filter shop listings to your size. Never shown on your profile.',
               })}
             </p>
           </CardHeader>
