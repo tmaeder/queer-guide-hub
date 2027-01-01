@@ -3906,7 +3906,119 @@
     "unkeep": "Deixar de guardar",
     "visit_site": "Abrir o site deles",
     "website": "Site",
-    "see_all_lines": "Ver todas as linhas"
+    "see_all_lines": "Ver todas as linhas",
+    "need_title": "O que está acontecendo?",
+    "need_steps": "O que fazer",
+    "need_services": "Serviços que podem ajudar",
+    "need_read": "Saiba mais",
+    "need_lines": "Linhas que podem ajudar",
+    "need_no_lines": "Ainda não temos uma linha sobre isso para este país. As linhas LGBTQ+ abaixo podem indicar serviços locais.",
+    "countryTitle": "Linhas de crise LGBTQ+: {{place}}",
+    "countryTitleIn": "{{country}}",
+    "countryTitleInt": "mundo todo",
+    "safety_plan_download": "Baixar o plano (PDF)",
+    "safety_plan_link_original": "Original de Stanley-Brown",
+    "need": {
+      "crisis": {
+        "label": "Saúde mental e crise",
+        "hint": "Fale com alguém agora"
+      },
+      "sti": {
+        "label": "Exposição ao HIV e a ISTs",
+        "hint": "PEP, testes, tratamento",
+        "urgent": "Se você pode ter sido exposte ao HIV, a PEP precisa começar em até 72 horas, e quanto antes, melhor. Vá agora a um pronto-socorro ou serviço de saúde sexual.",
+        "step_1": "Diga “Preciso de PEP” no pronto-socorro ou no serviço de saúde sexual. É um tratamento de 28 dias com comprimidos.",
+        "step_2": "Faça testes de HIV e outras ISTs. Algumas infecções só aparecem semanas depois, então talvez peçam para você voltar.",
+        "step_3": "A maioria das ISTs tem tratamento, e muitos serviços fazem testes gratuitos e anônimos.",
+        "step_4": "Até ter os resultados, use camisinha ou evite sexo, e avise parcerias recentes se um teste der positivo."
+      },
+      "pregnancy": {
+        "label": "Gravidez indesejada",
+        "hint": "Contracepção de emergência, opções",
+        "urgent": "A contracepção de emergência funciona melhor quanto antes for usada: levonorgestrel em até 3 dias (72 horas), ulipristal em até 5 dias, DIU de cobre em até 5 dias.",
+        "step_1": "Farmácias vendem contracepção de emergência, muitas vezes sem receita. Um consultório médico ou serviço de saúde sexual pode colocar um DIU de cobre.",
+        "step_2": "Qualquer pessoa com útero pode engravidar, incluindo homens trans e pessoas não binárias, também durante o uso de testosterona.",
+        "step_3": "Se você já está grávide, uma clínica ou serviço de aconselhamento pode conversar sobre todas as opções sem pressão.",
+        "step_4": "A lei sobre aborto varia muito de país para país. Informe-se antes de viajar e use serviços que digam o que é legal onde você está.",
+        "service_1": "Informações sobre aborto e telemedicina, em muitos idiomas"
+      },
+      "sexual-assault": {
+        "label": "Estupro e violência sexual",
+        "hint": "Atendimento médico, suas escolhas",
+        "urgent": "Se você está em perigo, ligue para o número de emergência acima. Atendimento médico em até 72 horas pode prevenir o HIV (PEP) e a gravidez (contracepção de emergência).",
+        "step_1": "Não foi culpa sua, não importa o que aconteceu antes ou durante.",
+        "step_2": "Você pode receber atendimento médico sem denunciar à polícia. Denunciar é decisão sua, agora ou depois.",
+        "step_3": "Se você talvez queira denunciar, as provas são coletadas com mais facilidade em até 72 horas. Se puder, evite se lavar ou trocar de roupa e guarde o que vestia em um saco de papel. Se já fez isso, ainda pode receber ajuda.",
+        "step_4": "Se você acha que te drogaram, peça um exame de urina o quanto antes.",
+        "step_5": "Um serviço especializado em violência sexual pode acompanhar você à clínica ou à polícia."
+      },
+      "violence": {
+        "label": "Violência e crimes de ódio",
+        "hint": "Agressões, ameaças, abuso em casa",
+        "urgent": "Se você está em perigo agora, ligue para o número de emergência acima.",
+        "step_1": "Primeiro vá para um lugar seguro e procure atendimento para os ferimentos.",
+        "step_2": "Anote o que aconteceu enquanto lembra: data, hora, lugar, o que foi dito, quem viu.",
+        "step_3": "Guarde provas: fotos de ferimentos e danos, capturas de mensagens, nomes de testemunhas.",
+        "step_4": "Você pode denunciar à polícia ou, em muitos lugares, a um grupo LGBTQ+ que denuncia por você de forma anônima.",
+        "step_5": "Se a violência é em casa, um serviço de apoio contra violência doméstica pode ajudar você a planejar uma saída segura."
+      },
+      "legal": {
+        "label": "Ajuda jurídica",
+        "hint": "Discriminação, polícia, seus direitos",
+        "step_1": "Verifique o que a lei diz onde você está e para onde vai.",
+        "step_2": "Guarde registros de tudo o que aconteceu: cartas, e-mails, datas e nomes.",
+        "step_3": "Muitos países têm orientação jurídica gratuita em organizações LGBTQ+, clínicas jurídicas ou ouvidorias.",
+        "step_4": "Em caso de prisão, você geralmente pode pedir assistência jurídica e não precisa dar explicações sem ela."
+      },
+      "asylum": {
+        "label": "Asilo e saída de um país",
+        "hint": "Perseguição, mudança, refúgio",
+        "step_1": "A perseguição por orientação sexual ou identidade de gênero é motivo reconhecido para asilo segundo as diretrizes do ACNUR.",
+        "step_2": "Peça asilo o mais cedo possível depois de chegar. Atrasos podem pesar contra o pedido.",
+        "step_3": "Busque orientação jurídica antes da entrevista de asilo e diga a verdade, mesmo quando for difícil.",
+        "step_4": "Se não for seguro manter mensagens ou fotos no celular, guarde uma cópia em outro lugar.",
+        "service_1": "Ajuda pessoas LGBTQI+ a escapar da violência de Estado",
+        "service_2": "Apoio a pessoas LGBTIQ refugiadas e solicitantes de asilo",
+        "service_3": "Informações sobre asilo por país"
+      },
+      "trans-health": {
+        "label": "Saúde trans",
+        "hint": "Hormônios, cuidados, encontrar profissionais",
+        "step_1": "Se você não consegue seus hormônios, peça uma receita provisória em um consultório médico ou farmácia em vez de parar de repente.",
+        "step_2": "Hormônios de fontes não regulamentadas trazem riscos reais. Se você usa, faça exames de sangue para verificar os níveis.",
+        "step_3": "Grupos trans costumam ter listas de profissionais que atendem bem pessoas trans.",
+        "step_4": "Você pode levar alguém de confiança às consultas."
+      },
+      "drugs": {
+        "label": "Drogas e chemsex",
+        "hint": "Overdose, redução de danos, apoio",
+        "urgent": "Se alguém não acorda, respira de forma estranha ou está ficando azul: ligue para a emergência, coloque a pessoa de lado e fique com ela.",
+        "step_1": "Diga à equipe de socorro o que foi tomado. Ela está ali para tratar, e essa informação salva vidas.",
+        "step_2": "Nunca misture G (GHB/GBL) com álcool e deixe pelo menos 2 horas entre as doses.",
+        "step_3": "Se pode haver opioides, a naloxona reverte uma overdose. Use se tiver.",
+        "step_4": "Serviços de testagem de drogas analisam o que você tem antes do uso.",
+        "step_5": "Se você sente que perdeu o controle do chemsex, há serviços de apoio que não julgam."
+      }
+    },
+    "need_links": {
+      "sti-testing": "Testes de IST",
+      "emergency-contraception": "Contracepção de emergência",
+      "morning-after-pill": "Pílula do dia seguinte",
+      "pregnancy": "Gravidez",
+      "sexual-assault": "Violência sexual",
+      "spiking": "Droga na bebida",
+      "consent": "Consentimento",
+      "hate-crimes": "Crimes de ódio",
+      "intimate-partner-violence": "Violência por parceiro íntimo",
+      "domestic-violence": "Violência doméstica",
+      "rights-by-country": "Direitos por país",
+      "asylum": "Asilo",
+      "gender-affirming-care": "Cuidados de afirmação de gênero",
+      "overdose": "Superdosagem",
+      "naloxone": "Naloxona",
+      "drug-checking": "Testagem de drogas",
+      "harm-reduction": "Redução de danos"
+    }
   },
   "sos": {
     "button": "SOS",
