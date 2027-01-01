@@ -9,6 +9,7 @@ import {
   MANUAL_MERGES,
   collapseRecords,
   isNonOrg,
+  nameKey,
   rolesForPaths,
   decideCountry,
   decideLifespan,
@@ -379,6 +380,13 @@ describe('full tree (crawl --all)', () => {
     for (const n of [...FULL_TREE_EXCLUSIONS.keys(), ...MANUAL_MERGES.keys()]) {
       expect(names.has(n), n).toBe(true);
     }
+  });
+
+  it('keys non-Latin names by their letters, never to an empty string', () => {
+    // Stripping to a-z made every Cyrillic name "" and matched them all to each other.
+    expect(nameKey('Выход')).not.toBe('');
+    expect(nameKey('Выход')).not.toBe(nameKey('Ракурс'));
+    expect(nameKey('Café  Society')).toBe(nameKey('cafe society'));
   });
 
   it('never imports a pedophile advocacy group', () => {
