@@ -342,6 +342,12 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     blob: '06724acc4a0134555ff3d2f8785a2cccf8f4db82',
     digest: 'e8d15876ca11a3efad4bc43629fe27e2',
   },
+  {
+    version: '20270101113019',
+    path: 'supabase/migrations/20270101113019_protect_reviewed_miches_links.sql',
+    blob: '13ca4a6e9d92a74450af9523cbf066dbab4c120b',
+    digest: '1a8914158dc01eb584e1c2d751ec5afc',
+  },
 ]);
 // No prospective/coupled/compatible exceptions approved. Never accept
 // caller-provided proof/authorization flags.
