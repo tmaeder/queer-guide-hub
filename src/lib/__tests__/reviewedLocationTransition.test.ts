@@ -189,6 +189,35 @@ it('preserves only reviewed location transitions on matching service imports', a
         'utf8',
       ),
     );
+    await db.exec('alter table venues add external_id text');
+    await db.exec(
+      readFileSync(
+        'supabase/migrations/20270101161050_protect_reviewed_branch_localities.sql',
+        'utf8',
+      ),
+    );
+    await db.exec(`
+      begin;
+      update venues set review_status='approved',data_source='spartacus',organization_id=id,external_id=id::text,postal_code='17700';
+      update venue_sources set source_slug='spartacus' where is_primary;
+      insert into review_queue select id,'venue','resolved','city_link_conflict',
+        jsonb_build_object('verified_sources',(
+          select md5(jsonb_agg(jsonb_build_array(s.id,s.source_slug,s.is_primary,s.payload_hash) order by s.id)::text)
+          from venue_sources s where s.venue_id=v.id),
+          'verified_transitions',jsonb_build_array(
+            api_private.reviewed_location_key('venues',to_jsonb(v)) || ':' ||
+            api_private.reviewed_location_key('venues',to_jsonb(v)||'{"postal_code":"17773"}'::jsonb)))
+        from venues v;
+      set local role service_role;
+      update venues set postal_code='17773';
+    `);
+    const verifiedBranches = "select count(*)::int as n from venues where postal_code='17700'";
+    expect((await db.query(verifiedBranches)).rows).toEqual([{ n: 2 }]);
+    await db.exec(
+      "update venue_sources set payload_hash='new-branch' where is_primary;update venues set postal_code='17773'",
+    );
+    expect((await db.query(verifiedBranches)).rows).toEqual([{ n: 0 }]);
+    await db.exec('rollback');
     await db.exec(`
       update venues set review_status='pending',data_source='yelp',latitude=null,longitude=null;
       update venues set data_source='lavenderatlas' where id=(select id from venues limit 1);
