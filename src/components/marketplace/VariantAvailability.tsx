@@ -1,11 +1,13 @@
+import { useTranslation } from 'react-i18next';
+import { useMarketplaceLabels } from './useMarketplaceLabels';
 import { useMarketplaceTaxonomy } from '@/hooks/useMarketplaceTaxonomy';
 import type { Database } from '@/integrations/supabase/types';
 import { SIZE_ORDER } from '@/lib/marketplaceTaxonomy';
 
 export type ListingVariant = Database['public']['Tables']['marketplace_listing_variants']['Row'];
 
-function sizeLabel(slug: string): string {
-  if (slug === 'one-size') return 'One size';
+function sizeLabel(slug: string, oneSize: string): string {
+  if (slug === 'one-size') return oneSize;
   if (slug.startsWith('eu-')) return `EU ${slug.slice(3)}`;
   if (/^w\d+$/.test(slug)) return `W${slug.slice(1)}`;
   return slug.toUpperCase();
@@ -33,6 +35,8 @@ function sizeSort(a: string, b: string): number {
  * nothing without variant rows (rule 2: no empty shells).
  */
 export function VariantAvailability({ variants }: { variants: ListingVariant[] }) {
+  const { t } = useTranslation();
+  const labels = useMarketplaceLabels();
   useMarketplaceTaxonomy('sizes');
 
   const bySize = new Map<string, { available: boolean }>();
@@ -52,7 +56,7 @@ export function VariantAvailability({ variants }: { variants: ListingVariant[] }
     <div className="flex flex-col gap-4 rounded-panel bg-card p-6 text-card-foreground md:p-8">
       <div>
         <p className="mb-2 text-2xs font-bold uppercase tracking-label text-muted-foreground">
-          Offered sizes
+          {t('marketplace.product.sizes', 'Offered sizes')}
         </p>
         <div className="flex flex-wrap gap-2">
           {sizes.map(([slug, { available }]) => (
@@ -64,15 +68,20 @@ export function VariantAvailability({ variants }: { variants: ListingVariant[] }
                   : 'inline-flex h-8 items-center bg-muted rounded-element px-2.5 text-13 font-bold text-muted-foreground line-through opacity-60'
               }
             >
-              {sizeLabel(slug)}
-              {!available && <span className="sr-only"> (sold out)</span>}
+              {sizeLabel(slug, t('marketplace.bar.oneSize', 'One size'))}
+              {!available && (
+                <span className="sr-only"> ({t('marketplace.product.soldOut', 'sold out')})</span>
+              )}
             </span>
           ))}
         </div>
       </div>
       {colors.length > 1 && (
         <p className="text-13 text-muted-foreground">
-          Available in {colors.length} colors: {colors.map((c) => c.replace(/-/g, ' ')).join(', ')}
+          {t('marketplace.product.colors', 'Available in {{n}} colors: {{list}}', {
+            n: colors.length,
+            list: colors.map((c) => labels.tag(`color-${c}`, c.replace(/-/g, ' '))).join(', '),
+          })}
         </p>
       )}
     </div>
