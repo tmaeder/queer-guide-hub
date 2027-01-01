@@ -1057,8 +1057,8 @@
       "days_one": "{{count}} 日",
       "placesCount_one": "{{count}} 件の場所",
       "daysPlanned_one": "{{count}} 日プラン済み",
-      "travelBuddies": "[JA] Let travellers heading to {{city}} find you",
-      "travelBuddiesNoCity": "[JA] Let other travellers on this trip find you",
+      "travelBuddies": "{{city}}へ行く旅行者に自分を見つけてもらう",
+      "travelBuddiesNoCity": "同じ旅をする人に自分を見つけてもらう",
       "saveOfflineAria": "旅行をオフライン用に保存",
       "savedOffline": "オフライン用に保存しました",
       "savedOfflineDescription": "「今日」を開くと、旅程と予約をオフラインで確認できます。",
@@ -1959,8 +1959,8 @@
     },
     "inbox": {
       "openThread": "チャットで確認",
-      "forwardHint": "[JA] Forward Booking.com, Airbnb or airline confirmations to {{address}} — they appear in your Travel Inbox, ready to add to a trip. Or paste one here to add it straight to this trip.",
-      "forwardHintNoAddress": "[JA] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip.",
+      "forwardHint": "Booking.com、Airbnb、航空会社の予約確認を{{address}}に転送してください。旅行用の受信箱に届き、旅に追加できます。ここに貼り付けると、この旅に直接追加できます。",
+      "forwardHintNoAddress": "予約確認を自分のqueer.guideアドレスに転送すると、旅行用の受信箱に届きます。ここに貼り付けると、この旅に直接追加できます。",
       "importConfirmation": "予約確認を取り込む",
       "label": "予約の受信箱",
       "title": "予約の受信箱",
@@ -3083,10 +3083,10 @@
     "newArrival": "新着",
     "featured": "注目",
     "reviews": "レビュー",
-    "adultBadge": "[JA] 18+",
+    "adultBadge": "18+",
     "adBadge": "広告",
     "outOfStock": "在庫切れ",
-    "queerOwnedBadge": "[JA] Queer-owned",
+    "queerOwnedBadge": "クィア経営",
     "showAdultMakerListings": "成人向け商品を表示（18歳以上）",
     "noBrandListings": "現在の設定で表示できる商品はありません。",
     "sort": {
@@ -5714,11 +5714,11 @@
       "turnOff": "オフ"
     },
     "forwarding": {
-      "title": "[JA] Your queer.guide email",
-      "description": "[JA] Mail sent to your address appears in your inbox. Forward booking confirmations (Booking.com, Airbnb, Lufthansa and more) and they also show up as trip cards awaiting your approval.",
-      "copy": "[JA] Copy address",
-      "openInbox": "[JA] Open inbox",
-      "claimFirst": "[JA] Choose a username above to activate your address."
+      "title": "あなたのqueer.guideメール",
+      "description": "あなたのアドレス宛てのメールは受信箱に届きます。予約確認（Booking.com、Airbnb、Lufthansaなど）を転送すると、承認待ちの旅行カードとしても表示されます。",
+      "copy": "アドレスをコピー",
+      "openInbox": "受信箱を開く",
+      "claimFirst": "上でユーザー名を選ぶとアドレスが有効になります。"
     },
     "title": "設定",
     "viewProfile": "プロフィールを見る",
@@ -6976,7 +6976,7 @@
       "clearAll": "すべてクリア",
       "within": "{{km}}km以内",
       "accessible": "バリアフリー",
-      "queerOwned": "[JA] Queer-owned",
+      "queerOwned": "クィア経営",
       "tags_one": "タグ{{count}}件",
       "tags_other": "タグ{{count}}件"
     },
@@ -8147,7 +8147,7 @@
     "groupMembers": "{{count}}人のメンバー",
     "titleCity": "{{city}}で人と出会う",
     "fullGuide": "{{city}}の総合ガイド",
-    "lede": "[JA] The spaces, groups and events where queer people actually gather — plus the members, travel buddies and dates you can find here.",
+    "lede": "クィアの人たちが実際に集まる場所、グループ、イベント。そして、ここで出会えるメンバー、旅の仲間、デート相手。",
     "safetyBody": "[JA] Meeting strangers carries different risk in different countries. Check the legal position for where you are before you arrange to meet someone.",
     "safetyCta": "[JA] LGBTQ+ rights by country",
     "sections": {
@@ -8163,8 +8163,8 @@
       "whatsOnKicker": "メッセージより、まず足を運ぶ",
       "regulars": "バーとカフェ",
       "regularsKicker": "常連が生まれる場所",
-      "members": "[JA] Members",
-      "membersKicker": "[JA] People you can message directly",
+      "members": "メンバー",
+      "membersKicker": "直接メッセージを送れる人たち",
       "safety": "[JA] Before you go",
       "elsewhere": "ほかの場所",
       "elsewhereKicker": "シーンが特に充実した都市",
@@ -8175,62 +8175,62 @@
       "village": "クィアエリア"
     },
     "rail": {
-      "title": "[JA] Members to meet",
-      "titleCity": "[JA] Members in {{city}}",
-      "seeAll": "[JA] See all"
+      "title": "出会えるメンバー",
+      "titleCity": "{{city}}のメンバー",
+      "seeAll": "すべて見る"
     },
     "card": {
       "member": "メンバー",
-      "match": "[JA] {{score}}% match",
+      "match": "一致度{{score}}%",
       "dating": "出会い",
       "youShare": "共通:",
       "youShareMore": "+{{count}}"
     },
     "members": {
-      "emptyTitle": "[JA] No members are listed here yet",
-      "emptyBody": "[JA] Member profiles are new. Community spaces, groups and events are where people are meeting in the meantime.",
-      "emptyCtaAnon": "[JA] Create a profile",
-      "emptyCtaMember": "[JA] Set up your profile",
+      "emptyTitle": "ここにはまだメンバーがいません",
+      "emptyBody": "メンバープロフィールは新しい機能です。今のところ、みんなはコミュニティスペース、グループ、イベントで出会っています。",
+      "emptyCtaAnon": "プロフィールを作成",
+      "emptyCtaMember": "プロフィールを設定",
       "discoveryOffTitle": "[JA] You are not discoverable yet",
       "discoveryOffBody": "[JA] Discovery is off by default, so you are hidden — and so is everyone else who has left it off. Turn it on to appear to other members, and to see the {{count}} who are listed.",
       "discoveryOffCta": "[JA] Turn on discovery",
       "discoveryOnPending": "[JA] Turning on…",
-      "countHere": "[JA] {{count}} members listed in {{city}}",
-      "countTotal": "[JA] {{count}} members are listed",
+      "countHere": "{{city}}のメンバー：{{count}}人",
+      "countTotal": "掲載中のメンバー：{{count}}人",
       "signedOutBody": "[JA] Member profiles are only shown to signed-in members, never to visitors or search engines.",
-      "signedOutCta": "[JA] Sign in to view",
-      "noneInScope": "[JA] No members to suggest in {{city}} right now.",
-      "noneGlobal": "[JA] No members to suggest right now.",
-      "emptyBodyLink": "[JA] See where to go"
+      "signedOutCta": "ログインして見る",
+      "noneInScope": "今のところ{{city}}でおすすめできるメンバーはいません。",
+      "noneGlobal": "今のところおすすめできるメンバーはいません。",
+      "emptyBodyLink": "行き先を見る"
     },
     "community": {
       "groups": "参加できる地域や趣味のグループ",
       "feed": "コミュニティの投稿",
-      "members": "[JA] Browse everyone who is listed"
+      "members": "掲載中の全員を見る"
     },
     "tabs": {
       "friends": "友達",
-      "dating": "[JA] Dating",
+      "dating": "デート",
       "travel": "旅の仲間",
-      "nearby": "[JA] Nearby"
+      "nearby": "近く"
     },
     "empty": {
-      "nearby": "[JA] No one nearby right now. Check back later."
+      "nearby": "今は近くに誰もいません。またあとで確認してください。"
     },
     "signals": {
-      "chemistryHigh": "[JA] High chemistry",
-      "chemistry": "[JA] Chemistry",
-      "mutual": "[JA] {{count}} mutual",
-      "events_one": "[JA] {{count}} event",
-      "events_other": "[JA] {{count}} events",
-      "groups_one": "[JA] {{count}} group",
-      "groups_other": "[JA] {{count}} groups"
+      "chemistryHigh": "相性がとても良い",
+      "chemistry": "相性が良い",
+      "mutual": "共通{{count}}件",
+      "events_one": "イベント{{count}}件",
+      "events_other": "イベント{{count}}件",
+      "groups_one": "グループ{{count}}件",
+      "groups_other": "グループ{{count}}件"
     },
     "interests": {
-      "title": "[JA] What are you into?",
+      "title": "何が好きですか？",
       "blurb": "いくつか選んでください。おすすめする場所・イベント・人に反映されます。",
-      "blurbSignedOut": "[JA] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
-      "count": "[JA] {{count}} selected",
+      "blurbSignedOut": "ログインしていくつか選んでください。おすすめの内容が決まり、共通点のあるメンバーがあなたを見つける手がかりになります。",
+      "count": "{{count}}件選択中",
       "signIn": "ログインして興味を選ぶ",
       "limit": "{{max}}件中{{count}}件を選択",
       "atLimit": "上限に達しました。別のものを選ぶには一つ削除してください。",

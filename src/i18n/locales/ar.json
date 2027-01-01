@@ -1093,8 +1093,8 @@
       "days_one": "{{count}} يوم",
       "placesCount_one": "{{count}} مكان",
       "daysPlanned_one": "{{count}} يوم مخطط",
-      "travelBuddies": "[AR] Let travellers heading to {{city}} find you",
-      "travelBuddiesNoCity": "[AR] Let other travellers on this trip find you",
+      "travelBuddies": "اسمح للمسافرين إلى {{city}} بالعثور عليك",
+      "travelBuddiesNoCity": "اسمح لمن يقومون بهذه الرحلة بالعثور عليك",
       "saveOfflineAria": "حفظ الرحلة للاستخدام دون اتصال",
       "savedOffline": "تم الحفظ للاستخدام دون اتصال",
       "savedOfflineDescription": "افتح «اليوم» للاطّلاع على برنامج الرحلة والحجوزات دون اتصال.",
@@ -2017,8 +2017,8 @@
     },
     "inbox": {
       "openThread": "راجع في الدردشة",
-      "forwardHint": "[AR] Forward Booking.com, Airbnb or airline confirmations to {{address}} — they appear in your Travel Inbox, ready to add to a trip. Or paste one here to add it straight to this trip.",
-      "forwardHintNoAddress": "[AR] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip.",
+      "forwardHint": "أعد توجيه تأكيدات Booking.com أو Airbnb أو شركات الطيران إلى {{address}}. ستظهر في صندوق وارد السفر جاهزة للإضافة إلى رحلة. أو الصق تأكيدًا هنا لإضافته مباشرة إلى هذه الرحلة.",
+      "forwardHintNoAddress": "أعد توجيه تأكيدات الحجز إلى عنوانك في queer.guide لتظهر في صندوق وارد السفر. أو الصق تأكيدًا هنا لإضافته مباشرة إلى هذه الرحلة.",
       "importConfirmation": "استيراد تأكيد حجز",
       "label": "صندوق الحجوزات",
       "title": "صندوق الحجوزات",
@@ -3201,10 +3201,10 @@
     "newArrival": "وصل حديثاً",
     "featured": "مميز",
     "reviews": "المراجعات",
-    "adultBadge": "[AR] 18+",
+    "adultBadge": "18+",
     "adBadge": "إعلان",
     "outOfStock": "نفد المخزون",
-    "queerOwnedBadge": "[AR] Queer-owned",
+    "queerOwnedBadge": "مملوك لكوير",
     "showAdultMakerListings": "عرض الإدراجات المخصصة للبالغين (18+)",
     "noBrandListings": "لا تظهر أي إدراجات وفق إعداداتك الحالية.",
     "sort": {
@@ -5908,11 +5908,11 @@
       "turnOff": "إيقاف"
     },
     "forwarding": {
-      "title": "[AR] Your queer.guide email",
-      "description": "[AR] Mail sent to your address appears in your inbox. Forward booking confirmations (Booking.com, Airbnb, Lufthansa and more) and they also show up as trip cards awaiting your approval.",
-      "copy": "[AR] Copy address",
-      "openInbox": "[AR] Open inbox",
-      "claimFirst": "[AR] Choose a username above to activate your address."
+      "title": "بريدك في queer.guide",
+      "description": "تظهر الرسائل المرسلة إلى عنوانك في صندوق الوارد. أعد توجيه تأكيدات الحجز (Booking.com وAirbnb وLufthansa وغيرها) لتظهر أيضًا كبطاقات رحلة بانتظار موافقتك.",
+      "copy": "نسخ العنوان",
+      "openInbox": "فتح صندوق الوارد",
+      "claimFirst": "اختر اسم مستخدم أعلاه لتفعيل عنوانك."
     },
     "title": "الإعدادات",
     "viewProfile": "عرض ملفك الشخصي",
@@ -7202,7 +7202,7 @@
       "clearAll": "مسح الكل",
       "within": "في نطاق {{km}} كم",
       "accessible": "مهيأ لذوي الإعاقة",
-      "queerOwned": "[AR] Queer-owned",
+      "queerOwned": "مملوك لكوير",
       "tags_one": "وسم واحد",
       "tags_other": "{{count}} وسم",
       "tags_zero": "لا وسوم",
@@ -8441,7 +8441,7 @@
     "groupMembers": "{{count}} عضو",
     "titleCity": "تعرّف على أشخاص في {{city}}",
     "fullGuide": "الدليل الكامل إلى {{city}}",
-    "lede": "[AR] The spaces, groups and events where queer people actually gather — plus the members, travel buddies and dates you can find here.",
+    "lede": "الأماكن والمجموعات والفعاليات التي يجتمع فيها الكوير فعلًا، إضافة إلى الأعضاء ورفقاء السفر والمواعيد التي يمكنك العثور عليها هنا.",
     "safetyBody": "[AR] Meeting strangers carries different risk in different countries. Check the legal position for where you are before you arrange to meet someone.",
     "safetyCta": "[AR] LGBTQ+ rights by country",
     "sections": {
@@ -8457,8 +8457,8 @@
       "whatsOnKicker": "الحضور أفضل من المراسلة",
       "regulars": "حانات ومقاهٍ",
       "regularsKicker": "أماكن يصبح روادها دائمين",
-      "members": "[AR] Members",
-      "membersKicker": "[AR] People you can message directly",
+      "members": "الأعضاء",
+      "membersKicker": "أشخاص يمكنك مراسلتهم مباشرة",
       "safety": "[AR] Before you go",
       "elsewhere": "في أماكن أخرى",
       "elsewhereKicker": "المدن ذات المشهد الأغنى",
@@ -8469,62 +8469,70 @@
       "village": "حي كويري"
     },
     "rail": {
-      "title": "[AR] Members to meet",
-      "titleCity": "[AR] Members in {{city}}",
-      "seeAll": "[AR] See all"
+      "title": "أعضاء للتعرّف عليهم",
+      "titleCity": "الأعضاء في {{city}}",
+      "seeAll": "عرض الكل"
     },
     "card": {
       "member": "عضو",
-      "match": "[AR] {{score}}% match",
+      "match": "توافق بنسبة {{score}}%",
       "dating": "المواعدة",
       "youShare": "تشتركان في:",
       "youShareMore": "+{{count}}"
     },
     "members": {
-      "emptyTitle": "[AR] No members are listed here yet",
-      "emptyBody": "[AR] Member profiles are new. Community spaces, groups and events are where people are meeting in the meantime.",
-      "emptyCtaAnon": "[AR] Create a profile",
-      "emptyCtaMember": "[AR] Set up your profile",
+      "emptyTitle": "لا يوجد أعضاء هنا بعد",
+      "emptyBody": "ملفات الأعضاء ميزة جديدة. في هذه الأثناء يلتقي الناس في أماكن المجتمع والمجموعات والفعاليات.",
+      "emptyCtaAnon": "إنشاء ملف شخصي",
+      "emptyCtaMember": "إعداد ملفك الشخصي",
       "discoveryOffTitle": "[AR] You are not discoverable yet",
       "discoveryOffBody": "[AR] Discovery is off by default, so you are hidden — and so is everyone else who has left it off. Turn it on to appear to other members, and to see the {{count}} who are listed.",
       "discoveryOffCta": "[AR] Turn on discovery",
       "discoveryOnPending": "[AR] Turning on…",
-      "countHere": "[AR] {{count}} members listed in {{city}}",
-      "countTotal": "[AR] {{count}} members are listed",
+      "countHere": "عدد الأعضاء في {{city}}: {{count}}",
+      "countTotal": "عدد الأعضاء المدرجين: {{count}}",
       "signedOutBody": "[AR] Member profiles are only shown to signed-in members, never to visitors or search engines.",
-      "signedOutCta": "[AR] Sign in to view",
-      "noneInScope": "[AR] No members to suggest in {{city}} right now.",
-      "noneGlobal": "[AR] No members to suggest right now.",
-      "emptyBodyLink": "[AR] See where to go"
+      "signedOutCta": "سجّل الدخول للعرض",
+      "noneInScope": "لا يوجد أعضاء لاقتراحهم في {{city}} الآن.",
+      "noneGlobal": "لا يوجد أعضاء لاقتراحهم الآن.",
+      "emptyBodyLink": "اعرف أين تذهب"
     },
     "community": {
       "groups": "مجموعات محلية ومجموعات اهتمامات يمكنك الانضمام إليها",
       "feed": "ما ينشره المجتمع",
-      "members": "[AR] Browse everyone who is listed"
+      "members": "تصفّح كل الأعضاء المدرجين"
     },
     "tabs": {
       "friends": "الأصدقاء",
-      "dating": "[AR] Dating",
+      "dating": "المواعدة",
       "travel": "رفاق السفر",
-      "nearby": "[AR] Nearby"
+      "nearby": "بالقرب"
     },
     "empty": {
-      "nearby": "[AR] No one nearby right now. Check back later."
+      "nearby": "لا أحد بالقرب الآن. عُد لاحقًا."
     },
     "signals": {
-      "chemistryHigh": "[AR] High chemistry",
-      "chemistry": "[AR] Chemistry",
-      "mutual": "[AR] {{count}} mutual",
-      "events_one": "[AR] {{count}} event",
-      "events_other": "[AR] {{count}} events",
-      "groups_one": "[AR] {{count}} group",
-      "groups_other": "[AR] {{count}} groups"
+      "chemistryHigh": "انسجام كبير",
+      "chemistry": "انسجام",
+      "mutual": "مشترك: {{count}}",
+      "events_one": "فعالية واحدة",
+      "events_other": "{{count}} فعالية",
+      "groups_one": "مجموعة واحدة",
+      "groups_other": "{{count}} مجموعة",
+      "events_zero": "لا فعاليات",
+      "events_two": "فعاليتان",
+      "events_few": "{{count}} فعاليات",
+      "events_many": "{{count}} فعالية",
+      "groups_zero": "لا مجموعات",
+      "groups_two": "مجموعتان",
+      "groups_few": "{{count}} مجموعات",
+      "groups_many": "{{count}} مجموعة"
     },
     "interests": {
-      "title": "[AR] What are you into?",
+      "title": "ما الذي يعجبك؟",
       "blurb": "اختر بعضها. فهي تحدد الأماكن والفعاليات والأشخاص الذين نقترحهم.",
-      "blurbSignedOut": "[AR] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
-      "count": "[AR] {{count}} selected",
+      "blurbSignedOut": "سجّل الدخول واختر بعضها. تحدد ما نقترحه، وتساعد الأعضاء الذين بينكم قواسم مشتركة على العثور عليك.",
+      "count": "تم اختيار {{count}}",
       "signIn": "سجّل الدخول لاختيار الاهتمامات",
       "limit": "تم اختيار {{count}} من {{max}}",
       "atLimit": "لقد وصلت إلى الحد الأقصى. أزل أحدها لاختيار غيره.",

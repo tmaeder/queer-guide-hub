@@ -1060,8 +1060,8 @@
       "placesCount_other": "{{count}} lieux",
       "daysPlanned_one": "{{count}} jour planifié",
       "daysPlanned_other": "{{count}} jours planifiés",
-      "travelBuddies": "[FR] Let travellers heading to {{city}} find you",
-      "travelBuddiesNoCity": "[FR] Let other travellers on this trip find you",
+      "travelBuddies": "Laisse les autres personnes qui vont à {{city}} te trouver",
+      "travelBuddiesNoCity": "Laisse les autres personnes qui font ce voyage te trouver",
       "saveOfflineAria": "Enregistrer le voyage hors ligne",
       "savedOffline": "Enregistré pour une utilisation hors ligne",
       "savedOfflineDescription": "Ouvrez Aujourd’hui pour consulter votre itinéraire et vos réservations hors ligne.",
@@ -1963,8 +1963,8 @@
     },
     "inbox": {
       "openThread": "Vérifier dans le chat",
-      "forwardHint": "[FR] Forward Booking.com, Airbnb or airline confirmations to {{address}} — they appear in your Travel Inbox, ready to add to a trip. Or paste one here to add it straight to this trip.",
-      "forwardHintNoAddress": "[FR] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip.",
+      "forwardHint": "Transfère les confirmations de Booking.com, d’Airbnb ou des compagnies aériennes à {{address}}. Elles arrivent dans ta boîte de voyage, prêtes à être ajoutées à un voyage. Ou colle-en une ici pour l’ajouter directement à celui-ci.",
+      "forwardHintNoAddress": "Transfère tes confirmations de réservation à ton adresse queer.guide et elles arriveront dans ta boîte de voyage. Ou colle-en une ici pour l’ajouter directement à ce voyage.",
       "importConfirmation": "Importer une confirmation de réservation",
       "label": "Boîte de réservations",
       "title": "Boîte de réservations",
@@ -3087,10 +3087,10 @@
     "newArrival": "Nouveauté",
     "featured": "À la une",
     "reviews": "Avis",
-    "adultBadge": "[FR] 18+",
+    "adultBadge": "18+",
     "adBadge": "Pub",
     "outOfStock": "Épuisé",
-    "queerOwnedBadge": "[FR] Queer-owned",
+    "queerOwnedBadge": "Tenu par des queers",
     "showAdultMakerListings": "Afficher les annonces pour adultes (18+)",
     "noBrandListings": "Aucune annonce n’est visible avec vos paramètres actuels.",
     "sort": {
@@ -5718,11 +5718,11 @@
       "turnOff": "Désactiver"
     },
     "forwarding": {
-      "title": "[FR] Your queer.guide email",
-      "description": "[FR] Mail sent to your address appears in your inbox. Forward booking confirmations (Booking.com, Airbnb, Lufthansa and more) and they also show up as trip cards awaiting your approval.",
-      "copy": "[FR] Copy address",
-      "openInbox": "[FR] Open inbox",
-      "claimFirst": "[FR] Choose a username above to activate your address."
+      "title": "Ton adresse e-mail queer.guide",
+      "description": "Les e-mails envoyés à ton adresse arrivent dans ta boîte. Transfère tes confirmations de réservation (Booking.com, Airbnb, Lufthansa et d’autres) : elles apparaissent aussi comme cartes de voyage à valider.",
+      "copy": "Copier l’adresse",
+      "openInbox": "Ouvrir la boîte",
+      "claimFirst": "Choisis un nom d’utilisateur ci-dessus pour activer ton adresse."
     },
     "title": "Paramètres",
     "viewProfile": "Voir ton profil",
@@ -6980,7 +6980,7 @@
       "clearAll": "Tout effacer",
       "within": "Dans un rayon de {{km}} km",
       "accessible": "Accessible",
-      "queerOwned": "[FR] Queer-owned",
+      "queerOwned": "Tenu par des queers",
       "tags_one": "{{count}} tag",
       "tags_other": "{{count}} tags"
     },
@@ -8151,7 +8151,7 @@
     "groupMembers": "{{count}} membres",
     "titleCity": "Rencontrer des gens à {{city}}",
     "fullGuide": "Guide complet de {{city}}",
-    "lede": "[FR] The spaces, groups and events where queer people actually gather — plus the members, travel buddies and dates you can find here.",
+    "lede": "Les lieux, groupes et événements où les personnes queer se retrouvent vraiment, ainsi que les membres, compagnons de voyage et rencontres que tu peux trouver ici.",
     "safetyBody": "[FR] Meeting strangers carries different risk in different countries. Check the legal position for where you are before you arrange to meet someone.",
     "safetyCta": "[FR] LGBTQ+ rights by country",
     "sections": {
@@ -8167,8 +8167,8 @@
       "whatsOnKicker": "Se voir sur place vaut mieux que s’écrire",
       "regulars": "Bars et cafés",
       "regularsKicker": "Là où l’on prend ses habitudes",
-      "members": "[FR] Members",
-      "membersKicker": "[FR] People you can message directly",
+      "members": "Membres",
+      "membersKicker": "Des personnes à qui tu peux écrire directement",
       "safety": "[FR] Before you go",
       "elsewhere": "Ailleurs",
       "elsewhereKicker": "Les villes où la scène est la plus riche",
@@ -8179,62 +8179,62 @@
       "village": "Quartier queer"
     },
     "rail": {
-      "title": "[FR] Members to meet",
-      "titleCity": "[FR] Members in {{city}}",
-      "seeAll": "[FR] See all"
+      "title": "Membres à rencontrer",
+      "titleCity": "Membres à {{city}}",
+      "seeAll": "Tout voir"
     },
     "card": {
       "member": "Membre",
-      "match": "[FR] {{score}}% match",
+      "match": "{{score}} % d’affinité",
       "dating": "Rencontres",
       "youShare": "En commun :",
       "youShareMore": "+{{count}}"
     },
     "members": {
-      "emptyTitle": "[FR] No members are listed here yet",
-      "emptyBody": "[FR] Member profiles are new. Community spaces, groups and events are where people are meeting in the meantime.",
-      "emptyCtaAnon": "[FR] Create a profile",
-      "emptyCtaMember": "[FR] Set up your profile",
+      "emptyTitle": "Aucun membre ici pour le moment",
+      "emptyBody": "Les profils de membres sont récents. En attendant, on se retrouve dans les lieux communautaires, les groupes et les événements.",
+      "emptyCtaAnon": "Créer un profil",
+      "emptyCtaMember": "Compléter ton profil",
       "discoveryOffTitle": "[FR] You are not discoverable yet",
       "discoveryOffBody": "[FR] Discovery is off by default, so you are hidden — and so is everyone else who has left it off. Turn it on to appear to other members, and to see the {{count}} who are listed.",
       "discoveryOffCta": "[FR] Turn on discovery",
       "discoveryOnPending": "[FR] Turning on…",
-      "countHere": "[FR] {{count}} members listed in {{city}}",
-      "countTotal": "[FR] {{count}} members are listed",
+      "countHere": "Membres à {{city}} : {{count}}",
+      "countTotal": "Membres répertoriés : {{count}}",
       "signedOutBody": "[FR] Member profiles are only shown to signed-in members, never to visitors or search engines.",
-      "signedOutCta": "[FR] Sign in to view",
-      "noneInScope": "[FR] No members to suggest in {{city}} right now.",
-      "noneGlobal": "[FR] No members to suggest right now.",
-      "emptyBodyLink": "[FR] See where to go"
+      "signedOutCta": "Se connecter pour voir",
+      "noneInScope": "Aucun membre à suggérer à {{city}} pour le moment.",
+      "noneGlobal": "Aucun membre à suggérer pour le moment.",
+      "emptyBodyLink": "Voir où aller"
     },
     "community": {
       "groups": "Des groupes locaux ou thématiques à rejoindre",
       "feed": "Ce que publie la communauté",
-      "members": "[FR] Browse everyone who is listed"
+      "members": "Voir tous les membres répertoriés"
     },
     "tabs": {
       "friends": "Ami·es",
-      "dating": "[FR] Dating",
+      "dating": "Rencontres",
       "travel": "Compagnie de voyage",
-      "nearby": "[FR] Nearby"
+      "nearby": "À proximité"
     },
     "empty": {
-      "nearby": "[FR] No one nearby right now. Check back later."
+      "nearby": "Personne à proximité pour le moment. Reviens plus tard."
     },
     "signals": {
-      "chemistryHigh": "[FR] High chemistry",
-      "chemistry": "[FR] Chemistry",
-      "mutual": "[FR] {{count}} mutual",
-      "events_one": "[FR] {{count}} event",
-      "events_other": "[FR] {{count}} events",
-      "groups_one": "[FR] {{count}} group",
-      "groups_other": "[FR] {{count}} groups"
+      "chemistryHigh": "Forte affinité",
+      "chemistry": "Affinité",
+      "mutual": "{{count}} en commun",
+      "events_one": "{{count}} événement",
+      "events_other": "{{count}} événements",
+      "groups_one": "{{count}} groupe",
+      "groups_other": "{{count}} groupes"
     },
     "interests": {
-      "title": "[FR] What are you into?",
+      "title": "Qu’est-ce que tu aimes ?",
       "blurb": "Choisis-en quelques-uns. Ils orientent les lieux, événements et personnes que nous suggérons.",
-      "blurbSignedOut": "[FR] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
-      "count": "[FR] {{count}} selected",
+      "blurbSignedOut": "Connecte-toi et choisis-en quelques-uns. Ils orientent nos suggestions et aident les membres ayant des points communs avec toi à te trouver.",
+      "count": "Sélection : {{count}}",
       "signIn": "Connectez-vous pour choisir vos centres d’intérêt",
       "limit": "{{count}} sur {{max}} choisis",
       "atLimit": "La limite est atteinte. Retirez-en un pour en choisir un autre.",
