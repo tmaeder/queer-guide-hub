@@ -813,7 +813,7 @@ const JUNK_P31 =
 // Event trees list award winners and festival jurors as people; being in one
 // is no evidence of an LGBTQ connection, so people come only from activist trees.
 const PERSON_NEVER_VIA =
-  /^(Catégorie:Événement LGBT|Catégorie:Marche des fiertés|Catégorie:Festival (de cinéma )?LGBT|Kategorie:LGBT-Veranstaltung|Categoría:(Eventos|Orgullo|Festivales de cine) LGBT)$/;
+  /^(Catégorie:Événement LGBT|Catégorie:Marche des fiertés|Catégorie:Festival (de cinéma )?LGBT|Kategorie:LGBT-Veranstaltung|Categoría:(Eventos|Orgullo|Festivales de cine) LGBT|Categoria:(Eventi LGBT|Festival cinematografici LGBT))$/;
 
 /** Hand-read: concepts, single editions, awards, chains and buildings. */
 const NOT_ROUTED = new Set([
