@@ -644,7 +644,6 @@ export default function AdminGeography() {
     <div className="flex flex-col gap-6">
       <AdminArchetypeHeader
         title="Geography"
-        routeLine={null}
         actions={
           <Button onClick={() => change('create', 'country')}>
             <Plus size={16} className="mr-2" />

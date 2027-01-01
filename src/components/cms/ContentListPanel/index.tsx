@@ -14,7 +14,6 @@ import { AdminToolsPopover } from '@/components/admin/primitives/AdminToolsPopov
 import { ContentEntityTabs } from '@/components/admin/ContentEntityTabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 
 import { ContentListTable } from './ContentListTable';
 import { StatusLegend } from './StatusLegend';
@@ -435,23 +434,11 @@ function ContentListPanelBody(props: ContentListPanelProps) {
       {!props.hideHeader && (
         <AdminArchetypeHeader
           marker={c.config && <ContentBullet id={c.config.id} size={38} icon={c.config.icon} />}
-          title={
-            <span className="flex flex-wrap items-center gap-4">
-              {c.config ? c.config.label.plural : 'All Content'}
-              {/* The record count sits with the title, not in a countLine slot:
-              AdminArchetypeHeader has no such slot (that is AdminIndexFrame's,
-              and adopting the full body contract here would mean restructuring
-              five view modes in a layout diff). */}
-              {!c.loading && !c.countLoading && !c.loadError && (
-                <Badge
-                  variant="secondary"
-                  className="min-h-6 font-sans text-xs font-semibold tabular-nums"
-                >
-                  {c.totalCount.toLocaleString()}
-                  {!c.config && ' loaded · up to 100 per type'}
-                </Badge>
-              )}
-            </span>
+          title={c.config ? c.config.label.plural : 'All Content'}
+          count={
+            !c.loading && !c.countLoading && !c.loadError
+              ? c.totalCount.toLocaleString() + (c.config ? '' : ' loaded · up to 100 per type')
+              : undefined
           }
           actions={
             <>
