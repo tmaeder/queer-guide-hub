@@ -1,10 +1,8 @@
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Badge } from '@/components/ui/badge';
-import { COMMUNITY_OWNED_OPTIONS } from './marketplaceFilterOptions';
+import { isOwnershipTag, useMarketplaceLabels } from './useMarketplaceLabels';
 import { BrandMark } from './BrandMark';
 import type { DirectoryBrand } from '@/hooks/useMarketplaceBrands';
-
-const OWNERSHIP_LABEL = new Map(COMMUNITY_OWNED_OPTIONS.map((o) => [o.value, o.label]));
 
 /**
  * One maker in the gallery's ADULT section — the mark, not a photograph.
@@ -32,7 +30,8 @@ const OWNERSHIP_LABEL = new Map(COMMUNITY_OWNED_OPTIONS.map((o) => [o.value, o.l
  * load-bearing — the global `li a` rule would otherwise collapse the overlay.
  */
 export function BrandMarkTile({ brand }: { brand: DirectoryBrand }) {
-  const tags = (brand.ownership_tags ?? []).filter((t) => OWNERSHIP_LABEL.has(t));
+  const labels = useMarketplaceLabels();
+  const tags = (brand.ownership_tags ?? []).filter(isOwnershipTag);
   const count = brand.product_count ?? 0;
 
   return (
@@ -51,7 +50,7 @@ export function BrandMarkTile({ brand }: { brand: DirectoryBrand }) {
         <div className="min-w-0 flex-1">
           <p className="truncate text-15 font-bold leading-tight">{brand.display_name}</p>
           <p className="mt-0.5 text-2xs uppercase tracking-label tabular-nums text-muted-foreground">
-            {count.toLocaleString()} listing{count !== 1 ? 's' : ''}
+            {labels.listingCount(count)}
           </p>
         </div>
       </div>
@@ -60,7 +59,7 @@ export function BrandMarkTile({ brand }: { brand: DirectoryBrand }) {
         <div className="flex flex-wrap gap-1.5 px-4 pb-4">
           {tags.map((t) => (
             <Badge key={t} variant="soft">
-              {OWNERSHIP_LABEL.get(t)}
+              {labels.ownership(t)}
             </Badge>
           ))}
         </div>

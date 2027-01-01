@@ -1,10 +1,12 @@
 import { useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ArrowRight } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Image } from '@/components/ui/Image';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { MarketplaceCard } from './MarketplaceCard';
 import { BrandMark } from './BrandMark';
+import { isOwnershipTag, useMarketplaceLabels } from './useMarketplaceLabels';
 import { useCuratedIds } from './useCuratedIds';
 import {
   useBrandTopListings,
@@ -13,15 +15,6 @@ import {
 } from '@/hooks/useMarketplaceBrands';
 import { useEntityImageAssets } from '@/hooks/useEntityImageAssets';
 import { useAuth } from '@/hooks/useAuth';
-
-const OWNERSHIP_LABELS: Record<string, string> = {
-  queer_owned: 'Queer-owned',
-  trans_owned: 'Trans-owned',
-  bipoc_owned: 'BIPOC-owned',
-  women_owned: 'Women-owned',
-  disabled_owned: 'Disabled-owned',
-  nonprofit: 'Non-profit',
-};
 
 /** Days since the epoch: the featured brand changes daily, not per render. */
 const dayIndex = (date: Date) => Math.floor(date.getTime() / 86_400_000);
@@ -32,6 +25,8 @@ const dayIndex = (date: Date) => Math.floor(date.getTime() / 86_400_000);
  * the spotlight pool; hides when the pool is empty.
  */
 export function BrandSpotlight() {
+  const { t: tr } = useTranslation();
+  const labels = useMarketplaceLabels();
   const { user } = useAuth();
   const { data: pool = [] } = useSpotlightBrands(30);
   const brand = pool.length > 0 ? pool[dayIndex(new Date()) % pool.length] : null;
@@ -49,7 +44,7 @@ export function BrandSpotlight() {
 
   if (!brand || listings.length === 0) return null;
 
-  const ownership = (brand.ownership_tags ?? []).filter((t) => OWNERSHIP_LABELS[t]);
+  const ownership = (brand.ownership_tags ?? []).filter(isOwnershipTag);
   // Overview surfaces may only show a listing's approved asset, never a raw
   // merchant image, so a product without one is left out of the strip.
   const strip = top.slice(3).flatMap((l) => {
@@ -66,7 +61,7 @@ export function BrandSpotlight() {
         <div className="flex flex-col justify-between gap-8 rounded-panel bg-card p-8 shadow-soft lg:col-span-4">
           <div className="flex flex-col gap-4">
             <p className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
-              Brand spotlight
+              {tr('marketplace.brandSpotlight', 'Brand spotlight')}
             </p>
             <div className="flex items-center gap-4">
               <BrandMark
@@ -85,8 +80,7 @@ export function BrandSpotlight() {
                   {brand.display_name}
                 </h2>
                 <p className="text-13 text-muted-foreground">
-                  {brand.product_count.toLocaleString()} listing
-                  {brand.product_count !== 1 ? 's' : ''}
+                  {labels.listingCount(brand.product_count)}
                 </p>
               </div>
             </div>
@@ -94,7 +88,7 @@ export function BrandSpotlight() {
               <div className="flex flex-wrap gap-1.5">
                 {ownership.map((t) => (
                   <Badge key={t} variant="soft">
-                    {OWNERSHIP_LABELS[t]}
+                    {labels.ownership(t)}
                   </Badge>
                 ))}
               </div>
@@ -103,7 +97,12 @@ export function BrandSpotlight() {
               <p className="text-15 leading-relaxed text-muted-foreground line-clamp-4">{story}</p>
             )}
             {strip.length > 0 && (
-              <ul aria-label={`More from ${brand.display_name}`} className="grid grid-cols-4 gap-2">
+              <ul
+                aria-label={tr('marketplace.moreFromSeller', 'More from {{name}}', {
+                  name: brand.display_name,
+                })}
+                className="grid grid-cols-4 gap-2"
+              >
                 {strip.map(({ listing: l, asset }) => (
                   <li key={l.id}>
                     <LocalizedLink
@@ -129,7 +128,9 @@ export function BrandSpotlight() {
           </div>
           <LocalizedLink
             to={`/marketplace/brands/${brand.slug}`}
-            aria-label={`Visit ${brand.display_name}`}
+            aria-label={tr('marketplace.visitBrand', 'Visit {{name}}', {
+              name: brand.display_name,
+            })}
             className="no-underline inline-flex size-11 items-center justify-center self-start rounded-element bg-foreground text-background hover:opacity-90"
           >
             <ArrowRight size={18} aria-hidden className="rtl:rotate-180" />

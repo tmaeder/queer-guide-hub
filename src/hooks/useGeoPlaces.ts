@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { untypedFrom } from '@/integrations/supabase/untyped';
 import { cityCodesFromRow } from '@/lib/cityCodes';
 
 // ── Shared row shapes ──────────────────────────────────────────────────────────
@@ -170,6 +171,32 @@ export function usePlaceDetail(slug: string | undefined) {
         .maybeSingle();
       if (error) throw error;
       return data ? unwrapProfile<PlaceDetailRow>(data as Record<string, unknown>) : null;
+    },
+  });
+}
+
+export interface LandmarkPerson {
+  id: string;
+  name: string;
+  slug: string;
+}
+
+/** The people a memorial remembers. Only public, non-merged personalities. */
+export function useLandmarkPersonalities(placeId: string | undefined) {
+  return useQuery({
+    queryKey: ['landmark-personalities', placeId],
+    enabled: !!placeId,
+    queryFn: async (): Promise<LandmarkPerson[]> => {
+      const { data, error } = await untypedFrom('landmark_personalities')
+        .select('personalities!inner(id, name, slug, visibility, duplicate_of_id)')
+        .eq('place_id', placeId!)
+        .eq('personalities.visibility', 'public')
+        .is('personalities.duplicate_of_id', null);
+      if (error) throw error;
+      return ((data ?? []) as unknown as Array<{ personalities: LandmarkPerson }>)
+        .map((r) => r.personalities)
+        .filter((p) => p?.slug)
+        .map(({ id, name, slug }) => ({ id, name, slug }));
     },
   });
 }

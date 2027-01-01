@@ -1,10 +1,8 @@
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Badge } from '@/components/ui/badge';
-import { COMMUNITY_OWNED_OPTIONS } from './marketplaceFilterOptions';
+import { isOwnershipTag, useMarketplaceLabels } from './useMarketplaceLabels';
 import { BrandMark } from './BrandMark';
 import type { DirectoryBrand } from '@/hooks/useMarketplaceBrands';
-
-const OWNERSHIP_LABEL = new Map(COMMUNITY_OWNED_OPTIONS.map((o) => [o.value, o.label]));
 
 /**
  * One maker in the directory's long tail — a ruled index row, not a card.
@@ -33,7 +31,8 @@ const OWNERSHIP_LABEL = new Map(COMMUNITY_OWNED_OPTIONS.map((o) => [o.value, o.l
  * `position: relative` and collapses it to nothing.
  */
 export function BrandIndexRow({ brand }: { brand: DirectoryBrand }) {
-  const tags = (brand.ownership_tags ?? []).filter((t) => OWNERSHIP_LABEL.has(t));
+  const labels = useMarketplaceLabels();
+  const tags = (brand.ownership_tags ?? []).filter(isOwnershipTag);
   const count = brand.product_count ?? 0;
 
   return (
@@ -55,17 +54,17 @@ export function BrandIndexRow({ brand }: { brand: DirectoryBrand }) {
         <span className="hidden shrink-0 flex-wrap gap-1.5 sm:flex">
           {tags.map((t) => (
             <Badge key={t} variant="soft">
-              {OWNERSHIP_LABEL.get(t)}
+              {labels.ownership(t)}
             </Badge>
           ))}
         </span>
       )}
 
       <span className="shrink-0 rounded-badge bg-muted px-2 py-0.5 text-xs font-bold tabular-nums text-muted-foreground">
-        {count.toLocaleString()}
+        <span aria-hidden="true">{count.toLocaleString()}</span>
         {/* The column header is implied by alignment, which a screen reader
             cannot see — so each figure carries its own unit. */}
-        <span className="sr-only"> listings</span>
+        <span className="sr-only">{labels.listingCount(count)}</span>
       </span>
 
       <LocalizedLink

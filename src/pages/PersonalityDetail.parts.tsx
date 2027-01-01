@@ -444,13 +444,47 @@ export function PersonalityHero({
 
 function RelatedContent({ personality }: { personality: Personality }) {
   const { t, i18n } = useTranslation();
-  const { news, events, loading } = usePersonalityRelated(personality.id);
+  const { news, events, memorials, loading } = usePersonalityRelated(personality.id);
 
   if (loading) return null;
-  if (news.length === 0 && events.length === 0) return null;
+  if (news.length === 0 && events.length === 0 && memorials.length === 0) return null;
 
   return (
     <>
+      {memorials.length > 0 && (
+        <Card>
+          <CardHeader className="knowledge-card-header">
+            <CardTitle as="h2">{t('pages.personalities.detail.memorials', 'Memorials')}</CardTitle>
+          </CardHeader>
+          <CardContent className="knowledge-card-content">
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {memorials.map((m) => (
+                <li key={m.id}>
+                  <LocalizedLink
+                    to={`/place/${m.slug}`}
+                    className="card-lift-sm flex items-center gap-4 bg-card p-2 text-inherit no-underline rounded-container shadow-soft"
+                  >
+                    {m.image_url && (
+                      <img
+                        src={m.image_url}
+                        srcSet={buildCfSrcSet(m.image_url, [56, 112, 168])}
+                        sizes="56px"
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        onError={(event) => event.currentTarget.removeAttribute('srcset')}
+                        className="h-14 w-14 shrink-0 bg-muted object-cover"
+                      />
+                    )}
+                    <p className="line-clamp-2 min-w-0 flex-1 text-13 font-bold">{m.name}</p>
+                  </LocalizedLink>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+
       {news.length > 0 && (
         <Card>
           <CardHeader className="knowledge-card-header">
