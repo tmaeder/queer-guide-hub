@@ -44,6 +44,37 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  vetting: 'b1b4e524f98c1e84e09f9a3f30e91a3686eafd3232da85b2a56aabe5028bbb00',
+  'reproductive-system': '13c8fd89a30f6441ecbb0461efd85e32071a29f97542006e4fc243a143275f2c',
+  'cuddle-party': '8396ab526fb246a8a0f858d7e1c0a606ff19a2e9a1058ac0f348f7b60313d329',
+  'covert-contract': '71250aa23590856e6e71821f3da273fddbdcecb4422c6ccdf6f04bcab7e3211e',
+  'intersex-health': 'b775df1cd91597998617300700fb4a085c6de63a14dddd4494ab80a409c9889e',
+  'cross-dresser': '61f6aae5d547a50d6018e4905ddf65c3f8d995df73cc6f66dad1dd8dd9b83815',
+  tomboy: 'a12589a5abe554bf2af0bba5b1a78c47290d7cb41ef1d59c3179d5fecb699b9b',
+  'nerve-compression': '180434863db77649c227eee30e094301d99d68a89d286eb3b9f8cfc673b8e681',
+  'little-spoon': 'de9ad33a910f3f03d144959894994aec40e8f6f74072a43188f65356368ef372',
+  'big-spoon': '6ca06a2da6f574a08e8cd0026201e649fe3f3ad0f819180948777aa23a02ac6c',
+  madame: 'f819743605996430d963160794d721ff9c9be422baae5f501debdcdc29761ee7',
+  pharaoh: 'aa3c4bc78a56d30eafdbe85ee583326564e93a2c7d8757f490fbed4b8edf3438',
+  apprentice: 'e31e6a749e2388956b13df2ca23f04b50e36dc8df9953e9d31de6c8046149c25',
+  'pillow-prince': '8d9b369843ed292ed51a2f519021071112bb7f77d08072906214a8218be26244',
+  guardian: '1100419c74c88cd0ad6b2fd12b34ef392a00f8602b68241143f35a912eb6b704',
+  archangel: '3c59754b120404e48ce11aeb572427c103a4889dae5627b86c45c3a02561e974',
+  cyborg: '5bb7956437ef8b818e254314ee6771bb4859827ca6d05c24894ad2df6a9c987f',
+  genie: 'f0772d7800ef7c40fa0c94e7783364ef130fb2ef7923be38a302c8c984dc41c5',
+  crafter: '3b22dfe949fc3f3da0522fabac055a41a07bf04c4bbc085d7b835325c2af2856',
+  honorifics: '36ea7c5273b2c9f3849ff52c49d62a6a46e3bade804b70ce50de07e2a720ae49',
+  multitool: 'b20f6f060f2e2a4e3e3ea031999f2a656208cbf891b01b875dd90c7a62b46257',
+  commander: '0d7819ee37dfca1a01921270e8757c85ee9daaa49a30cbfae8dfbd54d60b5a71',
+  milkmaid: '835b961010a99e3bb651e8f7e88eae6194d658ec017fe3e25e5e5635c0b02280',
+  huntress: '4979203e9ee09878b49e89456e0c4b5c25445f5f2967b4120e2512b133fd9ee8',
+  rigger: '0b169ef2475d7483ab8fb900855cc118b01f8b9077ffe97d57cffee1cc85d275',
+  'squeaky-toy': 'e2d234e859c524dd652396f7b7a4f9b853f7273a306889e8d80f4ab608e5493e',
+  majordomo: '68f70326ab25071ea07ec842a77d69bd843520e2f96c07b243073668692fb71a',
+  cupcake: 'b6e4e04c8a655d9c26ec64c77a85094aaa609cc12cbb2cc50c68aa932fb34ccf',
+  girlboss: '961b94fd2e46efec5551f0ad0b42aad7af0e7764f09cc0587c89bc5d05956186',
+  cryptid: 'e4551835cf2ab263852e3875feed0d8ad357426aa9c1c40d69c70e6e0ab3ee91',
+  poppet: '8dff58d19b79bf37a57e44b3a923ceb377c88425723019da88b10a48bc762e21',
   'estrogen-vaginal-cream': 'bdc88343817b4b45df010b7234418572abe431fe471d4d7eade54d9d5da33015',
   orchiectomy: '1cd86cf0372e23219ff66476691fa4738097aacca003e35b229b40dd4291008b',
   'testicular-health-and-care': '80d8cb11c9f14b5b37f95dbf5db9ab8fd456049efaf4e15ddd4fcdddacd8194b',
@@ -756,7 +787,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 193 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 224 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
