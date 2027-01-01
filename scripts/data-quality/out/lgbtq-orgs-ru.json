@@ -1,0 +1,3131 @@
+{
+  "generatedAt": "2027-01-01T18:16:45.855Z",
+  "roots": [
+    "Категория:ЛГБТ-организации"
+  ],
+  "maxDepth": 5,
+  "categoriesVisited": 17,
+  "distinctArticles": 91,
+  "rootCounts": {
+    "Категория:ЛГБТ-организации": 91
+  },
+  "records": [
+    {
+      "title": "Альянсы геев и гетеросексуалов",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2631766",
+      "wikidataLabel": "Gender-Sexuality alliance",
+      "enwikiTitle": "Gay–straight alliance",
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+1988-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Ладлад",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6469753",
+      "wikidataLabel": "Ladlad",
+      "enwikiTitle": "Ladlad",
+      "p31": [
+        "Q7278",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "political party",
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+2003-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Лига геев Литвы",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "categoryCountries": [],
+      "qid": "Q11761934",
+      "wikidataLabel": "Lithuanian Gay League",
+      "enwikiTitle": "Lithuanian Gay League",
+      "p31": [
+        "Q43229",
+        "Q6458277",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "organization",
+        "LGBTQ+ rights organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q37"
+      ],
+      "p17Labels": [
+        "Lithuania"
+      ],
+      "p856": [
+        "http://www.lgl.lt/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Asocijacija Spektra",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "categoryCountries": [],
+      "qid": "Q106246204",
+      "wikidataLabel": "Asocijacija Spektra",
+      "enwikiTitle": "Asocijacija Spektra",
+      "p31": [
+        "Q43229",
+        "Q6457915"
+      ],
+      "p31Labels": [
+        "organization",
+        "LGBT organizations"
+      ],
+      "p17": [
+        "Q236"
+      ],
+      "p17Labels": [
+        "Montenegro"
+      ],
+      "p856": [
+        "https://asocijacijaspektra.org"
+      ],
+      "p571": [
+        "+2017-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Axel Hotels",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4034646",
+      "wikidataLabel": "Axel Hotels",
+      "enwikiTitle": "Axel Hotels",
+      "p31": [
+        "Q1631129"
+      ],
+      "p31Labels": [
+        "hotel chain"
+      ],
+      "p17": [
+        "Q29"
+      ],
+      "p17Labels": [
+        "Spain"
+      ],
+      "p856": [
+        "https://www.axelhotels.com/"
+      ],
+      "p571": [
+        "+2003-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Equaldex",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "categoryCountries": [],
+      "qid": "Q27055604",
+      "wikidataLabel": "Equaldex",
+      "enwikiTitle": "Equaldex",
+      "p31": [
+        "Q593744"
+      ],
+      "p31Labels": [
+        "knowledge base"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://equaldex.com"
+      ],
+      "p571": [
+        "+2009-12-04T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "European Lesbian* Conference",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "categoryCountries": [],
+      "qid": "Q54889408",
+      "wikidataLabel": "European Lesbian* Conference",
+      "enwikiTitle": "European Lesbian* Conference",
+      "p31": [
+        "Q2495862",
+        "Q84433816"
+      ],
+      "p31Labels": [
+        "congress",
+        "lesbian organization"
+      ],
+      "p17": [
+        "Q40"
+      ],
+      "p17Labels": [
+        "Austria"
+      ],
+      "p856": [
+        "https://europeanlesbianconference.org/"
+      ],
+      "p571": [
+        "+2017-02-02T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Lambda Legal",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1643587",
+      "wikidataLabel": "Lambda Legal",
+      "enwikiTitle": "Lambda Legal",
+      "p31": [
+        "Q6458277",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://lambdalegal.org/",
+        "https://www.lambdalegal.org/"
+      ],
+      "p571": [
+        "+1971-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Всемирная лига сексуальных реформ",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Международные ЛГБТ-организации"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4127355",
+      "wikidataLabel": "World League for Sexual Reform",
+      "enwikiTitle": "World League for Sexual Reform",
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+1928-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Всемирная профессиональная ассоциация по здоровью трансгендерных людей",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Международные ЛГБТ-организации"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2290184",
+      "wikidataLabel": "World Professional Association for Transgender Health",
+      "enwikiTitle": "World Professional Association for Transgender Health",
+      "p31": [
+        "Q1391517",
+        "Q16519632",
+        "Q125888609"
+      ],
+      "p31Labels": [
+        "trade association",
+        "scientific organization",
+        "transgender organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://www.wpath.org/"
+      ],
+      "p571": [
+        "+1979-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Harry Benjamin International Gender Dysphoria Association\",\"language\":\"en\"}",
+        "{\"text\":\"World Professional Association for Transgender Health\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "Радикальные феи",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Международные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:Религиозные ЛГБТ-организации"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2162206",
+      "wikidataLabel": "Radical Faeries",
+      "enwikiTitle": "Radical Faeries",
+      "p31": [
+        "Q2738074",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "political movement",
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+1979-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Сёстры бесконечной снисходительности",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Международные ЛГБТ-организации"
+      ],
+      "categoryCountries": [],
+      "qid": "Q510913",
+      "wikidataLabel": "Sisters of Perpetual Indulgence",
+      "enwikiTitle": "Sisters of Perpetual Indulgence",
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://www.thesisters.org/"
+      ],
+      "p571": [
+        "+1979-04-15T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Фонд Аль-Фатиха",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Международные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:Религиозные ЛГБТ-организации"
+      ],
+      "categoryCountries": [],
+      "qid": "Q379246",
+      "wikidataLabel": "Al-Fatiha Foundation",
+      "enwikiTitle": "Al-Fatiha Foundation",
+      "p31": [
+        "Q163740",
+        "Q6458277",
+        "Q110706912"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ rights organization",
+        "Islamic organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.al-fatiha.org/"
+      ],
+      "p571": [
+        "+1997-11-00T00:00:00Z"
+      ],
+      "p576": [
+        "+2011-00-00T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Фонд Гиршфельда — Эдди",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Международные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Германии"
+      ],
+      "categoryCountries": [],
+      "qid": "Q701161",
+      "wikidataLabel": "Hirschfeld Eddy Foundation",
+      "enwikiTitle": "Hirschfeld Eddy Foundation",
+      "p31": [
+        "Q1666019",
+        "Q157031",
+        "Q64606659",
+        "Q113805953"
+      ],
+      "p31Labels": [
+        "pressure group",
+        "foundation",
+        "LGBTQ+ organization",
+        "charitable corporation"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.hirschfeld-eddy-stiftung.de/"
+      ],
+      "p571": [
+        "+2007-06-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Hirschfeld-Eddy-Stiftung, Stiftung für die Menschenrechte von Lesben, Schwulen, Bisexuellen und Transgender\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "PFLAG",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Международные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2706440",
+      "wikidataLabel": "PFLAG",
+      "enwikiTitle": "PFLAG",
+      "p31": [
+        "Q163740",
+        "Q3117735",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "support group",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.PFLAG.org/"
+      ],
+      "p571": [
+        "+1973-03-11T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Planting Peace",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Международные ЛГБТ-организации"
+      ],
+      "categoryCountries": [],
+      "qid": "Q16967191",
+      "wikidataLabel": "Planting Peace",
+      "enwikiTitle": "Planting Peace",
+      "p31": [
+        "Q163740"
+      ],
+      "p31Labels": [
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.plantingpeace.org"
+      ],
+      "p571": [
+        "+2004-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Агуда (ЛГБТ-организация)",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Израиля"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2912158",
+      "wikidataLabel": "The Aguda",
+      "enwikiTitle": "The Aguda",
+      "p31": [
+        "Q163740",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q801"
+      ],
+      "p17Labels": [
+        "Israel"
+      ],
+      "p856": [
+        "https://www.lgbt.org.il/"
+      ],
+      "p571": [
+        "+1975-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"האגודה למען הלהט״ב בישראל‎\",\"language\":\"he\"}"
+      ]
+    },
+    {
+      "title": "Альянс гей-активистов",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q30501",
+      "wikidataLabel": "Gay Activists Alliance",
+      "enwikiTitle": "Gay Activists Alliance",
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [
+        "+1969-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Gay Activists Alliance\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "Альянс гетеросексуалов и ЛГБТ за равноправие",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации России"
+      ],
+      "categoryCountries": [],
+      "qid": "Q16488226",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740"
+      ],
+      "p31Labels": [
+        "nonprofit organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+2012-05-18T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Весна (молодёжное движение)",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации"
+      ],
+      "categoryCountries": [],
+      "qid": "Q111784847",
+      "wikidataLabel": "Vesna",
+      "enwikiTitle": "Vesna (Russia)",
+      "p31": [
+        "Q7278"
+      ],
+      "p31Labels": [
+        "political party"
+      ],
+      "p17": [
+        "Q159"
+      ],
+      "p17Labels": [
+        "Russia"
+      ],
+      "p856": [
+        "http://spb-vesna.ru/"
+      ],
+      "p571": [
+        "+2013-02-03T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Выход (организация)",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации России"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4129888",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740"
+      ],
+      "p31Labels": [
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q159"
+      ],
+      "p17Labels": [
+        "Russia"
+      ],
+      "p856": [
+        "http://comingoutspb.com/"
+      ],
+      "p571": [
+        "+2008-04-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Гей-Форум Украины",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4134777",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740"
+      ],
+      "p31Labels": [
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q212"
+      ],
+      "p17Labels": [
+        "Ukraine"
+      ],
+      "p856": [
+        "http://www.gay-forum.org.ua/"
+      ],
+      "p571": [
+        "+2004-09-22T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "ГендерДок-М",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Молдовы"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4135205",
+      "wikidataLabel": "GENDERDOC-M",
+      "enwikiTitle": "GenderDoc-M",
+      "p31": [
+        "Q163740",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q217"
+      ],
+      "p17Labels": [
+        "Moldova"
+      ],
+      "p856": [
+        "https://gdm.md"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Дочери Билитис",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1145872",
+      "wikidataLabel": "Daughters of Bilitis",
+      "enwikiTitle": "Daughters of Bilitis",
+      "p31": [
+        "Q84433816"
+      ],
+      "p31Labels": [
+        "lesbian organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [
+        "+1955-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Другой взгляд (организация)",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации России"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4168680",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740"
+      ],
+      "p31Labels": [
+        "nonprofit organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Кампания за права человека",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1253380",
+      "wikidataLabel": "Human Rights Campaign",
+      "enwikiTitle": "Human Rights Campaign",
+      "p31": [
+        "Q6458277",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.hrc.org/",
+        "https://linkin.bio/humanrightscampaign"
+      ],
+      "p571": [
+        "+1980-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Матташинское общество",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1637438",
+      "wikidataLabel": "Mattachine Society",
+      "enwikiTitle": "Mattachine Society",
+      "p31": [
+        "Q431603",
+        "Q64606659",
+        "Q61766601"
+      ],
+      "p31Labels": [
+        "advocacy group",
+        "LGBTQ+ organization",
+        "men's organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [
+        "+1950-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Международная ассоциация лесбиянок, геев, бисексуалов, транс- и интерсекс-людей",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации"
+      ],
+      "categoryCountries": [],
+      "qid": "Q691715",
+      "wikidataLabel": "International Lesbian, Gay, Bisexual, Trans and Intersex Association",
+      "enwikiTitle": "International Lesbian, Gay, Bisexual, Trans and Intersex Association",
+      "p31": [
+        "Q163740",
+        "Q1156831",
+        "Q64606659",
+        "Q79913",
+        "Q137126043"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "umbrella organization",
+        "LGBTQ+ organization",
+        "non-governmental organization",
+        "undesirable foreign organization in Russia"
+      ],
+      "p17": [
+        "Q39"
+      ],
+      "p17Labels": [
+        "Switzerland"
+      ],
+      "p856": [
+        "https://ilga.org/",
+        "https://ilga.org/fr",
+        "https://ilga.org/es"
+      ],
+      "p571": [
+        "+1978-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"ILGA World\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "Национальная рабочая группа по проблемам геев и лесбиянок",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4314867",
+      "wikidataLabel": null,
+      "enwikiTitle": "National LGBTQ Task Force",
+      "p31": [
+        "Q431603",
+        "Q163740",
+        "Q105044823"
+      ],
+      "p31Labels": [
+        "advocacy group",
+        "nonprofit organization",
+        "publisher"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://thetaskforce.org/",
+        "http://www.thetaskforce.org"
+      ],
+      "p571": [
+        "+1973-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"National Gay Task Force\",\"language\":\"en\"}",
+        "{\"text\":\"National Gay and Lesbian Task Force\",\"language\":\"en\"}",
+        "{\"text\":\"National LGBTQ Task Force\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "Равноправие (ЛГБТ-организация)",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации России"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4386974",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740"
+      ],
+      "p31Labels": [
+        "nonprofit organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Радужная ассоциация",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации России"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4387929",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+2009-09-08T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Радужный дом",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации России"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4387951",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740"
+      ],
+      "p31Labels": [
+        "nonprofit organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+2005-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Ракурс (организация)",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации России"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4389544",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740"
+      ],
+      "p31Labels": [
+        "nonprofit organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+2007-10-04T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Российская ЛГБТ-сеть",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации России"
+      ],
+      "categoryCountries": [],
+      "qid": "Q917277",
+      "wikidataLabel": "Russian LGBT network",
+      "enwikiTitle": "Russian LGBT Network",
+      "p31": [
+        "Q43229",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "organization",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q159"
+      ],
+      "p17Labels": [
+        "Russia"
+      ],
+      "p856": [
+        "http://www.lgbtnet.ru/en/"
+      ],
+      "p571": [
+        "+2006-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Союз геев и лесбиянок Германии",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Германии"
+      ],
+      "categoryCountries": [],
+      "qid": "Q698297",
+      "wikidataLabel": "LSVD⁺ – Federation Queer Diversity",
+      "enwikiTitle": "LSVD+",
+      "p31": [
+        "Q6458277",
+        "Q113805953"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "charitable corporation"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.lsvd.de/"
+      ],
+      "p571": [
+        "+1990-02-18T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Schwulenverband in der DDR\",\"language\":\"de\"}",
+        "{\"text\":\"Schwulenverband in Deutschland\",\"language\":\"de\"}",
+        "{\"text\":\"Lesben- und Schwulenverband in Deutschland e.V.\",\"language\":\"de\"}",
+        "{\"text\":\"LSVD⁺ – Verband Queere Vielfalt e. V.\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "Фронт освобождения геев",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Великобритании",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q920919",
+      "wikidataLabel": "Gay Liberation Front",
+      "enwikiTitle": "Gay Liberation Front",
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [
+        "+1969-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+1973-00-00T00:00:00Z"
+      ],
+      "p1448": [
+        "{\"text\":\"Gay Liberation Front\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "ACT UP",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q343047",
+      "wikidataLabel": "ACT UP",
+      "enwikiTitle": "ACT UP",
+      "p31": [
+        "Q61889487",
+        "Q115769587",
+        "Q64606659",
+        "Q43229"
+      ],
+      "p31Labels": [
+        "disability rights organization",
+        "AIDS organization",
+        "LGBTQ+ organization",
+        "organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://actup.org"
+      ],
+      "p571": [
+        "+1987-03-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "AHA-Berlin",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Германии"
+      ],
+      "categoryCountries": [],
+      "qid": "Q875274",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q48204",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "voluntary association",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "http://www.aha-berlin.de/"
+      ],
+      "p571": [
+        "+1974-03-19T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Arcigay",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации"
+      ],
+      "categoryCountries": [],
+      "qid": "Q637369",
+      "wikidataLabel": "Arcigay",
+      "enwikiTitle": "Arcigay",
+      "p31": [
+        "Q6458277",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q38"
+      ],
+      "p17Labels": [
+        "Italy"
+      ],
+      "p856": [
+        "https://www.arcigay.it"
+      ],
+      "p571": [
+        "+1985-03-03T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Aswat",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Израиля"
+      ],
+      "categoryCountries": [],
+      "qid": "Q18191375",
+      "wikidataLabel": "Aswat",
+      "enwikiTitle": "Aswat",
+      "p31": [
+        "Q84433816",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "lesbian organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q219060"
+      ],
+      "p17Labels": [
+        "Palestine"
+      ],
+      "p856": [
+        "https://www.aswatgroup.org/"
+      ],
+      "p571": [
+        "+2000-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "COC Nederland",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации"
+      ],
+      "categoryCountries": [],
+      "qid": "Q781379",
+      "wikidataLabel": "COC Nederland",
+      "enwikiTitle": "COC Nederland",
+      "p31": [
+        "Q6458277",
+        "Q163740",
+        "Q43229"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "nonprofit organization",
+        "organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [
+        "http://www.coc.nl"
+      ],
+      "p571": [
+        "+1946-09-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "GayRussia.Ru",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации России"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2083413",
+      "wikidataLabel": "Gayrussia.ru",
+      "enwikiTitle": "Gayrussia.ru",
+      "p31": [
+        "Q43229",
+        "Q1920810"
+      ],
+      "p31Labels": [
+        "organization",
+        "human rights organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.gayrussia.eu/"
+      ],
+      "p571": [
+        "+2005-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "GLSEN",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4039154",
+      "wikidataLabel": "Glisten",
+      "enwikiTitle": "Glisten",
+      "p31": [
+        "Q5341295",
+        "Q6458277",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "educational organization",
+        "LGBTQ+ rights organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://www.glsen.org/",
+        "https://glisten.org/"
+      ],
+      "p571": [
+        "+1990-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"GLSEN\",\"language\":\"en\"}",
+        "{\"text\":\"Glisten\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "Homosexuelle Aktion Westberlin",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Германии"
+      ],
+      "categoryCountries": [],
+      "qid": "Q177317",
+      "wikidataLabel": "Homosexuelle Aktion Westberlin",
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1971-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+1999-08-25T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Lesbenring",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Германии"
+      ],
+      "categoryCountries": [],
+      "qid": "Q874391",
+      "wikidataLabel": "LesbenRing",
+      "enwikiTitle": "LesbenRing",
+      "p31": [
+        "Q48204",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "voluntary association",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://lesbenring.de/"
+      ],
+      "p571": [
+        "+1982-03-08T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"LesbenRing\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "SETA Ry",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Финляндии"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2987627",
+      "wikidataLabel": "SETA",
+      "enwikiTitle": "Seta (organization)",
+      "p31": [
+        "Q79913",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "non-governmental organization",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q33"
+      ],
+      "p17Labels": [
+        "Finland"
+      ],
+      "p856": [
+        "http://www.seta.fi"
+      ],
+      "p571": [
+        "+1974-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Сатанинский храм",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Религиозные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q22080033",
+      "wikidataLabel": "The Satanic Temple",
+      "enwikiTitle": "The Satanic Temple",
+      "p31": [
+        "Q1530022",
+        "Q137126043"
+      ],
+      "p31Labels": [
+        "religious organization",
+        "undesirable foreign organization in Russia"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://thesatanictemple.com/"
+      ],
+      "p571": [
+        "+2013-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Хаврута (организация)",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Религиозные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Израиля"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2613550",
+      "wikidataLabel": "Havruta",
+      "enwikiTitle": "Havruta (organization)",
+      "p31": [
+        "Q48204",
+        "Q6458277",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "voluntary association",
+        "LGBTQ+ rights organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q801"
+      ],
+      "p17Labels": [
+        "Israel"
+      ],
+      "p856": [
+        "http://havruta.org.il/"
+      ],
+      "p571": [
+        "+2007-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Nuntiare et Recreare",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Религиозные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации России"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4045551",
+      "wikidataLabel": "Nuntiare et recreare",
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740"
+      ],
+      "p31Labels": [
+        "nonprofit organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://nuntiare.org/"
+      ],
+      "p571": [
+        "+2000-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Пари Фут Гей",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Спортивные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Франции"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3054686",
+      "wikidataLabel": "Paris Foot Gay",
+      "enwikiTitle": "Paris Foot Gay",
+      "p31": [
+        "Q476028"
+      ],
+      "p31Labels": [
+        "association football club"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [
+        "http://paris-foot-gay.org"
+      ],
+      "p571": [
+        "+2003-12-00T00:00:00Z"
+      ],
+      "p576": [
+        "+2015-09-29T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Спортивное ЛГБТ-сообщество",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Спортивные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации России"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4481819",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740"
+      ],
+      "p31Labels": [
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q159"
+      ],
+      "p17Labels": [
+        "Russia"
+      ],
+      "p856": [
+        "http://gay-sport.ru/"
+      ],
+      "p571": [
+        "+2010-09-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Vorspiel SSL Berlin",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Спортивные ЛГБТ-организации",
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Германии"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1554434",
+      "wikidataLabel": "Vorspiel – Queerer Sportverein Berlin e.V.",
+      "enwikiTitle": null,
+      "p31": [
+        "Q847017",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "sports club",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.vorspiel-berlin.de/"
+      ],
+      "p571": [
+        "+1986-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Gay’s the Word",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Великобритании"
+      ],
+      "categoryCountries": [],
+      "qid": "Q5528519",
+      "wikidataLabel": "Gay's The Word",
+      "enwikiTitle": "Gay's the Word (bookshop)",
+      "p31": [
+        "Q61696039"
+      ],
+      "p31Labels": [
+        "LGBTQ+ bookshop"
+      ],
+      "p17": [
+        "Q145"
+      ],
+      "p17Labels": [
+        "United Kingdom"
+      ],
+      "p856": [
+        "http://www.gaystheword.co.uk/"
+      ],
+      "p571": [
+        "+1979-01-17T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Lesbians and Gays Support the Miners",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Великобритании"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6530271",
+      "wikidataLabel": "Lesbians and Gays Support the Miners",
+      "enwikiTitle": "Lesbians and Gays Support the Miners",
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q145"
+      ],
+      "p17Labels": [
+        "United Kingdom"
+      ],
+      "p856": [
+        "http://lgsm.org/"
+      ],
+      "p571": [
+        "+1984-06-30T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Press for Change",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Великобритании"
+      ],
+      "categoryCountries": [],
+      "qid": "Q7241638",
+      "wikidataLabel": "Press for Change",
+      "enwikiTitle": "Press for Change",
+      "p31": [
+        "Q125888609"
+      ],
+      "p31Labels": [
+        "transgender organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Trans Media Watch",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Великобритании"
+      ],
+      "categoryCountries": [],
+      "qid": "Q7833679",
+      "wikidataLabel": "Trans Media Watch",
+      "enwikiTitle": "Trans Media Watch",
+      "p31": [
+        "Q125888609",
+        "Q125886122"
+      ],
+      "p31Labels": [
+        "transgender organization",
+        "intersex organization"
+      ],
+      "p17": [
+        "Q145"
+      ],
+      "p17Labels": [
+        "United Kingdom"
+      ],
+      "p856": [
+        "http://transmediawatch.org/"
+      ],
+      "p571": [
+        "+2009-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Геи и лесбиянки в Союзе",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Германии"
+      ],
+      "categoryCountries": [],
+      "qid": "Q895888",
+      "wikidataLabel": "LSU Germany",
+      "enwikiTitle": null,
+      "p31": [
+        "Q1267114",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "Vorfeldorganisation",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.lsu-deutschlands.de/",
+        "http://www.lsu-online.de/"
+      ],
+      "p571": [
+        "+1998-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"LSU Deutschlands\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "Музей гомосексуальности",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Германии"
+      ],
+      "categoryCountries": [],
+      "qid": "Q685162",
+      "wikidataLabel": "Schwules Museum",
+      "enwikiTitle": "Schwules Museum",
+      "p31": [
+        "Q61710650",
+        "Q61710689",
+        "Q2085381"
+      ],
+      "p31Labels": [
+        "LGBTQ museum",
+        "LGBT archive",
+        "publishing house"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://schwulesmuseum.de/",
+        "https://www.schwulesmuseum.de/?lang=en"
+      ],
+      "p571": [
+        "+1985-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Schwules Museum\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "Quarteera",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Германии"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15709200",
+      "wikidataLabel": "Quarteera",
+      "enwikiTitle": "Quarteera",
+      "p31": [
+        "Q48204",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "voluntary association",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "http://quarteera.de"
+      ],
+      "p571": [
+        "+2011-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Schwusos",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Германии"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1022450",
+      "wikidataLabel": "SPDqueer",
+      "enwikiTitle": null,
+      "p31": [
+        "Q27493",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "working group",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.schwusos.de",
+        "https://spdqueer.spd.de/"
+      ],
+      "p571": [
+        "+1978-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Arbeitsgemeinschaft der Lesben und Schwulen in der SPD\",\"language\":\"de\"}",
+        "{\"text\":\"SPDqueer – Arbeitsgemeinschaft der SPD für Akzeptanz und Gleichstellung\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "SchwuZ",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Германии"
+      ],
+      "categoryCountries": [],
+      "qid": "Q834245",
+      "wikidataLabel": "SchwuZ Queer Club",
+      "enwikiTitle": null,
+      "p31": [
+        "Q51167626",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ nightclub",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.schwuz.de/"
+      ],
+      "p571": [
+        "+1977-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Бок о бок (кинофестиваль)",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации России"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4090510",
+      "wikidataLabel": "Side by Side",
+      "enwikiTitle": "Side by Side (film festival)",
+      "p31": [
+        "Q220505"
+      ],
+      "p31Labels": [
+        "film festival"
+      ],
+      "p17": [
+        "Q159"
+      ],
+      "p17Labels": [
+        "Russia"
+      ],
+      "p856": [
+        "https://www.bok-o-bok.com/"
+      ],
+      "p571": [
+        "+2008-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Дети-404",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации России"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15346932",
+      "wikidataLabel": "Children-404",
+      "enwikiTitle": "Children-404",
+      "p31": [
+        "Q43229",
+        "Q526877"
+      ],
+      "p31Labels": [
+        "organization",
+        "web series"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://deti-404.com"
+      ],
+      "p571": [
+        "+2013-03-11T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "СК SOS",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации России"
+      ],
+      "categoryCountries": [],
+      "qid": "Q124988854",
+      "wikidataLabel": "NC SOS",
+      "enwikiTitle": "North Caucasus SOS",
+      "p31": [
+        "Q163740",
+        "Q64606659",
+        "Q772298"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ organization",
+        "homeless shelter"
+      ],
+      "p17": [
+        "Q159"
+      ],
+      "p17Labels": [
+        "Russia"
+      ],
+      "p856": [
+        "https://sksos.org/",
+        "https://ncsos.io/"
+      ],
+      "p571": [
+        "+2017-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "LaSky",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации России"
+      ],
+      "categoryCountries": [],
+      "qid": "Q16688695",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740"
+      ],
+      "p31Labels": [
+        "nonprofit organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+2004-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Альянс мусульман за сексуальное и гендерное разнообразие",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q17011746",
+      "wikidataLabel": "Muslim Alliance for Sexual and Gender Diversity",
+      "enwikiTitle": "Muslim Alliance for Sexual and Gender Diversity",
+      "p31": [
+        "Q43229",
+        "Q878249",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "organization",
+        "alliance",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.muslimalliance.org/"
+      ],
+      "p571": [
+        "+2013-01-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "ГЛААД",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1320972",
+      "wikidataLabel": "GLAAD",
+      "enwikiTitle": "GLAAD",
+      "p31": [
+        "Q64606659",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://www.glaad.org/"
+      ],
+      "p571": [
+        "+1985-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Gay & Lesbian Alliance Against Defamation\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "Кризис здоровья у гомосексуалов",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1496542",
+      "wikidataLabel": "GMHC",
+      "enwikiTitle": "GMHC",
+      "p31": [
+        "Q163740",
+        "Q4651900",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "AIDS service organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.gmhc.org/"
+      ],
+      "p571": [
+        "+1982-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Лавандовая угроза",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q583992",
+      "wikidataLabel": "Lavender Menace",
+      "enwikiTitle": "Lavender Menace",
+      "p31": [
+        "Q84433816"
+      ],
+      "p31Labels": [
+        "lesbian organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [
+        "+1970-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Лавандовые пантеры",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q48977492",
+      "wikidataLabel": "Lavender Panthers",
+      "enwikiTitle": "Lavender Panthers",
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "ЛГБТ-кинофестиваль в Сиэтле",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4251583",
+      "wikidataLabel": "Seattle Queer Film Festival",
+      "enwikiTitle": "Seattle Queer Film Festival",
+      "p31": [
+        "Q62018250"
+      ],
+      "p31Labels": [
+        "LGBT film festival"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://threedollarbillcinema.org/seaqueerfilmfest/"
+      ],
+      "p571": [
+        "+1996-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Лесбийский исторический архив",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6530249",
+      "wikidataLabel": "Lesbian Herstory Archives",
+      "enwikiTitle": "Lesbian Herstory Archives",
+      "p31": [
+        "Q61710689",
+        "Q3621673",
+        "Q84433816",
+        "Q166118",
+        "Q33506"
+      ],
+      "p31Labels": [
+        "LGBT archive",
+        "historical archive",
+        "lesbian organization",
+        "archives",
+        "museum"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://lesbianherstoryarchives.org/"
+      ],
+      "p571": [
+        "+1974-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Лесбийское феминистское освобождение",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q20448991",
+      "wikidataLabel": "Lesbian Feminist Liberation",
+      "enwikiTitle": "Lesbian Feminist Liberation",
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [
+        "+1972-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Медицинский центр Каллен-Лорд",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q5021889",
+      "wikidataLabel": "Callen-Lorde Community Health Center",
+      "enwikiTitle": "Callen-Lorde Community Health Center",
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://callen-lorde.org/"
+      ],
+      "p571": [
+        "+1983-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Национальный центр по вопросам равенства трансгендерных людей",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6971381",
+      "wikidataLabel": "National Center for Transgender Equality",
+      "enwikiTitle": "National Center for Transgender Equality",
+      "p31": [
+        "Q125888609",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "transgender organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.transequality.org/",
+        "https://transequality.org/"
+      ],
+      "p571": [
+        "+2003-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Общественный центр лесбиянок, геев, бисексуалов и транс-людей",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6530230",
+      "wikidataLabel": "Lesbian, Gay, Bisexual & Transgender Community Center",
+      "enwikiTitle": "Lesbian, Gay, Bisexual & Transgender Community Center",
+      "p31": [
+        "Q163740",
+        "Q2945640"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBT community center"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.gaycenter.org/"
+      ],
+      "p571": [
+        "+1983-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Проект пожилых ЛГБТ",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6457799",
+      "wikidataLabel": "LGBT Aging Project",
+      "enwikiTitle": "LGBT Aging Project",
+      "p31": [
+        "Q163740"
+      ],
+      "p31Labels": [
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.lgbtagingproject.org/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Тревор (проект)",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1425406",
+      "wikidataLabel": "The Trevor Project",
+      "enwikiTitle": "The Trevor Project",
+      "p31": [
+        "Q163740",
+        "Q6458277",
+        "Q336473"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ rights organization",
+        "aid agency"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://www.thetrevorproject.org/"
+      ],
+      "p571": [
+        "+1998-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"The Trevor Project\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "Фреймлайн",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4492637",
+      "wikidataLabel": "Frameline Film Festival",
+      "enwikiTitle": "Frameline Film Festival",
+      "p31": [
+        "Q220505",
+        "Q163740",
+        "Q62018250"
+      ],
+      "p31Labels": [
+        "film festival",
+        "nonprofit organization",
+        "LGBT film festival"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.frameline.org/"
+      ],
+      "p571": [
+        "+1977-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Bialogue",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4902451",
+      "wikidataLabel": "Bialogue",
+      "enwikiTitle": "Bialogue",
+      "p31": [
+        "Q431603",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "advocacy group",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.bialogue.org"
+      ],
+      "p571": [
+        "+2005-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Gay Men of African Descent",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q20656947",
+      "wikidataLabel": "Gay Men of African Descent",
+      "enwikiTitle": "Gay Men of African Descent",
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://gmad.org/"
+      ],
+      "p571": [
+        "+1986-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Logo (телеканал)",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1812233",
+      "wikidataLabel": "Logo TV",
+      "enwikiTitle": "Logo TV",
+      "p31": [
+        "Q1616075",
+        "Q561068"
+      ],
+      "p31Labels": [
+        "television station",
+        "specialty channel"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://www.logotv.com/"
+      ],
+      "p571": [
+        "+2005-06-30T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Washington Blade",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации США"
+      ],
+      "categoryCountries": [],
+      "qid": "Q742091",
+      "wikidataLabel": "Washington Blade",
+      "enwikiTitle": "Washington Blade",
+      "p31": [
+        "Q11032",
+        "Q41298"
+      ],
+      "p31Labels": [
+        "newspaper",
+        "magazine"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://washingtonblade.com/",
+        "http://www.washblade.com/"
+      ],
+      "p571": [
+        "+1969-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "DTM (гей-клуб)",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Финляндии"
+      ],
+      "categoryCountries": [],
+      "qid": "Q11855687",
+      "wikidataLabel": "DTM",
+      "enwikiTitle": "DTM (nightclub)",
+      "p31": [
+        "Q51167626",
+        "Q64364539"
+      ],
+      "p31Labels": [
+        "LGBTQ nightclub",
+        "LGBTQ place"
+      ],
+      "p17": [
+        "Q33"
+      ],
+      "p17Labels": [
+        "Finland"
+      ],
+      "p856": [
+        "https://www.dtm.fi"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Лесбиянки пересекают границы",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:ЛГБТ-организации по странам > Категория:ЛГБТ-организации Франции"
+      ],
+      "categoryCountries": [],
+      "qid": "Q64735694",
+      "wikidataLabel": "Les lesbiennes dépassent les frontières",
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [
+        "http://www.coordinationlesbienne.org/spip.php?article279"
+      ],
+      "p571": [
+        "+2011-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Intersex Trust Aotearoa New Zealand",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации > Категория:Правозащитные интерсекс-организации"
+      ],
+      "categoryCountries": [],
+      "qid": "Q17004023",
+      "wikidataLabel": "Intersex Aotearoa",
+      "enwikiTitle": "Intersex Aotearoa",
+      "p31": [
+        "Q163740",
+        "Q125886122"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "intersex organization"
+      ],
+      "p17": [
+        "Q664"
+      ],
+      "p17Labels": [
+        "New Zealand"
+      ],
+      "p856": [
+        "https://www.intersexaotearoa.org/"
+      ],
+      "p571": [
+        "+1996-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Organisation Intersex International",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Правозащитные ЛГБТ-организации > Категория:Правозащитные интерсекс-организации"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3054237",
+      "wikidataLabel": "Organisation Intersex International",
+      "enwikiTitle": "Organisation Intersex International",
+      "p31": [
+        "Q125886122"
+      ],
+      "p31Labels": [
+        "intersex organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://oiiinternational.com/",
+        "https://oiieurope.org/"
+      ],
+      "p571": [
+        "+2003-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Метропольная общинная церковь",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Религиозные ЛГБТ-организации > Категория:Метропольная общинная церковь"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1230004",
+      "wikidataLabel": "Metropolitan Community Churches",
+      "enwikiTitle": "Metropolitan Community Church",
+      "p31": [
+        "Q13414953",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "religious denomination",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.mccchurch.org"
+      ],
+      "p571": [
+        "+1968-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Метропольная общинная церковь (Вашингтон)",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Религиозные ЛГБТ-организации > Категория:Метропольная общинная церковь"
+      ],
+      "categoryCountries": [],
+      "qid": "Q98110145",
+      "wikidataLabel": "Metropolitan Community Church of Washington, D.C.",
+      "enwikiTitle": "Metropolitan Community Church of Washington, D.C.",
+      "p31": [
+        "Q2638480"
+      ],
+      "p31Labels": [
+        "church congregation"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://mccdc.com/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Метропольная общинная церковь (Нью-Йорк)",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Религиозные ЛГБТ-организации > Категория:Метропольная общинная церковь"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6825053",
+      "wikidataLabel": "Metropolitan Community Church of New York",
+      "enwikiTitle": "Metropolitan Community Church of New York",
+      "p31": [
+        "Q16970"
+      ],
+      "p31Labels": [
+        "church building"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.mccny.org"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Метропольная общинная церковь (Торонто)",
+      "roots": [
+        "Категория:ЛГБТ-организации"
+      ],
+      "paths": [
+        "Категория:ЛГБТ-организации > Категория:Религиозные ЛГБТ-организации > Категория:Метропольная общинная церковь"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3585486",
+      "wikidataLabel": "Metropolitan Community Church of Toronto",
+      "enwikiTitle": "Metropolitan Community Church of Toronto",
+      "p31": [
+        "Q16970"
+      ],
+      "p31Labels": [
+        "church building"
+      ],
+      "p17": [
+        "Q16"
+      ],
+      "p17Labels": [
+        "Canada"
+      ],
+      "p856": [
+        "https://www.mcctoronto.com/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    }
+  ]
+}
