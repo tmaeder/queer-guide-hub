@@ -569,7 +569,6 @@ import {
   mkdtempSync,
   mkdirSync,
   readFileSync,
-  readdirSync,
   writeFileSync,
   copyFileSync,
   chmodSync,
