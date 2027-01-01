@@ -44,6 +44,56 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'mdmb-4en-pinaca': '944e37584cd6b2c6861078149631098385a65e23a691fb77da5dd97a28d7e00f',
+  '4-ho-dpt': 'bd7024b01cee9a3a8bdcde6a72416f84d4c902a2b89a7ffc799e17479fd4f34d',
+  '4f-apinaca': '7146d3f11e2d8f4342b0d75fbf5a4b20a5854a36645445522415196bd6e3b1a9',
+  '3-meo-pcmo': 'c7b87861e1511b67febae2173c310025dae2ecdb03a5bf6b2c2317f6d5684f84',
+  flunitazene: '9c7ab4a8e7ca1aeb976ed1a98f96fd6cf438cf65078aa31735a1234ea44cf7bd',
+  'ur-144': 'ca93be6f9a3e4751d5fbe5652adb28f6e9c13d469128bfc0e4747d3ea8815ece',
+  '3-mec': 'ccedac7d12726349f52ddb6d87a0ba567688a6f2bfdde629bf38cbfca5fcfd0b',
+  'n-ethylpentylone': '25c0a1e313a558c0c590bb11deec999874af4311bbb4299e220c63ba9ec8c876',
+  isopropylphenidate: '785d6b20b5e0f8ed548e3cdded4b0ac16fd86f0f010c21ebbf22adf6d3da5f88',
+  '25d-nbome': '4d128ae7efbf13149c9f4c2ce65288aeb8af46555bbc60a862d675bed9f43c69',
+  '5f-adbica': '1bc7b5bcdd2cc259356c1b99b2a5dee6e147bc4d98ddea93f8cfbb72eaccdf2c',
+  'edmb-pinaca': 'ad87932b866f90d46ef8c252ea446143fc5ad7cb0a70bafe7202ff7651e6f8b3',
+  metodesnitazene: 'cc48a26f9714681170cfc4b98e117943bc136ca0dc8f00c27bf03479a9a9d811',
+  pma: 'd739a3d09e8d9a871f82182c7c5000651efc32199f4afd0e52e8d6b400db7078',
+  'alpha-php': '211a524a74f2d54b6d10c6f8241f39cc8f2847e040530fc4c3baa135e080789b',
+  '2-fea': '2fae5b61b6024ae056d757bf05e5684c28edd28c40a157343c10fb5c72e9f48e',
+  '25n-nbome': 'a786b8803d0c0b4738d548b1ee3d22f177e84e9f92e96786ccc090cb7335c58b',
+  '3c-e': '79e4415d0c882a7c8b8893efdfbfae18ec4c685a36a40d8991e19414a05b6052',
+  '4-meo-pcp': '8bd793df6c8e261ebcddd8f759c330fcfff3ae4e3f0d14c2466acf16601bbfb5',
+  '4f-mdmb-binaca': '18bc3a0a8ae6c790cb3de6d7a823f9ddf2548169be6aed97443bf06245c64031',
+  '5f-cumyl-pinaca': '2c28cd2e16169dccef959efd761f53aafd3fc45e316baf9e87e7cc86c524685a',
+  'adb-5f-butinaca': '18f5c87b84373dc68dbd585f0cb768ead365321a8b81c9242efb2fd7965ae6b1',
+  'bromo-dragonfly': 'd1def79a64cc3ab1d680b46e1446133c84a0b362f8ed3c1a75d0596447ab02a3',
+  carisoprodol: '725eed4dd3ce6d581f71ed41c9ff349383fba66593df2ccb239c8d57fc0620e2',
+  etonitazene: 'df142b2d025847a255d78ac3a869c0088613119b0a8edbae5b131787fd6eb07a',
+  flubromazepam: '66786b135b2975657ba9b317a0dad154a615f47a531083704bb36c9a81d78770',
+  'lsm-775': '6ccb8fca289d0254310d9bdb74ea15410857b107b72b400d43569a6f67c4352a',
+  'n-desethyl-etonitazene': 'f781377635f50cc8c6d429831afd9989e8577cb493511f0291bd29851f6e5678',
+  'n-desethyl-isotonitazene': 'baab7dc696c858d2b25e449dd86e41b4f0acc9f5335dcf5e3fca972d1e918bf7',
+  'para-fluorobutyrylfentanyl': 'e86e25984690cdbc753618830f4d541f2381f601fac1244a2e1f98ae4ed5fbdc',
+  theacrine: '106a3cc0183c08861b21c5dfd5201bf42b67511425dfc41dc76a6aa9f57b77ad',
+  hashira: 'e56ad09c5b62cad4e8b1eb4ec9ebceb6e5b4f2374ecd2fb3ab34a3eb584e435f',
+  'chastity-plug': 'e0dd80a7c953e4070c7ca4699232869d2afb45a1de37800def844054e020b6cd',
+  dogboy: '891dbc496e4de6d73f6524c4a052f04a72b7134a72e93dfc92b115c5be38f785',
+  'chaos-kitten': '29b77d12e36fd5b1dd73713cfd605526f9d79715ba550f418612db13d60238ce',
+  'human-pet': '21d9fd2ab8eecfd4855a98177cd7f15746a1b14cd2393da03069fe5dd9d8bd4f',
+  'anal-hook': 'bf5d5135f2d5a82520fe88c4d65a95c9fc688cb8996b2af6a3ba77ea051ae033',
+  'bondage-bed': '19da23a38d3901cb4394d1b8058fadb1b721100f7ccb4b0bf9ad46b96257459d',
+  'chaos-puppy': '268c7c0e958b0f447616127e7a135234c16a2e6ab53b34beb33bfceab0a80145',
+  doggirl: '78fae04a53a0cfc28b23cf77915905d51b19b259c4fdadfbeb754f80a889237d',
+  'fucking-machine': '13196fc9883a75e8c1038d4fbbf31f0f5c029649368b879d6be1e69d2c1d0ffa',
+  'fursuit-handler': '9ec0b89326252afdc545fa2a9ecd45b5e2090ce52eae57f88294df247e86687b',
+  'inflatable-ball': '2548f37ab57e03ed7af53a2aae60ecf7169e7f844ba0fc0b7f8879d31548f736',
+  'latex-family': 'cc77407edc02d8e981b9b464d220cdf7267d3c6dff0d6ac65eded5eb518c2004',
+  'latex-pony': '5b9d042aab77cb2883d7d88b4fe51db1d3340824a1993b76b450f85795c1d90a',
+  'penis-pump': '3ea750f61dae182becf076676c8c917df0a849ec4a4aa9c3c498e3d0a92e0698',
+  'primal-pet': 'e8f7e30b82036cf20c5f77e32226a1216c141e8eac346288a613480c5b6406bd',
+  pup: 'aa96ca7ebd8d028d5bded35e660498ff295b48518971467d42efe29228c8972d',
+  slapper: '3c743790762a92d02c851b1e4cbc3375a71e78a58cbde4754bb72715a7277a47',
+  'spider-gag': '4b73a625d93d636f3718113e5e48ac57a7fb55d191b1daf8fa4e393aff94057f',
   prolintane: '8050ef43f2f49f4d1f95f28ea765efd74dae561862adcc810a2ecfc161e5fe94',
   'ab-pinaca': '47854217f110de0605305806de0d1f7dd08b0c524887eb0ba0d544621a2e70f2',
   pcp: '6bd3256ffd2c78147306ed946e0e02f8d5d7b699b602088f506ede1a23266ea8',
@@ -1759,7 +1809,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 1146 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 1196 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
