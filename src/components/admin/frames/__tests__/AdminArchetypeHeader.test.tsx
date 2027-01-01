@@ -61,6 +61,13 @@ describe('AdminArchetypeHeader', () => {
     expect(screen.getByText('45 entries')).toHaveClass('font-sans', 'tabular-nums');
   });
 
+  it('keeps the Review queue heading accessible with its decorative icon', () => {
+    at('/admin', <AdminArchetypeHeader title="Review queue" routeLine={null} className="py-0" />);
+    const title = screen.getByRole('heading', { level: 1, name: 'Review queue', exact: true });
+    expect(title).toBeVisible();
+    expect(title.querySelector('.transit-marker[aria-hidden="true"]')).toHaveClass('bg-track-yellow');
+  });
+
   it('gives the page exactly one h1', () => {
     at('/admin/inbox', <AdminArchetypeHeader title="Inbox" />);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
