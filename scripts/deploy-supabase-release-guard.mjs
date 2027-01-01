@@ -664,6 +664,24 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     blob: '7077e4be5f6556163e18bf4631d48fc19d798792',
     digest: '51629aad309e16eae0fb1a22fc4b6c6e',
   },
+  {
+    version: '99991798832862',
+    path: 'supabase/migrations/99991798832862_landmark_off_city_centroid.sql',
+    blob: 'bb28142ed422550c7c78820ea73cbe1ff2f4d275',
+    digest: '5a8ecec1987ea87db5099fc73a5dfc65',
+  },
+  {
+    version: '99991798839991',
+    path: 'supabase/migrations/99991798839991_directory_closure_rejected_404_guard.sql',
+    blob: '20701ab6cb878fa65d9c66d29bc24412e02fb496',
+    digest: 'a5553b5f5a824339551241ee6954e89d',
+  },
+  {
+    version: '99991798839992',
+    path: 'supabase/migrations/99991798839992_directory_review_actor_profile_fk.sql',
+    blob: 'fcffec2678e0f11f86739fbfcc183743c4b31f99',
+    digest: '4d73b4f35de9fa47972bfde0c28e5690',
+  },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept
 // caller-provided proof/authorization flags.
