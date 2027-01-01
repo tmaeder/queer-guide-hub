@@ -1,6 +1,9 @@
 import fs from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import { HELD_KNOWLEDGE_COVERS } from '../../src/config/heldKnowledgeCovers';
+import {
+  HELD_KNOWLEDGE_COVERS,
+  STALE_KNOWLEDGE_COVERS,
+} from '../../src/config/heldKnowledgeCovers';
 import { onRequest } from '../_middleware';
 
 it('blocks held covers before a stale asset can be served and passes through active photos', async () => {
@@ -20,11 +23,13 @@ it('blocks held covers before a stale asset can be served and passes through act
     const request = new Request('https://queer.guide' + path + query);
     return onRequest({ request, env: {}, next } as unknown as Parameters<typeof onRequest>[0]);
   };
-  for (const slug of HELD_KNOWLEDGE_COVERS) {
+  expect(new Set(STALE_KNOWLEDGE_COVERS).size).toBe(60);
+  for (const slug of [...HELD_KNOWLEDGE_COVERS, ...STALE_KNOWLEDGE_COVERS]) {
     for (const query of ['', '?v=2']) {
       expect((await fetchCover(slug, query)).status).toBe(404);
     }
   }
   expect(next).not.toHaveBeenCalled();
+  expect(await (await fetchCover('board-member-5cf35f4c2d', '?v=2')).text()).toBe('photo');
   expect(await (await fetchCover('bi-visibility-day', '?v=2')).text()).toBe('photo');
 });

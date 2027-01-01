@@ -697,8 +697,8 @@ export function isIndexable(pathname: string): boolean {
     // Dynamic routes with no crawler head in functions/_lib/detail.ts. Each
     // served the homepage or a slug-derived title at 200 for any slug, real or
     // not (measured 2026-11-22). Noindex until they get a resolver that can
-    // tell a real row from a typo. /place is the landmarks route (6 rows).
-    /^\/place\/[^/]+/,
+    // tell a real row from a typo. /place left this list when placeDetail
+    // gained one (unknown slug -> 404, thin landmark -> row-level noindex).
     /^\/groups\/[^/]+/,
     /^\/news\/story\/[^/]+/,
     /^\/competitions\/types\/[^/]+/,
