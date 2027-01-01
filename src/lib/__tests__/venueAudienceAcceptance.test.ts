@@ -42,9 +42,9 @@ create function public.is_private_host_listing(b text,w text) returns bool langu
 create function api_private.directory_visible(k text,i uuid) returns bool language sql as $$ select not exists(select 1 from api_private.directory_decisions where kind=k and entity_id=i and verdict<>'supported') $$;
 create function public.test_venue(n int) returns uuid language sql as $$ select md5('venue'||n)::uuid $$;
 create function public.test_proposal(n int) returns uuid language sql as $$ select md5('proposal'||n)::uuid $$;
-insert into public.venues select public.test_venue(i),'bar','approved',true,null,null,md5('country')::uuid,md5('city'||i)::uuid,false,false,null,'public.example','{gay}', '{}',true,now(),'{}','{}',false,true,null,'{}','{}' from generate_series(1,28)i;
+insert into public.venues select public.test_venue(i),'bar','approved',true,null,null,md5('country')::uuid,md5('city'||i)::uuid,false,false,null,'public.example','{gay}', '{}',true,now(),'{}','{}',false,true,null,'{}','{}' from generate_series(1,36)i;
 insert into public.entity_review_queue(id,entity_type,entity_id,field,proposed_value,citations,confidence,model,created_at)
- select public.test_proposal(i),'venue',public.test_venue(i),'target_groups','["gay"]','[{"source":"venue tags","tag":"gay","target_group":"gay"}]',0.60,'tag-audience-map','2027-01-01 21:18:46.23792+00' from generate_series(1,28)i;
+ select public.test_proposal(i),'venue',public.test_venue(i),'target_groups','["gay"]','[{"source":"venue tags","tag":"gay","target_group":"gay"}]',0.60,'tag-audience-map','2027-01-01 21:18:46.23792+00' from generate_series(1,36)i;
 insert into public.target_groups values ('gay'),('leather-kink'),('sex-positive'),('men');
 update public.entity_review_queue set proposed_value='["leather-kink"]',citations='[{"source":"venue tags","tag":"leather","target_group":"leather-kink"}]' where id=public.test_proposal(17);
 update public.venues set tags='{leather}' where id=public.test_venue(17);
@@ -81,11 +81,25 @@ set timezone='UTC';
         `select md5(string_agg(id::text,E'\\n' order by id)) ids,md5(string_agg(md5(concat_ws(E'\\n',id,entity_type,entity_id,field,proposed_value::text,citations::text,confidence,model,created_at::text)),E'\\n' order by id)) content from public.entity_review_queue`,
       )
     )[0];
-    const candidate = readFileSync(
-      'supabase/migrations/99991798839993_accept_exact_venue_audience.sql',
-      'utf8',
-    )
-      .replace('1956;', '28;')
+    const holds = [
+      '44472025-b1ae-4538-a6d5-e53bc00b7d1b',
+      '0508cf05-2e97-4ba9-972b-5a914740c876',
+      'ad9693a3-df67-4a05-a507-2c6c8669526a',
+      'bc52bded-46c4-4f3a-81d4-8ecbb46fe80e',
+      'c79fcbc0-43f8-453b-bcb5-aa6de7e01e6d',
+      '5ecbad5c-d7f4-4b92-a045-8856c93444e0',
+      '8f5a943b-9120-45a2-bd3f-438bf7f7a0be',
+      '4008a63e-2468-4965-8d74-10ecfd152d3d',
+    ];
+    const holdIds = (
+      await query('select public.test_proposal(i) id from generate_series(29,36)i order by i')
+    ).map((r) => String(r.id));
+    const candidate = holds
+      .reduce(
+        (text, id, n) => text.replace(id, holdIds[n]!),
+        readFileSync('supabase/migrations/99991798839993_accept_exact_venue_audience.sql', 'utf8'),
+      )
+      .replace('1956;', '36;')
       .replace('451e776404dfa5d5015022333bee5552', d.ids)
       .replace('0491e9e5350784b8b104ca24d64c5e5e', d.content);
     await sql(candidate);
@@ -130,9 +144,9 @@ set timezone='UTC';
     check(p.eligible, 5);
     check(p.public_eligible, 3);
     check(p.internal_eligible, 2);
-    check(p.excluded, 22);
+    check(p.excluded, 30);
     check(p.already_decided, 1);
-    check(p.open, 27);
+    check(p.open, 35);
     check(p.all_cited_tags_reviewed, 1);
     check(await snap(), before);
     const invoke =
@@ -230,7 +244,7 @@ set timezone='UTC';
     check(a.accepted, 5);
     check(a.accepted_public, 3);
     check(a.accepted_internal, 2);
-    check(a.excluded, 22);
+    check(a.excluded, 30);
     check(a.already_decided, 1);
     const after = await snap();
     check(after.audit.length, 5);
@@ -246,6 +260,11 @@ set timezone='UTC';
       ),
       before.proposals.find((y) => y.status === 'rejected'),
     );
+    for (const id of holdIds)
+      check(
+        after.proposals.find((x) => x.id === id),
+        before.proposals.find((x) => x.id === id),
+      );
     const applied = after.proposals.filter((x) => x.status === 'approved');
     check(applied.length, 5);
     check(
@@ -271,7 +290,7 @@ set timezone='UTC';
     }
     await reject(invoke, /already applied/);
     check(await snap(), after);
-    assert.equal(checks, 149);
+    assert.equal(checks, 173);
   } finally {
     await db.close();
   }

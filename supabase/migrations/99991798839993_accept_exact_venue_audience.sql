@@ -110,6 +110,19 @@ begin
     left join api_private.directory_decisions dd on dd.kind='venue' and dd.entity_id=v.id
     where q.entity_type='venue' and q.field='target_groups' and q.model='tag-audience-map'
       and q.created_at=cohort_timestamp and q.status='open'
+      -- Exact independently verified closure or adult/access restriction evidence
+      -- conflicts with legacy audience tags. Keep these proposals open and all
+      -- venue fields unchanged for separate source-backed review.
+      and q.id not in (
+        '44472025-b1ae-4538-a6d5-e53bc00b7d1b'::uuid, -- confirmed closure
+        '0508cf05-2e97-4ba9-972b-5a914740c876'::uuid, -- advertised restricted CODE bar
+        'ad9693a3-df67-4a05-a507-2c6c8669526a'::uuid, -- advertised leather/gear dress code
+        'bc52bded-46c4-4f3a-81d4-8ecbb46fe80e'::uuid, -- explicitly male-only
+        'c79fcbc0-43f8-453b-bcb5-aa6de7e01e6d'::uuid, -- advertised adult entertainment
+        '5ecbad5c-d7f4-4b92-a045-8856c93444e0'::uuid, -- advertised fetish-themed events / conflicting access
+        '8f5a943b-9120-45a2-bd3f-438bf7f7a0be'::uuid, -- reported temporary closure, reopening unconfirmed
+        '4008a63e-2468-4965-8d74-10ecfd152d3d'::uuid  -- source-verified relocation, stale location
+      )
       and v.review_status='approved' and v.seo_indexable is true and cat.catalog_indexable is true
       and v.closed_at is null and v.duplicate_of_id is null and v.country_id is not null
       and v.safety_gated is false and v.gated_location_private is false
