@@ -87,7 +87,9 @@ export function MerchantsManager({
   const [syncing, setSyncing] = useState<string | null>(null);
   const [drawerMerchant, setDrawerMerchant] = useState<MerchantOverviewRow | null>(null);
 
-  const { data: rows, isLoading, error } = useMerchantOverview(days);
+  const { data: rows, isLoading, isFetching, error } = useMerchantOverview(days);
+  // A retained query result is not fresh evidence after a failed/in-flight refresh.
+  const statisticsReady = Boolean(rows && !isFetching && !error);
 
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: ['merchant-overview'] });
@@ -242,9 +244,11 @@ export function MerchantsManager({
   );
   return (
     <div>
-      {!rows && (
+      {!statisticsReady && (
         <div role="status" className="flex items-center gap-2 py-2 text-sm">
-          {isLoading ? 'Loading merchant statistics…' : 'Merchant statistics unavailable.'}
+          {isLoading || isFetching
+            ? 'Loading merchant statistics…'
+            : 'Merchant statistics unavailable.'}
           {error && (
             <Button variant="outline" size="sm" onClick={invalidate}>
               Retry statistics
@@ -259,17 +263,20 @@ export function MerchantsManager({
         operational
         hideHeader
         source={{
-          rows: rows ? listRows : registryRows,
-          loading: (!rows || Boolean(organizationId)) && registryLoading,
-          error: (!rows || organizationId) && registryError ? registryError.message : null,
+          rows: statisticsReady ? listRows : registryRows,
+          loading: (!statisticsReady || Boolean(organizationId)) && registryLoading,
+          error:
+            (!statisticsReady || organizationId) && registryError ? registryError.message : null,
           refresh: invalidate,
         }}
         onCreate={openCreate}
         onEditRow={
-          rows ? (row) => setDrawerMerchant(row as unknown as MerchantOverviewRow) : invalidate
+          statisticsReady
+            ? (row) => setDrawerMerchant(row as unknown as MerchantOverviewRow)
+            : invalidate
         }
         rowActions={(row) => {
-          if (!rows) return [{ label: 'Retry statistics', run: invalidate }];
+          if (!statisticsReady) return [{ label: 'Retry statistics', run: invalidate }];
           const m = row as unknown as MerchantOverviewRow;
           return [
             { label: 'Edit configuration', run: () => openEdit(m) },

@@ -24,8 +24,19 @@ vi.mock('@/components/cms/fields/structured/StructuredValueEditor', () => ({
   StructuredValueEditor: () => null,
 }));
 vi.mock('@/components/cms/ContentListPanel', () => ({
-  ContentListPanel: ({ source }: { source: unknown }) => (
-    <output data-testid="list">{JSON.stringify(source)}</output>
+  ContentListPanel: ({
+    source,
+    rowActions,
+  }: {
+    source: { rows: Record<string, unknown>[] };
+    rowActions: (row: Record<string, unknown>) => { label: string }[];
+  }) => (
+    <>
+      <output data-testid="list">{JSON.stringify(source)}</output>
+      <output data-testid="actions">
+        {JSON.stringify(source.rows.map((row) => rowActions(row).map((action) => action.label)))}
+      </output>
+    </>
   ),
 }));
 const list = () => JSON.parse(screen.getByTestId('list').textContent!);
@@ -50,4 +61,28 @@ test('reports dead links separately from inconclusive timeouts', () => {
   });
   render(<MerchantsManager />);
   expect(list().rows[0]).toMatchObject({ link_broken: 2, link_timeout: 3 });
+});
+
+test('failed refresh never enables mutations from retained stale counts', () => {
+  mocks.overview.mockReturnValue({
+    data: [{ merchant_id: '1', listings_total: 0, link_broken: 0, is_enabled: true }],
+    error: new Error('timeout'),
+  });
+  render(<MerchantsManager organizationId="a" />);
+  expect(list().rows.map((m: { id: string }) => m.id)).toEqual(['1']);
+  expect(list().rows[0]).not.toHaveProperty('listings_total');
+  expect(screen.getByText('Merchant statistics unavailable.')).toBeTruthy();
+  expect(JSON.parse(screen.getByTestId('actions').textContent!)).toEqual([['Retry statistics']]);
+});
+
+test('in-flight refresh suppresses actions until current statistics succeed', () => {
+  const retained = [{ merchant_id: '1', listings_total: 0, is_enabled: true }];
+  mocks.overview.mockReturnValue({ data: retained, isFetching: true });
+  const { rerender } = render(<MerchantsManager organizationId="a" />);
+  expect(list().rows[0]).not.toHaveProperty('listings_total');
+  expect(JSON.parse(screen.getByTestId('actions').textContent!)).toEqual([['Retry statistics']]);
+  mocks.overview.mockReturnValue({ data: retained, isFetching: false });
+  rerender(<MerchantsManager organizationId="a" />);
+  expect(list().rows[0]).toHaveProperty('listings_total', 0);
+  expect(JSON.parse(screen.getByTestId('actions').textContent!)[0]).toContain('Delete…');
 });
