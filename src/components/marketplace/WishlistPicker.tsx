@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Heart, Plus, Check } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,6 +24,7 @@ interface WishlistPickerProps {
  * the auth flow via the parent toast.
  */
 export function WishlistPicker({ listingId, size = 'tap' }: WishlistPickerProps) {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { toast } = useToast();
   const {
@@ -45,8 +47,8 @@ export function WishlistPicker({ listingId, size = 'tap' }: WishlistPickerProps)
   const handleOpenChange = async (next: boolean) => {
     if (next && !user) {
       toast({
-        title: 'Sign in to save listings',
-        description: 'Create a free account to build wishlists.',
+        title: t('marketplace.lists.signInToSave', 'Sign in to save listings'),
+        description: t('marketplace.lists.signInHint', 'Create a free account to build wishlists.'),
         variant: 'default',
       });
       return;
@@ -91,7 +93,11 @@ export function WishlistPicker({ listingId, size = 'tap' }: WishlistPickerProps)
             width: px,
             color: filled ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))',
           }}
-          aria-label={filled ? 'Edit wishlists for this item' : 'Save to a wishlist'}
+          aria-label={
+            filled
+              ? t('marketplace.lists.edit', 'Edit wishlists for this item')
+              : t('marketplace.lists.add', 'Save to a wishlist')
+          }
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -109,12 +115,14 @@ export function WishlistPicker({ listingId, size = 'tap' }: WishlistPickerProps)
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 p-0" onClick={(e) => e.stopPropagation()}>
         <div className="px-4 py-2">
-          <p className="text-13 uppercase tracking-wide text-muted-foreground">Save to</p>
+          <p className="text-13 uppercase tracking-wide text-muted-foreground">
+            {t('marketplace.lists.saveTo', 'Save to')}
+          </p>
         </div>
         <div className="max-h-64 overflow-y-auto py-1">
           {wishlists.length === 0 && (
             <p className="px-4 py-2 text-sm text-muted-foreground">
-              No lists yet — create one below.
+              {t('marketplace.lists.none', 'No lists yet. Create one below.')}
             </p>
           )}
           {wishlists.map((w) => {
@@ -127,10 +135,13 @@ export function WishlistPicker({ listingId, size = 'tap' }: WishlistPickerProps)
                 className="flex w-full items-center justify-between gap-2 px-4 py-2 text-left text-sm hover:bg-muted"
               >
                 <span className="flex items-center gap-2 min-w-0">
-                  <span className="truncate">{w.title}</span>
+                  <span className="truncate">
+                    {/* The default list is stored under its English name. */}
+                    {w.is_default && w.title === 'Saved' ? t('common.saved', 'Saved') : w.title}
+                  </span>
                   {w.is_default && (
                     <span className="shrink-0 text-2xs uppercase tracking-wide text-muted-foreground">
-                      default
+                      {t('marketplace.lists.default', 'default')}
                     </span>
                   )}
                 </span>
@@ -144,21 +155,21 @@ export function WishlistPicker({ listingId, size = 'tap' }: WishlistPickerProps)
             <Input
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
-              placeholder="New list name…"
+              placeholder={t('marketplace.lists.newName', 'New list name')}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
                   handleCreate();
                 }
               }}
-              aria-label="New list name"
+              aria-label={t('marketplace.lists.newName', 'New list name')}
             />
             <Button
               variant="default"
               size="icon"
               onClick={handleCreate}
               disabled={!newTitle.trim() || creating}
-              aria-label="Create list and save"
+              aria-label={t('marketplace.lists.createAndSave', 'Create list and save')}
             >
               <Plus size={16} />
             </Button>
