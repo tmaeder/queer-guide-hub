@@ -11,6 +11,10 @@ const configurationTables = [
   'triage_sources',
   'review_field_registry',
 ];
+// These hide private columns behind column grants, so anon holds no table-level
+// SELECT on them. Only the columns anon may read are copied. Any other table with
+// column grants (profiles, for example) stays out of the snapshot.
+const columnGrantTables = ['venues', 'organizations', 'hotels'];
 const literal = (value) => "'" + String(value).replaceAll("'", "''") + "'";
 
 const E2E_DIR = join(repository, 'e2e');
@@ -62,6 +66,7 @@ export function manifestSql({
   if (!Array.isArray(fullTables) || fullTables.some((name) => !/^[a-z_][a-z_0-9]*$/.test(name)))
     throw new Error('Invalid full-table snapshot configuration');
   const configurationArray = 'ARRAY[' + configurationTables.map(literal).join(',') + ']::text[]';
+  const columnGrantArray = 'ARRAY[' + columnGrantTables.map(literal).join(',') + ']::text[]';
   const fullArray =
     'ARRAY[' +
     [...new Set([...fullTables, ...configurationTables])].map(literal).join(',') +
@@ -113,7 +118,9 @@ export function manifestSql({
     "else '' end",
     'from pg_class c join pg_namespace n on n.oid=c.relnamespace',
     "join pg_attribute a on a.attrelid=c.oid and a.attnum>0 and not a.attisdropped and a.attgenerated=''",
-    "where n.nspname='public' and c.relkind='r' and (has_table_privilege('anon',c.oid,'SELECT') or c.relname = any(" +
+    "where n.nspname='public' and c.relkind='r' and (has_table_privilege('anon',c.oid,'SELECT') or (c.relname = any(" +
+      columnGrantArray +
+      ") and has_column_privilege('anon',c.oid,a.attnum,'SELECT')) or c.relname = any(" +
       configurationArray +
       '))',
     'group by c.oid,c.relname order by c.relname;',
