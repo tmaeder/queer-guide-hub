@@ -140,13 +140,13 @@ export function KnowledgeProposalEditor({
               dangerouslySetInnerHTML={{ __html: sanitizeArticle(body) }}
             />
             {entry.portrait && (
-              <figure className="mt-6 flex flex-wrap items-center gap-4">
+              <figure className="@container mt-6 flex flex-wrap items-center justify-center gap-4">
                 <img
                   src={entry.portrait.url}
                   alt={entry.portrait.alt}
-                  className="h-auto max-h-80 max-w-full rounded-element"
+                  className="h-auto max-h-80 max-w-full rounded-element @max-sm:max-h-[min(26rem,128cqw)]"
                 />
-                <figcaption className="min-w-0 flex-[1_1_10rem] break-words text-13">
+                <figcaption className="min-w-0 flex-[1_1_9rem] break-words text-13">
                   {entry.portrait.caption} · {entry.portrait.attribution} · {entry.portrait.license}{' '}
                   · {entry.portrait.status}
                 </figcaption>

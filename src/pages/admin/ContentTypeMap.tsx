@@ -260,16 +260,16 @@ export default function ContentTypeMap() {
       )}
       <section aria-label="Content type directory" className="columns-[13rem] gap-4">
         {[...new Set(matches.map((type) => getContentTypeGroup(type.id)))].map((group) => (
-          <div key={group} className="break-inside-avoid pb-4">
-            <h2 className="text-13 font-bold">{group}</h2>
+          <div key={group} className="pb-4">
+            <h2 className="break-after-avoid text-13 font-bold">{group}</h2>
             <ul className="space-y-2 pl-4 text-13">
               {matches
                 .filter((type) => getContentTypeGroup(type.id) === group)
                 .map((type) => (
-                  <li key={type.id}>
+                  <li key={type.id} className="break-inside-avoid last:break-before-avoid">
                     <Link
                       to={`/admin/content/${type.id}`}
-                      className="inline-flex items-center gap-2 font-medium no-underline hover:underline"
+                      className="flex items-center gap-2 font-medium no-underline hover:underline"
                     >
                       <ContentBullet id={type.id} size={24} icon={type.icon} />
                       {type.label.plural}
