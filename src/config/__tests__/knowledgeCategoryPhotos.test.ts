@@ -44,6 +44,32 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  fweeb: '49c1afdea7e85859bb51be495136c759227230fcb7804f8c29233973f8826611',
+  plecostomus: '5b87654dc8f0f0fe453a45cbf3b3ebabe189f00ec1862dffb030b8c55c78dbb4',
+  sexuationship: 'c7cc071e226389de21708dd2f6f01b0fa39cdc5a490fd1bffe964726ef9f7982',
+  'swinging-sexual-practice': '34ed96ed905f51843dffa6ff4bf18743addf80de43d46263216b253cec10b03c',
+  lovedrug: '4d0f84a060d320ff3251af2bb5839a5451e71894f8e7a28a239dd05ad3d37b63',
+  'risk-aware-virus-exposure-rave':
+    'e474f1e7c26087d7f569630cd69e2114f3a92b820c736d988035b0a3d65f333f',
+  furniture: 'f7a29b59e2c5fa89c4e5bb6fc8ae60e4e7bb2849e0a4a9a149e1e9ef903917cc',
+  zentai: '9ebf6e01655d0f961286489c6309f3c8bbead433f618cedc789ae267a496ac7d',
+  'rubber-clothing': '14d866655815786e49a46715819907fe2b0b8d1ec4167287d675133ace6a8b93',
+  'cuttlefish-method': 'e741373598731aff89671bb4f1b932825c18d524f722a763d0c454dc1f2d392e',
+  'snow-bunny': 'f3feec13105d958a234b02b7c12328cc837bd237cc550ff28542384024e27c48',
+  'gender-non-conforming': 'deee933dca030d23cf38a4ac656a8007ca524fb76fa73c3a34c619742a5091c7',
+  caged: '7122a2f446734e9b9a2e40dda0e9907f33211aead5f6e057ec1933f609f502d3',
+  'definitional-authority': '9585d510b34dddd5c49184014de645b985cb382d3b7b6cccd3db4662a4d89731',
+  futch: 'e51b2799ad5ee8ba0490c8a071e28e79f2c8d28179657ca24c0d1320fc0a7364',
+  moirail: '5606ed1c50e25dc0f047c01e52bba8a8cac7fc99380c64918fd0880a3fe0fa83',
+  'onion-booty': '92ab73bd2fd2646b562543162d1a7283fefca7bbd2cd5508a4a40d5bc21673e2',
+  'partner-system': '77bf5ecc907c25c3948ac3f241dfd95c20bd757722891de73b13405e36c38c16',
+  'poly-group': 'e70cf6564f51e6d7c4fd1fa23df7b3398a5e9f817bdef6d1319657b072445f87',
+  polyverse: 'a1a504355e1f8c499cb831877ac97e32435f38749d75b94568fbd441213f33ce',
+  'spare-tire-partner': 'd2a6b77e334264503d579e3b0d09a23b36a2fc5dc51d9b6ec07b31f73f0571b8',
+  spinner: '6a554fd29b4dc1db346e3cfceb7ea3eee3552d5ad93c978c86759ef2a49c6aef',
+  telemour: 'ab4061aae3e43ab8fcf01a91b26d6e304da28349c00f0b3e569eb4de6370ac18',
+  vajazzle: '736e4905ae5ef1065b75826bc6a76497ea3212057a6c4d69afe05b5de4d9e98c',
+  worshipped: '661ce68cedde590549bee5445b6e8cf48f92be3dab6fa91bff24488d12bdfc89',
   'mama-bear': 'f9dd17943f4bcc2e31c19d54d6be0df770906e97199d564160cbdbf54e678952',
   'stay-at-home-sub': '4ed232656ddcd7965350a9d91b3f32bfcba71bb4a518040ce9b765303bef80cc',
   'conditional-sub': '1f9c0aa0444715ac48feecf7dadfe57c203593afe1dc80ea36c70d885626b6a6',
@@ -1458,7 +1484,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 856 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 881 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
