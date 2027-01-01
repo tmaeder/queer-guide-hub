@@ -659,6 +659,10 @@ export const MANUAL_MERGES = new Map([
   ['Clóset de Sor Juana', 'el-closet-de-sor-juana'],
   ['Intersex UK', 'intersexuk-iuk'],
   ["Observatori contra l'LGTBI-fòbia", 'observatori-contra-l-homofobia'],
+  // Ukrainian tree (crawl --lang uk)
+  ['Гей-альянс Україна', 'gay-alliance-ukraine'],
+  ['Gender Zed', 'gender-z'],
+  ['Точка опори', 'all-ukrainian-charitable-organization-tochka-opory'],
   // Turkish tree (crawl --lang tr)
   ['Oii-Chinese', 'organisation-intersex-international-chinese'],
   ['Pembe Hayat', 'pink-life-lgbti-solidarity-association'],
