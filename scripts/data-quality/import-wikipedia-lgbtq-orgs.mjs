@@ -26,6 +26,10 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import {
+  FULL_TREE_EXCLUSIONS,
+  MANUAL_MERGES,
+  isNonOrg,
+  rolesForPaths,
   collapseRecords,
   countryKey,
   decideCountry,
@@ -41,6 +45,8 @@ const RUN_DATE = new Date().toISOString().slice(0, 10);
 const args = process.argv.slice(2);
 const APPLY = args.includes('--apply');
 const LIMIT = Number(args[args.indexOf('--limit') + 1]) || Infinity;
+// `--all`: the full `Category:LGBTQ organizations` tree, roles from categories.
+const ALL = args.includes('--all');
 // A 300-row organizations UPDATE fans out through the unscoped
 // trg_search_documents_organization into search_reindex_queue. Small batches.
 const BATCH = 50;
@@ -114,7 +120,10 @@ const [schema] = await sql(`
     (select count(*) from pg_constraint
       where conrelid='public.organizations'::regclass
         and conname='organizations_roles_known'
-        and pg_get_constraintdef(oid) like '%advocacy%') as advocacy_ok
+        and pg_get_constraintdef(oid) like '%advocacy%')
+    + (select count(*) = 0 from pg_constraint
+        where conrelid='public.organizations'::regclass
+          and conname='organizations_roles_known')::int as advocacy_ok
 `);
 const schemaReady = Number(schema.lifespan_cols) === 3 && Number(schema.advocacy_ok) === 1;
 if (!schemaReady) {
@@ -135,34 +144,73 @@ if (!schemaReady) {
 // ---------------------------------------------------------------------------
 
 const here = (f) => new URL(`./out/${f}`, import.meta.url).pathname;
-const corpus = JSON.parse(readFileSync(here('lgbtq-political-orgs.json'), 'utf8'));
-const extracts = JSON.parse(readFileSync(here('lgbtq-political-org-extracts.json'), 'utf8'));
-const entities = collapseRecords(corpus.records);
+const corpus = JSON.parse(
+  readFileSync(here(ALL ? 'lgbtq-orgs-all.json' : 'lgbtq-political-orgs.json'), 'utf8'),
+);
+const extracts = JSON.parse(
+  readFileSync(
+    here(ALL ? 'lgbtq-orgs-all-extracts.json' : 'lgbtq-political-org-extracts.json'),
+    'utf8',
+  ),
+);
+const collapsed = collapseRecords(corpus.records, ALL ? FULL_TREE_EXCLUSIONS : new Map());
+const nonOrg = ALL ? collapsed.filter((e) => isNonOrg(e.p31Labels)) : [];
+const entities = collapsed.filter((e) => !nonOrg.includes(e));
 
 const countries = await sql('select id, name, code from public.countries');
 const countryByKey = new Map(countries.map((c) => [countryKey(c.name), c]));
 
-const existing = await sql(`
-  select id, name, slug, roles, country_id, website, description,
+const allRows = await sql(`
+  select id, name, slug, roles, country_id, website, website_domain, description, duplicate_of_id,
          coalesce(enrichment_status->'wikidata_lookup'->>'qid','') as qid
     from public.organizations
-   where duplicate_of_id is null
 `);
-const byQid = new Map(existing.filter((o) => o.qid).map((o) => [o.qid, o]));
+const rowById = new Map(allRows.map((o) => [o.id, o]));
+// A merged-away row still carries its QID; follow the chain to the survivor, or
+// a QID whose first row was merged would be re-inserted as a duplicate (measured:
+// PFLAG Q2706440 sits on a row merged into "PFLAG National Office").
+function survivor(o) {
+  const seen = new Set();
+  while (o?.duplicate_of_id && !seen.has(o.id)) {
+    seen.add(o.id);
+    o = rowById.get(o.duplicate_of_id) ?? o;
+    if (seen.has(o.id)) break;
+  }
+  return o;
+}
+const existing = allRows.filter((o) => !o.duplicate_of_id);
+const byQid = new Map();
+for (const o of allRows) if (o.qid && !byQid.has(o.qid)) byQid.set(o.qid, survivor(o));
 const byName = new Map();
 for (const o of existing) {
   const k = nameKey(o.name);
   if (!byName.has(k)) byName.set(k, []);
   byName.get(k).push(o);
 }
-const takenSlugs = new Set(existing.map((o) => o.slug));
+// Official website is the second identifier that cannot be a namesake. Only a
+// domain held by exactly one live row counts: shared hosts (facebook.com,
+// wordpress.com) and chapter networks (pflag.org) carry many.
+const domainRows = new Map();
+for (const o of existing) {
+  if (!o.website_domain) continue;
+  if (!domainRows.has(o.website_domain)) domainRows.set(o.website_domain, []);
+  domainRows.get(o.website_domain).push(o);
+}
+const takenSlugs = new Set(allRows.map((o) => o.slug));
 const countryNameById = new Map(countries.map((c) => [c.id, c.name]));
 
 // ---------------------------------------------------------------------------
 // Plan
 // ---------------------------------------------------------------------------
 
-const plan = { insert: [], mergeQid: [], mergeName: [], refused: [], noCountry: [] };
+const plan = {
+  insert: [],
+  mergeQid: [],
+  mergeDomain: [],
+  mergeName: [],
+  refused: [],
+  noCountry: [],
+};
 
 for (const e of entities) {
   const country = decideCountry(e);
@@ -187,6 +235,7 @@ for (const e of entities) {
     is_defunct: life.isDefunct,
     defunct_source: life.defunctSource,
     categories: e.paths ?? [],
+    roles: ALL ? rolesForPaths(e.paths, life.isDefunct) : ['advocacy'],
   };
 
   // 1. QID is the only identifier that cannot be a namesake.
@@ -196,10 +245,27 @@ for (const e of entities) {
     continue;
   }
 
-  // 2. Name match, gated on country. See mayAutoMerge for why a missing or
+  // Hand-read pairs (lib MANUAL_MERGES) — same body, different spelling.
+  const manualSlug = ALL ? MANUAL_MERGES.get(e.name) : undefined;
+  const distinctNamesake = manualSlug === null;
+  if (manualSlug) {
+    const target = existing.find((o) => o.slug === manualSlug);
+    if (!target) throw new Error(`MANUAL_MERGES target missing or merged away: ${manualSlug}`);
+    plan.mergeName.push({ ...payload, target });
+    continue;
+  }
+
+  // 2. Official-website domain held by exactly one live row.
+  const domainHits = payload.website_domain ? (domainRows.get(payload.website_domain) ?? []) : [];
+  if (domainHits.length === 1 && !distinctNamesake) {
+    plan.mergeDomain.push({ ...payload, target: domainHits[0] });
+    continue;
+  }
+
+  // 3. Name match, gated on country. See mayAutoMerge for why a missing or
   //    contradictory country refuses instead of merging.
   const nameHits = byName.get(nameKey(e.name)) ?? [];
-  if (nameHits.length > 0) {
+  if (nameHits.length > 0 && !distinctNamesake) {
     if (nameHits.length > 1) {
       plan.refused.push({ ...payload, reason: `${nameHits.length} existing rows share this name` });
       continue;
@@ -230,17 +296,38 @@ for (const e of entities) {
 // Report
 // ---------------------------------------------------------------------------
 
-const defunct = [...plan.insert, ...plan.mergeQid, ...plan.mergeName].filter((r) => r.is_defunct);
+const defunct = [...plan.insert, ...plan.mergeQid, ...plan.mergeDomain, ...plan.mergeName].filter(
+  (r) => r.is_defunct,
+);
 console.log(`\n${APPLY ? 'APPLY' : 'DRY RUN'} — Wikipedia LGBTQ advocacy import\n`);
 console.log(`  entities            ${entities.length}  (from ${corpus.records.length} titles)`);
 console.log(`  insert new          ${plan.insert.length}`);
 console.log(`  merge by QID        ${plan.mergeQid.length}`);
+console.log(`  merge by domain     ${plan.mergeDomain.length}`);
 console.log(`  merge by name+country ${plan.mergeName.length}`);
 console.log(`  refused (printed)   ${plan.refused.length}`);
 console.log(`  defunct among them  ${defunct.length}`);
 console.log(`  with website        ${plan.insert.filter((r) => r.website).length}`);
 console.log(`  with description    ${plan.insert.filter((r) => r.description).length}`);
 console.log(`  no country resolved ${plan.insert.filter((r) => !r.country_id).length}`);
+if (ALL) {
+  const roleCount = {};
+  for (const r of plan.insert) for (const x of r.roles) roleCount[x] = (roleCount[x] ?? 0) + 1;
+  console.log(`  insert roles        ${JSON.stringify(roleCount)}`);
+  console.log(`\n  dropped by P31 class (${nonOrg.length}):`);
+  for (const e of nonOrg) console.log(`    - ${e.name} [${e.p31Labels.join(', ')}]`);
+}
+if (args.includes('--list')) {
+  console.log('\n  MERGE by domain:');
+  for (const r of plan.mergeDomain)
+    console.log(`    = ${r.name}  ->  ${r.target.name} (${r.website_domain})`);
+  console.log('\n  INSERT list:');
+  for (const r of plan.insert) {
+    console.log(
+      `    + ${r.name} [${r.roles}] ${r.country_label ?? '-'} :: ${(corpus.records.find((x) => x.qid === r.qid || x.title === r.name)?.p31Labels ?? []).join(', ')}`,
+    );
+  }
+}
 
 if (plan.noCountry.length) {
   console.log(`\n  country names absent from public.countries (${plan.noCountry.length}):`);
@@ -304,6 +391,7 @@ for (let i = 0; i < toInsert.length; i += BATCH) {
       r.is_defunct ? 'true' : 'false',
       qJson(provenance(r, fields)),
       qJson(enrichment(r)),
+      q(`{${r.roles.join(',')}}`),
     ].join(',')})`;
   });
   await sql(`
@@ -313,10 +401,10 @@ for (let i = 0; i < toInsert.length; i += BATCH) {
        roles, status)
     select v.slug, v.name, v.description, v.website, v.website_domain, v.country_id::uuid,
            v.founded_at::date, v.dissolved_at::date, v.is_defunct, v.prov, v.enrich,
-           array['advocacy']::text[], 'active'
+           v.roles::text[], 'active'
       from (values ${rows.join(',')})
         as v(slug, name, description, website, website_domain, country_id,
-             founded_at, dissolved_at, is_defunct, prov, enrich)
+             founded_at, dissolved_at, is_defunct, prov, enrich, roles)
      on conflict (slug) do nothing
   `);
   inserted += rows.length;
@@ -324,10 +412,17 @@ for (let i = 0; i < toInsert.length; i += BATCH) {
 }
 if (toInsert.length) console.log();
 
+// `community` is the catch-all; an existing row that already has a role does
+// not gain it, or every merged help-directory entry would turn up twice.
+function mergeRoles(r) {
+  const extra = r.roles.filter((x) => x !== 'community');
+  return extra.length || r.target.roles?.length ? extra : r.roles;
+}
+
 // Merges fill only what is EMPTY and never overwrite a curated value; the one
 // exception is the advocacy role, which is additive.
 let merged = 0;
-const toMerge = [...plan.mergeQid, ...plan.mergeName].slice(0, LIMIT);
+const toMerge = [...plan.mergeQid, ...plan.mergeDomain, ...plan.mergeName].slice(0, LIMIT);
 for (let i = 0; i < toMerge.length; i += BATCH) {
   for (const r of toMerge.slice(i, i + BATCH)) {
     const fields = [];
@@ -342,7 +437,7 @@ for (let i = 0; i < toMerge.length; i += BATCH) {
         founded_at       = coalesce(o.founded_at, ${r.founded_at ? q(r.founded_at) : 'null'}::date),
         dissolved_at     = coalesce(o.dissolved_at, ${r.dissolved_at ? q(r.dissolved_at) : 'null'}::date),
         is_defunct       = o.is_defunct or ${r.is_defunct ? 'true' : 'false'},
-        roles            = (select array(select distinct unnest(o.roles || array['advocacy'::text]))),
+        roles            = (select array(select distinct unnest(o.roles || ${q(`{${mergeRoles(r).join(',')}}`)}::text[]))),
         field_provenance = o.field_provenance || ${qJson(provenance(r, fields))},
         enrichment_status = o.enrichment_status || ${qJson(enrichment(r))}
       where o.id = ${q(r.target.id)}::uuid
