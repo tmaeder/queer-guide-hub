@@ -30,6 +30,14 @@ const HOLD_VERSIONS = new Set([
   '99991798716184',
 ]);
 const HOLD_BLOBS = new Set([
+  // Seven pending data and enrichment migrations await independent release review.
+  'b51fc1b134c0248e507a4e7c866c461cc8d83e9e', // overpass_query_via_db
+  '7af0e59688ee57efeda36b134f439dfb95bb66b9', // venue_social_links_from_sources
+  'bf14be7d7800974cdab22906337fbf150ac98e00', // venue_hours_from_sources
+  '2e2dc34dda18cf8746f0abcdac210956da34170a', // tripadvisor_venue_enrichment
+  '46d573c577527bac682790ff39d5eee96dc89c66', // lgbtq_museums_archives_wikipedia
+  '379cd2a3de7b6f768c52f30e70d6c03ff3534c3c', // lgbtq_archives_duplicate_merges
+  '1ee253f765da8f8ddcfb8f2e151971f8e5cb9c03', // landmark_photos
   '04afc5a59065a5ec36bd842b0906dcccde27b594',
   'ec9c606be281f2903b2883272ab55e51007b227c',
   '6d2cd6c3d875502917acfd3cbf3f3ad419b1af05',
@@ -53,6 +61,10 @@ const HOLD_BLOBS = new Set([
   '34126c41744b922050d2fe8c3da6d1ea0f63c3ac',
   'f97360b30ec74029576380359759a57c24d660bd',
   'ee2ba1901ed8bdd7a6e7efc97eb34174d281cd71',
+  '190ae8830f4dc77d710bc98776c558610d1acabf',
+  '19da58a6d10a177de7915daaac99939352a03323',
+  '858145d0af2258af8cbf4d35652a43a510398b47',
+  'f4e247ab99f410caaef361c27979edd2269184a4',
 ]);
 const FROZEN_TARGETS = new Set(['venue-contact-enrich', 'source-osm-venue']);
 // Intentional retention proposal for current externally deployed workers; no endorsement of the source behavior. These are independently observed
@@ -467,6 +479,30 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     path: 'supabase/migrations/20270101161050_protect_reviewed_branch_localities.sql',
     blob: 'ee2ba1901ed8bdd7a6e7efc97eb34174d281cd71',
     digest: '46ef2b582ebb5bcc87c796906e2f1166',
+  },
+  {
+    version: '20270101162335',
+    path: 'supabase/migrations/20270101162335_protect_verified_street_addresses.sql',
+    blob: '190ae8830f4dc77d710bc98776c558610d1acabf',
+    digest: 'c9241ad301e5b7b03fc7219c1a80c66c',
+  },
+  {
+    version: '99991798820205',
+    path: 'supabase/migrations/99991798820205_fill_venue_address_parts.sql',
+    blob: '19da58a6d10a177de7915daaac99939352a03323',
+    digest: 'e2a79a836abf6184209fb9670da3a9e1',
+  },
+  {
+    version: '99991798820349',
+    path: 'supabase/migrations/99991798820349_refine_directory_address_parts.sql',
+    blob: '858145d0af2258af8cbf4d35652a43a510398b47',
+    digest: '3636e68add2b1d6b347bd4e56c28501c',
+  },
+  {
+    version: '99991798820514',
+    path: 'supabase/migrations/99991798820514_separate_address_locality.sql',
+    blob: 'f4e247ab99f410caaef361c27979edd2269184a4',
+    digest: 'd78ede06e512dad8c813a87addcb7e0b',
   },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept
