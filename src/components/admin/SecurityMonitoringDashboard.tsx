@@ -83,6 +83,13 @@ export function SecurityMonitoringDashboard() {
     return <Activity size={16} />;
   };
 
+  const populatedPanels = [recentEvents, auditLogs, recentFailedLogins].filter(
+    (rows) => rows.length,
+  ).length;
+  const mixed = populatedPanels === 1 || populatedPanels === 2;
+  const panelWidth = (rows: number) =>
+    mixed && Boolean(rows) === (populatedPanels === 1) ? 'md:col-span-2' : undefined;
+
   const criticalEvents = recentEvents.filter(
     (e) =>
       (e.details as { severity?: string })?.severity === 'high' ||
@@ -177,8 +184,10 @@ export function SecurityMonitoringDashboard() {
             </Card>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-3">
-            <Card>
+          <div
+            className={`grid items-start gap-6 ${mixed ? 'md:grid-flow-dense md:grid-cols-2' : 'md:grid-cols-3'}`}
+          >
+            <Card className={panelWidth(recentEvents.length)}>
               <CardHeader>
                 <CardTitle>Recent Security Events</CardTitle>
                 <CardDescription>Latest security events and system alerts</CardDescription>
@@ -193,8 +202,8 @@ export function SecurityMonitoringDashboard() {
                         className="flex items-start gap-4 p-4 rounded-element bg-muted"
                       >
                         <div className="mt-1">{getEventIcon(event.event_type)}</div>
-                        <div className="flex-1 flex flex-col gap-1">
-                          <div className="flex items-center justify-between">
+                        <div className="flex min-w-0 flex-1 flex-col gap-1 break-words">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="font-medium text-sm">
                               {event.event_type.replace(/_/g, ' ')}
                             </span>
@@ -228,7 +237,7 @@ export function SecurityMonitoringDashboard() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className={panelWidth(auditLogs.length)}>
               <CardHeader>
                 <CardTitle>Role Management Audit</CardTitle>
                 <CardDescription>Recent role assignments and changes</CardDescription>
@@ -241,8 +250,8 @@ export function SecurityMonitoringDashboard() {
                       className="flex items-start gap-4 p-4 rounded-element bg-muted"
                     >
                       <Users size={16} className="mt-1" />
-                      <div className="flex-1 flex flex-col gap-1">
-                        <div className="flex items-center justify-between">
+                      <div className="flex min-w-0 flex-1 flex-col gap-1 break-words">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-medium text-sm">
                             Role {log.action as string}: {log.role_name as string}
                           </span>
@@ -267,7 +276,7 @@ export function SecurityMonitoringDashboard() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className={panelWidth(recentFailedLogins.length)}>
               <CardHeader>
                 <CardTitle>Failed Login Attempts</CardTitle>
                 <CardDescription>Recent failed authentication attempts</CardDescription>
@@ -284,8 +293,8 @@ export function SecurityMonitoringDashboard() {
                         style={{ color: 'hsl(var(--destructive))' }}
                         className="mt-1"
                       />
-                      <div className="flex-1 flex flex-col gap-1">
-                        <div className="flex items-center justify-between">
+                      <div className="flex min-w-0 flex-1 flex-col gap-1 break-words">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-medium text-sm">
                             {(attempt.attempt_type as string).toUpperCase()} Failed
                           </span>
