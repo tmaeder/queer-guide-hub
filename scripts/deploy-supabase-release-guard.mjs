@@ -35,6 +35,8 @@ const HOLD_BLOBS = new Set([
   '6d2cd6c3d875502917acfd3cbf3f3ad419b1af05',
   '332e8b4ec526f30676fe0f1b843e3392aa643420',
   '4cf2ae301acf5f6ffe3b0456d4ff8d614e756569',
+  '3ff512a7ea523e2b18174dcea18ddeed5eac8011',
+  'edc9e45f2ba6ace3317455fd27461b7faeecf4e5',
   '13ca4a6e9d92a74450af9523cbf066dbab4c120b',
   'e97a4ff9167d41daa9ffcbbaa8429826cc044ee4',
   '6269d3271dc7a17a5e099f43eaa0a9b36c090bfe',
@@ -390,6 +392,18 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     path: 'supabase/migrations/20270101133145_prevent_archived_partial_coordinate_replays.sql',
     blob: '00715b91db4556abd953beb0a13099bf87b64e23',
     digest: '8fda57b067f2ff2c725b74976397baca',
+  },
+  {
+    version: '20270101134126',
+    path: 'supabase/migrations/20270101134126_preserve_verified_locality_corrections.sql',
+    blob: '3ff512a7ea523e2b18174dcea18ddeed5eac8011',
+    digest: 'ea2822973bffcf4af1fa5b584d82a740',
+  },
+  {
+    version: '20270101134331',
+    path: 'supabase/migrations/20270101134331_protect_verified_ensemble_locality.sql',
+    blob: 'edc9e45f2ba6ace3317455fd27461b7faeecf4e5',
+    digest: '4d22550d053037181598e5eae7619cf7',
   },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept
