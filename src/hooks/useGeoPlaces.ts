@@ -76,6 +76,7 @@ export interface PlaceDetailRow {
   longitude: number | null;
   safety_gated: boolean;
   city_id: string | null;
+  image_metadata: unknown;
   geo_landmark_profiles: {
     landmark_kind: string;
     address: string | null;
@@ -158,7 +159,7 @@ export function usePlaceDetail(slug: string | undefined) {
       const { data, error } = await supabase
         .from('geo_places')
         .select(
-          'id, name, slug, description, image_url, latitude, longitude, safety_gated, city_id, geo_landmark_profiles!inner(landmark_kind, address, website, accessibility_notes, tags, closure_status, opened_on, opened_on_precision, closed_on, closed_on_precision)',
+          'id, name, slug, description, image_url, image_metadata, latitude, longitude, safety_gated, city_id, geo_landmark_profiles!inner(landmark_kind, address, website, accessibility_notes, tags, closure_status, opened_on, opened_on_precision, closed_on, closed_on_precision)',
         )
         .eq('place_type', 'landmark')
         .eq('slug', slug!)
