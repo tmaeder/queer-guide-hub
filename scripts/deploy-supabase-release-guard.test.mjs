@@ -18,6 +18,7 @@ import {
   deploymentPinMatches,
   fetchPinnedDeployment,
   REVIEWED_DOCUMENTARY,
+  REVIEWED,
 } from './deploy-supabase-release-guard.mjs';
 
 const H = '99991798706662',
@@ -568,6 +569,7 @@ import {
   mkdtempSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
   writeFileSync,
   copyFileSync,
   chmodSync,
@@ -971,9 +973,9 @@ for (const flag of ['MOCK_OSM_SOURCE_FAIL', 'MOCK_OSM_UNAVAILABLE', 'MOCK_OSM_MI
     }),
   );
 
-test('all eight externally applied originals retained but none may become a pending execution identity', () => {
+test('all eleven externally applied originals retained but none may become a pending execution identity', () => {
   const applied = docs.filter((r) => r.version >= '99991798707761');
-  assert.equal(applied.length, 8);
+  assert.equal(applied.length, 11);
   for (const receipt of applied) {
     const without = docRows.filter((x) => x.version !== receipt.version);
     assert.equal(
@@ -1021,6 +1023,35 @@ test('known applied protected blob copied under new identity is blocked', () => 
   );
 });
 
+test('seven deferred SQL blobs cannot execute even under another version', () => {
+  const held = readdirSync('supabase/migrations').filter((p) => /^9999179882300[2-8]_/.test(p));
+  assert.equal(held.length, 7);
+  for (const path of held) {
+    const sql = readFileSync('supabase/migrations/' + path);
+    const blob = createHash('sha1')
+      .update('blob ' + sql.length + '\0')
+      .update(sql)
+      .digest('hex');
+    const copy = file('99991798899999', 'renamed_hold', blob);
+    assert.equal(
+      planMigrations({ ...docBase, current: inv([a, ...docFiles, copy]) }).reason,
+      'held_execution_identity_present',
+    );
+  }
+});
+
+// Replay the earlier release against its ledger before the newer address receipts.
+const historicalDocs = docs.filter((r) => r.version < '99991798820205');
+const historicalFiles = historicalDocs.map(({ path, blob }) => ({ path, blob }));
+const historicalBase = {
+  ...docBase,
+  reviewed: { ...REVIEWED, documentary: historicalDocs },
+  remote: ledger(
+    [row(old), ...docRows.filter((r) => r.version < '99991798820205')],
+    historicalDocs.length + 1,
+  ),
+};
+
 test('only the original unscheduled event email migration may advance from main', () => {
   const version = '99991798798060';
   const path = 'supabase/migrations/99991798798060_event_emails_triggers.sql';
@@ -1029,8 +1060,13 @@ test('only the original unscheduled event email migration may advance from main'
     .update('blob ' + Buffer.byteLength(sql) + '\0' + sql)
     .digest('hex');
   const decide = (id, text) => {
-    const current = inv([...docFiles, a, { path, blob: id }]);
-    return planMigrations({ ...docBase, current, previous: current, readPendingSql: () => text });
+    const current = inv([...historicalFiles, a, { path, blob: id }]);
+    return planMigrations({
+      ...historicalBase,
+      current,
+      previous: current,
+      readPendingSql: () => text,
+    });
   };
   assert.deepEqual(decide(blob, sql).pending, [version]);
   assert.equal(decide('8'.repeat(40), sql).ok, false);
@@ -1053,9 +1089,9 @@ test('release only the four intact main migrations, in version order', () => {
     return { path, blob };
   });
   const check = (changed) => {
-    const current = inv([...docFiles, a, ...changed]);
+    const current = inv([...historicalFiles, a, ...changed]);
     return planMigrations({
-      ...docBase,
+      ...historicalBase,
       current,
       previous: current,
       readPendingSql: (f) => readFileSync(f.path, 'utf8'),

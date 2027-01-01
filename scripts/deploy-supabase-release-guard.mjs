@@ -507,7 +507,7 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept
 // caller-provided proof/authorization flags.
-const REVIEWED = Object.freeze({
+export const REVIEWED = Object.freeze({
   documentary: REVIEWED_DOCUMENTARY,
   priorPending: Object.freeze([
     {
