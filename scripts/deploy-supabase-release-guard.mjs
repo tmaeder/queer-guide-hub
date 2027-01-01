@@ -349,11 +349,19 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     digest: '1a8914158dc01eb584e1c2d751ec5afc',
   },
 ]);
-// No prospective/coupled/compatible exceptions approved. Never accept
+// No scheduled writer or compatible edge exceptions approved. Never accept
 // caller-provided proof/authorization flags.
 const REVIEWED = Object.freeze({
   documentary: REVIEWED_DOCUMENTARY,
-  priorPending: Object.freeze([]),
+  priorPending: Object.freeze([
+    {
+      version: '99991798798060',
+      path: 'supabase/migrations/99991798798060_event_emails_triggers.sql',
+      blob: '7303d77bcdad4c79ecfb432fc2b29889575dedba',
+      digest: 'fa9767ab832a4f79fcac34ddbfeca9a1',
+      scope: 'approved_prior_ordinary_no_schedule',
+    },
+  ]),
   compatibleEdges: Object.freeze([]),
 });
 const SHA256 = (bytes) => createHash('sha256').update(bytes).digest('hex');

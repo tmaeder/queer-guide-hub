@@ -1004,3 +1004,19 @@ test('known applied protected blob copied under new identity is blocked', () => 
     'held_execution_identity_present',
   );
 });
+
+test('only the original unscheduled event email migration may advance from main', () => {
+  const version = '99991798798060';
+  const path = 'supabase/migrations/99991798798060_event_emails_triggers.sql';
+  const sql = readFileSync(path, 'utf8');
+  const blob = createHash('sha1')
+    .update('blob ' + Buffer.byteLength(sql) + '\0' + sql)
+    .digest('hex');
+  const decide = (id, text) => {
+    const current = inv([...docFiles, a, { path, blob: id }]);
+    return planMigrations({ ...docBase, current, previous: current, readPendingSql: () => text });
+  };
+  assert.deepEqual(decide(blob, sql).pending, [version]);
+  assert.equal(decide('8'.repeat(40), sql).ok, false);
+  assert.equal(decide(blob, sql + '\nselect cron.schedule(').ok, false);
+});
