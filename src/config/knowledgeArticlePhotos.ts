@@ -1978,4 +1978,40 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     license: 'CC BY-SA 2.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0/',
   },
+
+  'heretic-fork': {
+    file: 'articles/heretic-fork',
+    alt: 'Double-ended iron fork on a museum stand',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Muzeum_Ziemi_Lubuskiej_-_Muzeum_Tortur_-_Wide%C5%82ki_heretyk%C3%B3w.JPG',
+    credit: 'Lestat (Jan Mehlich) · WebP rendition',
+    license: 'CC BY-SA 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+  },
+  'nylon-fetish': {
+    file: 'articles/nylon-fetish',
+    alt: 'Vintage nylon stockings in their original packaging',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Stockings_knit_of_Du_Pont_Nylon_original_packaging_DSCF2245.jpg',
+    credit: 'Mary Mark Ockerbloom · Science History Institute · WebP rendition',
+    license: 'CC BY-SA 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+  },
+  retifism: {
+    file: 'articles/retifism',
+    alt: 'Red pointed pumps with bows from Museum Rotterdam',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Paar_rode_pumps,_hoge_stiletto_hak,_%E2%80%9CCorbeau%E2%80%9D,_objectnr_87057-1-2.JPG',
+    credit: 'Corbeau · Museum Rotterdam · 87057-1-2 · WebP rendition',
+    license: 'CC BY-SA 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+  },
+  'smoking-fetish': {
+    file: 'articles/smoking-fetish',
+    alt: 'Lit cigarette resting in a clear glass ashtray',
+    source: 'https://commons.wikimedia.org/wiki/File:Cigarette_in_ashtray_(option_2_of_2).JPG',
+    credit: 'Kiwiev · WebP rendition',
+    license: 'CC0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
 };

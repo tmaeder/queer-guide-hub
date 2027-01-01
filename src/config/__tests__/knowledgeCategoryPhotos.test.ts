@@ -44,6 +44,10 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'heretic-fork': '970b30630c1faf901618f42884a21a9ee5d6e42dc043abc0a3cb9fc911298c4b',
+  'nylon-fetish': 'ff34b8c7d58ce5d61556f379d4db962e41a808bd3b85a7b76b78f7be2d29cb96',
+  retifism: 'c282723ca02a2e3a67a88f826d892b25976784690da6dfb75d61837257f8fe1b',
+  'smoking-fetish': '16fe22147e330b29a4adfadd60f77382aa21630445384b9662bac84c195b8aca',
   'fur-clothing': '7a67872016bb16d1ad04951f6e745ca6b43c214362e82e81f60c2c4d004ef1a9',
   cane: '01243b72013f1612df295737c9c7dfae4528f3e11035e54e29cdc4be985a9285',
   'whipping-post': 'c672c9d93d7551dc7f12ce34d193195d948f2d81c10d4e7a176ae5219269f15e',
@@ -582,7 +586,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 96 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 100 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
