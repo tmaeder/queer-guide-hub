@@ -273,19 +273,51 @@ it('preserves only reviewed location transitions on matching service imports', a
       update cities set geonames_id=1,field_provenance=jsonb_build_object(
         'verified_settlement',jsonb_build_object('region',region_code,'locality',name,
           'geonames_id',1,'point',jsonb_build_array(latitude,longitude),'rejected_point',jsonb_build_array(30,40)));
+      update venues set city='Rejected city';
       insert into review_queue select id,'venue','pending','verify_venue_location',
         jsonb_build_object('previous_city_id',city_id,'rejected_location',
           jsonb_build_array(api_private.reviewed_location_key('venues',to_jsonb(v)))) from venues v;
-      update venues set city_id=null,needs_attention=true;
+      update venues set city_id=null,city=null,needs_attention=true;
     `);
     await db.exec(
       readFileSync('supabase/migrations/20270101142621_guard_reviewed_city_centres.sql', 'utf8'),
     );
+    await db.exec(
+      readFileSync(
+        'supabase/migrations/20270101155810_preserve_reviewed_organization_country.sql',
+        'utf8',
+      ),
+    );
+    await db.exec(`
+      alter table organizations add country_id uuid,add timezone text,add city_place_id bigint;
+      update organizations set country_id=gen_random_uuid(),timezone='Europe/Warsaw',city_place_id=1,primary_venue_id=id;
+      insert into review_queue select id,'organization','resolved','city_link_conflict',
+        jsonb_build_object('verified_transitions',jsonb_build_array(
+          api_private.reviewed_location_key('organizations',to_jsonb(o)) || ':' ||
+          api_private.reviewed_location_key('organizations',to_jsonb(o)||jsonb_build_object(
+            'city_id',id,'country_id',id,'city_place_id',2,'timezone','Europe/Kyiv'))))
+        from organizations o;
+
+      set role service_role;
+      update organizations set country_id=id,city_id=id,city_place_id=2,timezone='Europe/Kyiv';
+    `);
+    const org =
+      'select country_id=id as changed,timezone,city_place_id::int as place from organizations';
+    expect((await db.query(org)).rows).toEqual([
+      { changed: false, timezone: 'Europe/Warsaw', place: 1 },
+    ]);
+    await db.exec(
+      "update organizations set country_id=id,city_id=id,city_place_id=2,timezone='Europe/Kyiv',address='New evidence'",
+    );
+    expect((await db.query(org)).rows).toEqual([
+      { changed: true, timezone: 'Europe/Kyiv', place: 2 },
+    ]);
     await db.exec(`
       set role service_role;
       update cities set latitude=30,longitude=40;
-      update venues v set city_id=c.id from cities c where c.country_id=v.country_id;
+      update venues v set city_id=c.id,city='Rejected city' from cities c where c.country_id=v.country_id;
     `);
+    expect((await db.query('select count(city)::int as n from venues')).rows).toEqual([{ n: 0 }]);
     const links = 'select count(city_id)::int as n from venues';
     const moved = 'select count(*)::int as n from cities where latitude=30';
     expect((await db.query(links)).rows).toEqual([{ n: 0 }]);
