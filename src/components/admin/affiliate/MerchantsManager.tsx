@@ -14,7 +14,8 @@ import { merchantListConfig } from '@/components/admin/business/organisationList
  */
 
 import { useMemo, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMerchantOverview } from './useMerchantOverview';
+import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { untypedSupabase } from '@/integrations/supabase/untyped';
 import { useAffiliateLinks } from '@/hooks/useAffiliateLinks';
@@ -86,20 +87,7 @@ export function MerchantsManager({
   const [syncing, setSyncing] = useState<string | null>(null);
   const [drawerMerchant, setDrawerMerchant] = useState<MerchantOverviewRow | null>(null);
 
-  const {
-    data: rows,
-    isLoading,
-    error,
-  } = useQuery({
-    queryKey: ['merchant-overview', days],
-    queryFn: async (): Promise<MerchantOverviewRow[]> => {
-      const { data, error } = await untypedSupabase.rpc('admin_merchant_overview', {
-        p_days: Number(days),
-      });
-      if (error) throw error;
-      return (data ?? []) as MerchantOverviewRow[];
-    },
-  });
+  const { data: rows, isLoading, error } = useMerchantOverview(days);
 
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: ['merchant-overview'] });
@@ -216,6 +204,25 @@ export function MerchantsManager({
     }
   };
 
+  const registryRows = useMemo(
+    () =>
+      (merchantRows ?? [])
+        .filter((m) => !organizationId || m.organization_id === organizationId)
+        .map((m) => ({
+          id: m.id,
+          slug: m.slug,
+          display_name: m.display_name,
+          shop_domain: m.shop_domain,
+          provider: m.provider,
+          partner_name: m.affiliate_partners?.partner_name,
+          last_sync_status: m.last_sync_status,
+          last_sync_at: m.last_sync_at,
+          updated_at: m.last_sync_at,
+          is_enabled: m.is_enabled,
+          status: m.is_enabled ? 'active' : 'disabled',
+        })),
+    [merchantRows, organizationId],
+  );
   const listRows = useMemo(
     () =>
       (rows ?? [])
@@ -224,7 +231,8 @@ export function MerchantsManager({
           ...m,
           id: m.merchant_id,
           listings_active: Number(m.listings_active),
-          broken_active_links: Number(m.link_broken) + Number(m.link_timeout),
+          link_broken: Number(m.link_broken),
+          link_timeout: Number(m.link_timeout),
           clicks: Number(m.clicks),
           commission_usd: Number(m.commission_usd),
           status: m.is_enabled ? 'active' : 'disabled',
@@ -234,6 +242,16 @@ export function MerchantsManager({
   );
   return (
     <div>
+      {!rows && (
+        <div role="status" className="flex items-center gap-2 py-2 text-sm">
+          {isLoading ? 'Loading merchant statistics…' : 'Merchant statistics unavailable.'}
+          {error && (
+            <Button variant="outline" size="sm" onClick={invalidate}>
+              Retry statistics
+            </Button>
+          )}
+        </div>
+      )}
       <ContentListPanel
         contentTypeId={merchantListConfig.id}
         configOverride={merchantListConfig}
@@ -241,17 +259,17 @@ export function MerchantsManager({
         operational
         hideHeader
         source={{
-          rows: listRows,
-          loading: isLoading || Boolean(organizationId && registryLoading),
-          error:
-            error || (organizationId && registryError)
-              ? String((error || (registryError as Error))?.message)
-              : null,
+          rows: rows ? listRows : registryRows,
+          loading: (!rows || Boolean(organizationId)) && registryLoading,
+          error: (!rows || organizationId) && registryError ? registryError.message : null,
           refresh: invalidate,
         }}
         onCreate={openCreate}
-        onEditRow={(row) => setDrawerMerchant(row as unknown as MerchantOverviewRow)}
+        onEditRow={
+          rows ? (row) => setDrawerMerchant(row as unknown as MerchantOverviewRow) : invalidate
+        }
         rowActions={(row) => {
+          if (!rows) return [{ label: 'Retry statistics', run: invalidate }];
           const m = row as unknown as MerchantOverviewRow;
           return [
             { label: 'Edit configuration', run: () => openEdit(m) },
