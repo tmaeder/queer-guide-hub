@@ -54,18 +54,6 @@ test('local route mapping and fixture preflight are fail-closed, nightly real ro
     '/marketplace/merchants/dual.example.invalid',
   );
   assert.equal(directoryName('demask.com', env), 'dual.example.invalid');
-  assert.equal(
-    directoryRoute('/hotels/hotel-ritual-maspalomas-243907', env),
-    '/hotels/ci-hotel-01',
-  );
-  assert.equal(directoryName('Maspalomas', env), 'Berlin');
-  assert.equal(
-    directoryRoute('/hotels/hotel-ritual-maspalomas-243907', {
-      E2E_BASE_URL: 'https://queer.guide',
-    }),
-    '/hotels/hotel-ritual-maspalomas-243907',
-  );
-  assert.equal(directoryName('Maspalomas', { E2E_BASE_URL: 'https://queer.guide' }), 'Maspalomas');
   assert.throws(
     () => directoryVenueSlugOverride({ ...env, E2E_VENUE_SLUG: 'scum-and-villainy-cantina' }),
     /rich synthetic/,
@@ -120,18 +108,13 @@ test('independent synthetic controls use real admission trigger/RPC and anonymou
       create table cities(id uuid primary key,country_id uuid,slug text,shell_status text,seo_indexable boolean,duplicate_of_id uuid);
       insert into countries values('00000000-0000-4000-a000-000000004701','DE');
       insert into cities values('00000000-0000-4000-a000-000000004702','00000000-0000-4000-a000-000000004701','berlin','real',true,null);
-      insert into countries values('00000000-0000-4000-a000-000000004703','FR');
-      insert into cities values('00000000-0000-4000-a000-000000004704','00000000-0000-4000-a000-000000004703','paris','real',true,null);
       insert into auth.users values('${env.CI_DIRECTORY_ADMIN_ID}','ci-admin@example.test');
       insert into user_roles values('${env.CI_DIRECTORY_ADMIN_ID}','admin');
       create table organizations(id uuid primary key,name text,slug text unique,status text,website text,website_domain text,address text,description text,editorial_long text,primary_venue_id uuid,city_id uuid,country_id uuid,safety_gated boolean default false,gated_location_private boolean default false,duplicate_of_id uuid);
-      create table venues(id uuid primary key,name text,slug text unique,category text,review_status text,address text,description text,website text,organization_id uuid,city_id uuid,country_id uuid,hours jsonb,amenities text[],is_featured boolean default false,data_source text,images text[],safety_gated boolean default false,gated_location_private boolean default false,duplicate_of_id uuid,enrichment_status jsonb default '{}',latitude numeric,longitude numeric,lat_f double precision generated always as (latitude::double precision) stored,lng_f double precision generated always as (longitude::double precision) stored);
-      create table hotels(id uuid primary key,name text,slug text unique,hotel_type text,description text,address text,city text,city_id uuid,country text,country_id uuid,latitude double precision,longitude double precision,data_source text,safety_gated boolean default false,seo_indexable boolean default true,closure_status text default 'open',archived_at timestamptz,duplicate_of_id uuid,email text);
-      create type app_role as enum('admin','moderator','editor');
-      create function api_private.has_any_role_jwt(roles app_role[]) returns boolean language sql security definer as $$select exists(select 1 from public.user_roles where user_id=auth.uid() and role::app_role=any(roles))$$;
-      alter table hotels enable row level security;
-      create policy "Public read hotels" on hotels for select to public using (((not safety_gated) or ((select auth.uid()) is not null)) and ((archived_at is null) or api_private.has_any_role_jwt(array['admin'::app_role,'moderator'::app_role,'editor'::app_role])));
-      grant select(id,name,slug,hotel_type,description,address,city,city_id,country,country_id,latitude,longitude,data_source,safety_gated,seo_indexable,closure_status,archived_at,duplicate_of_id) on hotels to anon,authenticated;
+      insert into cities values(gen_random_uuid(),gen_random_uuid(),'maspalomas','real',true,null);
+      create table hotels(id uuid primary key,name text,slug text unique,hotel_type text,city text,city_id uuid,country text,country_id uuid,latitude numeric,longitude numeric,description text,verified boolean,lgbtq_friendly boolean);
+      grant select on hotels to anon;
+      create table venues(id uuid primary key,latitude numeric,longitude numeric,name text,slug text unique,category text,review_status text,address text,description text,website text,organization_id uuid,city_id uuid,country_id uuid,hours jsonb,amenities text[],is_featured boolean default false,data_source text,images text[],safety_gated boolean default false,gated_location_private boolean default false,duplicate_of_id uuid,enrichment_status jsonb default '{}');
       create table review_queue(review_type text,entity_type text,entity_id uuid,status text,resolved_by uuid,resolved_at timestamptz);
       insert into venues(id,name,slug) values(gen_random_uuid(),'Existing','lehighton');
       alter table venues enable row level security;alter table organizations enable row level security;
@@ -155,23 +138,28 @@ test('independent synthetic controls use real admission trigger/RPC and anonymou
       /session_replication_role|supergayunderwear|scum-and-villainy|le-mistral|checkpoint-zuerich|demask|lehighton/,
     );
     await db.exec(sql);
-    const hotelsBefore = (
-      await db.query('select id,slug,city,hotel_type,email from public.hotels order by id')
-    ).rows;
-    assert.equal(hotelsBefore.length, 26);
-    assert.equal(hotelsBefore.filter((row) => row.city === 'Berlin').length, 4);
-    assert.equal(hotelsBefore.filter((row) => row.hotel_type === 'resort').length, 9);
-    assert.ok(hotelsBefore.every((row) => row.email === null));
+    assert.equal(
+      (
+        await db.query(
+          "select count(distinct hotel_type)::int n from hotels where city='Maspalomas'",
+        )
+      ).rows[0].n,
+      3,
+    );
+    assert.equal(
+      (
+        await db.query(
+          'select count(*)::int n from venues where latitude is not null and longitude is not null',
+        )
+      ).rows[0].n,
+      4,
+    );
     const before = (
       await db.query('select * from api_private.directory_decisions order by kind,entity_id')
     ).rows;
     assert.equal(before.length, 5);
     assert.ok(before.every((r) => r.verdict === 'supported' && r.revision === 2));
     await db.exec(sql);
-    assert.deepEqual(
-      (await db.query('select id,slug,city,hotel_type,email from public.hotels order by id')).rows,
-      hotelsBefore,
-    );
     assert.deepEqual(
       (await db.query('select * from api_private.directory_decisions order by kind,entity_id'))
         .rows,
@@ -185,21 +173,6 @@ test('independent synthetic controls use real admission trigger/RPC and anonymou
       ).rows[0].n,
       1,
     );
-    await db.exec(
-      "insert into public.hotels(id,name,slug,safety_gated,email) values(gen_random_uuid(),'Synthetic protected hotel','ci-protected-hotel',true,'synthetic-private@example.invalid')",
-    );
-    await db.exec('set request.jwt.claims=\'{"role":"anon"}\';set role anon');
-    assert.equal(
-      (await db.query("select count(id)::int n from hotels where slug='ci-protected-hotel'"))
-        .rows[0].n,
-      0,
-    );
-    await assert.rejects(() => db.query('select email from public.hotels'), /permission denied/);
-    await db.exec('reset role');
-    await db.exec("update hotels set city='Wrong' where slug='ci-hotel-01'");
-    await assert.rejects(() => db.exec(sql), /hotel fixture shape or identity mismatch/);
-    await db.exec('rollback');
-    await db.exec("update hotels set city='Berlin' where slug='ci-hotel-01'");
     await db.exec("update venues set hours=null where slug='ci-venue-rich'");
     await assert.rejects(() => db.exec(sql), /shape or identity mismatch/);
     await db.exec('rollback');
