@@ -3906,7 +3906,119 @@
     "unkeep": "Ne plus garder",
     "visit_site": "Ouvrir leur site",
     "website": "Site web",
-    "see_all_lines": "Voir toutes les lignes"
+    "see_all_lines": "Voir toutes les lignes",
+    "need_title": "Que se passe-t-il ?",
+    "need_steps": "Que faire",
+    "need_services": "Services qui peuvent aider",
+    "need_read": "En savoir plus",
+    "need_lines": "Lignes qui peuvent aider",
+    "need_no_lines": "Nous n'avons pas encore de ligne à ce sujet pour ce pays. Les lignes LGBTQ+ ci-dessous peuvent t'orienter vers des services locaux.",
+    "countryTitle": "Lignes de crise LGBTQ+ : {{place}}",
+    "countryTitleIn": "{{country}}",
+    "countryTitleInt": "monde entier",
+    "safety_plan_download": "Télécharger le plan (PDF)",
+    "safety_plan_link_original": "Original de Stanley-Brown",
+    "need": {
+      "crisis": {
+        "label": "Santé mentale et crise",
+        "hint": "Parler à quelqu'un maintenant"
+      },
+      "sti": {
+        "label": "Exposition au VIH et aux IST",
+        "hint": "PEP, dépistage, traitement",
+        "urgent": "Si tu as peut-être été exposé·e au VIH, la PEP doit commencer dans les 72 heures, et le plus tôt est le mieux. Va maintenant aux urgences ou dans un centre de santé sexuelle.",
+        "step_1": "Dis « J'ai besoin d'une PEP » aux urgences ou au centre de santé sexuelle. C'est un traitement de 28 jours en comprimés.",
+        "step_2": "Fais-toi dépister pour le VIH et les autres IST. Certaines infections ne sont détectables que des semaines plus tard ; on te demandera peut-être de revenir.",
+        "step_3": "La plupart des IST se soignent, et beaucoup de centres dépistent gratuitement et anonymement.",
+        "step_4": "En attendant les résultats, utilise des préservatifs ou évite les rapports sexuels, et préviens tes partenaires récent·es si un test est positif."
+      },
+      "pregnancy": {
+        "label": "Grossesse non désirée",
+        "hint": "Contraception d'urgence, options",
+        "urgent": "Plus la contraception d'urgence est prise tôt, mieux elle agit : lévonorgestrel dans les 3 jours (72 heures), ulipristal dans les 5 jours, DIU au cuivre dans les 5 jours.",
+        "step_1": "Les pharmacies vendent la contraception d'urgence, souvent sans ordonnance. Un·e médecin ou un centre de santé sexuelle peut poser un DIU au cuivre.",
+        "step_2": "Toute personne ayant un utérus peut tomber enceinte, y compris les hommes trans et les personnes non binaires, même sous testostérone.",
+        "step_3": "Si tu es déjà enceinte, une clinique ou un service de conseil peut passer en revue toutes les options avec toi, sans pression.",
+        "step_4": "La loi sur l'avortement varie beaucoup d'un pays à l'autre. Renseigne-toi avant de voyager et choisis des services qui te disent ce qui est légal là où tu es.",
+        "service_1": "Informations sur l'avortement et télémédecine, en plusieurs langues"
+      },
+      "sexual-assault": {
+        "label": "Viol et agression sexuelle",
+        "hint": "Soins médicaux, tes choix",
+        "urgent": "Si tu es en danger, appelle le numéro d'urgence ci-dessus. Des soins dans les 72 heures peuvent éviter le VIH (PEP) et une grossesse (contraception d'urgence).",
+        "step_1": "Ce n'était pas ta faute, quoi qu'il se soit passé avant ou pendant.",
+        "step_2": "Tu peux recevoir des soins sans porter plainte. Porter plainte est ta décision, maintenant ou plus tard.",
+        "step_3": "Si tu envisages de porter plainte, les preuves se recueillent le mieux dans les 72 heures. Si tu peux, évite de te laver ou de te changer, et garde tes vêtements dans un sac en papier. Si tu l'as déjà fait, tu peux quand même obtenir de l'aide.",
+        "step_4": "Si tu penses avoir été drogué·e, demande un test d'urine dès que possible.",
+        "step_5": "Un service spécialisé dans les violences sexuelles peut t'accompagner, à la clinique ou à la police."
+      },
+      "violence": {
+        "label": "Violence et crimes de haine",
+        "hint": "Agressions, menaces, violences à la maison",
+        "urgent": "Si tu es en danger en ce moment, appelle le numéro d'urgence ci-dessus.",
+        "step_1": "Mets-toi d'abord en sécurité et fais soigner tes blessures.",
+        "step_2": "Note ce qui s'est passé tant que tu t'en souviens : date, heure, lieu, ce qui a été dit, qui l'a vu.",
+        "step_3": "Garde les preuves : photos des blessures et des dégâts, captures d'écran des messages, noms des témoins.",
+        "step_4": "Tu peux le signaler à la police ou, dans beaucoup d'endroits, à une association LGBTQ+ qui fait le signalement anonymement pour toi.",
+        "step_5": "Si la violence a lieu chez toi, un service d'aide aux victimes de violences domestiques peut t'aider à préparer un départ en sécurité."
+      },
+      "legal": {
+        "label": "Aide juridique",
+        "hint": "Discrimination, police, tes droits",
+        "step_1": "Vérifie ce que dit la loi là où tu es et là où tu vas.",
+        "step_2": "Garde une trace de tout ce qui s'est passé : lettres, e-mails, dates et noms.",
+        "step_3": "Dans beaucoup de pays, des associations LGBTQ+, des cliniques juridiques ou des services de médiation offrent des conseils juridiques gratuits.",
+        "step_4": "En cas d'arrestation, tu peux en général demander un·e avocat·e et tu n'as pas à t'expliquer sans cette personne."
+      },
+      "asylum": {
+        "label": "Asile et départ d'un pays",
+        "hint": "Persécution, réinstallation, refuge",
+        "step_1": "Être persécuté·e pour son orientation sexuelle ou son identité de genre est un motif d'asile reconnu selon les principes directeurs du HCR.",
+        "step_2": "Demande l'asile le plus tôt possible après ton arrivée. Un retard peut être retenu contre toi.",
+        "step_3": "Prends un conseil juridique avant ton entretien d'asile et dis la vérité, même quand c'est difficile.",
+        "step_4": "S'il est dangereux de garder des messages ou des photos sur ton téléphone, conserve une copie ailleurs.",
+        "service_1": "Aide les personnes LGBTQI+ à fuir les violences d'État",
+        "service_2": "Soutien aux personnes LGBTIQ réfugiées et demandeuses d'asile",
+        "service_3": "Informations sur l'asile, pays par pays"
+      },
+      "trans-health": {
+        "label": "Santé trans",
+        "hint": "Hormones, soins, trouver des soignant·es",
+        "step_1": "Si tu ne peux pas obtenir tes hormones, demande une ordonnance de dépannage à un·e médecin ou en pharmacie plutôt que d'arrêter brusquement.",
+        "step_2": "Les hormones de sources non contrôlées présentent de vrais risques. Si tu en prends, fais contrôler tes taux par des analyses de sang.",
+        "step_3": "Les associations trans tiennent souvent des listes de soignant·es qui traitent bien les personnes trans.",
+        "step_4": "Tu peux venir aux rendez-vous avec une personne de confiance."
+      },
+      "drugs": {
+        "label": "Drogues et chemsex",
+        "hint": "Overdose, réduction des risques, soutien",
+        "urgent": "Si quelqu'un ne se réveille pas, respire bizarrement ou bleuit : appelle les urgences, mets la personne sur le côté et reste avec elle.",
+        "step_1": "Dis aux secours ce qui a été pris. Leur rôle est de soigner, et cette information sauve des vies.",
+        "step_2": "Ne mélange jamais le G (GHB/GBL) avec de l'alcool, et laisse au moins 2 heures entre les doses.",
+        "step_3": "S'il peut y avoir des opioïdes, la naloxone inverse une overdose. Utilise-la si tu en as.",
+        "step_4": "Les services d'analyse de drogues testent ton produit avant que tu le prennes.",
+        "step_5": "Si tu sens que tu ne contrôles plus le chemsex, des services spécialisés accompagnent sans juger."
+      }
+    },
+    "need_links": {
+      "sti-testing": "Dépistage des IST",
+      "emergency-contraception": "Contraception d'urgence",
+      "morning-after-pill": "Pilule du lendemain",
+      "pregnancy": "Grossesse",
+      "sexual-assault": "Agression sexuelle",
+      "spiking": "Soumission chimique",
+      "consent": "Consentement",
+      "hate-crimes": "Crimes de haine",
+      "intimate-partner-violence": "Violences entre partenaires",
+      "domestic-violence": "Violences domestiques",
+      "rights-by-country": "Droits par pays",
+      "asylum": "Asile",
+      "gender-affirming-care": "Soins d'affirmation de genre",
+      "overdose": "Surdose",
+      "naloxone": "Naloxone",
+      "drug-checking": "Analyse de drogues",
+      "harm-reduction": "Réduction des risques"
+    }
   },
   "sos": {
     "button": "SOS",
