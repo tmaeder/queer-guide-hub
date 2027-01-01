@@ -1008,8 +1008,11 @@ test('all thirty-two applied originals retained but none may become a pending ex
 test('reviewed location migrations cannot be replayed under another version', () => {
   const locations = docs.filter((r) => r.version.startsWith('20270101'));
   assert.equal(locations.length, 26);
-  const alternateArchive = { blob: '46ed2cf3c113c7c05d3a2f0c2a1924f05f87620e' };
-  for (const { blob } of [...locations, alternateArchive]) {
+  const alternateSources = [
+    { blob: 'db8cabd385dd7c68ddb86a7183e8159e1be181d6' }, // Archive without trailing newline
+    { blob: '55617a2a04ede6040841bfcba75238931bff6757' }, // Japanese addresses with transaction wrapper
+  ];
+  for (const { blob } of [...locations, ...alternateSources]) {
     const copy = file('99991798810001', 'unexpected_replay', blob);
     assert.equal(
       planMigrations({
