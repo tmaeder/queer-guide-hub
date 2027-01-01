@@ -26,7 +26,7 @@ import { test, expect, type Page } from '@playwright/test';
 const DEEP_ROUTES = [
   // Hotels / Country / City / Name — the trail that had two dead levels.
   // Use a real hotel: private guest rooms are never public, so one would 404.
-  '/hotels/hotel-ritual-maspalomas-243907',
+  directoryRoute('/hotels/hotel-ritual-maspalomas-243907'),
   // Glossary / Parent / Sub-category / Term — the other one.
   '/tags/transgender',
   // Venues / Country / City / Name — the trail that was already correct, so a
