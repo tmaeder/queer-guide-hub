@@ -3923,7 +3923,6 @@
     "noRecipients": "Scegli un contatto SOS o aggiungi amici per usare SOS.",
     "contacts": {
       "title": "Contatti SOS",
-      "description": "Chi viene avvisato quando invii un SOS. Queste persone ricevono un avviso su Queer Guide, con la tua posizione se il dispositivo la condivide.",
       "toggle": "Contatto SOS",
       "toggleLabel": "Contatto SOS: {{name}}",
       "nobody": "Non hai scelto nessuno, quindi un SOS non raggiungerebbe nessuno. Scegli almeno una persona.",
@@ -3977,6 +3976,29 @@
       "yesAccept": "Sì, e accetta",
       "noAccept": "No, accetta soltanto",
       "hint": "Puoi cambiarlo in qualsiasi momento in Profilo → Contatti SOS."
+    },
+    "quick": {
+      "chooseTitle": "Scegli",
+      "choose": "Attiva chi deve ricevere il tuo SOS.",
+      "sendTitle": "Invia",
+      "send": "Apri il menu Hub, tocca «SOS» in alto e conferma.",
+      "thenTitle": "Cosa succede",
+      "then": "I tuoi contatti ricevono subito un messaggio, con la tua posizione se il dispositivo la condivide."
+    },
+    "practice": {
+      "button": "Prova l’SOS",
+      "badge": "Prova. Non viene inviato nulla.",
+      "tapTitle": "Tocca SOS",
+      "tapBody": "In un caso reale, questo pulsante è in alto nel menu Hub.",
+      "doneTitle": "Fatto. Nessuno è stato avvisato.",
+      "doneBody": "Con un vero SOS, i tuoi contatti vedono questo:",
+      "onPhone": "Sul loro telefono",
+      "pushBody": "Qualcuno ha bisogno di te. Apri ora.",
+      "opened": "Quando lo aprono",
+      "location": "Dov’eri al momento dell’invio, se la posizione è stata condivisa",
+      "locationHint": "Con un vero SOS, il dispositivo può chiederti la posizione. Consentila, così i tuoi contatti possono trovarti.",
+      "again": "Prova di nuovo",
+      "finish": "Fatto"
     }
   },
   "home": {

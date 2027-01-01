@@ -3923,7 +3923,6 @@
     "noRecipients": "SOS를 사용하려면 SOS 연락처를 선택하거나 친구를 추가하세요.",
     "contacts": {
       "title": "SOS 연락처",
-      "description": "SOS를 보낼 때 알림을 받는 사람이에요. Queer Guide에서 알림을 받고, 기기가 위치를 공유하면 위치도 함께 전달돼요.",
       "toggle": "SOS 연락처",
       "toggleLabel": "SOS 연락처: {{name}}",
       "nobody": "선택한 사람이 없어 SOS가 아무에게도 전달되지 않아요. 한 명 이상 선택하세요.",
@@ -3977,6 +3976,29 @@
       "yesAccept": "네, 수락하기",
       "noAccept": "아니요, 수락만 하기",
       "hint": "프로필 → SOS 연락처에서 언제든지 바꿀 수 있어요."
+    },
+    "quick": {
+      "chooseTitle": "선택하기",
+      "choose": "내 SOS를 받을 사람을 켜세요.",
+      "sendTitle": "보내기",
+      "send": "허브 메뉴를 열고 위쪽의 ‘SOS’를 누른 뒤 확인하세요.",
+      "thenTitle": "보낸 뒤에는",
+      "then": "연락처에 있는 사람들이 바로 메시지를 받아요. 기기가 위치를 공유하면 위치도 함께 전달돼요."
+    },
+    "practice": {
+      "button": "SOS 연습하기",
+      "badge": "연습이에요. 아무것도 보내지 않아요.",
+      "tapTitle": "SOS를 누르세요",
+      "tapBody": "실제 상황에서는 이 버튼이 허브 메뉴 위쪽에 있어요.",
+      "doneTitle": "끝났어요. 아무에게도 알리지 않았어요.",
+      "doneBody": "실제 SOS를 보내면 상대방에게 이렇게 보여요.",
+      "onPhone": "상대방 휴대폰에서",
+      "pushBody": "누군가 당신을 필요로 해요. 지금 여세요.",
+      "opened": "상대방이 열면",
+      "location": "보낼 때 있던 위치(공유된 경우)",
+      "locationHint": "실제 SOS를 보낼 때 기기가 위치 권한을 물어볼 수 있어요. 상대방이 찾을 수 있도록 허용하세요.",
+      "again": "다시 연습하기",
+      "finish": "완료"
     }
   },
   "home": {

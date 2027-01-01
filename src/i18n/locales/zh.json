@@ -3923,7 +3923,6 @@
     "noRecipients": "选择 SOS 联系人或添加朋友以使用 SOS。",
     "contacts": {
       "title": "SOS 联系人",
-      "description": "你发送 SOS 时会通知的人。他们会在 Queer Guide 上收到提醒；如果你的设备共享位置，也会包含你的位置。",
       "toggle": "SOS 联系人",
       "toggleLabel": "SOS 联系人：{{name}}",
       "nobody": "你没有选择任何人，SOS 不会送达任何人。请至少选择一人。",
@@ -3977,6 +3976,29 @@
       "yesAccept": "是，并接受",
       "noAccept": "否，仅接受",
       "hint": "你可以随时在 个人资料 → SOS 联系人 中更改。"
+    },
+    "quick": {
+      "chooseTitle": "选择",
+      "choose": "开启应收到你 SOS 的人。",
+      "sendTitle": "发送",
+      "send": "打开“中心”菜单，点按顶部的“SOS”并确认。",
+      "thenTitle": "接下来",
+      "then": "你的联系人会立即收到消息；如果你的设备共享位置，也会包含你的位置。"
+    },
+    "practice": {
+      "button": "练习 SOS",
+      "badge": "练习模式，不会发送任何内容。",
+      "tapTitle": "点按 SOS",
+      "tapBody": "真正需要时，这个按钮在“中心”菜单顶部。",
+      "doneTitle": "完成。没有通知任何人。",
+      "doneBody": "发送真正的 SOS 时，你的联系人会看到：",
+      "onPhone": "在对方手机上",
+      "pushBody": "有人需要你。请立即打开。",
+      "opened": "对方打开后",
+      "location": "你发送时所在的位置（如已共享）",
+      "locationHint": "发送真正的 SOS 时，设备可能会请求你的位置。请允许，以便联系人找到你。",
+      "again": "再练习一次",
+      "finish": "完成"
     }
   },
   "home": {
