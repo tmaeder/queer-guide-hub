@@ -46,11 +46,15 @@ const args = process.argv.slice(2);
 const APPLY = args.includes('--apply');
 const LIMIT = Number(args[args.indexOf('--limit') + 1]) || Infinity;
 // `--all`: the full `Category:LGBTQ organizations` tree, roles from categories.
-// `--lang de`: the German `Kategorie:LGBT-Organisation` tree (implies --all).
-// The German lead goes to description_i18n.de; description takes the English
+// `--lang de|fr`: a local-language category tree (implies --all).
+// The local lead goes to description_i18n.<lang>; description takes the English
 // lead only when the entity also has an English article.
-const DE = args.includes('--lang') && args[args.indexOf('--lang') + 1] === 'de';
-const ALL = DE || args.includes('--all');
+const LANG = process.argv.includes('--lang')
+  ? process.argv[process.argv.indexOf('--lang') + 1]
+  : null;
+if (LANG && !['de', 'fr'].includes(LANG)) throw new Error(`unsupported --lang ${LANG}`);
+const LOCAL = Boolean(LANG);
+const ALL = LOCAL || args.includes('--all');
 // A 300-row organizations UPDATE fans out through the unscoped
 // trg_search_documents_organization into search_reindex_queue. Small batches.
 const BATCH = 50;
@@ -150,15 +154,17 @@ if (!schemaReady) {
 const here = (f) => new URL(`./out/${f}`, import.meta.url).pathname;
 const corpus = JSON.parse(
   readFileSync(
-    here(DE ? 'lgbtq-orgs-de.json' : ALL ? 'lgbtq-orgs-all.json' : 'lgbtq-political-orgs.json'),
+    here(
+      LOCAL ? `lgbtq-orgs-${LANG}.json` : ALL ? 'lgbtq-orgs-all.json' : 'lgbtq-political-orgs.json',
+    ),
     'utf8',
   ),
 );
 const extracts = JSON.parse(
   readFileSync(
     here(
-      DE
-        ? 'lgbtq-orgs-de-extracts.json'
+      LOCAL
+        ? `lgbtq-orgs-${LANG}-extracts.json`
         : ALL
           ? 'lgbtq-orgs-all-extracts.json'
           : 'lgbtq-political-org-extracts.json',
@@ -229,12 +235,12 @@ for (const e of entities) {
   const country = decideCountry(e);
   const life = decideLifespan(e);
   const website = e.p856?.[0] ?? null;
-  const description = DE
+  const description = LOCAL
     ? e.enwikiTitle
       ? (extracts.en[e.enwikiTitle] ?? null)
       : null
     : (extracts[e.titles[0]] ?? extracts[e.name] ?? null);
-  const descriptionDe = DE ? (extracts.de[e.titles[0]] ?? null) : null;
+  const descriptionLocal = LOCAL ? (extracts[LANG][e.titles[0]] ?? null) : null;
   const resolved = country.country ? countryByKey.get(countryKey(country.country)) : null;
   if (country.country && !resolved) plan.noCountry.push(`${e.name} -> ${country.country}`);
 
@@ -245,7 +251,7 @@ for (const e of entities) {
     website,
     website_domain: domainOf(website),
     description,
-    description_de: descriptionDe,
+    description_local: descriptionLocal,
     country_id: resolved?.id ?? null,
     country_label: resolved?.name ?? null,
     country_status: country.status,
@@ -287,7 +293,7 @@ for (const e of entities) {
   // existing row often carries the German name, so the titles are tried too.
   const nameHits =
     byName.get(nameKey(e.name)) ??
-    (DE
+    (LOCAL
       ? (e.titles.map((t) => byName.get(nameKey(t.replace(/ \(.*\)$/, '')))).find(Boolean) ?? [])
       : []);
   if (nameHits.length > 0 && !distinctNamesake) {
@@ -334,7 +340,8 @@ console.log(`  refused (printed)   ${plan.refused.length}`);
 console.log(`  defunct among them  ${defunct.length}`);
 console.log(`  with website        ${plan.insert.filter((r) => r.website).length}`);
 console.log(`  with description    ${plan.insert.filter((r) => r.description).length}`);
-if (DE) console.log(`  with German text    ${plan.insert.filter((r) => r.description_de).length}`);
+if (LOCAL)
+  console.log(`  with ${LANG} text       ${plan.insert.filter((r) => r.description_local).length}`);
 console.log(`  no country resolved ${plan.insert.filter((r) => !r.country_id).length}`);
 if (ALL) {
   const roleCount = {};
@@ -418,7 +425,7 @@ for (let i = 0; i < toInsert.length; i += BATCH) {
       qJson(provenance(r, fields)),
       qJson(enrichment(r)),
       q(`{${r.roles.join(',')}}`),
-      r.description_de ? qJson({ de: r.description_de }) : 'null',
+      r.description_local ? qJson({ [LANG]: r.description_local }) : 'null',
     ].join(',')})`;
   });
   await sql(`
@@ -482,9 +489,9 @@ for (let i = 0; i < toMerge.length; i += BATCH) {
         website          = coalesce(o.website, ${q(r.website)}),
         website_domain   = coalesce(o.website_domain, ${q(r.website_domain)}),
         description      = coalesce(o.description, ${q(r.description)}),
-        description_i18n = case when ${r.description_de ? 'true' : 'false'}
-                                 and not coalesce(o.description_i18n ? 'de', false)
-                            then coalesce(o.description_i18n, '{}'::jsonb) || ${r.description_de ? qJson({ de: r.description_de }) : "'{}'::jsonb"}
+        description_i18n = case when ${r.description_local ? 'true' : 'false'}
+                                 and not coalesce(o.description_i18n ? ${q(LANG ?? 'en')}, false)
+                            then coalesce(o.description_i18n, '{}'::jsonb) || ${r.description_local ? qJson({ [LANG]: r.description_local }) : "'{}'::jsonb"}
                             else o.description_i18n end,
         country_id       = coalesce(o.country_id, ${r.country_id ? q(r.country_id) : 'null'}::uuid),
         founded_at       = coalesce(o.founded_at, ${r.founded_at ? q(r.founded_at) : 'null'}::date),

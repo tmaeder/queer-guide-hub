@@ -11,15 +11,19 @@
 import { writeFile } from 'node:fs/promises';
 
 const UA = 'QueerGuideResearch/1.0 (contact: tmaeder@me.com; research task, low volume)';
-// `--lang de`: the German `Kategorie:LGBT-Organisation` tree (implies --all).
-const DE =
-  process.argv.includes('--lang') && process.argv[process.argv.indexOf('--lang') + 1] === 'de';
-const WIKI_API = `https://${DE ? 'de' : 'en'}.wikipedia.org/w/api.php`;
+// `--lang de|fr`: the German `Kategorie:LGBT-Organisation` or French
+// `Catégorie:Association ou organisme LGBT` tree (implies --all).
+const LANG = process.argv.includes('--lang')
+  ? process.argv[process.argv.indexOf('--lang') + 1]
+  : null;
+if (LANG && !['de', 'fr'].includes(LANG)) throw new Error(`unsupported --lang ${LANG}`);
+const LOCAL = Boolean(LANG);
+const WIKI_API = `https://${LANG ?? 'en'}.wikipedia.org/w/api.php`;
 const WD_API = 'https://www.wikidata.org/w/api.php';
 
 // `--all` crawls the whole `Category:LGBTQ organizations` tree instead of the
 // political branch (design doc § "Full-tree extension").
-const ALL = DE || process.argv.includes('--all');
+const ALL = LOCAL || process.argv.includes('--all');
 
 const POLITICAL_ROOTS = [
   'Category:LGBTQ political organizations',
@@ -31,14 +35,14 @@ const POLITICAL_ROOTS = [
   'Category:LGBTQ affiliate organizations of political parties',
 ];
 
-const ROOTS = DE
-  ? ['Kategorie:LGBT-Organisation']
-  : ALL
-    ? ['Category:LGBTQ organizations']
-    : POLITICAL_ROOTS;
+const LOCAL_ROOT = {
+  de: 'Kategorie:LGBT-Organisation',
+  fr: 'Catégorie:Association ou organisme LGBT',
+};
+const ROOTS = LOCAL ? [LOCAL_ROOT[LANG]] : ALL ? ['Category:LGBTQ organizations'] : POLITICAL_ROOTS;
 const MAX_DEPTH = ALL ? 5 : 3;
-const OUT_FILE = DE
-  ? 'lgbtq-orgs-de.json'
+const OUT_FILE = LOCAL
+  ? `lgbtq-orgs-${LANG}.json`
   : ALL
     ? 'lgbtq-orgs-all.json'
     : 'lgbtq-political-orgs.json';
@@ -53,11 +57,14 @@ const OUT_FILE = DE
  * Eponymous categories of a drag act or ballroom house hold its works and
  * members; the act itself is filed directly under its parent category.
  */
-const SKIP_CATEGORY = DE
-  ? /Person|Mitglied|Politiker|Veranstaltung|Festival|Film|Lokal|Kneipe|Bar\b|Diskothek|Sauna|Buchhandlung|Preis|Auszeichnung|Medien|Zeitschrift|Website|Liste/i
-  : ALL
-    ? /(?:members|people|politicians|MEPs|clergy|songs|albums)$|Chairpersons|Presidents of|oppose LGBTQ|drinking establishments|bars\b|nightclubs|bookstores|bookshops|film festivals|Affirming|National Liberal Party|Social Democratic Party|House of |Trixie and Katya|Hinge and Bracket|Trockaderos|DWV \(group\)|Sisters of Perpetual Indulgence|Mattachine Society$/i
-    : null;
+const SKIP_CATEGORY =
+  LANG === 'fr'
+    ? /Commerce LGBT|Personnalit|Membre|Militant|Politicien|Marche des fiertés|Festival|Film|Événement|Bar\b|Boîte de nuit|Sauna|Librairie|Prix|Récompense|Média|Revue|Magazine|Site web|Liste/i
+    : LOCAL
+      ? /Person|Mitglied|Politiker|Veranstaltung|Festival|Film|Lokal|Kneipe|Bar\b|Diskothek|Sauna|Buchhandlung|Preis|Auszeichnung|Medien|Zeitschrift|Website|Liste/i
+      : ALL
+        ? /(?:members|people|politicians|MEPs|clergy|songs|albums)$|Chairpersons|Presidents of|oppose LGBTQ|drinking establishments|bars\b|nightclubs|bookstores|bookshops|film festivals|Affirming|National Liberal Party|Social Democratic Party|House of |Trixie and Katya|Hinge and Bracket|Trockaderos|DWV \(group\)|Sisters of Perpetual Indulgence|Mattachine Society$/i
+        : null;
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
@@ -134,7 +141,7 @@ async function getCategoryMembers(categoryTitle) {
 
 function deriveCountryFromCategoryTitle(catTitle) {
   const name = catTitle.replace(/^Category:/, '');
-  if (ALL && !DE) {
+  if (ALL && !LOCAL) {
     // "<LGBTQ … organizations|groups|centers|…> (based) in X" -> X
     const g = name.match(
       /(?:organi[sz]ations|groups|centers|centres|choirs|associations|charities|archives|parties)(?: based)? in (.+)$/i,

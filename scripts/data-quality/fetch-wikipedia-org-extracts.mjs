@@ -18,17 +18,20 @@ import { readFile, writeFile } from 'node:fs/promises';
 const UA = 'QueerGuideResearch/1.0 (contact: tmaeder@me.com; low volume)';
 const API = 'https://en.wikipedia.org/w/api.php';
 // `--all`: the full `Category:LGBTQ organizations` corpus.
-// `--lang de`: the German corpus — German extracts by title, plus English ones
+// `--lang de|fr`: a local-language corpus — local extracts by title, plus English ones
 // for records that also have an English article.
-const DE =
-  process.argv.includes('--lang') && process.argv[process.argv.indexOf('--lang') + 1] === 'de';
+const LANG = process.argv.includes('--lang')
+  ? process.argv[process.argv.indexOf('--lang') + 1]
+  : null;
+if (LANG && !['de', 'fr'].includes(LANG)) throw new Error(`unsupported --lang ${LANG}`);
+const LOCAL = Boolean(LANG);
 const ALL = process.argv.includes('--all');
 const IN = new URL(
-  `./out/${DE ? 'lgbtq-orgs-de' : ALL ? 'lgbtq-orgs-all' : 'lgbtq-political-orgs'}.json`,
+  `./out/${LOCAL ? `lgbtq-orgs-${LANG}` : ALL ? 'lgbtq-orgs-all' : 'lgbtq-political-orgs'}.json`,
   import.meta.url,
 ).pathname;
 const OUT = new URL(
-  `./out/${DE ? 'lgbtq-orgs-de-extracts' : ALL ? 'lgbtq-orgs-all-extracts' : 'lgbtq-political-org-extracts'}.json`,
+  `./out/${LOCAL ? `lgbtq-orgs-${LANG}-extracts` : ALL ? 'lgbtq-orgs-all-extracts' : 'lgbtq-political-org-extracts'}.json`,
   import.meta.url,
 ).pathname;
 
@@ -97,14 +100,16 @@ async function fetchExtracts(api, titles) {
 
 const titles = [...new Set(corpus.records.map((r) => r.title))];
 let out;
-if (DE) {
+if (LOCAL) {
   const enTitles = [...new Set(corpus.records.map((r) => r.enwikiTitle).filter(Boolean))];
-  console.log(`fetching ${titles.length} German and ${enTitles.length} English extracts`);
+  console.log(`fetching ${titles.length} ${LANG} and ${enTitles.length} English extracts`);
   out = {
-    de: await fetchExtracts('https://de.wikipedia.org/w/api.php', titles),
+    [LANG]: await fetchExtracts(`https://${LANG}.wikipedia.org/w/api.php`, titles),
     en: await fetchExtracts(API, enTitles),
   };
-  console.log(`resolved de ${Object.keys(out.de).length}, en ${Object.keys(out.en).length}`);
+  console.log(
+    `resolved ${LANG} ${Object.keys(out[LANG]).length}, en ${Object.keys(out.en).length}`,
+  );
 } else {
   console.log(`fetching extracts for ${titles.length} titles`);
   out = await fetchExtracts(API, titles);

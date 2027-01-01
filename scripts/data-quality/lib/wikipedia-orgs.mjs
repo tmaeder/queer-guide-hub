@@ -513,6 +513,15 @@ export const FULL_TREE_EXCLUSIONS = new Map([
     'The Queer Insurrection and Liberation Army', // an armed unit in the Syrian war
   ]),
   ...reason('German tree: a general article about a kind of thing', ['Lederclub']),
+  ...reason('French tree: an event, concept or place, not an organization', [
+    "Conférence mondiale de l'ILGA",
+    'sexual rights',
+    '5th International AIDS Conference',
+    'radical lesbianism',
+    'Gilford School',
+  ]),
+  // A 1970s group advocating pederasty; out of scope for a safety-first platform.
+  ["Comité d'action pédérastique révolutionnaire", 'out of scope'],
 ]);
 
 /**
@@ -540,6 +549,24 @@ export const MANUAL_MERGES = new Map([
     'homosexuelle-initiative-linz-hosi-linz-the-lesbian-and-gay-movement-in-upper-austria',
   ],
   ['SPDqueer', 'spdqueer-working-group-in-the-spd-for-acceptance-and-equality'],
+  // French tree (crawl --lang fr)
+  ['Éros (collectif)', null], // the existing "Eros" row is a venue-derived namesake
+  ['Front of Gay Liberation of Catalonia', 'front-alliberament-gai-de-catalunya'],
+  [
+    'Equality for Gays And Lesbians In The European Institutions',
+    'egalite-equality-for-gays-and-lesbians-in-the-european-institutions',
+  ],
+  ['Fondation émergence', 'fondation-emergence-inc'],
+  ['David et Jonathan', 'david-and-jonathan'],
+  ["Samoa Fa'afafine Association", 'samoa-faafafine-association-inc'],
+  ["Tonga Leitis' Association", 'tonga-leiti-s-association-tla'],
+  ['LGBTQ+ Community Centre of Montréal', 'lgbtq-community-center-of-montreal-ccglm'],
+  ['Comité IDAHO', 'comite-idaho-france'],
+  ['Abu Nawas', 'abu-nawas-algerie'],
+  [
+    'Universités d’été euroméditerranéennes des homosexualités',
+    'universites-des-ete-euro-mediterraneennes-des-homosexualites',
+  ],
   [
     'Transgender Education Advocates (TEA) of Utah',
     'transgender-education-advocates-of-utah-identity-aefd400b-7fbb-472f-a3e3-f903e8a889ad',
@@ -613,13 +640,17 @@ export function rolesForPaths(paths, isDefunct = false) {
   const text = (paths ?? []).join(' | ');
   const roles = new Set();
   if (
-    /political|advocacy|rights organi|affiliate organizations of political parties|Bürgerrechtsorganisation/i.test(
+    /political|advocacy|rights organi|affiliate organizations of political parties|Bürgerrechtsorganisation|défense des droits|Association politique|lobbying|lutte contre l'homophobie/i.test(
       text,
     )
   ) {
     roles.add('advocacy');
   }
-  if (/health organi|family and peer support|community cent(er|re)s|youth organi/i.test(text)) {
+  if (
+    /health organi|family and peer support|community cent(er|re)s|youth organi|LGBT lié à la santé|Centre gay et lesbien|Centre LGBT/i.test(
+      text,
+    )
+  ) {
     // A dissolved body is never offered as help.
     if (!isDefunct && !/Former LGBTQ community cent/i.test(text)) roles.add('support');
   }
