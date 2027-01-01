@@ -547,6 +547,16 @@ export const FULL_TREE_EXCLUSIONS = new Map([
     'LiGay Nacional de Futebol Society', // a competition
   ]),
   ["Peoples' Democratic Congress", 'Polish tree: a general Turkish political movement'],
+  ...reason('Korean tree: events and overview articles', [
+    'Gyeongnam Queer Culture Festival',
+    '대전퀴어문화축제',
+    'Busan Queer Culture Festival',
+    'Seoul Queer Culture Festival',
+    'Jeonju Queer Culture Festival',
+    'Jeju Queer Culture Festival',
+    'LGBTI+ rights organization in South Korea', // an overview article
+    'Day of Silence', // an awareness day
+  ]),
   ...reason('Chinese tree: not an organization', [
     '普吉賽門歌舞團',
     '蒂芬妮歌舞團',
@@ -645,6 +655,11 @@ export const MANUAL_MERGES = new Map([
   ['Clóset de Sor Juana', 'el-closet-de-sor-juana'],
   ['Intersex UK', 'intersexuk-iuk'],
   ["Observatori contra l'LGTBI-fòbia", 'observatori-contra-l-homofobia'],
+  // Korean tree (crawl --lang ko)
+  [
+    'Korean Sexual-minority Culture & Rights Center',
+    'korean-sexual-minority-culture-and-rights-center',
+  ],
   // Chinese tree (crawl --lang zh)
   ['香港女同盟會', 'women-coalition-of-hksar'],
   // Japanese tree (crawl --lang ja)

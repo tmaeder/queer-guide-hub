@@ -52,7 +52,10 @@ const LIMIT = Number(args[args.indexOf('--limit') + 1]) || Infinity;
 const LANG = process.argv.includes('--lang')
   ? process.argv[process.argv.indexOf('--lang') + 1]
   : null;
-if (LANG && !['de', 'fr', 'es', 'it', 'pt', 'nl', 'sv', 'pl', 'ru', 'ja', 'zh'].includes(LANG))
+if (
+  LANG &&
+  !['de', 'fr', 'es', 'it', 'pt', 'nl', 'sv', 'pl', 'ru', 'ja', 'zh', 'ko'].includes(LANG)
+)
   throw new Error(`unsupported --lang ${LANG}`);
 const LOCAL = Boolean(LANG);
 const ALL = LOCAL || args.includes('--all');
@@ -351,7 +354,7 @@ for (const e of entities) {
   // (`LGBTの家族と…` -> `lgbt`, `Tネット` -> `t`); fall back to the English
   // article title, then to the QID.
   let slug = slugify(e.name);
-  if (slug === 'organization' || /[\u3040-\u30ff\u4e00-\u9fff]/u.test(e.name)) {
+  if (slug === 'organization' || /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/u.test(e.name)) {
     const fromEn = e.enwikiTitle
       ? slugify(e.enwikiTitle.replace(/ \([^)]*\)$/, ''))
       : 'organization';
