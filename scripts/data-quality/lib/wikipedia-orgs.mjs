@@ -305,10 +305,11 @@ export function mayAutoMerge({ wikiCountry, wikiCountryStatus, dbCountry }) {
  * The display name comes from the Wikidata label, which is the canonical form
  * and drops article disambiguators (`Stonewall (charity)` -> `Stonewall`).
  */
-export function collapseRecords(records) {
+export function collapseRecords(records, extraExclusions = new Map()) {
   const byKey = new Map();
   for (const r of records) {
     if (EXCLUSIONS.has(r.title)) continue;
+    if (extraExclusions.has(r.title) || extraExclusions.has(r.wikidataLabel)) continue;
     // The one record with no QID keeps its title as its key rather than being
     // dropped; it is a real organization (a Houston political club).
     const key = r.qid || `title:${r.title}`;
@@ -329,4 +330,280 @@ export function collapseRecords(records) {
     ...r,
     name: r.wikidataLabel || r.title,
   }));
+}
+
+// ---------------------------------------------------------------------------
+// Full `Category:LGBTQ organizations` tree (crawl --all)
+// ---------------------------------------------------------------------------
+
+/**
+ * Wikidata classes that are never an organization. On the full tree these are
+ * the misfiled biographies, lists, events and works that category membership
+ * alone lets through. Matched against P31 labels, exact.
+ */
+export const NON_ORG_P31 = new RegExp(
+  '^(' +
+    [
+      'human',
+      'character',
+      'twins',
+      'couple',
+      'male duo',
+      'female duo',
+      'musical duo',
+      'musical group',
+      'group of humans',
+      'Wikimedia list article',
+      'Wikimedia category',
+      'film festival',
+      'LGBT film festival',
+      'festival',
+      'pride festival',
+      'arts festival',
+      'recurring event',
+      'annual event',
+      'event',
+      'LGBTQ\\+ event',
+      'pride event',
+      'Pride parade',
+      'convention',
+      'annual conference',
+      'rodeo',
+      'campaign',
+      'political campaign',
+      'election campaign',
+      'protest',
+      'demonstration',
+      'riot',
+      'social movement',
+      'subculture',
+      'situation',
+      'suicide',
+      'structure fire',
+      'micronation',
+      'criminal organization',
+      'award',
+      'LGBT film award',
+      'hall of fame',
+      'sports hall of fame',
+      'television series',
+      'film',
+      'album',
+      'song',
+      'single',
+      'literary work',
+      'book',
+      'written work',
+      'magazine',
+      'periodical',
+      'zine',
+      'radio program',
+      'art exhibition',
+      'cable channel',
+      'specialty channel',
+      'public access television channel',
+      'television station',
+      'streaming service',
+      'video on demand',
+      'website',
+      'LGBTQ website',
+      'travel website',
+      'telephone number',
+      'bar',
+      'gay bar',
+      'lesbian bar',
+      'nightclub',
+      'LGBTQ nightclub',
+      'sex club',
+      'adult movie theater',
+      'bed and breakfast',
+      'restaurant',
+      'vegetarian restaurant',
+      'bookstore',
+      'feminist bookstore',
+      'LGBTQ\\+ bookshop',
+      'art gallery',
+      'venue',
+      'building',
+      'church building',
+      'theatre building',
+      'university building',
+      'ranch',
+      'neighborhood',
+      'aspect in a geographic region',
+      'concept',
+    ].join('|') +
+    ')$',
+  'i',
+);
+
+/**
+ * A class that makes a record an organization even when it also carries a
+ * NON_ORG_P31 class: `Pride Northwest` is {organization, Pride parade}, `The
+ * Monastery` is {LGBT community center, church building, gay bar}. The body
+ * that runs the parade or the building is what the directory lists.
+ */
+export const ORG_P31 =
+  /organi[sz]ation|association|community cent|collective|society|foundation|charit|choir|chorus|\bclub|team|union|federation|network|company|publish|press\b|archive|museum|library|institut|congregation|denomination|fraternity|sorority|support group|helpline|shelter|enterprise|business|troupe/i;
+
+/** True when Wikidata classes the record as something that is never an org. */
+export function isNonOrg(p31Labels) {
+  const labels = p31Labels ?? [];
+  return labels.some((l) => NON_ORG_P31.test(l)) && !labels.some((l) => ORG_P31.test(l));
+}
+
+/** Hand-read exclusions for the full tree that no P31 class catches. */
+const reason = (why, names) => names.map((n) => [n, why]);
+export const FULL_TREE_EXCLUSIONS = new Map([
+  ...reason('a venue (bar, club, sex club), not an organization — venues table', [
+    'Le Madame',
+    'Black Banana',
+    'Catacombs Nightclub Philadelphia',
+    'Calypso Cabaret',
+    'Blow Buddies',
+    'Bijou Theater',
+    'La Fistinière',
+    'Butterflies',
+    "Capriccio's",
+    'KG Club',
+  ]),
+  ...reason('a general article about a kind of thing, not one organization', [
+    'LGBT community center',
+    'LGBT archive',
+    'LGBT student center',
+    'LGBT student movement',
+    'Gender-Sexuality alliance',
+    'libraries and the LGBT community',
+    'LGBTQ synagogue',
+    'Sexual orientation and the Australian Defence Force',
+    'LGBTQ in Turkish media',
+    'Liberal and progressive Islam in Europe',
+    'Liberal and progressive Islam in North America',
+    'liberalism and progressivism within Islam',
+    'Subject-SUBJECT consciousness',
+  ]),
+  ...reason('a place, building or memorial, not a body', [
+    'The Portal',
+    'Pauli Murray Family Home',
+    'Transgender Memorial Garden',
+    'Weiming Tang',
+  ]),
+  ...reason('an event, award, competition or study, not a standing organization', [
+    'International Mr. Leather',
+    'Mr. Gay World Philippines',
+    'Prix République du Glamour',
+    'Publishing Professional Award',
+    'Trans March',
+    'European Network for the Investigation of Gender Incongruence',
+  ]),
+  ...reason('a performer act or media item, not an organization', [
+    'Fay Slift and Fluffy Soufflé',
+    'Glitter Hole',
+    'House of Ladosha',
+    'Pride Radio',
+    'Gay and Lesbian Information Bureau',
+  ]),
+  ...reason('out of scope', [
+    'Sacred Band of Thebes', // an ancient military unit
+    'Street Orphans', // P31 = gang
+    'Sex Addicts Anonymous',
+    'Sex and Love Addicts Anonymous',
+    'Sexual Recovery Anonymous', // not LGBTQ bodies
+    'North Star', // LDS same-sex-attraction ministry promoting celibacy, not an affirming body
+  ]),
+]);
+
+/**
+ * Wikipedia record -> existing organization slug, where the two are the same
+ * body under a different spelling (or a name match the country guard refused
+ * because one side had no country). Each pair was read by hand. A null target
+ * marks a namesake that is a DIFFERENT body: insert it, do not merge.
+ */
+export const MANUAL_MERGES = new Map([
+  ['Body Positive', null], // NZ HIV charity vs a UK body of the same name
+  ['CHAPS', null], // UK gay men's HIV partnership vs a Hong Kong "Chaps"
+  ['Lesbian, Gay, Bisexual & Transgender Community Center', null], // NYC; existing row is San Francisco
+  ['Jerusalem Open House', null], // shares a domain with its clinic programme, a separate row
+  [
+    'Transgender Education Advocates (TEA) of Utah',
+    'transgender-education-advocates-of-utah-identity-aefd400b-7fbb-472f-a3e3-f903e8a889ad',
+  ],
+  [
+    'Gay and Lesbian International Sport Association',
+    'gay-and-lesbian-international-sport-association-glisa',
+  ],
+  ['Gay Asian Pacific Alliance', 'gay-asian-pacific-alliance-gapa'],
+  ['The Malta LGBTIQ Rights Movement', 'malta-lgbtiq-rights-movement'],
+  ['National LGBT Bar Association', 'the-national-lgbt-bar-association'],
+  ['Israel Gay Youth', 'igy-israel-gay-youth-location-882a1553-5221-461c-9daa-e8d26306c6e9'],
+  [
+    'Asian Pacific Islander Queer Women and Transgender Community',
+    'asian-pacific-islander-queer-women-and-transgender-community-apiqwtc-org',
+  ],
+  ['Harrington Park Press', 'harrington-park-press-llc'],
+  [
+    'Society of Trans Women of the Philippines',
+    'society-of-the-transsexual-women-of-the-philippines',
+  ],
+  [
+    'Association of Nordic LGBT Student Organizations',
+    'association-of-nordic-and-pol-balt-lgbtq-student-organizations',
+  ],
+  ['Time Out Youth', 'time-out-youth-center-location-f1b72e0f-8870-47c4-90b9-28f3e4da240c'],
+  [
+    'Stowarzyszenie Miłość Nie Wyklucza',
+    'mi-o-nie-wyklucza-identity-2653309b-2741-42a3-8942-930155fecc75',
+  ],
+  ['More Light Presbyterians', 'more-light-presbyterians-for-lgbt-concerns'],
+  ['GAYa Nusantara', 'gaya-nusantara-foundation'],
+  ['Anjaree', 'anjaree-group'],
+  ['Transgender Resource Center', 'transgender-resources-centre'],
+  [
+    'Sexual Compulsives Anonymous',
+    'sexual-compulsives-anonymous-identity-e1f59f06-21ad-4e67-86a0-aadb8e63dbaf',
+  ],
+  ['Federación Plataforma Trans', 'federacion-plataforma-trans'],
+  ['Te Tiare Association', 'te-tiare-association'],
+  ['Identoba', 'identoba'],
+  ['LGBT Faroe Islands', 'lgbt-faroe-islands'],
+  ['Tarab NYC', 'tarab-nyc-identity-666f1047-3049-43bb-8a03-a20a4968eb60'],
+  ['Stud Brno', 'stud-brno-identity-58a428d3-498e-40bc-96d3-593906afa7c3'],
+  ['Pride Northwest', 'pride-northwest-qc-organizer-10289'],
+  [
+    'Queer Chennai Chronicles',
+    'queer-chennai-chronicles-identity-e147e6fb-e216-440b-8237-304a2fdcb798',
+  ],
+  ['Center for Black Equity', 'center-for-black-equity-qc-listing-2093'],
+  [
+    'Queer Women of Color Media Arts Project',
+    'queer-women-of-color-media-arts-project-location-582f14de-2f27-402b-8e9d-53b4de966d2b',
+  ],
+  [
+    'Kolkata Rainbow Pride Festival',
+    'kolkata-rainbow-pride-festival-identity-4a4624d6-e7e3-4ef8-883e-072cb123309b',
+  ],
+]);
+
+/**
+ * Directory roles for a full-tree record, from its category paths.
+ *
+ * `support` is the help directory: a reader looking for a hotline must only be
+ * handed health, youth, family/peer-support bodies and community centres.
+ * `advocacy` is the political lane the first import created. Everything else
+ * is `community`. Several roles may apply. A defunct record never gets
+ * `support`.
+ */
+export function rolesForPaths(paths, isDefunct = false) {
+  const text = (paths ?? []).join(' | ');
+  const roles = new Set();
+  if (/political|advocacy|rights organi|affiliate organizations of political parties/i.test(text)) {
+    roles.add('advocacy');
+  }
+  if (/health organi|family and peer support|community cent(er|re)s|youth organi/i.test(text)) {
+    // A dissolved body is never offered as help.
+    if (!isDefunct && !/Former LGBTQ community cent/i.test(text)) roles.add('support');
+  }
+  if (/publishing companies/i.test(text)) roles.add('publisher');
+  if (roles.size === 0) roles.add('community');
+  return [...roles];
 }
