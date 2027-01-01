@@ -44,6 +44,27 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  flinta: 'd723fb9f70508873d9c7684d83832ae304f2a4be4755351f09e563aa89e43b07',
+  property: '41cac31e25e64957e208efb4309894a9c3ff45105e8e65a2d2b2591f22c3839d',
+  savage: '07725498dadb01f7080e61104efdbc8481ae7370b22cc422c9f4eeeafe673dfc',
+  'the-omegaverse': 'ff1b820f674f745a0f2be70db527eb5e50de036a65f21e8c9978fa95a4aa7dcd',
+  homance: 'e38422fa3136eb0dd457a5042a5ec3fd53ea5b8163dc3376f913133add7739bc',
+  'feminist-separatism': '7bca6c39d90e5ca74bb31321277ea3b40ffde5c4bf331710d275d76d99f75451',
+  'good-girl': '6c9ceeaae5c6319f9ddfe4d5bcce39c00d1163553a654ca48de8eef57ceb8a0e',
+  twink: '92b37dfd5ae0a9bd2870ca695b2fc80baa4b89e5d2ab28aaac6b1947c6c4ec55',
+  vamp: '6ad6bf9e5f1ade6afbbcba127e71a02b1329f8956238df4ec6b44cd0bed90d86',
+  'femboy-femboi': '76c4e5d2fcf7e67e43f7ac176d74a36145f7a6ed7f6845fbba5cc7fbb67692f6',
+  'primal-daddy': '018b6ec3c83ee0030502bfa1f77bee40f9e5025939ee030a1ff863f8515fe917',
+  'service-pup': 'fd3b32cabc65a3e96568b22e170bfd1c4f09a2ea8f6f6cee27c9b73c632f6ec6',
+  'leather-cat': '81168a448ddfabdcf09d502ac659aba228c2ac74c1e3df6fbf6f1fc709911626',
+  'feral-princess-feral-prince': '7e9639db257b62fe779f44a4a6a6455ae2c0627aca50c7fae429d0aa33251413',
+  'rubber-creature': '124592eca4766db7c3e6f439d2609143547b19a09ef26c6f7bbc72df6ec2bc87',
+  'little-demon': '0bd70f7443e89990ae726425c78c5d8533615b4c53bf7ffcb8bc309e2cf70f2c',
+  menace: '14ca23d254393c3f12eb973289dabb12fdbb5c82c02bebbb645bbbd81c424fec',
+  'bunny-play': 'b2b4f95328706203c9aaf24d7ec081f2d5405f1ce8ff45793d5d4720e016700d',
+  pomosexual: '69bd354d1c3180111f285546da1c591a5730ae5bd35a014d0ddc5aa2e1b3f9b8',
+  'goblin-king': 'c4955453c1c7e4ad7de5408c92c1a48565d9f6eae0838c67220d27abaf00a97a',
+  heathen: '4413cb17f24fafe781e9c39b3752455f6a9b23d616023daa017842c9bc9ca4e0',
   daddy: '238858fb20dfcf9ce3e8da868afbc1b960894b44978cd596990b65e0b0a98ee9',
   'hole-dozer': '4a24ca5d40b29687e8538fba5c35cda396caabee53eb4cf577f5985b519829ee',
   'trans-new-world-order-tnwo': '359cad27eb5aca695943e18d974e19e36e269a7b1a9b744cf6f681d9fb1245f6',
@@ -2615,7 +2636,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 1988 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 2009 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
