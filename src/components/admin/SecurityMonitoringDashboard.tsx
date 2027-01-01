@@ -211,19 +211,21 @@ export function SecurityMonitoringDashboard() {
                               {det?.severity || 'info'}
                             </Badge>
                           </div>
-                          <p className="text-xs text-muted-foreground">
-                            {formatDistanceToNow(new Date(event.created_at), { addSuffix: true })}
-                          </p>
-                          {event.details && Object.keys(event.details).length > 0 && (
-                            <details className="text-xs">
-                              <summary className="cursor-pointer text-muted-foreground">
-                                View details
-                              </summary>
-                              <div className="mt-1 bg-muted p-2 rounded-element overflow-x-auto">
-                                <StructuredValueView value={event.details} className="text-xs" />
-                              </div>
-                            </details>
-                          )}
+                          <div className="flex flex-wrap items-center gap-x-4">
+                            <p className="text-xs text-muted-foreground">
+                              {formatDistanceToNow(new Date(event.created_at), { addSuffix: true })}
+                            </p>
+                            {event.details && Object.keys(event.details).length > 0 && (
+                              <details className="min-w-0 text-xs open:w-full">
+                                <summary className="cursor-pointer text-muted-foreground">
+                                  View details
+                                </summary>
+                                <div className="mt-1 bg-muted p-2 rounded-element overflow-x-auto">
+                                  <StructuredValueView value={event.details} className="text-xs" />
+                                </div>
+                              </details>
+                            )}
+                          </div>
                         </div>
                       </div>
                     );
