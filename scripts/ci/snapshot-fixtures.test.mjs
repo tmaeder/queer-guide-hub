@@ -105,11 +105,14 @@ test('glossary capture fixtures preserve native identity checks and existing rec
     sql(seed);
     sql(seed);
     sql(guard);
-    assert.equal(sql(`select count(*) from unified_tags t join jsonb_to_recordset(${literal(JSON.stringify(rows))}::jsonb)
+    assert.equal(
+      sql(`select count(*) from unified_tags t join jsonb_to_recordset(${literal(JSON.stringify(rows))}::jsonb)
       n(expected_id uuid,name text,adult boolean) on n.expected_id=t.id
       where t.id<>${literal(rows[0].expected_id)} and (t.name is distinct from n.name
         or t.is_adult is distinct from n.adult or t.is_sensitive is distinct from n.adult
-        or t.status<>'deprecated' or t.human_reviewed or t.seo_indexable)`).trim(), '0');
+        or t.status<>'deprecated' or t.human_reviewed or t.seo_indexable)`).trim(),
+      '0',
+    );
     assert.equal(sql('select count(*) from unified_tags').trim(), String(rows.length));
     assert.equal(
       sql(
@@ -131,8 +134,10 @@ test('glossary capture fixtures preserve native identity checks and existing rec
       update unified_tags set status='merged',deprecated_at=now(),merged_into_id=${literal(rows[0].expected_id)}
       where id=${literal(rows[1].expected_id)};`);
     sql(guard);
-    const compilerGuard = readFileSync(new URL('../data-quality/compile-kinktionary-publication.mjs', import.meta.url), 'utf8')
-      .match(/do \$guard\$[\s\S]*?end \$guard\$;/)[0];
+    const compilerGuard = readFileSync(
+      new URL('../data-quality/compile-kinktionary-publication.mjs', import.meta.url),
+      'utf8',
+    ).match(/do \$guard\$[\s\S]*?end \$guard\$;/)[0];
     assert.throws(() => sql(compilerGuard), /Canonical identity changed since capture/);
     sql(`create table public.tag_slug_redirects(id bigserial primary key,old_slug text unique);
       insert into public.tag_slug_redirects(id,old_slug) values(3,'existing');
@@ -369,4 +374,30 @@ test('public geography parent repair refuses nonlocal targets', () => {
   assert.throws(() => geoParentSeedSql('postgres://db.example.org/postgres'), /loopback/);
   assert.throws(() => geoParentSeedSql(undefined));
   assert.doesNotThrow(() => geoParentSeedSql('postgres://127.0.0.1/postgres'));
+});
+
+test('tables with private columns are copied without them, and no other column-granted table is', async () => {
+  const { PGlite } = await import('@electric-sql/pglite');
+  const db = new PGlite();
+  try {
+    await db.exec(`
+      create role anon;
+      create table public.hotels (id int, slug text, name text, email text);
+      create table public.profiles (id int, username text, email text);
+      create table public.cities (id int, slug text);
+      grant select on public.cities to anon;
+      grant select (id, slug, name) on public.hotels to anon;
+      grant select (id, username) on public.profiles to anon;
+    `);
+    const { rows } = await db.query(manifestSql().replace(/;\s*$/, ''), [], { rowMode: 'array' });
+    assert.deepEqual(
+      rows.map((r) => [r[0], r[1]]),
+      [
+        ['cities', 'id,slug'],
+        ['hotels', 'id,slug,name'],
+      ],
+    );
+  } finally {
+    await db.close();
+  }
 });

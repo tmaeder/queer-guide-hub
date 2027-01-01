@@ -45,6 +45,9 @@ export function collectFixtureSlugs(
   return [...slugs].sort();
 }
 
+/** Public tables with private columns (email, who checked a venue). See 99991798713605. */
+export const COLUMN_GRANT_TABLES = ['hotels', 'organizations', 'venues'];
+
 export function manifestSql({
   maxBytes = 20_000_000,
   rowCap = 3000,
@@ -62,6 +65,7 @@ export function manifestSql({
   if (!Array.isArray(fullTables) || fullTables.some((name) => !/^[a-z_][a-z_0-9]*$/.test(name)))
     throw new Error('Invalid full-table snapshot configuration');
   const configurationArray = 'ARRAY[' + configurationTables.map(literal).join(',') + ']::text[]';
+  const columnGrantArray = 'ARRAY[' + COLUMN_GRANT_TABLES.map(literal).join(',') + ']::text[]';
   const fullArray =
     'ARRAY[' +
     [...new Set([...fullTables, ...configurationTables])].map(literal).join(',') +
@@ -113,8 +117,15 @@ export function manifestSql({
     "else '' end",
     'from pg_class c join pg_namespace n on n.oid=c.relnamespace',
     "join pg_attribute a on a.attrelid=c.oid and a.attnum>0 and not a.attisdropped and a.attgenerated=''",
+    // A table whose private columns are locked has no table-level grant; copy the
+    // columns anon may read. Named tables only, so profiles stays out of the snapshot.
+    ' and (c.relname <> all(' +
+      columnGrantArray +
+      ") or has_column_privilege('anon',c.oid,a.attnum,'SELECT'))",
     "where n.nspname='public' and c.relkind='r' and (has_table_privilege('anon',c.oid,'SELECT') or c.relname = any(" +
       configurationArray +
+      ') or c.relname = any(' +
+      columnGrantArray +
       '))',
     'group by c.oid,c.relname order by c.relname;',
   ].join('\n');
