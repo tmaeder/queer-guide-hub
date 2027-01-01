@@ -16,3 +16,8 @@ begin
   raise exception 'Replay accepted';
  exception when raise_exception then assert sqlerrm='Stale retry batch'; end;
 end$$;
+do $$begin
+assert (select count(*) from api_private.cms_event_links('www.test.org/x hello test.com email@test.org https://abc.org/events/123'))=3;
+assert (select count(*) from public.cms_web_claim())>0;
+assert (select count(*) from public.cms_web_retry_claim())>0;
+end$$;

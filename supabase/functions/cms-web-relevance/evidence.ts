@@ -102,7 +102,20 @@ export function assess(item: Item, page: Page, requested: URL): Result {
     if (item.day && !page.eventDate) {
       const [year, month, day] = item.day.split('-')
       const dates = text.slice(0, 1200).match(/\b(?:\d{4}-\d{2}-\d{2}|\d{2}[./-]\d{2}[./-]\d{4})\b/g)
-      if (item.strictDate && !dates?.length) return { verdict: 'mismatch', url }
+      if (item.strictDate && !dates?.length) {
+        const monthName =
+          'january february march april may june july august september october november december'.split(
+            ' ',
+          )[Number(month) - 1]
+        const header = normalize(text.slice(0, 1200))
+        const found = monthName &&
+          [monthName, monthName.slice(0, 3)].some((m) =>
+            [Number(day), day].some((d) =>
+              matches(header, [m, d, year].join(' ')) || matches(header, [d, m, year].join(' '))
+            )
+          )
+        if (!found) return { verdict: 'mismatch', url }
+      }
       if (
         dates?.length &&
         !dates.some((d) =>

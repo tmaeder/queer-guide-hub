@@ -32,6 +32,12 @@ export function episodePage(xml: string, guid: string) {
   }
   return null
 }
+// Buzzsprout omits <link> on some episodes. Resolve numeric identifiers only.
+export function buzzsproutPage(feed: URL, guid: string) {
+  const show = feed.hostname === 'rss.buzzsprout.com' && feed.pathname.match(/^\/(\d{1,12})\.rss$/)
+  const episode = guid.match(/^Buzzsprout-(\d{1,12})$/)
+  return show && episode ? 'https://www.buzzsprout.com/' + show[1] + '/episodes/' + episode[1] : null
+}
 async function encyclopedia(item: Item) {
   const params = new URLSearchParams({
     action: 'query',
@@ -131,7 +137,10 @@ export async function check(
   try {
     if (item.kind === 'news_articles' && item.feed && item.guid) {
       const url = external(item.feed)
-      if (url) add(episodePage(await feed(url), item.guid))
+      if (url) {
+        const episode = buzzsproutPage(url, item.guid)
+        add(episode ?? episodePage(await feed(url), item.guid))
+      }
     }
     if ((item.kind === 'unified_tags' || item.kind === 'personalities') && !candidates.size) {
       for (const link of await wiki(item)) add(link)

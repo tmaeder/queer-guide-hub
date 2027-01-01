@@ -94,3 +94,10 @@ Deno.test('skip unsafe and internal and cached results', async () => {
   eq(read, false)
   eq(result.verdict, 'missing')
 })
+Deno.test('Buzzsprout episode identifier yields a direct HTML candidate only on its own feed host', async () => {
+  const { buzzsproutPage } = await import('./discovery.ts')
+  const feed = new URL('https://rss.buzzsprout.com/123.rss')
+  eq(buzzsproutPage(feed, 'Buzzsprout-456'), 'https://www.buzzsprout.com/123/episodes/456')
+  eq(buzzsproutPage(new URL('https://example.org/123.rss'), 'Buzzsprout-456'), null)
+  eq(buzzsproutPage(feed, 'Buzzsprout-456/other'), null)
+})
