@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/table';
 import { Stat } from './Stat';
 import { AdminTextSkeleton } from '@/components/admin/primitives/AdminLoading';
-import type { MerchantOverviewRow } from './merchantTypes';
+import { useMerchantOverview } from './useMerchantOverview';
 
 interface BrokenListing {
   id: string;
@@ -68,16 +68,11 @@ export function LinkHealthPanel({ days }: { days: string }) {
     },
   });
 
-  const { data: merchants } = useQuery({
-    queryKey: ['merchant-overview', days],
-    queryFn: async (): Promise<MerchantOverviewRow[]> => {
-      const { data, error } = await untypedSupabase.rpc('admin_merchant_overview', {
-        p_days: Number(days),
-      });
-      if (error) throw error;
-      return (data ?? []) as MerchantOverviewRow[];
-    },
-  });
+  const {
+    data: merchants,
+    error: merchantError,
+    refetch: retryMerchants,
+  } = useMerchantOverview(days);
 
   const {
     data: broken,
@@ -156,10 +151,20 @@ export function LinkHealthPanel({ days }: { days: string }) {
         ))}
       </div>
 
+      {merchantError && (
+        <div role="status">
+          Merchant statistics unavailable.{' '}
+          <Button variant="outline" size="sm" onClick={() => void retryMerchants()}>
+            Retry statistics
+          </Button>
+        </div>
+      )}
       {merchantsWithIssues.length > 0 && (
         <section className="mb-8">
           <h2 className="mb-4 text-15 font-semibold">By merchant</h2>
-          <p className="mb-4 text-sm text-muted-foreground">Includes inactive listings. These counts can exceed the active totals above.</p>
+          <p className="mb-4 text-sm text-muted-foreground">
+            Includes inactive listings. These counts can exceed the active totals above.
+          </p>
           <Table variant="admin" stackOnMobile>
             <TableHeader>
               <TableRow>
