@@ -500,8 +500,8 @@ const docBase = {
     throw Error('documentary SQL must not be read as pending');
   },
 };
-test('actual mandatory 25-entry observed historical package passes exact original receipts, no pending execution', () => {
-  assert.equal(docs.length, 25);
+test('actual mandatory 26-entry observed historical package passes exact original receipts, no pending execution', () => {
+  assert.equal(docs.length, 26);
   assert.deepEqual(planMigrations(docBase), { ok: true, reason: 'aligned', pending: [] });
 });
 test('every missing native or local historical receipt fails closed including both absent', () => {
