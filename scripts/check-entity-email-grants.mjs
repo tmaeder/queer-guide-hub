@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
  * Security gate: anon and authenticated must not be able to read `email` on
- * public.venues / public.organizations / public.hotels (or venues.email_lower).
+ * public.venues / public.organizations / public.hotels (or venues.email_lower), nor
+ * who checked a venue and how (venues.verified_by, verification_source,
+ * verification_evidence).
  *
  * Emails are collected for the backend only (migration 99991798713605). RLS filters
  * rows, not columns, so the column ACL is the only protection. It regresses silently
