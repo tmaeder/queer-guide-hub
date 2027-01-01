@@ -44,6 +44,12 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'homosexuality-in-pre-columbian-peru':
+    '512e4d84ed7e968b824456ca1b3217a5fb122a713bd2c710fae1a6479881f9d5',
+  'asexual-history': 'e460346428fff00272694c4d8b475849521171ee0b00ed2ec340deba173e547f',
+  'bisexual-history': 'd3ec4c55a78c4e2c3f02cefc5be6e7681324356d52cee838450233ed329a67a7',
+  'the-hanky-code': '81f50231d6509c75199bccff7a5948a21d9cdf20c227dab200a6c4fdbabf4f15',
+  divorced: '8a974635380b069c93bccab40ce077f1c123e39db15369aab03c3ff80cbd6730',
   farmer: 'acd758688f8f1c1ae58fddb9230e7b8d0c2e361b49bc998f96bba85d28305881',
   'high-protocol': 'd7674dab2e8f441c37e9c5f27d308cc3f8670eb449ef89bcfd2e125dbf8922b0',
   'hopeless-romantic': '0cb4ff010e82bf7848dbf8afe4fd44b240d803aa5cd3441fa2f2338659205f98',
@@ -435,6 +441,13 @@ const removedEnvato = [
 ] as const;
 
 const replacementDigests: Readonly<Record<string, string>> = {
+  'board-member': '5cf35f4c2d063f13dcadd7380d8a2617e7c03b608fa77f41459b6ed6a986b3e2',
+  doctor: 'a4891261aff25d7abe9d7990e3ebc746b6a6f58adab9047a83e7b46c4fdc7fdb',
+  flirt: '4496511062dd2c552ba468c2d87adef123b312d5566835809dcfeecefe6a4b65',
+  'life-partner': '392f5d608b581f33e723789b848ba0c69271730eaa9d6105c45f8899790c0772',
+  'neoprene-clothing': 'a83912bc3e8479f73a05559199617a81f91968a8b16b23f8af69becd846d66b5',
+  sailor: '15c3bf05f240b4d0296a248776dc98775e99203c3073cc6b301005c863331bc0',
+  'wax-top': 'dde5484d49bb87e0ff3595c3d963564f78d638ae6c26b89541658d1e906a0af8',
   'aftercare-room': '16e81f4d3316178025d0b96c5ed431da0538d3baa9f3425d2ee256209148e5c0',
   aquaphilia: '9ea71ee767da1a00bfd095acab2f9959affbe7de4dd284ff33c0e83c157ee356',
   'boot-fetish': 'e8ca0b7f38bf399df9c3b9add058ee6e946bbfdf2a78b78012a6cf7eb1cded24',
@@ -550,7 +563,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 73 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 78 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);

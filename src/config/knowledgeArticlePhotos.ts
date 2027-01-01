@@ -1189,9 +1189,6 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     portrait: true,
   },
 
-
-
-
   'aftercare-room': {
     file: 'articles/aftercare-room-16e81f4d33',
     alt: 'Folded blanket and soft cushions on a sofa.',
@@ -1693,7 +1690,6 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Ella Olsson · Pexels · WebP rendition',
   },
 
-
   'don-t-ask-don-t-tell-dadt': {
     file: 'articles/don-t-ask-don-t-tell-dadt',
     alt: 'Rows of small US flags facing the Capitol at the 12,000 Flags for 12,000 Patriots event',
@@ -1774,5 +1770,86 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     alt: 'Row of white porcelain urinals in an empty tiled restroom',
     source: 'https://www.pexels.com/photo/38321075/',
     credit: 'Ramon Karolan · Pexels · WebP rendition',
+  },
+
+  'the-hanky-code': {
+    file: 'articles/the-hanky-code',
+    source: 'https://www.pexels.com/photo/945698/',
+    alt: 'Red paisley bandana on a diner table.',
+    credit: 'Steve A Johnson · Pexels · WebP rendition',
+  },
+  divorced: {
+    file: 'articles/divorced',
+    source: 'https://www.pexels.com/photo/7841834/',
+    alt: 'Divorce paperwork and a wooden gavel.',
+    credit: 'RDNE Stock project · Pexels · WebP rendition',
+  },
+  'board-member': {
+    file: 'articles/board-member-5cf35f4c2d',
+    source: 'https://www.pexels.com/photo/3906592/',
+    alt: 'Empty chairs around a long boardroom table.',
+    credit: 'Leandro Alamino · Pexels · WebP rendition',
+  },
+  doctor: {
+    file: 'articles/doctor-a4891261af',
+    source: 'https://www.pexels.com/photo/9562136/',
+    alt: 'Stethoscope and medical supplies on a white surface.',
+    credit: 'Derek Finch · Pexels · WebP rendition',
+  },
+  flirt: {
+    file: 'articles/flirt-4496511062',
+    source: 'https://www.pexels.com/photo/30410634/',
+    alt: 'Open envelopes, heart-shaped notes and red hearts.',
+    credit: 'Diana Light · Pexels · WebP rendition',
+  },
+  'life-partner': {
+    file: 'articles/life-partner-392f5d608b',
+    source: 'https://www.pexels.com/photo/38504049/',
+    alt: 'Two mugs side by side at sunrise.',
+    credit: 'VANNGO Ng · Pexels · WebP rendition',
+  },
+  'neoprene-clothing': {
+    file: 'articles/neoprene-clothing-a83912bc3e',
+    source: 'https://www.pexels.com/photo/25312087/',
+    alt: 'Three wetsuits hanging to dry.',
+    credit: 'Carsten Ruthemann · Pexels · WebP rendition',
+  },
+  sailor: {
+    file: 'articles/sailor-15c3bf05f2',
+    source: 'https://www.pexels.com/photo/14436274/',
+    alt: 'Rope laid across a nautical chart.',
+    credit: 'Ylanite Koppens · Pexels · WebP rendition',
+  },
+  'wax-top': {
+    file: 'articles/wax-top-dde5484d49',
+    source: 'https://www.pexels.com/photo/39853161/',
+    alt: 'Candle flames and melting wax in low light.',
+    credit: 'Jahra Tasfia Reza · Pexels · WebP rendition',
+  },
+
+  'homosexuality-in-pre-columbian-peru': {
+    file: 'articles/homosexuality-in-pre-columbian-peru',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Portrait_Vessel_of_a_Ruler,_100_BC_-_500_AD,_Moche,_north_coast_of_Peru,_ceramic_and_pigment_-_Art_Institute_of_Chicago_-_DSC00313.JPG',
+    alt: 'Moche ceramic portrait vessel from Peru’s north coast at the Art Institute of Chicago',
+    credit: 'Daderot · WebP rendition',
+    license: 'CC0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
+  'asexual-history': {
+    file: 'articles/asexual-history',
+    source: 'https://commons.wikimedia.org/wiki/File:The_asexual_Pride_flag.jpg',
+    alt: 'Close detail of an asexual pride flag with black, grey, white and purple stripes',
+    credit: 'C.Hartman23 · WebP rendition',
+    license: 'CC0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
+  'bisexual-history': {
+    file: 'articles/bisexual-history',
+    source: 'https://commons.wikimedia.org/wiki/File:The_bisexual_pride_flag_(3673713584).jpg',
+    alt: 'A pink, purple and blue bisexual pride flag flying outdoors',
+    credit: 'Peter Salanki from San Francisco, USA · WebP rendition',
+    license: 'CC BY 2.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
   },
 };
