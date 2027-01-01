@@ -3600,4 +3600,47 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://www.pexels.com/photo/13920307/',
     credit: 'Joao Fernandes · Pexels · WebP rendition',
   },
+
+  'crucifixion-play': {
+    file: 'articles/crucifixion-play',
+    alt: 'Simple white cross on a dark background',
+    source: 'https://unsplash.com/photos/iPJOZO33Tto',
+    credit: 'BBC Creative · Unsplash · WebP rendition',
+  },
+  dacryphilia: {
+    file: 'articles/dacryphilia',
+    alt: 'Water droplets clinging to a pane of glass',
+    source: 'https://unsplash.com/photos/yaHNiuJ1b3I',
+    credit: 'Jorgen Hendriksen · Unsplash · WebP rendition',
+  },
+  'food-mommy': {
+    file: 'articles/food-mommy',
+    alt: 'Stack of pancakes with syrup on a breakfast table',
+    source: 'https://unsplash.com/photos/0beLjTr0xHE',
+    credit: 'Sultan Abdulrazzaq · Unsplash · WebP rendition',
+  },
+  'mixed-wrestling': {
+    file: 'articles/mixed-wrestling',
+    alt: 'Empty sports arena with red and blue mats',
+    source: 'https://unsplash.com/photos/Mll0kFmv8y4',
+    credit: 'ARTO SURAJ · Unsplash · WebP rendition',
+  },
+  'praise-kink': {
+    file: 'articles/praise-kink',
+    alt: 'Sign reading Well Done! You Did It',
+    source: 'https://unsplash.com/photos/XD0v0OezcQ0',
+    credit: 'Luke Thornton · Unsplash · WebP rendition',
+  },
+  'role-reversal': {
+    file: 'articles/role-reversal',
+    alt: 'Contrasting comic and tragic theatre masks',
+    source: 'https://unsplash.com/photos/mOrid-L-ncA',
+    credit: 'Custom Patches By Bob · Unsplash · WebP rendition',
+  },
+  'total-enclosure': {
+    file: 'articles/total-enclosure',
+    alt: 'Close-up of a zipper in dark fabric',
+    source: 'https://unsplash.com/photos/TshMWHE35qA',
+    credit: 'Marcus Urbenz · Unsplash · WebP rendition',
+  },
 };

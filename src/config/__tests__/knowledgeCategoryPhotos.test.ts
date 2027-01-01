@@ -44,6 +44,13 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'crucifixion-play': '70265ec416064ba7a17af2ffd46656428dea945a03e389b122a70464ffb1e12b',
+  dacryphilia: '6f2c1eda15c4b07c7e47436ebb8751922e67af2252945e248967285617830697',
+  'food-mommy': '11a874dbaf2ca1c11f8cb219bb9397d16cfe73f17c83cf0123b1975682859ab6',
+  'mixed-wrestling': '555288456e67da96f2b34bebd2f99ebaeddbec583d4683f2ebd42e833c1d86ad',
+  'praise-kink': 'f9323b05b0f6a21febcb6dab67c324b9f9b6db2a4c57513b1bf79878d401087b',
+  'role-reversal': 'a70ac37656a8997eefcada97132dde22200f12771184ecb17858c01418fbaae9',
+  'total-enclosure': '1ac369968aef0cb2f8f2cf7b49d34bdf7f913793f3165e8e809bdc73a0b246ec',
   'donor-identity-disclosure': '0725bccca9893ce53305c1158e005091cc78c347dd6974e5168f9e1ba66bb7af',
   'healing-justice': 'aee6193358708efcac92e6fe26d21500c89fbb8376079b1cac6394fec862a202',
   hyperfixation: '862b2482f3db242025245ba11ca27db953869a75937f4e17498020f4f1c541ed',
@@ -851,7 +858,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 285 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 292 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
