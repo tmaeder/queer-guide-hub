@@ -63,7 +63,7 @@ export function usePersonalityRelated(personalityId: string) {
           .eq('personality_id', personalityId)
           .eq('status', 'approved')
           .limit(12),
-        // Memorials that remember this person (migration 99991798823100).
+        // Memorials that remember this person (migration 99991798827267).
         untypedFrom('landmark_personalities')
           .select(
             'geo_places!inner(id,slug,name,image_url,duplicate_of_id,geo_landmark_profiles!inner(needs_review))',
