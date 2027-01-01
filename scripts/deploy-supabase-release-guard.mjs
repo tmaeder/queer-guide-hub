@@ -37,7 +37,6 @@ const HOLD_BLOBS = new Set([
   '4cf2ae301acf5f6ffe3b0456d4ff8d614e756569',
   '3ff512a7ea523e2b18174dcea18ddeed5eac8011',
   'edc9e45f2ba6ace3317455fd27461b7faeecf4e5',
-  'e118dd82e19127a689c826ffc804543cd855debb',
   '13ca4a6e9d92a74450af9523cbf066dbab4c120b',
   'e97a4ff9167d41daa9ffcbbaa8429826cc044ee4',
   '6269d3271dc7a17a5e099f43eaa0a9b36c090bfe',
@@ -45,6 +44,7 @@ const HOLD_BLOBS = new Set([
   '5f1392ebc1ac27f4d46b4f3ea74dd4db6b833928',
   '8d395b47ea1e1182c4665a503d17ff253aa5effa',
   '00715b91db4556abd953beb0a13099bf87b64e23',
+  'e118dd82e19127a689c826ffc804543cd855debb',
 ]);
 const FROZEN_TARGETS = new Set(['venue-contact-enrich', 'source-osm-venue']);
 // Intentional retention proposal for current externally deployed workers; no endorsement of the source behavior. These are independently observed
