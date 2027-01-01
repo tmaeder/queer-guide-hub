@@ -49,6 +49,16 @@ export const CORE_EN_KEYS = [
   'sos.alert.needsHelp', // inbox alert title (header)
   'sos.button', // breadcrumb
   'sos.inbox', // inbox alerts (header)
+  // The same alerts once an SOS is answered or ended.
+  'sos.status.answer',
+  'sos.status.clear',
+  'sos.status.contactYou',
+  'sos.status.endedMine',
+  'sos.status.saysOk',
+  'sos.status.someone',
+  'sos.status.speakBody',
+  'sos.status.spokeBy',
+  'sos.status.spokeYou',
   'trips.capture.unscheduled', // TripContextBar
   'trips.card.untitled', // tripTitle
   'trips.contextBar', // TripContextBar

@@ -297,6 +297,8 @@ select cron.schedule(slug, schedule, public.admin_automation_effective_command(s
   from public.admin_automations where slug = 'sos_reminders';
 
 -- The member's own data export lists the new fields of the SOS they sent.
+-- functiondef-assert-ok: this rewrites the definition and runs it, so comments must
+-- stay in. The anchor is a full line of code that has to occur exactly once.
 do $export$
 declare
   v_fn regprocedure := to_regprocedure('api_private.export_my_data(uuid)');
