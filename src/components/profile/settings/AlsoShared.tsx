@@ -37,7 +37,7 @@ export function AlsoShared() {
   if (body !== undefined)
     rows.push({
       id: 'body',
-      label: t('settings.alsoShared.body', { defaultValue: 'Body & sizes' }),
+      label: t('settings.alsoShared.body', { defaultValue: 'Body' }),
       state:
         body?.visibility === 'members'
           ? t('settings.alsoShared.members', { defaultValue: 'Members' })
