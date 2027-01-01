@@ -45,8 +45,21 @@ export function useVenueSlugRedirect(oldSlug: string | null): string | null {
           .eq('old_slug', oldSlug)
           .maybeSingle();
         const kind = reclassified?.target_kind;
-        if (!cancelled && reclassified?.target_slug && (kind === 'organizations' || kind === 'festivals')) {
-          setResolved({ key: oldSlug, path: `/${kind}/${encodeURIComponent(reclassified.target_slug)}` });
+        if (!cancelled && reclassified?.target_slug && kind === 'place') {
+          // A memorial moved from venues to the landmark type (99991798799706).
+          setResolved({
+            key: oldSlug,
+            path: `/place/${encodeURIComponent(reclassified.target_slug)}`,
+          });
+        } else if (
+          !cancelled &&
+          reclassified?.target_slug &&
+          (kind === 'organizations' || kind === 'festivals')
+        ) {
+          setResolved({
+            key: oldSlug,
+            path: `/${kind}/${encodeURIComponent(reclassified.target_slug)}`,
+          });
         }
       } catch {
         /* best-effort — no redirect on failure */
