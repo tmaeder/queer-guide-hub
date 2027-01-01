@@ -18,6 +18,7 @@ import {
   deploymentPinMatches,
   fetchPinnedDeployment,
   REVIEWED_DOCUMENTARY,
+  REVIEWED_PRIOR_PENDING,
 } from './deploy-supabase-release-guard.mjs';
 
 const H = '99991798706662',
@@ -184,6 +185,66 @@ test('prior pending approval missing digest not accepted', () => {
     },
     'prior_or_coupled_pending_unapproved',
   );
+});
+const edited = file(next, 'ordinary', '5'.repeat(40));
+const edit = (over = {}, extra = {}) => ({
+  current: inv([...stable, edited]),
+  previous: inv([...stable, file(next, 'ordinary', '6'.repeat(40))]),
+  reviewed: {
+    documentary: [],
+    priorPending: [
+      {
+        ...edited,
+        version: next,
+        scope: 'approved_prior_ordinary_no_schedule',
+        digest: md5,
+        replaces: '6'.repeat(40),
+        ...over,
+      },
+    ],
+    compatibleEdges: [],
+  },
+  ...extra,
+});
+test('reviewed edit of a never-applied base migration may proceed', () =>
+  assert.deepEqual(plan(edit()), {
+    ok: true,
+    reason: 'ordinary_or_exact_reviewed_pending',
+    pending: [next],
+  }));
+for (const [name, over] of [
+  ['no named old blob', { replaces: undefined }],
+  ['another old blob', { replaces: '7'.repeat(40) }],
+  ['another new blob', { blob: '7'.repeat(40) }],
+])
+  test('reviewed edit refused: ' + name, () =>
+    reason(edit(over), 'base_migration_identity_changed'),
+  );
+test('reviewed edit after apply needs the reviewed digest', () => {
+  const applied = (digest) => ({
+    remote: ledger([...remote, row(next, 'ordinary', digest)], 3),
+  });
+  assert.equal(plan(edit({}, applied(md5))).reason, 'aligned');
+  reason(edit({}, applied('e'.repeat(32))), 'base_migration_identity_changed');
+});
+test('reviewed edit does not release a scheduler', () =>
+  reason(
+    edit({}, { readPendingSql: () => "select cron.schedule('a','* * * * *','b')" }),
+    'coupled_pending_requires_release_capability',
+  ));
+test('the released files are exactly the reviewed ones', () => {
+  assert.deepEqual(
+    REVIEWED_PRIOR_PENDING.map((r) => r.version),
+    ['99991798747573', '99991798751833', '99991798770596'],
+  );
+  for (const r of REVIEWED_PRIOR_PENDING) {
+    const bytes = readFileSync(new URL('../' + r.path, import.meta.url));
+    const sha = createHash('sha1')
+      .update('blob ' + bytes.length + '\0')
+      .update(bytes)
+      .digest('hex');
+    assert.equal(sha, r.blob, r.path);
+  }
 });
 for (const sql of [
   "select cron.schedule('foo','* * * * *','synthetic')",

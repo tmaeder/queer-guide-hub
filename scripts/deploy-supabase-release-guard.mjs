@@ -331,11 +331,42 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     digest: '648b9d811613d328bbb816087685ed9e',
   },
 ]);
-// No prospective/coupled/compatible exceptions approved. Never accept
+// One-time release of the three migrations stranded on main since #7782, approved by the
+// repository owner on 2027-01-01. Each entry names one exact file and the digest it must
+// have in the ledger afterwards; nothing else pending on a base is released by it. The
+// entries have no effect once the migrations are applied.
+const SCOPE_PRIOR = 'approved_prior_ordinary_no_schedule';
+export const REVIEWED_PRIOR_PENDING = Object.freeze([
+  Object.freeze({
+    version: '99991798747573',
+    path: PREFIX + '99991798747573_event_emails.sql',
+    blob: 'c04560cb43d8ce5b205d8a854a300cd28bef0f36',
+    digest: '5e36109a9a0f7d2f7d17882f27173c08',
+    scope: SCOPE_PRIOR,
+    // The blob on main when the cron was removed. It was never applied: this guard
+    // refused it. Only this replacement of this blob is accepted.
+    replaces: '3802ab434ec957f25cf09ee1e3a858fe86a74f0c',
+  }),
+  Object.freeze({
+    version: '99991798751833',
+    path: PREFIX + '99991798751833_event_city_postcode_prefix.sql',
+    blob: '26996e3336a8c9f0bf7a12667f23640aaeb55d4d',
+    digest: '4b9b2c2ff244e2d5961988a6bcba384f',
+    scope: SCOPE_PRIOR,
+  }),
+  Object.freeze({
+    version: '99991798770596',
+    path: PREFIX + '99991798770596_venue_private_columns.sql',
+    blob: '0b440562e9345e614efa6540d5d6f046017b88e9',
+    digest: '01fcf8d42be3a64be1730830af0ab398',
+    scope: SCOPE_PRIOR,
+  }),
+]);
+// No coupled/compatible exceptions approved. Never accept
 // caller-provided proof/authorization flags.
 const REVIEWED = Object.freeze({
   documentary: REVIEWED_DOCUMENTARY,
-  priorPending: Object.freeze([]),
+  priorPending: REVIEWED_PRIOR_PENDING,
   compatibleEdges: Object.freeze([]),
 });
 const SHA256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -403,6 +434,18 @@ const exactReceipt = (file, row, receipt) =>
   row.digest === receipt.digest &&
   MD5.test(receipt.digest) &&
   normalizedName(row.name) === normalizedName(file.name);
+// A reviewed edit of a never-applied file: same path, exactly the named old and new blob.
+// Once applied, the ledger must show the reviewed digest, so a re-run stays verifiable.
+const reviewedReplacement = (before, after, row, entries) => {
+  const e = entries.find((r) => r.version === before.version);
+  return (
+    BLOB.test(e?.replaces ?? '') &&
+    e.replaces === before.blob &&
+    before.path === e.path &&
+    exact(after, e) &&
+    (!row || exactReceipt(after, row, e))
+  );
+};
 const high = (map) => [...map.keys()].sort().at(-1) ?? BASELINE;
 
 export function planMigrations({
@@ -453,6 +496,7 @@ export function planMigrations({
     for (const f of prior.values()) {
       const next = current.get(f.version);
       if (exact(next, f)) continue;
+      if (reviewedReplacement(f, next, remote.get(f.version), reviewed.priorPending)) continue;
       return bad('base_migration_identity_changed');
     }
   }
@@ -499,7 +543,7 @@ export function planMigrations({
       if (
         entries.length !== 1 ||
         !exact(entries[0], f) ||
-        entries[0].scope !== 'approved_prior_ordinary_no_schedule' ||
+        entries[0].scope !== SCOPE_PRIOR ||
         !MD5.test(entries[0].digest)
       )
         return bad('prior_or_coupled_pending_unapproved');

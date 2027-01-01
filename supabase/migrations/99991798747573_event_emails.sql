@@ -67,33 +67,14 @@ grant execute on function public.refresh_event_emails() to service_role;
 
 select public.refresh_event_emails();
 
-insert into public.admin_automations
-  (name, slug, action, enabled, trigger, schedule, conditions, managed_by, description, auto_pause_threshold)
-values (
-  'Event contact emails', 'event_emails_refresh',
-  jsonb_build_object('type', 'rpc', 'jobname', 'event_emails_refresh'),
-  true, '{"type":"schedule"}'::jsonb, '37 6 * * *', '[]'::jsonb, 'system',
-  'Daily: copies a contact email onto each event from its own organizer contact, organizer organization or venue. Stored in event_emails, never public.',
-  3
-)
-on conflict (slug) do nothing;
-
-do $cron$
-begin
-  if not exists (select 1 from cron.job where jobname = 'event_emails_refresh') then
-    perform cron.schedule('event_emails_refresh', '37 6 * * *',
-      $cmd$select public.refresh_event_emails()$cmd$);
-  end if;
-end
-$cron$;
+-- No schedule here: the release guard refuses a pending migration that
+-- schedules a cron or registers an automation. A daily refresh is a separate,
+-- reviewed step; until then refresh_event_emails() is run by hand.
 
 do $verify$
 begin
   if has_table_privilege('anon', 'public.event_emails', 'select') then
     raise exception 'event_emails is readable by anon';
-  end if;
-  if not exists (select 1 from cron.job where jobname = 'event_emails_refresh' and active) then
-    raise exception 'event_emails_refresh: no active cron';
   end if;
   if (select count(*) from public.event_emails) = 0 then
     raise warning 'event_emails is empty after backfill';
