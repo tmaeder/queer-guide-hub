@@ -812,6 +812,7 @@ const JUNK_P31 =
 
 /** Hand-read: concepts, single editions, awards, chains and buildings. */
 const NOT_ROUTED = new Set([
+  'Badminton bei den Gay Games', // a sport at the Gay Games, not an event
   'Pride parade',
   'Christopher Street Day',
   'Dyke March',
@@ -843,6 +844,14 @@ const NOT_ROUTED = new Set([
 
 /** Wikipedia name -> existing festival slug (same festival, different name). */
 export const FESTIVAL_SAME = new Map([
+  // de: Kategorie:LGBT-Veranstaltung
+  ['Christopher Street Day in Nürnberg', 'csd-nurnberg'],
+  ['Hamburg Pride', 'hamburg-pride-csd'],
+  ['Münchner Christopher Street Day', 'csd-muenchen'],
+  ['Vienna Pride Parade', 'vienna-gay-pride-regenbogenparade'],
+  ['São Paulo LGBTQ Pride Parade', 's-o-paulo-pride'],
+  ['Parada Równości', 'warsaw-pride-parada-rowno-ci'],
+  ['Zurich Pride Festival', 'zurich-pride'],
   ['Pride London', 'london-pride'],
   ['Berlin Pride', 'berlin-pride-csd'],
   ['Dublin Pride', 'dublin-gay-pride'],
