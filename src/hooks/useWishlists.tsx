@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { slugify } from '@/lib/slugify';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
@@ -41,6 +42,7 @@ function wishlistSlug(title: string): string {
 export function useWishlists() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [wishlists, setWishlists] = useState<Wishlist[]>([]);
   const [items, setItems] = useState<WishlistItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -117,7 +119,7 @@ export function useWishlists() {
       .single();
     if (error || !data) {
       toast({
-        title: 'Could not create Saved list',
+        title: t('marketplace.lists.createFailed', 'Could not create list'),
         description: error?.message,
         variant: 'destructive',
       });
@@ -125,7 +127,7 @@ export function useWishlists() {
     }
     setWishlists((prev) => [data as Wishlist, ...prev]);
     return data as Wishlist;
-  }, [user, wishlists, toast]);
+  }, [user, wishlists, toast, t]);
 
   const createWishlist = useCallback(
     async (
@@ -133,7 +135,10 @@ export function useWishlists() {
       opts?: { visibility?: 'private' | 'unlisted' | 'public' },
     ): Promise<Wishlist | null> => {
       if (!user) {
-        toast({ title: 'Sign in to create a wishlist', variant: 'default' });
+        toast({
+          title: t('marketplace.lists.signInToCreate', 'Sign in to create a wishlist'),
+          variant: 'default',
+        });
         return null;
       }
       const slug = wishlistSlug(title);
@@ -149,7 +154,7 @@ export function useWishlists() {
         .single();
       if (error || !data) {
         toast({
-          title: 'Could not create list',
+          title: t('marketplace.lists.createFailed', 'Could not create list'),
           description: error?.message,
           variant: 'destructive',
         });
@@ -158,13 +163,16 @@ export function useWishlists() {
       setWishlists((prev) => [data as Wishlist, ...prev]);
       return data as Wishlist;
     },
-    [user, toast],
+    [user, toast, t],
   );
 
   const addToWishlist = useCallback(
     async (wishlistId: string, listingId: string) => {
       if (!user) {
-        toast({ title: 'Sign in to save listings', variant: 'default' });
+        toast({
+          title: t('marketplace.lists.signInToSave', 'Sign in to save listings'),
+          variant: 'default',
+        });
         return false;
       }
       // Optimistic
@@ -187,13 +195,17 @@ export function useWishlists() {
         .single();
       if (error) {
         setItems((prev) => prev.filter((i) => i.id !== optimistic.id));
-        toast({ title: 'Could not save', description: error.message, variant: 'destructive' });
+        toast({
+          title: t('marketplace.lists.saveFailed', 'Could not save'),
+          description: error.message,
+          variant: 'destructive',
+        });
         return false;
       }
       setItems((prev) => prev.map((i) => (i.id === optimistic.id ? (data as WishlistItem) : i)));
       return true;
     },
-    [user, toast],
+    [user, toast, t],
   );
 
   const removeFromWishlist = useCallback(
@@ -211,12 +223,16 @@ export function useWishlists() {
         .eq('listing_id', listingId);
       if (error) {
         setItems(prevItems);
-        toast({ title: 'Could not remove', description: error.message, variant: 'destructive' });
+        toast({
+          title: t('marketplace.lists.removeFailed', 'Could not remove'),
+          description: error.message,
+          variant: 'destructive',
+        });
         return false;
       }
       return true;
     },
-    [user, items, toast],
+    [user, items, toast, t],
   );
 
   // Save to default list, creating it if needed. Used by the quick-tap
