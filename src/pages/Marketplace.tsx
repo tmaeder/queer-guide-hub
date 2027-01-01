@@ -213,13 +213,13 @@ const Marketplace = () => {
   const [accumulated, setAccumulated] = useState<MarketplaceListing[]>([]);
 
   const sortOptions = [
-    { value: 'boutique', label: 'Featured' },
-    { value: 'most_loved', label: 'Most loved' },
-    { value: 'best_value', label: 'Best value' },
-    { value: 'editor_choice', label: "Editor's choice" },
-    { value: 'newest', label: 'Newest first' },
-    { value: 'price_asc', label: 'Price: low to high' },
-    { value: 'price_desc', label: 'Price: high to low' },
+    { value: 'boutique', label: t('marketplace.sort.featured', 'Featured') },
+    { value: 'most_loved', label: t('marketplace.sort.mostLoved', 'Most loved') },
+    { value: 'best_value', label: t('marketplace.sort.bestValue', 'Best value') },
+    { value: 'editor_choice', label: t('marketplace.sort.editorsChoice', "Editor's choice") },
+    { value: 'newest', label: t('marketplace.sort.newest', 'Newest first') },
+    { value: 'price_asc', label: t('marketplace.sort.priceAsc', 'Price: low to high') },
+    { value: 'price_desc', label: t('marketplace.sort.priceDesc', 'Price: high to low') },
   ];
 
   const setUrlParams = (updates: Record<string, string | undefined>) => {
@@ -528,7 +528,10 @@ const Marketplace = () => {
             the entire region above the results is now stable in every state. */}
         <div className="border-t border-border-hairline">
           <PageContainer flush className="flex flex-col gap-16 py-12 md:gap-24 md:py-16">
-            <MarketplaceRow rowKey="new" title="New this week" />
+            <MarketplaceRow
+              rowKey="new"
+              title={t('pages.events.preset.newThisWeek', 'New this week')}
+            />
             <MarketplaceHeroCover />
             <BrandSpotlight />
             <AffiliateDisclosure />
