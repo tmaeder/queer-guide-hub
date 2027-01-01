@@ -330,6 +330,18 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     blob: '04afc5a59065a5ec36bd842b0906dcccde27b594',
     digest: '648b9d811613d328bbb816087685ed9e',
   },
+  {
+    version: '99991798781001',
+    path: 'supabase/migrations/99991798781001_cms_web_retry.sql',
+    blob: '0b14e24ff5575b6dea07fb8a87d313e89ee7fa1c',
+    digest: 'd3261dc2f65a7b6eb2a375b15bb854af',
+  },
+  {
+    version: '99991798781002',
+    path: 'supabase/migrations/99991798781002_cms_web_alternatives.sql',
+    blob: '06724acc4a0134555ff3d2f8785a2cccf8f4db82',
+    digest: 'e8d15876ca11a3efad4bc43629fe27e2',
+  },
 ]);
 // No prospective/coupled/compatible exceptions approved. Never accept
 // caller-provided proof/authorization flags.
