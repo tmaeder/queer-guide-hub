@@ -20,9 +20,17 @@ export interface RelatedEvent {
   image_url: string | null;
 }
 
+export interface RelatedMemorial {
+  id: string;
+  slug: string;
+  name: string;
+  image_url: string | null;
+}
+
 interface State {
   news: RelatedNews[];
   events: RelatedEvent[];
+  memorials: RelatedMemorial[];
   loading: boolean;
 }
 
@@ -33,14 +41,14 @@ interface State {
  * removed because namesakes and incidental mentions produced false relations.
  */
 export function usePersonalityRelated(personalityId: string) {
-  const [state, setState] = useState<State>({ news: [], events: [], loading: true });
+  const [state, setState] = useState<State>({ news: [], events: [], memorials: [], loading: true });
 
   useEffect(() => {
     if (!personalityId) return;
     let cancelled = false;
 
     (async () => {
-      const [newsRes, eventsRes] = await Promise.all([
+      const [newsRes, eventsRes, memorialsRes] = await Promise.all([
         supabase
           .from('news_article_entities')
           .select(
@@ -54,6 +62,15 @@ export function usePersonalityRelated(personalityId: string) {
           .select('events!inner(id,slug,title,start_date,images,logo_url)')
           .eq('personality_id', personalityId)
           .eq('status', 'approved')
+          .limit(12),
+        // Memorials that remember this person (migration 99991798818711).
+        untypedFrom('landmark_personalities')
+          .select(
+            'geo_places!inner(id,slug,name,image_url,duplicate_of_id,geo_landmark_profiles!inner(needs_review))',
+          )
+          .eq('personality_id', personalityId)
+          .is('geo_places.duplicate_of_id', null)
+          .eq('geo_places.geo_landmark_profiles.needs_review', false)
           .limit(12),
       ]);
 
@@ -87,9 +104,16 @@ export function usePersonalityRelated(personalityId: string) {
           start_date: e.start_date,
           image_url: e.images?.[0] ?? e.logo_url ?? null,
         }));
+      type MemorialLinkRow = { geo_places: RelatedMemorial | RelatedMemorial[] | null };
+      const memorials = ((memorialsRes.data as unknown as MemorialLinkRow[] | null) ?? [])
+        .map((row) => one(row.geo_places))
+        .filter((row): row is RelatedMemorial => Boolean(row?.slug))
+        .map(({ id, slug, name, image_url }) => ({ id, slug, name, image_url }))
+        .sort((a, b) => a.name.localeCompare(b.name));
       setState({
         news,
         events,
+        memorials,
         loading: false,
       });
     })().catch(() => {

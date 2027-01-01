@@ -16,7 +16,7 @@ vi.mock('@/components/admin/inline/Editable', () => ({
   Editable: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 vi.mock('@/hooks/usePersonalityRelated', () => ({
-  usePersonalityRelated: () => ({ news: [], events: [], loading: false }),
+  usePersonalityRelated: () => ({ news: [], events: [], memorials: [], loading: false }),
 }));
 // `i18n` is half of what useTranslation returns, and PersonalityOverview reads
 // `i18n.language` to localize `description` from `description_i18n`. A double
