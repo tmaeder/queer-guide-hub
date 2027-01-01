@@ -44,6 +44,72 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'brat-enabler': '7f6bac802b35245b798dcad39a69ab51770fe0833ecd2e4fe0aa4f2cf7bc0a1d',
+  'brat-breaker': '0efb302e66424dc9964f345f06db4711d4960ea874b6543f14b39e347ef5be3a',
+  'good-boy': 'c119d59431ec331b5ecfb884db9e451ad6005d8b43e004f11500151c4ab42c2d',
+  owner: '6755f6e297d6fcb069fff28f2df1db51275bdd49ae0002c47d4f009188804e54',
+  mommy: 'db5924fc2faefc8bffa02c4f9872bdcef5dc3c461c21b60449ed669ac57f84df',
+  dynamic: '061025e5cf70e3e5439743ee775fb3726a668f37249c00b39bc485e0d470c3b2',
+  'disobedience-play': '4d8c012d8700d8cfde459c091d242e958ff5f2b67b4633f5d176a9c0af412b25',
+  'service-masochist': '62fbd96e91ccafd7307bd5af78d72784739cf03263452d466dc246b3d450f1c7',
+  'male-dominance': 'a0237384e28b7e343ca1364da956911f2da0c9b670455a7c440548b8e8cc35ad',
+  'switch-daddy': '9be15ed66ef5a68efe2f3c1b70dab59ade393e5d96ae15b8f83f9e176047ed7f',
+  disciplinee: 'fa2a8a8b722a30e600f1b82b0d14ae447edc4c1e426749a63c8993c5599f7bac',
+  'behavior-modification': 'a5bcaab2bacd69bc0e701f95444a04f00076e38104730575aec5851170035264',
+  caregiver: '55cb5f3f39b2b2c24c1cd7d92f5a3a641f96e6e9f8d634c3a65d29f04263c0f2',
+  'conditional-slave': 'f4c7e4b5610655f528fc2696d9e67cdf74cb4c0113e1ec0d5e8acfb7de5fb9cb',
+  feminizer: '52c2bd0867a2139e6280f4b3a23506a3da1bf53936f4fadfcd8d57f5fda7c20c',
+  flip: 'eddd6fa5cdbedcab7bee138a431c64443218d5578b3ad8d14520824e4c163f1c',
+  master: '918f8ca0af5fd82779db39ad9cbb37559ba2b7f84295c36c952453ea0e1e1035',
+  'power-top': '6e2b17c31cafd013fb38bdf9418ef0bc037f3d989eafbabc157b9524aee3b873',
+  'primal-dom': '0c34f013133790419009d7e6c651f5362a8aa919f18050257bc004d721c068ca',
+  'primal-top': 'a5f4e0e1fcc2700ba1d3eb30dd86a8423924ec355aac8978ff081379f15bfbf6',
+  'sadistic-dom-me': 'ebd1d189d3d21f4fa1a3e5aa8134876b774aa9fbd6b25ff328ac87f7e3f8bce6',
+  'service-daddy': '029477c0e96e7e4e7422a3153cf87e9d9ae545647c29f3b26149c3a3051435b8',
+  'service-slut': 'f66facada6be56f365c10ec7c0b2ed13dd9d0abe6b7b1d535339b651a264427f',
+  'service-whore': 'b0c7e9f7cb5c84cd2bb72ed708d534549e3bcfaac5a81c1b470b0d73c8b87b88',
+  sissy: '8fda50d0f9b9f649072bcd7fb9c858f37a86ee5d267a0b661f596957bd34329c',
+  'slave-training': '0230049508e278d2766b08dc7eda87cffcd0d2145018bf0edf2e9e726f68d4c3',
+  'total-power-exchange-tpe': '36c58647df6f2bdd3a2f589736ad815b7c8c555217e2b5b59e832a7a169e5552',
+  'under-consideration': '38d1fac8c21701115b88691c8f9d36d4dcd728dbe384bc0336e38194be4fafcf',
+  aroace: 'e346ad3e99df226ce258201e95697b0b8f7745b52f0324efb4fb441f38e1efeb',
+  xenogender: '9d10724b0daa19d8295eb11f4082a51293b9590d7b83377780c3808664c9dc55',
+  homoromantic: 'd911bb77bb32ad47060f5c61a1fd151463b8e363b20dc37a7287cf0e81e72dbb',
+  paragirl: '310fbe379c85ae263a3fa16e414f1cf4ea830f55242f86b03056a82c35f7ee08',
+  abrosexual: 'c84996e81dd967103e94a4a7ec87aa5a2c0eebf418c4ae2850a7aa360d52de5e',
+  acespike: '99b6e0beeb5e98aceffe22cc02fe06856c705a1d8b17db14c31aa6bb5e1d3a00',
+  aegoromantic: '5f14f7e01f4390e0a34607b26f5f913fa256b18b71f5207af474572b85de6f9d',
+  alloromantic: 'ec6358be63ad0b9132038620c98381d031559c813f1c2d86d968d54eb19ccf9e',
+  aurasexual: 'a3af8c09d271b1b0d5617aec3330c37c381a799308748d4247ac8e30c4d5a56a',
+  bicurious: '9952295f7db7cbabd40820603a9217bd6b363babc2d5b4cd8d9fd2d8a99b52b4',
+  cassgender: 'f17ada590d450a6c6b39e1df6bb94735f09e96646eadad85556bcf63c56f1345',
+  cupiosexual: 'd2458d5550e9e08063777617a1efa89356d4e9690ab91eb7a2f23556be5e5cf0',
+  demiboy: '37b7a3a0f727d2e2411310b94f2029b3bfa618455bd2a9b1add3421a56e2b475',
+  demigirl: '282886af0439acf45d09769fd872ea03098b1619d4daecdaf74658a854ace4af',
+  demiromantic: '4b7806eeb35366cf57239132adad9868973c97729a927aa812f3d59c50c2a406',
+  demivoid: '5562674dc6ccbf78b285cfe1f913a50388f87587ec8c1149acc6d67af7b3bbea',
+  fraysexual: 'a319a94e7fe8ca0f43fa06d559dc6130e8c6457a76742cefb96ac424247ad2cb',
+  'gender-anarchist': '980c78dd61848596d716e5e7f5e4bb81dc8b174c74996a776768745f144fb3b5',
+  genderflux: 'e05d3cd286c3da9aa782d0a8f7e7196c5a4f73145bc4473f0569e6362b4e38c7',
+  girlflux: '07c26b9e90d06fb4368e5e1b96d40803c1582f11610598b27287a54d365308e5',
+  maverique: '7a2ddaec5f14da5f5324b8cb637e5997d709601f2134115763a785a79ac407b0',
+  monoromantic: '09986f44f5056d178d9dc3d4117c48f3de66176089784b16a80ed625c953a947',
+  omnisexual: '0643742c1fef22c5ffae1fa487b79c280b8280e370566bb4f2ad0d73b69122f8',
+  pancurious: 'b2bc8c097a8a2923a1bd54442f2acc2a2db3a78286d8ff806f9da443b1bba4c7',
+  polyromantic: '183fc27f808f2706d52b7218093ac15c0924dd9843d03d6340ac5e556b39254e',
+  quoiromantic: '03a4eb023801265ac6a0afd7a1c8f66fc6b771bfdbbbba5e4b71d562eecfa160',
+  solosexual: 'cb9ae564a430508cf816da10617091b56fcde35c5627dea8affd6e0e11195ae9',
+  parent: 'dfd3d19c72e4124bbce467552b372e9462ed858915776e0b6575e76860a2718a',
+  qpoc: '8fdfbfd44dcb089760a749b8207d4714e9390abf6cdf964d5bec6d287b6101fc',
+  cisgender: 'a55c28808c1c69d5eae5198957012dd707c5c05c8100b2e7bc0731675b19801c',
+  'intersexuality-and-mental-health':
+    '50d42fd8fd0cecffa5fd80077372fca5afc1f07c729a5411b6efd740b46800b5',
+  nibling: '76fcf5c048ccb378d033b567606abf45a958ae0ac2ab50ad4c4901af688711d7',
+  pibling: '8c44420f278220140276516009642c70130b035ebffa197728f43eb27ccc6dcf',
+  'poly-family': '4636f61be9742f991df77dd037dc649a59bc15b0c561b614ccb71e4f72517f58',
+  'trans-parenting': '341896b48f13925b659ecc2c465326f8f335e6ab9d7721ec92fd9ff623e37994',
+  transbian: '82a538e31ae320a386e0dff19d5d3f5a91aa84bb1534307b06d66320dd38c44f',
+  woman: '7b7fd758476bc30142b659b8fc1b69cbe21bdb47669ab0ff51eb7fb15ab035ac',
   'bite-risk': 'c131bb7ac9ee4a3dc06f722f4cbf777dacbb93570b52593700e0e6d490dc92ae',
   'impact-partner': '825ec031279f767b9120376815a535c74f14e48d4cd5411dd90a9a2a521fe587',
   'impact-model': 'bd3e9871aa2cd7150b4030a5b9fa903c88cb0368a1ef6c91affaa487d5fa75f6',
@@ -1443,6 +1509,7 @@ const removedEnvato = [
 ] as const;
 
 const replacementDigests: Readonly<Record<string, string>> = {
+  heterosexuality: '3332312ae32ce639f0ddb32056ac74cee26b9af69917f57a2ec335d32b0f8a83',
   'whistleblower-protection': '21bd2748b4459a4523e0a9704c7f17e365d8ae75101f853c8231cca4f9b3e607',
   cat: '2c06ee734470fda6bc58b778c8813804fd70dc23cc5f0bd42c1f82be4deba178',
   'chew-toy': 'b9fdb01845c50999d773d8c9eddb5aba35cc84ef92cba7f87c6d1f353b9bf89d',
@@ -1666,7 +1733,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 1056 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 1121 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
