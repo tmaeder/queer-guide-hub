@@ -45,6 +45,9 @@ const HOLD_BLOBS = new Set([
   '8d395b47ea1e1182c4665a503d17ff253aa5effa',
   '00715b91db4556abd953beb0a13099bf87b64e23',
   'e118dd82e19127a689c826ffc804543cd855debb',
+  '3f203c853ac99ba4f8b3bd0a5c15e686fbc258d8',
+  '6f16e03c9ab73d07780afcf323e1925b7625d431',
+  '4032fb08bda6e695744c9c1ca3b3f0e9b0ab2a9a',
 ]);
 const FROZEN_TARGETS = new Set(['venue-contact-enrich', 'source-osm-venue']);
 // Intentional retention proposal for current externally deployed workers; no endorsement of the source behavior. These are independently observed
@@ -411,6 +414,24 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     path: 'supabase/migrations/20270101135225_recheck_verified_rural_localities.sql',
     blob: 'e118dd82e19127a689c826ffc804543cd855debb',
     digest: '062384d35d6586f3dbd4e04ebfb50735',
+  },
+  {
+    version: '20270101140458',
+    path: 'supabase/migrations/20270101140458_prevent_distinct_rest_area_merges.sql',
+    blob: '3f203c853ac99ba4f8b3bd0a5c15e686fbc258d8',
+    digest: '45e0478dd78d3906c1176c2f64884498',
+  },
+  {
+    version: '20270101141300',
+    path: 'supabase/migrations/20270101141300_protect_reviewed_mobile_unit_locations.sql',
+    blob: '6f16e03c9ab73d07780afcf323e1925b7625d431',
+    digest: 'fe254f8c316625f5c08c3febd58036eb',
+  },
+  {
+    version: '20270101142621',
+    path: 'supabase/migrations/20270101142621_guard_reviewed_city_centres.sql',
+    blob: '4032fb08bda6e695744c9c1ca3b3f0e9b0ab2a9a',
+    digest: '22f674bd87346e2f59b1a9267303fdc2',
   },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept
