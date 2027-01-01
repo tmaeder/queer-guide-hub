@@ -2,6 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import '@/i18n';
 import { render, screen, fireEvent } from '@testing-library/react';
 
 const { hookMock } = vi.hoisted(() => ({ hookMock: vi.fn() }));

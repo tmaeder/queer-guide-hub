@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useMarketplacePriceHistory } from '@/hooks/useMarketplaceQueries';
 
 const W = 300;
@@ -17,13 +18,15 @@ export function MarketplacePriceHistory({
   listingId: string;
   currency: string | null | undefined;
 }) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n?.language;
   const { data: points, currency } = useMarketplacePriceHistory(listingId, listingCurrency, 90);
   const formatter = useMemo(
     () =>
       currency
-        ? new Intl.NumberFormat(undefined, { style: 'currency', currency, currencyDisplay: 'code' })
+        ? new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'code' })
         : null,
-    [currency],
+    [currency, locale],
   );
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [hover, setHover] = useState<number | null>(null);
@@ -58,7 +61,9 @@ export function MarketplacePriceHistory({
   return (
     <div className="rounded-panel bg-card p-6 text-card-foreground md:p-8">
       <div className="flex items-baseline justify-between mb-2">
-        <p className="text-sm font-semibold">Price (90 days) · {currency}</p>
+        <p className="text-sm font-semibold">
+          {t('marketplace.product.priceHistory', 'Price (90 days)')} · {currency}
+        </p>
         <p className={`text-xs ${delta < 0 ? 'text-foreground' : 'text-muted-foreground'}`}>
           {delta < 0 ? '↓' : delta > 0 ? '↑' : '→'} {formatter.format(Math.abs(delta))} (
           {deltaPct.toFixed(1)}%)
@@ -72,7 +77,10 @@ export function MarketplacePriceHistory({
           className="block w-full"
           style={{ height: H }}
           role="img"
-          aria-label={`Price trend: from ${formatter.format(earliest)} to ${formatter.format(latest)}`}
+          aria-label={t('marketplace.product.priceTrend', 'Price trend: from {{from}} to {{to}}', {
+            from: formatter.format(earliest),
+            to: formatter.format(latest),
+          })}
           onMouseMove={(e) => {
             const rect = svgRef.current?.getBoundingClientRect();
             if (!rect) return;
@@ -103,13 +111,22 @@ export function MarketplacePriceHistory({
             className="pointer-events-none absolute -top-1 -translate-x-1/2 -translate-y-full rounded-badge bg-surface-container px-2 py-0.5 text-xs whitespace-nowrap"
             style={{ left: `${(geom.x(hover) / W) * 100}%` }}
           >
-            {formatter.format(hovered.price)} · {new Date(hovered.observed_at).toLocaleDateString()}
+            {formatter.format(hovered.price)} ·{' '}
+            {new Date(hovered.observed_at).toLocaleDateString(locale)}
           </div>
         )}
       </div>
       <div className="flex items-center justify-between mt-1 text-2xs uppercase tracking-wider text-muted-foreground">
-        <span>Low {formatter.format(geom.min)}</span>
-        <span>High {formatter.format(geom.max)}</span>
+        <span>
+          {t('marketplace.product.priceLow', 'Low {{price}}', {
+            price: formatter.format(geom.min),
+          })}
+        </span>
+        <span>
+          {t('marketplace.product.priceHigh', 'High {{price}}', {
+            price: formatter.format(geom.max),
+          })}
+        </span>
       </div>
     </div>
   );

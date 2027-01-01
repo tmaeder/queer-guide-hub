@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MarketplaceRailShell } from './MarketplaceRailShell';
 import { useMarketplaceListingsForOccasion } from '@/hooks/useMarketplaceQueries';
 import { occasionForEvent } from './marketplaceHelpers';
@@ -20,6 +21,7 @@ interface MarketplaceForTripProps {
  * See MarketplaceForCity for the same note.
  */
 export function MarketplaceForTrip({ cityName, places, limit = 10 }: MarketplaceForTripProps) {
+  const { t } = useTranslation();
   // First matching occasion across itinerary events — one rail, not one per event.
   const occ = useMemo(() => {
     for (const p of places) {
@@ -39,8 +41,12 @@ export function MarketplaceForTrip({ cityName, places, limit = 10 }: Marketplace
   return (
     <MarketplaceRailShell
       id="trip-gear"
-      title={cityName ? `Gear for ${cityName}` : 'Gear for this trip'}
-      subtitle="Occasion picks from the marketplace."
+      title={
+        cityName
+          ? t('marketplace.rails.gearFor', 'Gear for {{city}}', { city: cityName })
+          : t('marketplace.rails.gearForTrip', 'Gear for this trip')
+      }
+      subtitle={t('marketplace.rails.gearSubtitle', 'Occasion picks from the marketplace.')}
       listings={items}
       loading={false}
       surface="trip_gear"

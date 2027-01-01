@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { Database } from '@/integrations/supabase/types';
 import { MarketplaceRailShell } from './MarketplaceRailShell';
 import { useBrandMoreFrom } from '@/hooks/useMarketplaceBrands';
@@ -19,6 +20,7 @@ export function BrandMoreFrom({
   listing: MarketplaceListing;
   curatedName?: string | null;
 }) {
+  const { t } = useTranslation();
   const { data: items = [], isLoading } = useBrandMoreFrom(listing.brand, listing.id, 8);
 
   if (!listing.brand || (!isLoading && items.length === 0)) return null;
@@ -26,7 +28,9 @@ export function BrandMoreFrom({
   return (
     <MarketplaceRailShell
       id="brand-more-from"
-      title={`More from ${curatedName || listing.brand}`}
+      title={t('marketplace.moreFromSeller', 'More from {{name}}', {
+        name: curatedName || listing.brand,
+      })}
       listings={items}
       loading={isLoading}
       surface="marketplace_detail"

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import { Bookmark, Plus, X } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -7,6 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useSavedSearches } from '@/hooks/useSavedSearches';
 
 export function SavedSearchesButton() {
+  const { t } = useTranslation();
   const { searches, save, remove } = useSavedSearches();
   const location = useLocation();
   const navigate = useNavigate();
@@ -26,8 +28,8 @@ export function SavedSearchesButton() {
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label="Saved searches"
-          title="Saved searches"
+          aria-label={t('marketplace.saved.title', 'Saved searches')}
+          title={t('marketplace.saved.title', 'Saved searches')}
           className="relative grid size-11 shrink-0 place-items-center rounded-element bg-card shadow-soft hover:bg-foreground hover:text-background"
         >
           <Bookmark size={18} aria-hidden="true" />
@@ -41,10 +43,16 @@ export function SavedSearchesButton() {
       <PopoverContent align="end" className="w-80">
         <div className="flex flex-col gap-4">
           <div>
-            <p className="text-sm font-semibold mb-2">Save current filters</p>
+            <p className="text-sm font-semibold mb-2">
+              {t('marketplace.saved.saveCurrent', 'Save current filters')}
+            </p>
             <div className="flex gap-2">
               <Input
-                placeholder={hasFilters ? 'Name this search…' : 'Apply filters first'}
+                placeholder={
+                  hasFilters
+                    ? t('marketplace.saved.name', 'Name this search…')
+                    : t('marketplace.saved.noFilters', 'Apply filters first')
+                }
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 onKeyDown={(e) => {
@@ -57,7 +65,7 @@ export function SavedSearchesButton() {
                 size="sm"
                 onClick={handleSave}
                 disabled={!hasFilters || !name.trim()}
-                aria-label="Save search"
+                aria-label={t('marketplace.saved.save', 'Save search')}
               >
                 <Plus size={14} aria-hidden="true" />
               </Button>
@@ -66,7 +74,9 @@ export function SavedSearchesButton() {
 
           {searches.length > 0 && (
             <div className="pt-4">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Saved</p>
+              <p className="text-xs uppercase tracking-wider text-muted-foreground mb-2">
+                {t('common.saved', 'Saved')}
+              </p>
               <ul className="flex flex-col gap-1 max-h-[260px] overflow-y-auto">
                 {searches.map((s) => (
                   <li key={s.id} className="flex items-center gap-1 group">
@@ -84,7 +94,9 @@ export function SavedSearchesButton() {
                     <button
                       type="button"
                       onClick={() => remove(s.id)}
-                      aria-label={`Delete saved search ${s.name}`}
+                      aria-label={t('marketplace.saved.delete', 'Delete saved search {{name}}', {
+                        name: s.name,
+                      })}
                       className="p-1 rounded-element hover:bg-muted text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
                     >
                       <X size={12} aria-hidden="true" />
