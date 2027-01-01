@@ -44,6 +44,37 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  compersion: '2d8287255b1d0ca4aca87fce08c3b85ba1de304f7eb7ca719d2ea6bf63aa3db2',
+  'relationship-anarchy': 'a2cae9da133dd7a6f2684ee196a622b2860718b05c251c7edb12001a6147ebcc',
+  'friends-with-benefits': '51e02f3b94767e3f2f2667eabaf3f6f01b561f63cf9dbd29b9edc3919313b927',
+  'kissing-friends': 'dfafeb6ae183dab31ec830a986223942e02ecc6c542dfa651a31416972f67015',
+  'cosmic-polyamory': '1956a2dd7ae41fbedd9fe20af479286529f46f657342f20e38531749121c2cb4',
+  'it-s-complicated': '70e0da34d923bd6024d7ebf097821a06fdfbc94911b9517845ec5201e3c2ad1f',
+  metamour: '19faf06953502942cb2306d05a5ab5eca8bd4fa4e2b52d1aa305dc9370f785f1',
+  'partners-in-mischief': '330a9bfdb3922253b598d41906cfa0898aa98078aafe48e3ce4c023251ab03f1',
+  'friends-with-mutual-feelings':
+    '919ca8c77b790f86dad4adeb7f4b285cd17906835e66958e922418b322924c72',
+  'comet-partner': '62f474c26d367e952ce44f22bee7753b77df5fd32473ab8b76366abd6d1c5d93',
+  'shade-of-my-heart': '5c6ac9538d0f0c7f1a8aa1d77a703b70adb033a152aebee70570a99fdbc7d6ca',
+  'solo-poly': 'cf0bd171df07d42a0564e996d7a916c4cfb1710f1ae22a811cb19459d48555c0',
+  'known-donors': '4e6091b3b352392e6f8c093544b7e42a16bf443f7624dd8293e6cef6a95a6e6a',
+  'child-free-family': '52e54bb0c152e56cad1ac627365e43384b28b96e0bcc0c049159258e13cc5283',
+  catfish: 'cc0077a15007bfbea4da91b6e4b2ae966cc22218e07b8e83feabddb3cda6c5d4',
+  'gender-affirming-care-coverage':
+    '060c177badaf542271b6199f27c919bdf6f65a8766b2c480681f0e6102674171',
+  metoidioplasty: 'f25dc33a291aeab6201fe9862aa420d05367e5c0ef5d6dba2e405189501847f4',
+  'intergenerational-trauma': '5c3e60c4bc170f724782d598ade561f51530ca8b57b66d76e6e304bd1a5d4eca',
+  mentor: '78f6ef7d232cecd54203ef01a433658f218e9e3c81553a2ef2f0de4417f08839',
+  roleplayer: 'f4095c2933d3cc2cf78b013cd13fd78907c0d082064ad655719e5a955a87cbf5',
+  'water-bondage': '4781a21ee3d6793e5bdf4ce4e2158ac0355ec01204e8b7f6e034708dbba3cced',
+  'dirty-talk': 'd0af70c94183002e168271eaed21c1289706f0da3e35bc7b1c25d13484352a49',
+  'car-play': '83a022b6c25eb24aa10fa0ef3c8573c6d86bbd1841de609f0b0279082dcaf0cb',
+  alpha: 'b7e39a630f2f3a75e1a6061b85c04f1bc1c8886cd8b39131f1f6be45f02f9339',
+  deity: 'ac9dab29db6bb252f9779cb24090b7fd17d0eeee82458ea6615ae496cc5aa1fe',
+  fembot: '27234b6d93b685d835d4a72b470bd02d059114642340ce75aea0c9c9f8c39159',
+  'fire-masochist': '6926d6c4741e2d75134af2075a715bf6af1afaf385472ab65562453678718d47',
+  lady: '4690cca5924e6737140fc823e4e7e06cb43a48fd0adb0f729e81b9943155fc0d',
+  'sensory-toy': 'dd634e72a172911396cba88aa992e98fbbc668bb48614346fd5b3e580d2f95c1',
   vetting: 'b1b4e524f98c1e84e09f9a3f30e91a3686eafd3232da85b2a56aabe5028bbb00',
   'reproductive-system': '13c8fd89a30f6441ecbb0461efd85e32071a29f97542006e4fc243a143275f2c',
   'cuddle-party': '8396ab526fb246a8a0f858d7e1c0a606ff19a2e9a1058ac0f348f7b60313d329',
@@ -787,7 +818,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 224 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 253 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
