@@ -74,6 +74,8 @@ const HOLD_BLOBS = new Set([
   '127fbec63728d5c1551d0947d1fd70079e037113',
   'be08ad32e8e045d4ef2681d0e3aaae0f37970898',
   'ba146a3c005e6c678a67fa0a3adb8c55a4299888',
+  '101f5a1c74a7075e9f7739544c296adca492bf5a',
+  '853ee73b416a7c86ac80fdd18c4f1da1c70b67eb',
 ]);
 const FROZEN_TARGETS = new Set(['venue-contact-enrich', 'source-osm-venue']);
 // Intentional retention proposal for current externally deployed workers; no endorsement of the source behavior. These are independently observed
@@ -616,6 +618,18 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     path: 'supabase/migrations/99991798827268_lgbtq_archive_orgs_city_fix.sql',
     blob: 'ba146a3c005e6c678a67fa0a3adb8c55a4299888',
     digest: '97edfab0566af9e8141bc470b366aeb6',
+  },
+  {
+    version: '20270101185105',
+    path: 'supabase/migrations/20270101185105_memorial_people_ready_for_approval.sql',
+    blob: '101f5a1c74a7075e9f7739544c296adca492bf5a',
+    digest: '602692524af13c6e752224ef2f844c88',
+  },
+  {
+    version: '20270101185654',
+    path: 'supabase/migrations/20270101185654_landmark_long_description_and_sources.sql',
+    blob: '853ee73b416a7c86ac80fdd18c4f1da1c70b67eb',
+    digest: '789276260a1fbccba72ef788dc3920c1',
   },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept
