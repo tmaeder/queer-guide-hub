@@ -44,6 +44,27 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'gender-role': '47ff5cf2b35c8ae7ca23a61b7b02d3081384ba358eda29ec5a0f6a9bc71f079b',
+  'identity-politics': 'd9871d13a29ae72e62f22c22decd0e6a60a9a7f69d8f5313f9923974085c37c1',
+  'community-accountability': 'f2cc5898256c002c0767c77d5c41f51506d5d4a1fba5bcc6066f77ad7c9d48b2',
+  'online-abuse-reporting': '8db9d592fa1050d86c032c4d5f32994017a80361e3a501071e3d25b062b54180',
+  'gay-icon': '52a107299c9a26e8b39272ecffe7e2b57cc5b6f06e32fad3e19dc079cc16922c',
+  femme: '3e247ec6cec25d6271a6f9027abcb67701e2fbb64364e5b2a744e7cec4b34824',
+  masculinity: '63433e43850253dcdc98ae7b708e2ec814f6161c15a3afc7f6df4c921c95e0f5',
+  butterfly: '31733c07d5df29d11f581d79609f7a4d36a5a00f91d817b3792b92483eb7a687',
+  enchantress: '3a8f8451e1fad3c480731efa32d4352d537ebb9d03162a570ea69a4f71d7dbe2',
+  'first-homosexual-movement': 'eea635a6e94588af9ba7a28ab56dd9596b4ce8ec77fbb3e601411c6d547d15e2',
+  'mental-health-assessment': '5f955bfcda85939f0c4da9664d769643738b931a9027d3d268eb7e4e01f7aa9b',
+  sexparty: '0e9573b8ebec5ea68dc8673885269a957522e8d3b6885d54acf09e7b53782cab',
+  'circus-master': 'df957b25c7d38824a4a8a971633367c46d05999ea36ab3e2d9a9e651100d6092',
+  captain: 'b42e9b36491b7398f9399ed4478b0520102eeadc1b5cf2bfea672bb52c6f6d1d',
+  'warrior-princess': '5f0d3f6ba2f699e4edc542eadb197b0d641acf03d8457bb993623f06f6ca47bd',
+  vampires: '46a0d7c03e04676b43fe4397685f2ff4fb997559ca7121a0db2f19d6caceed08',
+  priestess: '626a0b331c61d1249c4b18024e0d041d07ca613c3683cf7133d6e4a43c5c7485',
+  'sacred-feminine': '027b001ccc18478e809a80eed58d2b5c3a27eb32c890f43becbad12b2f3df14b',
+  god: '9227ea6bd7a2c72d28352450facf76bb9d73153a1f2aaebcb19f638967eebe40',
+  'rope-switch': 'ded7f509a777dd9bb4ebe7694414b91a93b3b501daabd647660cf77bb56a4a18',
+  'rope-goddess': 'a980bf43dd80261ce20fc5d00ecb0f81ffe1fd4ae264b3ffa3a679dacff363db',
   cardiophilia: 'b85b6b0bf0f67eba0b84b6b549d5b62233f8645b56131db9ab0195cd563f1848',
   'cake-sitting': '15b1a0453e2f4f092dfe390ae931bcd673ec0a94adaab8948b82de629c307978',
   agalmatophilia: '0ba39db833ebeda61c5e3533aae6eda21d76f7eb3d48dc518ebd7eb3e49fcbf4',
@@ -507,6 +528,17 @@ const removedEnvato = [
 ] as const;
 
 const replacementDigests: Readonly<Record<string, string>> = {
+  oppression: '8e2d725aee5019726a48ed079c80160914e225d7b611861276fa9f77b0ac0690',
+  reparations: '547782a6867eb47391f61068fc0f10ec2fdd4547149212c497e2a6e2ae822b3c',
+  femininity: 'e378e7723e9ba96f50564765787d05bc10c755d486fa76c829d9e39dd423b2da',
+  duck: '06013eec76474842b5b37b3e1a44438bf2a029d60371d6559ce01b62cf848b69',
+  'balloon-fetish': '2f13b70f9cb16530308cd07ed82d51e90735438db473e442e4dd6a7cd2927c02',
+  puppet: '3c591b6ddf674fffa58a9da267d57ad9c56851915be5d198c2ece34354ef4f39',
+  monogamous: '89c683ce231841ab98e09b603252850defb5db5fed99e0eb8ea74ab186a35d9c',
+  'social-anxiety-disorder': 'fea487d67c58591db7543d48754a97b08eb54bc50c7765cb1a9a2a027ef5115a',
+  homosexuality: 'd22d45f4643fb815f9ef743315b0caaf6ba969315b0875c6f3e9d8cb68b19a26',
+  fox: '4054df103db55d70331ce5daffa7e6e1ef8166d5491fdc7ee38860c832ebcf4f',
+  'chain-switch': '24fa46e6a52f837f07f1d3dc51cf4811253d2498ce463dbeff1d600e806bfe3d',
   auralist: '9d9f16d658e603db9ce1015ad8cab0d0dd2b1f52a4cf3c6a2dcd2e61da258042',
   princess: '120a4ba6f87a8b706be3a465c27cbccb83685a39acd0e6fd5a95ea1fa7d94ea8',
   'fire-play': 'fb7193b8aa54842826ba33b28148e0fd3816a8a159ba1432806ddb88b8257ea0',
@@ -660,7 +692,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 144 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 165 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
