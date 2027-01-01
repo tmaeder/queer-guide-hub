@@ -78,6 +78,7 @@ describe('Content type map', () => {
   it('shows selected references and filters directory by search', () => {
     staff.effectiveRole = 'admin';
     open();
+    expect(screen.queryByLabelText('Content type details')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Competition results' }));
     expect(screen.getByRole('link', { name: 'Manage Competition results' })).toHaveAttribute(
       'href',
@@ -89,6 +90,7 @@ describe('Content type map', () => {
     });
     const directory = within(screen.getByRole('region', { name: 'Content type directory' }));
     expect(directory.getAllByRole('link')).toHaveLength(1);
+    expect(directory.getAllByRole('heading')).toHaveLength(1);
     expect(directory.getByRole('link', { name: 'Publishers & podcast shows' })).toBeVisible();
   });
 });
