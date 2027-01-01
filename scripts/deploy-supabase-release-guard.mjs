@@ -30,8 +30,8 @@ const HOLD_VERSIONS = new Set([
   '99991798716184',
 ]);
 const HOLD_BLOBS = new Set([
-  '46ed2cf3c113c7c05d3a2f0c2a1924f05f87620e', // lgbtq_archives_round3, applied as 20270101215048
   '55617a2a04ede6040841bfcba75238931bff6757',
+  '46ed2cf3c113c7c05d3a2f0c2a1924f05f87620e', // lgbtq_archives_round3
   '4afa190c32571da43ee5ada2d205a3bd9a1e7240', // landmark_kind_stolperstein
   '03a9dfe589c143fa6662c6fd430b1cd2c01a7cc6', // venue_target_group_review
   '5204c1fe4e04da9daebed9bb3b8656cc25f307a6', // japanese_address_blocks
