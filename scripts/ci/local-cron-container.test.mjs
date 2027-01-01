@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   assertLocalRunner,
+  localGuardFailure,
   assertInboxPolicySource,
   assertEntityEmailGuardSource,
   assertFresh,
@@ -165,4 +166,10 @@ test('entity email guard restoration is pinned to original bytes and isolated co
   assert(sql.includes("inet_server_addr() is distinct from '127.0.0.1'::inet"));
   assert(sql.includes("md5(p.prosrc)='535a20b0371fa003b79b31c485247a87'"));
   assert(!/drop event trigger|alter event trigger/i.test(sql));
+});
+
+test('local guard diagnostics never forward arbitrary stderr or contextual SQL', () => {
+  assert.equal(localGuardFailure('ERROR:  42501: arbitrary secret\nDETAIL: do not emit'), 'Local email guard operation failed (SQLSTATE 42501)');
+  assert.equal(localGuardFailure('ERROR: Existing local entity email event trigger function does not match the original\nsecret'), 'Local email guard: Existing local entity email event trigger function does not match the original');
+  assert.equal(localGuardFailure('unclassified private text'), 'Local email guard operation failed');
 });

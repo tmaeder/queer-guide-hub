@@ -154,7 +154,23 @@ export function psqlArguments(id) {
   ];
 }
 
-function docker(args, input) {
+// Never print arbitrary Docker/Postgres stderr. Return only fixed diagnostic
+// classifications from the local fixture and an optional numeric SQLSTATE.
+export function localGuardFailure(stderr) {
+  const raw = String(stderr ?? '');
+  const codes = [
+    'Local email guard requires the validated isolated container',
+    'Invalid local email guard proof',
+    'Existing local entity email event trigger function does not match the original',
+    'Unexpected local entity email event trigger definition',
+  ];
+  const known = codes.find((code) => raw.includes(code));
+  if (known) return 'Local email guard: ' + known;
+  const state = raw.match(/(?:ERROR|FATAL):\s+([0-9A-Z]{5}):/);
+  return 'Local email guard operation failed' + (state ? ' (SQLSTATE ' + state[1] + ')' : '');
+}
+
+function docker(args, input, localGuard = false) {
   const outcome = spawnSync('docker', dockerArguments(args), {
     input,
     encoding: 'utf8',
@@ -162,7 +178,10 @@ function docker(args, input) {
     stdio: ['pipe', 'pipe', 'pipe'],
     env: { PATH: process.env.PATH, HOME: process.env.HOME },
   });
-  requireValue(outcome.status === 0, 'Local Docker operation failed');
+  requireValue(
+    outcome.status === 0,
+    localGuard ? localGuardFailure(outcome.stderr) : 'Local Docker operation failed',
+  );
   return outcome.stdout.trim();
 }
 
@@ -259,9 +278,10 @@ function main() {
       );
       assertEntityEmailGuardSource(source);
       docker(
-        psqlArguments(id),
+        [...psqlArguments(id).slice(0, -2), '-v', 'VERBOSITY=verbose', '-f', '-'],
         `create temp table qg_ci_local_cron_proof(port integer not null, container_id text not null);\ninsert into pg_temp.qg_ci_local_cron_proof values (${Number(port)},'${id}');\n` +
           readFileSync('scripts/ci/restore-local-entity-email-guard.sql', 'utf8'),
+        true,
       );
     }
     if (mode === 'inbox-policy') {

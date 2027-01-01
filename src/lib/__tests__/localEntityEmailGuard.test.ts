@@ -12,7 +12,7 @@ const originalFunction = original.match(
 )?.[0];
 if (!originalFunction) throw new Error('Exact original guard function not found');
 const containerGuard =
-  /  if current_user <> 'supabase_admin'[\s\S]*?then\n    raise exception 'Local email guard requires the validated isolated container';\n  end if;/;
+  / {2}if current_user <> 'supabase_admin'[\s\S]*?then\n {4}raise exception 'Local email guard requires the validated isolated container';\n {2}end if;/;
 if (!containerGuard.test(fixture)) throw new Error('Local container guard not found');
 // Only this disposable in-memory PostgreSQL fixture lacks the container and
 // pg_cron infrastructure. The unmodified SQL is tested separately for refusal.
