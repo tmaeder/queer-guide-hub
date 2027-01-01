@@ -12965,5 +12965,78 @@
     "createCustom": "Create custom tag",
     "name": "Tag name...",
     "count": "{{n}}/{{max}} tags selected"
+  },
+  "posts": {
+    "shareTitle": "Post by {{name}}",
+    "type": {
+      "poll": "Poll",
+      "text": "Text",
+      "image": "Image",
+      "link": "Link"
+    },
+    "noVoting": "Voting is not available yet",
+    "edit": "Edit post",
+    "delete": "Delete post",
+    "deleteText": "Are you sure you want to delete this post? This action cannot be undone.",
+    "more": "+{{n}} more",
+    "comment": {
+      "title": "Comments ({{n}})",
+      "actions": "Comment actions",
+      "delete": "Delete comment",
+      "deleteText": "Are you sure you want to delete this comment? This action cannot be undone.",
+      "replyingTo": "Replying to {{name}}",
+      "placeholder": "Add a comment... Use @ to mention users and # for tags",
+      "mention": "mention",
+      "tag": "tag",
+      "shortcut": "Ctrl+Enter to post",
+      "none": "No comments yet. Be the first to comment!",
+      "addedTitle": "Comment added",
+      "addedText": "Your comment has been posted successfully.",
+      "addFailed": "Failed to post comment",
+      "deletedTitle": "Comment deleted",
+      "deletedText": "Your comment has been deleted successfully.",
+      "deleteFailed": "Failed to delete comment"
+    },
+    "submit": "Post",
+    "posting": "Posting...",
+    "placeholder": "What's on your mind? Use @ to mention users and # for tags...",
+    "mentionHint": "Type @ to mention users",
+    "tagHint": "Type # to add tags",
+    "imageUrls": "Image URLs (one per line)",
+    "linkUrl": "Link URL",
+    "linkTitle": "Title (optional)",
+    "linkTitlePlaceholder": "Link title",
+    "linkDescriptionPlaceholder": "Brief description of the link",
+    "crossPost": "Also post to Bluesky as @{{handle}}",
+    "characters": "{{n}}/{{max}} characters",
+    "created": "Post published.",
+    "createFailedText": "Failed to create post. Please try again.",
+    "toast": {
+      "createdTitle": "Post created",
+      "createdText": "Your post has been shared successfully.",
+      "createFailed": "Failed to create post",
+      "deletedTitle": "Post deleted",
+      "deletedText": "Your post has been deleted successfully.",
+      "deleteFailed": "Failed to delete post",
+      "notOnBluesky": "Posted here, not on Bluesky",
+      "blueskyRefused": "Bluesky did not accept the post."
+    },
+    "error": {
+      "invalidInput": "Invalid input",
+      "validation": "This post cannot be published",
+      "urlTitle": "Invalid URL",
+      "empty": "Post content cannot be empty",
+      "pollOptions": "Poll needs at least 2 options",
+      "protocol": "Only HTTP and HTTPS URLs are allowed",
+      "url": "Please enter a valid URL"
+    },
+    "list": {
+      "emptyOwn": "You haven't posted anything yet",
+      "emptyOwnText": "Share your thoughts, experiences, or ask questions with the community.",
+      "emptyOther": "No posts here yet.",
+      "first": "Create your first post"
+    },
+    "notFound": "Post not found",
+    "notFoundText": "It may have been deleted or is not visible to you."
   }
 }

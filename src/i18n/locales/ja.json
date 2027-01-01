@@ -12998,5 +12998,78 @@
     "createCustom": "タグを作成",
     "name": "タグ名…",
     "count": "タグ {{n}}/{{max}} 個を選択"
+  },
+  "posts": {
+    "shareTitle": "{{name}}さんの投稿",
+    "type": {
+      "poll": "アンケート",
+      "text": "テキスト",
+      "image": "画像",
+      "link": "リンク"
+    },
+    "noVoting": "投票はまだできません",
+    "edit": "投稿を編集",
+    "delete": "投稿を削除",
+    "deleteText": "この投稿を削除しますか？元に戻すことはできません。",
+    "more": "他{{n}}枚",
+    "comment": {
+      "title": "コメント（{{n}}）",
+      "actions": "コメントの操作",
+      "delete": "コメントを削除",
+      "deleteText": "このコメントを削除しますか？元に戻すことはできません。",
+      "replyingTo": "{{name}}さんに返信",
+      "placeholder": "コメントを書く… @でメンション、#でタグ",
+      "mention": "メンション",
+      "tag": "タグ",
+      "shortcut": "Ctrl+Enterで送信",
+      "none": "コメントはまだありません。最初のコメントを書きましょう。",
+      "addedTitle": "コメントしました",
+      "addedText": "コメントが表示されています。",
+      "addFailed": "コメントを送信できませんでした",
+      "deletedTitle": "コメントを削除しました",
+      "deletedText": "コメントは削除されました。",
+      "deleteFailed": "コメントを削除できませんでした"
+    },
+    "submit": "投稿する",
+    "posting": "送信中…",
+    "placeholder": "何をシェアしますか？@でメンション、#でタグ…",
+    "mentionHint": "@でメンション",
+    "tagHint": "#でタグを追加",
+    "imageUrls": "画像のURL（1行に1つ）",
+    "linkUrl": "リンクのURL",
+    "linkTitle": "タイトル（任意）",
+    "linkTitlePlaceholder": "リンクのタイトル",
+    "linkDescriptionPlaceholder": "リンクの簡単な説明",
+    "crossPost": "Blueskyにも@{{handle}}として投稿",
+    "characters": "{{n}}/{{max}}文字",
+    "created": "投稿しました。",
+    "createFailedText": "投稿できませんでした。もう一度お試しください。",
+    "toast": {
+      "createdTitle": "投稿を作成しました",
+      "createdText": "投稿がシェアされました。",
+      "createFailed": "投稿できませんでした",
+      "deletedTitle": "投稿を削除しました",
+      "deletedText": "投稿は削除されました。",
+      "deleteFailed": "投稿を削除できませんでした",
+      "notOnBluesky": "ここには投稿しましたが、Blueskyには投稿されていません",
+      "blueskyRefused": "Blueskyが投稿を受け付けませんでした。"
+    },
+    "error": {
+      "invalidInput": "入力内容を確認してください",
+      "validation": "この内容では投稿できません",
+      "urlTitle": "URLが正しくありません",
+      "empty": "投稿内容を入力してください",
+      "pollOptions": "アンケートには2つ以上の選択肢が必要です",
+      "protocol": "httpまたはhttpsのURLのみ使えます",
+      "url": "正しいURLを入力してください"
+    },
+    "list": {
+      "emptyOwn": "まだ投稿がありません",
+      "emptyOwnText": "体験をシェアしたり、コミュニティに質問したりできます。",
+      "emptyOther": "ここにはまだ投稿がありません。",
+      "first": "最初の投稿を書く"
+    },
+    "notFound": "投稿が見つかりません",
+    "notFoundText": "削除されたか、表示できない投稿です。"
   }
 }

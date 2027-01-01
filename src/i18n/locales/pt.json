@@ -12998,5 +12998,78 @@
     "createCustom": "Criar etiqueta própria",
     "name": "Nome da etiqueta…",
     "count": "{{n}}/{{max}} etiquetas escolhidas"
+  },
+  "posts": {
+    "shareTitle": "Publicação de {{name}}",
+    "type": {
+      "poll": "Enquete",
+      "text": "Texto",
+      "image": "Imagem",
+      "link": "Link"
+    },
+    "noVoting": "Ainda não é possível votar",
+    "edit": "Editar publicação",
+    "delete": "Excluir publicação",
+    "deleteText": "Quer mesmo excluir esta publicação? Não dá para desfazer.",
+    "more": "+{{n}} outras",
+    "comment": {
+      "title": "Comentários ({{n}})",
+      "actions": "Opções do comentário",
+      "delete": "Excluir comentário",
+      "deleteText": "Quer mesmo excluir este comentário? Não dá para desfazer.",
+      "replyingTo": "Resposta para {{name}}",
+      "placeholder": "Escreva um comentário… Use @ para mencionar e # para tags",
+      "mention": "mencionar",
+      "tag": "tag",
+      "shortcut": "Ctrl+Enter para publicar",
+      "none": "Ainda não há comentários. Escreva o primeiro!",
+      "addedTitle": "Comentário publicado",
+      "addedText": "Seu comentário já está visível.",
+      "addFailed": "Não foi possível publicar o comentário",
+      "deletedTitle": "Comentário excluído",
+      "deletedText": "Seu comentário foi excluído.",
+      "deleteFailed": "Não foi possível excluir o comentário"
+    },
+    "submit": "Publicar",
+    "posting": "Publicando…",
+    "placeholder": "O que você quer compartilhar? Use @ para mencionar e # para tags…",
+    "mentionHint": "Digite @ para mencionar",
+    "tagHint": "Digite # para tags",
+    "imageUrls": "URLs das imagens (uma por linha)",
+    "linkUrl": "URL do link",
+    "linkTitle": "Título (opcional)",
+    "linkTitlePlaceholder": "Título do link",
+    "linkDescriptionPlaceholder": "Sobre o que é o link?",
+    "crossPost": "Publicar também no Bluesky como @{{handle}}",
+    "characters": "{{n}}/{{max}} caracteres",
+    "created": "Publicação no ar.",
+    "createFailedText": "Não foi possível publicar. Tente de novo.",
+    "toast": {
+      "createdTitle": "Publicação criada",
+      "createdText": "Sua publicação foi compartilhada.",
+      "createFailed": "Não foi possível criar a publicação",
+      "deletedTitle": "Publicação excluída",
+      "deletedText": "Sua publicação foi excluída.",
+      "deleteFailed": "Não foi possível excluir a publicação",
+      "notOnBluesky": "Publicado aqui, não no Bluesky",
+      "blueskyRefused": "O Bluesky não aceitou a publicação."
+    },
+    "error": {
+      "invalidInput": "Confira os dados",
+      "validation": "Esta publicação não pode ser publicada assim",
+      "urlTitle": "URL inválida",
+      "empty": "A publicação não pode ficar vazia",
+      "pollOptions": "A enquete precisa de pelo menos 2 opções",
+      "protocol": "Só são aceitas URLs com http ou https",
+      "url": "Digite uma URL válida"
+    },
+    "list": {
+      "emptyOwn": "Você ainda não publicou nada",
+      "emptyOwnText": "Conte suas experiências ou pergunte algo à comunidade.",
+      "emptyOther": "Ainda não há publicações aqui.",
+      "first": "Escreva sua primeira publicação"
+    },
+    "notFound": "Publicação não encontrada",
+    "notFoundText": "Talvez tenha sido excluída ou não esteja visível para você."
   }
 }

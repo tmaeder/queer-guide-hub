@@ -12998,5 +12998,78 @@
     "createCustom": "创建自定义标签",
     "name": "标签名称…",
     "count": "已选 {{n}}/{{max}} 个标签"
+  },
+  "posts": {
+    "shareTitle": "{{name}} 的帖子",
+    "type": {
+      "poll": "投票",
+      "text": "文字",
+      "image": "图片",
+      "link": "链接"
+    },
+    "noVoting": "暂时无法投票",
+    "edit": "编辑帖子",
+    "delete": "删除帖子",
+    "deleteText": "确定要删除这条帖子吗？此操作无法撤销。",
+    "more": "还有 {{n}} 张",
+    "comment": {
+      "title": "评论（{{n}}）",
+      "actions": "评论操作",
+      "delete": "删除评论",
+      "deleteText": "确定要删除这条评论吗？此操作无法撤销。",
+      "replyingTo": "回复 {{name}}",
+      "placeholder": "写评论… 用 @ 提及用户，用 # 添加标签",
+      "mention": "提及",
+      "tag": "标签",
+      "shortcut": "按 Ctrl+Enter 发布",
+      "none": "还没有评论。来写第一条吧！",
+      "addedTitle": "评论已发布",
+      "addedText": "你的评论现已显示。",
+      "addFailed": "评论发布失败",
+      "deletedTitle": "评论已删除",
+      "deletedText": "你的评论已删除。",
+      "deleteFailed": "评论删除失败"
+    },
+    "submit": "发布",
+    "posting": "发布中…",
+    "placeholder": "想分享什么？用 @ 提及用户，用 # 添加标签…",
+    "mentionHint": "输入 @ 提及用户",
+    "tagHint": "输入 # 添加标签",
+    "imageUrls": "图片网址（每行一个）",
+    "linkUrl": "链接网址",
+    "linkTitle": "标题（可选）",
+    "linkTitlePlaceholder": "链接标题",
+    "linkDescriptionPlaceholder": "简要介绍该链接",
+    "crossPost": "同时以 @{{handle}} 发布到 Bluesky",
+    "characters": "{{n}}/{{max}} 个字符",
+    "created": "帖子已发布。",
+    "createFailedText": "发布失败，请重试。",
+    "toast": {
+      "createdTitle": "帖子已创建",
+      "createdText": "你的帖子已分享。",
+      "createFailed": "帖子创建失败",
+      "deletedTitle": "帖子已删除",
+      "deletedText": "你的帖子已删除。",
+      "deleteFailed": "帖子删除失败",
+      "notOnBluesky": "已在此发布，未发布到 Bluesky",
+      "blueskyRefused": "Bluesky 未接受该帖子。"
+    },
+    "error": {
+      "invalidInput": "输入无效",
+      "validation": "此帖子无法发布",
+      "urlTitle": "网址无效",
+      "empty": "帖子内容不能为空",
+      "pollOptions": "投票至少需要 2 个选项",
+      "protocol": "仅支持 http 或 https 网址",
+      "url": "请输入有效的网址"
+    },
+    "list": {
+      "emptyOwn": "你还没有发布任何内容",
+      "emptyOwnText": "分享你的想法和经历，或向社区提问。",
+      "emptyOther": "这里还没有帖子。",
+      "first": "发布第一条帖子"
+    },
+    "notFound": "未找到帖子",
+    "notFoundText": "它可能已被删除，或对你不可见。"
   }
 }

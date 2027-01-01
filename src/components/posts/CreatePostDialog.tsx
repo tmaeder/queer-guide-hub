@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import {
@@ -48,6 +49,14 @@ import { SELF_LABELS, SELF_LABEL_TEXT, type SelfLabel } from '@/lib/atprotoModer
 import { useBlueskyIdentity } from '@/hooks/useBlueskyIdentity';
 import { Checkbox } from '@/components/ui/checkbox';
 
+/** Messages from preSubmitCheck → locale keys. */
+const PRE_SUBMIT_KEYS: Record<string, string> = {
+  'Post content cannot be empty': 'posts.error.empty',
+  'Poll needs at least 2 options': 'posts.error.pollOptions',
+  'Only HTTP and HTTPS URLs are allowed': 'posts.error.protocol',
+  'Please enter a valid URL': 'posts.error.url',
+};
+
 interface CreatePostDialogProps {
   children?: React.ReactNode;
 }
@@ -58,6 +67,7 @@ export const CreatePostDialog = ({ children }: CreatePostDialogProps) => {
   const { createPost, isCreatingPost } = useCommunityPosts();
   const { validateFormData } = useFormValidation();
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const [open, setOpen] = useState(false);
   const [content, setContent] = useState('');
@@ -85,8 +95,11 @@ export const CreatePostDialog = ({ children }: CreatePostDialogProps) => {
     });
     if (preErr) {
       toast({
-        title: preErr.field === 'content' ? 'Error' : 'Invalid input',
-        description: preErr.message,
+        title:
+          preErr.field === 'content'
+            ? t('common.error', 'Error')
+            : t('posts.error.invalidInput', 'Invalid input'),
+        description: t(PRE_SUBMIT_KEYS[preErr.message] ?? '', { defaultValue: preErr.message }),
         variant: 'destructive',
       });
       return;
@@ -101,7 +114,7 @@ export const CreatePostDialog = ({ children }: CreatePostDialogProps) => {
     const validation = await validateFormData(validationData, validationFields);
     if (!validation.isValid) {
       toast({
-        title: 'Content Validation Failed',
+        title: t('posts.error.validation', 'This post cannot be published'),
         description: validation.errors.join(', '),
         variant: 'destructive',
       });
@@ -127,16 +140,16 @@ export const CreatePostDialog = ({ children }: CreatePostDialogProps) => {
         const url = new URL(linkUrl);
         if (!['http:', 'https:'].includes(url.protocol)) {
           toast({
-            title: 'Invalid URL',
-            description: 'Only HTTP and HTTPS URLs are allowed',
+            title: t('posts.error.urlTitle', 'Invalid URL'),
+            description: t('posts.error.protocol', 'Only HTTP and HTTPS URLs are allowed'),
             variant: 'destructive',
           });
           return;
         }
       } catch {
         toast({
-          title: 'Invalid URL',
-          description: 'Please enter a valid URL',
+          title: t('posts.error.urlTitle', 'Invalid URL'),
+          description: t('posts.error.url', 'Please enter a valid URL'),
           variant: 'destructive',
         });
         return;
@@ -158,14 +171,14 @@ export const CreatePostDialog = ({ children }: CreatePostDialogProps) => {
     try {
       await createPost(postData);
       toast({
-        title: 'Success',
-        description: 'Post created successfully!',
+        title: t('groups.toast.success', 'Success'),
+        description: t('posts.created', 'Post published.'),
       });
       handleClose();
     } catch (_error) {
       toast({
-        title: 'Error',
-        description: 'Failed to create post. Please try again.',
+        title: t('common.error', 'Error'),
+        description: t('posts.createFailedText', 'Failed to create post. Please try again.'),
         variant: 'destructive',
       });
     }
@@ -237,13 +250,13 @@ export const CreatePostDialog = ({ children }: CreatePostDialogProps) => {
         {children || (
           <Button>
             <PenSquare size={16} className="mr-2" />
-            Create Post
+            {t('groups.post.create', 'Create post')}
           </Button>
         )}
       </DialogTrigger>
       <DialogContent style={{ maxWidth: 672, maxHeight: '80vh', overflowY: 'auto' }}>
         <DialogHeader>
-          <DialogTitle>Create a Post</DialogTitle>
+          <DialogTitle>{t('groups.post.create', 'Create post')}</DialogTitle>
         </DialogHeader>
 
         <div className="flex flex-col gap-4">
@@ -256,7 +269,7 @@ export const CreatePostDialog = ({ children }: CreatePostDialogProps) => {
               </AvatarFallback>
             </Avatar>
             <div className="flex-1">
-              <p>{profile?.display_name || 'User'}</p>
+              <p>{profile?.display_name || t('map.entityType.user', 'User')}</p>
               <div className="flex items-center gap-2">
                 <Badge variant="outline" className="text-xs">
                   {getVisibilityIcon()}
@@ -264,7 +277,9 @@ export const CreatePostDialog = ({ children }: CreatePostDialogProps) => {
                 </Badge>
                 <Badge variant="outline" className="text-xs">
                   {getPostTypeIcon()}
-                  <span className="ml-1 capitalize">{postType}</span>
+                  <span className="ml-1 capitalize">
+                    {t(`posts.type.${postType}`, { defaultValue: postType })}
+                  </span>
                 </Badge>
               </div>
             </div>
@@ -278,7 +293,7 @@ export const CreatePostDialog = ({ children }: CreatePostDialogProps) => {
               onClick={() => setPostType('text')}
             >
               <PenSquare size={16} className="mr-1" />
-              Text
+              {t('posts.type.text', 'Text')}
             </Button>
             <Button
               variant={postType === 'image' ? 'default' : 'outline'}
@@ -286,7 +301,7 @@ export const CreatePostDialog = ({ children }: CreatePostDialogProps) => {
               onClick={() => setPostType('image')}
             >
               <ImageIcon size={16} className="mr-1" />
-              Image
+              {t('posts.type.image', 'Image')}
             </Button>
             <Button
               variant={postType === 'link' ? 'default' : 'outline'}
@@ -294,7 +309,7 @@ export const CreatePostDialog = ({ children }: CreatePostDialogProps) => {
               onClick={() => setPostType('link')}
             >
               <LinkIcon size={16} className="mr-1" />
-              Link
+              {t('posts.type.link', 'Link')}
             </Button>
             <Button
               variant={postType === 'poll' ? 'default' : 'outline'}
@@ -302,14 +317,17 @@ export const CreatePostDialog = ({ children }: CreatePostDialogProps) => {
               onClick={() => setPostType('poll')}
             >
               <BarChart3 size={16} className="mr-1" />
-              Poll
+              {t('posts.type.poll', 'Poll')}
             </Button>
           </div>
 
           {/* Main Content */}
           <div className="flex flex-col gap-2">
             <Textarea
-              placeholder="What's on your mind? Use @ to mention users and # for tags..."
+              placeholder={t(
+                'posts.placeholder',
+                "What's on your mind? Use @ to mention users and # for tags...",
+              )}
               value={content}
               onChange={(e) => setContent(e.target.value)}
               style={{ minHeight: 120, resize: 'none' }}
@@ -320,11 +338,11 @@ export const CreatePostDialog = ({ children }: CreatePostDialogProps) => {
             <div className="flex items-center gap-4 text-xs text-muted-foreground">
               <div className="flex items-center gap-1">
                 <AtSign size={12} />
-                <span>Type @ to mention users</span>
+                <span>{t('posts.mentionHint', 'Type @ to mention users')}</span>
               </div>
               <div className="flex items-center gap-1">
                 <Hash size={12} />
-                <span>Type # to add tags</span>
+                <span>{t('posts.tagHint', 'Type # to add tags')}</span>
               </div>
             </div>
           </div>
@@ -333,7 +351,7 @@ export const CreatePostDialog = ({ children }: CreatePostDialogProps) => {
           {postType === 'image' && (
             <Card>
               <CardContent className="p-4">
-                <Label>Image URLs (one per line)</Label>
+                <Label>{t('posts.imageUrls', 'Image URLs (one per line)')}</Label>
                 <Textarea
                   placeholder="https://example.com/image1.jpg&#10;https://example.com/image2.jpg"
                   value={images.join('\n')}
@@ -350,7 +368,7 @@ export const CreatePostDialog = ({ children }: CreatePostDialogProps) => {
             <Card>
               <CardContent style={{ flexDirection: 'column' }} className="p-4 flex gap-4">
                 <div>
-                  <Label htmlFor="link-url">Link URL</Label>
+                  <Label htmlFor="link-url">{t('posts.linkUrl', 'Link URL')}</Label>
                   <Input
                     id="link-url"
                     placeholder="https://example.com"
@@ -359,19 +377,24 @@ export const CreatePostDialog = ({ children }: CreatePostDialogProps) => {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="link-title">Title (optional)</Label>
+                  <Label htmlFor="link-title">{t('posts.linkTitle', 'Title (optional)')}</Label>
                   <Input
                     id="link-title"
-                    placeholder="Link title"
+                    placeholder={t('posts.linkTitlePlaceholder', 'Link title')}
                     value={linkTitle}
                     onChange={(e) => setLinkTitle(e.target.value)}
                   />
                 </div>
                 <div>
-                  <Label htmlFor="link-desc">Description (optional)</Label>
+                  <Label htmlFor="link-desc">
+                    {t('groups.collections.descriptionLabel', 'Description (optional)')}
+                  </Label>
                   <Textarea
                     id="link-desc"
-                    placeholder="Brief description of the link"
+                    placeholder={t(
+                      'posts.linkDescriptionPlaceholder',
+                      'Brief description of the link',
+                    )}
                     value={linkDescription}
                     onChange={(e) => setLinkDescription(e.target.value)}
                     rows={2}
@@ -384,11 +407,11 @@ export const CreatePostDialog = ({ children }: CreatePostDialogProps) => {
           {postType === 'poll' && (
             <Card>
               <CardContent style={{ flexDirection: 'column' }} className="p-4 flex gap-4">
-                <Label>Poll Options</Label>
+                <Label>{t('groups.post.pollOptions', 'Poll options')}</Label>
                 {pollOptions.map((option, index) => (
                   <div key={index} className="flex items-center gap-2">
                     <Input
-                      placeholder={`Option ${index + 1}`}
+                      placeholder={t('groups.post.option', 'Option {{n}}', { n: index + 1 })}
                       value={option}
                       onChange={(e) => updatePollOption(index, e.target.value)}
                     />
@@ -402,7 +425,7 @@ export const CreatePostDialog = ({ children }: CreatePostDialogProps) => {
                 {pollOptions.length < 6 && (
                   <Button variant="outline" size="sm" onClick={addPollOption}>
                     <Plus size={16} className="mr-1" />
-                    Add Option
+                    {t('groups.post.addOption', 'Add option')}
                   </Button>
                 )}
               </CardContent>
@@ -478,24 +501,26 @@ export const CreatePostDialog = ({ children }: CreatePostDialogProps) => {
                 onCheckedChange={(v) => setCrossPost(v === true)}
               />
               <Label htmlFor="cross-post-bluesky" className="text-sm">
-                Also post to Bluesky as @{bluesky?.handle}
+                {t('posts.crossPost', 'Also post to Bluesky as @{{handle}}', {
+                  handle: bluesky?.handle,
+                })}
               </Label>
             </div>
           )}
 
           {/* Character count */}
           <div className="text-right text-xs text-muted-foreground">
-            {content.length}/5000 characters
+            {t('posts.characters', '{{n}}/{{max}} characters', { n: content.length, max: 5000 })}
           </div>
 
           {/* Actions */}
           <div className="flex justify-end gap-2 pt-4">
             <Button variant="outline" onClick={handleClose}>
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
             <Button onClick={handleSubmit} disabled={!content.trim() || isCreatingPost}>
               {isCreatingPost && <TrackLoader size={16} />}
-              {isCreatingPost ? 'Posting...' : 'Post'}
+              {isCreatingPost ? t('posts.posting', 'Posting...') : t('posts.submit', 'Post')}
             </Button>
           </div>
         </div>

@@ -12998,5 +12998,78 @@
     "createCustom": "직접 태그 만들기",
     "name": "태그 이름…",
     "count": "태그 {{n}}/{{max}}개 선택됨"
+  },
+  "posts": {
+    "shareTitle": "{{name}} 님의 글",
+    "type": {
+      "poll": "투표",
+      "text": "텍스트",
+      "image": "이미지",
+      "link": "링크"
+    },
+    "noVoting": "아직 투표할 수 없습니다",
+    "edit": "글 수정",
+    "delete": "글 삭제",
+    "deleteText": "이 글을 삭제할까요? 되돌릴 수 없습니다.",
+    "more": "+{{n}}장 더",
+    "comment": {
+      "title": "댓글 ({{n}})",
+      "actions": "댓글 옵션",
+      "delete": "댓글 삭제",
+      "deleteText": "이 댓글을 삭제할까요? 되돌릴 수 없습니다.",
+      "replyingTo": "{{name}} 님에게 답글",
+      "placeholder": "댓글을 입력하세요… @로 멘션, #로 태그",
+      "mention": "멘션",
+      "tag": "태그",
+      "shortcut": "Ctrl+Enter로 게시",
+      "none": "아직 댓글이 없습니다. 첫 댓글을 남겨 보세요!",
+      "addedTitle": "댓글을 등록했습니다",
+      "addedText": "댓글이 표시됩니다.",
+      "addFailed": "댓글을 등록하지 못했습니다",
+      "deletedTitle": "댓글을 삭제했습니다",
+      "deletedText": "댓글이 삭제되었습니다.",
+      "deleteFailed": "댓글을 삭제하지 못했습니다"
+    },
+    "submit": "게시",
+    "posting": "게시 중…",
+    "placeholder": "무엇을 나누고 싶나요? @로 멘션, #로 태그…",
+    "mentionHint": "@로 멘션",
+    "tagHint": "#로 태그 추가",
+    "imageUrls": "이미지 주소 (한 줄에 하나)",
+    "linkUrl": "링크 주소",
+    "linkTitle": "제목 (선택)",
+    "linkTitlePlaceholder": "링크 제목",
+    "linkDescriptionPlaceholder": "링크에 대한 간단한 설명",
+    "crossPost": "Bluesky에도 @{{handle}}(으)로 게시",
+    "characters": "{{n}}/{{max}}자",
+    "created": "글을 게시했습니다.",
+    "createFailedText": "게시하지 못했습니다. 다시 시도해 주세요.",
+    "toast": {
+      "createdTitle": "글을 올렸습니다",
+      "createdText": "글이 공유되었습니다.",
+      "createFailed": "글을 올리지 못했습니다",
+      "deletedTitle": "글을 삭제했습니다",
+      "deletedText": "글이 삭제되었습니다.",
+      "deleteFailed": "글을 삭제하지 못했습니다",
+      "notOnBluesky": "여기에는 게시했지만 Bluesky에는 게시하지 못했습니다",
+      "blueskyRefused": "Bluesky가 글을 받아들이지 않았습니다."
+    },
+    "error": {
+      "invalidInput": "입력 내용을 확인해 주세요",
+      "validation": "이 글은 게시할 수 없습니다",
+      "urlTitle": "잘못된 주소",
+      "empty": "글 내용을 입력해 주세요",
+      "pollOptions": "투표에는 선택지가 2개 이상 필요합니다",
+      "protocol": "http 또는 https 주소만 사용할 수 있습니다",
+      "url": "올바른 주소를 입력해 주세요"
+    },
+    "list": {
+      "emptyOwn": "아직 올린 글이 없습니다",
+      "emptyOwnText": "경험을 나누거나 커뮤니티에 질문해 보세요.",
+      "emptyOther": "여기에는 아직 글이 없습니다.",
+      "first": "첫 글 쓰기"
+    },
+    "notFound": "글을 찾을 수 없습니다",
+    "notFoundText": "삭제되었거나 볼 수 없는 글입니다."
   }
 }

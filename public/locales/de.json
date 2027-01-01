@@ -12998,5 +12998,78 @@
     "createCustom": "Eigenes Schlagwort anlegen",
     "name": "Name des Schlagworts…",
     "count": "{{n}}/{{max}} Schlagwörter gewählt"
+  },
+  "posts": {
+    "shareTitle": "Beitrag von {{name}}",
+    "type": {
+      "poll": "Umfrage",
+      "text": "Text",
+      "image": "Bild",
+      "link": "Link"
+    },
+    "noVoting": "Abstimmen ist noch nicht möglich",
+    "edit": "Beitrag bearbeiten",
+    "delete": "Beitrag löschen",
+    "deleteText": "Möchtest du diesen Beitrag wirklich löschen? Das lässt sich nicht rückgängig machen.",
+    "more": "+{{n}} weitere",
+    "comment": {
+      "title": "Kommentare ({{n}})",
+      "actions": "Optionen zum Kommentar",
+      "delete": "Kommentar löschen",
+      "deleteText": "Möchtest du diesen Kommentar wirklich löschen? Das lässt sich nicht rückgängig machen.",
+      "replyingTo": "Antwort an {{name}}",
+      "placeholder": "Schreib einen Kommentar … Mit @ erwähnst du andere, mit # setzt du Schlagwörter",
+      "mention": "erwähnen",
+      "tag": "Schlagwort",
+      "shortcut": "Strg+Enter zum Senden",
+      "none": "Noch keine Kommentare. Schreib den ersten!",
+      "addedTitle": "Kommentar veröffentlicht",
+      "addedText": "Dein Kommentar ist jetzt zu sehen.",
+      "addFailed": "Kommentar konnte nicht gesendet werden",
+      "deletedTitle": "Kommentar gelöscht",
+      "deletedText": "Dein Kommentar wurde gelöscht.",
+      "deleteFailed": "Kommentar konnte nicht gelöscht werden"
+    },
+    "submit": "Posten",
+    "posting": "Wird gesendet…",
+    "placeholder": "Was möchtest du teilen? Mit @ erwähnst du andere, mit # setzt du Schlagwörter …",
+    "mentionHint": "@ eingeben, um andere zu erwähnen",
+    "tagHint": "# eingeben für Schlagwörter",
+    "imageUrls": "Bild-Adressen (eine pro Zeile)",
+    "linkUrl": "Link-Adresse",
+    "linkTitle": "Titel (freiwillig)",
+    "linkTitlePlaceholder": "Titel des Links",
+    "linkDescriptionPlaceholder": "Worum geht es in dem Link?",
+    "crossPost": "Auch auf Bluesky als @{{handle}} posten",
+    "characters": "{{n}}/{{max}} Zeichen",
+    "created": "Dein Beitrag ist veröffentlicht.",
+    "createFailedText": "Der Beitrag konnte nicht veröffentlicht werden. Bitte versuch es noch einmal.",
+    "toast": {
+      "createdTitle": "Beitrag veröffentlicht",
+      "createdText": "Dein Beitrag wurde geteilt.",
+      "createFailed": "Beitrag konnte nicht veröffentlicht werden",
+      "deletedTitle": "Beitrag gelöscht",
+      "deletedText": "Dein Beitrag wurde gelöscht.",
+      "deleteFailed": "Beitrag konnte nicht gelöscht werden",
+      "notOnBluesky": "Hier veröffentlicht, aber nicht auf Bluesky",
+      "blueskyRefused": "Bluesky hat den Beitrag nicht angenommen."
+    },
+    "error": {
+      "invalidInput": "Bitte prüfe deine Eingabe",
+      "validation": "Dieser Beitrag kann so nicht veröffentlicht werden",
+      "urlTitle": "Ungültiger Link",
+      "empty": "Schreib zuerst etwas in den Beitrag",
+      "pollOptions": "Eine Umfrage braucht mindestens 2 Antworten",
+      "protocol": "Nur Links mit http oder https sind erlaubt",
+      "url": "Bitte gib einen gültigen Link ein"
+    },
+    "list": {
+      "emptyOwn": "Du hast noch nichts gepostet",
+      "emptyOwnText": "Erzähl von deinen Erlebnissen oder stell der Community eine Frage.",
+      "emptyOther": "Hier gibt es noch keine Beiträge.",
+      "first": "Ersten Beitrag schreiben"
+    },
+    "notFound": "Beitrag nicht gefunden",
+    "notFoundText": "Er wurde vielleicht gelöscht oder ist für dich nicht sichtbar."
   }
 }

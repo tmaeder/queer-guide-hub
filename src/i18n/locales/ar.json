@@ -13432,5 +13432,78 @@
     "createCustom": "إنشاء وسم خاص",
     "name": "اسم الوسم…",
     "count": "الوسوم المختارة: {{n}}/{{max}}"
+  },
+  "posts": {
+    "shareTitle": "منشور من {{name}}",
+    "type": {
+      "poll": "استطلاع",
+      "text": "نص",
+      "image": "صورة",
+      "link": "رابط"
+    },
+    "noVoting": "التصويت غير متاح بعد",
+    "edit": "تعديل المنشور",
+    "delete": "حذف المنشور",
+    "deleteText": "هل تريد حذف هذا المنشور؟ لا يمكن التراجع عن ذلك.",
+    "more": "+{{n}} أخرى",
+    "comment": {
+      "title": "التعليقات ({{n}})",
+      "actions": "خيارات التعليق",
+      "delete": "حذف التعليق",
+      "deleteText": "هل تريد حذف هذا التعليق؟ لا يمكن التراجع عن ذلك.",
+      "replyingTo": "رد على {{name}}",
+      "placeholder": "اكتب تعليقًا… استخدم @ للإشارة إلى الآخرين و# للوسوم",
+      "mention": "إشارة",
+      "tag": "وسم",
+      "shortcut": "Ctrl+Enter للنشر",
+      "none": "لا توجد تعليقات بعد. اكتب أول تعليق!",
+      "addedTitle": "تمت إضافة التعليق",
+      "addedText": "تعليقك ظاهر الآن.",
+      "addFailed": "تعذّر نشر التعليق",
+      "deletedTitle": "تم حذف التعليق",
+      "deletedText": "تم حذف تعليقك.",
+      "deleteFailed": "تعذّر حذف التعليق"
+    },
+    "submit": "نشر",
+    "posting": "جارٍ النشر…",
+    "placeholder": "ماذا تريد أن تشارك؟ استخدم @ للإشارة إلى الآخرين و# للوسوم…",
+    "mentionHint": "اكتب @ للإشارة إلى الآخرين",
+    "tagHint": "اكتب # لإضافة وسوم",
+    "imageUrls": "روابط الصور (رابط في كل سطر)",
+    "linkUrl": "عنوان الرابط",
+    "linkTitle": "العنوان (اختياري)",
+    "linkTitlePlaceholder": "عنوان الرابط النصي",
+    "linkDescriptionPlaceholder": "وصف قصير للرابط",
+    "crossPost": "النشر أيضًا على Bluesky باسم @{{handle}}",
+    "characters": "{{n}}/{{max}} حرف",
+    "created": "تم نشر المنشور.",
+    "createFailedText": "تعذّر النشر. حاول مرة أخرى.",
+    "toast": {
+      "createdTitle": "تم إنشاء المنشور",
+      "createdText": "تمت مشاركة منشورك.",
+      "createFailed": "تعذّر إنشاء المنشور",
+      "deletedTitle": "تم حذف المنشور",
+      "deletedText": "تم حذف منشورك.",
+      "deleteFailed": "تعذّر حذف المنشور",
+      "notOnBluesky": "نُشر هنا وليس على Bluesky",
+      "blueskyRefused": "لم يقبل Bluesky المنشور."
+    },
+    "error": {
+      "invalidInput": "تحقق من المدخلات",
+      "validation": "لا يمكن نشر هذا المنشور بهذا الشكل",
+      "urlTitle": "رابط غير صالح",
+      "empty": "لا يمكن أن يكون المنشور فارغًا",
+      "pollOptions": "يحتاج الاستطلاع إلى خيارين على الأقل",
+      "protocol": "يُسمح فقط بروابط http أو https",
+      "url": "أدخل رابطًا صالحًا"
+    },
+    "list": {
+      "emptyOwn": "لا توجد لديك منشورات بعد",
+      "emptyOwnText": "شارك تجاربك أو اطرح سؤالًا على المجتمع.",
+      "emptyOther": "لا توجد منشورات هنا بعد.",
+      "first": "اكتب أول منشور لك"
+    },
+    "notFound": "المنشور غير موجود",
+    "notFoundText": "ربما حُذف أو أنه غير ظاهر لك."
   }
 }

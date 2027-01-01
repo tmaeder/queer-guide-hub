@@ -12998,5 +12998,78 @@
     "createCustom": "Crea un’etichetta",
     "name": "Nome dell’etichetta…",
     "count": "{{n}}/{{max}} etichette scelte"
+  },
+  "posts": {
+    "shareTitle": "Post di {{name}}",
+    "type": {
+      "poll": "Sondaggio",
+      "text": "Testo",
+      "image": "Immagine",
+      "link": "Link"
+    },
+    "noVoting": "Non è ancora possibile votare",
+    "edit": "Modifica post",
+    "delete": "Elimina post",
+    "deleteText": "Vuoi davvero eliminare questo post? Non si può annullare.",
+    "more": "+{{n}} altre",
+    "comment": {
+      "title": "Commenti ({{n}})",
+      "actions": "Opzioni del commento",
+      "delete": "Elimina commento",
+      "deleteText": "Vuoi davvero eliminare questo commento? Non si può annullare.",
+      "replyingTo": "Risposta a {{name}}",
+      "placeholder": "Scrivi un commento… Usa @ per menzionare e # per i tag",
+      "mention": "menziona",
+      "tag": "tag",
+      "shortcut": "Ctrl+Invio per pubblicare",
+      "none": "Ancora nessun commento. Scrivi il primo!",
+      "addedTitle": "Commento pubblicato",
+      "addedText": "Il tuo commento ora è visibile.",
+      "addFailed": "Impossibile pubblicare il commento",
+      "deletedTitle": "Commento eliminato",
+      "deletedText": "Il tuo commento è stato eliminato.",
+      "deleteFailed": "Impossibile eliminare il commento"
+    },
+    "submit": "Pubblica",
+    "posting": "Pubblicazione…",
+    "placeholder": "Cosa vuoi condividere? Usa @ per menzionare e # per i tag…",
+    "mentionHint": "Scrivi @ per menzionare",
+    "tagHint": "Scrivi # per aggiungere tag",
+    "imageUrls": "URL delle immagini (uno per riga)",
+    "linkUrl": "URL del link",
+    "linkTitle": "Titolo (facoltativo)",
+    "linkTitlePlaceholder": "Titolo del link",
+    "linkDescriptionPlaceholder": "Di cosa parla il link?",
+    "crossPost": "Pubblica anche su Bluesky come @{{handle}}",
+    "characters": "{{n}}/{{max}} caratteri",
+    "created": "Il post è online.",
+    "createFailedText": "Impossibile pubblicare. Riprova.",
+    "toast": {
+      "createdTitle": "Post pubblicato",
+      "createdText": "Il tuo post è stato condiviso.",
+      "createFailed": "Impossibile creare il post",
+      "deletedTitle": "Post eliminato",
+      "deletedText": "Il tuo post è stato eliminato.",
+      "deleteFailed": "Impossibile eliminare il post",
+      "notOnBluesky": "Pubblicato qui, non su Bluesky",
+      "blueskyRefused": "Bluesky non ha accettato il post."
+    },
+    "error": {
+      "invalidInput": "Controlla i dati inseriti",
+      "validation": "Questo post non può essere pubblicato così",
+      "urlTitle": "URL non valido",
+      "empty": "Il post non può essere vuoto",
+      "pollOptions": "Il sondaggio richiede almeno 2 opzioni",
+      "protocol": "Sono ammessi solo URL http o https",
+      "url": "Inserisci un URL valido"
+    },
+    "list": {
+      "emptyOwn": "Non hai ancora pubblicato nulla",
+      "emptyOwnText": "Racconta le tue esperienze o fai una domanda alla community.",
+      "emptyOther": "Qui non ci sono ancora post.",
+      "first": "Scrivi il tuo primo post"
+    },
+    "notFound": "Post non trovato",
+    "notFoundText": "Forse è stato eliminato o non è visibile per te."
   }
 }
