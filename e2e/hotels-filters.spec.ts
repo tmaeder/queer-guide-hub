@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { directoryName } from '../scripts/ci/directory-fixture-routes.mjs';
 
 /**
  * Phase 1 smoke for /hotels: type filter, URL state, /venues/<section> redirect,
@@ -33,9 +34,9 @@ test.describe('Hotels — Phase 1 quick wins', () => {
     await expect(cards.first().getByText('Resort', { exact: true })).toBeVisible({
       timeout: 15_000,
     });
-    await expect(
-      cards.filter({ hasNot: page.getByText('Resort', { exact: true }) }),
-    ).toHaveCount(0);
+    await expect(cards.filter({ hasNot: page.getByText('Resort', { exact: true }) })).toHaveCount(
+      0,
+    );
   });
 
   test('B&B chip shows display label, not slug', async ({ page }) => {
@@ -119,7 +120,10 @@ test.describe('Hotels — Phase 1 quick wins', () => {
   });
 
   test('searching "Maspalomas" returns only Maspalomas results', async ({ page }) => {
-    await page.goto('/hotels?q=Maspalomas', { waitUntil: 'domcontentloaded' });
+    const searchCity = directoryName('Maspalomas');
+    await page.goto(`/hotels?q=${encodeURIComponent(searchCity)}`, {
+      waitUntil: 'domcontentloaded',
+    });
 
     // Card subtitles include "City, Country" — every visible card should
     // mention Maspalomas somewhere (city OR country prefix matches).
@@ -131,7 +135,7 @@ test.describe('Hotels — Phase 1 quick wins', () => {
 
     for (let i = 0; i < Math.min(count, 10); i++) {
       const text = (await cards.nth(i).innerText()).toLowerCase();
-      expect(text).toContain('maspalomas');
+      expect(text).toContain(searchCity.toLowerCase());
     }
   });
 });
