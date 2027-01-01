@@ -348,13 +348,13 @@ function MarketplaceCardImpl({
           <div className="flex items-baseline gap-1.5 min-w-0">
             {price.modifier && (
               <span className="text-2xs uppercase tracking-label text-muted-foreground">
-                {price.modifier}
+                {labels.price(price.modifier)}
               </span>
             )}
             <p
               className={`text-title font-bold leading-none tabular-nums ${outOfStock ? 'line-through text-muted-foreground' : ''}`}
             >
-              {price.primary}
+              {labels.price(price.primary)}
             </p>
             {price.secondary && (
               <span className="text-xs text-muted-foreground">{price.secondary}</span>
@@ -435,7 +435,7 @@ function RowBody({
         <p
           className={`text-title font-bold leading-none tabular-nums ${outOfStock ? 'line-through text-muted-foreground' : ''}`}
         >
-          {price.primary}
+          {labels.price(price.primary)}
         </p>
         {price.secondary && (
           <span className="text-xs text-muted-foreground">{price.secondary}</span>

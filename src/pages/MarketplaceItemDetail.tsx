@@ -1,4 +1,5 @@
 import { boundArticleBody, cleanExcerpt } from '@/utils/htmlDecode';
+import { useMarketplaceLabels } from '@/components/marketplace/useMarketplaceLabels';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useParams } from 'react-router';
 import { useTrackView } from '@/hooks/useTrackView';
@@ -82,6 +83,7 @@ async function fetchListingBundle(
 export default function MarketplaceItemDetail() {
   const { slug } = useParams<{ slug: string }>();
   const { t, i18n } = useTranslation();
+  const labels = useMarketplaceLabels();
   const { user } = useAuth();
   const navigate = useLocalizedNavigate();
   const { incrementViews } = useMarketplace();
@@ -185,7 +187,11 @@ export default function MarketplaceItemDetail() {
     noIndex: listing ? !listingIndexable(listing) : undefined,
   });
 
-  const categoryCrumb = marketplaceDepartmentLink(listing?.department);
+  const departmentLink = marketplaceDepartmentLink(listing?.department);
+  const categoryCrumb = departmentLink && {
+    ...departmentLink,
+    label: labels.english ? departmentLink.label : labels.department(listing?.department),
+  };
   useBreadcrumbs(
     listing
       ? [
@@ -219,7 +225,7 @@ export default function MarketplaceItemDetail() {
     if (!user) {
       toast({
         title: t('pages.marketplaceDetail.authRequired', 'Authentication required'),
-        description: 'Please sign in to favorite items',
+        description: t('marketplace.product.signInToSave', 'Please sign in to favorite items'),
         variant: 'destructive',
       });
       return;
@@ -234,10 +240,18 @@ export default function MarketplaceItemDetail() {
       );
       if (toggleErr) throw toggleErr;
       setIsFavorited(!isFavorited);
-      toast({ title: isFavorited ? 'Removed from favorites' : 'Added to favorites' });
+      toast({
+        title: isFavorited
+          ? t('marketplace.product.unfavorited', 'Removed from favorites')
+          : t('marketplace.product.favorited', 'Added to favorites'),
+      });
     } catch (e) {
       console.error('Error toggling favorite:', e);
-      toast({ title: 'Error', description: 'Failed to update favorites', variant: 'destructive' });
+      toast({
+        title: t('common.error', 'Error'),
+        description: t('marketplace.product.favoriteFailed', 'Failed to update favorites'),
+        variant: 'destructive',
+      });
     }
   };
 
@@ -261,7 +275,11 @@ export default function MarketplaceItemDetail() {
             'This listing has been removed, or the link was mistyped.',
           )}
         </p>
-        <DeadEndTrack className="mt-10" label={slug ?? 'Unknown'} type="marketplace" />
+        <DeadEndTrack
+          className="mt-10"
+          label={slug ?? t('common.unknown', 'Unknown')}
+          type="marketplace"
+        />
         <div className="mt-8 flex flex-wrap gap-2">
           <Button asChild>
             <LocalizedLink to="/marketplace" className="no-underline">
@@ -379,7 +397,12 @@ export default function MarketplaceItemDetail() {
         <MarketplaceGallery listingId={listing.id} images={listing.images} title={displayTitle} />
       }
       purchase={<MarketplaceBuyBox listing={listing} curatedName={curatedName} />}
-      eyebrow={productEyebrow(listing, curatedName)}
+      eyebrow={productEyebrow(
+        listing,
+        curatedName,
+        labels.department,
+        t('breadcrumb.marketplace', 'Marketplace'),
+      )}
       title={displayTitle}
       status={status}
       lead={
