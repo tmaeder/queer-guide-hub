@@ -380,21 +380,6 @@ const proposalLocale = (item: ReviewItem) => {
   );
 };
 
-/** Plain-language reason a person is asked. Keys come from api_private.admin_review_human_reason. */
-export const HUMAN_REASON_LABEL: Record<HumanReason, string> = {
-  personality_duplicate: 'A wrong merge can out someone.',
-  namesake: 'Two people share this name.',
-  safety_notes: 'Destination is risky for queer people.',
-  accessibility: 'A wrong claim strands disabled visitors.',
-  moderation: 'Report from a member.',
-  brand_ownership: 'Public ownership claim.',
-  personality_publication: 'The profile becomes public.',
-  conflict: 'Sources disagree.',
-  machine_failed: 'Automation failed three times.',
-  geography_country: 'A wrong country can expose places.',
-  safety: 'Safety-gated: a person decides.',
-};
-
 export type MachineRecommendation = 'approve' | 'reject' | null;
 
 /** Queue sources report either fractions or percentages. */

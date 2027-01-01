@@ -39,10 +39,6 @@ vi.mock('@/components/security/AdminRouteGuard', () => ({
   AdminRouteGuard: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
-vi.mock('@/components/motion', () => ({
-  MotionPage: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-}));
-
 // Mirror ContributePage's type resolution (prop ?? :contentType param)
 // so the test catches not just "form renders" but "the right type reaches it".
 vi.mock('@/pages/ContributePage', async () => {

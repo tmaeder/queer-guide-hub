@@ -26,14 +26,6 @@ export interface Group {
   chat_conversation_id?: string | null;
 }
 
-export interface GroupMembership {
-  id: string;
-  group_id: string;
-  user_id: string;
-  role: string;
-  joined_at: string;
-}
-
 export const useGroups = () => {
   const { user } = useAuth();
   const { toast } = useToast();
