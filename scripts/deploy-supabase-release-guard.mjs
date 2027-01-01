@@ -44,6 +44,8 @@ const HOLD_BLOBS = new Set([
   'e97a4ff9167d41daa9ffcbbaa8429826cc044ee4',
   '6269d3271dc7a17a5e099f43eaa0a9b36c090bfe',
   '07f3136e49579e5b50d2480941f38602472f0cc9',
+  '5f1392ebc1ac27f4d46b4f3ea74dd4db6b833928',
+  '8d395b47ea1e1182c4665a503d17ff253aa5effa',
 ]);
 const FROZEN_TARGETS = new Set(['venue-contact-enrich', 'source-osm-venue']);
 // Intentional retention proposal for current externally deployed workers; no endorsement of the source behavior. These are independently observed
@@ -314,6 +316,18 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     path: 'supabase/migrations/20270101124236_preserve_reviewed_public_city_links.sql',
     blob: '07f3136e49579e5b50d2480941f38602472f0cc9',
     digest: '15f11144842c706a0f752bab1629e7cd',
+  },
+  {
+    version: '20270101125004',
+    path: 'supabase/migrations/20270101125004_extend_verified_public_city_sources.sql',
+    blob: '5f1392ebc1ac27f4d46b4f3ea74dd4db6b833928',
+    digest: 'ab55daf7e17c25c3c61fea97ff4863ab',
+  },
+  {
+    version: '20270101125222',
+    path: 'supabase/migrations/20270101125222_restore_reviewed_restroom_place_id.sql',
+    blob: '8d395b47ea1e1182c4665a503d17ff253aa5effa',
+    digest: '263abce5ec54c8afd843384e05bf6101',
   },
   {
     version: '99991798680531',

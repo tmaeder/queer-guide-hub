@@ -160,6 +160,25 @@ test('independent synthetic controls use real admission trigger/RPC and anonymou
     ).rows;
     assert.equal(hotelsBefore.length, 26);
     assert.equal(hotelsBefore.filter((row) => row.city === 'Berlin').length, 4);
+    assert.equal(hotelsBefore.filter((row) => row.city === 'Paris').length, 22);
+    for (const city of ['Berlin', 'Paris']) {
+      assert.equal(
+        new Set(hotelsBefore.filter((row) => row.city === city).map((row) => row.hotel_type)).size,
+        3,
+      );
+    }
+    assert.equal(
+      (await db.query(
+        "select count(*)::int n from venues where slug like 'ci-venue-%' and latitude is not null and longitude is not null",
+      )).rows[0].n,
+      2,
+    );
+    assert.equal(
+      (await db.query(
+        "select count(*)::int n from venues where slug like 'ci-venue-%' and latitude is null and longitude is null",
+      )).rows[0].n,
+      2,
+    );
     assert.equal(hotelsBefore.filter((row) => row.hotel_type === 'resort').length, 9);
     assert.ok(hotelsBefore.every((row) => row.email === null));
     const before = (

@@ -569,8 +569,8 @@ const docBase = {
     throw Error('documentary SQL must not be read as pending');
   },
 };
-test('actual mandatory 28-entry observed historical package passes exact original receipts, no pending execution', () => {
-  assert.equal(docs.length, 28);
+test('actual mandatory 30-entry observed historical package passes exact original receipts, no pending execution', () => {
+  assert.equal(docs.length, 30);
   assert.deepEqual(planMigrations(docBase), {
     ok: true,
     reason: 'aligned',
@@ -1207,6 +1207,8 @@ test('new exact documentary originals cannot be copied under another execution i
       '20270101114119',
       '20270101122334',
       '20270101124236',
+      '20270101125004',
+      '20270101125222',
     ].includes(r.version),
   )) {
     const renamed = file('99991798810001', 'unexpected_replay', receipt.blob);
