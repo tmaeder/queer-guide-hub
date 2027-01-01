@@ -265,6 +265,37 @@ it('preserves only reviewed location transitions on matching service imports', a
       "update organizations set latitude=44,longitude=21,website='https://new.example.org'",
     );
     expect((await db.query(mobile)).rows).toEqual([{ lat: 44 }]);
+    await db.exec(`
+      reset role;
+      alter table cities add column geonames_id integer,add column field_provenance jsonb;
+      alter table venues add column needs_attention boolean,add column website text;
+      grant select,update on cities to service_role;
+      update cities set geonames_id=1,field_provenance=jsonb_build_object(
+        'verified_settlement',jsonb_build_object('region',region_code,'locality',name,
+          'geonames_id',1,'point',jsonb_build_array(latitude,longitude),'rejected_point',jsonb_build_array(30,40)));
+      insert into review_queue select id,'venue','pending','verify_venue_location',
+        jsonb_build_object('previous_city_id',city_id,'rejected_location',
+          jsonb_build_array(api_private.reviewed_location_key('venues',to_jsonb(v)))) from venues v;
+      update venues set city_id=null,needs_attention=true;
+    `);
+    await db.exec(
+      readFileSync('supabase/migrations/20270101142621_guard_reviewed_city_centres.sql', 'utf8'),
+    );
+    await db.exec(`
+      set role service_role;
+      update cities set latitude=30,longitude=40;
+      update venues v set city_id=c.id from cities c where c.country_id=v.country_id;
+    `);
+    const links = 'select count(city_id)::int as n from venues';
+    const moved = 'select count(*)::int as n from cities where latitude=30';
+    expect((await db.query(links)).rows).toEqual([{ n: 0 }]);
+    expect((await db.query(moved)).rows).toEqual([{ n: 0 }]);
+    await db.exec(`
+      update cities set latitude=30,longitude=41;
+      update venues v set city_id=c.id,address='Confirmed address' from cities c where c.country_id=v.country_id;
+    `);
+    expect((await db.query(links)).rows).toEqual([{ n: 2 }]);
+    expect((await db.query(moved)).rows).toEqual([{ n: 2 }]);
   } finally {
     await db.close();
   }
