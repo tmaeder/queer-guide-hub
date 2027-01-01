@@ -570,7 +570,7 @@ const docBase = {
   },
 };
 test('actual mandatory 26-entry observed historical package passes exact original receipts, no pending execution', () => {
-  assert.equal(docs.length, 26);
+  assert.equal(docs.length, 27);
   assert.deepEqual(planMigrations(docBase), {
     ok: true,
     reason: 'aligned',
@@ -1200,7 +1200,13 @@ test('actual guard fails closed on altered or missing deferred archive', () =>
 
 test('new exact documentary originals cannot be copied under another execution identity', () => {
   for (const receipt of docs.filter((r) =>
-    ['99991798781001', '99991798781002', '20270101113019', '20270101114119'].includes(r.version),
+    [
+      '99991798781001',
+      '99991798781002',
+      '20270101113019',
+      '20270101114119',
+      '20270101122334',
+    ].includes(r.version),
   )) {
     const renamed = file('99991798810001', 'unexpected_replay', receipt.blob);
     assert.equal(
