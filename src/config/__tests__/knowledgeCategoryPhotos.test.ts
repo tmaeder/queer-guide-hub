@@ -44,6 +44,14 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  bagpiping: 'a4ba61a8fa0cfc10e99edf408640a8de308b1ebd07b269e7a26624eb939fad08',
+  'bondage-switch': '15b821e4f5d4c631d6e1f654dd1a05a9c163e6d0ba214252f13a81011edf6a49',
+  branding: 'ec1c3c8fe405db4b322932ef9fc411594dc6747ad5e65470af9a498c603f295f',
+  cybersex: '2f5b05be95474dad32c237ea235b39d094df6bf92f9c524660eaf82e60f7ee7b',
+  'fusion-bondage': '7c460bc474be636b0ab6f72c79bbf35099bbd7fef7e627e45c435faa3c4e0890',
+  'hair-bondage': '2c24d2e5ef63bf2b5982487d1b773b88b3d5d0c2f0d974ab25c7b8e3b9ba711c',
+  'predicament-bondage': '04c188409c8cdb9a126119c5a4ba4184914b5f251dd623b7d614ec86f9520bc9',
+  'rope-menace': '78e90dbe5b21786696f36fb5b695d6c4a8a58ee8f5d1eb65f1a63b8b97184e6f',
   monoamorous: '2366dd107e388791bf60f049ec23c23054b897c5e3fb1c605b3fdf42d3acf036',
   'in-cahoots': 'f5df07ccccfa5a745a8591952d554c9c91c65c7940683a76827f8563fe8765e7',
   promised: '3f30ae5fec47e62e8476fc5c803f6219051e5ceee0eb68584b4fc0db6a23b126',
@@ -815,6 +823,7 @@ const removedEnvato = [
 ] as const;
 
 const replacementDigests: Readonly<Record<string, string>> = {
+  'rope-bottom': '530a87f78708c5fecb36b0ffa85b693107df659101c06ee62a6a83721e8b6916',
   'rope-dressing': 'c8e8742ccec55a7ddd84d8b5a11efbed5f1f95ed20754c02e655d029b30452dc',
   'rope-bunny': '894dff5c0b0fbc4e777e3fb4b2ae47ac2a5a87e496c363b5032763d0d75d69ed',
   'substance-use-disorder': 'c52ee1c7885cff9213bc2cd61c1de89ee66759042e64352966ba28cea780efcc',
@@ -1019,7 +1028,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 445 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 453 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);

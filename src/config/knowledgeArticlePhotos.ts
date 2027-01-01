@@ -4638,4 +4638,59 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://www.pexels.com/photo/7565515/',
     credit: 'Karen Laårk Boshoff · Pexels · WebP rendition',
   },
+
+  bagpiping: {
+    file: 'articles/bagpiping',
+    alt: 'Tartan-clad pipe band with bagpipes and drums',
+    source: 'https://unsplash.com/photos/f5I4LiF83zA',
+    credit: 'Melody Ayres-Griffiths · Unsplash · WebP rendition',
+  },
+  'bondage-switch': {
+    file: 'articles/bondage-switch',
+    alt: 'Interlocking lengths of rope in black and white',
+    source: 'https://unsplash.com/photos/34shxWFCAh8',
+    credit: 'Saskia van Manen · Unsplash · WebP rendition',
+  },
+  branding: {
+    file: 'articles/branding',
+    alt: 'Glowing metal on an anvil at a forge',
+    source: 'https://unsplash.com/photos/oTSyTtIvuBY',
+    credit: 'Raul Barrios · Unsplash · WebP rendition',
+  },
+  cybersex: {
+    file: 'articles/cybersex',
+    alt: 'Laptop glowing red in a dark room',
+    source: 'https://unsplash.com/photos/SqLyNHbsLKQ',
+    credit: 'Artin Bakhan · Unsplash · WebP rendition',
+  },
+  'fusion-bondage': {
+    file: 'articles/fusion-bondage',
+    alt: 'Black and red twisted cord tied in a knot',
+    source: 'https://unsplash.com/photos/qLxxbEsLCkg',
+    credit: 'David Trinks · Unsplash · WebP rendition',
+  },
+  'hair-bondage': {
+    file: 'articles/hair-bondage',
+    alt: 'Close view of a braid from behind',
+    source: 'https://unsplash.com/photos/ZvPoZtY-0ng',
+    credit: 'Tamara Bellis · Unsplash · WebP rendition',
+  },
+  'predicament-bondage': {
+    file: 'articles/predicament-bondage',
+    alt: 'Two pans suspended on a balance scale',
+    source: 'https://unsplash.com/photos/jiFquOvcnao',
+    credit: 'Gurth Bramall · Unsplash · WebP rendition',
+  },
+  'rope-bottom': {
+    file: 'articles/rope-bottom-530a87f787',
+    alt: 'Length of white rope spread out on a dark floor',
+    source: 'https://unsplash.com/photos/MlPBfur-B04',
+    credit: 'Julia Taubitz · Unsplash · WebP rendition',
+  },
+  'rope-menace': {
+    file: 'articles/rope-menace',
+    alt: 'Orange and black rope pulled into a knot',
+    source: 'https://unsplash.com/photos/Jk4cImvL81k',
+    credit: 'Vasilis Caravitis · Unsplash · WebP rendition',
+  },
 };
