@@ -84,3 +84,23 @@ Deno.test('publisher refusals remain explicit and stop retries on native and sit
     globalThis.fetch = savedFetch
   }
 })
+
+Deno.test('Travel Gay explicit refusals and challenge stop at the original request', async () => {
+  const savedFetch = globalThis.fetch
+  const target = 'https://www.travelgay.com/gay-pride-calendar'
+  try {
+    for (const [status, challenge] of [[403, false], [403, true], [429, false], [200, true]] as const) {
+      const calls: string[] = []
+      globalThis.fetch = async input => {
+        calls.push(String(input))
+        return new Response('Denied', { status, headers: challenge ? { 'cf-mitigated': 'challenge' } : {} })
+      }
+      const fixture = source({ url: target, max_pages_per_run: 1 })
+      const message = await mod.crawlNative(fixture).then(() => '', error => error.message)
+      assertEquals(message, `Publisher denied access (HTTP ${status})`)
+      assertEquals(calls, [target])
+    }
+  } finally {
+    globalThis.fetch = savedFetch
+  }
+})
