@@ -201,18 +201,27 @@ jobs:
         env:
           REDEPLOY_ALL: ${{ inputs.redeploy_all }}
         run: |
+          function_directories() {
+            for dir in supabase/functions/*/; do
+              basename "$dir"
+            done | grep -v '^_' | sort -u
+          }
           # Known narrowly shared modules have explicit consumers. Deploy them
           # without replacing unrelated, independently running importers.
           SHARED_CHANGED=$(git diff --name-only "$DIFF_BASE" HEAD | grep '^supabase/functions/_shared/' | grep -Ev '\.(test|spec)\.ts$' || true)
-          GLOBAL_SHARED_CHANGED=$(printf '%s\n' "$SHARED_CHANGED" | grep -Ev '^supabase/functions/_shared/(gayout-executor|pipeline-message|city-wikidata-match|redirect-inventory-manifest|logo-quality|logo-quality-worker|event-description|organisation-description|kweer-parse|event-dedup-args)\.ts$' | sed '/^$/d' || true)
+          GLOBAL_SHARED_CHANGED=$(printf '%s\n' "$SHARED_CHANGED" | grep -Ev '^supabase/functions/_shared/(gayout-executor|pipeline-message|city-wikidata-match|redirect-inventory-manifest|logo-quality|logo-quality-worker|event-description|organisation-description|kweer-parse|event-dedup-args|tripadvisor-match)\.ts$' | sed '/^$/d' || true)
           # Other shared runtime modules retain the conservative full deploy.
           if [ "$REDEPLOY_ALL" = "true" ] || [ "${FORCE_REDEPLOY_ALL:-}" = "true" ] || [ -n "$GLOBAL_SHARED_CHANGED" ]; then
             echo "Redeploying every function (manual trigger, undetermined diff base, or shared code changed)."
-            CHANGED=$(ls -1 supabase/functions | grep -v '^_')
+            CHANGED=$(function_directories)
           else
             # Skip every underscore-prefixed dir (_shared, _tests, …) — they are
             # not deployable functions and `functions deploy _tests` hard-fails.
-            CHANGED=$(git diff --name-only "$DIFF_BASE" HEAD | awk -F/ '/^supabase\/functions\// && $3 !~ /^_/ {print $3}' | sort -u)
+            CHANGED=$(git diff --name-only "$DIFF_BASE" HEAD | awk -F/ '/^supabase\/functions\// && NF > 3 && $3 !~ /^_/ {print $3}' | sort -u)
+          fi
+
+          if printf '%s\n' "$SHARED_CHANGED" | grep -Eq '^supabase/functions/_shared/tripadvisor-match\.ts$'; then
+            CHANGED=$(printf '%s\nvenue-enrich-tripadvisor\n' "$CHANGED" | sed '/^$/d' | sort -u)
           fi
 
           if printf '%s\n' "$SHARED_CHANGED" | grep -Eq '^supabase/functions/_shared/kweer-parse\.ts$'; then
@@ -259,7 +268,7 @@ jobs:
           # JWT declaration must not roll back independently deployed importers.
           CONFIG_CHANGED=$(python3 scripts/supabase-function-config-changes.py "$DIFF_BASE")
           if [ "$CONFIG_CHANGED" = "*" ]; then
-            CHANGED=$(ls -1 supabase/functions | grep -v '^_')
+            CHANGED=$(function_directories)
           else
             CHANGED=$(printf '%s\n%s\n' "$CHANGED" "$CONFIG_CHANGED" | sort -u)
           fi
