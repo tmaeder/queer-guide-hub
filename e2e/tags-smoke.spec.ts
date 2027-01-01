@@ -41,7 +41,7 @@ test.describe('@smoke /tags happy path', () => {
       page.getByRole('searchbox', { name: 'Search Knowledge', exact: true }),
     ).toBeVisible();
     const nav = page.getByRole('navigation', { name: 'Knowledge sections', exact: true });
-    await expect(nav.getByRole('heading', { level: 2, name: 'Explore sections' })).toBeVisible();
+    await expect(nav.getByRole('heading', { level: 2, name: 'Browse sections' })).toBeVisible();
     await expect(nav.getByRole('heading', { level: 3 })).toHaveText([
       'Personal life',
       'Culture & history',

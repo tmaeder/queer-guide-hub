@@ -1,12 +1,13 @@
 /**
  * Entity emails are backend-only (migration 99991798713605): anon and authenticated
  * may read every column of venues / organizations / hotels EXCEPT `email` (and
- * venues.email_lower). PostgREST answers `select=*` on those tables with 42501, so
+ * venues.email_lower), and except who checked a venue and how (`verified_by`,
+ * `verification_source`, `verification_evidence`). PostgREST answers `select=*` on those tables with 42501, so
  * this fetch wrapper rewrites the request before it leaves the browser:
  *
  *   - a top-level `*` becomes the list of columns the caller may read
  *     (`readable_columns(table)`, fetched once per table and cached), and
- *   - a top-level `email` / `email_lower` token is dropped.
+ *   - a top-level private column is dropped.
  *
  * Every caller of the shared client goes through here — detail pages, list hooks, the
  * generic CMS, exports — so none of them has to know which columns are private.
@@ -17,7 +18,7 @@
  */
 
 export const PRIVATE_COLUMNS: Readonly<Record<string, readonly string[]>> = {
-  venues: ['email', 'email_lower'],
+  venues: ['email', 'email_lower', 'verified_by', 'verification_source', 'verification_evidence'],
   organizations: ['email'],
   hotels: ['email'],
 };
@@ -62,7 +63,9 @@ export function rewriteSelect(table: string, select: string, readable: readonly 
 
 type FetchFn = typeof fetch;
 
-export function createPrivateColumnFetch(baseFetch: FetchFn = (...args) => fetch(...args)): FetchFn {
+export function createPrivateColumnFetch(
+  baseFetch: FetchFn = (...args) => fetch(...args),
+): FetchFn {
   const cache = new Map<string, Promise<string[]>>();
 
   const readableColumns = (url: URL, table: string, headers: Headers): Promise<string[]> => {
@@ -80,7 +83,8 @@ export function createPrivateColumnFetch(baseFetch: FetchFn = (...args) => fetch
     }).then(async (res) => {
       if (!res.ok) throw new Error(`readable_columns(${table}) → HTTP ${res.status}`);
       const cols = (await res.json()) as unknown;
-      if (!Array.isArray(cols) || cols.length === 0) throw new Error(`readable_columns(${table}) empty`);
+      if (!Array.isArray(cols) || cols.length === 0)
+        throw new Error(`readable_columns(${table}) empty`);
       return cols as string[];
     });
     cache.set(table, pending);
@@ -94,7 +98,8 @@ export function createPrivateColumnFetch(baseFetch: FetchFn = (...args) => fetch
     const url = new URL(href);
     const table = url.pathname.match(TABLE_PATH)?.[1];
     const select = url.searchParams.get('select');
-    if (!table || select == null || !selectNeedsRewrite(table, select)) return baseFetch(input, init);
+    if (!table || select == null || !selectNeedsRewrite(table, select))
+      return baseFetch(input, init);
 
     let readable: string[];
     try {

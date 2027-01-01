@@ -202,7 +202,8 @@
       "searchPlaceholder": "タイトルや概要で検索",
       "jumpToGroup": "テーマへ移動",
       "groupCount_one": "記事{{count}}件",
-      "groupCount_other": "記事{{count}}件"
+      "groupCount_other": "記事{{count}}件",
+      "introduction": "テーマ別に記事を見るか、特定の話題を検索できます。"
     },
     "searchAll": "ナレッジを検索",
     "browseSections": "セクションを見る",
@@ -273,12 +274,24 @@
       "readNext": "次に読む",
       "allTopics": "すべてのテーマを見る",
       "history": {
-        "stonewall": "ストーンウォールの反乱"
+        "stonewall": "ストーンウォールの反乱",
+        "timeline": "年表を見る"
+      },
+      "explore": "テーマ別に見る",
+      "exploreSection": "このセクションを見る",
+      "keepExploring": "続けて見る",
+      "days": {
+        "calendar": "カレンダーを見る"
+      },
+      "personalities": {
+        "introduction": "クィアの暮らしを形づくる人々の仕事、物語、歴史の中での位置を紹介します。",
+        "browse": "一覧を見る"
       }
     },
     "readingLinks": "関連ガイドと資料",
     "categoryNavigation": "カテゴリーナビゲーション",
-    "overviewPhotoAlt": "本棚が並ぶ部屋で一緒に座る人たち"
+    "overviewPhotoAlt": "本棚が並ぶ部屋で一緒に座る人たち",
+    "exploreSections": "セクションを見る"
   },
   "eventTypes": {
     "party": "パーティー",
@@ -2023,7 +2036,9 @@
       "review": "旅行に参加するかどうかを選んでください。このページを開いただけでは招待を承諾したことになりません。"
     },
     "localContext": {
-      "explore": "エリアを見る"
+      "explore": "エリアを見る",
+      "personalitiesTitle": "旅先ゆかりの著名人",
+      "villagesTitle": "クィアな地区"
     },
     "split": {
       "title": "精算",
@@ -2139,7 +2154,23 @@
       "empty": "これらの行き先の最近のニュースはありません。",
       "heading": "行き先の最近のニュース"
     },
-    "backToPlanner": "旅程に戻る"
+    "backToPlanner": "旅程に戻る",
+    "ai": {
+      "errorTitle": "コンシェルジュでエラーが発生しました",
+      "applied": "旅程を反映しました",
+      "applyFailedTitle": "反映できませんでした",
+      "conciergeTitle": "AIコンシェルジュ",
+      "conciergeHint": "この旅について何でも聞いてください。会話を記憶し、ワンクリックで反映できる場所を提案します。",
+      "startHint": "例：「1500ユーロ以内でクィアなリスボン5日間。昼より夜の予定を多めに、お酒なしの選択肢を1つ以上」。",
+      "draftTitle": "旅程の提案",
+      "draftCount_one": "{{count}}か所",
+      "draftCount_other": "{{count}}か所",
+      "outsideDates": "日程の範囲外",
+      "apply": "旅程に反映",
+      "thinking": "考えています…",
+      "inputPlaceholder": "この旅について質問する…",
+      "send": "送信"
+    }
   },
   "auth": {
     "welcome": "ようこそ！",
@@ -5633,7 +5664,16 @@
       "backToSearch": "検索に戻る",
       "roleOrganizer": "主催者",
       "roleCommunity": "コミュニティ",
-      "roleVenue": "実店舗・施設"
+      "roleVenue": "実店舗・施設",
+      "forYou": "あなた向け",
+      "signInForPicks": "ログインすると、あなた向けの提案を見られます。",
+      "nearSavedClose": "保存した場所から1km以内",
+      "nearSaved": "保存した場所から約{{km}}km",
+      "matchesInterest": "あなたの関心に一致：{{tag}}",
+      "sellerContactLink": "販売者の連絡先と情報",
+      "roleSupport": "支援団体",
+      "roleAdvocacy": "権利擁護団体",
+      "soleVenueReason": "住所、訪問情報、レビュー"
     },
     "professions": {
       "notFound": "職業が見つかりません",
@@ -7092,7 +7132,8 @@
         "postalCodes": "郵便番号",
         "costOfLiving": "生活費",
         "universities": "大学",
-        "sisterCities": "姉妹都市"
+        "sisterCities": "姉妹都市",
+        "introductionSources": "紹介文の出典"
       },
       "travel": {
         "gettingAround": "市内の移動",
@@ -7203,7 +7244,8 @@
       "hint": {
         "one": "比較する2つ目の都市を選んでください。",
         "zero": "2つの都市を選んで並べて比較できます。"
-      }
+      },
+      "lede": "2つの行き先を並べて比較：平等スコア、気候、言語、通貨、空港。次の旅先選びに。"
     },
     "opening": {
       "visit": "滞在のアイデア",
@@ -8212,6 +8254,26 @@
       "messageName": "{{name}}にメッセージ",
       "message": "メッセージ",
       "allFriends": "すべての友達"
+    },
+    "similar": {
+      "title": "共通点のあるメンバー",
+      "reasonsLabel": "共通点",
+      "error": "メンバーを読み込めませんでした。",
+      "empty": "共通点のあるメンバーはまだいません。",
+      "addInterests": "興味と言語を追加",
+      "reason": {
+        "homeCity": "どちらも{{city}}在住",
+        "friends_one": "共通の友達{{count}}人",
+        "friends_other": "共通の友達{{count}}人",
+        "groups_one": "共通のグループ{{count}}件",
+        "groups_other": "共通のグループ{{count}}件",
+        "events_one": "共通のイベント{{count}}件",
+        "events_other": "共通のイベント{{count}}件",
+        "trips_one": "共通の行き先{{count}}件",
+        "trips_other": "共通の行き先{{count}}件",
+        "places_one": "共通の場所{{count}}件",
+        "places_other": "共通の場所{{count}}件"
+      }
     }
   },
   "hub": {
@@ -8605,7 +8667,8 @@
       "lede": "比較にもとづくガイド、手で選んだリスト、コミュニティのクエスト。編集者が書いています。中身のない文章はありません。",
       "metaDescription": "編集者が書いたガイド、手で選んだリスト、コミュニティのクエスト。LGBTQ+ の場所・イベント・ショッピングを扱います。",
       "empty": "ガイドはまだありません。",
-      "emptyHint": "新しいガイドを定期的に追加しています。近いうちにまたご確認ください。"
+      "emptyHint": "新しいガイドを定期的に追加しています。近いうちにまたご確認ください。",
+      "opening": "立ち寄りたい場所、次の旅のアイデア、一緒に楽しめることを見つけられます。"
     },
     "format": {
       "guide": "ガイド",
@@ -10186,7 +10249,8 @@
         "email": "正しいメールアドレスを入力してください。",
         "emailForOperator": "連絡できるようメールを入力してください。"
       }
-    }
+    },
+    "relevanceReason": "この場所や団体は、LGBTQ+コミュニティにとってどんな意味がありますか？具体例か出典を書いてください。"
   },
   "contribute": {
     "trigger": "Queer Guideに情報を提供",
@@ -11922,7 +11986,12 @@
       "count_one": "記念日{{count}}件",
       "count_other": "記念日{{count}}件",
       "months": "月へ移動",
-      "regionalNote": "国によって日付が異なるものがあります。カレンダーには地域ごとの日付を表示しています。各記念日のページで、次回の日付、歴史、関連イベントを確認できます。"
+      "regionalNote": "国によって日付が異なるものがあります。カレンダーには地域ごとの日付を表示しています。各記念日のページで、次回の日付、歴史、関連イベントを確認できます。",
+      "visibility": "可視化とコミュニティ",
+      "metaDescription": "LGBTQ+の記念日と記念月。意味、歴史、地域ごとの日程、参加方法を紹介します。",
+      "intro": "姿を見せる日、思い起こす日、ともに立つ時。それぞれの意味、始まり、今のコミュニティでの過ごし方を紹介します。",
+      "explore": "クィアの暮らしをもっと知る",
+      "exploreHint": "日付の背後にある物語を読み、コミュニティのイベントを探し、自分が企画するイベントを共有できます。"
     },
     "guide": {
       "sections": "このページの内容",
@@ -11938,8 +12007,14 @@
       "organizations": "コミュニティ団体",
       "calendar": "記念日カレンダー",
       "sources": "情報源と参考資料",
-      "browseEvents": "関連イベントを見る"
-    }
+      "browseEvents": "関連イベントを見る",
+      "noBackground": "この記念日について詳しくは、リンク先の歴史とコミュニティの資料をご覧ください。",
+      "explore": "つながりを見る"
+    },
+    "gatedOnly_one": "ログインすると{{count}}件のイベントを見られます。",
+    "gatedOnly_other": "ログインすると{{count}}件のイベントを見られます。",
+    "gated_one": "ログインすると、さらに{{count}}件のイベントを見られます。",
+    "gated_other": "ログインすると、さらに{{count}}件のイベントを見られます。"
   },
   "score": {
     "levelUp": {
@@ -12065,5 +12140,55 @@
   },
   "news": {
     "podcastEpisode": "ポッドキャストのエピソード"
+  },
+  "docs": {
+    "upload": {
+      "title": "書類を追加",
+      "unsupportedTitle": "対応していないファイル形式です",
+      "unsupportedDescription": "PDF、JPG、PNG、HEIC、WebPのみアップロードできます。",
+      "tooLargeTitle": "ファイルが大きすぎます",
+      "tooLargeDescription": "1件あたり最大25MB。",
+      "extractEmpty": "この書類を読み取れませんでした",
+      "extractEmptyHint": "もっと鮮明な写真を使うか、手動で入力してください。",
+      "extractApplied": "自動入力しました",
+      "extractAppliedHint": "保存前に確認してください。",
+      "extractFailed": "自動入力に失敗しました",
+      "success": "書類を保存しました",
+      "failedTitle": "アップロードに失敗しました",
+      "titleLabel": "タイトル",
+      "cancel": "キャンセル",
+      "uploading": "アップロード中…",
+      "replace": "ファイルを差し替える",
+      "pick": "ファイルを選ぶ",
+      "autoFill": "写真から自動入力",
+      "autoFilling": "読み取り中…",
+      "typeLabel": "書類の種類",
+      "expiryLabel": "有効期限（任意）",
+      "notesLabel": "メモ（任意）",
+      "save": "書類を保存"
+    },
+    "download": {
+      "failedTitle": "書類を開けませんでした",
+      "failedDescription": "リンクの期限切れか、ファイルがありません。もう一度アップロードしてください。"
+    },
+    "delete": {
+      "title": "書類を削除しますか？",
+      "confirm": "ファイルとその情報を削除します。元に戻せません。",
+      "success": "書類を削除しました",
+      "failedTitle": "削除できませんでした",
+      "cancel": "キャンセル",
+      "deleting": "削除中…",
+      "confirmCta": "削除"
+    },
+    "list": {
+      "personalTitle": "個人の書類",
+      "tripTitle": "旅の書類",
+      "add": "書類を追加",
+      "emptyPersonalTitle": "個人の書類はまだありません",
+      "emptyTripTitle": "旅の書類はまだありません",
+      "uploaded": "アップロード：",
+      "open": "開く",
+      "delete": "削除"
+    }
   }
 }
