@@ -7,9 +7,9 @@
 --
 -- Fill-if-empty only: a venue that already has social_links or an instagram
 -- handle is never touched. Only known network keys with an http(s) URL are
--- copied. Website/hours in the same payloads were measured and NOT copied:
--- the website candidates are mostly social or event pages, and the hours use
--- three different formats that the venue page does not render.
+-- copied. Website candidates in the same payloads were measured and NOT
+-- copied: they are mostly social or event pages. Hours are backfilled by
+-- 99991798800262_venue_hours_from_sources.
 
 set local statement_timeout = '300s';
 
