@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { useMarketplaceLabels } from './useMarketplaceLabels';
 import { FilterChip } from '@/components/transit/FilterChip';
 
 /**
@@ -41,6 +43,9 @@ interface ColorSwatchGridProps {
 }
 
 export function ColorSwatchGrid({ options, selected, onToggle }: ColorSwatchGridProps) {
+  const { t } = useTranslation();
+  const labels = useMarketplaceLabels();
+  const nameOf = (slug: string) => labels.tag(`color-${slug}`, colorLabel(slug));
   if (options.length === 0) return null;
   return (
     <div className="flex flex-wrap gap-2">
@@ -51,7 +56,10 @@ export function ColorSwatchGrid({ options, selected, onToggle }: ColorSwatchGrid
             key={opt.slug}
             active={selected.includes(opt.slug)}
             onClick={() => onToggle(opt.slug)}
-            aria-label={`Color ${colorLabel(opt.slug)} (${opt.count.toLocaleString()} items)`}
+            aria-label={t('marketplace.facets.colorOption', 'Color {{name}} ({{n}})', {
+              name: nameOf(opt.slug),
+              n: opt.count.toLocaleString(),
+            })}
             label={
               <>
                 {swatch && (
@@ -60,7 +68,7 @@ export function ColorSwatchGrid({ options, selected, onToggle }: ColorSwatchGrid
                     className={`h-3 w-3 shrink-0 rounded-full ring-1 ring-border-hairline ${swatch}`}
                   />
                 )}
-                {colorLabel(opt.slug)}
+                {nameOf(opt.slug)}
               </>
             }
           />
