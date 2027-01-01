@@ -202,7 +202,8 @@
       "searchPlaceholder": "Rechercher par titre ou résumé",
       "jumpToGroup": "Aller à un sujet",
       "groupCount_one": "{{count}} article",
-      "groupCount_other": "{{count}} articles"
+      "groupCount_other": "{{count}} articles",
+      "introduction": "Parcours les articles par sujet ou cherche un thème précis."
     },
     "searchAll": "Rechercher dans les ressources",
     "browseSections": "Parcourir les sections",
@@ -273,12 +274,24 @@
       "readNext": "À lire ensuite",
       "allTopics": "Voir tous les sujets",
       "history": {
-        "stonewall": "Émeutes de Stonewall"
+        "stonewall": "Émeutes de Stonewall",
+        "timeline": "Voir la chronologie"
+      },
+      "explore": "Parcourir par sujet",
+      "exploreSection": "Parcourir cette section",
+      "keepExploring": "Continuer la visite",
+      "days": {
+        "calendar": "Voir le calendrier"
+      },
+      "personalities": {
+        "introduction": "Rencontre les personnes qui façonnent la vie queer : leur travail, leurs récits et leur place dans l’histoire.",
+        "browse": "Voir l’annuaire"
       }
     },
     "readingLinks": "Guides et ressources liés",
     "categoryNavigation": "Navigation par catégorie",
-    "overviewPhotoAlt": "Des personnes assises ensemble dans une pièce bordée d’étagères de livres"
+    "overviewPhotoAlt": "Des personnes assises ensemble dans une pièce bordée d’étagères de livres",
+    "exploreSections": "Voir les sections"
   },
   "eventTypes": {
     "party": "Soirée",
@@ -2027,7 +2040,9 @@
       "review": "Choisis de rejoindre ou non un voyage. Ouvrir cette page n’accepte aucune invitation."
     },
     "localContext": {
-      "explore": "Voir le quartier"
+      "explore": "Voir le quartier",
+      "personalitiesTitle": "Personnalités de ta destination",
+      "villagesTitle": "Quartiers queer"
     },
     "split": {
       "title": "Équilibrer les comptes",
@@ -2143,7 +2158,23 @@
       "empty": "Aucune actualité récente pour ces destinations.",
       "heading": "Actualités récentes de tes destinations"
     },
-    "backToPlanner": "Retour à l’itinéraire"
+    "backToPlanner": "Retour à l’itinéraire",
+    "ai": {
+      "errorTitle": "L’assistant a échoué",
+      "applied": "Itinéraire appliqué",
+      "applyFailedTitle": "Échec de l’application",
+      "conciergeTitle": "Assistant IA",
+      "conciergeHint": "Pose toutes tes questions sur ce voyage. L’assistant se souvient de la conversation et peut proposer des lieux à ajouter en un clic.",
+      "startHint": "Essaie : « 5 jours de Lisbonne queer pour moins de 1500 €, plus de vie nocturne que de journée, au moins une option sans alcool ».",
+      "draftTitle": "Itinéraire proposé",
+      "draftCount_one": "{{count}} lieu",
+      "draftCount_other": "{{count}} lieux",
+      "outsideDates": "hors des dates",
+      "apply": "Ajouter au voyage",
+      "thinking": "L’assistant réfléchit…",
+      "inputPlaceholder": "Interroge l’assistant sur ce voyage…",
+      "send": "Envoyer"
+    }
   },
   "auth": {
     "welcome": "Bienvenue !",
@@ -5633,7 +5664,16 @@
       "backToSearch": "Retour à la recherche",
       "roleOrganizer": "Organisation d’événements",
       "roleCommunity": "Communauté",
-      "roleVenue": "Lieu physique"
+      "roleVenue": "Lieu physique",
+      "forYou": "Pour toi",
+      "signInForPicks": "Connecte-toi pour voir des suggestions pour toi.",
+      "nearSavedClose": "À moins de 1 km de tes lieux enregistrés",
+      "nearSaved": "≈ {{km}} km de tes lieux enregistrés",
+      "matchesInterest": "Correspond à ton intérêt : {{tag}}",
+      "sellerContactLink": "Contact et informations du vendeur",
+      "roleSupport": "Organisation de soutien",
+      "roleAdvocacy": "Association militante",
+      "soleVenueReason": "Adresse, infos pratiques et avis"
     },
     "professions": {
       "notFound": "Profession introuvable",
@@ -7092,7 +7132,8 @@
         "postalCodes": "Codes postaux",
         "costOfLiving": "Coût de la vie",
         "universities": "Universités",
-        "sisterCities": "Villes jumelées"
+        "sisterCities": "Villes jumelées",
+        "introductionSources": "Sources de l’introduction"
       },
       "travel": {
         "gettingAround": "Se déplacer",
@@ -7203,7 +7244,8 @@
       "hint": {
         "one": "Choisis une deuxième ville à comparer.",
         "zero": "Choisis deux villes pour les comparer côte à côte."
-      }
+      },
+      "lede": "Deux destinations côte à côte : score d’égalité, climat, langue, monnaie, aéroport. Choisis bien ton prochain voyage."
     },
     "opening": {
       "visit": "Idées pour ta visite",
@@ -8212,6 +8254,26 @@
       "messageName": "Écrire à {{name}}",
       "message": "Message",
       "allFriends": "Tous les amis"
+    },
+    "similar": {
+      "title": "Membres avec des points communs",
+      "reasonsLabel": "En commun",
+      "error": "Impossible de charger les membres pour le moment.",
+      "empty": "Pas encore de membres avec des points communs.",
+      "addInterests": "Ajoute tes centres d’intérêt et tes langues",
+      "reason": {
+        "homeCity": "Vivent à {{city}}",
+        "friends_one": "{{count}} ami·e en commun",
+        "friends_other": "{{count}} ami·es en commun",
+        "groups_one": "{{count}} groupe en commun",
+        "groups_other": "{{count}} groupes en commun",
+        "events_one": "{{count}} événement en commun",
+        "events_other": "{{count}} événements en commun",
+        "trips_one": "{{count}} destination en commun",
+        "trips_other": "{{count}} destinations en commun",
+        "places_one": "{{count}} lieu en commun",
+        "places_other": "{{count}} lieux en commun"
+      }
     }
   },
   "hub": {
@@ -8605,7 +8667,8 @@
       "lede": "Des guides comparatifs, des listes choisies à la main et des quêtes communautaires. Écrits par des rédacteurs, sans remplissage.",
       "metaDescription": "Des guides écrits par la rédaction, des listes choisies à la main et des quêtes communautaires sur les lieux, les événements et le shopping LGBTQ+.",
       "empty": "Pas encore de guides.",
-      "emptyHint": "De nouveaux guides paraissent régulièrement. Reviens bientôt."
+      "emptyHint": "De nouveaux guides paraissent régulièrement. Reviens bientôt.",
+      "opening": "Trouve des lieux qui valent l’arrêt, des idées pour ton prochain voyage et des choses à faire ensemble."
     },
     "format": {
       "guide": "Guide",
@@ -10186,7 +10249,8 @@
         "email": "Indiquez une adresse e-mail valide.",
         "emailForOperator": "Ajoutez un e-mail pour que nous puissions vous joindre."
       }
-    }
+    },
+    "relevanceReason": "En quoi ce lieu ou cette organisation compte-t-il pour la communauté LGBTQ+ ? Donne un exemple concret ou une source."
   },
   "contribute": {
     "trigger": "Contribuer à Queer Guide",
@@ -11922,7 +11986,12 @@
       "count_one": "{{count}} date",
       "count_other": "{{count}} dates",
       "months": "Aller à un mois",
-      "regionalNote": "Certaines dates varient selon les pays. Le calendrier indique chaque date régionale ; ouvre une journée pour voir ses prochaines dates, son histoire et les événements liés."
+      "regionalNote": "Certaines dates varient selon les pays. Le calendrier indique chaque date régionale ; ouvre une journée pour voir ses prochaines dates, son histoire et les événements liés.",
+      "visibility": "Visibilité et communauté",
+      "metaDescription": "Journées et mois de visibilité LGBTQ+ : leur sens, leur histoire, les dates régionales et les façons de participer.",
+      "intro": "Des jours pour être visibles, des jours pour se souvenir et des moments pour être solidaires. Lis le sens de chacun, son origine et la façon dont les communautés le marquent aujourd’hui.",
+      "explore": "Plus sur la vie queer",
+      "exploreHint": "Lis les histoires derrière les dates, trouve un événement de la communauté ou partage le tien."
     },
     "guide": {
       "sections": "Sur cette page",
@@ -11938,8 +12007,14 @@
       "organizations": "Associations communautaires",
       "calendar": "Calendrier des journées",
       "sources": "Sources et lectures complémentaires",
-      "browseEvents": "Voir les événements liés"
-    }
+      "browseEvents": "Voir les événements liés",
+      "noBackground": "Pour en savoir plus sur cette journée, consulte les liens vers l’histoire et la communauté.",
+      "explore": "Voir les liens"
+    },
+    "gatedOnly_one": "Connecte-toi pour voir {{count}} événement.",
+    "gatedOnly_other": "Connecte-toi pour voir {{count}} événements.",
+    "gated_one": "Connecte-toi pour voir {{count}} événement de plus.",
+    "gated_other": "Connecte-toi pour voir {{count}} événements de plus."
   },
   "score": {
     "levelUp": {
@@ -12065,5 +12140,55 @@
   },
   "news": {
     "podcastEpisode": "Épisode de podcast"
+  },
+  "docs": {
+    "upload": {
+      "title": "Ajouter un document",
+      "unsupportedTitle": "Type de fichier non pris en charge",
+      "unsupportedDescription": "Formats acceptés : PDF, JPG, PNG, HEIC ou WebP.",
+      "tooLargeTitle": "Fichier trop volumineux",
+      "tooLargeDescription": "25 Mo maximum par document.",
+      "extractEmpty": "Impossible de lire ce document",
+      "extractEmptyHint": "Essaie une photo plus nette ou remplis les champs toi-même.",
+      "extractApplied": "Champs remplis automatiquement",
+      "extractAppliedHint": "Vérifie avant d’enregistrer.",
+      "extractFailed": "Échec du remplissage automatique",
+      "success": "Document enregistré",
+      "failedTitle": "Échec de l’envoi",
+      "titleLabel": "Titre",
+      "cancel": "Annuler",
+      "uploading": "Envoi en cours…",
+      "replace": "Remplacer le fichier",
+      "pick": "Choisir un fichier",
+      "autoFill": "Remplir depuis la photo",
+      "autoFilling": "Lecture…",
+      "typeLabel": "Type de document",
+      "expiryLabel": "Date d’expiration (facultatif)",
+      "notesLabel": "Notes (facultatif)",
+      "save": "Enregistrer le document"
+    },
+    "download": {
+      "failedTitle": "Impossible d’ouvrir le document",
+      "failedDescription": "Le lien a expiré ou le fichier est introuvable. Envoie-le à nouveau."
+    },
+    "delete": {
+      "title": "Supprimer le document ?",
+      "confirm": "Le fichier et ses informations seront supprimés. C’est irréversible.",
+      "success": "Document supprimé",
+      "failedTitle": "Échec de la suppression",
+      "cancel": "Annuler",
+      "deleting": "Suppression…",
+      "confirmCta": "Supprimer"
+    },
+    "list": {
+      "personalTitle": "Documents personnels",
+      "tripTitle": "Documents du voyage",
+      "add": "Ajouter un document",
+      "emptyPersonalTitle": "Pas encore de documents personnels",
+      "emptyTripTitle": "Pas encore de documents du voyage",
+      "uploaded": "Envoyé :",
+      "open": "Ouvrir",
+      "delete": "Supprimer"
+    }
   }
 }

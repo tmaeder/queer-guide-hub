@@ -393,7 +393,7 @@ export default function Personalities() {
             photo={KNOWLEDGE_SECTION_PHOTOS.personalities}
             primary={{
               to: '#people-directory',
-              label: t('knowledge.editorial.personalities.browse', 'Explore the directory'),
+              label: t('knowledge.editorial.personalities.browse', 'Browse the directory'),
             }}
             secondary={{
               to: '#all-topics',
@@ -411,7 +411,7 @@ export default function Personalities() {
             },
             {
               to: '#people-directory',
-              label: t('knowledge.editorial.personalities.browse', 'Explore the directory'),
+              label: t('knowledge.editorial.personalities.browse', 'Browse the directory'),
             },
             { to: '#all-topics', label: t('knowledge.editorial.allTopics', 'Browse all topics') },
           ]}

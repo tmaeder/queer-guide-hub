@@ -202,7 +202,8 @@
       "searchPlaceholder": "按标题或摘要搜索",
       "jumpToGroup": "跳转到主题",
       "groupCount_one": "{{count}} 篇文章",
-      "groupCount_other": "{{count}} 篇文章"
+      "groupCount_other": "{{count}} 篇文章",
+      "introduction": "按主题浏览文章，或搜索特定话题。"
     },
     "searchAll": "搜索知识",
     "browseSections": "浏览知识版块",
@@ -273,12 +274,24 @@
       "readNext": "接下来阅读",
       "allTopics": "浏览所有主题",
       "history": {
-        "stonewall": "石墙暴动"
+        "stonewall": "石墙暴动",
+        "timeline": "查看时间线"
+      },
+      "explore": "按主题浏览",
+      "exploreSection": "浏览本板块",
+      "keepExploring": "继续浏览",
+      "days": {
+        "calendar": "查看日历"
+      },
+      "personalities": {
+        "introduction": "认识塑造酷儿生活的人：他们的工作、故事和历史地位。",
+        "browse": "浏览名录"
       }
     },
     "readingLinks": "相关指南与资源",
     "categoryNavigation": "分类导航",
-    "overviewPhotoAlt": "人们一起坐在摆满书架的房间里"
+    "overviewPhotoAlt": "人们一起坐在摆满书架的房间里",
+    "exploreSections": "浏览各板块"
   },
   "eventTypes": {
     "party": "派对",
@@ -2023,7 +2036,9 @@
       "review": "选择是否加入行程。打开此页面不会接受邀请。"
     },
     "localContext": {
-      "explore": "查看街区"
+      "explore": "查看街区",
+      "personalitiesTitle": "目的地的知名人物",
+      "villagesTitle": "酷儿街区"
     },
     "split": {
       "title": "结算",
@@ -2139,7 +2154,23 @@
       "empty": "这些目的地暂无近期新闻。",
       "heading": "您目的地的近期新闻"
     },
-    "backToPlanner": "返回行程"
+    "backToPlanner": "返回行程",
+    "ai": {
+      "errorTitle": "助手出错",
+      "applied": "行程已应用",
+      "applyFailedTitle": "应用失败",
+      "conciergeTitle": "AI 助手",
+      "conciergeHint": "可以询问关于这次旅行的任何问题。助手会记住对话，并可推荐一键添加的地点。",
+      "startHint": "试试：“1500 欧元以内的里斯本酷儿 5 日游，夜生活多于白天活动，至少一个无酒精选项”。",
+      "draftTitle": "建议行程",
+      "draftCount_one": "{{count}} 个地点",
+      "draftCount_other": "{{count}} 个地点",
+      "outsideDates": "超出日期范围",
+      "apply": "应用到行程",
+      "thinking": "助手正在思考…",
+      "inputPlaceholder": "向助手询问这次旅行…",
+      "send": "发送"
+    }
   },
   "auth": {
     "welcome": "欢迎！",
@@ -5629,7 +5660,16 @@
       "backToSearch": "返回搜索",
       "roleOrganizer": "主办方",
       "roleCommunity": "社群",
-      "roleVenue": "实体场所"
+      "roleVenue": "实体场所",
+      "forYou": "为你推荐",
+      "signInForPicks": "登录后可查看为你推荐的内容。",
+      "nearSavedClose": "距你收藏的地点不到 1 公里",
+      "nearSaved": "距你收藏的地点约 {{km}} 公里",
+      "matchesInterest": "符合你的兴趣：{{tag}}",
+      "sellerContactLink": "卖家联系方式和信息",
+      "roleSupport": "支持组织",
+      "roleAdvocacy": "倡导团体",
+      "soleVenueReason": "地址、到访信息和评价"
     },
     "professions": {
       "notFound": "未找到该职业",
@@ -7088,7 +7128,8 @@
         "postalCodes": "邮政编码",
         "costOfLiving": "生活成本",
         "universities": "大学",
-        "sisterCities": "友好城市"
+        "sisterCities": "友好城市",
+        "introductionSources": "简介来源"
       },
       "travel": {
         "gettingAround": "市内交通",
@@ -7199,7 +7240,8 @@
       "hint": {
         "one": "请选择第二个城市进行比较。",
         "zero": "选择两个城市进行并排比较。"
-      }
+      },
+      "lede": "并排比较两个目的地：平等指数、气候、语言、货币和机场，选好下一次旅行。"
     },
     "opening": {
       "visit": "行程灵感",
@@ -8208,6 +8250,26 @@
       "messageName": "给 {{name}} 发消息",
       "message": "消息",
       "allFriends": "所有好友"
+    },
+    "similar": {
+      "title": "有共同点的成员",
+      "reasonsLabel": "共同点",
+      "error": "暂时无法加载成员。",
+      "empty": "还没有有共同点的成员。",
+      "addInterests": "添加你的兴趣和语言",
+      "reason": {
+        "homeCity": "都住在{{city}}",
+        "friends_one": "{{count}} 位共同好友",
+        "friends_other": "{{count}} 位共同好友",
+        "groups_one": "{{count}} 个共同群组",
+        "groups_other": "{{count}} 个共同群组",
+        "events_one": "{{count}} 个共同活动",
+        "events_other": "{{count}} 个共同活动",
+        "trips_one": "{{count}} 个共同目的地",
+        "trips_other": "{{count}} 个共同目的地",
+        "places_one": "{{count}} 个共同地点",
+        "places_other": "{{count}} 个共同地点"
+      }
     }
   },
   "hub": {
@@ -8601,7 +8663,8 @@
       "lede": "以比较为本的指南、人工挑选的清单，以及社群任务。由编辑撰写，不注水。",
       "metaDescription": "由编辑撰写的指南、人工挑选的清单与社群任务，涵盖 LGBTQ+ 场所、活动与购物。",
       "empty": "暂无指南。",
-      "emptyHint": "我们会定期发布新指南。请过段时间再来看看。"
+      "emptyHint": "我们会定期发布新指南。请过段时间再来看看。",
+      "opening": "寻找值得停留的地方、下次旅行的灵感和可以一起做的事。"
     },
     "format": {
       "guide": "指南",
@@ -10182,7 +10245,8 @@
         "email": "请填写有效的邮箱地址。",
         "emailForOperator": "请填写邮箱以便我们联系您。"
       }
-    }
+    },
+    "relevanceReason": "这个地点或组织与 LGBTQ+ 社群有何关联？请提供具体例子或来源。"
   },
   "contribute": {
     "trigger": "为 Queer Guide 贡献内容",
@@ -11918,7 +11982,12 @@
       "count_one": "{{count}} 个纪念日",
       "count_other": "{{count}} 个纪念日",
       "months": "跳转到月份",
-      "regionalNote": "部分日期因国家而异。日历会显示各地区的日期；打开某个纪念日可查看接下来的日期、历史和相关活动。"
+      "regionalNote": "部分日期因国家而异。日历会显示各地区的日期；打开某个纪念日可查看接下来的日期、历史和相关活动。",
+      "visibility": "可见度与社群",
+      "metaDescription": "LGBTQ+ 纪念日和纪念月：含义、历史、各地日期和参与方式。",
+      "intro": "让人看见的日子、纪念的日子，以及并肩站在一起的时刻。了解每个日子的含义、起源，以及社群如今如何纪念。",
+      "explore": "更多酷儿生活",
+      "exploreHint": "阅读日期背后的故事，寻找社群活动，或分享你组织的活动。"
     },
     "guide": {
       "sections": "本页内容",
@@ -11934,8 +12003,14 @@
       "organizations": "社群组织",
       "calendar": "主题日日历",
       "sources": "来源与延伸阅读",
-      "browseEvents": "浏览相关活动"
-    }
+      "browseEvents": "浏览相关活动",
+      "noBackground": "想进一步了解这个纪念日，请查看链接中的历史和社群资料。",
+      "explore": "查看关联内容"
+    },
+    "gatedOnly_one": "登录后可查看 {{count}} 个活动。",
+    "gatedOnly_other": "登录后可查看 {{count}} 个活动。",
+    "gated_one": "登录后可再查看 {{count}} 个活动。",
+    "gated_other": "登录后可再查看 {{count}} 个活动。"
   },
   "score": {
     "levelUp": {
@@ -12061,5 +12136,55 @@
   },
   "news": {
     "podcastEpisode": "播客单集"
+  },
+  "docs": {
+    "upload": {
+      "title": "添加文件",
+      "unsupportedTitle": "不支持的文件类型",
+      "unsupportedDescription": "仅支持上传 PDF、JPG、PNG、HEIC 或 WebP。",
+      "tooLargeTitle": "文件过大",
+      "tooLargeDescription": "每个文件最大 25 MB。",
+      "extractEmpty": "无法读取此文件",
+      "extractEmptyHint": "请换一张更清晰的照片，或手动填写。",
+      "extractApplied": "已自动填写",
+      "extractAppliedHint": "保存前请检查。",
+      "extractFailed": "自动填写失败",
+      "success": "文件已保存",
+      "failedTitle": "上传失败",
+      "titleLabel": "标题",
+      "cancel": "取消",
+      "uploading": "正在上传…",
+      "replace": "替换文件",
+      "pick": "选择文件",
+      "autoFill": "根据照片自动填写",
+      "autoFilling": "正在读取…",
+      "typeLabel": "文件类型",
+      "expiryLabel": "到期日（可选）",
+      "notesLabel": "备注（可选）",
+      "save": "保存文件"
+    },
+    "download": {
+      "failedTitle": "无法打开文件",
+      "failedDescription": "链接已过期或文件丢失，请重新上传。"
+    },
+    "delete": {
+      "title": "删除此文件？",
+      "confirm": "文件及其信息都会被删除，无法撤销。",
+      "success": "文件已删除",
+      "failedTitle": "删除失败",
+      "cancel": "取消",
+      "deleting": "正在删除…",
+      "confirmCta": "删除"
+    },
+    "list": {
+      "personalTitle": "个人文件",
+      "tripTitle": "旅行文件",
+      "add": "添加文件",
+      "emptyPersonalTitle": "还没有个人文件",
+      "emptyTripTitle": "还没有旅行文件",
+      "uploaded": "上传于",
+      "open": "打开",
+      "delete": "删除"
+    }
   }
 }
