@@ -139,92 +139,93 @@ export default function PlaceDetail() {
   const gone = profile?.closure_status === 'demolished' || profile?.closure_status === 'relocated';
   const otherLandmarks = (cityLandmarks ?? []).filter((l) => l.id !== place?.id).slice(0, 6);
 
+  const hasPhoto = Boolean(place?.image_url);
+
   const hero = place ? (
-    <header className="flex flex-col gap-4">
-      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-2xs uppercase tracking-wide text-muted-foreground">
-        <LandmarkKindIcon kind={kind} className="h-4 w-4" />
-        <span>{kindLabel}</span>
-        {(villageCrumb || cityCrumb) && (
-          <>
-            <span aria-hidden="true">·</span>
-            {[villageCrumb, cityCrumb]
-              .filter((c): c is NonNullable<typeof c> => Boolean(c))
-              .map((c, i) => (
-                <span key={c.id}>
-                  {i > 0 && ', '}
-                  <LocalizedLink to={CRUMB_HREF[c.type](c.slug!)} className="underline-offset-4">
-                    {c.name}
-                  </LocalizedLink>
-                </span>
-              ))}
-          </>
+    <header
+      className={
+        hasPhoto
+          ? 'grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center'
+          : 'flex flex-col'
+      }
+    >
+      <div className="flex min-w-0 flex-col gap-4">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-2xs uppercase tracking-wide text-muted-foreground">
+          <LandmarkKindIcon kind={kind} className="h-4 w-4" />
+          <span>{kindLabel}</span>
+          {(villageCrumb || cityCrumb) && (
+            <>
+              <span aria-hidden="true">·</span>
+              {[villageCrumb, cityCrumb]
+                .filter((c): c is NonNullable<typeof c> => Boolean(c))
+                .map((c, i) => (
+                  <span key={c.id}>
+                    {i > 0 && ', '}
+                    <LocalizedLink to={CRUMB_HREF[c.type](c.slug!)} className="underline-offset-4">
+                      {c.name}
+                    </LocalizedLink>
+                  </span>
+                ))}
+            </>
+          )}
+        </p>
+        <div className="flex flex-wrap items-start gap-4">
+          <h1 className="min-w-0 flex-1 break-words font-display text-headline leading-tight md:text-display">
+            {place.name}
+          </h1>
+          {/* No currentData: this page loads only the fields it renders,
+              so the edit sheet loads the full record itself. */}
+          <AdminEditButton
+            contentType="landmarks"
+            contentId={place.id}
+            contentName={place.name}
+            onSaved={() => window.location.reload()}
+            exportable
+          />
+        </div>
+        {place.description && (
+          <p className="max-w-reading text-body-lg leading-relaxed">{place.description}</p>
         )}
-      </p>
-      <div className="flex flex-wrap items-start gap-4">
-        <h1 className="min-w-0 flex-1 break-words font-display text-headline leading-tight md:text-display">
-          {place.name}
-        </h1>
-        {/* No currentData: this page loads only the fields it renders,
-            so the edit sheet loads the full record itself. */}
-        <AdminEditButton
-          contentType="landmarks"
-          contentId={place.id}
-          contentName={place.name}
-          onSaved={() => window.location.reload()}
-          exportable
-        />
+        {people && people.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <p className="text-2xs uppercase tracking-wide text-muted-foreground">
+              {t('geo.place.remembers', 'Remembers')}
+            </p>
+            <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+              {people.map((p) => (
+                <li key={p.id}>
+                  <LocalizedLink
+                    to={`/personalities/${p.slug}`}
+                    className="inline-flex min-h-11 items-center rounded-element bg-card px-4 font-bold no-underline shadow-soft hover:bg-accent"
+                  >
+                    {p.name}
+                  </LocalizedLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
-      {place.description && (
-        <p className="max-w-reading text-body-lg leading-relaxed">{place.description}</p>
-      )}
-      {people && people.length > 0 && (
-        <p className="text-15">
-          <span className="text-muted-foreground">{t('geo.place.remembers', 'Remembers')}: </span>
-          {people.map((p, i) => (
-            <span key={p.id}>
-              {i > 0 && ', '}
-              <LocalizedLink to={`/personalities/${p.slug}`} className="font-bold">
-                {p.name}
-              </LocalizedLink>
-            </span>
-          ))}
-        </p>
-      )}
-      {profile?.address && (
-        <p className="flex items-start gap-2 text-15 text-muted-foreground">
-          <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          {profile.address}
-        </p>
-      )}
-      {(opened || closed) && (
-        <dl className="flex flex-wrap gap-x-8 gap-y-2 text-15">
-          {opened && (
-            <div>
-              <dt className="text-2xs uppercase tracking-wide text-muted-foreground">
-                {t('geo.place.opened', 'Unveiled')}
-              </dt>
-              <dd className="font-bold">{opened}</dd>
-            </div>
-          )}
-          {closed && (
-            <div>
-              <dt className="text-2xs uppercase tracking-wide text-muted-foreground">
-                {gone ? t('geo.place.removed', 'Removed') : t('geo.place.closed', 'Closed')}
-              </dt>
-              <dd className="font-bold">{closed}</dd>
-            </div>
-          )}
-        </dl>
-      )}
       {/* Same frame and credit as city and village pages: a Commons photo
           without its licence line is a licence breach. */}
-      <DestinationPhoto src={place.image_url} name={place.name} metadata={place.image_metadata} />
+      {hasPhoto && (
+        <DestinationPhoto src={place.image_url} name={place.name} metadata={place.image_metadata} />
+      )}
     </header>
   ) : null;
 
-  const visiting =
-    place && (profile?.website || profile?.accessibility_notes || located) ? (
-      <section aria-labelledby="place-visiting" className="flex flex-col gap-4">
+  const hasFacts = Boolean(
+    opened || closed || profile?.address || profile?.website || profile?.accessibility_notes,
+  );
+
+  // The practical facts sit beside the story: when it was put up, where it
+  // is, how to get there. One card, so the main column can be read on its own.
+  const facts =
+    place && (hasFacts || located) ? (
+      <section
+        aria-labelledby="place-visiting"
+        className="flex flex-col gap-4 rounded-container bg-card p-6 shadow-soft"
+      >
         <h2 id="place-visiting" className="text-title font-bold">
           {t('geo.place.visiting', 'Visiting')}
         </h2>
@@ -236,34 +237,63 @@ export default function PlaceDetail() {
             )}
           </p>
         )}
-        <dl className="flex flex-col gap-4">
-          {profile?.website && (
-            <div className="flex items-start gap-2">
-              <ExternalLink className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              <div className="min-w-0">
-                <dt className="text-2xs uppercase tracking-wide text-muted-foreground">
-                  {t('geo.place.website', 'Website')}
-                </dt>
-                <dd className="break-words text-15">
-                  <a href={profile.website} target="_blank" rel="noopener noreferrer">
-                    {profile.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}
-                  </a>
-                </dd>
-              </div>
-            </div>
-          )}
-          {profile?.accessibility_notes && (
-            <div className="flex items-start gap-2">
-              <Accessibility className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        {hasFacts && (
+          <dl className="flex flex-col gap-4">
+            {opened && (
               <div>
                 <dt className="text-2xs uppercase tracking-wide text-muted-foreground">
-                  {t('geo.place.accessibility', 'Accessibility')}
+                  {t('geo.place.opened', 'Unveiled')}
                 </dt>
-                <dd className="text-15">{profile.accessibility_notes}</dd>
+                <dd className="text-15 font-bold">{opened}</dd>
               </div>
-            </div>
-          )}
-        </dl>
+            )}
+            {closed && (
+              <div>
+                <dt className="text-2xs uppercase tracking-wide text-muted-foreground">
+                  {gone ? t('geo.place.removed', 'Removed') : t('geo.place.closed', 'Closed')}
+                </dt>
+                <dd className="text-15 font-bold">{closed}</dd>
+              </div>
+            )}
+            {profile?.address && (
+              <div className="flex items-start gap-2">
+                <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <div className="min-w-0">
+                  <dt className="text-2xs uppercase tracking-wide text-muted-foreground">
+                    {t('geo.place.address', 'Address')}
+                  </dt>
+                  <dd className="text-15">{profile.address}</dd>
+                </div>
+              </div>
+            )}
+            {profile?.website && (
+              <div className="flex items-start gap-2">
+                <ExternalLink className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <div className="min-w-0">
+                  <dt className="text-2xs uppercase tracking-wide text-muted-foreground">
+                    {t('geo.place.website', 'Website')}
+                  </dt>
+                  <dd className="break-words text-15">
+                    <a href={profile.website} target="_blank" rel="noopener noreferrer">
+                      {profile.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                    </a>
+                  </dd>
+                </div>
+              </div>
+            )}
+            {profile?.accessibility_notes && (
+              <div className="flex items-start gap-2">
+                <Accessibility className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <div>
+                  <dt className="text-2xs uppercase tracking-wide text-muted-foreground">
+                    {t('geo.place.accessibility', 'Accessibility')}
+                  </dt>
+                  <dd className="text-15">{profile.accessibility_notes}</dd>
+                </div>
+              </div>
+            )}
+          </dl>
+        )}
         {/* EntityMap, not MapShell: the command bar is positioned for a
             full-bleed canvas and overflows a detail column. */}
         {located && lat != null && lng != null && (
@@ -271,7 +301,7 @@ export default function PlaceDetail() {
             <EntityMap
               center={[lng, lat]}
               zoom={16}
-              height={280}
+              height={240}
               markers={[
                 {
                   id: place.id,
@@ -395,10 +425,9 @@ export default function PlaceDetail() {
     ) : null;
 
   const body =
-    incomplete || visiting || nearbySection ? (
-      <div className="flex max-w-reading flex-col gap-12">
+    incomplete || nearbySection ? (
+      <div className="flex flex-col gap-12">
         {incomplete}
-        {visiting}
         {nearbySection}
       </div>
     ) : null;
@@ -409,6 +438,7 @@ export default function PlaceDetail() {
       error={error as Error | null}
       breadcrumbs={breadcrumbs}
       hero={hero}
+      sidebar={facts}
       tabs={
         body ? [{ id: 'overview', label: t('geo.place.overview', 'Overview'), content: body }] : []
       }
