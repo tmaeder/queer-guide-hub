@@ -196,7 +196,15 @@ describe('CMSEditorLayout', () => {
   it('opens a linked venue through its organisation', () => {
     editorInputs.mockClear();
     venueRecord.data = { organisationId: 'org-1' };
-    render(<CMSEditorLayout contentType="venues" itemId="venue-1" onClose={vi.fn()} />);
+    const { container } = render(
+      <CMSEditorLayout contentType="venues" itemId="venue-1" onClose={vi.fn()} />,
+    );
+    expect(container.querySelector('.transit-marker')).toHaveClass('bg-track-pink');
+    expect(screen.getByRole('tablist')).toHaveClass('flex-wrap', 'h-auto');
+    expect(screen.getByRole('link', { name: 'CRM relationship' })).toHaveAttribute(
+      'href',
+      '/admin/postfach?view=crm&org=org-1',
+    );
     expect(editorInputs).toHaveBeenCalledWith(
       expect.objectContaining({ contentType: 'organizations', itemId: 'org-1' }),
     );

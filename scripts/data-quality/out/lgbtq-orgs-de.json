@@ -1,0 +1,6256 @@
+{
+  "generatedAt": "2027-01-01T15:52:25.049Z",
+  "roots": [
+    "Kategorie:LGBT-Organisation"
+  ],
+  "maxDepth": 5,
+  "categoriesVisited": 11,
+  "distinctArticles": 180,
+  "rootCounts": {
+    "Kategorie:LGBT-Organisation": 180
+  },
+  "records": [
+    {
+      "title": "Al-Fatiha (Organisation)",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q379246",
+      "wikidataLabel": "Al-Fatiha Foundation",
+      "enwikiTitle": "Al-Fatiha Foundation",
+      "p31": [
+        "Q163740",
+        "Q6458277",
+        "Q110706912"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ rights organization",
+        "Islamic organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.al-fatiha.org/"
+      ],
+      "p571": [
+        "+1997-11-00T00:00:00Z"
+      ],
+      "p576": [
+        "+2011-00-00T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "AlQaws",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q44369458",
+      "wikidataLabel": "Al-Qaws",
+      "enwikiTitle": "Al Qaws",
+      "p31": [
+        "Q6458277",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q801",
+        "Q219060"
+      ],
+      "p17Labels": [
+        "Israel",
+        "Palestine"
+      ],
+      "p856": [
+        "http://alqaws.org"
+      ],
+      "p571": [
+        "+2007-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Bund für Menschenrecht",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q95149025",
+      "wikidataLabel": "Bund für Menschenrecht",
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1920-01-01T00:00:00Z"
+      ],
+      "p576": [
+        "+1936-01-06T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Cinemien",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q102426035",
+      "wikidataLabel": "Cinemien",
+      "enwikiTitle": null,
+      "p31": [
+        "Q368290"
+      ],
+      "p31Labels": [
+        "film distributor"
+      ],
+      "p17": [
+        "Q55",
+        "Q32",
+        "Q183",
+        "Q40",
+        "Q39",
+        "Q801",
+        "Q29",
+        "Q34",
+        "Q347"
+      ],
+      "p17Labels": [
+        "Netherlands",
+        "Luxembourg",
+        "Germany",
+        "Austria",
+        "Switzerland",
+        "Israel",
+        "Spain",
+        "Sweden",
+        "Liechtenstein"
+      ],
+      "p856": [
+        "https://cinemien.nl/"
+      ],
+      "p571": [
+        "+1974-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Damenclub Amicitia",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q133467515",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+1931-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "De Kringen",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2792284",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Dykes on Bikes",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q5318684",
+      "wikidataLabel": "Dykes on Bikes",
+      "enwikiTitle": "Dykes on Bikes",
+      "p31": [
+        "Q84433816",
+        "Q182391"
+      ],
+      "p31Labels": [
+        "lesbian organization",
+        "motorcycle club"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://dykesonbikes.org/"
+      ],
+      "p571": [
+        "+1976-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Global Network of Rainbow Catholics",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q56150540",
+      "wikidataLabel": "Global Network of Rainbow Catholics",
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740"
+      ],
+      "p31Labels": [
+        "nonprofit organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://rainbowcatholics.org/"
+      ],
+      "p571": [
+        "+2014-10-03T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "IHLIA LGBTI Heritage",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation",
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1417841",
+      "wikidataLabel": "IHLIA LGBTI Heritage",
+      "enwikiTitle": "IHLIA LGBTI Heritage",
+      "p31": [
+        "Q61710689"
+      ],
+      "p31Labels": [
+        "LGBT archive"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [
+        "http://www.ihlia.nl",
+        "https://ihlia.nl/en/"
+      ],
+      "p571": [
+        "+1999-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "InterPride",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q909213",
+      "wikidataLabel": "InterPride",
+      "enwikiTitle": "InterPride",
+      "p31": [
+        "Q163740",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://interpride.org/"
+      ],
+      "p571": [
+        "+1982-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Labrisz Leszbikus Egyesület",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q373972",
+      "wikidataLabel": "Labrisz Lesbian Association",
+      "enwikiTitle": "Labrisz Lesbian Association",
+      "p31": [
+        "Q48204",
+        "Q84433816",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "voluntary association",
+        "lesbian organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q28"
+      ],
+      "p17Labels": [
+        "Hungary"
+      ],
+      "p856": [
+        "http://labrisz.hu"
+      ],
+      "p571": [
+        "+1999-11-09T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Lederclub",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q20183827",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "PrOut@Work-Foundation",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q96404611",
+      "wikidataLabel": "PrOut@Work Foundation",
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.proutatwork.de/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Queer Museum Vienna",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation",
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität"
+      ],
+      "categoryCountries": [],
+      "qid": "Q127117213",
+      "wikidataLabel": "Queer Museum Vienna",
+      "enwikiTitle": null,
+      "p31": [
+        "Q61710650"
+      ],
+      "p31Labels": [
+        "LGBTQ museum"
+      ],
+      "p17": [
+        "Q40"
+      ],
+      "p17Labels": [
+        "Austria"
+      ],
+      "p856": [
+        "https://www.queermuseumvienna.com/"
+      ],
+      "p571": [
+        "+2020-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Rasan",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q100686893",
+      "wikidataLabel": "Rasan",
+      "enwikiTitle": "Rasan (organization)",
+      "p31": [
+        "Q79913",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "non-governmental organization",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q796"
+      ],
+      "p17Labels": [
+        "Iraq"
+      ],
+      "p856": [
+        "https://www.rasanorg.com"
+      ],
+      "p571": [
+        "+2004-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+2023-05-31T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Schwestern der Perpetuellen Indulgenz",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q510913",
+      "wikidataLabel": "Sisters of Perpetual Indulgence",
+      "enwikiTitle": "Sisters of Perpetual Indulgence",
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://www.thesisters.org/"
+      ],
+      "p571": [
+        "+1979-04-15T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Společnost pro queer paměť",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation",
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität"
+      ],
+      "categoryCountries": [],
+      "qid": "Q40248364",
+      "wikidataLabel": "Společnost pro queer paměť",
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229",
+        "Q61710689"
+      ],
+      "p31Labels": [
+        "organization",
+        "LGBT archive"
+      ],
+      "p17": [
+        "Q213"
+      ],
+      "p17Labels": [
+        "Czech Republic"
+      ],
+      "p856": [
+        "https://www.queerpamet.cz/inpage/s-p-q-p/"
+      ],
+      "p571": [
+        "+2013-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "TQILA",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q34899911",
+      "wikidataLabel": "The Queer Insurrection and Liberation Army",
+      "enwikiTitle": "Queer Insurrection and Liberation Army",
+      "p31": [
+        "Q176799"
+      ],
+      "p31Labels": [
+        "military unit"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+2017-07-24T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Triangle Project",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1673677",
+      "wikidataLabel": "Triangle Project",
+      "enwikiTitle": "Triangle Project",
+      "p31": [
+        "Q6458277",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q258"
+      ],
+      "p17Labels": [
+        "South Africa"
+      ],
+      "p856": [
+        "https://triangle.org.za/"
+      ],
+      "p571": [
+        "+1994-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Australisches Queer-Archiv",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4824386",
+      "wikidataLabel": "Australian Queer Archives",
+      "enwikiTitle": "Australian Queer Archives",
+      "p31": [
+        "Q61710689",
+        "Q64606659",
+        "Q358"
+      ],
+      "p31Labels": [
+        "LGBT archive",
+        "LGBTQ+ organization",
+        "heritage site"
+      ],
+      "p17": [
+        "Q408"
+      ],
+      "p17Labels": [
+        "Australia"
+      ],
+      "p856": [
+        "https://queerarchives.org.au/",
+        "http://alga.org.au/"
+      ],
+      "p571": [
+        "+1978-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "AusZeiten",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität"
+      ],
+      "categoryCountries": [],
+      "qid": "Q28738873",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q7075"
+      ],
+      "p31Labels": [
+        "library"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "http://www.auszeiten-frauenarchiv.de"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Centrum Schwule Geschichte",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q871347",
+      "wikidataLabel": "Centrum Schwule Geschichte",
+      "enwikiTitle": "Centrum Schwule Geschichte",
+      "p31": [
+        "Q64606659",
+        "Q61710689",
+        "Q635801"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization",
+        "LGBT archive",
+        "free archive"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "http://www.csgkoeln.org/"
+      ],
+      "p571": [
+        "+1984-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Centrum Schwule Geschichte e.V.\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "Lesben- und Schwulenbibliothek Düsseldorf",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q105078628",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q7075",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "library",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.lusbd.de/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Forum Queeres Archiv München",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q100743737",
+      "wikidataLabel": "Forum Queeres Archiv München e. V.– LGBTIQ* in History and Culture",
+      "enwikiTitle": "Forum Queeres Archiv München",
+      "p31": [
+        "Q988108",
+        "Q64606659",
+        "Q7075",
+        "Q61710689",
+        "Q2085381"
+      ],
+      "p31Labels": [
+        "club",
+        "LGBTQ+ organization",
+        "library",
+        "LGBT archive",
+        "publishing house"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://forummuenchen.org/"
+      ],
+      "p571": [
+        "+1999-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Forum Queeres Archiv München e.V. – LesBiSchwulTransInter* in Geschichte und Kultur\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "GLBT History Museum",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität"
+      ],
+      "categoryCountries": [],
+      "qid": "Q5513611",
+      "wikidataLabel": "GLBT Historical Society",
+      "enwikiTitle": "GLBT Historical Society",
+      "p31": [
+        "Q163740",
+        "Q61710650",
+        "Q5774403",
+        "Q43229"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ museum",
+        "historical society",
+        "organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://www.glbthistory.org/"
+      ],
+      "p571": [
+        "+1985-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Háttér Gesellschaft und Archiv Budapest",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität"
+      ],
+      "categoryCountries": [],
+      "qid": "Q386492",
+      "wikidataLabel": "Háttér Society",
+      "enwikiTitle": "Háttér Society",
+      "p31": [
+        "Q48204",
+        "Q64606659",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "voluntary association",
+        "LGBTQ+ organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q28"
+      ],
+      "p17Labels": [
+        "Hungary"
+      ],
+      "p856": [
+        "http://www.hatter.hu"
+      ],
+      "p571": [
+        "+1995-03-28T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Institut für Sexualwissenschaft",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität"
+      ],
+      "categoryCountries": [],
+      "qid": "Q73974",
+      "wikidataLabel": "Institut für Sexualwissenschaft",
+      "enwikiTitle": "Institut für Sexualwissenschaft",
+      "p31": [
+        "Q31855",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "research institute",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q41304",
+        "Q183"
+      ],
+      "p17Labels": [
+        "Weimar Republic",
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1919-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+1933-05-06T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Irish Queer Archive",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6071135",
+      "wikidataLabel": "Irish Queer Archive",
+      "enwikiTitle": "Irish Queer Archive",
+      "p31": [
+        "Q61710689",
+        "Q166118",
+        "Q33506"
+      ],
+      "p31Labels": [
+        "LGBT archive",
+        "archives",
+        "museum"
+      ],
+      "p17": [
+        "Q27"
+      ],
+      "p17Labels": [
+        "Republic of Ireland"
+      ],
+      "p856": [],
+      "p571": [
+        "+1980-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Leather Archives and Museum",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1435136",
+      "wikidataLabel": "Leather Archives and Museum",
+      "enwikiTitle": "Leather Archives & Museum",
+      "p31": [
+        "Q1191610",
+        "Q61710650",
+        "Q61710689"
+      ],
+      "p31Labels": [
+        "erotic museum",
+        "LGBTQ museum",
+        "LGBT archive"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://www.leatherarchives.org/"
+      ],
+      "p571": [
+        "+1991-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Lesbian Herstory Archives",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in den Vereinigten Staaten"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6530249",
+      "wikidataLabel": "Lesbian Herstory Archives",
+      "enwikiTitle": "Lesbian Herstory Archives",
+      "p31": [
+        "Q61710689",
+        "Q3621673",
+        "Q84433816",
+        "Q166118",
+        "Q33506"
+      ],
+      "p31Labels": [
+        "LGBT archive",
+        "historical archive",
+        "lesbian organization",
+        "archives",
+        "museum"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://lesbianherstoryarchives.org/"
+      ],
+      "p571": [
+        "+1974-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Leslie-Lohman Museum of Art",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6530976",
+      "wikidataLabel": "Leslie-Lohman Museum of Art",
+      "enwikiTitle": "Leslie-Lohman Museum of Art",
+      "p31": [
+        "Q61710650"
+      ],
+      "p31Labels": [
+        "LGBTQ museum"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://www.leslielohman.org/"
+      ],
+      "p571": [
+        "+1987-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "ONE National Gay & Lesbian Archiv",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2007763",
+      "wikidataLabel": "ONE National Gay & Lesbian Archives",
+      "enwikiTitle": "ONE National Gay & Lesbian Archives",
+      "p31": [
+        "Q61710689",
+        "Q856234",
+        "Q19844914",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBT archive",
+        "academic library",
+        "university building",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://one.usc.edu/"
+      ],
+      "p571": [
+        "+1952-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "QueerSearch",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität"
+      ],
+      "categoryCountries": [],
+      "qid": "Q142197287",
+      "wikidataLabel": "QueerSearch e.V.",
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229",
+        "Q1156831"
+      ],
+      "p31Labels": [
+        "organization",
+        "umbrella organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://queersearch.org/de/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "QWIEN – Zentrum für queere Geschichte",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Österreich"
+      ],
+      "categoryCountries": [],
+      "qid": "Q20183935",
+      "wikidataLabel": "Center for Queer History",
+      "enwikiTitle": null,
+      "p31": [
+        "Q61710689",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBT archive",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q40"
+      ],
+      "p17Labels": [
+        "Austria"
+      ],
+      "p856": [],
+      "p571": [
+        "+2009-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Schweizerisches Sozialarchiv",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2256734",
+      "wikidataLabel": "Swiss Social Archives",
+      "enwikiTitle": "Swiss Social Archives",
+      "p31": [
+        "Q27030941",
+        "Q1497649",
+        "Q43229"
+      ],
+      "p31Labels": [
+        "specialized archive",
+        "memory institution",
+        "organization"
+      ],
+      "p17": [
+        "Q39"
+      ],
+      "p17Labels": [
+        "Switzerland"
+      ],
+      "p856": [
+        "http://www.sozialarchiv.ch/"
+      ],
+      "p571": [
+        "+1906-00-00T00:00:00Z",
+        "+1977-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Schwulenarchiv Schweiz",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1642122",
+      "wikidataLabel": "Swiss Gay Archives",
+      "enwikiTitle": null,
+      "p31": [
+        "Q2668072",
+        "Q988108",
+        "Q61710689"
+      ],
+      "p31Labels": [
+        "collection",
+        "club",
+        "LGBT archive"
+      ],
+      "p17": [
+        "Q39"
+      ],
+      "p17Labels": [
+        "Switzerland"
+      ],
+      "p856": [
+        "https://schwulenarchiv.ch/"
+      ],
+      "p571": [
+        "+1993-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Schwules Museum",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität"
+      ],
+      "categoryCountries": [],
+      "qid": "Q685162",
+      "wikidataLabel": "Schwules Museum",
+      "enwikiTitle": "Schwules Museum",
+      "p31": [
+        "Q61710650",
+        "Q61710689",
+        "Q2085381"
+      ],
+      "p31Labels": [
+        "LGBTQ museum",
+        "LGBT archive",
+        "publishing house"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://schwulesmuseum.de/",
+        "https://www.schwulesmuseum.de/?lang=en"
+      ],
+      "p571": [
+        "+1985-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Schwules Museum\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "Schwullesbisches Archiv Hannover",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität"
+      ],
+      "categoryCountries": [],
+      "qid": "Q376573",
+      "wikidataLabel": "Schwullesbisches Archiv Hannover",
+      "enwikiTitle": null,
+      "p31": [
+        "Q166118",
+        "Q635801",
+        "Q61710689"
+      ],
+      "p31Labels": [
+        "archives",
+        "free archive",
+        "LGBT archive"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1980-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Spinnboden (Archiv)",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:Archiv, Bibliothek oder Museum zur Geschichte der Homosexualität",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2310792",
+      "wikidataLabel": "Spinnboden",
+      "enwikiTitle": null,
+      "p31": [
+        "Q7075",
+        "Q64606659",
+        "Q166118",
+        "Q61710689"
+      ],
+      "p31Labels": [
+        "library",
+        "LGBTQ+ organization",
+        "archives",
+        "LGBT archive"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "http://www.spinnboden.de"
+      ],
+      "p571": [
+        "+1983-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "ABGLT",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q287284",
+      "wikidataLabel": "Associação Brasileira de Lésbicas, Gays, Bissexuais, Travestis, Transexuais e Intersexos",
+      "enwikiTitle": "Associação Brasileira de Lésbicas, Gays, Bissexuais, Travestis, Transexuais e Intersexos",
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q155"
+      ],
+      "p17Labels": [
+        "Brazil"
+      ],
+      "p856": [
+        "https://www.abglt.org/"
+      ],
+      "p571": [
+        "+1995-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Aktion Transsexualität und Menschenrecht",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q20181074",
+      "wikidataLabel": "Aktion Transsexualität und Menschenrecht",
+      "enwikiTitle": null,
+      "p31": [
+        "Q79913"
+      ],
+      "p31Labels": [
+        "non-governmental organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://atme-ev.de/"
+      ],
+      "p571": [
+        "+2008-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Aktionsgruppe Homosexualität Hannover",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q111449516",
+      "wikidataLabel": "Aktionsgruppe Homosexualität Hannover",
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1972-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Arcigay",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Italien"
+      ],
+      "categoryCountries": [],
+      "qid": "Q637369",
+      "wikidataLabel": "Arcigay",
+      "enwikiTitle": "Arcigay",
+      "p31": [
+        "Q6458277",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q38"
+      ],
+      "p17Labels": [
+        "Italy"
+      ],
+      "p856": [
+        "https://www.arcigay.it"
+      ],
+      "p571": [
+        "+1985-03-03T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Association Shams",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q30503314",
+      "wikidataLabel": "Association Shams",
+      "enwikiTitle": "Association Shams",
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q948"
+      ],
+      "p17Labels": [
+        "Tunisia"
+      ],
+      "p856": [
+        "http://shams-tunisie.com/"
+      ],
+      "p571": [
+        "+2015-05-17T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Blue Diamond Society",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4929057",
+      "wikidataLabel": "Blue Diamond Society",
+      "enwikiTitle": "Blue Diamond Society",
+      "p31": [
+        "Q125888609"
+      ],
+      "p31Labels": [
+        "transgender organization"
+      ],
+      "p17": [
+        "Q837"
+      ],
+      "p17Labels": [
+        "Nepal"
+      ],
+      "p856": [
+        "http://bds.org.np"
+      ],
+      "p571": [
+        "+2001-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "COC Nederland",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q781379",
+      "wikidataLabel": "COC Nederland",
+      "enwikiTitle": "COC Nederland",
+      "p31": [
+        "Q6458277",
+        "Q163740",
+        "Q43229"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "nonprofit organization",
+        "organization"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [
+        "http://www.coc.nl"
+      ],
+      "p571": [
+        "+1946-09-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Daughters of Bilitis",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1145872",
+      "wikidataLabel": "Daughters of Bilitis",
+      "enwikiTitle": "Daughters of Bilitis",
+      "p31": [
+        "Q84433816"
+      ],
+      "p31Labels": [
+        "lesbian organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [
+        "+1955-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "European Gay & Lesbian Sport Federation",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q935126",
+      "wikidataLabel": "European Gay and Lesbian Sport Federation",
+      "enwikiTitle": "European Gay and Lesbian Sport Federation",
+      "p31": [
+        "Q2485448",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "sports governing body",
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.eglsf.info/"
+      ],
+      "p571": [
+        "+1989-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Freedom and Roam Uganda",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q391085",
+      "wikidataLabel": "Freedom & Roam Uganda",
+      "enwikiTitle": "Freedom & Roam Uganda",
+      "p31": [
+        "Q163740",
+        "Q84433816"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "lesbian organization"
+      ],
+      "p17": [
+        "Q1036"
+      ],
+      "p17Labels": [
+        "Uganda"
+      ],
+      "p856": [
+        "http://faruganda.org/"
+      ],
+      "p571": [
+        "+2003-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Fri – foreningen for kjønns- og seksualitetsmangfold",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1094550",
+      "wikidataLabel": "Norwegian Organization for Sexual and Gender Diversity",
+      "enwikiTitle": "Norwegian Organisation for Sexual and Gender Diversity",
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q20"
+      ],
+      "p17Labels": [
+        "Norway"
+      ],
+      "p856": [
+        "https://foreningenfri.no"
+      ],
+      "p571": [
+        "+1952-00-00T00:00:00Z",
+        "+1992-11-29T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Gay Liberation Front",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in den Vereinigten Staaten"
+      ],
+      "categoryCountries": [],
+      "qid": "Q920919",
+      "wikidataLabel": "Gay Liberation Front",
+      "enwikiTitle": "Gay Liberation Front",
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [
+        "+1969-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+1973-00-00T00:00:00Z"
+      ],
+      "p1448": [
+        "{\"text\":\"Gay Liberation Front\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "Gayrussia.ru",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2083413",
+      "wikidataLabel": "Gayrussia.ru",
+      "enwikiTitle": "Gayrussia.ru",
+      "p31": [
+        "Q43229",
+        "Q1920810"
+      ],
+      "p31Labels": [
+        "organization",
+        "human rights organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.gayrussia.eu/"
+      ],
+      "p571": [
+        "+2005-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Gerede (Verein)",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1511094",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q1666019",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "pressure group",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Gesellschaft für Reform des Sexualrechts",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q138312071",
+      "wikidataLabel": "Gesellschaft für Reform des Sexualrechts",
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Hannchen-Mehrzweck-Stiftung",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1575805",
+      "wikidataLabel": "Hannchen-Mehrzweck-Stiftung",
+      "enwikiTitle": null,
+      "p31": [
+        "Q157031",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "foundation",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.hms-stiftung.de/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Hannchen-Mehrzweck-Stiftung\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "Helem",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1534845",
+      "wikidataLabel": "Helem",
+      "enwikiTitle": "Helem",
+      "p31": [
+        "Q163740",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q822"
+      ],
+      "p17Labels": [
+        "Lebanon"
+      ],
+      "p856": [
+        "http://www.helem.net/"
+      ],
+      "p571": [
+        "+2004-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Hirschfeld-Eddy-Stiftung",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q701161",
+      "wikidataLabel": "Hirschfeld Eddy Foundation",
+      "enwikiTitle": "Hirschfeld Eddy Foundation",
+      "p31": [
+        "Q1666019",
+        "Q157031",
+        "Q64606659",
+        "Q113805953"
+      ],
+      "p31Labels": [
+        "pressure group",
+        "foundation",
+        "LGBTQ+ organization",
+        "charitable corporation"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.hirschfeld-eddy-stiftung.de/"
+      ],
+      "p571": [
+        "+2007-06-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Hirschfeld-Eddy-Stiftung, Stiftung für die Menschenrechte von Lesben, Schwulen, Bisexuellen und Transgender\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "Homosexuelle Aktion Westberlin",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q177317",
+      "wikidataLabel": "Homosexuelle Aktion Westberlin",
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1971-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+1999-08-25T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "HOSI",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Österreich"
+      ],
+      "categoryCountries": [],
+      "qid": "Q64606627",
+      "wikidataLabel": "HOSI Wien",
+      "enwikiTitle": "HOSI Wien",
+      "p31": [
+        "Q64606659",
+        "Q6458277",
+        "Q41298"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization",
+        "LGBTQ+ rights organization",
+        "magazine"
+      ],
+      "p17": [
+        "Q40"
+      ],
+      "p17Labels": [
+        "Austria"
+      ],
+      "p856": [
+        "https://www.hosiwien.at/",
+        "http://www.lambdanachrichten.at"
+      ],
+      "p571": [
+        "+1979-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "HOSI Linz",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Österreich"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1565761",
+      "wikidataLabel": "HOSI Linz",
+      "enwikiTitle": null,
+      "p31": [
+        "Q988108",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "club",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q40"
+      ],
+      "p17Labels": [
+        "Austria"
+      ],
+      "p856": [],
+      "p571": [
+        "+1982-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "HOSI Salzburg",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Österreich"
+      ],
+      "categoryCountries": [],
+      "qid": "Q112813289",
+      "wikidataLabel": "HOSI Salzburg",
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q40"
+      ],
+      "p17Labels": [
+        "Austria"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Human Rights Campaign",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1253380",
+      "wikidataLabel": "Human Rights Campaign",
+      "enwikiTitle": "Human Rights Campaign",
+      "p31": [
+        "Q6458277",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.hrc.org/",
+        "https://linkin.bio/humanrightscampaign"
+      ],
+      "p571": [
+        "+1980-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "International Lesbian, Gay, Bisexual, Trans and Intersex Association",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q691715",
+      "wikidataLabel": "International Lesbian, Gay, Bisexual, Trans and Intersex Association",
+      "enwikiTitle": "International Lesbian, Gay, Bisexual, Trans and Intersex Association",
+      "p31": [
+        "Q163740",
+        "Q1156831",
+        "Q64606659",
+        "Q79913",
+        "Q137126043"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "umbrella organization",
+        "LGBTQ+ organization",
+        "non-governmental organization",
+        "undesirable foreign organization in Russia"
+      ],
+      "p17": [
+        "Q39"
+      ],
+      "p17Labels": [
+        "Switzerland"
+      ],
+      "p856": [
+        "https://ilga.org/",
+        "https://ilga.org/fr",
+        "https://ilga.org/es"
+      ],
+      "p571": [
+        "+1978-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"ILGA World\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "International Lesbian, Gay, Bisexual, Transgender & Intersex Law Association",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1666738",
+      "wikidataLabel": "International Lesbian, Gay, Bisexual, Transgender & Intersex Law Association",
+      "enwikiTitle": "International Lesbian, Gay, Bisexual, Transgender & Intersex Law Association",
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "https://ilglaw.org/"
+      ],
+      "p571": [
+        "+2002-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"International Lesbian, Gay, Bisexual, Transgender & Intersex Law Association\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "Agudah for Gays, Lesbians, Bisexuals, and Transgender in Israel",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2912158",
+      "wikidataLabel": "The Aguda",
+      "enwikiTitle": "The Aguda",
+      "p31": [
+        "Q163740",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q801"
+      ],
+      "p17Labels": [
+        "Israel"
+      ],
+      "p856": [
+        "https://www.lgbt.org.il/"
+      ],
+      "p571": [
+        "+1975-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"האגודה למען הלהט״ב בישראל‎\",\"language\":\"he\"}"
+      ]
+    },
+    {
+      "title": "Jerusalem Open House",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1165399",
+      "wikidataLabel": "Jerusalem Open House",
+      "enwikiTitle": "Jerusalem Open House",
+      "p31": [
+        "Q64606659",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q801"
+      ],
+      "p17Labels": [
+        "Israel"
+      ],
+      "p856": [
+        "http://www.joh.org.il/"
+      ],
+      "p571": [
+        "+1997-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "KAOS GL",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3192823",
+      "wikidataLabel": "KAOS GL",
+      "enwikiTitle": "KAOS GL",
+      "p31": [
+        "Q48204",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "voluntary association",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q43"
+      ],
+      "p17Labels": [
+        "Turkey"
+      ],
+      "p856": [
+        "https://kaosgl.org/"
+      ],
+      "p571": [
+        "+1994-09-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Keshet Deutschland",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q110651818",
+      "wikidataLabel": "Keshet Deutschland",
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740"
+      ],
+      "p31Labels": [
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "http://keshetdeutschland.de/"
+      ],
+      "p571": [
+        "+2018-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Lambda Istanbul",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q974646",
+      "wikidataLabel": "Lambdaistanbul",
+      "enwikiTitle": "Lambda Istanbul",
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q43"
+      ],
+      "p17Labels": [
+        "Turkey"
+      ],
+      "p856": [
+        "http://www.lambdaistanbul.org"
+      ],
+      "p571": [
+        "+1993-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Lambda Legal",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in den Vereinigten Staaten"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1643587",
+      "wikidataLabel": "Lambda Legal",
+      "enwikiTitle": "Lambda Legal",
+      "p31": [
+        "Q6458277",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://lambdalegal.org/",
+        "https://www.lambdalegal.org/"
+      ],
+      "p571": [
+        "+1971-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Lesbenorganisation Schweiz",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in der Schweiz"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1820619",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740",
+        "Q84433816"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "lesbian organization"
+      ],
+      "p17": [
+        "Q39"
+      ],
+      "p17Labels": [
+        "Switzerland"
+      ],
+      "p856": [
+        "https://www.los.ch/",
+        "https://www.organisation-lesbienne.ch/"
+      ],
+      "p571": [
+        "+1989-12-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Lesbians and Gays Support the Miners",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6530271",
+      "wikidataLabel": "Lesbians and Gays Support the Miners",
+      "enwikiTitle": "Lesbians and Gays Support the Miners",
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q145"
+      ],
+      "p17Labels": [
+        "United Kingdom"
+      ],
+      "p856": [
+        "http://lgsm.org/"
+      ],
+      "p571": [
+        "+1984-06-30T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Liberale Schwule, Lesben, Bi, Trans und Queer",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15646982",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q1666019"
+      ],
+      "p31Labels": [
+        "pressure group"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+2010-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "LSU Deutschlands",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q895888",
+      "wikidataLabel": "LSU Germany",
+      "enwikiTitle": null,
+      "p31": [
+        "Q1267114",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "Vorfeldorganisation",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.lsu-deutschlands.de/",
+        "http://www.lsu-online.de/"
+      ],
+      "p571": [
+        "+1998-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"LSU Deutschlands\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "LSVD+ – Verband Queere Vielfalt",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q698297",
+      "wikidataLabel": "LSVD⁺ – Federation Queer Diversity",
+      "enwikiTitle": "LSVD+",
+      "p31": [
+        "Q6458277",
+        "Q113805953"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "charitable corporation"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.lsvd.de/"
+      ],
+      "p571": [
+        "+1990-02-18T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Schwulenverband in der DDR\",\"language\":\"de\"}",
+        "{\"text\":\"Schwulenverband in Deutschland\",\"language\":\"de\"}",
+        "{\"text\":\"Lesben- und Schwulenverband in Deutschland e.V.\",\"language\":\"de\"}",
+        "{\"text\":\"LSVD⁺ – Verband Queere Vielfalt e. V.\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "Mattachine Society",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in den Vereinigten Staaten"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1637438",
+      "wikidataLabel": "Mattachine Society",
+      "enwikiTitle": "Mattachine Society",
+      "p31": [
+        "Q431603",
+        "Q64606659",
+        "Q61766601"
+      ],
+      "p31Labels": [
+        "advocacy group",
+        "LGBTQ+ organization",
+        "men's organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [
+        "+1950-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Network (Verein)",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in der Schweiz"
+      ],
+      "categoryCountries": [],
+      "qid": "Q118351519",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q39"
+      ],
+      "p17Labels": [
+        "Switzerland"
+      ],
+      "p856": [
+        "https://www.network.ch"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Det Norske Forbundet av 1948",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3137558",
+      "wikidataLabel": "Norwegian National Association for Lesbian, Gay, Bisexual and Transgender People",
+      "enwikiTitle": "Norwegian National Association for Lesbian, Gay, Bisexual and Transgender People",
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q20"
+      ],
+      "p17Labels": [
+        "Norway"
+      ],
+      "p856": [],
+      "p571": [
+        "+1950-05-20T00:00:00Z"
+      ],
+      "p576": [
+        "+1992-00-00T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Österreichisches Lesben- und Schwulenforum",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Österreich"
+      ],
+      "categoryCountries": [],
+      "qid": "Q306664",
+      "wikidataLabel": "Austrian Lesbian and Gay Forum",
+      "enwikiTitle": null,
+      "p31": [
+        "Q1156831",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "umbrella organization",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q40"
+      ],
+      "p17Labels": [
+        "Austria"
+      ],
+      "p856": [],
+      "p571": [
+        "+1995-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "OutRage!",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q649780",
+      "wikidataLabel": "OutRage!",
+      "enwikiTitle": "OutRage!",
+      "p31": [
+        "Q6458277",
+        "Q114625990"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "LGBTQ website"
+      ],
+      "p17": [
+        "Q145"
+      ],
+      "p17Labels": [
+        "United Kingdom"
+      ],
+      "p856": [
+        "http://outrage.org.uk/"
+      ],
+      "p571": [
+        "+1990-05-10T00:00:00Z"
+      ],
+      "p576": [
+        "+2011-00-00T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Outright International",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1666603",
+      "wikidataLabel": "OutRight Action International",
+      "enwikiTitle": "Outright International",
+      "p31": [
+        "Q163740",
+        "Q3511443",
+        "Q6458277",
+        "Q79913"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "human rights commission",
+        "LGBTQ+ rights organization",
+        "non-governmental organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.outrightinternational.org/"
+      ],
+      "p571": [
+        "+1990-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Pink Cross",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in der Schweiz"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3388759",
+      "wikidataLabel": "Pink Cross",
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740",
+        "Q1156831",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "umbrella organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q39"
+      ],
+      "p17Labels": [
+        "Switzerland"
+      ],
+      "p856": [
+        "https://www.pinkcross.ch/"
+      ],
+      "p571": [
+        "+1993-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Queer Football Fanclubs",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1485937",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+2006-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Queeres Netzwerk Baden-Württemberg",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q23786055",
+      "wikidataLabel": "Queer Network Baden-Württemberg",
+      "enwikiTitle": null,
+      "p31": [
+        "Q1156831",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "umbrella organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://qnbw.de/",
+        "https://www.netzwerk-lsbttiq.net/"
+      ],
+      "p571": [
+        "+2012-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Netzwerk LSBTTIQ Baden-Württemberg\",\"language\":\"de\"}",
+        "{\"text\":\"Queeres Netzwerk Baden-Württemberg\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "Queeres Netzwerk NRW",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q16775026",
+      "wikidataLabel": "Queer Network NRW",
+      "enwikiTitle": null,
+      "p31": [
+        "Q1156831",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "umbrella organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://queeres-netzwerk.nrw/"
+      ],
+      "p571": [
+        "+1991-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Queeres Netzwerk NRW\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "Rechtskomitee Lambda",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Österreich"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2135545",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q40"
+      ],
+      "p17Labels": [
+        "Austria"
+      ],
+      "p856": [],
+      "p571": [
+        "+1991-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Schwedischer Verband für die Rechte von Homosexuellen, Bisexuellen und Transgendern",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Schweden"
+      ],
+      "categoryCountries": [],
+      "qid": "Q667037",
+      "wikidataLabel": "Swedish Federation for Lesbian, Gay, Bisexual and Transgender Rights",
+      "enwikiTitle": "Swedish Federation for Lesbian, Gay, Bisexual and Transgender Rights",
+      "p31": [
+        "Q6458277",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [
+        "https://www.rfsl.se/"
+      ],
+      "p571": [
+        "+1950-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "RosaLila PantherInnen",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Österreich"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15843020",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q6458277",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q40"
+      ],
+      "p17Labels": [
+        "Austria"
+      ],
+      "p856": [
+        "https://www.homo.at/"
+      ],
+      "p571": [
+        "+1991-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Russisches LGBT-Netz",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q917277",
+      "wikidataLabel": "Russian LGBT network",
+      "enwikiTitle": "Russian LGBT Network",
+      "p31": [
+        "Q43229",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "organization",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q159"
+      ],
+      "p17Labels": [
+        "Russia"
+      ],
+      "p856": [
+        "http://www.lgbtnet.ru/en/"
+      ],
+      "p571": [
+        "+2006-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Samtökin ’78",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1507327",
+      "wikidataLabel": "Samtökin '78",
+      "enwikiTitle": "Samtökin '78",
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q189"
+      ],
+      "p17Labels": [
+        "Iceland"
+      ],
+      "p856": [
+        "http://www.samtokin78.is/"
+      ],
+      "p571": [
+        "+1978-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Soulforce",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in den Vereinigten Staaten"
+      ],
+      "categoryCountries": [],
+      "qid": "Q574381",
+      "wikidataLabel": "Soulforce",
+      "enwikiTitle": "Soulforce",
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+1998-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "SPDqueer",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation",
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1022450",
+      "wikidataLabel": "SPDqueer",
+      "enwikiTitle": null,
+      "p31": [
+        "Q27493",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "working group",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.schwusos.de",
+        "https://spdqueer.spd.de/"
+      ],
+      "p571": [
+        "+1978-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Arbeitsgemeinschaft der Lesben und Schwulen in der SPD\",\"language\":\"de\"}",
+        "{\"text\":\"SPDqueer – Arbeitsgemeinschaft der SPD für Akzeptanz und Gleichstellung\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "Stonewall (Organisation)",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q681943",
+      "wikidataLabel": "Stonewall",
+      "enwikiTitle": "Stonewall (charity)",
+      "p31": [
+        "Q6458277",
+        "Q708676",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization",
+        "charitable organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q145"
+      ],
+      "p17Labels": [
+        "United Kingdom"
+      ],
+      "p856": [
+        "http://www.stonewall.org.uk"
+      ],
+      "p571": [
+        "+1989-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "The Trevor Project",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1425406",
+      "wikidataLabel": "The Trevor Project",
+      "enwikiTitle": "The Trevor Project",
+      "p31": [
+        "Q163740",
+        "Q6458277",
+        "Q336473"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ rights organization",
+        "aid agency"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://www.thetrevorproject.org/"
+      ],
+      "p571": [
+        "+1998-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"The Trevor Project\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "Transgender Network Switzerland",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q18028717",
+      "wikidataLabel": "Transgender Network Switzerland",
+      "enwikiTitle": null,
+      "p31": [
+        "Q125888609",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "transgender organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q39"
+      ],
+      "p17Labels": [
+        "Switzerland"
+      ],
+      "p856": [
+        "https://www.tgns.ch/de/",
+        "https://www.tgns.ch/fr/",
+        "https://www.tgns.ch/it/"
+      ],
+      "p571": [
+        "+2010-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Transgender Network Switzerland\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "Wissenschaftlich-humanitäres Komitee",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Bürgerrechtsorganisation"
+      ],
+      "categoryCountries": [],
+      "qid": "Q115226",
+      "wikidataLabel": "Scientific-Humanitarian Committee",
+      "enwikiTitle": "Scientific-Humanitarian Committee",
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1897-05-15T00:00:00Z"
+      ],
+      "p576": [
+        "+1933-01-01T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Akademie Waldschlösschen",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q413966",
+      "wikidataLabel": "Akademie Waldschlösschen",
+      "enwikiTitle": "Akademie Waldschlösschen",
+      "p31": [
+        "Q41176",
+        "Q64167531",
+        "Q64606659",
+        "Q2385804",
+        "Q163740",
+        "Q79913"
+      ],
+      "p31Labels": [
+        "building",
+        "Q64167531",
+        "LGBTQ+ organization",
+        "educational institution",
+        "nonprofit organization",
+        "non-governmental organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.waldschloesschen.org/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Allgemeine Homosexuelle Arbeitsgemeinschaft",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q875274",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q48204",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "voluntary association",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "http://www.aha-berlin.de/"
+      ],
+      "p571": [
+        "+1974-03-19T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Andersraum",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q491703",
+      "wikidataLabel": "Andersraum",
+      "enwikiTitle": null,
+      "p31": [
+        "Q3117735",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "support group",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Anyway",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q614081",
+      "wikidataLabel": "anyway",
+      "enwikiTitle": null,
+      "p31": [
+        "Q1302299",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "youth center",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "http://www.anyway-koeln.de/jugendliche/"
+      ],
+      "p571": [
+        "+1998-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Arbeitskreis der Facheinrichtungen für Sexarbeitende im deutschsprachigen Raum",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q628400",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1993-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Berufsverband VK",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2536382",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q9299236",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "Registered association (eingetragener Verein)",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.vk-online.de/"
+      ],
+      "p571": [
+        "+1991-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "BiNe – Bisexuelles Netzwerk",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q855163",
+      "wikidataLabel": "BiNe – Bisexuelles Netzwerk",
+      "enwikiTitle": null,
+      "p31": [
+        "Q1666019",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "pressure group",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.bine.net/"
+      ],
+      "p571": [
+        "+2005-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Bund Lesbischer und Schwuler JournalistInnen",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1005107",
+      "wikidataLabel": "Bund Lesbischer und Schwuler JournalistInnen",
+      "enwikiTitle": null,
+      "p31": [
+        "Q48204",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "voluntary association",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.blsj.de/"
+      ],
+      "p571": [
+        "+1997-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Bundesarbeitsgemeinschaft Schwule Jurist*innen",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q125487469",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1981-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Bundesarbeitsgemeinschaft Schwulenpolitik",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1005589",
+      "wikidataLabel": "Bundesarbeitsgemeinschaft Schwulenpolitik",
+      "enwikiTitle": null,
+      "p31": [
+        "Q938236",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "panel",
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://queergruen.info/startseite/"
+      ],
+      "p571": [
+        "+1987-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Bundesinteressenvertretung schwuler Senioren",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q31837672",
+      "wikidataLabel": "Bundesinteressenvertretung schwuler Senioren",
+      "enwikiTitle": null,
+      "p31": [
+        "Q3117735",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "support group",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://schwuleundalter.de/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Bundesstiftung Magnus Hirschfeld",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1006748",
+      "wikidataLabel": "Magnus Hirschfeld Federal Foundation",
+      "enwikiTitle": null,
+      "p31": [
+        "Q157031",
+        "Q64606659",
+        "Q113805953",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "foundation",
+        "LGBTQ+ organization",
+        "charitable corporation",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://mh-stiftung.de/"
+      ],
+      "p571": [
+        "+2011-10-27T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Bundesstiftung Magnus Hirschfeld\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "Bundesverband der Eltern, Freunde und Angehörigen von Homosexuellen",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15793060",
+      "wikidataLabel": "Bundesverband der Eltern, Freunde und Angehörigen von Homosexuellen",
+      "enwikiTitle": null,
+      "p31": [
+        "Q3117735",
+        "Q15911314",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "support group",
+        "association",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1997-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Bundesverband Homosexualität",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1008897",
+      "wikidataLabel": "Bundesverband Homosexualität",
+      "enwikiTitle": null,
+      "p31": [
+        "Q1666019",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "pressure group",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1986-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+1997-00-00T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Bundesverband Trans*",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q106097198",
+      "wikidataLabel": "Federal Trans* Association",
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659",
+        "Q163740",
+        "Q2085381"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization",
+        "nonprofit organization",
+        "publishing house"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.bundesverband-trans.de/"
+      ],
+      "p571": [
+        "+2015-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Bundesvereinigung Trans*\",\"language\":\"de\"}",
+        "{\"text\":\"Bundesverband Trans*\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "Deutsche Gesellschaft für Sozialwissenschaftliche Sexualforschung",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1202994",
+      "wikidataLabel": "German Society for Social-Scientific Sexuality Research",
+      "enwikiTitle": "German Society for Social-Scientific Sexuality Research",
+      "p31": [
+        "Q64606659",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "http://www.sexologie.org"
+      ],
+      "p571": [
+        "+1971-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Deutsche Gesellschaft für Trans*- und Inter*geschlechtlichkeit",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q106097018",
+      "wikidataLabel": "German Association for Trans* and Inter*",
+      "enwikiTitle": null,
+      "p31": [
+        "Q125888609",
+        "Q125886122",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "transgender organization",
+        "intersex organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.dgti.org/"
+      ],
+      "p571": [
+        "+1998-06-28T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Deutsche Gesellschaft für Transidentität und Intersexualität\",\"language\":\"de\"}",
+        "{\"text\":\"Deutsche Gesellschaft für Trans*- und Inter*geschlechtlichkeit\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "Fachverband für queere Menschen in der Psychologie",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q23786249",
+      "wikidataLabel": "professional association for queer people in psychology",
+      "enwikiTitle": null,
+      "p31": [
+        "Q1391517",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "trade association",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.vlsp.de/"
+      ],
+      "p571": [
+        "+1993-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Fachverband für queere Menschen in der Psychologie\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "Frankfurter Volleyball Verein",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1445060",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q847017",
+        "Q64606659",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "sports club",
+        "LGBTQ+ organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1985-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Frauenbildungs- und Tagungshaus Zülpich",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1451619",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q1666019",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "pressure group",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.lila-bunt-zuelpich.de/"
+      ],
+      "p571": [
+        "+1979-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Gay-web",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1496530",
+      "wikidataLabel": "Gay-web",
+      "enwikiTitle": null,
+      "p31": [
+        "Q1666019",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "pressure group",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Gemeinschaft der Eigenen",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q5876674",
+      "wikidataLabel": "Community of Free Spirits",
+      "enwikiTitle": "Gemeinschaft der Eigenen",
+      "p31": [
+        "Q64606659",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Homosexuelle Interessengemeinschaft Berlin",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q105194148",
+      "wikidataLabel": "Homosexuelle Interessengemeinschaft Berlin",
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q16957"
+      ],
+      "p17Labels": [
+        "East Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1973-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Homosexuelle Selbsthilfe",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1626396",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1980-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+2024-00-00T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Institut für Queer Theory",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q61641319",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Jugendnetzwerk Lambda",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1711366",
+      "wikidataLabel": "Lambda youth network",
+      "enwikiTitle": null,
+      "p31": [
+        "Q163740",
+        "Q64606659",
+        "Q1572070"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ organization",
+        "youth organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://lambda-online.de/"
+      ],
+      "p571": [
+        "+1990-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Kanal (Wagenplatz)",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2253992",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659",
+        "Q1327526"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization",
+        "Q1327526"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Kultur-Nische",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q119824886",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q811979",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "built structure",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Labrystheia",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q48757375",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Landesarbeitsgemeinschaft Lesben in Nordrhein-Westfalen",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q16832689",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q3117735",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "support group",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "http://www.lesben-nrw.de/"
+      ],
+      "p571": [
+        "+1996-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+2023-00-00T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "LesbenRing",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q874391",
+      "wikidataLabel": "LesbenRing",
+      "enwikiTitle": "LesbenRing",
+      "p31": [
+        "Q48204",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "voluntary association",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://lesbenring.de/"
+      ],
+      "p571": [
+        "+1982-03-08T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"LesbenRing\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "Lesbisches Aktionszentrum Westberlin",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q28937327",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Lesbisch-Schwules Kulturhaus Frankfurt am Main",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q99736425",
+      "wikidataLabel": "Lesbisch-Schwules Kulturhaus Frankfurt am Main",
+      "enwikiTitle": null,
+      "p31": [
+        "Q1329623",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "cultural center",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "http://www.lskh.de/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Magnus-Hirschfeld-Gesellschaft",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q40065813",
+      "wikidataLabel": "Magnus-Hirschfeld-Gesellschaft",
+      "enwikiTitle": null,
+      "p31": [
+        "Q9299236",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "Registered association (eingetragener Verein)",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "http://www.magnus-hirschfeld.de"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Männer-Minne",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1343096",
+      "wikidataLabel": "Männer-Minne",
+      "enwikiTitle": null,
+      "p31": [
+        "Q48204",
+        "Q1820625",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "voluntary association",
+        "LGBT chorus",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "http://www.maenner-minne.de/"
+      ],
+      "p571": [
+        "+1987-02-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Mann-O-Meter",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1890555",
+      "wikidataLabel": "Mann-O-Meter",
+      "enwikiTitle": null,
+      "p31": [
+        "Q48204",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "voluntary association",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.mann-o-meter.de/"
+      ],
+      "p571": [
+        "+1985-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Ökumenische Arbeitsgruppe Homosexuelle und Kirche",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q296522",
+      "wikidataLabel": "Ökumenische Arbeitsgruppe Homosexuelle und Kirche",
+      "enwikiTitle": "Ökumenische Arbeitsgruppe Homosexuelle und Kirche",
+      "p31": [
+        "Q48204",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "voluntary association",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "http://www.huk.org"
+      ],
+      "p571": [
+        "+1977-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Philhomoniker",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2085972",
+      "wikidataLabel": "Philhomoniker",
+      "enwikiTitle": null,
+      "p31": [
+        "Q48204",
+        "Q1820625",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "voluntary association",
+        "LGBT chorus",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1990-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Projekt: schwul und katholisch in der Gemeinde Maria Hilf",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15841069",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1991-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Quarteera",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15709200",
+      "wikidataLabel": "Quarteera",
+      "enwikiTitle": "Quarteera",
+      "p31": [
+        "Q48204",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "voluntary association",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "http://quarteera.de"
+      ],
+      "p571": [
+        "+2011-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "QueerBw",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q20084108",
+      "wikidataLabel": "QueerBw",
+      "enwikiTitle": null,
+      "p31": [
+        "Q9299236",
+        "Q163740",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "Registered association (eingetragener Verein)",
+        "nonprofit organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.ahsab-ev.de/",
+        "https://www.queerbw.de/"
+      ],
+      "p571": [
+        "+2002-03-02T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Arbeitskreis homosexueller Angehöriger der Bundeswehr e.V.\",\"language\":\"de\"}",
+        "{\"text\":\"QueerBw\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "Rosa Funken",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1706834",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q1734138",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "carnival association",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "http://rosafunken.de/"
+      ],
+      "p571": [
+        "+1995-11-11T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Rosa Funken Köln von 1995 e.V.\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "RosaKehlchen",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q16006229",
+      "wikidataLabel": "RosaKehlchen",
+      "enwikiTitle": null,
+      "p31": [
+        "Q1666019",
+        "Q1820625",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "pressure group",
+        "LGBT chorus",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.rosakehlchen.de/"
+      ],
+      "p571": [
+        "+1992-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Safia",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q69504640",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q988108",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "club",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://safia-ev.de"
+      ],
+      "p571": [
+        "+1986-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"SAFIA – Lesben gestalten ihr Alter e.V.\",\"language\":\"de\"}",
+        "{\"text\":\"Selbsthilfe alleinlebender Frauen im Alter (SAFIA)\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "Sappho Frauenwohnstiftung",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15635598",
+      "wikidataLabel": "Sappho Frauenwohnstiftung",
+      "enwikiTitle": null,
+      "p31": [
+        "Q157031",
+        "Q163740",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "foundation",
+        "nonprofit organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.sappho-stiftung.de/"
+      ],
+      "p571": [
+        "+1997-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "SC Janus Köln",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q35387684",
+      "wikidataLabel": "SC Janus Sport",
+      "enwikiTitle": null,
+      "p31": [
+        "Q847017",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "sports club",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "http://www.sc-janus.de/"
+      ],
+      "p571": [
+        "+1980-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Die Schrillmänner",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1110528",
+      "wikidataLabel": "Die Schrillmänner",
+      "enwikiTitle": null,
+      "p31": [
+        "Q1666019",
+        "Q1820625",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "pressure group",
+        "LGBT chorus",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1988-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Schwuhplattler",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2257914",
+      "wikidataLabel": "Schwuhplattler",
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "http://www.schwuhplattler.de/"
+      ],
+      "p571": [
+        "+1997-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"d' Schwuhplattler – Die erste schwule Schuhplattlergruppe e. V.\",\"language\":\"de\"}"
+      ]
+    },
+    {
+      "title": "SchwuZ",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q834245",
+      "wikidataLabel": "SchwuZ Queer Club",
+      "enwikiTitle": null,
+      "p31": [
+        "Q51167626",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ nightclub",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.schwuz.de/"
+      ],
+      "p571": [
+        "+1977-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Sektion GOC des Deutschen Alpenvereins",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1496544",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q2267256",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "section",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "http://www.gocmuenchen.de",
+        "https://dav-goc.de/"
+      ],
+      "p571": [
+        "+1986-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Sonntags-Club",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q106164328",
+      "wikidataLabel": "Sunday Club",
+      "enwikiTitle": "Sonntags-Club",
+      "p31": [
+        "Q43229",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q16957",
+        "Q183"
+      ],
+      "p17Labels": [
+        "East Germany",
+        "Germany"
+      ],
+      "p856": [
+        "https://sonntags-club.de"
+      ],
+      "p571": [
+        "+1986-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Startschuss Queer Sport Hamburg",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2333314",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q847017",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "sports club",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.startschuss.org/"
+      ],
+      "p571": [
+        "+1990-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "StattGarde Colonia Ahoj",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q76645400",
+      "wikidataLabel": "StattGarde Colonia Ahoj",
+      "enwikiTitle": null,
+      "p31": [
+        "Q1734138",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "carnival association",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.stattgarde.de/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Verband lesbischer und schwuler Polizeibediensteter",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q257005",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q9299236",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "Registered association (eingetragener Verein)",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.velspol.de/"
+      ],
+      "p571": [
+        "+1994-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Verein für sexuelle Gleichberechtigung",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2514824",
+      "wikidataLabel": "Verein für Sexuelle Gleichberechtigung",
+      "enwikiTitle": null,
+      "p31": [
+        "Q48204",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "voluntary association",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1974-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+1998-00-00T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Vorspiel – Queerer Sportverein Berlin",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1554434",
+      "wikidataLabel": "Vorspiel – Queerer Sportverein Berlin e.V.",
+      "enwikiTitle": null,
+      "p31": [
+        "Q847017",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "sports club",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://www.vorspiel-berlin.de/"
+      ],
+      "p571": [
+        "+1986-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Zauberflöten – Chor schwuler Männer",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q15855448",
+      "wikidataLabel": "Zauberflöten",
+      "enwikiTitle": null,
+      "p31": [
+        "Q1666019",
+        "Q1820625",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "pressure group",
+        "LGBT chorus",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [],
+      "p571": [
+        "+1994-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Zwischenraum (Organisation)",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Deutschland"
+      ],
+      "categoryCountries": [],
+      "qid": "Q19798943",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229",
+        "Q3117735",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "organization",
+        "support group",
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Comité d’urgence anti-répression homosexuelle",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Frankreich"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2985318",
+      "wikidataLabel": "Comité d'urgence anti-répression homosexuelle",
+      "enwikiTitle": "Comité d'urgence anti-répression homosexuelle",
+      "p31": [
+        "Q64606659",
+        "Q48204"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization",
+        "voluntary association"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [],
+      "p571": [
+        "+1979-08-28T00:00:00Z"
+      ],
+      "p576": [
+        "+1987-00-00T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Front homosexuel d’action révolutionnaire",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Frankreich"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3088500",
+      "wikidataLabel": "Front homosexuel d'action révolutionnaire",
+      "enwikiTitle": "Front homosexuel d'action révolutionnaire",
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [],
+      "p571": [
+        "+1971-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+1974-02-01T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Centaurus – Schwul-lesbische Initiative Südtirol",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Italien"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1053497",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [
+        "Q38"
+      ],
+      "p17Labels": [
+        "Italy"
+      ],
+      "p856": [
+        "http://www.centaurus.org/"
+      ],
+      "p571": [
+        "+1992-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Austrian Gay Professionals",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Österreich"
+      ],
+      "categoryCountries": [],
+      "qid": "Q783617",
+      "wikidataLabel": "Austrian Gay Professionals",
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q40"
+      ],
+      "p17Labels": [
+        "Austria"
+      ],
+      "p856": [],
+      "p571": [
+        "+1998-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Berg und Löwenherz",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Österreich"
+      ],
+      "categoryCountries": [],
+      "qid": "Q819300",
+      "wikidataLabel": "Berg und Löwenherz",
+      "enwikiTitle": null,
+      "p31": [
+        "Q261335",
+        "Q61696039",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "Viennese coffee house",
+        "LGBTQ+ bookshop",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q40"
+      ],
+      "p17Labels": [
+        "Austria"
+      ],
+      "p856": [
+        "https://www.loewenherz.at/"
+      ],
+      "p571": [
+        "+1993-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Beratungsstelle Courage",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Österreich"
+      ],
+      "categoryCountries": [],
+      "qid": "Q818721",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Grüne Andersrum",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Österreich"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1551907",
+      "wikidataLabel": "Grüne Andersrum",
+      "enwikiTitle": null,
+      "p31": [
+        "Q113000774"
+      ],
+      "p31Labels": [
+        "LGBT wing"
+      ],
+      "p17": [
+        "Q40"
+      ],
+      "p17Labels": [
+        "Austria"
+      ],
+      "p856": [
+        "https://andersrum.gruene.at/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Queer Base",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Österreich"
+      ],
+      "categoryCountries": [],
+      "qid": "Q130580923",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q40"
+      ],
+      "p17Labels": [
+        "Austria"
+      ],
+      "p856": [
+        "https://queerbase.at/"
+      ],
+      "p571": [
+        "+2016-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "SoHo (Parteigruppe)",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Österreich"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2296192",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q783794",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "company",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.SoHo.or.at"
+      ],
+      "p571": [
+        "+1994-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Türkis Rosa Lila Villa",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Österreich"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2166453",
+      "wikidataLabel": "Rosa Lila Villa",
+      "enwikiTitle": "Rosa Lila Villa",
+      "p31": [
+        "Q41176",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "building",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q40"
+      ],
+      "p17Labels": [
+        "Austria"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Verein intergeschlechtlicher Menschen Österreich",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Österreich"
+      ],
+      "categoryCountries": [],
+      "qid": "Q133750838",
+      "wikidataLabel": null,
+      "enwikiTitle": null,
+      "p31": [
+        "Q15911314"
+      ],
+      "p31Labels": [
+        "association"
+      ],
+      "p17": [
+        "Q40"
+      ],
+      "p17Labels": [
+        "Austria"
+      ],
+      "p856": [
+        "https://vimoe.at/"
+      ],
+      "p571": [
+        "+2014-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Feministerna",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in Schweden"
+      ],
+      "categoryCountries": [],
+      "qid": "Q388981",
+      "wikidataLabel": "Feminist Initiative",
+      "enwikiTitle": "Feminist Initiative (Sweden)",
+      "p31": [
+        "Q7278",
+        "Q486972"
+      ],
+      "p31Labels": [
+        "political party",
+        "human settlement"
+      ],
+      "p17": [
+        "Q34"
+      ],
+      "p17Labels": [
+        "Sweden"
+      ],
+      "p856": [
+        "https://feministisktinitiativ.se"
+      ],
+      "p571": [
+        "+2005-04-03T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "QueerOfficers Switzerland",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in der Schweiz"
+      ],
+      "categoryCountries": [],
+      "qid": "Q118468568",
+      "wikidataLabel": "QueerOfficers Switzerland",
+      "enwikiTitle": null,
+      "p31": [
+        "Q15177651",
+        "Q163740",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "association",
+        "nonprofit organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q39"
+      ],
+      "p17Labels": [
+        "Switzerland"
+      ],
+      "p856": [
+        "https://www.queerofficers.ch/"
+      ],
+      "p571": [
+        "+2005-03-24T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Act Up",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in den Vereinigten Staaten"
+      ],
+      "categoryCountries": [],
+      "qid": "Q343047",
+      "wikidataLabel": "ACT UP",
+      "enwikiTitle": "ACT UP",
+      "p31": [
+        "Q61889487",
+        "Q115769587",
+        "Q64606659",
+        "Q43229"
+      ],
+      "p31Labels": [
+        "disability rights organization",
+        "AIDS organization",
+        "LGBTQ+ organization",
+        "organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://actup.org"
+      ],
+      "p571": [
+        "+1987-03-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Asexual Visibility and Education Network",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in den Vereinigten Staaten"
+      ],
+      "categoryCountries": [],
+      "qid": "Q22188425",
+      "wikidataLabel": "Asexual Visibility and Education Network",
+      "enwikiTitle": "Asexual Visibility and Education Network",
+      "p31": [
+        "Q431603",
+        "Q6458277"
+      ],
+      "p31Labels": [
+        "advocacy group",
+        "LGBTQ+ rights organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.asexuality.org/"
+      ],
+      "p571": [
+        "+2001-03-10T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Call to Action (Laienorganisation)",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in den Vereinigten Staaten"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1027130",
+      "wikidataLabel": "Call to Action",
+      "enwikiTitle": "Call to Action",
+      "p31": [
+        "Q163740",
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "nonprofit organization",
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.cta-usa.org"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Emergence International",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in den Vereinigten Staaten"
+      ],
+      "categoryCountries": [],
+      "qid": "Q477410",
+      "wikidataLabel": "Emergence International",
+      "enwikiTitle": "Emergence International",
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+1985-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "GALA Choruses",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in den Vereinigten Staaten"
+      ],
+      "categoryCountries": [],
+      "qid": "Q956570",
+      "wikidataLabel": "GALA Choruses",
+      "enwikiTitle": "GALA Choruses",
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://galachoruses.org/"
+      ],
+      "p571": [
+        "+1982-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Gaylactic Network",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in den Vereinigten Staaten"
+      ],
+      "categoryCountries": [],
+      "qid": "Q668793",
+      "wikidataLabel": "Gaylactic Network",
+      "enwikiTitle": "Gaylactic Network",
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [
+        "+1986-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "GLAAD",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in den Vereinigten Staaten"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1320972",
+      "wikidataLabel": "GLAAD",
+      "enwikiTitle": "GLAAD",
+      "p31": [
+        "Q64606659",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://www.glaad.org/"
+      ],
+      "p571": [
+        "+1985-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Gay & Lesbian Alliance Against Defamation\",\"language\":\"en\"}"
+      ]
+    },
+    {
+      "title": "Lavender Menace",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in den Vereinigten Staaten"
+      ],
+      "categoryCountries": [],
+      "qid": "Q583992",
+      "wikidataLabel": "Lavender Menace",
+      "enwikiTitle": "Lavender Menace",
+      "p31": [
+        "Q84433816"
+      ],
+      "p31Labels": [
+        "lesbian organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [
+        "+1970-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Lesbian Sex Mafia",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in den Vereinigten Staaten"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1714682",
+      "wikidataLabel": "Lesbian Sex Mafia",
+      "enwikiTitle": "Lesbian Sex Mafia",
+      "p31": [
+        "Q64606659"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.lesbiansexmafia.org/"
+      ],
+      "p571": [
+        "+1981-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Log Cabin Republicans",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in den Vereinigten Staaten"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1502348",
+      "wikidataLabel": "Log Cabin Republicans",
+      "enwikiTitle": "Log Cabin Republicans",
+      "p31": [
+        "Q431603",
+        "Q113000774",
+        "Q18325483",
+        "Q120599946"
+      ],
+      "p31Labels": [
+        "advocacy group",
+        "LGBT wing",
+        "501(c)(4) organization",
+        "anti-transgender activism"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://logcabin.org"
+      ],
+      "p571": [
+        "+1977-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Queer Liberation Library",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in den Vereinigten Staaten"
+      ],
+      "categoryCountries": [],
+      "qid": "Q124421692",
+      "wikidataLabel": "Queer Liberation Library",
+      "enwikiTitle": "Queer Liberation Library",
+      "p31": [
+        "Q212805",
+        "Q62128088"
+      ],
+      "p31Labels": [
+        "digital library",
+        "LGBT library"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.queerliberationlibrary.org/"
+      ],
+      "p571": [
+        "+2023-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    },
+    {
+      "title": "Samois",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in den Vereinigten Staaten"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1412264",
+      "wikidataLabel": "Samois",
+      "enwikiTitle": "Samois",
+      "p31": [
+        "Q84433816"
+      ],
+      "p31Labels": [
+        "lesbian organization"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [
+        "+1978-06-13T00:00:00Z"
+      ],
+      "p576": [
+        "+1983-00-00T00:00:00Z"
+      ],
+      "p1448": []
+    },
+    {
+      "title": "Stonewall Democrats",
+      "roots": [
+        "Kategorie:LGBT-Organisation"
+      ],
+      "paths": [
+        "Kategorie:LGBT-Organisation > Kategorie:LGBT-Organisation nach Staat > Kategorie:LGBT-Organisation in den Vereinigten Staaten"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1709291",
+      "wikidataLabel": "Stonewall Democrats",
+      "enwikiTitle": "Stonewall Democrats",
+      "p31": [
+        "Q431603",
+        "Q113000774"
+      ],
+      "p31Labels": [
+        "advocacy group",
+        "LGBT wing"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://www.stonewalldemocrats.us/"
+      ],
+      "p571": [
+        "+1998-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": []
+    }
+  ]
+}

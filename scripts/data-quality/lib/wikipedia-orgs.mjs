@@ -510,6 +510,50 @@ export const FULL_TREE_EXCLUSIONS = new Map([
     'Sex and Love Addicts Anonymous',
     'Sexual Recovery Anonymous', // not LGBTQ bodies
     'North Star', // LDS same-sex-attraction ministry promoting celibacy, not an affirming body
+    'The Queer Insurrection and Liberation Army', // an armed unit in the Syrian war
+  ]),
+  ...reason('German tree: a general article about a kind of thing', ['Lederclub']),
+  ...reason('French tree: an event, concept or place, not an organization', [
+    "Conférence mondiale de l'ILGA",
+    'sexual rights',
+    '5th International AIDS Conference',
+    'radical lesbianism',
+    'Gilford School',
+  ]),
+  // A 1970s group advocating pederasty; out of scope for a safety-first platform.
+  ["Comité d'action pédérastique révolutionnaire", 'out of scope'],
+  ...reason('Spanish tree: not an organization', [
+    'Homosexual Revolutionary Action Front', // a disambiguation page
+    'ex-ex-gay', // a concept
+    'Entendido', // a magazine
+  ]),
+  ['LGB Alliance', 'out of scope: an anti-trans campaign group'],
+  // Pedophile advocacy groups that Wikipedia files under LGBT organizations.
+  // Never imported, whatever tree they appear in.
+  ['North American Man/Boy Love Association', 'out of scope: pedophile advocacy'],
+  ['Vereniging Martijn', 'out of scope: pedophile advocacy'],
+  ...reason('Portuguese tree: not an organization', [
+    'Signs',
+    'Urania',
+    'LGBT library',
+    'LGBTQ+ bookshop', // journals and concepts
+    'A Trajetória do Albergue David Miranda: De CPA IV a Espaço de Homenagem', // an article about a history
+    'LiGay Nacional de Futebol Society', // a competition
+  ]),
+  ...reason('Swedish tree: not a queer organization', [
+    'Liberals',
+    'Pirate Party', // general parties that entered via their LGBT wings
+    'Svenska politiska organisationer för sexuella minoriteter', // an overview article
+  ]),
+  ...reason('Dutch tree: a general article about a kind of thing', [
+    'LGBTQ museum',
+    'LGBT student organization',
+    'rainbow house',
+  ]),
+  ...reason('Italian tree: not an LGBTQ organization', [
+    'Libreria Babele', // a bookshop: venues table
+    "Women's Freedom League", // a suffrage organization
+    'Association for Women in Psychology',
   ]),
 ]);
 
@@ -524,6 +568,63 @@ export const MANUAL_MERGES = new Map([
   ['CHAPS', null], // UK gay men's HIV partnership vs a Hong Kong "Chaps"
   ['Lesbian, Gay, Bisexual & Transgender Community Center', null], // NYC; existing row is San Francisco
   ['Jerusalem Open House', null], // shares a domain with its clinic programme, a separate row
+  // German tree (crawl --lang de)
+  [
+    'Liberale Schwule, Lesben, Bi, Trans und Queer',
+    'lisl-liberale-schwule-lesben-bi-trans-und-queer-lisl-liberal-gays-lesbians-bisexuals-trans-and-queers',
+  ],
+  [
+    'Norwegian National Association for Lesbian, Gay, Bisexual and Transgender People',
+    'fri-foreningen-for-kjonns-og-seksualitetsmangfold-location-2b887d57-e3d7-4dcf-88df-370827313a65',
+  ],
+  [
+    'HOSI Linz',
+    'homosexuelle-initiative-linz-hosi-linz-the-lesbian-and-gay-movement-in-upper-austria',
+  ],
+  ['SPDqueer', 'spdqueer-working-group-in-the-spd-for-acceptance-and-equality'],
+  // French tree (crawl --lang fr)
+  ['Éros (collectif)', null], // the existing "Eros" row is a venue-derived namesake
+  ['Front of Gay Liberation of Catalonia', 'front-alliberament-gai-de-catalunya'],
+  [
+    'Equality for Gays And Lesbians In The European Institutions',
+    'egalite-equality-for-gays-and-lesbians-in-the-european-institutions',
+  ],
+  ['Fondation émergence', 'fondation-emergence-inc'],
+  ['David et Jonathan', 'david-and-jonathan'],
+  ["Samoa Fa'afafine Association", 'samoa-faafafine-association-inc'],
+  ["Tonga Leitis' Association", 'tonga-leiti-s-association-tla'],
+  ['LGBTQ+ Community Centre of Montréal', 'lgbtq-community-center-of-montreal-ccglm'],
+  ['Comité IDAHO', 'comite-idaho-france'],
+  ['Abu Nawas', 'abu-nawas-algerie'],
+  [
+    'Universités d’été euroméditerranéennes des homosexualités',
+    'universites-des-ete-euro-mediterraneennes-des-homosexualites',
+  ],
+  // Spanish tree (crawl --lang es)
+  ['Togayher', null], // Spanish; the existing "Togayther" is Swiss
+  ['COMCAVIS TRANS', 'comcavis-trans'],
+  ['CIPAC', 'cipac'],
+  ['MULABI', 'mulabi'],
+  ['Intersex Peer Support Australia', 'intersex-peer-support-australia-ipsa'],
+  [
+    'Red Empresarial por la Diversidad e Inclusión LGBTI (REDI)',
+    'asociacion-red-empresarial-por-la-diversidad-e-inclusion',
+  ],
+  ['Clóset de Sor Juana', 'el-closet-de-sor-juana'],
+  ['Intersex UK', 'intersexuk-iuk'],
+  ["Observatori contra l'LGTBI-fòbia", 'observatori-contra-l-homofobia'],
+  // Dutch tree (crawl --lang nl)
+  ['Sappho (vereniging)', null], // Dutch; the existing "Sappho" is not this body
+  ['Apollo (homojongerenvereniging)', null], // Dutch; the existing "Apollo" is Swiss
+  // Portuguese tree (crawl --lang pt)
+  ['European Pride Organisers Association', 'european-pride-organisers-association'],
+  // Italian tree (crawl --lang it)
+  ['Gay Lib', null], // Italian; the existing "GayLib" is French
+  ['Federation of Gay Games', 'federation-of-gay-games-org'],
+  [
+    'Associazione Ricreativa Circoli Omosessuali',
+    'arco-associazione-ricreativa-circoli-omosessuali',
+  ],
   [
     'Transgender Education Advocates (TEA) of Utah',
     'transgender-education-advocates-of-utah-identity-aefd400b-7fbb-472f-a3e3-f903e8a889ad',
@@ -596,10 +697,18 @@ export const MANUAL_MERGES = new Map([
 export function rolesForPaths(paths, isDefunct = false) {
   const text = (paths ?? []).join(' | ');
   const roles = new Set();
-  if (/political|advocacy|rights organi|affiliate organizations of political parties/i.test(text)) {
+  if (
+    /political|advocacy|rights organi|affiliate organizations of political parties|Bürgerrechtsorganisation|défense des droits|Association politique|lobbying|lutte contre l'homophobie|defensa política|Frentes de liberación|diritti LGBT|direitos LGBT|Politiska organisationer/i.test(
+      text,
+    )
+  ) {
     roles.add('advocacy');
   }
-  if (/health organi|family and peer support|community cent(er|re)s|youth organi/i.test(text)) {
+  if (
+    /health organi|family and peer support|community cent(er|re)s|youth organi|LGBT lié à la santé|Centre gay et lesbien|Centre LGBT/i.test(
+      text,
+    )
+  ) {
     // A dissolved body is never offered as help.
     if (!isDefunct && !/Former LGBTQ community cent/i.test(text)) roles.add('support');
   }
