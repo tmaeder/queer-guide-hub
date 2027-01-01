@@ -1,4 +1,4 @@
-import { HELD_KNOWLEDGE_COVERS } from '../src/config/heldKnowledgeCovers';
+import { HELD_KNOWLEDGE_COVERS, STALE_KNOWLEDGE_COVERS } from '../src/config/heldKnowledgeCovers';
 import { publicPagePhoto } from '../src/lib/publicPagePhotos';
 import { translatedDetailHead, translatedRouteHead } from './_lib/translatedRoutes';
 import { publicDocumentDelivery } from './_lib/publicDocumentDelivery';
@@ -94,7 +94,9 @@ import { rendersVenuesHero, venuesHeroHead } from './_lib/venuesHeroPreload';
 import { homeHeroPreload, regionHintMeta, rendersHomeHero } from './_lib/homeHeroPreload';
 
 const heldKnowledgePaths = new Set<string>(
-  HELD_KNOWLEDGE_COVERS.map((slug) => `/images/knowledge/articles/${slug}.webp`),
+  [...HELD_KNOWLEDGE_COVERS, ...STALE_KNOWLEDGE_COVERS].map(
+    (slug) => `/images/knowledge/articles/${slug}.webp`,
+  ),
 );
 
 // Prefixes that look like static assets. If the SPA catch-all in
