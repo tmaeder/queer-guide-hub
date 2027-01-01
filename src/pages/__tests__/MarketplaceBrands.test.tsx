@@ -265,11 +265,11 @@ describe('MarketplaceBrands', () => {
     // filtered list looks exhaustive and is not.
     const user = userEvent.setup();
     renderPage();
-    expect(screen.queryByText(/most carry no\s+ownership information/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/most have no ownership information/i)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Queer-owned/i }));
 
-    expect(screen.getByText(/most carry no/i)).toBeInTheDocument();
+    expect(screen.getByText(/most have no ownership/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Mid Maker' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Zebra Goods' })).not.toBeInTheDocument();
   });

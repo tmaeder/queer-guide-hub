@@ -11,6 +11,7 @@ import { BrandPlate } from '@/components/marketplace/BrandPlate';
 import { BrandGalleryTile } from '@/components/marketplace/BrandGalleryTile';
 import { BrandIndexRow } from '@/components/marketplace/BrandIndexRow';
 import { BrandMarkTile } from '@/components/marketplace/BrandMarkTile';
+import { useMarketplaceLabels } from '@/components/marketplace/useMarketplaceLabels';
 import { COMMUNITY_OWNED_OPTIONS } from '@/components/marketplace/marketplaceFilterOptions';
 import {
   useMarketplaceBrandsDirectory,
@@ -158,6 +159,7 @@ function bucketRank(name: string): number {
  */
 export default function MarketplaceBrands() {
   const { t } = useTranslation();
+  const labels = useMarketplaceLabels();
   const [search, setSearch] = useState('');
   const [ownership, setOwnership] = useState<string[]>([]);
   const [view, setView] = useState<'gallery' | 'az'>('gallery');
@@ -300,7 +302,7 @@ export default function MarketplaceBrands() {
   return (
     <div className="min-h-screen">
       <MarketplaceMasthead
-        eyebrow="Marketplace · Makers"
+        eyebrow={t('marketplace.makersEyebrow', 'Marketplace · Makers')}
         title={t('marketplace.makersTitle', 'Makers.')}
         lede={t('marketplace.makersLede', 'Every brand with something listed on the marketplace.')}
         count={
@@ -343,7 +345,7 @@ export default function MarketplaceBrands() {
                 label={
                   <>
                     <o.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    {o.label}
+                    {labels.ownership(o.value)}
                   </>
                 }
                 onClick={() => toggleOwnership(o.value)}
@@ -422,9 +424,10 @@ export default function MarketplaceBrands() {
       <PageContainer>
         {ownership.length > 0 && (
           <CoverageNote>
-            Ownership is recorded for a small fraction of the brands we list — most carry no
-            ownership information either way, and we do not claim it for them. This filter shows
-            only the brands where someone checked.
+            {t(
+              'marketplace.ownershipNote',
+              'Ownership is recorded for a small share of the brands we list. Most have no ownership information, and we do not claim any for them. This filter shows only the brands where someone checked.',
+            )}
           </CoverageNote>
         )}
 
