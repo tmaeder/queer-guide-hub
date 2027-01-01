@@ -112,7 +112,7 @@ Deno.serve(withErrorReporting('venue-enrich-tripadvisor', async (req) => {
       if (e instanceof CircuitOpenError) { aborted = 'circuit_open'; break }
       if (e instanceof TaHttpError && (e.status === 401 || e.status === 403 || e.status === 429)) {
         // Key or quota problem: stop the run instead of stamping every venue as failed.
-        aborted = `http_${e.status}`; break
+        aborted = `http_${e.status}: ${e.message.replaceAll(key, '***').slice(0, 240)}`; break
       }
       state = 'error'
       detail = { error: String((e as Error).message).slice(0, 200) }
