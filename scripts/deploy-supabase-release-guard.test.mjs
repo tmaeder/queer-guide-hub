@@ -501,8 +501,8 @@ const docBase = {
     throw Error('documentary SQL must not be read as pending');
   },
 };
-test('actual mandatory 67-entry observed historical package passes exact original receipts, no pending execution', () => {
-  assert.equal(docs.length, 67);
+test('actual mandatory 72-entry observed historical package passes exact original receipts, no pending execution', () => {
+  assert.equal(docs.length, 72);
   assert.deepEqual(planMigrations(docBase), { ok: true, reason: 'aligned', pending: [] });
 });
 test('every missing native or local historical receipt fails closed including both absent', () => {
@@ -987,9 +987,9 @@ for (const flag of ['MOCK_OSM_SOURCE_FAIL', 'MOCK_OSM_UNAVAILABLE', 'MOCK_OSM_MI
     }),
   );
 
-test('all twenty-seven applied originals retained but none may become a pending execution identity', () => {
+test('all thirty-two applied originals retained but none may become a pending execution identity', () => {
   const applied = docs.filter((r) => r.version >= '99991798707761');
-  assert.equal(applied.length, 27);
+  assert.equal(applied.length, 32);
   for (const receipt of applied) {
     const without = docRows.filter((x) => x.version !== receipt.version);
     assert.equal(
