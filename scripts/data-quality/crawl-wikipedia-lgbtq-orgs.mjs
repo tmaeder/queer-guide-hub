@@ -57,15 +57,27 @@ const LOCAL_ROOT = {
   tr: 'Kategori:LGBTİ+ kuruluşları',
   uk: 'Категорія:ЛГБТ-організації',
 };
-const ROOTS = LOCAL ? [LOCAL_ROOT[LANG]] : ALL ? ['Category:LGBTQ organizations'] : POLITICAL_ROOTS;
+// `--lang de --roots 'Kategorie:A|Kategorie:B'` crawls other content-type trees
+// (Prides, festivals, activists) whose articles all go to the routing importer,
+// so every article is recorded as skipped via its root.
+const EXTRA_ROOTS = process.argv.includes('--roots')
+  ? process.argv[process.argv.indexOf('--roots') + 1].split('|')
+  : null;
+const ROOTS =
+  EXTRA_ROOTS ??
+  (LOCAL ? [LOCAL_ROOT[LANG]] : ALL ? ['Category:LGBTQ organizations'] : POLITICAL_ROOTS);
 const MAX_DEPTH = ALL ? 5 : 3;
-const SKIPPED = process.argv.includes('--skipped');
+const SKIPPED = Boolean(EXTRA_ROOTS) || process.argv.includes('--skipped');
 const OUT_BASE = LOCAL
   ? `lgbtq-orgs-${LANG}.json`
   : ALL
     ? 'lgbtq-orgs-all.json'
     : 'lgbtq-political-orgs.json';
-const OUT_FILE = SKIPPED ? OUT_BASE.replace(/\.json$/, '-skipped.json') : OUT_BASE;
+const OUT_FILE = EXTRA_ROOTS
+  ? OUT_BASE.replace(/\.json$/, '-roots.json')
+  : SKIPPED
+    ? OUT_BASE.replace(/\.json$/, '-skipped.json')
+    : OUT_BASE;
 
 /**
  * Categories the full-tree walk neither records nor descends into. Measured on
@@ -216,7 +228,9 @@ function recordArticle(title, root, path, country, via = null) {
 
 async function walkRoot(rootTitle) {
   const visited = new Set(); // per-root cycle guard
-  const queue = [{ title: rootTitle, depth: 0, path: [rootTitle], via: null }];
+  const queue = [
+    { title: rootTitle, depth: 0, path: [rootTitle], via: EXTRA_ROOTS ? rootTitle : null },
+  ];
   let categoriesProcessed = 0;
   while (queue.length) {
     const { title, depth, path } = queue[0];
