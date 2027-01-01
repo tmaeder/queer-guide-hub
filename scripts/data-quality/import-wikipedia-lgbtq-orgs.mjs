@@ -52,7 +52,7 @@ const LIMIT = Number(args[args.indexOf('--limit') + 1]) || Infinity;
 const LANG = process.argv.includes('--lang')
   ? process.argv[process.argv.indexOf('--lang') + 1]
   : null;
-if (LANG && !['de', 'fr', 'es', 'it', 'pt', 'nl', 'sv', 'pl', 'ru', 'ja'].includes(LANG))
+if (LANG && !['de', 'fr', 'es', 'it', 'pt', 'nl', 'sv', 'pl', 'ru', 'ja', 'zh'].includes(LANG))
   throw new Error(`unsupported --lang ${LANG}`);
 const LOCAL = Boolean(LANG);
 const ALL = LOCAL || args.includes('--all');

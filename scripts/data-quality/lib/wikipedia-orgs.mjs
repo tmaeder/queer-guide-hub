@@ -547,6 +547,15 @@ export const FULL_TREE_EXCLUSIONS = new Map([
     'LiGay Nacional de Futebol Society', // a competition
   ]),
   ["Peoples' Democratic Congress", 'Polish tree: a general Turkish political movement'],
+  ...reason('Chinese tree: not an organization', [
+    '普吉賽門歌舞團',
+    '蒂芬妮歌舞團',
+    '阿克莎歌舞團', // cabaret shows (venues)
+    '紅頂藝人', // a drag performance troupe
+    '台灣LGBT組織列表', // a list article
+    '10號書坊', // a bookshop
+    '全國中學學生權益研究會', // a student-rights group, not an LGBTQ body
+  ]),
   ...reason('Japanese tree: not an LGBTQ organization', [
     // general churches from LGBTの教会, which lists affirming denominations
     'Evangelical Lutheran Church in America',
@@ -636,6 +645,8 @@ export const MANUAL_MERGES = new Map([
   ['Clóset de Sor Juana', 'el-closet-de-sor-juana'],
   ['Intersex UK', 'intersexuk-iuk'],
   ["Observatori contra l'LGTBI-fòbia", 'observatori-contra-l-homofobia'],
+  // Chinese tree (crawl --lang zh)
+  ['香港女同盟會', 'women-coalition-of-hksar'],
   // Japanese tree (crawl --lang ja)
   ['PinkNews', 'pinknews-qc-listing-7131'],
   ['Tokyo Rainbow Pride', 'tokyo-rainbow-pride-npo-identity-d5f70f95-1a28-4861-909d-a4ba9e47cd97'],
@@ -733,7 +744,7 @@ export function rolesForPaths(paths, isDefunct = false) {
   const text = (paths ?? []).join(' | ');
   const roles = new Set();
   if (
-    /political|advocacy|rights organi|affiliate organizations of political parties|Bürgerrechtsorganisation|défense des droits|Association politique|lobbying|lutte contre l'homophobie|defensa política|Frentes de liberación|diritti LGBT|direitos LGBT|Politiska organisationer|Правозащитные/i.test(
+    /political|advocacy|rights organi|affiliate organizations of political parties|Bürgerrechtsorganisation|défense des droits|Association politique|lobbying|lutte contre l'homophobie|defensa política|Frentes de liberación|diritti LGBT|direitos LGBT|Politiska organisationer|Правозащитные|LGBT政黨/i.test(
       text,
     )
   ) {
