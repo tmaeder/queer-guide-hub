@@ -111,3 +111,25 @@ describe('marketplace commit resolves merchants, not affiliate partners', () => 
     expect(body).toContain('invented a merchant for an unknown domain');
   });
 });
+
+describe('merchant overview', () => {
+  const { sql } = latestMigrationContaining(
+    'CREATE OR REPLACE FUNCTION api_private.admin_merchant_overview(',
+  );
+  const body = stripComments(sql);
+
+  it('keeps listing reads bounded and deduplicates overlapping merchant matches', () => {
+    expect(body.match(/\b(?:from|join)\s+public\.marketplace_listings\b/gi)).toHaveLength(1);
+    const mapping = body.split('listing_map AS (')[1].split('listing_stats AS (')[0];
+    expect(mapping).toContain('s.source_slug = m.slug');
+    expect(mapping).toContain('l.source_type = m.slug');
+    expect(mapping).toContain('l.merchant_domain = m.shop_domain');
+    expect(mapping.match(/\bunion\b(?!\s+all)/gi)).toHaveLength(2);
+  });
+
+  it('requires admin access and separates broken links from timeouts', () => {
+    expect(body).toMatch(/IF NOT public\.has_role_jwt\('admin'\) THEN\s+RAISE EXCEPTION/i);
+    expect(body).toContain("WHERE l.link_health = 'broken')::bigint AS link_broken");
+    expect(body).toContain("WHERE l.link_health = 'timeout')::bigint AS link_timeout");
+  });
+});

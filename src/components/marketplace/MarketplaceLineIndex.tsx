@@ -1,11 +1,13 @@
+import { useTranslation } from 'react-i18next';
 import { fitPhotoStrip } from '@/components/ui/photoGrid';
 import { useMarketplaceTaxonomy } from '@/hooks/useMarketplaceTaxonomy';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useDepartmentPhotos, useMarketplaceDepartmentCounts } from '@/hooks/useMarketplaceQueries';
 import { useAdultAcknowledgement } from '@/hooks/useAdultContent';
-import { ADULT_DEPARTMENTS, DEPARTMENT_ORDER, departmentLabel } from '@/lib/marketplaceTaxonomy';
+import { ADULT_DEPARTMENTS, DEPARTMENT_ORDER } from '@/lib/marketplaceTaxonomy';
 import { horizontalLine } from '@/components/transit/lineGeometry';
 import { DepartmentArt } from '@/components/marketplace/DepartmentArt';
+import { useMarketplaceLabels } from '@/components/marketplace/useMarketplaceLabels';
 import { cn } from '@/lib/utils';
 import { Image } from '@/components/ui/Image';
 
@@ -62,6 +64,8 @@ function TrackRule() {
  */
 export function MarketplaceLineIndex({ activeDepartment }: { activeDepartment?: string }) {
   useMarketplaceTaxonomy();
+  const { t } = useTranslation();
+  const labels = useMarketplaceLabels();
 
   // Count what the visitor will actually see: gated to their 18+ state, so a tile's
   // number always matches the grid it opens. Adult-only departments stay hidden until
@@ -84,13 +88,16 @@ export function MarketplaceLineIndex({ activeDepartment }: { activeDepartment?: 
     <section aria-labelledby="category-tiles" aria-busy={loading}>
       <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id="category-tiles" className="font-display text-display">
-          Departments
+          {t('marketplace.departmentsHeading', 'Departments')}
         </h2>
         <LocalizedLink
           to="/marketplace/categories"
           className="text-15 font-bold no-underline hover:underline"
         >
-          All categories →
+          {t('marketplace.allCategories', 'All categories')}{' '}
+          <span aria-hidden="true" className="inline-block rtl:-scale-x-100">
+            →
+          </span>
         </LocalizedLink>
       </div>
 
@@ -180,7 +187,7 @@ export function MarketplaceLineIndex({ activeDepartment }: { activeDepartment?: 
                         face. The repo's rank table outranks the mock. */}
                     <span className="flex items-baseline gap-2">
                       <span className="text-title font-bold leading-tight text-balance">
-                        {departmentLabel(tile.slug)}
+                        {labels.department(tile.slug)}
                       </span>
                     </span>
                     <span
@@ -189,7 +196,7 @@ export function MarketplaceLineIndex({ activeDepartment }: { activeDepartment?: 
                         active ? 'text-background/80' : 'text-muted-foreground',
                       )}
                     >
-                      {tile.count.toLocaleString()} listing{tile.count !== 1 ? 's' : ''}
+                      {labels.listingCount(tile.count)}
                     </span>
                   </div>
                 </LocalizedLink>

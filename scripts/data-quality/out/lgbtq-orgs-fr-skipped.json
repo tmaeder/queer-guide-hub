@@ -1,0 +1,2331 @@
+{
+  "generatedAt": "2027-01-01T19:04:41.141Z",
+  "roots": [
+    "Catégorie:Association ou organisme LGBT"
+  ],
+  "maxDepth": 5,
+  "categoriesVisited": 71,
+  "distinctArticles": 59,
+  "rootCounts": {
+    "Catégorie:Association ou organisme LGBT": 59
+  },
+  "records": [
+    {
+      "title": "Marche des fiertés",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés"
+      ],
+      "categoryCountries": [],
+      "qid": "Q51404",
+      "wikidataLabel": "Pride parade",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Pride parade",
+      "p31": [
+        "Q15275719"
+      ],
+      "p31Labels": [
+        "recurring event"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Marche des fiertés de Dublin",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés"
+      ],
+      "categoryCountries": [],
+      "qid": "Q5310952",
+      "wikidataLabel": "Dublin Pride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Dublin Pride",
+      "p31": [
+        "Q51404",
+        "Q11483816"
+      ],
+      "p31Labels": [
+        "Pride parade",
+        "annual event"
+      ],
+      "p17": [
+        "Q27"
+      ],
+      "p17Labels": [
+        "Republic of Ireland"
+      ],
+      "p856": [
+        "http://www.dublinpride.ie"
+      ],
+      "p571": [
+        "+1983-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Dublin"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Marche des fiertés de Beyrouth",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés"
+      ],
+      "categoryCountries": [],
+      "qid": "Q30135152",
+      "wikidataLabel": "Beirut Pride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Beirut Pride",
+      "p31": [
+        "Q51404"
+      ],
+      "p31Labels": [
+        "Pride parade"
+      ],
+      "p17": [
+        "Q822"
+      ],
+      "p17Labels": [
+        "Lebanon"
+      ],
+      "p856": [],
+      "p571": [
+        "+2017-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Beirut"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Bucharest Pride",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2363684",
+      "wikidataLabel": "Bucharest Pride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Bucharest Pride",
+      "p31": [
+        "Q51404",
+        "Q49773"
+      ],
+      "p31Labels": [
+        "Pride parade",
+        "social movement"
+      ],
+      "p17": [
+        "Q218"
+      ],
+      "p17Labels": [
+        "Romania"
+      ],
+      "p856": [
+        "http://www.acceptromania.ro/bucharestpride"
+      ],
+      "p571": [
+        "+2004-00-00T00:00:00Z",
+        "+2005-05-28T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Bucharest"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Budapest Pride",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés"
+      ],
+      "categoryCountries": [],
+      "qid": "Q851221",
+      "wikidataLabel": "Budapest Pride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Budapest Pride",
+      "p31": [
+        "Q220505",
+        "Q51404"
+      ],
+      "p31Labels": [
+        "film festival",
+        "Pride parade"
+      ],
+      "p17": [
+        "Q28"
+      ],
+      "p17Labels": [
+        "Hungary"
+      ],
+      "p856": [
+        "http://www.budapestpride.hu"
+      ],
+      "p571": [
+        "+1993-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Budapest"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Cape Town Pride",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4218990",
+      "wikidataLabel": "Cape Town Pride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Cape Town Pride",
+      "p31": [
+        "Q51404"
+      ],
+      "p31Labels": [
+        "Pride parade"
+      ],
+      "p17": [
+        "Q258"
+      ],
+      "p17Labels": [
+        "South Africa"
+      ],
+      "p856": [
+        "http://capetownpride.org"
+      ],
+      "p571": [
+        "+2001-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "City of Cape Town"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Christopher Street Day",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6630631",
+      "wikidataLabel": "Christopher Street Day",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Christopher Street Day",
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Dyke March",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4154060",
+      "wikidataLabel": "Dyke March",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Dyke march",
+      "p31": [
+        "Q51404"
+      ],
+      "p31Labels": [
+        "Pride parade"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Ellen Broidy",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés"
+      ],
+      "categoryCountries": [],
+      "qid": "Q96749519",
+      "wikidataLabel": "Ellen Broidy",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Ellen Broidy",
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Europride",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1255251",
+      "wikidataLabel": "EuroPride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "EuroPride",
+      "p31": [
+        "Q51404",
+        "Q15275719"
+      ],
+      "p31Labels": [
+        "Pride parade",
+        "recurring event"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "https://www.europride.com/en/",
+        "https://www.europride.com/fr/"
+      ],
+      "p571": [
+        "+1992-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Gay Shame",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés"
+      ],
+      "categoryCountries": [],
+      "qid": "Q5528642",
+      "wikidataLabel": "Gay Shame",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Gay Shame",
+      "p31": [
+        "Q2198855"
+      ],
+      "p31Labels": [
+        "cultural movement"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Lesbian and Gay Pride & Friends",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés"
+      ],
+      "categoryCountries": [],
+      "qid": "Q30737850",
+      "wikidataLabel": "Lesbian and Gay Pride & Friends (in Sion, CH)",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q51404",
+        "Q27968055"
+      ],
+      "p31Labels": [
+        "Pride parade",
+        "recurring event edition"
+      ],
+      "p17": [
+        "Q39"
+      ],
+      "p17Labels": [
+        "Switzerland"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Lesbian and Gay Pride & Friends\",\"language\":\"en\"}"
+      ],
+      "p131Labels": [
+        "Sion"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "London Trans+ Pride",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés"
+      ],
+      "categoryCountries": [],
+      "qid": "Q113461590",
+      "wikidataLabel": "London Trans+ Pride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "London Trans+ Pride",
+      "p31": [
+        "Q15275719",
+        "Q43229"
+      ],
+      "p31Labels": [
+        "recurring event",
+        "organization"
+      ],
+      "p17": [
+        "Q145"
+      ],
+      "p17Labels": [
+        "United Kingdom"
+      ],
+      "p856": [],
+      "p571": [
+        "+2019-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Marche des fiertés de Belgrade",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés"
+      ],
+      "categoryCountries": [],
+      "qid": "Q11039835",
+      "wikidataLabel": "Belgrade Pride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Belgrade Pride",
+      "p31": [
+        "Q51404"
+      ],
+      "p31Labels": [
+        "Pride parade"
+      ],
+      "p17": [
+        "Q403"
+      ],
+      "p17Labels": [
+        "Serbia"
+      ],
+      "p856": [
+        "http://parada.rs/"
+      ],
+      "p571": [
+        "+2001-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Belgrade"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Marche des fiertés de Moscou",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1123295",
+      "wikidataLabel": "Moscow Pride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Moscow Pride",
+      "p31": [
+        "Q51404"
+      ],
+      "p31Labels": [
+        "Pride parade"
+      ],
+      "p17": [
+        "Q159"
+      ],
+      "p17Labels": [
+        "Russia"
+      ],
+      "p856": [],
+      "p571": [
+        "+2006-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Moscow"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Marche des fiertés de Reykjavik",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés"
+      ],
+      "categoryCountries": [],
+      "qid": "Q65335503",
+      "wikidataLabel": "Reykjavík Pride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Reykjavik Pride",
+      "p31": [
+        "Q129598636",
+        "Q11483816"
+      ],
+      "p31Labels": [
+        "pride festival",
+        "annual event"
+      ],
+      "p17": [
+        "Q189"
+      ],
+      "p17Labels": [
+        "Iceland"
+      ],
+      "p856": [
+        "http://hinsegindagar.is/en/"
+      ],
+      "p571": [
+        "+1999-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Reykjavík"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Marche des fiertés noires du Royaume-Uni",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés"
+      ],
+      "categoryCountries": [],
+      "qid": "Q64605573",
+      "wikidataLabel": "UK Black Pride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "UK Black Pride",
+      "p31": [
+        "Q51404"
+      ],
+      "p31Labels": [
+        "Pride parade"
+      ],
+      "p17": [
+        "Q145"
+      ],
+      "p17Labels": [
+        "United Kingdom"
+      ],
+      "p856": [
+        "https://www.ukblackpride.org.uk/"
+      ],
+      "p571": [
+        "+2005-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "London"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Pride de Berlin",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4892460",
+      "wikidataLabel": "Berlin Pride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Berlin Pride",
+      "p31": [
+        "Q51404"
+      ],
+      "p31Labels": [
+        "Pride parade"
+      ],
+      "p17": [
+        "Q183"
+      ],
+      "p17Labels": [
+        "Germany"
+      ],
+      "p856": [
+        "https://csd-berlin.de/",
+        "https://csd-berlin.de/en"
+      ],
+      "p571": [
+        "+1979-06-30T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Pride Valais/Wallis 2015",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés"
+      ],
+      "categoryCountries": [],
+      "qid": "Q59155721",
+      "wikidataLabel": "Valais/Wallis Pride 2015",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q136039983"
+      ],
+      "p31Labels": [
+        "pride event edition"
+      ],
+      "p17": [
+        "Q39"
+      ],
+      "p17Labels": [
+        "Switzerland"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Sion"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Samedi rose",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés"
+      ],
+      "categoryCountries": [],
+      "qid": "Q108353258",
+      "wikidataLabel": "Pink Saturday",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q11483816"
+      ],
+      "p31Labels": [
+        "annual event"
+      ],
+      "p17": [
+        "Q55",
+        "Q31"
+      ],
+      "p17Labels": [
+        "Netherlands",
+        "Belgium"
+      ],
+      "p856": [],
+      "p571": [
+        "+1977-06-25T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Sydney Mardi Gras",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1809145",
+      "wikidataLabel": "Sydney Mardi Gras",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Sydney Gay and Lesbian Mardi Gras",
+      "p31": [
+        "Q51404",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "Pride parade",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q408"
+      ],
+      "p17Labels": [
+        "Australia"
+      ],
+      "p856": [
+        "http://www.mardigras.org.au"
+      ],
+      "p571": [
+        "+1979-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "New South Wales"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "WorldPride",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4127414",
+      "wikidataLabel": "WorldPride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "WorldPride",
+      "p31": [
+        "Q129596243"
+      ],
+      "p31Labels": [
+        "pride event"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+2000-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Fière la fête",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés > Catégorie:Marche des fiertés au Canada"
+      ],
+      "categoryCountries": [],
+      "qid": "Q56139143",
+      "wikidataLabel": "Sherbrooke Pride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q15275719",
+        "Q51404"
+      ],
+      "p31Labels": [
+        "recurring event",
+        "Pride parade"
+      ],
+      "p17": [
+        "Q16"
+      ],
+      "p17Labels": [
+        "Canada"
+      ],
+      "p856": [
+        "https://fierelafete.ca"
+      ],
+      "p571": [
+        "+2013-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Quebec",
+        "Sherbrooke"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Fierté Montréal",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés > Catégorie:Marche des fiertés au Canada"
+      ],
+      "categoryCountries": [],
+      "qid": "Q5447283",
+      "wikidataLabel": "Fierté Montréal",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Fierté Montréal",
+      "p31": [
+        "Q15275719",
+        "Q51404"
+      ],
+      "p31Labels": [
+        "recurring event",
+        "Pride parade"
+      ],
+      "p17": [
+        "Q16"
+      ],
+      "p17Labels": [
+        "Canada"
+      ],
+      "p856": [
+        "http://fiertemontrealpride.com/"
+      ],
+      "p571": [
+        "+2007-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Montreal",
+        "Quebec"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Semaine de la fierté",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés > Catégorie:Marche des fiertés au Canada"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3478318",
+      "wikidataLabel": "Pride Toronto",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Pride Toronto",
+      "p31": [
+        "Q43229",
+        "Q51404"
+      ],
+      "p31Labels": [
+        "organization",
+        "Pride parade"
+      ],
+      "p17": [
+        "Q16"
+      ],
+      "p17Labels": [
+        "Canada"
+      ],
+      "p856": [
+        "http://www.pridetoronto.com/"
+      ],
+      "p571": [
+        "+1981-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Toronto"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Atlanta Black Pride",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés > Catégorie:Marche des fiertés aux États-Unis"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4816014",
+      "wikidataLabel": "Atlanta Black Pride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Atlanta Black Pride",
+      "p31": [
+        "Q51404"
+      ],
+      "p31Labels": [
+        "Pride parade"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://atlblackpride.org"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Atlanta"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Marche de la libération queer",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés > Catégorie:Marche des fiertés aux États-Unis"
+      ],
+      "categoryCountries": [],
+      "qid": "Q64987238",
+      "wikidataLabel": "Queer Liberation March",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Queer Liberation March",
+      "p31": [
+        "Q51404"
+      ],
+      "p31Labels": [
+        "Pride parade"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Marche des fiertés de New York",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés > Catégorie:Marche des fiertés aux États-Unis"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6457810",
+      "wikidataLabel": "NYC Pride March",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "NYC Pride March",
+      "p31": [
+        "Q11483816",
+        "Q51404"
+      ],
+      "p31Labels": [
+        "annual event",
+        "Pride parade"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [
+        "+1970-06-28T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "New York City"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Parade Castro",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés > Catégorie:Marche des fiertés aux États-Unis"
+      ],
+      "categoryCountries": [],
+      "qid": "Q5050797",
+      "wikidataLabel": "Castro Street Fair",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Castro Street Fair",
+      "p31": [
+        "Q15275719",
+        "Q288514",
+        "Q132241"
+      ],
+      "p31Labels": [
+        "recurring event",
+        "fair",
+        "festival"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.castrostreetfair.org"
+      ],
+      "p571": [
+        "+1974-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "The Castro"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Marche des fiertés de Queens",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés > Catégorie:Marche des fiertés aux États-Unis"
+      ],
+      "categoryCountries": [],
+      "qid": "Q62839381",
+      "wikidataLabel": "Queens Pride Parade",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Queens Pride Parade",
+      "p31": [
+        "Q11483816",
+        "Q51404"
+      ],
+      "p31Labels": [
+        "annual event",
+        "Pride parade"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [
+        "+1993-06-06T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Queens"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "San Francisco Pride",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés > Catégorie:Marche des fiertés aux États-Unis"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2005290",
+      "wikidataLabel": "San Francisco Pride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "San Francisco Pride",
+      "p31": [
+        "Q51404",
+        "Q129598636",
+        "Q11483816"
+      ],
+      "p31Labels": [
+        "Pride parade",
+        "pride festival",
+        "annual event"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://sfpride.org/"
+      ],
+      "p571": [
+        "+1970-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "San Francisco"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Seattle Pride",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés > Catégorie:Marche des fiertés aux États-Unis"
+      ],
+      "categoryCountries": [],
+      "qid": "Q7442156",
+      "wikidataLabel": "Seattle Pride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Seattle Pride",
+      "p31": [
+        "Q51404"
+      ],
+      "p31Labels": [
+        "Pride parade"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Seattle"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "St. Pete Pride",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés > Catégorie:Marche des fiertés aux États-Unis"
+      ],
+      "categoryCountries": [],
+      "qid": "Q135129626",
+      "wikidataLabel": "St. Pete Pride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q129598636"
+      ],
+      "p31Labels": [
+        "pride festival"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "https://www.stpetepride.org/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Trans March",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés > Catégorie:Marche des fiertés aux États-Unis"
+      ],
+      "categoryCountries": [],
+      "qid": "Q7833678",
+      "wikidataLabel": "Trans March",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Trans march",
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Marche des fiertés en France",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés > Catégorie:Marche des fiertés en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q107177091",
+      "wikidataLabel": "LGBT pride in France",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q74817647"
+      ],
+      "p31Labels": [
+        "aspect in a geographic region"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [],
+      "p571": [
+        "+1977-06-25T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Pride des banlieues",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés > Catégorie:Marche des fiertés en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q112194857",
+      "wikidataLabel": "Saint-Denis Pride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q11483816",
+        "Q51404"
+      ],
+      "p31Labels": [
+        "annual event",
+        "Pride parade"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [
+        "https://www.pridedesbanlieues.org/"
+      ],
+      "p571": [
+        "+2019-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Saint-Denis",
+        "La Courneuve"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Emily Tante",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés > Catégorie:Marche des fiertés en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q123573980",
+      "wikidataLabel": "Emily Tante",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q5"
+      ],
+      "p31Labels": [
+        "human"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Inter-LGBT",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés > Catégorie:Marche des fiertés en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3153050",
+      "wikidataLabel": "Inter-LGBT",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Inter-LGBT",
+      "p31": [
+        "Q163740"
+      ],
+      "p31Labels": [
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [
+        "https://www.inter-lgbt.org/"
+      ],
+      "p571": [
+        "+1999-11-25T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Inter-LGBT\",\"language\":\"fr\"}",
+        "{\"text\":\"Lesbian and Gay Pride of Paris\",\"language\":\"en\"}",
+        "{\"text\":\"L'INTERASSOCIATIVE LESBIENNE GAIE  BI ET TRANS\",\"language\":\"fr\"}"
+      ],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Marche des fiertés à Paris",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés > Catégorie:Marche des fiertés en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q16467590",
+      "wikidataLabel": "Paris Pride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Paris Pride",
+      "p31": [
+        "Q51404"
+      ],
+      "p31Labels": [
+        "Pride parade"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [],
+      "p571": [
+        "+1977-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Paris"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Marche des fiertés de Chenevelles",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés > Catégorie:Marche des fiertés en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q119457302",
+      "wikidataLabel": "Chenevelles Pride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q51404",
+        "Q140310129"
+      ],
+      "p31Labels": [
+        "Pride parade",
+        "rural pride parade"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [
+        "https://www.fiertes-rurales.org"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Chenevelles"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Pride de nuit",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés > Catégorie:Marche des fiertés en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q57543458",
+      "wikidataLabel": "Night Pride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Night pride",
+      "p31": [
+        "Q51404"
+      ],
+      "p31Labels": [
+        "Pride parade"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "FestiGays",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés > Catégorie:Marche des fiertés en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3069816",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q43229"
+      ],
+      "p31Labels": [
+        "organization"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [
+        "https://festigays.net/"
+      ],
+      "p571": [
+        "+2001-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"ASS FESTIGAYS\",\"language\":\"fr\"}"
+      ],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Marche des fiertés de Toulouse",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Marche des fiertés > Catégorie:Marche des fiertés en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3289718",
+      "wikidataLabel": "Toulouse Pride",
+      "skippedVia": [
+        "Catégorie:Marche des fiertés"
+      ],
+      "enwikiTitle": "Toulouse Pride",
+      "p31": [
+        "Q11483816",
+        "Q51404"
+      ],
+      "p31Labels": [
+        "annual event",
+        "Pride parade"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [],
+      "p571": [
+        "+1995-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Toulouse"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Le Badaboum",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Association ou organisme LGBT par pays > Catégorie:Association ou organisme LGBT en France > Catégorie:Entreprise LGBT en France > Catégorie:Commerce LGBT en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q113839272",
+      "wikidataLabel": "Le Badaboum",
+      "skippedVia": [
+        "Catégorie:Commerce LGBT en France"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q117531692"
+      ],
+      "p31Labels": [
+        "creative residency"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [
+        "https://badaboum.paris"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Paris"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Carrousel de Paris",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Association ou organisme LGBT par pays > Catégorie:Association ou organisme LGBT en France > Catégorie:Entreprise LGBT en France > Catégorie:Commerce LGBT en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q16041011",
+      "wikidataLabel": "Carrousel",
+      "skippedVia": [
+        "Catégorie:Commerce LGBT en France"
+      ],
+      "enwikiTitle": "Le Carrousel de Paris",
+      "p31": [
+        "Q11707"
+      ],
+      "p31Labels": [
+        "restaurant"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "9th arrondissement of Paris"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Le Fiacre",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Association ou organisme LGBT par pays > Catégorie:Association ou organisme LGBT en France > Catégorie:Entreprise LGBT en France > Catégorie:Commerce LGBT en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q65158177",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Catégorie:Commerce LGBT en France"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q131183",
+        "Q11707",
+        "Q1043639",
+        "Q55097243"
+      ],
+      "p31Labels": [
+        "cabaret",
+        "restaurant",
+        "gay bar",
+        "defunct organization"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "6th arrondissement of Paris"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "La Fistinière",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Association ou organisme LGBT par pays > Catégorie:Association ou organisme LGBT en France > Catégorie:Entreprise LGBT en France > Catégorie:Commerce LGBT en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q56309998",
+      "wikidataLabel": "La Fistinière",
+      "skippedVia": [
+        "Catégorie:Commerce LGBT en France"
+      ],
+      "enwikiTitle": "La Fistinière",
+      "p31": [
+        "Q367914",
+        "Q336078"
+      ],
+      "p31Labels": [
+        "bed and breakfast",
+        "sex club"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [
+        "https://lafistiniere.com"
+      ],
+      "p571": [
+        "+2007-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Assigny"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "La Mutinerie (bar)",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Association ou organisme LGBT par pays > Catégorie:Association ou organisme LGBT en France > Catégorie:Entreprise LGBT en France > Catégorie:Commerce LGBT en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q88464508",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Catégorie:Commerce LGBT en France"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q1043639",
+        "Q30324198"
+      ],
+      "p31Labels": [
+        "gay bar",
+        "lesbian bar"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [
+        "https://lamutinerie.eu"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "3rd arrondissement of Paris"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Madame Arthur",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Association ou organisme LGBT par pays > Catégorie:Association ou organisme LGBT en France > Catégorie:Entreprise LGBT en France > Catégorie:Commerce LGBT en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q41521104",
+      "wikidataLabel": "Madame Arthur",
+      "skippedVia": [
+        "Catégorie:Commerce LGBT en France"
+      ],
+      "enwikiTitle": "Madame Arthur",
+      "p31": [
+        "Q131183",
+        "Q1228895"
+      ],
+      "p31Labels": [
+        "cabaret",
+        "discothèque"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [
+        "https://madamearthur.fr/"
+      ],
+      "p571": [
+        "+1946-00-00T00:00:00Z",
+        "+2015-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "18th arrondissement of Paris"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Magic City (Paris)",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Association ou organisme LGBT par pays > Catégorie:Association ou organisme LGBT en France > Catégorie:Entreprise LGBT en France > Catégorie:Commerce LGBT en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3815007",
+      "wikidataLabel": "Magic-City",
+      "skippedVia": [
+        "Catégorie:Commerce LGBT en France"
+      ],
+      "enwikiTitle": "Magic-City",
+      "p31": [
+        "Q19860854",
+        "Q194195",
+        "Q805353",
+        "Q1569977"
+      ],
+      "p31Labels": [
+        "destroyed building or structure",
+        "amusement park",
+        "ballroom",
+        "human zoo"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [],
+      "p571": [
+        "+1900-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "7th arrondissement of Paris"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Le Monocle (bar lesbien)",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Association ou organisme LGBT par pays > Catégorie:Association ou organisme LGBT en France > Catégorie:Entreprise LGBT en France > Catégorie:Commerce LGBT en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q118727464",
+      "wikidataLabel": "Le Monocle",
+      "skippedVia": [
+        "Catégorie:Commerce LGBT en France"
+      ],
+      "enwikiTitle": "Le Monocle",
+      "p31": [
+        "Q30324198"
+      ],
+      "p31Labels": [
+        "lesbian bar"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Paris"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Le Palace (Paris)",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Association ou organisme LGBT par pays > Catégorie:Association ou organisme LGBT en France > Catégorie:Entreprise LGBT en France > Catégorie:Commerce LGBT en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3225157",
+      "wikidataLabel": "Le Palace",
+      "skippedVia": [
+        "Catégorie:Commerce LGBT en France"
+      ],
+      "enwikiTitle": "Le Palace",
+      "p31": [
+        "Q24354"
+      ],
+      "p31Labels": [
+        "theatre building"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [
+        "http://www.theatrelepalace.fr"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "9th arrondissement of Paris"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Pulp (discothèque)",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Association ou organisme LGBT par pays > Catégorie:Association ou organisme LGBT en France > Catégorie:Entreprise LGBT en France > Catégorie:Commerce LGBT en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3410763",
+      "wikidataLabel": "Pulp",
+      "skippedVia": [
+        "Catégorie:Commerce LGBT en France"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q51167626",
+        "Q55097243"
+      ],
+      "p31Labels": [
+        "LGBTQ nightclub",
+        "defunct organization"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "2nd arrondissement of Paris"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Queen (boîte de nuit)",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Association ou organisme LGBT par pays > Catégorie:Association ou organisme LGBT en France > Catégorie:Entreprise LGBT en France > Catégorie:Commerce LGBT en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3413995",
+      "wikidataLabel": "Le Queen",
+      "skippedVia": [
+        "Catégorie:Commerce LGBT en France"
+      ],
+      "enwikiTitle": "Le Queen",
+      "p31": [
+        "Q51167626",
+        "Q55097243"
+      ],
+      "p31Labels": [
+        "LGBTQ nightclub",
+        "defunct organization"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [
+        "http://www.queen.fr/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "8th arrondissement of Paris"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Le Select",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Association ou organisme LGBT par pays > Catégorie:Association ou organisme LGBT en France > Catégorie:Entreprise LGBT en France > Catégorie:Commerce LGBT en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3227073",
+      "wikidataLabel": "Le Select",
+      "skippedVia": [
+        "Catégorie:Commerce LGBT en France"
+      ],
+      "enwikiTitle": "Le Select",
+      "p31": [
+        "Q11707",
+        "Q1043639"
+      ],
+      "p31Labels": [
+        "restaurant",
+        "gay bar"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Paris",
+        "6th arrondissement of Paris"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Le Sept",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Association ou organisme LGBT par pays > Catégorie:Association ou organisme LGBT en France > Catégorie:Entreprise LGBT en France > Catégorie:Commerce LGBT en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3227097",
+      "wikidataLabel": "Le Sept",
+      "skippedVia": [
+        "Catégorie:Commerce LGBT en France"
+      ],
+      "enwikiTitle": "Le Sept",
+      "p31": [
+        "Q622425",
+        "Q55097243"
+      ],
+      "p31Labels": [
+        "nightclub",
+        "defunct organization"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "1st arrondissement of Paris"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Le Tango (boîte de nuit)",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Association ou organisme LGBT par pays > Catégorie:Association ou organisme LGBT en France > Catégorie:Entreprise LGBT en France > Catégorie:Commerce LGBT en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3227521",
+      "wikidataLabel": "Le Tango",
+      "skippedVia": [
+        "Catégorie:Commerce LGBT en France"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q622425",
+        "Q51167626"
+      ],
+      "p31Labels": [
+        "nightclub",
+        "LGBTQ nightclub"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [
+        "http://www.boite-a-frissons.fr/",
+        "http://www.tangoparis.com"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Le Tango\",\"language\":\"fr\"}"
+      ],
+      "p131Labels": [
+        "3rd arrondissement of Paris"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Les Mots à la bouche",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Association ou organisme LGBT par pays > Catégorie:Association ou organisme LGBT en France > Catégorie:Entreprise LGBT en France > Catégorie:Librairie LGBT en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3233951",
+      "wikidataLabel": "Les Mots à la Bouche",
+      "skippedVia": [
+        "Catégorie:Librairie LGBT en France"
+      ],
+      "enwikiTitle": "Les Mots à la Bouche",
+      "p31": [
+        "Q61696039"
+      ],
+      "p31Labels": [
+        "LGBTQ+ bookshop"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [
+        "https://motsbouche.com"
+      ],
+      "p571": [
+        "+1980-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "4th arrondissement of Paris",
+        "11th arrondissement of Paris"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Violette and Co",
+      "roots": [
+        "Catégorie:Association ou organisme LGBT"
+      ],
+      "paths": [
+        "Catégorie:Association ou organisme LGBT > Catégorie:Association ou organisme LGBT par pays > Catégorie:Association ou organisme LGBT en France > Catégorie:Entreprise LGBT en France > Catégorie:Librairie LGBT en France"
+      ],
+      "categoryCountries": [],
+      "qid": "Q65507656",
+      "wikidataLabel": "Violette and Co",
+      "skippedVia": [
+        "Catégorie:Librairie LGBT en France"
+      ],
+      "enwikiTitle": "Violette and Co",
+      "p31": [
+        "Q30315715",
+        "Q61696039"
+      ],
+      "p31Labels": [
+        "feminist bookstore",
+        "LGBTQ+ bookshop"
+      ],
+      "p17": [
+        "Q142"
+      ],
+      "p17Labels": [
+        "France"
+      ],
+      "p856": [
+        "http://www.violetteandco.com"
+      ],
+      "p571": [
+        "+2004-02-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "11th arrondissement of Paris"
+      ],
+      "p569": [],
+      "p570": []
+    }
+  ]
+}

@@ -40,7 +40,7 @@ import { OPEN_COMMAND_PALETTE_EVENT } from '@/components/admin/command-palette/c
 import { lazyRetry } from '@/utils/lazyRetry';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import { getBreadcrumbsForRoute, getRouteMinRole } from '@/config/adminNavigation';
-import { hasAdoptedFrame } from '@/config/adminArchetypes';
+import { hasAdminHeader } from '@/config/adminArchetypes';
 import { roleAtLeast, type EffectiveRole } from '@/config/adminRoles';
 import { useGranularRoles } from '@/hooks/useGranularRoles';
 import { Lock } from '@/components/icons';
@@ -184,7 +184,7 @@ export function AdminShell() {
    * across the admin tree, and a render-phase read has no ordering hazard.
    */
   const reviewWorkspace = location.pathname === '/admin' && !editor;
-  const onArchetypeFrame = reviewWorkspace || hasAdoptedFrame(location.pathname);
+  const onArchetypeFrame = reviewWorkspace || hasAdminHeader(location.pathname);
 
   // Sidebar component
   const sidebar = <AdminSidebar />;

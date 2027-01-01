@@ -6,7 +6,8 @@ import type { ProfileLens } from '@/lib/profileLens';
 
 /**
  * Body & about on the profile Overview. Members-only: anon never queries it, and
- * RLS returns another member's row only when they set visibility to members.
+ * the database returns another member's data only when they set visibility to members.
+ * Clothing sizes are for the shop filter and are never shown here, in any lens.
  */
 export function BodyProfileCard({
   userId,
@@ -33,10 +34,6 @@ export function BodyProfileCard({
       t('profile.bodyCard.weight', { defaultValue: 'Weight' }),
       data.weight_kg ? `${data.weight_kg} kg` : null,
     ],
-    [t('profile.bodyCard.top', { defaultValue: 'Top' }), data.size_top],
-    [t('profile.bodyCard.trousers', { defaultValue: 'Trousers' }), data.size_bottom],
-    [t('profile.bodyCard.shoes', { defaultValue: 'Shoes' }), data.size_shoe],
-    [t('profile.bodyCard.underwear', { defaultValue: 'Underwear' }), data.size_underwear],
   ];
   const shown = rows.filter((r): r is [string, string] => !!r[1]);
   if (!shown.length) return null;
@@ -44,7 +41,7 @@ export function BodyProfileCard({
   return (
     <Card className="flex flex-col gap-4 p-6">
       <h2 className="font-sans text-title font-bold">
-        {t('profile.bodyCard.title', { defaultValue: 'Body & sizes' })}
+        {t('profile.bodyCard.title', { defaultValue: 'Body' })}
       </h2>
       <dl className="m-0 grid grid-cols-3 gap-2">
         {shown.map(([label, value]) => (

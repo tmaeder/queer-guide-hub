@@ -388,6 +388,16 @@ export function hasAdoptedFrame(pathname: string): boolean {
   return entryForRoute(pathname)?.adopted === true;
 }
 
+// Some standalone tools share header navigation without adopting a full frame.
+export function hasAdminHeader(pathname: string): boolean {
+  return (
+    hasAdoptedFrame(pathname) ||
+    ['/admin/marketing', '/admin/design', '/admin/news-sources', '/admin/news-authors'].includes(
+      pathname,
+    )
+  );
+}
+
 /** Registered routes carrying a param segment, matched positionally. */
 function matchDynamic(rest: string): AdminArchetypeEntry | undefined {
   const parts = rest.split('/');

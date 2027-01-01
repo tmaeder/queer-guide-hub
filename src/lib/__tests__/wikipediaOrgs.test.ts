@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 // Typed by the sibling wikipedia-orgs.d.mts so a signature change breaks here
 // rather than silently resolving to `any`.
@@ -9,6 +9,8 @@ import {
   MANUAL_MERGES,
   collapseRecords,
   isNonOrg,
+  classifyOther,
+  nameKey,
   rolesForPaths,
   decideCountry,
   decideLifespan,
@@ -366,14 +368,77 @@ describe('full tree (crawl --all)', () => {
   });
 
   it('no hand-read exclusion or manual merge is stale', () => {
-    const names = new Set(full.records.flatMap((r) => [r.title, r.wikidataLabel]));
+    // Every tree's corpus: the English one plus each `--lang` crawl.
+    const dir = join(process.cwd(), 'scripts/data-quality/out');
+    const corpora = readdirSync(dir)
+      .filter((f) => /^lgbtq-orgs-[a-z]+\.json$/.test(f))
+      .map(
+        (f) => JSON.parse(readFileSync(join(dir, f), 'utf8')) as { records: WikipediaOrgRecord[] },
+      );
+    const names = new Set(
+      corpora.flatMap((c) => c.records).flatMap((r) => [r.title, r.wikidataLabel]),
+    );
     for (const n of [...FULL_TREE_EXCLUSIONS.keys(), ...MANUAL_MERGES.keys()]) {
       expect(names.has(n), n).toBe(true);
     }
   });
 
+  it('keys non-Latin names by their letters, never to an empty string', () => {
+    // Stripping to a-z made every Cyrillic name "" and matched them all to each other.
+    expect(nameKey('Выход')).not.toBe('');
+    expect(nameKey('Выход')).not.toBe(nameKey('Ракурс'));
+    expect(nameKey('Café  Society')).toBe(nameKey('cafe society'));
+  });
+
+  it('never imports a pedophile advocacy group', () => {
+    const kept = collapseRecords(full.records, FULL_TREE_EXCLUSIONS).map((e) => e.name);
+    expect(FULL_TREE_EXCLUSIONS.has('North American Man/Boy Love Association')).toBe(true);
+    expect(FULL_TREE_EXCLUSIONS.has('Vereniging Martijn')).toBe(true);
+    expect(kept.filter((n) => /man\/boy|martijn|p(a)?edophil|pederast/i.test(n))).toEqual([]);
+  });
+
   it('excluded records do not survive the collapse', () => {
     const kept = new Set(collapseRecords(full.records, FULL_TREE_EXCLUSIONS).map((e) => e.name));
     for (const n of FULL_TREE_EXCLUSIONS.keys()) expect(kept.has(n), n).toBe(false);
+  });
+});
+
+describe('routing the non-organizations', () => {
+  it('sends people, festivals and venues to their own content types', () => {
+    expect(classifyOther({ name: 'Sylvia Rivera', p31Labels: ['human'] })).toBe('person');
+    expect(classifyOther({ name: 'Tbilisi Pride', p31Labels: ['Pride parade'] })).toBe('festival');
+    expect(
+      classifyOther({ name: 'X', p31Labels: [], skippedVia: ['Category:LGBTQ film festivals'] }),
+    ).toBe('festival');
+    expect(classifyOther({ name: 'Le Monocle', p31Labels: ['lesbian bar'] })).toBe('venue');
+  });
+
+  it('routes nobody from branches outside the LGBTQ movement', () => {
+    // Party politicians, anti-LGBT organizations and award recipients are in
+    // the trees only through party, opposition or prize categories.
+    for (const via of [
+      'Category:National Liberal Party (Romania) politicians',
+      'Category:Organizations that oppose LGBTQ rights in Romania',
+      'Categoria:Associação ILGA Portugal',
+      'Category:反同性結婚の組織',
+    ]) {
+      expect(classifyOther({ name: 'X', p31Labels: ['human'], skippedVia: [via] })).toBeNull();
+    }
+  });
+
+  it('takes people from activist trees only, never from event trees', () => {
+    // Event trees list award winners and jurors (Tilda Swinton, John Irving).
+    const h = (via: string) =>
+      classifyOther({ name: 'X', p31Labels: ['human'], skippedVia: [via] });
+    expect(h('Catégorie:Événement LGBT')).toBeNull();
+    expect(h('Kategorie:LGBT-Veranstaltung')).toBeNull();
+    expect(h('Catégorie:Militant pour les droits LGBT')).toBe('person');
+    expect(h('Kategorie:LGBT-Aktivist')).toBe('person');
+  });
+
+  it('routes no list, concept or single edition', () => {
+    expect(classifyOther({ name: 'list of X', p31Labels: ['Wikimedia list article'] })).toBeNull();
+    expect(classifyOther({ name: 'Pride parade', p31Labels: ['recurring event'] })).toBeNull();
+    expect(classifyOther({ name: '2018 Gay Games', p31Labels: ['sports competition'] })).toBeNull();
   });
 });

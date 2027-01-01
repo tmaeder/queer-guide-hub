@@ -6,7 +6,7 @@ import { isAdultListing } from '@/hooks/useAdultContent';
 import { MarketplaceRailShell } from './MarketplaceRailShell';
 import { MarketplaceSimilarItems } from './MarketplaceSimilarItems';
 import type { Database } from '@/integrations/supabase/types';
-import { departmentLabel } from '@/lib/marketplaceTaxonomy';
+import { useMarketplaceLabels } from './useMarketplaceLabels';
 
 type MarketplaceListing = Database['public']['Tables']['marketplace_listings']['Row'] & {
   venues?: { name: string; address: string; city: string } | null;
@@ -21,6 +21,7 @@ type MarketplaceListing = Database['public']['Tables']['marketplace_listings']['
  */
 export function PairsWithRail({ listing }: { listing: MarketplaceListing }) {
   const { t } = useTranslation();
+  const labels = useMarketplaceLabels();
   const [ids, setIds] = useState<string[] | null>(null);
 
   // Reset to the loading state during render when the listing changes, so the
@@ -58,7 +59,7 @@ export function PairsWithRail({ listing }: { listing: MarketplaceListing }) {
   const items = dept ? safe.filter((r) => r.department === dept) : safe;
   const title = dept
     ? t('marketplace.detail.moreInDepartment', 'More in {{department}}', {
-        department: departmentLabel(dept),
+        department: labels.department(dept),
       })
     : t('marketplace.detail.similarProducts', 'Similar products');
 
