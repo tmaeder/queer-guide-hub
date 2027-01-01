@@ -51,6 +51,7 @@ const HOLD_BLOBS = new Set([
   '96969e768781303a924f0b4aeb4ae03fa3765eeb',
   '5a1d6938724a5f860f3488efc0967e877dd74159',
   '34126c41744b922050d2fe8c3da6d1ea0f63c3ac',
+  'f97360b30ec74029576380359759a57c24d660bd',
 ]);
 const FROZEN_TARGETS = new Set(['venue-contact-enrich', 'source-osm-venue']);
 // Intentional retention proposal for current externally deployed workers; no endorsement of the source behavior. These are independently observed
@@ -453,6 +454,12 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     path: 'supabase/migrations/20270101154915_guard_reviewed_event_pin_context.sql',
     blob: '34126c41744b922050d2fe8c3da6d1ea0f63c3ac',
     digest: 'ed2f9e671130d06b8fa0824f357607bd',
+  },
+  {
+    version: '20270101155810',
+    path: 'supabase/migrations/20270101155810_preserve_reviewed_organization_country.sql',
+    blob: 'f97360b30ec74029576380359759a57c24d660bd',
+    digest: 'fc8e80236d5dca2e51f96a5d0c3018cf',
   },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept
