@@ -291,16 +291,9 @@ describe('the unified review e2e spec stays coupled to what it asserts about', (
 
   it('proves it reached the review queue before asserting the absence of an error', () => {
     expect(spec).toMatch(/getByRole\('heading', \{ name: 'Review queue', exact: true \}\)/);
-    /*
-     * Whitespace-tolerant between the tags, because the heading's className is
-     * long enough that prettier wraps the text onto its own line - which is what
-     * turned this guard red on CORRECT code after the compact-layout refactor.
-     * It is NOT loosened otherwise: `\s*` cannot match a tag, so the h1 must
-     * still contain exactly this text and nothing else, which is what the e2e
-     * spec's `exact: true` heading lookup depends on. Mutation-checked: deleting
-     * the h1, renaming the heading, downgrading it to h2 and adding a second
-     * node inside it are all still caught.
-     */
-    expect(view).toMatch(/<h1[^>]*>\s*Review queue\s*<\/h1>/);
+    // The shared header's accessible h1 and decorative icon are tested in AdminArchetypeHeader.test.tsx.
+    expect(view).toMatch(
+      /<AdminArchetypeHeader\s+title="Review queue"\s+routeLine=\{null\}\s+className="py-0"\s*\/>/,
+    );
   });
 });

@@ -11,6 +11,9 @@ const configurationTables = [
   'triage_sources',
   'review_field_registry',
 ];
+// These hide some columns (email) from anon, so anon holds column grants and no
+// table grant. Listed by name: profiles has column grants too and must stay out.
+const columnGrantTables = ['venues', 'hotels', 'organizations'];
 const literal = (value) => "'" + String(value).replaceAll("'", "''") + "'";
 
 const E2E_DIR = join(repository, 'e2e');
@@ -62,6 +65,7 @@ export function manifestSql({
   if (!Array.isArray(fullTables) || fullTables.some((name) => !/^[a-z_][a-z_0-9]*$/.test(name)))
     throw new Error('Invalid full-table snapshot configuration');
   const configurationArray = 'ARRAY[' + configurationTables.map(literal).join(',') + ']::text[]';
+  const columnGrantArray = 'ARRAY[' + columnGrantTables.map(literal).join(',') + ']::text[]';
   const fullArray =
     'ARRAY[' +
     [...new Set([...fullTables, ...configurationTables])].map(literal).join(',') +
@@ -115,7 +119,9 @@ export function manifestSql({
     "join pg_attribute a on a.attrelid=c.oid and a.attnum>0 and not a.attisdropped and a.attgenerated=''",
     "where n.nspname='public' and c.relkind='r' and (has_table_privilege('anon',c.oid,'SELECT') or c.relname = any(" +
       configurationArray +
-      '))',
+      ') or (c.relname = any(' +
+      columnGrantArray +
+      ") and has_column_privilege('anon',c.oid,a.attnum,'SELECT')))",
     'group by c.oid,c.relname order by c.relname;',
   ].join('\n');
 }
