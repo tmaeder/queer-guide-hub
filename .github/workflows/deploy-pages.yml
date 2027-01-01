@@ -47,90 +47,15 @@ jobs:
     permissions: {}
     timeout-minutes: 3
     steps:
-      - name: Purge 76 verified cached Knowledge URLs only
+      - name: Purge exact approved Knowledge URL list
         env:
           CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
           CLOUDFLARE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}
         run: |
           node --input-type=module <<'NODE'
           import { createHash } from 'node:crypto';
-          const urls = `aftercare-room.webp
-          aftercare-room.webp?v=2
-          substance-use-disorder.webp?v=2
-          bromance.webp
-          bromance.webp?v=2
-          companion.webp
-          companion.webp?v=2
-          homosexuality.webp
-          homosexuality.webp?v=2
-          lesbian-feminism.webp
-          lesbian-feminism.webp?v=2
-          minority-stress.webp?v=2
-          oppression.webp?v=2
-          relationship.webp?v=2
-          transmasculine.webp?v=2
-          pride-history.webp
-          pride-history.webp?v=2
-          ghosting.webp?v=2
-          tiger.webp?v=2
-          deadnaming.webp?v=2
-          heterosexuality.webp?v=2
-          testosterone-replacement-therapy.webp?v=2
-          femininity.webp?v=2
-          don-t-ask-don-t-tell.webp?v=2
-          gatekeeping.webp?v=2
-          gaslighting.webp?v=2
-          red-flag-green-flag.webp?v=2
-          panic-disorder.webp?v=2
-          clown.webp?v=2
-          gentleman.webp?v=2
-          chew-toy.webp?v=2
-          dungeon.webp?v=2
-          fidget-toy.webp?v=2
-          plushie.webp?v=2
-          boot-licking.webp?v=2
-          chain-switch.webp?v=2
-          chain-top.webp?v=2
-          duck.webp?v=2
-          frog.webp?v=2
-          puddle.webp?v=2
-          reparations.webp
-          reparations.webp?v=2
-          rope-bunny.webp?v=2
-          rope-dressing.webp?v=2
-          ropetober.webp?v=2
-          section-28.webp
-          section-28.webp?v=2
-          theanine.webp?v=2
-          auralist.webp?v=2
-          fire-play.webp?v=2
-          open-marriage.webp?v=2
-          white-night-riots.webp?v=2
-          operation-soap.webp
-          operation-soap.webp?v=2
-          lavender-scare.webp
-          lavender-scare.webp?v=2
-          gay-liberation-front-glf.webp
-          gay-liberation-front-glf.webp?v=2
-          human-ashtray.webp
-          human-ashtray.webp?v=2
-          wax-bottom.webp?v=2
-          self-efficacy.webp
-          self-efficacy.webp?v=2
-          needle-play.webp
-          needle-play.webp?v=2
-          auralism.webp?v=2
-          figging.webp?v=2
-          graphoerotica.webp?v=2
-          hammer.webp?v=2
-          katoptronophilia.webp?v=2
-          melolagnia.webp?v=2
-          psychrocism.webp?v=2
-          sensory-play.webp?v=2
-          shaving.webp?v=2
-          wireplay.webp?v=2
-          xylophilia.webp?v=2`.split('\n').map(p=>'https://queer.guide/images/knowledge/articles/'+p);
-          if (new Set(urls).size!==76 || createHash('sha256').update(urls.join('\n')).digest('hex')!=='c2ae785e851d09b49f22d7bfb80be29c13103e52be40c8dee4b6d9109aaad617') throw Error('Wrong scope');
+          const urls = ["genealogy.webp?v=2"].map(p=>'https://queer.guide/images/knowledge/articles/'+p);
+          if (new Set(urls).size!==1 || createHash('sha256').update(urls.join('\n')).digest('hex')!=='bd7430ac724cb9aba73ed275d52ab1908d1f3cd9bd4105fddaf442896c91e65a') throw Error('Wrong scope');
           const { CLOUDFLARE_ZONE_ID: zone, CLOUDFLARE_PURGE_TOKEN: token } = process.env;
           if (!token || !/^[a-f0-9]{32}$/.test(zone)) throw Error('Missing zone or purge token');
           for (let i = 0; i < urls.length; i += 24) {
@@ -143,7 +68,7 @@ jobs:
             if (!res.ok || (await res.json()).success !== true) throw Error('URL purge failed at offset ' + i);
             await new Promise(resolve => setTimeout(resolve, 1500));
           }
-          console.log('Purged 76 exact Knowledge cover URLs');
+          console.log('Purged approved Knowledge URLs');
           NODE
 
   deploy:
