@@ -98,9 +98,19 @@ it('preserves only reviewed location transitions on matching service imports', a
         'utf8',
       ),
     );
+    await db.exec(
+      readFileSync(
+        'supabase/migrations/20270101125004_extend_verified_public_city_sources.sql',
+        'utf8',
+      ),
+    );
     await db.exec(`
-      update venues set data_source='nude-places',city_place_id=1;
-      update venue_sources set source_slug='nude-places';
+      insert into venues(id,country_id,city_id,city,data_source,safety_gated,gated_location_private)
+        values(gen_random_uuid(),gen_random_uuid(),gen_random_uuid(),'Town','google',false,false);
+      insert into venue_sources select gen_random_uuid(),id,data_source,true,'original' from venues where data_source='google';
+      update venues set data_source='nude-places' where data_source='refuge-restrooms';
+      update venues set city_place_id=1;
+      update venue_sources set source_slug='nude-places' where source_slug='refuge-restrooms';
       insert into venue_sources select gen_random_uuid(),id,'secondary',false,'original' from venues;
       insert into review_queue select id,'venue','resolved','city_link_conflict',
         jsonb_build_object('verified_sources',(
@@ -114,12 +124,12 @@ it('preserves only reviewed location transitions on matching service imports', a
       update venues set city_place_id=2;
     `);
     const place = 'select city_place_id::int as place from venues';
-    expect((await db.query(place)).rows).toEqual([{ place: 1 }]);
+    expect((await db.query(place)).rows).toEqual([{ place: 1 }, { place: 1 }]);
     await db.exec(`
       update venue_sources set payload_hash='revised' where not is_primary;
       update venues set city_place_id=2;
     `);
-    expect((await db.query(place)).rows).toEqual([{ place: 2 }]);
+    expect((await db.query(place)).rows).toEqual([{ place: 2 }, { place: 2 }]);
   } finally {
     await db.close();
   }
