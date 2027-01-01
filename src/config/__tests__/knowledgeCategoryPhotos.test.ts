@@ -44,6 +44,23 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'estrogen-vaginal-cream': 'bdc88343817b4b45df010b7234418572abe431fe471d4d7eade54d9d5da33015',
+  orchiectomy: '1cd86cf0372e23219ff66476691fa4738097aacca003e35b229b40dd4291008b',
+  'testicular-health-and-care': '80d8cb11c9f14b5b37f95dbf5db9ab8fd456049efaf4e15ddd4fcdddacd8194b',
+  'congenital-adrenal-hyperplasia':
+    '634f1bc297e4a148dffdacefda86ffcdb48aa5eb6daae82d550b12f75c3572fe',
+  vinyl: '259b9d92dc9e7a725bc7adbfb3597f89e90166486dfbe3a31bbb958d5daf15d9',
+  ferule: 'dd26abb33649c5e7d43f0197ae25e52b17a1cde889df9d5d8a4718bb303e5dc9',
+  'personal-assistant': '746bf698b035c849d7a9d94da0dcf374e9950dc4b78ed53b700a5c8ce32c22c6',
+  'human-canvas': '3daeb886c315cf73d5990e3d220271457d795a0b9d65396663dd8f3f51633037',
+  seduction: '7b1acd7df9a4b1bbc015ff92c3cb88da6c4bccf36a389e34ebc3577d531f71c1',
+  joyfriend: 'fd1066967268fde5a8706b9a9d4dbc502b8e10f989b54755020974200a6142e4',
+  'soft-limits': 'a202b8375a7be4613bd8a973a38b63a0a1806796f543c7a9da73a4f47f9ba26c',
+  shapeshifter: 'af3a42033c34b662a18803a69440131727f46cac54b46f9050e96ee592110b86',
+  'sacred-sexuality': 'b830a3af86dbf039a94d45ade1828811cfeb1fc4a3761d1ae136c2305f42bcf0',
+  'domestic-violence': '102b472ffedc81e152a9c0b39ca6d8c432b89cd7f7948d44eaa02ff0be9ff6f0',
+  torture: '704c79da7dc9d5f3228e2806a6bf965113db199a201267cf225b4e58fd321ba3',
+  eunuch: '980b2cf21c14eb525cbdc79b7af16a631f905396d1e035ddbf4a401d984e0475',
   'eternity-bracelet': '6f47f9a4ed4ab2b983a3127deb2cbbc79e4a23318570c18f59759209d613817d',
   sogi: 'bdb471d62c49f9edbd112e0c0568ebf177ec801551543aae0fb9061191480ca0',
   'civil-society': '33d60d6ca6b8d006ba55523773609fcf7cee2ea25725b22fc32457a954cf2f39',
@@ -541,6 +558,10 @@ const removedEnvato = [
 ] as const;
 
 const replacementDigests: Readonly<Record<string, string>> = {
+  'testosterone-replacement-therapy':
+    'f7c807b17d3fcb4337e257ec99032d652c247e41c35737bf7429923746d89ae6',
+  miscarriage: '3ee232d8717ab1325095d75a02c1e3e428fdbced5fdfd8a6ed450d4328398c2d',
+  'boot-worship': '860c6d80345ac20b952b64d36f07d183acf88bdaa3d394adf09062abc585d150',
   'minority-stress': 'c6be92b5e1b6d1100f0b6b4afe1ad615bea95ef88c1e14456e34fcfe3a5c52cf',
   gaslighting: '770a74f092caa2138df06a1d854f814f0668c022282a6229d80ce7da344f627b',
   bromance: '9e09acda9abc0d3e96a688a7f396d9401bfdcc77bfabb8a200bc6add500de8c4',
@@ -735,7 +756,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 177 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 193 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
