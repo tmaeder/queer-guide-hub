@@ -39,6 +39,7 @@ begin
     lock table public.venue_consensus_audit in share row exclusive mode nowait;
     lock table api_private.directory_decisions in share mode nowait;
     lock table public.venue_quality_rollout, public.venue_quality_snapshots in share mode nowait;
+    lock table public.geo_country_profiles in share mode nowait;
     lock table public.target_groups,public.review_field_registry in share mode nowait;
     lock table public.unified_tags,public.unified_tag_assignments,public.tag_suggestions in share mode nowait;
     -- Row-lock the reviewed venue set, never inspect or export protected details.
@@ -108,6 +109,12 @@ begin
       and v.safety_gated is false and v.gated_location_private is false
       and v.category in ('bar','club','cafe','restaurant','hotel','community_center','event-venue','theater','gallery','salon','gym')
       and public.location_is_high_risk(v.country_id,v.city_id) is false
+      -- The native risk predicate returns false for missing country profiles;
+      -- fail closed on unknown legal safety instead of interpreting absence as safe.
+      and exists(select 1 from public.geo_country_profiles cp where cp.place_id=v.country_id
+        and cp.lgbti_criminalization->>'legal'='true'
+        and lower(coalesce(cp.lgbti_criminalization->>'death_penalty',''))='no'
+        and public.death_penalty_risk(cp.lgbti_criminalization)='none')
       and public.is_private_host_listing(v.booking_url,v.website) is false
       and api_private.directory_visible('venue',v.id) is true
       and cardinality(coalesce(v.target_groups,'{}'::text[]))=0

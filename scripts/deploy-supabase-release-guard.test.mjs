@@ -1152,7 +1152,12 @@ test('native venue audience history remains documentary only; exact protection i
   const receipt = REVIEWED_DOCUMENTARY.find(r => r.version === '20270101211846');
   assert.ok(receipt);
   const original = file(receipt.version, 'venue_target_group_review', receipt.blob);
-  const prospective = file('99991798839993', 'accept_exact_venue_audience', 'a'.repeat(40));
+  const pendingPath = 'supabase/migrations/99991798839993_accept_exact_venue_audience.sql';
+  const pendingSql = readFileSync(pendingPath);
+  const pendingBlob = createHash('sha1').update('blob ' + pendingSql.length + '\0').update(pendingSql).digest('hex');
+  const prospective = file('99991798839993', 'accept_exact_venue_audience', pendingBlob);
+  assert.match(pendingSql.toString('utf8'), /create or replace function public\.accept_exact_venue_audience_20270101\(/);
+  assert.doesNotMatch(pendingSql.toString('utf8'), /select\s+public\.accept_exact_venue_audience_20270101\(/i);
   const rr = [...remote, row(receipt.version, 'venue_target_group_review', receipt.digest)];
   const approved = { documentary: [receipt], priorPending: [], compatibleEdges: [] };
   const settings = {
@@ -1160,7 +1165,7 @@ test('native venue audience history remains documentary only; exact protection i
     remote: ledger(rr, rr.length),
     readPendingSql: (f) => {
       assert.equal(f.version, '99991798839993');
-      return 'create or replace function public.accept_exact_venue_audience_20270101(p_apply boolean) returns jsonb language sql as $ select null::jsonb $;';
+      return pendingSql.toString('utf8');
     },
     reviewed: approved,
   };

@@ -27,6 +27,9 @@ create table public.venue_consensus_audit(id bigint generated always as identity
 create table api_private.directory_decisions(entity_id uuid primary key,visible bool);
 create table public.venue_quality_rollout(id int);
 create table public.venue_quality_snapshots(id int);
+create table public.geo_country_profiles(place_id uuid primary key,lgbti_criminalization jsonb);
+create function public.death_penalty_risk(j jsonb) returns text language sql as $d$ select case when lower(coalesce(j->>'death_penalty',''))='no' then 'none' else 'possible' end $d$;
+insert into public.geo_country_profiles values(md5('country')::uuid,'{"legal":true,"death_penalty":"No"}');
 create table public.target_groups(slug text primary key);
 create table public.review_field_registry(entity_type text,field text,target_table text,target_column text,value_key text,apply_mode text,apply_args jsonb,batchable bool,risk_gate text,active bool);
 create table public.unified_tags(id uuid primary key,slug text,status text);
@@ -156,6 +159,19 @@ set timezone='UTC';
       /cohort drift/,
     );
     await probe('update public.review_field_registry set batchable=true', /registry drift/);
+    await probe('delete from public.geo_country_profiles', /preview drift/);
+    await probe(
+      "update public.geo_country_profiles set lgbti_criminalization='{}'",
+      /preview drift/,
+    );
+    await probe(
+      'update public.geo_country_profiles set lgbti_criminalization=\'{"legal":false,"death_penalty":"no"}\'',
+      /preview drift/,
+    );
+    await probe(
+      'update public.geo_country_profiles set lgbti_criminalization=\'{"legal":true,"death_penalty":"yes"}\'',
+      /preview drift/,
+    );
     await reject(
       "select public.accept_exact_venue_audience_20270101(true,1,'" + p.eligible_digest + "')",
       /preview drift/,
@@ -210,7 +226,7 @@ set timezone='UTC';
     }
     await reject(invoke, /already applied/);
     check(await snap(), after);
-    assert.equal(checks, 90);
+    assert.equal(checks, 102);
   } finally {
     await db.close();
   }
