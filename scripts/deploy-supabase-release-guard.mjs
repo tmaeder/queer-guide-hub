@@ -35,6 +35,12 @@ const HOLD_BLOBS = new Set([
   '6d2cd6c3d875502917acfd3cbf3f3ad419b1af05',
   '332e8b4ec526f30676fe0f1b843e3392aa643420',
   '4cf2ae301acf5f6ffe3b0456d4ff8d614e756569',
+  '13ca4a6e9d92a74450af9523cbf066dbab4c120b',
+  'e97a4ff9167d41daa9ffcbbaa8429826cc044ee4',
+  '6269d3271dc7a17a5e099f43eaa0a9b36c090bfe',
+  '07f3136e49579e5b50d2480941f38602472f0cc9',
+  '5f1392ebc1ac27f4d46b4f3ea74dd4db6b833928',
+  '8d395b47ea1e1182c4665a503d17ff253aa5effa',
 ]);
 const FROZEN_TARGETS = new Set(['venue-contact-enrich', 'source-osm-venue']);
 // Intentional retention proposal for current externally deployed workers; no endorsement of the source behavior. These are independently observed
@@ -353,6 +359,30 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     path: 'supabase/migrations/20270101114119_preserve_verified_event_country.sql',
     blob: 'e97a4ff9167d41daa9ffcbbaa8429826cc044ee4',
     digest: '04111a8a4f5ae6e6d6e3c83d2c9ba4a2',
+  },
+  {
+    version: '20270101122334',
+    path: 'supabase/migrations/20270101122334_preserve_reviewed_public_restrooms.sql',
+    blob: '6269d3271dc7a17a5e099f43eaa0a9b36c090bfe',
+    digest: 'b8af8cd261406c83a1cdd97423502e6a',
+  },
+  {
+    version: '20270101124236',
+    path: 'supabase/migrations/20270101124236_preserve_reviewed_public_city_links.sql',
+    blob: '07f3136e49579e5b50d2480941f38602472f0cc9',
+    digest: '15f11144842c706a0f752bab1629e7cd',
+  },
+  {
+    version: '20270101125004',
+    path: 'supabase/migrations/20270101125004_extend_verified_public_city_sources.sql',
+    blob: '5f1392ebc1ac27f4d46b4f3ea74dd4db6b833928',
+    digest: 'ab55daf7e17c25c3c61fea97ff4863ab',
+  },
+  {
+    version: '20270101125222',
+    path: 'supabase/migrations/20270101125222_restore_reviewed_restroom_place_id.sql',
+    blob: '8d395b47ea1e1182c4665a503d17ff253aa5effa',
+    digest: '263abce5ec54c8afd843384e05bf6101',
   },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept
