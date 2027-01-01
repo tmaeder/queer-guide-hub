@@ -30,6 +30,11 @@ const HOLD_VERSIONS = new Set([
   '99991798716184',
 ]);
 const HOLD_BLOBS = new Set([
+  '46ed2cf3c113c7c05d3a2f0c2a1924f05f87620e', // lgbtq_archives_round3
+  '4afa190c32571da43ee5ada2d205a3bd9a1e7240', // landmark_kind_stolperstein
+  '03a9dfe589c143fa6662c6fd430b1cd2c01a7cc6', // venue_target_group_review
+  '5204c1fe4e04da9daebed9bb3b8656cc25f307a6', // japanese_address_blocks
+  '8b4cf3b5b878b153f634bd2f0ab111ee7b8d3b02', // validate_japanese_address_blocks
   // Already applied under new versions. Never replay these sources.
   'a155043c578ee9674893f2b4b6a9293241ed962d', // merchant_overview_reads
   'b51fc1b134c0248e507a4e7c866c461cc8d83e9e', // overpass_query_via_db
@@ -649,6 +654,54 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     path: 'supabase/migrations/99991798830633_landmark_page_content.sql',
     blob: '7077e4be5f6556163e18bf4631d48fc19d798792',
     digest: '51629aad309e16eae0fb1a22fc4b6c6e',
+  },
+  {
+    version: '20270101205716',
+    path: 'supabase/migrations/20270101205716_landmark_kind_stolperstein.sql',
+    blob: '4afa190c32571da43ee5ada2d205a3bd9a1e7240',
+    digest: '2dbbe306fe3ffdc3f9a36ea2ef315a1c',
+  },
+  {
+    version: '20270101211846',
+    path: 'supabase/migrations/20270101211846_venue_target_group_review.sql',
+    blob: '03a9dfe589c143fa6662c6fd430b1cd2c01a7cc6',
+    digest: '70fbe778600d133b4500976a06119a4c',
+  },
+  {
+    version: '99991798820515',
+    path: 'supabase/migrations/99991798820515_japanese_address_blocks.sql',
+    blob: '5204c1fe4e04da9daebed9bb3b8656cc25f307a6',
+    digest: 'e2059f0680e31b9b91ad97460da54ae9',
+  },
+  {
+    version: '99991798820516',
+    path: 'supabase/migrations/99991798820516_validate_japanese_address_blocks.sql',
+    blob: '8b4cf3b5b878b153f634bd2f0ab111ee7b8d3b02',
+    digest: '3c00eea71417c66ada774aa57a3fe938',
+  },
+  {
+    version: '99991798832862',
+    path: 'supabase/migrations/99991798832862_landmark_off_city_centroid.sql',
+    blob: 'bb28142ed422550c7c78820ea73cbe1ff2f4d275',
+    digest: '5a8ecec1987ea87db5099fc73a5dfc65',
+  },
+  {
+    version: '99991798839991',
+    path: 'supabase/migrations/99991798839991_directory_closure_rejected_404_guard.sql',
+    blob: '20701ab6cb878fa65d9c66d29bc24412e02fb496',
+    digest: 'a5553b5f5a824339551241ee6954e89d',
+  },
+  {
+    version: '99991798839992',
+    path: 'supabase/migrations/99991798839992_directory_review_actor_profile_fk.sql',
+    blob: 'fcffec2678e0f11f86739fbfcc183743c4b31f99',
+    digest: '4d73b4f35de9fa47972bfde0c28e5690',
+  },
+  {
+    version: '20270101215048',
+    path: 'supabase/migrations/20270101215048_lgbtq_archives_round3.sql',
+    blob: '46ed2cf3c113c7c05d3a2f0c2a1924f05f87620e',
+    digest: 'c4256810c62e0d3d9c149154b982448f',
   },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept
