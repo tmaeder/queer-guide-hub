@@ -68,6 +68,12 @@ const HOLD_BLOBS = new Set([
   'f4e247ab99f410caaef361c27979edd2269184a4',
   '8d5a40884c7ea9499d2e4a2e120bf9aa058518dc',
   '004b5c89fd4bf447f48d617497f2e3af087bb15f',
+  '7d82c8450bbaf8752079381d50ed72a0bcf50dad',
+  'f91903bad9af13fbe168bf3908956dc54a78331f',
+  '1070a877d925d386b3a131bab2d84076c6672ceb',
+  '127fbec63728d5c1551d0947d1fd70079e037113',
+  'be08ad32e8e045d4ef2681d0e3aaae0f37970898',
+  'ba146a3c005e6c678a67fa0a3adb8c55a4299888',
 ]);
 const FROZEN_TARGETS = new Set(['venue-contact-enrich', 'source-osm-venue']);
 // Intentional retention proposal for current externally deployed workers; no endorsement of the source behavior. These are independently observed
@@ -575,6 +581,42 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     blob: '004b5c89fd4bf447f48d617497f2e3af087bb15f',
     digest: 'ca1ad58f70930fdfd157de915eeb41ee',
   },
+  {
+    version: '99991798824885',
+    replaces: '99991798739212',
+    path: 'supabase/migrations/99991798824885_berlin_motzstrasse_google_comparison.sql',
+    blob: '7d82c8450bbaf8752079381d50ed72a0bcf50dad',
+    digest: '9347f079a93a6a8aced780ecc884963a',
+  },
+  {
+    version: '99991798825792',
+    replaces: '99991798811590',
+    path: 'supabase/migrations/99991798825792_location_stamps_observe.sql',
+    blob: 'f91903bad9af13fbe168bf3908956dc54a78331f',
+    digest: '2d422203cc3fe9149958636b94688b90',
+  },
+  {
+    version: '99991798825793',
+    replaces: '99991798823009',
+    path: 'supabase/migrations/99991798825793_body_profile_sizes_owner_only.sql',
+    blob: '1070a877d925d386b3a131bab2d84076c6672ceb',
+    digest: 'af456e7758e06dd957e2420617f057be',
+  },
+  {
+    version: '99991798827267',
+    replaces: '99991798823100',
+    originalBlob: 'be08ad32e8e045d4ef2681d0e3aaae0f37970898',
+    path: 'supabase/migrations/99991798827267_landmark_personalities.sql',
+    blob: '127fbec63728d5c1551d0947d1fd70079e037113',
+    digest: '1f0ad07262cad20998f956e7b3895ca6',
+  },
+  {
+    version: '99991798827268',
+    replaces: '99991798824226',
+    path: 'supabase/migrations/99991798827268_lgbtq_archive_orgs_city_fix.sql',
+    blob: 'ba146a3c005e6c678a67fa0a3adb8c55a4299888',
+    digest: '97edfab0566af9e8141bc470b366aeb6',
+  },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept
 // caller-provided proof/authorization flags.
@@ -727,14 +769,14 @@ export function planMigrations({
     for (const f of prior.values()) {
       const next = current.get(f.version);
       if (exact(next, f)) continue;
-      // Only the eight unchanged files moved above the address migrations.
+      // The memorial policy was tightened before deployment. Pin both blobs for that move.
       // Their new native receipts have already been verified above.
       const replacement = reviewed.documentary.find((r) => r.replaces === f.version);
       if (
         replacement &&
         !next &&
         !remote.has(f.version) &&
-        replacement.blob === f.blob &&
+        (replacement.originalBlob ?? replacement.blob) === f.blob &&
         current.get(replacement.version)?.name === f.name
       ) continue;
       return bad('base_migration_identity_changed');
