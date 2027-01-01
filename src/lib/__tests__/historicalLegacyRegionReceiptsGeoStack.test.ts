@@ -127,6 +127,7 @@ it('retains the three already-applied legacy-region regressions in a disposable 
     await db.exec(migration('20261231081606_keep_corroborated_region'));
     await db.exec(migration('20261231084430_protect_verified_region_and_namesake_centres'));
     await db.exec(fixture('keep_state_matched_city_on_reimport_geo_stack'));
+    await db.exec(migration('20270101152148_protect_corroborated_source_regions'));
     const replay = fixture('keep_verified_region_on_identical_reimport');
     for (const rule of [
       'district_igac_287',
@@ -134,6 +135,7 @@ it('retains the three already-applied legacy-region regressions in a disposable 
       'verified_admin_263',
       'verified_region_238',
       'verified_region_228',
+      'verified_region_167',
     ]) {
       await db.exec(replay.replace('district_igac_287', rule));
     }
