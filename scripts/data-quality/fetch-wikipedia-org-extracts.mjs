@@ -32,7 +32,11 @@ if (
   throw new Error(`unsupported --lang ${LANG}`);
 const LOCAL = Boolean(LANG);
 const ALL = process.argv.includes('--all');
-const SKIPPED = process.argv.includes('--skipped') ? '-skipped' : '';
+const SKIPPED = process.argv.includes('--roots')
+  ? '-roots'
+  : process.argv.includes('--skipped')
+    ? '-skipped'
+    : '';
 const IN = new URL(
   `./out/${LOCAL ? `lgbtq-orgs-${LANG}` : ALL ? 'lgbtq-orgs-all' : 'lgbtq-political-orgs'}${SKIPPED}.json`,
   import.meta.url,
