@@ -97,6 +97,26 @@ describe('QueerVillageDetail', () => {
     expect(await screen.findByText('No such district.')).toBeInTheDocument();
   });
 
+  it('shows the translated description for the active language', async () => {
+    const { default: i18n } = await import('@/i18n');
+    await i18n.changeLanguage('de');
+    try {
+      village.data = {
+        id: 'v1',
+        name: 'Chueca',
+        slug: 'chueca',
+        description: 'In central Madrid.',
+        description_i18n: { de: 'Im Zentrum von Madrid.' },
+        created_at: '2024-01-01',
+      };
+      renderPage();
+      expect(document.body.textContent).toContain('Im Zentrum von Madrid.');
+      expect(document.body.textContent).not.toContain('In central Madrid.');
+    } finally {
+      await i18n.changeLanguage('en');
+    }
+  });
+
   it('renders the single with its masthead and census', () => {
     village.data = {
       id: 'v1',
@@ -109,6 +129,7 @@ describe('QueerVillageDetail', () => {
       countries: { id: 'co1', slug: 'spain', name: 'Spain', equality_score: 85 },
     };
     renderPage();
+    expect(document.body.textContent).toContain('Madrid’s gay district.');
     expect(screen.getByRole('heading', { level: 1, name: 'Chueca' })).toBeInTheDocument();
     expect(screen.getByText(/^District · /)).toBeInTheDocument();
     expect(screen.queryByText(/Green line/)).not.toBeInTheDocument();
