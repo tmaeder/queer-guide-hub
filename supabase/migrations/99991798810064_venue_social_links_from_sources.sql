@@ -9,7 +9,7 @@
 -- handle is never touched. Only known network keys with an http(s) URL are
 -- copied. Website candidates in the same payloads were measured and NOT
 -- copied: they are mostly social or event pages. Hours are backfilled by
--- 99991798800262_venue_hours_from_sources.
+-- 99991798810079_venue_hours_from_sources.
 
 set local statement_timeout = '300s';
 
