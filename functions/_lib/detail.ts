@@ -627,19 +627,28 @@ export function formatHoursForCrawler(raw: unknown): string | null {
 }
 
 /**
- * " · Rated 4.2 from 2 sources." or '' — derived from the rating columns that
- * are already fetched for the JSON-LD aggregateRating, so this states nothing
- * the structured data does not already claim.
+ * Third-party ratings on ONE scale (out of 5). Foursquare rates out of 10 and
+ * TripAdvisor out of 5; averaging them raw published "8.7" as a 5-point rating.
+ * tomtom_rating is not read: TomTom's search API has no review rating, and the
+ * column only ever held search scores (cleared in 99991798811038).
  */
+export function venueRatingOutOf5(
+  row: Record<string, unknown>,
+): { value: number; sources: number } | null {
+  const fsq = numField(row, 'foursquare_rating');
+  const ta = numField(row, 'tripadvisor_rating');
+  const ratings = [fsq === undefined ? undefined : fsq / 2, ta].filter(
+    (n): n is number => n !== undefined && n >= 0 && n <= 5,
+  );
+  if (ratings.length === 0) return null;
+  return { value: ratings.reduce((a, b) => a + b, 0) / ratings.length, sources: ratings.length };
+}
+
+/** " · Rated 4.2/5 from 2 sources." or ''. */
 function aggregateRatingSentence(row: Record<string, unknown>): string {
-  const ratings = [
-    numField(row, 'foursquare_rating'),
-    numField(row, 'tripadvisor_rating'),
-    numField(row, 'tomtom_rating'),
-  ].filter((n): n is number => n !== undefined);
-  if (ratings.length === 0) return '';
-  const avg = ratings.reduce((a, b) => a + b, 0) / ratings.length;
-  return ` · Rated ${avg.toFixed(1)} from ${ratings.length} source${ratings.length === 1 ? '' : 's'}.`;
+  const r = venueRatingOutOf5(row);
+  if (!r) return '';
+  return ` · Rated ${r.value.toFixed(1)}/5 from ${r.sources} source${r.sources === 1 ? '' : 's'}.`;
 }
 
 // Venues
@@ -662,7 +671,7 @@ async function venueDetail(env: Env, slug: string, pathname: string): Promise<De
     // every venue in Victoria, BC pointed at Victoria, SEYCHELLES, and Grad Hvar
     // (Croatia) at a French commune. That is the same-name-city collision class
     // recorded in CLAUDE.md, reached through a link rather than a resolver.
-    'name,slug,description,address,street,house_number,address_extra,city,city_id,state,country,postal_code,latitude,longitude,phone,website,social_links,instagram,images,category,venue_subtype,foursquare_rating,tripadvisor_rating,tomtom_rating,price_range,hours,updated_at,safety_gated,review_status,seo_indexable,closure_status,closed_at,cities(slug,seo_indexable,duplicate_of_id,shell_status),countries(code)',
+    'name,slug,description,address,street,house_number,address_extra,city,city_id,state,country,postal_code,latitude,longitude,phone,website,social_links,instagram,images,category,venue_subtype,foursquare_rating,tripadvisor_rating,tripadvisor_review_count,price_range,hours,updated_at,safety_gated,review_status,seo_indexable,closure_status,closed_at,cities(slug,seo_indexable,duplicate_of_id,shell_status),countries(code)',
     // review_status=neq.archived: preserve the explicit SPA archived filter
     // alongside native directory RLS;
     // without it every soft-archived venue kept serving full meta + JSON-LD to
@@ -792,17 +801,19 @@ async function venueDetail(env: Env, slug: string, pathname: string): Promise<De
     </nav>
   </main>`;
 
-  const ratings = [
-    numField(row, 'foursquare_rating'),
-    numField(row, 'tripadvisor_rating'),
-    numField(row, 'tomtom_rating'),
-  ].filter((n): n is number => n !== undefined);
-  const aggregate = ratings.length
-    ? {
-        ratingValue: ratings.reduce((a, b) => a + b, 0) / ratings.length,
-        ratingCount: ratings.length,
-      }
-    : null;
+  // JSON-LD only for a rating that comes with a real review count (TripAdvisor):
+  // ratingCount is the number of ratings, not the number of sources, and
+  // Foursquare gives no count.
+  const taRating = numField(row, 'tripadvisor_rating');
+  const taReviews = numField(row, 'tripadvisor_review_count');
+  const aggregate =
+    taRating !== undefined &&
+    taRating >= 1 &&
+    taRating <= 5 &&
+    taReviews !== undefined &&
+    taReviews > 0
+      ? { ratingValue: taRating, ratingCount: taReviews }
+      : null;
 
   const localBusiness: Record<string, unknown> = {
     '@context': 'https://schema.org',
@@ -843,6 +854,8 @@ async function venueDetail(env: Env, slug: string, pathname: string): Promise<De
       ? {
           '@type': 'AggregateRating',
           ratingValue: Number(aggregate.ratingValue.toFixed(1)),
+          bestRating: 5,
+          worstRating: 1,
           ratingCount: aggregate.ratingCount,
         }
       : undefined,

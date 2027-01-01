@@ -28,7 +28,7 @@ create table organizations(like events including defaults);
 create table personalities(id uuid,city_id uuid,country_id uuid,duplicate_of_id uuid);
 create table queer_villages(like events including defaults);
 create table venue_event_staging(like events including defaults);
-create table venues(like events including defaults);
+create table venues(like events including defaults,review_status text,enrichment_status jsonb);
 create function public.resolve_region_code(text,text) returns text language sql immutable as $$select case when lower($2) in('buenos aires','buenos aires province','ar-b') then 'AR-B' when lower($2)='autonomous city of buenos aires' then 'AR-C' else null end$$;
 create function public.geo_countries_equivalent(text,text) returns boolean language sql immutable as $$select $1=$2$$;
 create function public.geo_subdivision_root(text) returns text language sql immutable as $$select $1$$;
@@ -50,6 +50,19 @@ create function public.city_region_polygon_lookup(text,point) returns table(regi
       `insert into cities(id,name,country_id,region_name,region_code,latitude,longitude,geonames_id) values($1,'Buenos Aires',$2,'Autonomous City of Buenos Aires','AR-C',-34.6118,-58.3960,3435910)`,
       [id(102), id(100)],
     );
+    await db.exec(read('20270101153151_exclude_archived_nonvenues_from_city_conflicts.sql'));
+    await db.exec(`
+      insert into venues(id,city_id,country_id,state,review_status,enrichment_status)
+      select gen_random_uuid(),id,country_id,'Buenos Aires','archived','{"disposition":{"state":"archived_non_venue"}}'
+      from cities;
+    `);
+    const scan = "select entity from api_private.city_link_conflicts() where kind='venue'";
+    expect((await db.query(scan)).rows).toHaveLength(0);
+    await db.exec("update venues set review_status='approved'");
+    expect((await db.query(scan)).rows).toHaveLength(1);
+    await db.exec("update venues set review_status='archived',enrichment_status=null");
+    expect((await db.query(scan)).rows).toHaveLength(1);
+    await db.exec('delete from venues');
     const receipt = {
       raw: {
         subdomain: 'buenosaires',
