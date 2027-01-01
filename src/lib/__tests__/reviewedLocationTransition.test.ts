@@ -165,6 +165,44 @@ it('preserves only reviewed location transitions on matching service imports', a
       update venues set latitude=39,longitude=-86,review_status='approved' where city_place_id=2;
     `);
     expect((await db.query(pins)).rows).toEqual([{ n: 2 }]);
+    await db.exec(`
+      reset role;
+      create function public.auto_approve_on_city_link() returns trigger language plpgsql as $$
+      begin
+        if old.review_status='pending' and new.review_status=old.review_status and old.city_id is distinct from new.city_id then
+          new.review_status:='approved';
+        end if;
+        return new;
+      end $$;
+      create trigger trg_venues_auto_approve before update of city_id on venues
+        for each row execute function public.auto_approve_on_city_link();
+    `);
+    await db.exec(
+      readFileSync(
+        'supabase/migrations/20270101134126_preserve_verified_locality_corrections.sql',
+        'utf8',
+      ),
+    );
+    await db.exec(`
+      update venues set review_status='pending',data_source='yelp',latitude=null,longitude=null;
+      update venue_sources set source_slug='yelp' where is_primary;
+      insert into review_queue select id,'venue','resolved','city_link_conflict',
+        jsonb_build_object('verified_sources',(
+          select md5(jsonb_agg(jsonb_build_array(s.id,s.source_slug,s.is_primary,s.payload_hash) order by s.id)::text)
+          from venue_sources s where s.venue_id=v.id),
+          'verified_transitions',jsonb_build_array(
+            api_private.reviewed_location_key('venues',to_jsonb(v)) || ':' ||
+            api_private.reviewed_location_key('venues',to_jsonb(v)||'{"latitude":39,"longitude":-86}'::jsonb)))
+        from venues v;
+      set role service_role;
+      update venues set latitude=39,longitude=-86;
+    `);
+    expect((await db.query(pins)).rows).toEqual([{ n: 0 }]);
+    await db.exec('update venues set city_id=gen_random_uuid()');
+    const pending = "select count(*)::int as n from venues where review_status='pending'";
+    expect((await db.query(pending)).rows).toEqual([{ n: 2 }]);
+    await db.exec('update venues set city_id=null; update venues set city_id=gen_random_uuid()');
+    expect((await db.query(pending)).rows).toEqual([{ n: 0 }]);
   } finally {
     await db.close();
   }
