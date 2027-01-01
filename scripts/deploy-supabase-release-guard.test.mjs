@@ -501,8 +501,8 @@ const docBase = {
     throw Error('documentary SQL must not be read as pending');
   },
 };
-test('actual mandatory 54-entry observed historical package passes exact original receipts, no pending execution', () => {
-  assert.equal(docs.length, 54);
+test('actual mandatory 61-entry observed historical package passes exact original receipts, no pending execution', () => {
+  assert.equal(docs.length, 61);
   assert.deepEqual(planMigrations(docBase), { ok: true, reason: 'aligned', pending: [] });
 });
 test('every missing native or local historical receipt fails closed including both absent', () => {
@@ -569,7 +569,6 @@ import {
   mkdtempSync,
   mkdirSync,
   readFileSync,
-  readdirSync,
   writeFileSync,
   copyFileSync,
   chmodSync,
@@ -693,6 +692,7 @@ globalThis.fetch=async(url,init)=>{
     );
     env.NODE_OPTIONS = '--import=' + join(dir, 'mock-fetch.mjs');
     write('supabase/config.toml', '[functions.ordinary-edge]\nverify_jwt = true\n');
+    write('supabase/functions/README.md', 'Function inventory');
     write('supabase/functions/ordinary-edge/index.ts', 'export const x = 1;\n');
     write('supabase/functions/venue-contact-enrich/index.ts', 'export const frozen = true;\n');
     for (const path of Object.keys(OSM_FROZEN_SOURCE_BLOBS).filter((p) =>
@@ -741,6 +741,20 @@ globalThis.fetch=async(url,init)=>{
     rmSync(dir, { recursive: true, force: true });
   }
 }
+test('Tripadvisor helper selects its consumer and ignores root documentation', () =>
+  fixture(({ write, commit, guard, run, actions, env, dir }) => {
+    write('supabase/functions/venue-enrich-tripadvisor/index.ts', 'export const x = 1;');
+    commit();
+    env.DIFF_BASE = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim();
+    write('supabase/functions/README.md', 'Updated documentation');
+    write('supabase/functions/_shared/tripadvisor-match.ts', 'export const match = true;');
+    commit();
+    assert.equal(guard('preflight'), 'unchanged');
+    run('Deploy changed edge functions');
+    assert.equal(actions(), 'deploy venue-enrich-tripadvisor\n');
+    assert.equal(guard('final'), '');
+  }));
+
 test('actual force selection retains exact verified frozen worker; clean final', () =>
   fixture(({ commit, guard, run, actions }) => {
     commit();
@@ -973,9 +987,9 @@ for (const flag of ['MOCK_OSM_SOURCE_FAIL', 'MOCK_OSM_UNAVAILABLE', 'MOCK_OSM_MI
     }),
   );
 
-test('all nineteen applied originals retained but none may become a pending execution identity', () => {
+test('all twenty-four applied originals retained but none may become a pending execution identity', () => {
   const applied = docs.filter((r) => r.version >= '99991798707761');
-  assert.equal(applied.length, 19);
+  assert.equal(applied.length, 24);
   for (const receipt of applied) {
     const without = docRows.filter((x) => x.version !== receipt.version);
     assert.equal(
@@ -993,7 +1007,7 @@ test('all nineteen applied originals retained but none may become a pending exec
 });
 test('reviewed location migrations cannot be replayed under another version', () => {
   const locations = docs.filter((r) => r.version.startsWith('20270101'));
-  assert.equal(locations.length, 19);
+  assert.equal(locations.length, 21);
   for (const { blob } of locations) {
     const copy = file('99991798810001', 'unexpected_replay', blob);
     assert.equal(
@@ -1023,11 +1037,11 @@ test('known applied protected blob copied under new identity is blocked', () => 
   );
 });
 
-test('only unchanged, previously unapplied sources may be replaced by exact live receipts', () => {
+test('only pinned, previously unapplied sources may be replaced by exact live receipts', () => {
   const moved = docs.filter((r) => r.replaces);
-  assert.equal(moved.length, 8);
+  assert.equal(moved.length, 13);
   for (const r of moved) {
-    const original = { path: r.path.replace(r.version, r.replaces), blob: r.blob };
+    const original = { path: r.path.replace(r.version, r.replaces), blob: r.originalBlob ?? r.blob };
     const previous = inv([a, original]);
     assert.equal(planMigrations({ ...docBase, previous, successful: previous }).reason, 'aligned');
     for (const changed of [
@@ -1041,11 +1055,17 @@ test('only unchanged, previously unapplied sources may be replaced by exact live
   }
 });
 
-test('eight renumbered SQL blobs cannot execute even under another version', () => {
-  const held = readdirSync('supabase/migrations').filter((p) => /^9999179882300[1-8]_/.test(p));
-  assert.equal(held.length, 8);
-  for (const path of held) {
-    const sql = readFileSync('supabase/migrations/' + path);
+test('the old public memorial policy cannot be replayed under another version', () => {
+  const oldPolicy = file('99991798899999', 'public_links', 'be08ad32e8e045d4ef2681d0e3aaae0f37970898');
+  assert.equal(
+    planMigrations({ ...docBase, current: inv([a, ...docFiles, oldPolicy]) }).reason,
+    'held_execution_identity_present',
+  );
+});
+
+test('renumbered SQL blobs cannot execute even under another version', () => {
+  for (const { path } of docs.filter((r) => r.replaces)) {
+    const sql = readFileSync(path);
     const blob = createHash('sha1')
       .update('blob ' + sql.length + '\0')
       .update(sql)
