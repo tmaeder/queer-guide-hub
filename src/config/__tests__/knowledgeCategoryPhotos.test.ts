@@ -44,6 +44,34 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'spandex-clothing': '501265fa14a9ae317fbff6322e380e71ee80ce0ac93f758bc7f0b8c0a3357dee',
+  'pleather-clothing': '2a875227f8d46f65650437d16b9b5a5b6e63cc419c64df436455836648982f24',
+  'polyurethane-clothing': '5f87afc8383a3d2f9bf3d4e1820f2b394ef15005f8791cbaf8081c144a0b4dd4',
+  'leather-dyke': 'd0a0823d335a2b8b827f4f58a06968967d6fc750dd57b17895e326c5629f0070',
+  'leather-bottom': '834006a84ce08a2663be86da79902f51a1f4d85d7e156161512cae048f092c45',
+  'leather-pet': '1b58a10fe18f6b86b4b5cf367375afca749aa1944bc856033903fce989b78ad7',
+  collared: '364805cee7e2df8ba65b8857677cd7618b466e7363a83927ee3f0b8384fbb343',
+  'sock-puppet': '1d81f7a7c33ef5dc950e8d6a1577e6ed9a13ced8929348d49a3c9c371c4ce15b',
+  'impact-top': 'f566de307321556d7b8777e6f5b79e6c0e0f10c1c1beb54feaba23114946ace9',
+  disappearance: '23829a40f0f77e7a1ee1acd5651f449a9cfe9bcfdc6967e42696c974cc9648ff',
+  microaggression: 'd9fbb01075c1f9c4b781ccd5b958dac36c3c38e438bf06a245707424d1fe0455',
+  'compulsory-heterosexuality': '248c4abab4e830447a35b1255280bd06212ec69ad72069f2a2617f360e14e440',
+  'rape-culture': '8f0c745bc682a2b0d15a9aa9965cc3d6e1ff3a0664e78d57d4e68f1ff021fd85',
+  'systemic-racism': '2e284b27473d6f65480a10e02ee67b5ac224eead189a20abe5afd1db114603c1',
+  'call-in': 'ff401e999bea0b29ec3af1e795fdf3e98775530e0aec07e3ac7e09ca2709ed30',
+  'forced-marriage': '8878f31439631800f05084d74dd863cc205998b4bad28423f44803b90757a072',
+  'age-of-consent': '0ec6da01649fdd6960efd8fe344f9037982762314dc26194f3cd42f8cb0dd083',
+  'coercive-control': '74a4661b3a256bf62c55c18e9f5666da3999557723b7455922e518e1e9aac796',
+  'de-escalation': '162995c34f697e49a0e280d26983fd7653aa7d23be60e5607baf183a808c588f',
+  'credibility-assessment': 'cd3a0938db00c3991d66e563670df679ba4f50b60e6c74cda66319ef45674bb8',
+  homonationalism: '92f9e95b8bec3cde117f03bfea0980106333834cb65849e77e54a933e22e2592',
+  'affirmative-action': 'a71a8fdd97c9598d340344b75bab15979923ff629905755fb7d43cb0ccf2b8f6',
+  'bodily-integrity': 'c50227f6d46a6c2261f933c87e3d0353340bfeb2955a8310fa8f28dc07848b9d',
+  'gender-minority': '73cf656d21b7db17c7d6d18010e864587baf87c3c639b88237be7e299cbd6f0a',
+  'non-discrimination': '80ceaf337516fa22afe2c6c2d5b88302341c70d06ff31adfc14b807e23964b34',
+  outing: '23a2097449998088268fd25bb2d1e2ee9f2f192a882d920989d0e0ad50dc2478',
+  'particular-social-group': 'e9823da475d06fc73608bb1b1567d12222c85d3f8bc595f8d02d9b3894dbb447',
+  'queer-diaspora': 'f0c734a4362dc0ef96144ffab9d284d36a772031433d40ed0156ab34061edf37',
   'sexual-minority': 'b862ab3cd3a4d8adab0f42fafc1b752f29bb21043210d948f53932651cd0368e',
   'pink-money': '5d4d8d5fe7c9eb78314d2e807d1ea46a17db0ce22792ee7ac83498c761686330',
   'crucifixion-play': '70265ec416064ba7a17af2ffd46656428dea945a03e389b122a70464ffb1e12b',
@@ -661,6 +689,7 @@ const removedEnvato = [
 ] as const;
 
 const replacementDigests: Readonly<Record<string, string>> = {
+  misgendering: 'fee4c0cffa47b5fae4e11d69d83147e7fd480dc0ee3550d8940150ee0decc890',
   infidelity: '4c452360bb9fcb5dbf45efce83f1003a6099e433414e95940fe1cd77cab83402',
   'testosterone-replacement-therapy':
     'f7c807b17d3fcb4337e257ec99032d652c247e41c35737bf7429923746d89ae6',
@@ -860,7 +889,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 294 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 322 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
