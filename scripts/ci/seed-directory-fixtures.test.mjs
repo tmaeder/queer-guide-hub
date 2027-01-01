@@ -114,6 +114,7 @@ test('independent synthetic controls use real admission trigger/RPC and anonymou
       grant usage on schema api_private,auth to anon,authenticated,service_role;
       create table auth.users(id uuid primary key,email text);
       create function auth.uid() returns uuid language sql as $$select (nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'sub')::uuid$$;
+      create table public.profiles(id uuid primary key default gen_random_uuid(),user_id uuid unique not null);
       create table public.user_roles(user_id uuid,role text);
       create function api_private.is_admin(u uuid) returns boolean language sql security definer as $$select exists(select 1 from public.user_roles where user_id=u and role='admin')$$;
       create table countries(id uuid primary key,code text);
@@ -132,7 +133,7 @@ test('independent synthetic controls use real admission trigger/RPC and anonymou
       alter table hotels enable row level security;
       create policy "Public read hotels" on hotels for select to public using (((not safety_gated) or ((select auth.uid()) is not null)) and ((archived_at is null) or api_private.has_any_role_jwt(array['admin'::app_role,'moderator'::app_role,'editor'::app_role])));
       grant select(id,name,slug,hotel_type,description,address,city,city_id,country,country_id,latitude,longitude,data_source,safety_gated,seo_indexable,closure_status,archived_at,duplicate_of_id) on hotels to anon,authenticated;
-      create table review_queue(review_type text,entity_type text,entity_id uuid,status text,resolved_by uuid,resolved_at timestamptz);
+      create table review_queue(review_type text,entity_type text,entity_id uuid,status text,resolved_by uuid references public.profiles(id),resolved_at timestamptz);
       insert into venues(id,name,slug) values(gen_random_uuid(),'Existing','lehighton');
       alter table venues enable row level security;alter table organizations enable row level security;
       grant select on venues,organizations to anon,authenticated;
@@ -149,6 +150,15 @@ test('independent synthetic controls use real admission trigger/RPC and anonymou
     const adminEnd = native.indexOf('-- Bounds and ordering', adminStart);
     assert.ok(begin >= 0 && end > begin && adminStart >= 0 && adminEnd > adminStart);
     await db.exec(native.slice(begin, end) + native.slice(adminStart, adminEnd));
+    await db.exec(
+      readFileSync(
+        new URL(
+          '../../supabase/migrations/99991798839992_directory_review_actor_profile_fk.sql',
+          import.meta.url,
+        ),
+        'utf8',
+      ),
+    );
     const sql = directoryFixtureSql(env);
     assert.doesNotMatch(
       sql,
