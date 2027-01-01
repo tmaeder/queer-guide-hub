@@ -44,6 +44,50 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'intersex-pride-flag': 'ca0a6d1ed602c66e592b6faccad7fa6a1166c8daf079238f80d54589105564a3',
+  'gray-asexuality': '86a85543e82f94ed25fd2ae031839d938e60b70b5fba2ad08c8a48baaea400b9',
+  transsexual: '1fdd6e7e1f8370acc00dfaad0f53ba51b720edcc0d78e8fc42b8d92b3ad719ae',
+  'bi-friendly': 'e11b2177114fc905a4df9e980c4a2aa138bf23b9e6086de16b75d206dfd5e253',
+  'fifty-shades-of-grey': '445bb1391b9c8c62c01cefc456c709018cefbc226d8851492681babece2fe490',
+  seroadaptation: 'd7f18d017e0889dd2e9e2885f8c9d49c36735f614eebf613f8da1923c472a7b3',
+  classism: '1de6426e2bf9f14ee313b95ec38c3755c6b45000811191318b8a5ec17e754c65',
+  'cyclothymic-disorder': 'f33d430c612cbd27d547d4e0ae9ffeabd735319db2d10e0c14af53296226f5a5',
+  'gender-dysphoria': 'aec2a5220d3834e845083898c33c8f13ab5346587f0022cbdf4776461895dffd',
+  guilt: '3b1f64a3b33a4868c35478bccdce20688cdee24b7291a5c48557edda80e0f3b0',
+  'jacobs-syndrome': '86d0d317d61e01a6bd3c725ebd141cb6e13d57e20e0af626baa81f04148516fe',
+  'kallmann-syndrome': '620d3b008ac4a31f8c3369b2848cbf53907516f9753596c4e89f87df249d63fd',
+  'rumpus-room': '787c8dc4a9833785d0466bca145c0c7cf224cd8444c1c08ef7e945c96045aad6',
+  'sex-characteristics': '06c89555727290b89996cec92a7589a21bb535829ade157fffcd1f0622e9a6eb',
+  'sexual-slavery': 'cb0b9c25b0314d54b458e3dd48601a409c2b7fdb8b3c906054177f2cf5ff5339',
+  tucking: '20930d15df7eff41bfb02c7bf1ab6f421de70e77a83075ae3b66116478275485',
+  toy: '7c8d42c68a90b62bc5f65caf4ea7a21ec06127fb2f4af5834cbcc2fdad1957cf',
+  macrophilia: 'ae134ba256c3e3d293c668cdab3761bbb14de98a80509d90fda3076479ccef43',
+  steer: '97d7000f22bc9d8c63130f3a10d6c6e09ea0bfa301a3e65f3e3a46a89c115d31',
+  cuckcake: '6c2e14aaa88224d85c1e58a1d8395ec0867856824f98c0763f1309cbf34ab6e8',
+  nantaimori: '818f940fa1b46e52ee813950f5a759d52e158e7f514c92b73a665630e868cc33',
+  'scratching-post': '358c0bd8f2ba9c9a8fbb33b8d6c148f738506f2c3cc8c9351cbf40794f1b9c5a',
+  'play-piercing': '58b01a06c8a21fd355e1b9fb8d386dce774ba193324280f48671d1ac26ea08eb',
+  'service-cat': '7673a58186c41ec4e231d71f90c5849527b3c7701eb93470f098d26e7cd0dca7',
+  feedism: 'e0e85f63dc96a745ad3976f43948fbe58c87a1884706997eb582b68f3004f6b2',
+  'cast-fetish': 'dda13c2314280404e0a5acec06f732c106cb5fe0c53f8fa2df7fdc0adbfefaad',
+  'eating-fetish': 'e6a211df626fe8a6e3be2f2c603f975a371ca5548ffb61ae2522977e983aac7d',
+  'energy-play': '407dbd9f705e208c91467216fd45d69ee8f110265239987dcf2f5403d1ddd370',
+  formicophilia: 'ca2b4f4855b7e99c88697b67383641d4c179fb465d63c87c510982b8718eac65',
+  'gear-fetishist': 'e68dfa6db4d4cf81ab4f778fa4833381e8004367f2631f7da5488d21aacbecf0',
+  gimp: '4ef23831034ceeba6702d906829007abc85efddf5866bcb6e2b5c122706c4471',
+  'hand-feeding': '04c22eacfa954ee828198ca05e2eb048a1f8cc3a4412f099498ff6cf0c873ece',
+  hedgehog: '411e05993575a5ce0f3fa50bff0936042107dbe1d33a71e13efa2697333f09e8',
+  imp: 'e670ecf43ee57cf4af1db0c665d95ba94bc595bb89085d862b6eaac6e60073eb',
+  'muscle-worship': '3bf53a5bf3cc3538aa7ab1267a331caf5d90d95f986b86ab4554027652aec83f',
+  nyotaimori: 'd2426434337ca3bb79ac068a52e2fd6af17b160125febc3ff60e416bfc0299df',
+  offering: '4c7d9d16ad829cf7b6f5f997ef0d61cb3b76d043843385cc7f536a33d7e2eacb',
+  pony: 'a614f16264620de8ea6efd78ca6bf1017b7b0f9c52e16e87dc555e099aaf9e5e',
+  'primal-sensualist': '450e821ba3e912649317dc652180b0c4ccc2159d7ea6cc8d9cc0785b84bd2d33',
+  rubberist: '184dfda8bbe17b405c442955f966ba5f6e417c4de57526f8ec01de6dc73fdb30',
+  'sacrificial-lamb': '7665fedb450cd21ae0b600657d7b629ded31f467ad668a3d1d63e4a9ec8d0891',
+  skunkseeker: '1e7b4140fb1f27fbd837bca3d90129c59d451109c3350d67f818461019f5cd5b',
+  tomcat: 'ed23c24777a6ac067a4b6edf0de546f2ae07e7c15b85685a582fc7e596d84487',
+  vixen: '7baf083db56f5ecf3997d223c8e04e76fab9c6a20ab0383ac17ebb84c5145172',
   'uk-gay-liberation-front-festival-of-light-action':
     '9215b581ac10175452da93c342b6efa443970774433070945b79f853f13af542',
   panromantic: '53e5b0783505e03683777979c7cbf794516427b5d37b5f5abc285987a97509f9',
@@ -1571,7 +1615,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 964 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 1008 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
