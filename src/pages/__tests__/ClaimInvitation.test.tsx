@@ -129,6 +129,22 @@ describe('ClaimInvitation', () => {
     expect(screen.queryByRole('button', { name: "This wasn't me" })).toBeNull();
   });
 
+  it('explains private acceptance and lets a wrong recipient switch accounts', () => {
+    state.invitation = {
+      ...sent,
+      origin: 'outreach',
+      private_invitation: true,
+      requires_requester: false,
+    };
+    state.user = { id: 'other' };
+    state.error = new Error('Sign in with the verified email that received this invitation');
+    renderPage();
+    expect(screen.getByText(/stay off the public listing/)).toBeTruthy();
+    expect(screen.queryByText(/the address on this listing/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(state.signOut).toHaveBeenCalled();
+  });
+
   it('explains an unknown link', () => {
     state.invitation = { status: 'invalid' };
     renderPage();

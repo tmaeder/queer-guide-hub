@@ -135,7 +135,7 @@ export default function ContactContextPanel({
             <p role="alert">Could not load listing management. Try refreshing.</p>
           ) : !invitations.data?.length ? (
             <p className="text-xs text-muted-foreground">
-              Link a listing below to assign a verified account or invite a matching contact.
+              Link a listing below to assign a verified account or invite the sender privately.
             </p>
           ) : (
             invitations.data.map((item) => {
@@ -145,9 +145,10 @@ export default function ContactContextPanel({
                 item.entity_id,
                 item.email,
                 item.invitation_id,
+                item.can_invite_sender,
               ].join(':');
               const resend =
-                item.can_resend &&
+                (item.can_resend || item.can_invite_sender) &&
                 !!item.invitation_id &&
                 (item.status === 'sent' || item.status === 'expired');
               const duration = item.origin === 'self_service' ? '24 hours' : '30 days';
@@ -189,7 +190,10 @@ export default function ContactContextPanel({
                   )}
                   {item.status && (
                     <>
-                      <p>{item.email}</p>
+                      <p>
+                        {item.private_invitation && 'Private invitation · '}
+                        {item.email}
+                      </p>
                       <p>
                         Email ·{' '}
                         {item.delivery === 'accepted'
@@ -225,7 +229,11 @@ export default function ContactContextPanel({
                             onInsert(
                               'To manage ' +
                                 item.title +
-                                ', open the separate invitation email and sign in or create a Queer Guide account. Select “Take over this listing”. Once verified, visit https://queer.guide/hub/listings and choose “Edit listing”, then “Save changes”.',
+                                ', open the separate invitation email and sign in or create a Queer Guide account' +
+                                (item.private_invitation
+                                  ? ' using the address that received the invitation'
+                                  : '') +
+                                '. Select “Take over this listing”. Once verified, visit https://queer.guide/hub/listings and choose “Edit listing”, then “Save changes”.',
                             )
                           }
                         >
@@ -237,14 +245,14 @@ export default function ContactContextPanel({
                   {!item.managed &&
                     !item.status &&
                     !item.can_send &&
+                    !item.can_invite_sender &&
                     ['venues', 'organizations', 'hotels'].includes(item.kind) && (
                       <p className="text-xs text-muted-foreground">
-                        Email invitation unavailable. Check the listed email and outreach
-                        eligibility.
+                        Invitation unavailable. Check the sender address and invitation eligibility.
                       </p>
                     )}
                   {!item.managed &&
-                    (resend || (!item.status && item.can_send)) &&
+                    (resend || (!item.status && (item.can_send || item.can_invite_sender))) &&
                     (confirming === key ? (
                       <>
                         <p>
@@ -258,6 +266,12 @@ export default function ContactContextPanel({
                               '.'
                             : 'Access requires verification.'}
                         </p>
+                        {item.can_invite_sender && (
+                          <p>
+                            The public contact details stay unchanged. Only an account with this
+                            verified email can accept.
+                          </p>
+                        )}
                         <div className="flex flex-wrap gap-2">
                           <Button
                             size="sm"
@@ -292,7 +306,11 @@ export default function ContactContextPanel({
                           setConfirming(key);
                         }}
                       >
-                        {resend ? 'Resend invitation' : 'Invite to manage'}
+                        {resend
+                          ? 'Resend invitation'
+                          : item.can_invite_sender
+                            ? 'Invite sender privately'
+                            : 'Invite to manage'}
                       </Button>
                     ))}
                 </div>
