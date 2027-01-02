@@ -317,35 +317,43 @@ export function HotelsManager({
           if (group) setSection(group);
         }}
       >
-        <div className="flex flex-wrap items-center gap-4 rounded-t-container border-b-[3px] border-foreground bg-card p-4">
+        <div className="relative flex flex-wrap items-center gap-4 rounded-t-container bg-card p-4 after:absolute after:inset-x-0 after:top-full after:h-[3px] after:bg-foreground">
           <ContentBullet id="hotels" size={38} />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 pe-12 sm:pe-0">
             <p className="text-xs leading-tight text-muted-foreground">
               {editingHotel ? 'Hotel' : 'Hotel · Not saved yet'}
             </p>
-            <h1 className="truncate text-xl font-bold">{formData.name || 'New hotel'}</h1>
+            <h1 className="truncate font-sans text-title font-semibold text-foreground">
+              {formData.name || 'New hotel'}
+            </h1>
           </div>
-          <div className="flex items-center gap-2">
-            <Button type="submit" disabled={!dirty || saving || regenBusy}>
+          <div className="flex items-center justify-end gap-2 max-sm:basis-full">
+            <Button
+              size="sm"
+              className="min-w-[80px] font-semibold normal-case"
+              type="submit"
+              disabled={!dirty || saving || regenBusy}
+            >
               <Save size={16} />
               {saving ? 'Saving…' : 'Save'}
             </Button>
             <Button
               type="button"
               variant="ghost"
-              size="icon"
+              size="sm"
+              className="absolute end-2 top-4 h-10 w-10 p-0 text-muted-foreground hover:text-foreground sm:static"
               aria-label="Close editor"
               disabled={saving || regenBusy}
               onClick={close}
             >
-              <X size={18} />
+              <X size={20} />
             </Button>
           </div>
         </div>
         <Tabs value={section} onValueChange={setSection} className="mt-4 rounded-container bg-card">
           <TabsList
             aria-label="Hotel sections"
-            className="h-auto w-full flex-wrap gap-1 overflow-visible"
+            className="h-auto w-full flex-nowrap gap-1 overflow-x-auto sm:flex-wrap sm:overflow-visible"
           >
             {hotelSections.map(([label, Icon]) => (
               <TabsTrigger
