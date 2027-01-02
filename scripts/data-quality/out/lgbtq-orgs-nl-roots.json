@@ -1,0 +1,538 @@
+{
+  "generatedAt": "2027-01-02T10:02:34.978Z",
+  "roots": [
+    "Categorie:Homo-evenement",
+    "Categorie:LHBTI-evenement",
+    "Categorie:LHBT-evenement",
+    "Categorie:Gay pride",
+    "Categorie:Pride",
+    "Categorie:LHBTI-filmfestival",
+    "Categorie:Homo-activist",
+    "Categorie:LHBTI-activist",
+    "Categorie:LHBT-activist",
+    "Categorie:Homorechtenactivist"
+  ],
+  "maxDepth": 5,
+  "categoriesVisited": 10,
+  "distinctArticles": 13,
+  "rootCounts": {
+    "Categorie:Homo-evenement": 13
+  },
+  "records": [
+    {
+      "title": "Amsterdam Gay Pride",
+      "roots": [
+        "Categorie:Homo-evenement"
+      ],
+      "paths": [
+        "Categorie:Homo-evenement"
+      ],
+      "categoryCountries": [],
+      "qid": "Q478546",
+      "wikidataLabel": "Amsterdam Gay Pride",
+      "skippedVia": [
+        "Categorie:Homo-evenement"
+      ],
+      "enwikiTitle": "Pride Amsterdam",
+      "p31": [
+        "Q51404"
+      ],
+      "p31Labels": [
+        "Pride parade"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [
+        "http://www.amsterdamgaypride.org/"
+      ],
+      "p571": [
+        "+1996-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Amsterdam"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Circuit party",
+      "roots": [
+        "Categorie:Homo-evenement"
+      ],
+      "paths": [
+        "Categorie:Homo-evenement"
+      ],
+      "categoryCountries": [],
+      "qid": "Q16154065",
+      "wikidataLabel": "circuit party",
+      "skippedVia": [
+        "Categorie:Homo-evenement"
+      ],
+      "enwikiTitle": "Circuit party",
+      "p31": [
+        "Q108586636"
+      ],
+      "p31Labels": [
+        "type of event"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Darklands festival",
+      "roots": [
+        "Categorie:Homo-evenement"
+      ],
+      "paths": [
+        "Categorie:Homo-evenement"
+      ],
+      "categoryCountries": [],
+      "qid": "Q141512032",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categorie:Homo-evenement"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q1656682"
+      ],
+      "p31Labels": [
+        "planned event"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "La Demence",
+      "roots": [
+        "Categorie:Homo-evenement"
+      ],
+      "paths": [
+        "Categorie:Homo-evenement"
+      ],
+      "categoryCountries": [],
+      "qid": "Q29168822",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categorie:Homo-evenement"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q16154065",
+        "Q15275719"
+      ],
+      "p31Labels": [
+        "circuit party",
+        "recurring event"
+      ],
+      "p17": [
+        "Q31"
+      ],
+      "p17Labels": [
+        "Belgium"
+      ],
+      "p856": [
+        "https://www.lademence.com"
+      ],
+      "p571": [
+        "+1989-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Brussels"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Dublin Gay Theatre Festival",
+      "roots": [
+        "Categorie:Homo-evenement"
+      ],
+      "paths": [
+        "Categorie:Homo-evenement"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2668481",
+      "wikidataLabel": "Dublin Gay Theatre Festival",
+      "skippedVia": [
+        "Categorie:Homo-evenement"
+      ],
+      "enwikiTitle": "Dublin Gay Theatre Festival",
+      "p31": [
+        "Q1751626"
+      ],
+      "p31Labels": [
+        "theatre festival"
+      ],
+      "p17": [
+        "Q27"
+      ],
+      "p17Labels": [
+        "Republic of Ireland"
+      ],
+      "p856": [
+        "http://www.gaytheatre.ie"
+      ],
+      "p571": [
+        "+2004-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Femme van het Jaar",
+      "roots": [
+        "Categorie:Homo-evenement"
+      ],
+      "paths": [
+        "Categorie:Homo-evenement"
+      ],
+      "categoryCountries": [],
+      "qid": "Q26067651",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categorie:Homo-evenement"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q476300"
+      ],
+      "p31Labels": [
+        "competition"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Gaytouch",
+      "roots": [
+        "Categorie:Homo-evenement"
+      ],
+      "paths": [
+        "Categorie:Homo-evenement"
+      ],
+      "categoryCountries": [],
+      "qid": "Q141935920",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categorie:Homo-evenement"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q1656682"
+      ],
+      "p31Labels": [
+        "planned event"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "L-day",
+      "roots": [
+        "Categorie:Homo-evenement"
+      ],
+      "paths": [
+        "Categorie:Homo-evenement"
+      ],
+      "categoryCountries": [],
+      "qid": "Q26707177",
+      "wikidataLabel": "L-Day",
+      "skippedVia": [
+        "Categorie:Homo-evenement"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q1656682"
+      ],
+      "p31Labels": [
+        "planned event"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Mister Gay Belgium",
+      "roots": [
+        "Categorie:Homo-evenement"
+      ],
+      "paths": [
+        "Categorie:Homo-evenement"
+      ],
+      "categoryCountries": [],
+      "qid": "Q26197568",
+      "wikidataLabel": "Mister Gay Belgium",
+      "skippedVia": [
+        "Categorie:Homo-evenement"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q476300"
+      ],
+      "p31Labels": [
+        "competition"
+      ],
+      "p17": [
+        "Q31"
+      ],
+      "p17Labels": [
+        "Belgium"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Mister Gay Netherlands",
+      "roots": [
+        "Categorie:Homo-evenement"
+      ],
+      "paths": [
+        "Categorie:Homo-evenement"
+      ],
+      "categoryCountries": [],
+      "qid": "Q55186653",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categorie:Homo-evenement"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q618779"
+      ],
+      "p31Labels": [
+        "award"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Mister Gay World",
+      "roots": [
+        "Categorie:Homo-evenement"
+      ],
+      "paths": [
+        "Categorie:Homo-evenement"
+      ],
+      "categoryCountries": [],
+      "qid": "Q81610",
+      "wikidataLabel": "Mr Gay World",
+      "skippedVia": [
+        "Categorie:Homo-evenement"
+      ],
+      "enwikiTitle": "Mr Gay World",
+      "p31": [
+        "Q6356595",
+        "Q30141393",
+        "Q476300",
+        "Q15275719"
+      ],
+      "p31Labels": [
+        "male beauty pageant",
+        "pageant",
+        "competition",
+        "recurring event"
+      ],
+      "p17": [
+        "Q408",
+        "Q31",
+        "Q155",
+        "Q16",
+        "Q298",
+        "Q800",
+        "Q213",
+        "Q33",
+        "Q142",
+        "Q183",
+        "Q28",
+        "Q668",
+        "Q252",
+        "Q27",
+        "Q38",
+        "Q17",
+        "Q96",
+        "Q1030",
+        "Q664",
+        "Q804",
+        "Q419",
+        "Q928",
+        "Q258",
+        "Q29",
+        "Q869",
+        "Q717",
+        "Q30",
+        "Q145",
+        "Q954"
+      ],
+      "p17Labels": [
+        "Australia",
+        "Belgium",
+        "Brazil",
+        "Canada",
+        "Chile",
+        "Costa Rica",
+        "Czech Republic",
+        "Finland",
+        "France",
+        "Germany",
+        "Hungary",
+        "India",
+        "Indonesia",
+        "Republic of Ireland",
+        "Italy",
+        "Japan",
+        "Mexico",
+        "Namibia",
+        "New Zealand",
+        "Panama",
+        "Peru",
+        "Philippines",
+        "South Africa",
+        "Spain",
+        "Thailand",
+        "Venezuela",
+        "United States",
+        "United Kingdom",
+        "Zimbabwe"
+      ],
+      "p856": [
+        "http://www.mrgayworld.com/"
+      ],
+      "p571": [
+        "+2009-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Pink Christmas",
+      "roots": [
+        "Categorie:Homo-evenement"
+      ],
+      "paths": [
+        "Categorie:Homo-evenement"
+      ],
+      "categoryCountries": [],
+      "qid": "Q18654870",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categorie:Homo-evenement"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q11483816"
+      ],
+      "p31Labels": [
+        "annual event"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Rapido (party)",
+      "roots": [
+        "Categorie:Homo-evenement"
+      ],
+      "paths": [
+        "Categorie:Homo-evenement"
+      ],
+      "categoryCountries": [],
+      "qid": "Q29058933",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categorie:Homo-evenement"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q16154065"
+      ],
+      "p31Labels": [
+        "circuit party"
+      ],
+      "p17": [
+        "Q55"
+      ],
+      "p17Labels": [
+        "Netherlands"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    }
+  ]
+}
