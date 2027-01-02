@@ -1,0 +1,2229 @@
+{
+  "generatedAt": "2027-01-01T21:41:29.199Z",
+  "roots": [
+    "Categoria:Eventi LGBT",
+    "Categoria:Pride",
+    "Categoria:Festival cinematografici LGBT",
+    "Categoria:Festival LGBT",
+    "Categoria:Attivisti per i diritti LGBT",
+    "Categoria:Attivisti LGBT"
+  ],
+  "maxDepth": 5,
+  "categoriesVisited": 10,
+  "distinctArticles": 60,
+  "rootCounts": {
+    "Categoria:Eventi LGBT": 60,
+    "Categoria:Festival cinematografici LGBT": 18
+  },
+  "records": [
+    {
+      "title": "Coming Out Day",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1114667",
+      "wikidataLabel": "National Coming Out Day",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": "National Coming Out Day",
+      "p31": [
+        "Q422695",
+        "Q61740765"
+      ],
+      "p31Labels": [
+        "awareness day",
+        "LGBTQIA+ awareness period"
+      ],
+      "p17": [
+        "Q30",
+        "Q145",
+        "Q39",
+        "Q27"
+      ],
+      "p17Labels": [
+        "United States",
+        "United Kingdom",
+        "Switzerland",
+        "Republic of Ireland"
+      ],
+      "p856": [],
+      "p571": [
+        "+1988-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Europride",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1255251",
+      "wikidataLabel": "EuroPride",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": "EuroPride",
+      "p31": [
+        "Q51404",
+        "Q15275719"
+      ],
+      "p31Labels": [
+        "Pride parade",
+        "recurring event"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "https://www.europride.com/en/",
+        "https://www.europride.com/fr/"
+      ],
+      "p571": [
+        "+1992-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Folsom Street Fair",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q570043",
+      "wikidataLabel": "Folsom Street Fair",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": "Folsom Street Fair",
+      "p31": [
+        "Q7623004"
+      ],
+      "p31Labels": [
+        "street fair"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.folsomstreetfair.org",
+        "https://www.folsomstreet.org/"
+      ],
+      "p571": [
+        "+1984-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "San Francisco"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Friendly Versilia",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q17611962",
+      "wikidataLabel": "Friendly Versilia",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Gay Village (Roma)",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3759047",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Giornata della consapevolezza intersessuale",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q6056770",
+      "wikidataLabel": "Intersex Awareness Day",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": "Intersex Awareness Day",
+      "p31": [
+        "Q61740765",
+        "Q15275719"
+      ],
+      "p31Labels": [
+        "LGBTQIA+ awareness period",
+        "recurring event"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+2003-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Giornata internazionale contro l'omofobia, la bifobia e la transfobia",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q819214",
+      "wikidataLabel": "International Day Against Homophobia, Biphobia and Transphobia",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": "International Day Against Homophobia, Biphobia and Transphobia",
+      "p31": [
+        "Q2558684",
+        "Q61740765"
+      ],
+      "p31Labels": [
+        "world day",
+        "LGBTQIA+ awareness period"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "http://dayagainsthomophobia.org"
+      ],
+      "p571": [
+        "+2005-05-17T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Giornata internazionale della visibilità transgender",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q16254614",
+      "wikidataLabel": "International Transgender Day of Visibility",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": "International Transgender Day of Visibility",
+      "p31": [
+        "Q422695",
+        "Q61740765",
+        "Q11483816"
+      ],
+      "p31Labels": [
+        "awareness day",
+        "LGBTQIA+ awareness period",
+        "annual event"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+2009-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Giornata mondiale dell'orgoglio bisessuale",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2655805",
+      "wikidataLabel": "Celebrate Bisexuality Day",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": "Celebrate Bisexuality Day",
+      "p31": [
+        "Q2558684",
+        "Q61740765"
+      ],
+      "p31Labels": [
+        "world day",
+        "LGBTQIA+ awareness period"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+1999-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Giornata mondiale della visibilità lesbica",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q142263619",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Life Ball",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q381714",
+      "wikidataLabel": "Life Ball",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": "Life Ball",
+      "p31": [
+        "Q2441722"
+      ],
+      "p31Labels": [
+        "charity event"
+      ],
+      "p17": [
+        "Q40"
+      ],
+      "p17Labels": [
+        "Austria"
+      ],
+      "p856": [
+        "http://www.lifeball.org",
+        "https://lifeplus.org/"
+      ],
+      "p571": [
+        "+1993-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Vienna"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Mese dell'orgoglio LGBT",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q64214281",
+      "wikidataLabel": "Pride Month",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": "Pride Month",
+      "p31": [
+        "Q64214312",
+        "Q61740765"
+      ],
+      "p31Labels": [
+        "heritage month",
+        "LGBTQIA+ awareness period"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+1970-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Miss Drag Queen Italia",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3859064",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Muccassassina",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q16580381",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Spettacolo drag",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3446221",
+      "wikidataLabel": "drag show",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": "Drag show",
+      "p31": [
+        "Q7777573"
+      ],
+      "p31Labels": [
+        "theatrical genre"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Sydney Gay and Lesbian Mardi Gras",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1809145",
+      "wikidataLabel": "Sydney Mardi Gras",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": "Sydney Gay and Lesbian Mardi Gras",
+      "p31": [
+        "Q51404",
+        "Q163740"
+      ],
+      "p31Labels": [
+        "Pride parade",
+        "nonprofit organization"
+      ],
+      "p17": [
+        "Q408"
+      ],
+      "p17Labels": [
+        "Australia"
+      ],
+      "p856": [
+        "http://www.mardigras.org.au"
+      ],
+      "p571": [
+        "+1979-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "New South Wales"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Transgender Day of Remembrance",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q57116",
+      "wikidataLabel": "Transgender Day of Remembrance",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": "Transgender Day of Remembrance",
+      "p31": [
+        "Q2558684",
+        "Q61740765",
+        "Q110628558"
+      ],
+      "p31Labels": [
+        "world day",
+        "LGBTQIA+ awareness period",
+        "day of remembrance"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+1999-11-20T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [
+        "{\"text\":\"Transgender Day of Remembrance\",\"language\":\"en\"}",
+        "{\"text\":\"Journée du souvenir trans\",\"language\":\"fr\"}",
+        "{\"text\":\"Jour du souvenir trans\",\"language\":\"fr\"}"
+      ],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "True Colors Tour",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q2295443",
+      "wikidataLabel": "True Colors Tour",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": "True Colors (tour)",
+      "p31": [
+        "Q1573906"
+      ],
+      "p31Labels": [
+        "concert tour"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "GayVN Awards 2003",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Edizioni dei GayVN Awards"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3759031",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q27968055"
+      ],
+      "p31Labels": [
+        "recurring event edition"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "GayVN Awards 2004",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Edizioni dei GayVN Awards"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3759030",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q27968055"
+      ],
+      "p31Labels": [
+        "recurring event edition"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "GayVN Awards 2005",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Edizioni dei GayVN Awards"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3759032",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q27968055"
+      ],
+      "p31Labels": [
+        "recurring event edition"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "GayVN Awards 2006",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Edizioni dei GayVN Awards"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3759033",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q27968055"
+      ],
+      "p31Labels": [
+        "recurring event edition"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "GayVN Awards 2007",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Edizioni dei GayVN Awards"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3759035",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q27968055"
+      ],
+      "p31Labels": [
+        "recurring event edition"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "GayVN Awards 2008",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Edizioni dei GayVN Awards"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3759036",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q27968055"
+      ],
+      "p31Labels": [
+        "recurring event edition"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "GayVN Awards 2009",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Edizioni dei GayVN Awards"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3759037",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q27968055"
+      ],
+      "p31Labels": [
+        "recurring event edition"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "GayVN Awards 2010",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Edizioni dei GayVN Awards"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3759038",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q27968055"
+      ],
+      "p31Labels": [
+        "recurring event edition"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "GayVN Awards 2018",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Edizioni dei GayVN Awards"
+      ],
+      "categoryCountries": [],
+      "qid": "Q110456498",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "GayVN Awards 2019",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Edizioni dei GayVN Awards"
+      ],
+      "categoryCountries": [],
+      "qid": "Q100701158",
+      "wikidataLabel": "GayVN Awards 2019",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q4504495"
+      ],
+      "p31Labels": [
+        "award ceremony"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "GayVN Awards 2020",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Edizioni dei GayVN Awards"
+      ],
+      "categoryCountries": [],
+      "qid": "Q100701156",
+      "wikidataLabel": "GayVN Awards 2020",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q4504495"
+      ],
+      "p31Labels": [
+        "award ceremony"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "GayVN Awards 2021",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Edizioni dei GayVN Awards"
+      ],
+      "categoryCountries": [],
+      "qid": "Q110456500",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "GayVN Awards 2022",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Edizioni dei GayVN Awards"
+      ],
+      "categoryCountries": [],
+      "qid": "Q141878010",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [],
+      "p31Labels": [],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Mark Kendall Bingham Memorial Tournament",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Eventi sportivi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3849513",
+      "wikidataLabel": "Mark Kendall Bingham Memorial Tournament",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": "Bingham Cup",
+      "p31": [
+        "Q59134440",
+        "Q18608583"
+      ],
+      "p31Labels": [
+        "rugby union competition",
+        "recurring sporting event"
+      ],
+      "p17": [
+        "Q30",
+        "Q145",
+        "Q27",
+        "Q16",
+        "Q55",
+        "Q408"
+      ],
+      "p17Labels": [
+        "United States",
+        "United Kingdom",
+        "Republic of Ireland",
+        "Canada",
+        "Netherlands",
+        "Australia"
+      ],
+      "p856": [
+        "http://www.binghamcup.com/"
+      ],
+      "p571": [
+        "+2002-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "EuroGames",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Eventi sportivi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1269315",
+      "wikidataLabel": "EuroGames",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": "EuroGames",
+      "p31": [
+        "Q18608583",
+        "Q64348974"
+      ],
+      "p31Labels": [
+        "recurring sporting event",
+        "LGBTQ+ event"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [
+        "https://www.eurogames.info",
+        "https://www.eglsf.info/eurogames/"
+      ],
+      "p571": [
+        "+1992-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Gay and Lesbian International Sport Association",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Eventi sportivi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3096024",
+      "wikidataLabel": "Gay and Lesbian International Sport Association",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": "Gay and Lesbian International Sport Association",
+      "p31": [
+        "Q64606659",
+        "Q1531833"
+      ],
+      "p31Labels": [
+        "LGBTQ+ organization",
+        "sport association"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Gay Games",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Eventi sportivi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1130199",
+      "wikidataLabel": "Gay Games",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": "Gay Games",
+      "p31": [
+        "Q18608583",
+        "Q167170"
+      ],
+      "p31Labels": [
+        "recurring sporting event",
+        "multi-sport event"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://gaygames.org/"
+      ],
+      "p571": [
+        "+1982-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "World Outgames",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Eventi sportivi LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q389476",
+      "wikidataLabel": "World Outgames",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": "World Outgames",
+      "p31": [
+        "Q18608583"
+      ],
+      "p31Labels": [
+        "recurring sporting event"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [
+        "+2006-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "BFI Flare: London LGBT Film Festival",
+      "roots": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Festival cinematografici LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q129761",
+      "wikidataLabel": "BFI Flare: London LGBTQIA+ Film Festival",
+      "skippedVia": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "enwikiTitle": "BFI Flare: London LGBTIQ+ Film Festival",
+      "p31": [
+        "Q62018250"
+      ],
+      "p31Labels": [
+        "LGBT film festival"
+      ],
+      "p17": [
+        "Q145"
+      ],
+      "p17Labels": [
+        "United Kingdom"
+      ],
+      "p856": [
+        "http://www.bfi.org.uk/flare"
+      ],
+      "p571": [
+        "+1986-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Cinema Diverse: The Palm Springs LGBTQ Film Festival",
+      "roots": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Festival cinematografici LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q60839775",
+      "wikidataLabel": "Cinema Diverse",
+      "skippedVia": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q62018250"
+      ],
+      "p31Labels": [
+        "LGBT film festival"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://psculturalcenter.org/filmfest"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Festival cinematografici LGBT",
+      "roots": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Festival cinematografici LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q13581178",
+      "wikidataLabel": "list of LGBT film festivals",
+      "skippedVia": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "enwikiTitle": "List of LGBTQ film festivals",
+      "p31": [
+        "Q13406463"
+      ],
+      "p31Labels": [
+        "Wikimedia list article"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Festival MIX Milano",
+      "roots": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Festival cinematografici LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3744176",
+      "wikidataLabel": "Milan International Lesbian & Gay Film Festival",
+      "skippedVia": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q220505"
+      ],
+      "p31Labels": [
+        "film festival"
+      ],
+      "p17": [
+        "Q38"
+      ],
+      "p17Labels": [
+        "Italy"
+      ],
+      "p856": [
+        "http://www.festivalmixmilano.com/"
+      ],
+      "p571": [
+        "+1985-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Frameline Film Festival",
+      "roots": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Festival cinematografici LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q4492637",
+      "wikidataLabel": "Frameline Film Festival",
+      "skippedVia": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "enwikiTitle": "Frameline Film Festival",
+      "p31": [
+        "Q220505",
+        "Q163740",
+        "Q62018250"
+      ],
+      "p31Labels": [
+        "film festival",
+        "nonprofit organization",
+        "LGBT film festival"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.frameline.org/"
+      ],
+      "p571": [
+        "+1977-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "San Francisco Bay Area"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Glitter Awards",
+      "roots": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Festival cinematografici LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q30895696",
+      "wikidataLabel": "International Gay Film Awards",
+      "skippedVia": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q132241",
+        "Q107655869",
+        "Q15275719"
+      ],
+      "p31Labels": [
+        "festival",
+        "group of awards",
+        "recurring event"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [
+        "+2002-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+2008-00-00T00:00:00Z"
+      ],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Immaginaria",
+      "roots": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Festival cinematografici LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3796660",
+      "wikidataLabel": "Immaginaria",
+      "skippedVia": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q220505"
+      ],
+      "p31Labels": [
+        "film festival"
+      ],
+      "p17": [
+        "Q38"
+      ],
+      "p17Labels": [
+        "Italy"
+      ],
+      "p856": [
+        "http://www.immaginaria.org"
+      ],
+      "p571": [
+        "+1993-00-00T00:00:00Z"
+      ],
+      "p576": [
+        "+2005-00-00T00:00:00Z"
+      ],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Lovers Film Festival - Torino LGBTQI Visions",
+      "roots": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Festival cinematografici LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3070515",
+      "wikidataLabel": "Lovers Film Festival - Torino LGBTQI Visions",
+      "skippedVia": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "enwikiTitle": "Lovers Film Festival - Torino LGBTQI Visions",
+      "p31": [
+        "Q220505"
+      ],
+      "p31Labels": [
+        "film festival"
+      ],
+      "p17": [
+        "Q38"
+      ],
+      "p17Labels": [
+        "Italy"
+      ],
+      "p856": [
+        "http://www.tglff.it",
+        "https://www.loversff.com"
+      ],
+      "p571": [
+        "+1986-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Mawjoudin Queer Film Festival",
+      "roots": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Festival cinematografici LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q62027142",
+      "wikidataLabel": "Mawjoudin Queer Film Festival",
+      "skippedVia": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "enwikiTitle": "Mawjoudin Queer Film Festival",
+      "p31": [
+        "Q62018250"
+      ],
+      "p31Labels": [
+        "LGBT film festival"
+      ],
+      "p17": [
+        "Q948"
+      ],
+      "p17Labels": [
+        "Tunisia"
+      ],
+      "p856": [
+        "https://www.mawjoudin.org/fr/mqff/"
+      ],
+      "p571": [
+        "+2018-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Tunis"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Merlinka Festival",
+      "roots": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Festival cinematografici LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q12958396",
+      "wikidataLabel": "Merlinka Festival",
+      "skippedVia": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "enwikiTitle": "Merlinka Festival",
+      "p31": [
+        "Q220505"
+      ],
+      "p31Labels": [
+        "film festival"
+      ],
+      "p17": [
+        "Q225",
+        "Q403",
+        "Q236"
+      ],
+      "p17Labels": [
+        "Bosnia and Herzegovina",
+        "Serbia",
+        "Montenegro"
+      ],
+      "p856": [
+        "https://merlinka.com/"
+      ],
+      "p571": [
+        "+2009-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Omovies",
+      "roots": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Festival cinematografici LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q3882319",
+      "wikidataLabel": "Omovies Film Festival",
+      "skippedVia": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q220505"
+      ],
+      "p31Labels": [
+        "film festival"
+      ],
+      "p17": [
+        "Q38"
+      ],
+      "p17Labels": [
+        "Italy"
+      ],
+      "p856": [
+        "http://www.omovies.it/"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Out on Film",
+      "roots": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Festival cinematografici LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q7111817",
+      "wikidataLabel": "Out on Film",
+      "skippedVia": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "enwikiTitle": "Out on Film",
+      "p31": [
+        "Q62018250"
+      ],
+      "p31Labels": [
+        "LGBT film festival"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://www.outonfilm.org/"
+      ],
+      "p571": [
+        "+1987-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Atlanta"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Outfest",
+      "roots": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Festival cinematografici LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "categoryCountries": [],
+      "qid": "Q1127473",
+      "wikidataLabel": "L.A. Outfest",
+      "skippedVia": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "enwikiTitle": "Outfest",
+      "p31": [
+        "Q62018250",
+        "Q132241",
+        "Q618779"
+      ],
+      "p31Labels": [
+        "LGBT film festival",
+        "festival",
+        "award"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "http://www.outfest.org/"
+      ],
+      "p571": [
+        "+1982-01-01T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Parata del Pride",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Parate del Pride"
+      ],
+      "categoryCountries": [],
+      "qid": "Q51404",
+      "wikidataLabel": "Pride parade",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": "Pride parade",
+      "p31": [
+        "Q15275719"
+      ],
+      "p31Labels": [
+        "recurring event"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Baltic Pride",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Parate del Pride"
+      ],
+      "categoryCountries": [],
+      "qid": "Q7333343",
+      "wikidataLabel": "Baltic Pride",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": "Baltic Pride",
+      "p31": [
+        "Q11483816"
+      ],
+      "p31Labels": [
+        "annual event"
+      ],
+      "p17": [
+        "Q211",
+        "Q37",
+        "Q191"
+      ],
+      "p17Labels": [
+        "Latvia",
+        "Lithuania",
+        "Estonia"
+      ],
+      "p856": [
+        "https://balticpride.org/",
+        "https://www.balticpride.ee/"
+      ],
+      "p571": [
+        "+2009-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Tallinn",
+        "Riga",
+        "Vilnius"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Bologna Pride",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Parate del Pride"
+      ],
+      "categoryCountries": [],
+      "qid": "Q64211304",
+      "wikidataLabel": null,
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q51404",
+        "Q15275719"
+      ],
+      "p31Labels": [
+        "Pride parade",
+        "recurring event"
+      ],
+      "p17": [
+        "Q38"
+      ],
+      "p17Labels": [
+        "Italy"
+      ],
+      "p856": [
+        "https://www.bolognapride.it"
+      ],
+      "p571": [
+        "+1980-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Bologna"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Milano Pride",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Parate del Pride"
+      ],
+      "categoryCountries": [],
+      "qid": "Q25336661",
+      "wikidataLabel": "Milan Pride",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": "Milano Pride",
+      "p31": [
+        "Q51404",
+        "Q15275719"
+      ],
+      "p31Labels": [
+        "Pride parade",
+        "recurring event"
+      ],
+      "p17": [
+        "Q38"
+      ],
+      "p17Labels": [
+        "Italy"
+      ],
+      "p856": [
+        "http://www.milanopride.it"
+      ],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Milan"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Napoli Pride",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Parate del Pride"
+      ],
+      "categoryCountries": [],
+      "qid": "Q64211308",
+      "wikidataLabel": "Naples Pride",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q51404",
+        "Q15275719",
+        "Q11483816"
+      ],
+      "p31Labels": [
+        "Pride parade",
+        "recurring event",
+        "annual event"
+      ],
+      "p17": [
+        "Q38"
+      ],
+      "p17Labels": [
+        "Italy"
+      ],
+      "p856": [
+        "http://www.napolipride.org",
+        "https://napolipride.org/"
+      ],
+      "p571": [
+        "+1996-06-29T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Naples"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "Roma Pride",
+      "roots": [
+        "Categoria:Eventi LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Parate del Pride"
+      ],
+      "categoryCountries": [],
+      "qid": "Q64211272",
+      "wikidataLabel": "Roma Pride",
+      "skippedVia": [
+        "Categoria:Eventi LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q51404",
+        "Q15275719",
+        "Q11483816"
+      ],
+      "p31Labels": [
+        "Pride parade",
+        "recurring event",
+        "annual event"
+      ],
+      "p17": [
+        "Q38"
+      ],
+      "p17Labels": [
+        "Italy"
+      ],
+      "p856": [
+        "https://www.romapride.it"
+      ],
+      "p571": [
+        "+1994-07-02T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [
+        "Rome"
+      ],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "FilmOut San Diego",
+      "roots": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Festival cinematografici LGBT > Categoria:FilmOut San Diego",
+        "Categoria:Festival cinematografici LGBT > Categoria:FilmOut San Diego"
+      ],
+      "categoryCountries": [],
+      "qid": "Q63456809",
+      "wikidataLabel": "FilmOut San Diego",
+      "skippedVia": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "enwikiTitle": "FilmOut San Diego",
+      "p31": [
+        "Q62018250"
+      ],
+      "p31Labels": [
+        "LGBT film festival"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [
+        "https://filmoutsandiego.com/"
+      ],
+      "p571": [
+        "+2005-00-00T00:00:00Z"
+      ],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "FilmOut San Diego 2008",
+      "roots": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Festival cinematografici LGBT > Categoria:FilmOut San Diego",
+        "Categoria:Festival cinematografici LGBT > Categoria:FilmOut San Diego"
+      ],
+      "categoryCountries": [],
+      "qid": "Q63525604",
+      "wikidataLabel": "FilmOut San Diego 2008",
+      "skippedVia": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q27787439"
+      ],
+      "p31Labels": [
+        "film festival edition"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "FilmOut San Diego 2009",
+      "roots": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Festival cinematografici LGBT > Categoria:FilmOut San Diego",
+        "Categoria:Festival cinematografici LGBT > Categoria:FilmOut San Diego"
+      ],
+      "categoryCountries": [],
+      "qid": "Q63525976",
+      "wikidataLabel": "FilmOut San Diego 2009",
+      "skippedVia": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q27787439"
+      ],
+      "p31Labels": [
+        "film festival edition"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "FilmOut San Diego 2011",
+      "roots": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Festival cinematografici LGBT > Categoria:FilmOut San Diego",
+        "Categoria:Festival cinematografici LGBT > Categoria:FilmOut San Diego"
+      ],
+      "categoryCountries": [],
+      "qid": "Q63524606",
+      "wikidataLabel": "FilmOut San Diego 2011",
+      "skippedVia": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q27787439"
+      ],
+      "p31Labels": [
+        "film festival edition"
+      ],
+      "p17": [],
+      "p17Labels": [],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    },
+    {
+      "title": "FilmOut San Diego 2018",
+      "roots": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "paths": [
+        "Categoria:Eventi LGBT > Categoria:Festival cinematografici LGBT > Categoria:FilmOut San Diego",
+        "Categoria:Festival cinematografici LGBT > Categoria:FilmOut San Diego"
+      ],
+      "categoryCountries": [],
+      "qid": "Q63524739",
+      "wikidataLabel": "FilmOut San Diego 2018",
+      "skippedVia": [
+        "Categoria:Eventi LGBT",
+        "Categoria:Festival cinematografici LGBT"
+      ],
+      "enwikiTitle": null,
+      "p31": [
+        "Q27787439"
+      ],
+      "p31Labels": [
+        "film festival edition"
+      ],
+      "p17": [
+        "Q30"
+      ],
+      "p17Labels": [
+        "United States"
+      ],
+      "p856": [],
+      "p571": [],
+      "p576": [],
+      "p1448": [],
+      "p131Labels": [],
+      "p569": [],
+      "p570": []
+    }
+  ]
+}
