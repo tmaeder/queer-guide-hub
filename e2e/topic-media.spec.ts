@@ -19,6 +19,20 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+test('a term outside the article index keeps its search destination', async ({ page }) => {
+  await page.goto('/tags/philosopher');
+  await expect(page).toHaveURL(/\/search\?q=philosopher(?:[&#]|$)/);
+  await expect(page.locator('#photo video')).toHaveCount(0);
+});
+
+test('science opens its own restored article', async ({ page }) => {
+  await page.goto('/tags/science');
+  await expect(page.locator('.knowledge-topic .knowledge-cover h1')).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect(page).toHaveURL(/\/tags\/science(?:[?#]|$)/);
+});
+
 for (const width of [390, 1280]) {
   for (const slug of [
     'transphobia',
@@ -70,6 +84,7 @@ for (const width of [390, 1280]) {
       }
       const video = page.locator('#photo video');
       await expect(video).toBeVisible({ timeout: 20_000 });
+      await expect(page).toHaveURL((url) => url.pathname === `/tags/${slug}`);
       await expect(video).toHaveAttribute('autoplay', '');
       await expect(video).toHaveAttribute('loop', '');
       await expect(video).not.toHaveAttribute('controls');

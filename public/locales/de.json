@@ -12201,7 +12201,26 @@
     "emptyBody": "Einen Fehler gefunden oder eine Idee? Sende sie ab, dann erscheint sie hier und andere können abstimmen.",
     "filterLabel": "Nach Status filtern",
     "columnEmpty": "Hier ist noch nichts.",
-    "signInToVote": "Zum Abstimmen meldest du dich an und kommst dann hierher zurück."
+    "signInToVote": "Zum Abstimmen meldest du dich an und kommst dann hierher zurück.",
+    "boardTitle": "Feedback aus der Community",
+    "boardLede": "Ideen, Fehler und Verbesserungen aus der Community. Stimm ab, was am wichtigsten ist.",
+    "status": {
+      "new": "Neu",
+      "under_review": "Wird geprüft",
+      "planned": "Geplant",
+      "in_progress": "In Arbeit",
+      "done": "Erledigt"
+    },
+    "category": {
+      "bug": "Fehler",
+      "idea": "Idee",
+      "improvement": "Verbesserung",
+      "content-idea": "Inhalt"
+    },
+    "votes": "Stimmen: {{n}}",
+    "removeVote": "Stimme zurücknehmen",
+    "upvote": "Dafür stimmen",
+    "loginToVote": "Zum Abstimmen anmelden"
   },
   "newsStory": {
     "sameHeadlineAs": "Gleiche Schlagzeile wie der frühere Bericht von {{publisher}}",
@@ -13464,6 +13483,73 @@
     "provider": "Anbieter",
     "providerExample": "z. B. Booking.com, Ryanair",
     "url": "Link zur Buchung"
+  },
+  "memberList": {
+    "searchPlaceholder": "Nach Name, Bio oder Ort suchen…",
+    "search": "Mitglieder suchen",
+    "cityOrRegion": "Stadt oder Region",
+    "genderIdentity": "Geschlechtsidentität",
+    "showOnly": "Nur anzeigen",
+    "verifiedOnly": "Verifizierte Profile",
+    "businessOnly": "Geschäftskonten",
+    "faceOnly": "Fotos mit Gesicht",
+    "education": {
+      "highSchool": "Schulabschluss",
+      "someCollege": "Studium ohne Abschluss",
+      "bachelor": "Bachelor",
+      "master": "Master",
+      "phd": "Promotion",
+      "trade": "Berufsausbildung"
+    },
+    "count": "Personen: {{n}}",
+    "filtered": "gefiltert",
+    "sort": {
+      "newest": "Neueste Mitglieder",
+      "oldest": "Älteste Mitglieder"
+    },
+    "anonymous": "Anonymes Mitglied",
+    "none": "Keine Mitglieder gefunden",
+    "tryOther": "Versuch es mit anderen Suchbegriffen oder Filtern.",
+    "noneYet": "Noch keine Mitgliederprofile vorhanden."
+  },
+  "filterMenu": {
+    "active": "Aktive Filter",
+    "remove": "Filter {{name}} entfernen"
+  },
+  "authDialog": {
+    "failed": "Anmeldung fehlgeschlagen",
+    "captcha": "Bitte löse das Captcha und versuche es erneut.",
+    "later": "Bitte versuche es später erneut.",
+    "lede": "Melde dich an, um Reisen zu speichern, Veranstaltungen zu folgen und Leute zu treffen.",
+    "email": "E-Mail-Adresse",
+    "passwordHint": "Passwort eingeben",
+    "signingIn": "Anmeldung läuft…",
+    "newHere": "Neu bei Queer Guide?"
+  },
+  "socialLinks": {
+    "title": "Profile in sozialen Netzwerken",
+    "copiedBody": "Füge das in die Bio des Kontos ein, das du bestätigen willst.",
+    "confirmed": "{{platform}}: Das Konto gehört dir.",
+    "notYet": "Noch nicht bestätigt",
+    "notYetBody": "Füge deinen Profil-Link in die Bio ein und versuche es erneut.",
+    "verifyFailed": "Bestätigung fehlgeschlagen",
+    "verifyFailedBody": "Speichere zuerst deine Links, dann bestätige sie. Manche Plattformen lassen sich nicht auslesen.",
+    "saved": "Profile gespeichert",
+    "savedBody": "Deine Links sind aktuell.",
+    "saveFailed": "Speichern fehlgeschlagen. Bitte versuche es erneut.",
+    "paste": "Link zu einem Profil einfügen (z. B. https://bsky.app/profile/you.bsky.social)",
+    "detected": "Erkannt: {{platform}}",
+    "howTo": "Um ein Konto zu bestätigen, füge diesen Link in dessen Bio ein und klicke auf „Bestätigen“:",
+    "verify": "Bestätigen",
+    "verified": "Bestätigt",
+    "checking": "Wird geprüft…",
+    "copyLink": "Profil-Link kopieren",
+    "selfLinked": "Selbst verlinkt",
+    "makeFeatured": "Hervorheben",
+    "linkTitle": "Titel des Links",
+    "linkTitleHint": "Titel (optional)",
+    "section": "Überschrift des Abschnitts",
+    "sectionHint": "Überschrift des Abschnitts (optional)"
   },
   "stolpersteine": {
     "title": "Stolpersteine für LGBTQ+-Opfer des Nationalsozialismus",

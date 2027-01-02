@@ -664,6 +664,22 @@ describe('Article photography', () => {
     expect(container.querySelector('.knowledge-cover')).toBeNull();
   });
 
+  it('shows the rope gathering instead of the stale hair salon photo', async () => {
+    tagRow = {
+      ...BASE,
+      slug: 'salon',
+      name: 'Salon',
+      image_url:
+        'https://img.queer.guide/tag-images/ae8b476c64c6512f538722e4a4791086a86840457921554c7f229bc1dec850b9.jpg',
+      image_explicit: false,
+    };
+    const { container } = renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Salon' });
+    expect(container.querySelector('.knowledge-cover img')?.getAttribute('src')).toContain(
+      '/articles/salon-',
+    );
+  });
+
   it("a term's own published photo wins over the shared article photo", async () => {
     tagRow = {
       ...BASE,

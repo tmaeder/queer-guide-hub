@@ -12202,7 +12202,26 @@
     "emptyBody": "¿Has encontrado un error o tienes una idea? Envíala y aparecerá aquí para que otras personas voten.",
     "filterLabel": "Filtrar por estado",
     "columnEmpty": "Aún no hay nada aquí.",
-    "signInToVote": "Para votar tendrás que iniciar sesión y volverás aquí."
+    "signInToVote": "Para votar tendrás que iniciar sesión y volverás aquí.",
+    "boardTitle": "Comentarios de la comunidad",
+    "boardLede": "Ideas, errores y mejoras de la comunidad. Vota lo que más importa.",
+    "status": {
+      "new": "Nuevo",
+      "under_review": "En revisión",
+      "planned": "Planeado",
+      "in_progress": "En curso",
+      "done": "Hecho"
+    },
+    "category": {
+      "bug": "Error",
+      "idea": "Idea",
+      "improvement": "Mejora",
+      "content-idea": "Contenido"
+    },
+    "votes": "Votos: {{n}}",
+    "removeVote": "Quitar el voto",
+    "upvote": "Votar a favor",
+    "loginToVote": "Inicia sesión para votar"
   },
   "newsStory": {
     "sameHeadlineAs": "Mismo titular que la noticia anterior de {{publisher}}",
@@ -13465,6 +13484,73 @@
     "provider": "Proveedor",
     "providerExample": "p. ej. Booking.com, Ryanair",
     "url": "Enlace de la reserva"
+  },
+  "memberList": {
+    "searchPlaceholder": "Busca por nombre, bio o lugar…",
+    "search": "Buscar miembros",
+    "cityOrRegion": "Ciudad o región",
+    "genderIdentity": "Identidad de género",
+    "showOnly": "Mostrar solo",
+    "verifiedOnly": "Perfiles verificados",
+    "businessOnly": "Cuentas de empresa",
+    "faceOnly": "Fotos con cara",
+    "education": {
+      "highSchool": "Secundaria",
+      "someCollege": "Universidad sin terminar",
+      "bachelor": "Grado",
+      "master": "Máster",
+      "phd": "Doctorado",
+      "trade": "Formación profesional"
+    },
+    "count": "Personas: {{n}}",
+    "filtered": "filtrado",
+    "sort": {
+      "newest": "Miembros más recientes",
+      "oldest": "Miembros más antiguos"
+    },
+    "anonymous": "Miembro anónimo",
+    "none": "No se encontraron miembros",
+    "tryOther": "Prueba con otras palabras o filtros.",
+    "noneYet": "Aún no hay perfiles de miembros."
+  },
+  "filterMenu": {
+    "active": "Filtros activos",
+    "remove": "Quitar el filtro {{name}}"
+  },
+  "authDialog": {
+    "failed": "No se pudo iniciar sesión",
+    "captcha": "Completa el captcha e inténtalo de nuevo.",
+    "later": "Inténtalo más tarde.",
+    "lede": "Inicia sesión para guardar viajes, seguir eventos y conocer gente.",
+    "email": "Correo electrónico",
+    "passwordHint": "Escribe tu contraseña",
+    "signingIn": "Iniciando sesión…",
+    "newHere": "¿Es tu primera vez en Queer Guide?"
+  },
+  "socialLinks": {
+    "title": "Perfiles sociales",
+    "copiedBody": "Pégalo en la bio de la cuenta que quieres verificar.",
+    "confirmed": "{{platform}}: la cuenta es tuya.",
+    "notYet": "Aún sin verificar",
+    "notYetBody": "Añade el enlace de tu perfil a la bio e inténtalo de nuevo.",
+    "verifyFailed": "Falló la verificación",
+    "verifyFailedBody": "Guarda primero los enlaces y luego verifica. Algunas plataformas no se pueden leer.",
+    "saved": "Perfiles guardados",
+    "savedBody": "Tus enlaces están al día.",
+    "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+    "paste": "Pega el enlace de un perfil (p. ej. https://bsky.app/profile/you.bsky.social)",
+    "detected": "Detectado: {{platform}}",
+    "howTo": "Para verificar una cuenta, añade este enlace a su bio y haz clic en «Verificar»:",
+    "verify": "Verificar",
+    "verified": "Verificado",
+    "checking": "Comprobando…",
+    "copyLink": "Copiar enlace del perfil",
+    "selfLinked": "Enlazado por la persona",
+    "makeFeatured": "Destacar",
+    "linkTitle": "Título del enlace",
+    "linkTitleHint": "Título (opcional)",
+    "section": "Título de la sección",
+    "sectionHint": "Título de la sección (opcional)"
   },
   "stolpersteine": {
     "title": "Stolpersteine para víctimas LGBTQ+ del nazismo",

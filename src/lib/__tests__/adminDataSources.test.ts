@@ -143,6 +143,18 @@ describe('combined source registry', () => {
     expect(filterDataSources(sources(), { ...filters, enabled: 'disabled' })).toEqual([]);
   });
 
+  it('checks scraper intervals without masking the latest publisher failure', () => {
+    const now = Date.parse('2027-01-02T12:00:00Z');
+    const [weekly] = combineDataSources(
+      [{ ...scraper, last_success_at: '2026-12-27T12:00:00Z' }],
+      [],
+      [],
+    );
+    expect(sourceHealth(weekly, now)).toBe('healthy');
+    expect(sourceHealth({ ...weekly, intervalHours: 24 }, now)).toBe('stale');
+    expect(sourceHealth({ ...weekly, lastError: 'HTTP 403' }, now)).toBe('failing');
+  });
+
   it('distinguishes disabled, paused, failing, never-run and stale sources', () => {
     const now = Date.parse('2026-11-16T12:00:00Z');
     const base = sources().find((s) => s.registry === 'scrape_sources')!;
