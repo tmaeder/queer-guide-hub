@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { newsCategoryLabel } from '@/lib/newsCategoryLabel';
 import { formatNewsTag } from '@/lib/newsTags';
 import { Switch } from '@/components/ui/switch';
 import { Slider } from '@/components/ui/slider';
@@ -330,13 +331,16 @@ export const NewsFilters = ({
         setNearMe(true);
         emitFilters({ nearMe: true, userLocation: location });
         toast({
-          title: 'Location found',
-          description: 'Showing news relevant to your location',
+          title: t('pages.news.f.locationFound', 'Location found'),
+          description: t('pages.news.f.nearText', 'Showing news relevant to your location'),
         });
       } catch (_error) {
         toast({
-          title: 'Location Error',
-          description: 'Unable to get your location. Please allow location access.',
+          title: t('pages.news.f.locationFailed', 'Location not available'),
+          description: t(
+            'pages.news.f.locationFailedText',
+            'Unable to get your location. Please allow location access.',
+          ),
           variant: 'destructive',
         });
       } finally {
@@ -414,19 +418,23 @@ export const NewsFilters = ({
       <CardHeader className="pb-4">
         <CardTitle style={{ alignItems: 'center' }} className="flex gap-2 text-lg">
           <Filter size={20} />
-          Filters
+          {t('pages.news.filters', 'Filters')}
         </CardTitle>
       </CardHeader>
       <CardContent style={{ flexDirection: 'column' }} className="flex gap-6">
         {/* Featured Only */}
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium">Featured Only</span>
+          <span className="text-sm font-medium">
+            {t('pages.news.filterFeatured', 'Featured only')}
+          </span>
           <Switch checked={featuredOnly} onCheckedChange={handleFeaturedToggle} />
         </div>
 
         {/* Multi-article stories only */}
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium">Multi-article stories only</span>
+          <span className="text-sm font-medium">
+            {t('pages.news.f.stories', 'Multi-article stories only')}
+          </span>
           <Switch checked={inStoryOnly} onCheckedChange={handleInStoryToggle} />
         </div>
 
@@ -443,7 +451,7 @@ export const NewsFilters = ({
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2">
             <SmilePlus size={16} />
-            <span className="text-sm font-medium">Sentiment</span>
+            <span className="text-sm font-medium">{t('pages.news.f.sentiment', 'Tone')}</span>
           </div>
           <div className="flex gap-1">
             {(['', 'positive', 'neutral', 'negative'] as const).map((s) => (
@@ -458,7 +466,7 @@ export const NewsFilters = ({
                   emitFilters({ sentiment: s });
                 }}
               >
-                {s || 'Any'}
+                {s ? t(`pages.news.f.${s}`, { defaultValue: s }) : t('pages.news.f.any', 'Any')}
               </Button>
             ))}
           </div>
@@ -467,9 +475,11 @@ export const NewsFilters = ({
         {/* Trust score */}
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">Min credibility</span>
+            <span className="text-sm font-medium">
+              {t('pages.news.f.credibility', 'Minimum credibility')}
+            </span>
             <span className="text-xs text-muted-foreground">
-              {trustScoreMin > 0 ? `≥${trustScoreMin}` : 'Any'}
+              {trustScoreMin > 0 ? `≥${trustScoreMin}` : t('pages.news.f.any', 'Any')}
             </span>
           </div>
           <Slider
@@ -490,17 +500,21 @@ export const NewsFilters = ({
             <div className="flex flex-col gap-4">
               <div className="flex items-center gap-2">
                 <Tag size={16} />
-                <span className="text-sm font-medium">Category</span>
+                <span className="text-sm font-medium">
+                  {t('pages.news.filterCategory', 'Category')}
+                </span>
               </div>
               <Select value={selectedCategory || 'all'} onValueChange={handleCategoryChange}>
                 <SelectTrigger style={{ width: '100%' }}>
-                  <SelectValue placeholder="All categories" />
+                  <SelectValue placeholder={t('marketplace.allCategories', 'All categories')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All categories</SelectItem>
+                  <SelectItem value="all">
+                    {t('marketplace.allCategories', 'All categories')}
+                  </SelectItem>
                   {categories.map((cat) => (
                     <SelectItem key={cat.id} value={cat.slug}>
-                      {cat.name}
+                      {newsCategoryLabel(t, cat.slug, cat.name)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -515,14 +529,20 @@ export const NewsFilters = ({
             <div className="flex flex-col gap-4">
               <div className="flex items-center gap-2">
                 <Languages size={16} />
-                <span className="text-sm font-medium">Language</span>
+                <span className="text-sm font-medium">
+                  {t('marketplace.detail.bookLanguage', 'Language')}
+                </span>
               </div>
               <Select value={selectedLanguage || 'all'} onValueChange={handleLanguageChange}>
                 <SelectTrigger style={{ width: '100%' }}>
-                  <SelectValue placeholder="All languages" />
+                  <SelectValue
+                    placeholder={t('settings.basicInfo.languagesAll', 'All languages')}
+                  />
                 </SelectTrigger>
                 <SelectContent style={{ maxHeight: 240, overflowY: 'auto' }}>
-                  <SelectItem value="all">All languages</SelectItem>
+                  <SelectItem value="all">
+                    {t('settings.basicInfo.languagesAll', 'All languages')}
+                  </SelectItem>
                   {languages.map((l) => (
                     <SelectItem key={l.language} value={l.language}>
                       {languageLabel(l.language, i18n.language || 'en')}
@@ -540,12 +560,14 @@ export const NewsFilters = ({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <MapPin size={16} />
-              <span className="text-sm font-medium">Near Me</span>
+              <span className="text-sm font-medium">{t('search.nearMe', 'Near me')}</span>
             </div>
             <Switch checked={nearMe} onCheckedChange={handleNearMe} disabled={locationLoading} />
           </div>
           {nearMe && (
-            <p className="text-xs text-muted-foreground">Showing news relevant to your location</p>
+            <p className="text-xs text-muted-foreground">
+              {t('pages.news.f.nearText', 'Showing news relevant to your location')}
+            </p>
           )}
         </div>
 
@@ -553,11 +575,11 @@ export const NewsFilters = ({
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-2">
             <Globe size={16} />
-            <span className="text-sm font-medium">Country</span>
+            <span className="text-sm font-medium">{t('map.entityType.country', 'Country')}</span>
           </div>
           <Select onValueChange={handleCountryToggle}>
             <SelectTrigger style={{ width: '100%' }}>
-              <SelectValue placeholder="Select country" />
+              <SelectValue placeholder={t('pages.news.f.selectCountry', 'Select country')} />
             </SelectTrigger>
             <SelectContent style={{ maxHeight: 240, overflowY: 'auto' }}>
               {countries.map((country) => (
@@ -592,11 +614,11 @@ export const NewsFilters = ({
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-2">
             <Map size={16} />
-            <span className="text-sm font-medium">City</span>
+            <span className="text-sm font-medium">{t('search.filter.city', 'City')}</span>
           </div>
           <Select onValueChange={handleCityToggle}>
             <SelectTrigger style={{ width: '100%' }}>
-              <SelectValue placeholder="Select city" />
+              <SelectValue placeholder={t('pages.news.f.selectCity', 'Select city')} />
             </SelectTrigger>
             <SelectContent style={{ maxHeight: 240, overflowY: 'auto' }}>
               {cities.map((city) => (
@@ -632,14 +654,14 @@ export const NewsFilters = ({
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-2">
               <Building size={16} />
-              <span className="text-sm font-medium">Source</span>
+              <span className="text-sm font-medium">{t('pages.news.filterSource', 'Source')}</span>
             </div>
             <Select value={source} onValueChange={handleSourceChange}>
               <SelectTrigger style={{ width: '100%' }}>
-                <SelectValue placeholder="All sources" />
+                <SelectValue placeholder={t('pages.news.f.allSources', 'All sources')} />
               </SelectTrigger>
               <SelectContent style={{ maxHeight: 240, overflowY: 'auto' }}>
-                <SelectItem value="all">All sources</SelectItem>
+                <SelectItem value="all">{t('pages.news.f.allSources', 'All sources')}</SelectItem>
                 {sources.map((src) => (
                   <SelectItem key={src.id} value={src.id}>
                     {src.name}
@@ -653,14 +675,14 @@ export const NewsFilters = ({
         {/* Author Filter */}
         {authors.length > 0 && (
           <div className="flex flex-col gap-2">
-            <span className="text-sm font-medium">Author</span>
+            <span className="text-sm font-medium">{t('pages.news.filterAuthor', 'Author')}</span>
             <MultiCombobox
               options={authors}
               selected={selectedAuthors}
               onChange={handleAuthorsChange}
-              placeholder="All authors"
-              searchPlaceholder="Search authors…"
-              emptyText="No authors found."
+              placeholder={t('pages.news.f.allAuthors', 'All authors')}
+              searchPlaceholder={t('pages.news.f.searchAuthors', 'Search authors…')}
+              emptyText={t('pages.news.f.noAuthors', 'No authors found.')}
             />
           </div>
         )}
@@ -669,16 +691,16 @@ export const NewsFilters = ({
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2">
             <Calendar size={16} />
-            <span className="text-sm font-medium">Published Date</span>
+            <span className="text-sm font-medium">{t('pages.news.f.published', 'Published')}</span>
           </div>
           <div className="flex flex-wrap gap-1">
             {(
               [
-                ['', 'Any'],
-                ['today', 'Today'],
-                ['week', 'Week'],
-                ['month', 'Month'],
-                ['year', 'Year'],
+                ['', t('pages.news.f.any', 'Any')],
+                ['today', t('search.quick.today', 'Today')],
+                ['week', t('pages.news.f.week', 'Week')],
+                ['month', t('pages.news.f.month', 'Month')],
+                ['year', t('pages.news.f.year', 'Year')],
               ] as [string, string][]
             ).map(([val, label]) => (
               <Badge
@@ -706,7 +728,7 @@ export const NewsFilters = ({
                 if (!showCustomDate) setDateRange('');
               }}
             >
-              Custom
+              {t('settings.privacy.levels.custom', 'Custom')}
             </Badge>
           </div>
           {showCustomDate && (
@@ -726,7 +748,9 @@ export const NewsFilters = ({
             <div className="flex flex-col gap-4">
               <div className="flex items-center gap-2">
                 <TrendingUp size={16} />
-                <span className="text-sm font-medium">Trending Topics</span>
+                <span className="text-sm font-medium">
+                  {t('pages.news.f.trending', 'Trending topics')}
+                </span>
               </div>
               <div className="flex flex-wrap gap-1">
                 {trendingTags.slice(0, 10).map(({ tag }) => (
@@ -748,7 +772,7 @@ export const NewsFilters = ({
         {hasActiveFilters && (
           <>
             <Button variant="outline" onClick={clearFilters} style={{ width: '100%' }}>
-              Clear All Filters
+              {t('pages.news.clearAllFilters', 'Clear all filters')}
             </Button>
           </>
         )}
