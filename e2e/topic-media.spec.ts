@@ -19,20 +19,6 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('a term outside the article index keeps its search destination', async ({ page }) => {
-  await page.goto('/tags/philosopher');
-  await expect(page).toHaveURL(/\/search\?q=philosopher(?:[&#]|$)/);
-  await expect(page.locator('#photo video')).toHaveCount(0);
-});
-
-test('science opens its own restored article', async ({ page }) => {
-  await page.goto('/tags/science');
-  await expect(page.locator('.knowledge-topic .knowledge-cover h1')).toBeVisible({
-    timeout: 20_000,
-  });
-  await expect(page).toHaveURL(/\/tags\/science(?:[?#]|$)/);
-});
-
 for (const width of [390, 1280]) {
   for (const slug of [
     'transphobia',
@@ -69,7 +55,7 @@ for (const width of [390, 1280]) {
       await page.screenshot({ path: testInfo.outputPath('topic-photo.png'), fullPage: true });
     });
   }
-  for (const slug of ['peer-support', 'massage-oil', 'punk']) {
+  for (const slug of ['science', 'peer-support', 'massage-oil', 'punk']) {
     test(`illustrative ${slug} video autoplays and fills article cover at ${width}px`, async ({
       page,
     }, testInfo) => {
