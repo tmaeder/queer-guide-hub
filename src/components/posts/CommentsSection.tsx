@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState, useRef, useCallback } from 'react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -33,6 +34,7 @@ import {
 import { useComments, PostComment, CreateCommentData } from '@/hooks/useComments';
 import { useAuth } from '@/hooks/useAuth';
 import { formatDistanceToNow } from 'date-fns';
+import { dateFnsLocaleFor } from '@/i18n/dateFnsLocale';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { ContentSanitizer } from '@/components/security/ContentSanitizer';
 import { AvatarDecor } from '@/components/profile/AvatarDecor';
@@ -51,6 +53,7 @@ interface CommentItemProps {
 
 const CommentItem = ({ comment, onLike, onUnlike, onDelete, onReply }: CommentItemProps) => {
   const { user } = useAuth();
+  const { t, i18n } = useTranslation();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const isOwnComment = user?.id === comment.user_id;
@@ -100,10 +103,13 @@ const CommentItem = ({ comment, onLike, onUnlike, onDelete, onReply }: CommentIt
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <LocalizedLink to={`/user/${comment.user_id}`} className="font-medium text-sm">
-              {comment.profiles?.display_name || 'Unknown User'}
+              {comment.profiles?.display_name || t('common.unknownUser', 'Someone')}
             </LocalizedLink>
             <span className="text-xs text-muted-foreground">
-              {formatDistanceToNow(new Date(comment.created_at), { addSuffix: true })}
+              {formatDistanceToNow(new Date(comment.created_at), {
+                addSuffix: true,
+                locale: dateFnsLocaleFor(i18n?.language),
+              })}
             </span>
           </div>
 
@@ -130,7 +136,7 @@ const CommentItem = ({ comment, onLike, onUnlike, onDelete, onReply }: CommentIt
                 onClick={() => onReply(comment.id, comment.profiles?.display_name || 'User')}
               >
                 <Reply size={12} className="mr-1" />
-                Reply
+                {t('chat.reply.action', 'Reply')}
               </Button>
             )}
           </div>
@@ -139,7 +145,11 @@ const CommentItem = ({ comment, onLike, onUnlike, onDelete, onReply }: CommentIt
         {(isOwnComment || user) && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" aria-label="Comment actions">
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={t('posts.comment.actions', 'Comment actions')}
+              >
                 <MoreHorizontal size={12} />
               </Button>
             </DropdownMenuTrigger>
@@ -148,11 +158,11 @@ const CommentItem = ({ comment, onLike, onUnlike, onDelete, onReply }: CommentIt
                 <>
                   <DropdownMenuItem>
                     <Edit size={12} className="mr-2" />
-                    Edit
+                    {t('common.edit', 'Edit')}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setShowDeleteDialog(true)}>
                     <Trash2 size={12} className="mr-2" />
-                    Delete
+                    {t('common.delete', 'Delete')}
                   </DropdownMenuItem>
                 </>
               )}
@@ -166,20 +176,23 @@ const CommentItem = ({ comment, onLike, onUnlike, onDelete, onReply }: CommentIt
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Comment</AlertDialogTitle>
+            <AlertDialogTitle>{t('posts.comment.delete', 'Delete comment')}</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete this comment? This action cannot be undone.
+              {t(
+                'posts.comment.deleteText',
+                'Are you sure you want to delete this comment? This action cannot be undone.',
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t('common.cancel', 'Cancel')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 onDelete(comment.id);
                 setShowDeleteDialog(false);
               }}
             >
-              Delete
+              {t('common.delete', 'Delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -200,6 +213,7 @@ export const CommentsSection = ({ postId }: CommentsSectionProps) => {
     deleteComment,
   } = useComments(postId);
 
+  const { t } = useTranslation();
   const [newComment, setNewComment] = useState('');
   const [replyingTo, setReplyingTo] = useState<{ id: string; username: string } | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -279,7 +293,7 @@ export const CommentsSection = ({ postId }: CommentsSectionProps) => {
         <div className="p-4">
           <p className="font-medium flex items-center gap-2">
             <MessageCircle size={16} />
-            Comments ({comments.length})
+            {t('posts.comment.title', 'Comments ({{n}})', { n: comments.length })}
           </p>
         </div>
 
@@ -288,7 +302,9 @@ export const CommentsSection = ({ postId }: CommentsSectionProps) => {
           <div className="p-4">
             {replyingTo && (
               <div className="mb-2 p-2 bg-accent rounded-badge text-xs text-muted-foreground">
-                Replying to <span className="font-medium">{replyingTo.username}</span>
+                {t('posts.comment.replyingTo', 'Replying to {{name}}', {
+                  name: replyingTo.username,
+                })}
                 <Button
                   variant="ghost"
                   size="sm"
@@ -297,7 +313,7 @@ export const CommentsSection = ({ postId }: CommentsSectionProps) => {
                     setNewComment('');
                   }}
                 >
-                  Cancel
+                  {t('common.cancel', 'Cancel')}
                 </Button>
               </div>
             )}
@@ -311,7 +327,10 @@ export const CommentsSection = ({ postId }: CommentsSectionProps) => {
               <div className="flex-1">
                 <Textarea
                   ref={textareaRef}
-                  placeholder="Add a comment... Use @ to mention users and # for tags"
+                  placeholder={t(
+                    'posts.comment.placeholder',
+                    'Add a comment... Use @ to mention users and # for tags',
+                  )}
                   value={newComment}
                   onChange={(e) => setNewComment(e.target.value)}
                   onKeyDown={handleKeyPress}
@@ -322,13 +341,13 @@ export const CommentsSection = ({ postId }: CommentsSectionProps) => {
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <div className="flex items-center gap-1">
                       <AtSign size={12} />
-                      <span>mention</span>
+                      <span>{t('posts.comment.mention', 'mention')}</span>
                     </div>
                     <div className="flex items-center gap-1">
                       <Hash size={12} />
-                      <span>tag</span>
+                      <span>{t('posts.comment.tag', 'tag')}</span>
                     </div>
-                    <span>• Ctrl+Enter to post</span>
+                    <span>• {t('posts.comment.shortcut', 'Ctrl+Enter to post')}</span>
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -339,7 +358,9 @@ export const CommentsSection = ({ postId }: CommentsSectionProps) => {
                       disabled={!newComment.trim() || isCreatingComment}
                     >
                       <Send size={12} className="mr-1" />
-                      {isCreatingComment ? 'Posting...' : 'Post'}
+                      {isCreatingComment
+                        ? t('posts.posting', 'Posting...')
+                        : t('posts.submit', 'Post')}
                     </Button>
                   </div>
                 </div>
@@ -353,7 +374,9 @@ export const CommentsSection = ({ postId }: CommentsSectionProps) => {
           {comments.length === 0 ? (
             <div className="p-8 text-center text-muted-foreground">
               <MessageCircle size={32} style={{ margin: '0 auto 8px', opacity: 0.5 }} />
-              <p className="text-sm">No comments yet. Be the first to comment!</p>
+              <p className="text-sm">
+                {t('posts.comment.none', 'No comments yet. Be the first to comment!')}
+              </p>
             </div>
           ) : (
             <div className="px-4">

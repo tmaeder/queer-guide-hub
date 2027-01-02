@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
@@ -53,6 +54,7 @@ export interface GroupComment {
 export const useGroupPosts = (groupId: string) => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   // Fetch group posts
@@ -198,13 +200,13 @@ export const useGroupPosts = (groupId: string) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['group-posts', groupId] });
       toast({
-        title: 'Post created',
-        description: 'Your post has been shared with the group.',
+        title: t('groups.post.createdTitle', 'Post created'),
+        description: t('groups.post.createdText', 'Your post has been shared with the group.'),
       });
     },
     onError: (error) => {
       toast({
-        title: 'Failed to create post',
+        title: t('groups.post.createFailed', 'Failed to create post'),
         description: error.message,
         variant: 'destructive',
       });
@@ -299,8 +301,8 @@ export const useGroupPosts = (groupId: string) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['group-posts', groupId] });
       toast({
-        title: 'Post updated',
-        description: 'Post pin status has been updated.',
+        title: t('groups.post.updated', 'Post updated'),
+        description: t('groups.post.pinUpdated', 'Post pin status has been updated.'),
       });
     },
   });
