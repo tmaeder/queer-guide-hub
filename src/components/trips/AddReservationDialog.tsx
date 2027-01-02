@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 
@@ -34,6 +35,16 @@ const DATE_LABELS: Record<string, [string, string]> = {
   other: ['Start', 'End'],
 };
 
+/** English date label → locale key. */
+const DATE_KEYS: Record<string, string> = {
+  Departure: 'resForm.departure',
+  Arrival: 'resForm.arrival',
+  'Check-in': 'hotelSearch.checkIn',
+  'Check-out': 'hotelSearch.checkOut',
+  Start: 'resForm.start',
+  End: 'resForm.end',
+};
+
 interface Props {
   open: boolean;
   onClose: () => void;
@@ -56,6 +67,7 @@ export function AddReservationDialog({
   onCreated,
 }: Props) {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const { addReservation, updateReservation } = useReservationMutations(tripId);
   const isEdit = !!existing;
 
@@ -131,16 +143,16 @@ export function AddReservationDialog({
       if (isEdit && existing) {
         const { _trip_id, _place_id, _attachment_urls, ...updatePayload } = payload;
         await updateReservation.mutateAsync({ id: existing.id, ...updatePayload });
-        toast({ title: 'Reservation updated' });
+        toast({ title: t('resForm.updated', 'Reservation updated') });
       } else {
         const created = await addReservation.mutateAsync(payload);
-        toast({ title: 'Reservation added' });
+        toast({ title: t('resForm.added', 'Reservation added') });
         onCreated?.(created);
       }
       resetAndClose();
     } catch (err) {
       toast({
-        title: 'Failed to save reservation',
+        title: t('resForm.failed', 'Could not save reservation'),
         description: String(err),
         variant: 'destructive',
       });
@@ -154,28 +166,32 @@ export function AddReservationDialog({
     <Dialog open={open} onOpenChange={(o) => !o && resetAndClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{isEdit ? 'Edit Reservation' : 'Add Reservation'}</DialogTitle>
+          <DialogTitle>
+            {isEdit
+              ? t('resForm.edit', 'Edit reservation')
+              : t('trips.reservations.add', 'Add reservation')}
+          </DialogTitle>
         </DialogHeader>
 
         <div className="flex flex-col gap-2.5 mt-2">
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-2">
-              <Label htmlFor="res-type">Type</Label>
+              <Label htmlFor="res-type">{t('pages.travel.hotels.typeLabel', 'Type')}</Label>
               <Select value={type} onValueChange={setType}>
                 <SelectTrigger id="res-type">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {TYPES.map((t) => (
-                    <SelectItem key={t} value={t}>
-                      {t.charAt(0).toUpperCase() + t.slice(1)}
+                  {TYPES.map((option) => (
+                    <SelectItem key={option} value={option}>
+                      {t(`resForm.type.${option}`, option)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="res-status">Status</Label>
+              <Label htmlFor="res-status">{t('cities.detail.about.status', 'Status')}</Label>
               <Select value={status} onValueChange={setStatus}>
                 <SelectTrigger id="res-status">
                   <SelectValue />
@@ -183,7 +199,7 @@ export function AddReservationDialog({
                 <SelectContent>
                   {STATUSES.map((s) => (
                     <SelectItem key={s} value={s}>
-                      {s.charAt(0).toUpperCase() + s.slice(1)}
+                      {t(`trips.reservations.status.${s}`, s)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -192,29 +208,33 @@ export function AddReservationDialog({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="res-title">Title</Label>
+            <Label htmlFor="res-title">{t('submission.results.fields.title', 'Title')}</Label>
             <Input
               id="res-title"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder={type === 'flight' ? 'e.g. LHR to BCN' : 'e.g. Hotel Rainbow'}
+              placeholder={
+                type === 'flight'
+                  ? t('resForm.titleFlight', 'e.g. LHR to BCN')
+                  : t('resForm.titleOther', 'e.g. Hotel Rainbow')
+              }
             />
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="res-code">Confirmation Code</Label>
+            <Label htmlFor="res-code">{t('resForm.code', 'Confirmation code')}</Label>
             <Input
               id="res-code"
               value={confirmationCode}
               onChange={(e) => setConfirmationCode(e.target.value)}
-              placeholder="e.g. ABC123"
+              placeholder={t('resForm.codeExample', 'e.g. ABC123')}
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-2">
-              <Label htmlFor="res-checkin">{dateLabels[0]}</Label>
+              <Label htmlFor="res-checkin">{t(DATE_KEYS[dateLabels[0]], dateLabels[0])}</Label>
               <Input
                 id="res-checkin"
                 type="datetime-local"
@@ -223,7 +243,7 @@ export function AddReservationDialog({
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="res-checkout">{dateLabels[1]}</Label>
+              <Label htmlFor="res-checkout">{t(DATE_KEYS[dateLabels[1]], dateLabels[1])}</Label>
               <Input
                 id="res-checkout"
                 type="datetime-local"
@@ -234,17 +254,17 @@ export function AddReservationDialog({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="res-provider">Provider</Label>
+            <Label htmlFor="res-provider">{t('resForm.provider', 'Provider')}</Label>
             <Input
               id="res-provider"
               value={provider}
               onChange={(e) => setProvider(e.target.value)}
-              placeholder="e.g. Booking.com, Ryanair"
+              placeholder={t('resForm.providerExample', 'e.g. Booking.com, Ryanair')}
             />
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="res-url">Booking URL</Label>
+            <Label htmlFor="res-url">{t('resForm.url', 'Booking URL')}</Label>
             <Input
               id="res-url"
               value={bookingUrl}
@@ -255,7 +275,7 @@ export function AddReservationDialog({
 
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-2">
-              <Label htmlFor="res-amount">Amount</Label>
+              <Label htmlFor="res-amount">{t('trips.budget.amount', 'Amount')}</Label>
               <Input
                 id="res-amount"
                 type="number"
@@ -266,7 +286,7 @@ export function AddReservationDialog({
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="res-currency">Currency</Label>
+              <Label htmlFor="res-currency">{t('trips.budget.currency', 'Currency')}</Label>
               <Select value={currency} onValueChange={setCurrency}>
                 <SelectTrigger id="res-currency">
                   <SelectValue />
@@ -283,7 +303,7 @@ export function AddReservationDialog({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="res-notes">Notes</Label>
+            <Label htmlFor="res-notes">{t('trips.budget.notes', 'Notes')}</Label>
             <Textarea
               id="res-notes"
               rows={2}
@@ -295,11 +315,11 @@ export function AddReservationDialog({
 
         <DialogFooter className="mt-4">
           <Button variant="outline" onClick={resetAndClose}>
-            Cancel
+            {t('common.cancel', 'Cancel')}
           </Button>
           <Button onClick={handleSubmit} disabled={!canSubmit || isPending}>
             {isPending && <TrackLoader size={16} label="Loading" className="mr-1" />}
-            {isEdit ? 'Save' : 'Add Reservation'}
+            {isEdit ? t('common.save', 'Save') : t('trips.reservations.add', 'Add reservation')}
           </Button>
         </DialogFooter>
       </DialogContent>

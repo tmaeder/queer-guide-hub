@@ -1971,7 +1971,13 @@
         "flight": "طيران",
         "rail": "قطار",
         "bus": "حافلة"
-      }
+      },
+      "cannotAdd": "تعذّرت الإضافة",
+      "missingData": "بيانات المكان ناقصة.",
+      "addCities": "أضف مدنًا لرؤية الاقتراحات",
+      "forCity": "اقتراحات لـ {{city}}",
+      "unknownCity": "مدينة غير معروفة",
+      "none": "لا توجد اقتراحات الآن. جرّب عامل تصفية آخر."
     },
     "journal": {
       "placeholder": "ماذا حدث اليوم؟ اللحظات الصغيرة مهمة أيضًا.",
@@ -3187,7 +3193,19 @@
       "failedTitle": "فشل تسجيل الوصول",
       "failedBody": "لم ينجح تسجيل الوصول. حاول مرة أخرى.",
       "sharingNotice": "تظهر تسجيلات الوصول المشتركة لجهات اتصالك المقبولة من دون الإحداثيات الدقيقة لجهازك. وإذا فعّلت مشاركة النشاط على Bluesky، فقد يُنشر تسجيل الوصول هناك أيضًا. اترك المشاركة معطّلة إذا كنت لا تريد أن يرى الأعضاء الآخرون تسجيل الوصول."
-    }
+    },
+    "advanced": {
+      "label": "عوامل تصفية الأماكن",
+      "city": "اكتب اسم المدينة…",
+      "tags": "اختر الوسوم…",
+      "noTags": "لم يُعثر على وسوم.",
+      "groups": "الفئات المستهدفة",
+      "selectGroups": "اختر الفئات…",
+      "searchGroups": "ابحث عن فئة…",
+      "noGroups": "لم يُعثر على فئات."
+    },
+    "resultCount": "الأماكن: {{n}}",
+    "resultCountOf": "الأماكن: {{n}} من {{total}}"
   },
   "marketplace": {
     "title": "السوق",
@@ -8171,12 +8189,32 @@
       "openNow": "مفتوح الآن",
       "customDates": "اختيار تواريخ محددة",
       "saved": "المحفوظة فقط",
-      "sharedMobility": "دراجات وسكوترات مشتركة"
+      "sharedMobility": "دراجات وسكوترات مشتركة",
+      "within": "ضمن 10 كم منك"
     },
     "actions": {
       "locate": "موقعي",
       "fit": "ملاءمة النتائج",
       "share": "مشاركة هذا العرض"
+    },
+    "card": {
+      "trending": "رائج",
+      "going": "الحضور: {{n}}"
+    },
+    "tag": {
+      "lgbt-friendly": "صديق لـ LGBT",
+      "gay-bar": "بار للمثليين",
+      "gay-friendly": "صديق للمثليين",
+      "lgbtq-friendly": "صديق لـ LGBTQ",
+      "clothing-optional": "الملابس اختيارية",
+      "casual": "أجواء مريحة",
+      "trendy": "عصري",
+      "good-for-groups": "مناسب للمجموعات",
+      "good-for-singles": "مناسب للعزّاب",
+      "good-for-dates": "مناسب للمواعدة",
+      "great-value": "قيمة ممتازة",
+      "dinner": "عشاء",
+      "local-tips": "نصائح محلية"
     }
   },
   "cities": {
@@ -12785,7 +12823,23 @@
     "creating": "جارٍ الإنشاء…"
   },
   "venueCategories": {
-    "other": "أخرى"
+    "other": "أخرى",
+    "bar": "بار",
+    "club": "نادٍ ليلي",
+    "cafe": "مقهى",
+    "restaurant": "مطعم",
+    "hotel": "فندق",
+    "sauna": "ساونا",
+    "cruising": "Cruising",
+    "outdoor": "في الهواء الطلق",
+    "shop": "متجر",
+    "community_center": "مجتمع",
+    "event-venue": "مكان فعاليات",
+    "theater": "مسرح",
+    "gallery": "معرض فني",
+    "salon": "صالون تجميل",
+    "gym": "نادٍ رياضي",
+    "toilet": "مرحاض"
   },
   "culture": {
     "metaTitle": "الرموز الكويرية وتاريخها",
@@ -13700,5 +13754,56 @@
       "downloadFailed": "تعذّر التنزيل",
       "downloadFailedText": "تعذّر تنزيل ملف التقويم."
     }
+  },
+  "spotsPage": {
+    "title": "أماكن ومنظمات",
+    "lede": "أماكن تزورها ومنظمات تلجأ إليها في قائمة واحدة.",
+    "place": "مكان",
+    "organization": "منظمة",
+    "search": "ابحث عن أماكن ومنظمات",
+    "searchName": "ابحث بالاسم",
+    "map": "خريطة الأماكن",
+    "failed": "تعذّر تحميل القائمة.",
+    "noMatch": "لا توجد نتائج لـ«{{q}}».",
+    "none": "لا توجد عناصر بعد.",
+    "pages": "الصفحات",
+    "range": "{{from}}–{{to}} من {{total}}"
+  },
+  "hotelSearch": {
+    "checkIn": "الوصول",
+    "checkOut": "المغادرة",
+    "guests": "الضيوف",
+    "typeLabel": "نوع الإقامة",
+    "price": "السعر لليلة (€)",
+    "min": "الأدنى",
+    "max": "الأقصى",
+    "minLabel": "أدنى سعر",
+    "maxLabel": "أعلى سعر",
+    "friendlyOnly": "الصديقة لـ LGBTQ+ فقط",
+    "submit": "ابحث عن إقامة"
+  },
+  "resForm": {
+    "edit": "تعديل الحجز",
+    "updated": "تم تحديث الحجز",
+    "added": "تمت إضافة الحجز",
+    "failed": "تعذّر حفظ الحجز",
+    "type": {
+      "flight": "رحلة جوية",
+      "hotel": "فندق",
+      "activity": "نشاط",
+      "transport": "مواصلات",
+      "other": "أخرى"
+    },
+    "departure": "المغادرة",
+    "arrival": "الوصول",
+    "start": "البداية",
+    "end": "النهاية",
+    "titleFlight": "مثال: LHR إلى BCN",
+    "titleOther": "مثال: Hotel Rainbow",
+    "code": "رمز التأكيد",
+    "codeExample": "مثال: ABC123",
+    "provider": "مزوّد الخدمة",
+    "providerExample": "مثال: Booking.com وRyanair",
+    "url": "رابط الحجز"
   }
 }
