@@ -19,6 +19,7 @@ import {
   SquareArrowOutUpRight,
 } from '@/components/icons';
 import type { ContentTypeConfig, EditorState } from '@/types/cms';
+import { Close as PopoverClose } from '@radix-ui/react-popover';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
@@ -38,6 +39,7 @@ interface EditorHeaderProps {
   reviewMode?: boolean;
   contentType: ContentTypeConfig;
   sourceType?: string;
+  onAiAssist?: () => void;
   crmId?: string | null;
   state: EditorState;
   onSave: () => void;
@@ -79,6 +81,7 @@ function publicationText(p: PublicationResolution | undefined): string | null {
 export function EditorHeader({
   contentType,
   sourceType = contentType.id,
+  onAiAssist,
   crmId,
   state,
   onSave,
@@ -222,11 +225,16 @@ export function EditorHeader({
       </div>
 
       {/* Right side */}
-      <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
+      <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-1 sm:gap-2">
         {crmId && (
-          <Button asChild variant="ghost" size="sm">
-            <Link to={`/admin/postfach?view=crm&org=${encodeURIComponent(crmId)}`}>
-              CRM relationship
+          <Button asChild variant="ghost" size="sm" className="max-sm:px-2">
+            <Link
+              aria-label="CRM relationship"
+              to={`/admin/postfach?view=crm&org=${encodeURIComponent(crmId)}`}
+            >
+              <span>
+                CRM<span className="hidden sm:inline"> relationship</span>
+              </span>
             </Link>
           </Button>
         )}
@@ -307,6 +315,14 @@ export function EditorHeader({
               )}
 
               <AdminToolsPopover label="Editor tools">
+                {onAiAssist && (
+                  <PopoverClose asChild>
+                    <Button variant="outline" size="sm" onClick={onAiAssist}>
+                      <Sparkles size={16} aria-hidden />
+                      AI Assist
+                    </Button>
+                  </PopoverClose>
+                )}
                 {onEnrich && state.itemId && (
                   <Button
                     variant="outline"
@@ -363,7 +379,7 @@ export function EditorHeader({
                 variant="outline"
                 size="sm"
                 onClick={() => setPreviewOpen(true)}
-                className="inline-flex font-medium normal-case text-muted-foreground"
+                className="inline-flex font-medium normal-case text-muted-foreground max-sm:w-11 max-sm:p-0"
               >
                 <Eye className="h-4 w-4 sm:mr-1" aria-hidden />
                 <span className="sr-only sm:not-sr-only">Preview</span>
@@ -379,7 +395,7 @@ export function EditorHeader({
                   variant="outline"
                   size="sm"
                   onClick={() => window.open(livePath, '_blank', 'noopener')}
-                  className="inline-flex font-medium normal-case text-muted-foreground"
+                  className="inline-flex font-medium normal-case text-muted-foreground max-sm:w-11 max-sm:p-0"
                 >
                   <SquareArrowOutUpRight className="h-4 w-4 sm:mr-1" aria-hidden />
                   <span className="sr-only sm:not-sr-only">View live</span>

@@ -24,6 +24,7 @@ function mount(
   onReset = vi.fn(),
   onClose = vi.fn(),
   publication?: import('@/lib/cms/publication').PublicationResolution,
+  onAiAssist?: () => void,
 ) {
   render(
     <MemoryRouter>
@@ -32,6 +33,7 @@ function mount(
           contentType={getContentType('cities')!}
           state={state}
           onSave={onSave}
+          onAiAssist={onAiAssist}
           onReset={onReset}
           onClose={onClose}
           publication={publication}
@@ -42,6 +44,16 @@ function mount(
 }
 
 describe('EditorHeader', () => {
+  it('launches AI Assist from tools without leaving a floating button', () => {
+    const assist = vi.fn();
+    mount(undefined, undefined, undefined, undefined, assist);
+    expect(screen.queryByRole('button', { name: 'AI Assist' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Editor tools' }));
+    fireEvent.click(screen.getByRole('button', { name: 'AI Assist' }));
+    expect(assist).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('button', { name: 'AI Assist' })).toBeNull();
+  });
+
   it('keeps Preview beside Save and Reset (with its scope) in the tools', () => {
     const save = vi.fn();
     const reset = vi.fn();

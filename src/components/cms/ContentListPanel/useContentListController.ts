@@ -260,6 +260,7 @@ export function useContentListController({
   }, [
     contentTypeId,
     config,
+    view,
     refreshKey,
     source?.rows,
     source?.loading,
@@ -383,7 +384,9 @@ export function useContentListController({
     if (request !== loadVersion.current) return;
 
     const rows = (data ?? []) as unknown as Record<string, unknown>[];
-    if (rows.length && pageCounts.length) {
+    // Gallery cards never render relation columns. Avoid blocking the whole
+    // page on one exact venue count request per village or city.
+    if (view !== 'gallery' && rows.length && pageCounts.length) {
       const ids = rows.map((row) => row[ct.primaryKey]);
       const counts = await Promise.all(
         pageCounts.map(async ({ embed, type, venueCountForeignKey }) => {
