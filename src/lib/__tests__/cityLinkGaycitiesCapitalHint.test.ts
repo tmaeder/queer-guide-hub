@@ -51,6 +51,7 @@ create function public.city_region_polygon_lookup(text,point) returns table(regi
       [id(102), id(100)],
     );
     await db.exec(read('20270101153151_exclude_archived_nonvenues_from_city_conflicts.sql'));
+    await db.exec(read('20270102075037_exclude_confirmed_nonvenue_archives.sql'));
     await db.exec(`
       insert into venues(id,city_id,country_id,state,review_status,enrichment_status)
       select gen_random_uuid(),id,country_id,'Buenos Aires','archived','{"disposition":{"state":"archived_non_venue"}}'
@@ -61,6 +62,16 @@ create function public.city_region_polygon_lookup(text,point) returns table(regi
     await db.exec("update venues set review_status='approved'");
     expect((await db.query(scan)).rows).toHaveLength(1);
     await db.exec("update venues set review_status='archived',enrichment_status=null");
+    expect((await db.query(scan)).rows).toHaveLength(1);
+    await db.exec(
+      `update venues set enrichment_status='{"nonvenue_candidate":{"status":"confirmed"}}'`,
+    );
+    expect((await db.query(scan)).rows).toHaveLength(0);
+    await db.exec("update venues set review_status='approved'");
+    expect((await db.query(scan)).rows).toHaveLength(1);
+    await db.exec(
+      `update venues set review_status='archived',enrichment_status='{"nonvenue_candidate":{"status":"rejected"}}'`,
+    );
     expect((await db.query(scan)).rows).toHaveLength(1);
     await db.exec('delete from venues');
     const receipt = {
