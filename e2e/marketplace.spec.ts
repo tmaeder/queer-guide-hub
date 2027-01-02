@@ -139,7 +139,23 @@ test.describe('Marketplace — discovery surface', () => {
       // The index has its own aggregate query. Measuring its ten-card loading
       // skeleton against the loaded list creates a false 600px "movement".
       await expect(indexSection).toHaveAttribute('aria-busy', 'false', { timeout: 15_000 });
-      await page.evaluate(() => window.scrollTo(0, 0));
+      // Scrolling to the chip starts lazy downloads. fitPhotoStrip updates
+      // each tile's width on load, so settle those dimensions on both sides.
+      await indexSection.scrollIntoViewIfNeeded();
+      await expect
+        .poll(
+          () =>
+            indexSection
+              .locator('img')
+              .evaluateAll((images) =>
+                images.every((image) => image instanceof HTMLImageElement && image.complete),
+              ),
+          {
+            timeout: 15_000,
+          },
+        )
+        .toBe(true);
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await page.waitForTimeout(300);
     };
 

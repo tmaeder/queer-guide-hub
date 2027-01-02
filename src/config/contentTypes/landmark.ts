@@ -21,6 +21,7 @@ const KIND_LABELS: Record<string, string> = {
   building: 'Building',
   viewpoint: 'Viewpoint',
   landmark: 'Landmark',
+  stolperstein: 'Stolperstein',
   other: 'Other',
 };
 

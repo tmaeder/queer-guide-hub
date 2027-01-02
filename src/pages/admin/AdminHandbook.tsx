@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
 import { HandbookContent } from '@/components/admin/handbook/HandbookContent';
@@ -35,14 +34,12 @@ const NAV_ROW = `flex items-center ${ROW}`;
 
 /** `/admin/handbook`: how to run the platform, from docs/handbook. */
 export default function AdminHandbook() {
-  const { i18n } = useTranslation();
   const [params] = useSearchParams();
   const { hash } = useLocation();
   const [query, setQuery] = useState('');
 
   const wanted = params.get('lang');
-  const lang: HandbookLang =
-    wanted === 'de' || wanted === 'en' ? wanted : i18n.language?.startsWith('de') ? 'de' : 'en';
+  const lang: HandbookLang = wanted === 'de' ? 'de' : 'en';
   const t = TEXT[lang];
   const pages = HANDBOOK_PAGES[lang];
   const slug = params.get('page') ?? pages[0]?.slug;

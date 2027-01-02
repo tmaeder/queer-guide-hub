@@ -6,6 +6,7 @@ import type { FieldProps } from './FieldRenderer';
 export function RedirectDomainField({
   value,
   onChange,
+  setFields,
   allValues,
   originalValues,
   disabled,
@@ -27,14 +28,25 @@ export function RedirectDomainField({
       ? value
       : undefined,
   );
+  const isExisting = !!existing;
   const next = selection.valid
     ? selection.domainId
     : selection.query.isPending
       ? 'pending'
       : 'unavailable';
   useEffect(() => {
-    if (user && value !== next) onChange(next);
-  }, [value, next, onChange, user]);
+    if (!user || value === next) return;
+    if (
+      setFields &&
+      !isExisting &&
+      !selection.hasOverride &&
+      (value === 'pending' || value === 'unavailable')
+    ) {
+      setFields({ domain_id: next }, { resolveDomainDefault: true });
+    } else {
+      onChange(next);
+    }
+  }, [value, next, onChange, setFields, user, isExisting, selection.hasOverride]);
   return (
     <>
       <RedirectDomainSelect

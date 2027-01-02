@@ -153,6 +153,100 @@ export function useCityLandmarks(cityId: string | undefined) {
   });
 }
 
+export interface StolpersteinItem {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  address: string | null;
+  city: string | null;
+  country: string | null;
+}
+
+/**
+ * Every public Stolperstein landmark with its city and country name, for the
+ * /stolpersteine list. City rows are geo_places too; countries come from
+ * `countries` (no FK to embed, so two small lookups).
+ */
+export function useStolpersteine() {
+  return useQuery({
+    queryKey: ['stolpersteine'],
+    queryFn: async (): Promise<StolpersteinItem[]> => {
+      const { data, error } = await supabase
+        .from('geo_places')
+        .select(
+          'id, name, slug, description, city_id, country_id, geo_landmark_profiles!inner(landmark_kind, address, needs_review)',
+        )
+        .eq('place_type', 'landmark')
+        .eq('geo_landmark_profiles.landmark_kind', 'stolperstein')
+        .eq('geo_landmark_profiles.needs_review', false)
+        .is('duplicate_of_id', null)
+        .order('name')
+        .limit(2000);
+      if (error) throw error;
+      const rows = (data ?? []).map((r) =>
+        unwrapProfile<{
+          id: string;
+          name: string;
+          slug: string | null;
+          description: string | null;
+          city_id: string | null;
+          country_id: string | null;
+          geo_landmark_profiles: { address: string | null } | null;
+        }>(r as Record<string, unknown>),
+      );
+      const cityIds = [...new Set(rows.map((r) => r.city_id).filter(Boolean))] as string[];
+      const countryIds = [...new Set(rows.map((r) => r.country_id).filter(Boolean))] as string[];
+      const [cities, countries] = await Promise.all([
+        cityIds.length
+          ? supabase.from('geo_places').select('id, name').in('id', cityIds)
+          : Promise.resolve({ data: [], error: null }),
+        countryIds.length
+          ? supabase.from('countries').select('id, name').in('id', countryIds)
+          : Promise.resolve({ data: [], error: null }),
+      ]);
+      const cityName = new Map(
+        ((cities.data ?? []) as { id: string; name: string }[]).map((c) => [c.id, c.name]),
+      );
+      const countryName = new Map(
+        ((countries.data ?? []) as { id: string; name: string }[]).map((c) => [c.id, c.name]),
+      );
+      return rows
+        .filter((r) => r.slug)
+        .map((r) => ({
+          id: r.id,
+          name: r.name,
+          slug: r.slug!,
+          description: r.description,
+          address: r.geo_landmark_profiles?.address ?? null,
+          city: (r.city_id && cityName.get(r.city_id)) || null,
+          country: (r.country_id && countryName.get(r.country_id)) || null,
+        }));
+    },
+  });
+}
+
+/** Group Stolpersteine by country, then city, both alphabetically. */
+export function groupStolpersteine(items: StolpersteinItem[]) {
+  const byCountry = new Map<string, Map<string, StolpersteinItem[]>>();
+  for (const item of items) {
+    const country = item.country ?? '';
+    const city = item.city ?? '';
+    if (!byCountry.has(country)) byCountry.set(country, new Map());
+    const cities = byCountry.get(country)!;
+    if (!cities.has(city)) cities.set(city, []);
+    cities.get(city)!.push(item);
+  }
+  return [...byCountry.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([country, cities]) => ({
+      country,
+      cities: [...cities.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([city, stones]) => ({ city, stones })),
+    }));
+}
+
 /** One landmark by public slug (RLS hides safety-gated rows from anon). */
 export function usePlaceDetail(slug: string | undefined) {
   return useQuery({
