@@ -32,7 +32,7 @@ import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { llmChatCompletion, isLlmConfigured, NvidiaUnavailable } from '../_shared/llm-client.ts';
 import { getCorsHeaders, getServiceClient, requireAnyRole, STAFF_ROLES } from '../_shared/supabase-client.ts';
-import { qualityInput, qualityOutput, qualityPrompt } from './quality.ts';
+import { qualityInput, qualityOutput, qualityPrompt, shouldPauseQuality } from './quality.ts';
 import { safeErrCode } from '../_shared/safe-error.ts'
 
 type AIOp = 'summarize' | 'alt_text' | 'seo_draft' | 'auto_tag' | 'fact_check' | 'quality_review';
@@ -250,8 +250,11 @@ async function handle(req: Request): Promise<Response> {
     });
   } catch (err) {
     if (err instanceof NvidiaUnavailable && err.reason !== 'truncated') {
-      if (['exhausted', 'rate_limited', 'auth'].includes(err.reason)) {
-        const { error } = await supabase.rpc('cms_quality_running', { stop_job: true, quota: err.reason !== 'auth' });
+      if (err.reason === 'rate_limited') {
+        const { error } = await supabase.rpc('cool_down_cms_quality');
+        if (error) console.error('Quality cooldown failed', error.code);
+      } else if (shouldPauseQuality(err.reason)) {
+        const { error } = await supabase.rpc('cms_quality_running', { stop_job: true, quota: err.reason === 'exhausted' });
         if (error) console.error('Quality pause failed', error.code);
       }
       // A shared slot shortage is not a failed editorial check.
