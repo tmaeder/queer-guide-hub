@@ -502,9 +502,7 @@ export const useCentralizedTags = () => {
       // admin_delete_tag refuses when any of that holds and names what is in
       // the way; merge_tag_concept is the action that preserves it.
       //
-      // This is the hook /admin/tags actually calls. useUnifiedTags has a
-      // near-identical deleteTag and is routed the same way, so neither is a
-      // way back to the raw delete.
+      // This is the hook /admin/tags actually calls.
       const { error } = await untypedRpc('admin_delete_tag', {
         p_tag_id: id,
         p_reason: null,

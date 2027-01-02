@@ -36,8 +36,7 @@ function Harness({ initial = 'all' }: { initial?: CountryFilter }) {
   return (
     // RightsCountryTable links country names via LocalizedLink, which reads
     // router context (useLocation/useParams) — every other component test
-    // that exercises LocalizedLink wraps in MemoryRouter (see GeoCard.test.tsx
-    // etc.); `render` from test-utils is the raw testing-library render with
+    // that exercises LocalizedLink wraps in MemoryRouter; `render` from test-utils is the raw testing-library render with
     // no Router, so this wrapper is required here for the same reason.
     <MemoryRouter>
       <RightsCountryTable countries={countries} filter={filter} onFilterChange={setFilter} />

@@ -41,7 +41,6 @@ import { NearbyMapLegend } from '@/components/map/NearbyMapLegend';
 import { MarkVisitedButton } from '@/components/marks/MarkVisitedButton';
 import { buildPlaceChain } from '@/config/breadcrumbs';
 import type { TFunction } from 'i18next';
-import type { useVenueSocialSignals } from '@/hooks/useVenueSocialSignals';
 import type { Database } from '@/integrations/supabase/types';
 import { countOrganizationVenues, fetchVenueWithReviews } from '@/hooks/usePageFetchers';
 import { withOptionalVenueOrganizationCount } from '@/lib/exactRelationCounts';
@@ -94,8 +93,6 @@ export type VenueWithRelations = Venue & {
     venues?: { count: number }[] | null;
   } | null;
 };
-
-export type SocialSignals = ReturnType<typeof useVenueSocialSignals>['data'];
 
 // Geo embeds are BARE (no :city_id column hints): after the P2 FK re-point they
 // resolve via PostgREST computed relationships, which column hints bypass.
@@ -1193,8 +1190,8 @@ interface VenueSidebarProps {
  * 1fr column and 1,028px in the 360px rail: the page's biggest and most
  * useful block (address, contact links, map) was squeezed into the narrow
  * column while the wide one held almost nothing. The rail was not the
- * problem — what was IN it was. This half moves to the body; the small
- * supplementary cards stay in `VenueSidebar` below.
+ * problem — what was IN it was. This half moved to the body; the rail's
+ * supplementary cards have since been removed.
  */
 export function VenueLocationContact({
   venue,
@@ -1414,20 +1411,4 @@ export function VenueLocationContact({
       </div>
     </div>
   );
-}
-
-/**
- * What is left for the 360px rail: the destination safety card, recent
- * check-ins and the correction footnote — small, supplementary, and genuinely
- * rail-shaped.
- *
- * The Hours card that used to live here is GONE, not moved: the descriptor
- * already declares an `hours` section behind the identical
- * `hasUsableHours(venue.hours)` guard, so every venue with hours rendered them
- * twice — once as a section and once as a rail card.
- */
-// The rail's cards (destination safety, report hint) were removed; the
-// section strip beside it is rendered by SinglePage.
-export function VenueSidebar(_props: VenueSidebarProps) {
-  return null;
 }

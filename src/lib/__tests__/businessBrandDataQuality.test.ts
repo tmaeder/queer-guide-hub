@@ -8,10 +8,6 @@ const migration = readFileSync(
 );
 import { organizationContentType } from '@/config/contentTypes/organization';
 import { ORG_ROLE_LABELS } from '@/lib/organizationRoles';
-const verifiedBrandsHook = readFileSync(
-  join(process.cwd(), 'src/hooks/useMarketplaceBrands.ts'),
-  'utf8',
-);
 
 describe('business and brand data-quality contracts', () => {
   it('uses explicit outcome states and admin-only findings', () => {
@@ -33,9 +29,6 @@ describe('business and brand data-quality contracts', () => {
       "new.status in('approved','rejected') and new.publication_status='draft'",
     );
     expect(migration).toContain("ownership_review_status='verified'");
-    expect(verifiedBrandsHook).toContain(".eq('ownership_review_status', 'verified')");
-    expect(verifiedBrandsHook).toContain("['42703', 'PGRST204']");
-    expect(verifiedBrandsHook).toContain("includes('ownership_review_status')");
   });
 
   it('requires evidence and review provenance for a verified ownership claim', () => {

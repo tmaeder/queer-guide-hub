@@ -539,11 +539,6 @@ export function queueByCountKey(countKey: string): AdminQueueDef | undefined {
   return ADMIN_QUEUES.find((q) => q.countKey === countKey);
 }
 
-/** Resolve the queue vocabulary used by the unified inbox. */
-export function queueByKey(queueKey: string): AdminQueueDef | undefined {
-  return ADMIN_QUEUES.find((queue) => queue.queueKey === queueKey);
-}
-
 export function queueRisk(queue: AdminQueueDef): QueueRisk {
   return queue.risk ?? 'routine';
 }

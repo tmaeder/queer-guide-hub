@@ -1,11 +1,5 @@
 // Shared constants + types for the venue filter surface.
 // Extracted from VenueFilters.tsx (behavior-preserving decomposition).
-import { VENUE_CATEGORIES, VENUE_CATEGORY_OPTIONS } from '@/lib/venueCategories';
-
-// Re-exported from the single source of truth so the filter chips can never drift from
-// venues_category_check. The previous hand-maintained list omitted cafe, outdoor, shop
-// and cruising — four categories with real rows behind them (outdoor alone has 1,203).
-export const categories = VENUE_CATEGORIES;
 
 /**
  * Categories every row of which is `safety_gated`, so an anonymous visitor's
@@ -18,10 +12,6 @@ export const categories = VENUE_CATEGORIES;
  * `gated_count_for_location` and cannot express a category.
  */
 export const AUTH_ONLY_CATEGORIES: readonly string[] = ['cruising'];
-
-export const categoryLabels: Record<string, string> = Object.fromEntries(
-  VENUE_CATEGORY_OPTIONS.map((o) => [o.value, o.label]),
-);
 
 export const commonAmenities = [
   'wifi',
