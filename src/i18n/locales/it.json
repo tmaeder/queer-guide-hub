@@ -7460,6 +7460,7 @@
       "avatarTitle": "Avatar e immagine del profilo",
       "vibeTitle": "Il tuo vibe e cosa cerchi qui",
       "descriptions": {
+        "sos": "Chi riceve un messaggio quando invii un SOS.",
         "dating": "Scegli chi vuoi incontrare. I tuoi dettagli intimi facoltativi sono visibili solo agli adulti che hanno aderito.",
         "body": "Corporatura, altezza, peso e taglie dei vestiti. Corporatura, altezza e peso sono privati, a meno che tu non li mostri sul profilo. Le taglie non vi appaiono mai; il negozio le usa per filtrare gli articoli."
       }

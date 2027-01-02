@@ -220,6 +220,7 @@ function ProfileSettingsContent({
       'settings.sections.security.description',
       'Your handle, how you sign in, where you are signed in, and safety switches.',
     ),
+    sos: t('settings.editor.descriptions.sos', 'Who gets a message when you send an SOS.'),
     notifications: t(
       'settings.sections.notifications.description',
       'What we send to your device and inbox.',
@@ -566,11 +567,12 @@ function ProfileSettingsContent({
           privacy={formData.privacy_settings ?? {}}
           onPrivacyChange={handlePrivacyChange}
         />
-        <SosContactsSettings />
         <SignInMethods hasPasskey={hasPasskey} />
         <WhereSignedIn />
         <BackupKeySettings />
       </>
+    ) : section === 'sos' ? (
+      <SosContactsSettings titled={false} />
     ) : section === 'notifications' ? (
       <>
         <NotificationsGrid />
