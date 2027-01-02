@@ -202,6 +202,12 @@ it('preserves only reviewed location transitions on matching service imports', a
         'utf8',
       ),
     );
+    await db.exec(
+      readFileSync(
+        'supabase/migrations/20270102073200_reject_rounded_unverified_venue_pins.sql',
+        'utf8',
+      ),
+    );
     await db.exec(`
       begin;
       update venues set review_status='approved',data_source='spartacus',organization_id=id,external_id=id::text,postal_code='17700';
@@ -245,6 +251,27 @@ it('preserves only reviewed location transitions on matching service imports', a
       "update venues set address='Street 2';update venue_sources set payload_hash='changed-address';update venues set address='Restaurants'",
     );
     expect((await db.query(streets)).rows).toEqual([{ n: 0 }]);
+    await db.exec(`
+      reset role;
+      update venues set latitude=null,longitude=null;
+      insert into review_queue select id,'venue','resolved','city_link_conflict',
+        jsonb_build_object('verified_sources',(
+          select md5(jsonb_agg(jsonb_build_array(s.id,s.source_slug,s.is_primary,s.payload_hash) order by s.id)::text)
+          from venue_sources s where s.venue_id=v.id),
+          'rejected_rounded_pins',jsonb_build_array(
+            api_private.reviewed_location_key('venues',to_jsonb(v)) || ':' ||
+            api_private.reviewed_location_key('venues',to_jsonb(v)||'{"latitude":42.12345,"longitude":23.12345}'::jsonb)))
+        from venues v;
+      set local role service_role;
+      update venues set latitude=42.123451,longitude=23.123451;
+    `);
+    expect((await db.query(pins)).rows).toEqual([{ n: 0 }]);
+    await db.exec('update venues set latitude=42.124,longitude=23.12345');
+    expect((await db.query(pins)).rows).toEqual([{ n: 2 }]);
+    await db.exec(
+      "update venues set latitude=null,longitude=null;update venue_sources set payload_hash='updated';update venues set latitude=42.12345,longitude=23.12345",
+    );
+    expect((await db.query(pins)).rows).toEqual([{ n: 2 }]);
     await db.exec('rollback');
     await db.exec(`
       update venues set review_status='pending',data_source='yelp',latitude=null,longitude=null;
