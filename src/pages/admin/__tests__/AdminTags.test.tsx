@@ -6,7 +6,12 @@ import { MemoryRouter, useLocation } from 'react-router';
 let effectiveRole = 'moderator';
 vi.mock('@/hooks/useGranularRoles', () => ({ useGranularRoles: () => ({ effectiveRole }) }));
 vi.mock('@/components/cms/ContentListPanel', () => ({
-  ContentListPanel: () => <h1>Canonical tag list</h1>,
+  ContentListPanel: ({ afterHeader }: { afterHeader: React.ReactNode }) => (
+    <>
+      <h1>Canonical tag list</h1>
+      {afterHeader}
+    </>
+  ),
 }));
 vi.mock('@/components/admin/TagCollectionTools', () => ({
   default: () => <div>Collection tools loaded</div>,
