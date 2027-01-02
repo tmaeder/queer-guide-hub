@@ -15157,7 +15157,7 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
   },
   'spreader-bar': {
     file: 'articles/spreader-bar',
-    alt: 'Row of metal bars with rounded ends',
+    alt: 'Row of metal bars with round ends',
     source: 'https://www.pexels.com/photo/28215392/',
     credit: 'Nic Wood · Pexels · WebP rendition',
   },
