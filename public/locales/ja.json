@@ -1916,7 +1916,13 @@
         "flight": "飛行機",
         "rail": "鉄道",
         "bus": "バス"
-      }
+      },
+      "cannotAdd": "追加できませんでした",
+      "missingData": "場所の情報が不足しています。",
+      "addCities": "都市を追加すると候補が表示されます",
+      "forCity": "{{city}}のおすすめ",
+      "unknownCity": "不明な都市",
+      "none": "現在候補はありません。別の条件をお試しください。"
     },
     "journal": {
       "placeholder": "今日は何がありましたか？小さな出来事も大切に。",
@@ -3069,7 +3075,19 @@
       "failedTitle": "チェックインに失敗しました",
       "failedBody": "チェックインできませんでした。もう一度お試しください。",
       "sharingNotice": "共有したチェックインは承認済みの連絡先に表示されますが、端末の正確な座標は表示されません。Blueskyでアクティビティの共有を有効にしている場合、チェックインがそちらにも公開される可能性があります。他のメンバーにチェックインを見せたくない場合は共有を無効のままにしてください。"
-    }
+    },
+    "advanced": {
+      "label": "お店の絞り込み",
+      "city": "都市を入力…",
+      "tags": "タグを選択…",
+      "noTags": "タグが見つかりません。",
+      "groups": "対象",
+      "selectGroups": "対象を選択…",
+      "searchGroups": "対象を検索…",
+      "noGroups": "対象が見つかりません。"
+    },
+    "resultCount": "場所：{{n}}件",
+    "resultCountOf": "場所：{{total}}件中{{n}}件"
   },
   "marketplace": {
     "title": "マーケットプレイス",
@@ -7921,12 +7939,32 @@
       "openNow": "今営業中",
       "customDates": "日付を指定",
       "saved": "保存済みのみ",
-      "sharedMobility": "シェア自転車・電動キックボード"
+      "sharedMobility": "シェア自転車・電動キックボード",
+      "within": "10 km以内"
     },
     "actions": {
       "locate": "現在地",
       "fit": "結果に合わせる",
       "share": "この表示を共有"
+    },
+    "card": {
+      "trending": "話題",
+      "going": "参加予定：{{n}}"
+    },
+    "tag": {
+      "lgbt-friendly": "LGBTフレンドリー",
+      "gay-bar": "ゲイバー",
+      "gay-friendly": "ゲイフレンドリー",
+      "lgbtq-friendly": "LGBTQフレンドリー",
+      "clothing-optional": "着衣自由",
+      "casual": "カジュアル",
+      "trendy": "トレンディ",
+      "good-for-groups": "グループ向き",
+      "good-for-singles": "シングル向き",
+      "good-for-dates": "デート向き",
+      "great-value": "コスパが良い",
+      "dinner": "ディナー",
+      "local-tips": "地元のおすすめ"
     }
   },
   "cities": {
@@ -12395,7 +12433,23 @@
     "creating": "作成中…"
   },
   "venueCategories": {
-    "other": "その他"
+    "other": "その他",
+    "bar": "バー",
+    "club": "クラブ",
+    "cafe": "カフェ",
+    "restaurant": "レストラン",
+    "hotel": "ホテル",
+    "sauna": "サウナ",
+    "cruising": "クルージング",
+    "outdoor": "屋外",
+    "shop": "ショップ",
+    "community_center": "コミュニティ",
+    "event-venue": "イベント会場",
+    "theater": "劇場",
+    "gallery": "ギャラリー",
+    "salon": "サロン",
+    "gym": "ジム",
+    "toilet": "トイレ"
   },
   "culture": {
     "metaTitle": "クィアのシンボルとその歴史",
@@ -13262,5 +13316,56 @@
       "downloadFailed": "ダウンロードできませんでした",
       "downloadFailedText": "カレンダーファイルをダウンロードできませんでした。"
     }
+  },
+  "spotsPage": {
+    "title": "お店と団体",
+    "lede": "行ける場所と相談できる団体を1つのリストに。",
+    "place": "場所",
+    "organization": "団体",
+    "search": "お店と団体を検索",
+    "searchName": "名前で検索",
+    "map": "場所の地図",
+    "failed": "リストを読み込めませんでした。",
+    "noMatch": "「{{q}}」に一致する結果はありません。",
+    "none": "まだ登録がありません。",
+    "pages": "ページ",
+    "range": "{{total}}件中{{from}}–{{to}}"
+  },
+  "hotelSearch": {
+    "checkIn": "チェックイン",
+    "checkOut": "チェックアウト",
+    "guests": "人数",
+    "typeLabel": "宿泊施設の種類",
+    "price": "1泊の料金（€）",
+    "min": "下限",
+    "max": "上限",
+    "minLabel": "最低料金",
+    "maxLabel": "最高料金",
+    "friendlyOnly": "LGBTQ+フレンドリーのみ",
+    "submit": "宿を検索"
+  },
+  "resForm": {
+    "edit": "予約を編集",
+    "updated": "予約を更新しました",
+    "added": "予約を追加しました",
+    "failed": "予約を保存できませんでした",
+    "type": {
+      "flight": "フライト",
+      "hotel": "ホテル",
+      "activity": "アクティビティ",
+      "transport": "交通",
+      "other": "その他"
+    },
+    "departure": "出発",
+    "arrival": "到着",
+    "start": "開始",
+    "end": "終了",
+    "titleFlight": "例：LHR→BCN",
+    "titleOther": "例：Hotel Rainbow",
+    "code": "確認番号",
+    "codeExample": "例：ABC123",
+    "provider": "予約サイト・会社",
+    "providerExample": "例：Booking.com、Ryanair",
+    "url": "予約ページのURL"
   }
 }

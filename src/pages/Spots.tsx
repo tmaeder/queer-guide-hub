@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -17,17 +18,22 @@ import { useSpotsList, SPOTS_PAGE_SIZE, type SpotListItem } from '@/hooks/useSpo
 import { contentTypeGlyph, orgGlyph } from '@/lib/cardGlyphs';
 import { spotPath, type SpotKind } from '@/lib/spotsUrl';
 
-const CHIPS: Array<{ id: 'all' | SpotKind; label: string }> = [
-  { id: 'all', label: 'All' },
-  { id: 'place', label: 'Places' },
-  { id: 'organization', label: 'Organizations' },
+const CHIPS: Array<{ id: 'all' | SpotKind; label: string; key: string }> = [
+  { id: 'all', label: 'All', key: 'search.all' },
+  { id: 'place', label: 'Places', key: 'knowledge.sections.places.label' },
+  { id: 'organization', label: 'Organizations', key: 'orgList.title' },
 ];
 
 const GRID = 'grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4';
 
 function SpotCard({ spot }: { spot: SpotListItem }) {
+  const { t } = useTranslation();
   const isOrg = spot.kind === 'organization';
-  const eyebrow = isOrg ? 'Organization' : (spot.category ?? 'Place');
+  const eyebrow = isOrg
+    ? t('spotsPage.organization', 'Organization')
+    : spot.category
+      ? t(`venueCategories.${spot.category}`, { defaultValue: spot.category })
+      : t('spotsPage.place', 'Place');
   const glyph = isOrg ? orgGlyph(spot.roles) : contentTypeGlyph('venue', spot.category);
   const path = spotPath(spot.kind, spot.slug);
   return (
@@ -67,6 +73,7 @@ function SpotCard({ spot }: { spot: SpotListItem }) {
  * (places only): organisations have no door to pin.
  */
 export default function Spots() {
+  const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const kindParam = params.get('kind');
   const kind: SpotKind | null =
@@ -83,7 +90,7 @@ export default function Spots() {
     ...HUB_META['/spots'],
     canonicalPath: '/spots',
   });
-  useBreadcrumbs([{ label: 'Spots' }]);
+  useBreadcrumbs([{ label: t('spotsPage.title', 'Spots') }]);
 
   const {
     data: spots = [],
@@ -108,33 +115,39 @@ export default function Spots() {
   return (
     <PageContainer>
       <header className="mb-4">
-        <h1 className="font-display text-headline leading-tight md:text-display">Spots</h1>
+        <h1 className="font-display text-headline leading-tight md:text-display">
+          {t('spotsPage.title', 'Spots')}
+        </h1>
         <p className="mt-1 max-w-reading text-pretty text-15 text-muted-foreground">
-          Places to go and organizations to turn to, in one list.
+          {t('spotsPage.lede', 'Places to go and organizations to turn to, in one list.')}
         </p>
       </header>
 
       <div className="mb-2 flex flex-wrap gap-2">
         <label className="flex h-11 min-w-0 basis-full items-center gap-2 bg-card px-4 shadow-soft rounded-container sm:basis-0 sm:flex-1">
           <Search size={20} aria-hidden="true" className="shrink-0 text-muted-foreground" />
-          <span className="sr-only">Search spots</span>
+          <span className="sr-only">{t('spotsPage.search', 'Search spots')}</span>
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by name"
+            placeholder={t('spotsPage.searchName', 'Search by name')}
             className="h-full min-w-0 flex-1 bg-transparent text-base outline-none md:text-15"
           />
         </label>
         <Button asChild variant="outline" className="h-11">
           <LocalizedLink to="/venues" className="no-underline">
             <MapIcon size={16} aria-hidden="true" />
-            Map of places
+            {t('spotsPage.map', 'Map of places')}
           </LocalizedLink>
         </Button>
       </div>
 
-      <div className="mb-6 flex flex-wrap gap-1" role="group" aria-label="Filter by kind">
+      <div
+        className="mb-6 flex flex-wrap gap-1"
+        role="group"
+        aria-label={t('orgList.filterKind', 'Filter by kind')}
+      >
         {CHIPS.map((chip) => {
           const active = (kind ?? 'all') === chip.id;
           return (
@@ -149,7 +162,7 @@ export default function Spots() {
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground'
               }`}
             >
-              {chip.label}
+              {t(chip.key, chip.label)}
             </button>
           );
         })}
@@ -163,13 +176,17 @@ export default function Spots() {
         </div>
       ) : isError ? (
         <div role="alert" className="flex items-center gap-4">
-          <p>Could not load spots.</p>
+          <p>{t('spotsPage.failed', 'Could not load spots.')}</p>
           <Button variant="outline" onClick={() => void refetch()}>
-            Try again
+            {t('common.tryAgain', 'Try again')}
           </Button>
         </div>
       ) : spots.length === 0 ? (
-        <p className="text-muted-foreground">{q ? `No spots match “${q}”.` : 'No spots yet.'}</p>
+        <p className="text-muted-foreground">
+          {q
+            ? t('spotsPage.noMatch', 'No spots match “{{q}}”.', { q })
+            : t('spotsPage.none', 'No spots yet.')}
+        </p>
       ) : (
         <>
           <div ref={packPhotoGrid} className={GRID}>
@@ -177,23 +194,30 @@ export default function Spots() {
               <SpotCard key={s.id} spot={s} />
             ))}
           </div>
-          <nav aria-label="Pages" className="mt-8 flex items-center justify-between gap-4">
+          <nav
+            aria-label={t('spotsPage.pages', 'Pages')}
+            className="mt-8 flex items-center justify-between gap-4"
+          >
             <Button
               variant="outline"
               disabled={page === 0 || isPlaceholderData}
               onClick={() => setPage(page - 1)}
             >
-              Previous
+              {t('common.previous', 'Previous')}
             </Button>
             <p className="text-13 text-muted-foreground">
-              {page * SPOTS_PAGE_SIZE + 1}–{page * SPOTS_PAGE_SIZE + spots.length} of {total}
+              {t('spotsPage.range', '{{from}}–{{to}} of {{total}}', {
+                from: page * SPOTS_PAGE_SIZE + 1,
+                to: page * SPOTS_PAGE_SIZE + spots.length,
+                total,
+              })}
             </p>
             <Button
               variant="outline"
               disabled={isPlaceholderData || (page + 1) * SPOTS_PAGE_SIZE >= total}
               onClick={() => setPage(page + 1)}
             >
-              Next
+              {t('common.next', 'Next')}
             </Button>
           </nav>
         </>

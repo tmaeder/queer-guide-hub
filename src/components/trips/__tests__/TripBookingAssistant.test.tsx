@@ -134,9 +134,9 @@ describe('TripBookingAssistant', () => {
       offer.bookingUrl,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Record confirmation' }));
-    expect(screen.getByRole('dialog', { name: 'Edit Reservation' })).toBeVisible();
+    expect(screen.getByRole('dialog', { name: 'Edit reservation' })).toBeVisible();
     expect(screen.getByLabelText('Title')).toHaveValue(offer.title);
-    fireEvent.change(screen.getByLabelText('Confirmation Code'), { target: { value: 'TEST123' } });
+    fireEvent.change(screen.getByLabelText('Confirmation code'), { target: { value: 'TEST123' } });
     fireEvent.click(screen.getByRole('button', { name: /^Save$/ }));
     await waitFor(() =>
       expect(update).toHaveBeenCalledWith(

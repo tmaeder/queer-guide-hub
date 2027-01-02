@@ -1916,7 +1916,13 @@
         "flight": "航班",
         "rail": "火车",
         "bus": "巴士"
-      }
+      },
+      "cannotAdd": "无法添加",
+      "missingData": "缺少地点数据。",
+      "addCities": "添加城市后即可查看建议",
+      "forCity": "{{city}} 推荐",
+      "unknownCity": "未知城市",
+      "none": "暂无建议。请尝试其他筛选条件。"
     },
     "journal": {
       "placeholder": "今天发生了什么？小小的瞬间也值得记录。",
@@ -3069,7 +3075,19 @@
       "failedTitle": "签到失败",
       "failedBody": "签到未成功，请重试。",
       "sharingNotice": "共享的签到对已接受的联系人可见，但不包含你设备的精确坐标。如果你启用了 Bluesky 活动共享，签到也可能发布到那里。如果不希望其他成员看到签到，请保持共享关闭。"
-    }
+    },
+    "advanced": {
+      "label": "场所筛选",
+      "city": "输入城市…",
+      "tags": "选择标签…",
+      "noTags": "未找到标签。",
+      "groups": "目标群体",
+      "selectGroups": "选择目标群体…",
+      "searchGroups": "搜索目标群体…",
+      "noGroups": "未找到目标群体。"
+    },
+    "resultCount": "地点：{{n}}",
+    "resultCountOf": "地点：{{n}} / {{total}}"
   },
   "marketplace": {
     "title": "市场",
@@ -7921,12 +7939,32 @@
       "openNow": "现在营业",
       "customDates": "选择具体日期",
       "saved": "仅已保存",
-      "sharedMobility": "共享单车和电动滑板车"
+      "sharedMobility": "共享单车和电动滑板车",
+      "within": "距你 10 公里以内"
     },
     "actions": {
       "locate": "我的位置",
       "fit": "适应结果范围",
       "share": "分享此视图"
+    },
+    "card": {
+      "trending": "热门",
+      "going": "参加人数：{{n}}"
+    },
+    "tag": {
+      "lgbt-friendly": "LGBT 友好",
+      "gay-bar": "同志酒吧",
+      "gay-friendly": "同志友好",
+      "lgbtq-friendly": "LGBTQ 友好",
+      "clothing-optional": "着装自由",
+      "casual": "休闲",
+      "trendy": "时尚",
+      "good-for-groups": "适合多人",
+      "good-for-singles": "适合单身",
+      "good-for-dates": "适合约会",
+      "great-value": "高性价比",
+      "dinner": "晚餐",
+      "local-tips": "本地贴士"
     }
   },
   "cities": {
@@ -12395,7 +12433,23 @@
     "creating": "正在创建…"
   },
   "venueCategories": {
-    "other": "其他"
+    "other": "其他",
+    "bar": "酒吧",
+    "club": "夜店",
+    "cafe": "咖啡馆",
+    "restaurant": "餐厅",
+    "hotel": "酒店",
+    "sauna": "桑拿",
+    "cruising": "Cruising",
+    "outdoor": "户外",
+    "shop": "商店",
+    "community_center": "社群",
+    "event-venue": "活动场地",
+    "theater": "剧院",
+    "gallery": "画廊",
+    "salon": "美容美发",
+    "gym": "健身房",
+    "toilet": "洗手间"
   },
   "culture": {
     "metaTitle": "酷儿符号及其历史",
@@ -13262,5 +13316,56 @@
       "downloadFailed": "下载失败",
       "downloadFailedText": "无法下载日历文件。"
     }
+  },
+  "spotsPage": {
+    "title": "地点与组织",
+    "lede": "可前往的地点和可求助的组织，尽在一个列表。",
+    "place": "地点",
+    "organization": "组织",
+    "search": "搜索地点与组织",
+    "searchName": "按名称搜索",
+    "map": "地点地图",
+    "failed": "无法加载列表。",
+    "noMatch": "没有与“{{q}}”匹配的结果。",
+    "none": "暂无内容。",
+    "pages": "分页",
+    "range": "{{from}}–{{to}}，共 {{total}}"
+  },
+  "hotelSearch": {
+    "checkIn": "入住",
+    "checkOut": "退房",
+    "guests": "人数",
+    "typeLabel": "住宿类型",
+    "price": "每晚价格（€）",
+    "min": "最低",
+    "max": "最高",
+    "minLabel": "最低价格",
+    "maxLabel": "最高价格",
+    "friendlyOnly": "仅 LGBTQ+ 友好",
+    "submit": "搜索住宿"
+  },
+  "resForm": {
+    "edit": "编辑预订",
+    "updated": "预订已更新",
+    "added": "预订已添加",
+    "failed": "无法保存预订",
+    "type": {
+      "flight": "航班",
+      "hotel": "酒店",
+      "activity": "活动",
+      "transport": "交通",
+      "other": "其他"
+    },
+    "departure": "出发",
+    "arrival": "到达",
+    "start": "开始",
+    "end": "结束",
+    "titleFlight": "例如 LHR 至 BCN",
+    "titleOther": "例如 Hotel Rainbow",
+    "code": "确认码",
+    "codeExample": "例如 ABC123",
+    "provider": "提供方",
+    "providerExample": "例如 Booking.com、Ryanair",
+    "url": "预订链接"
   }
 }
