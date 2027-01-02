@@ -12,7 +12,7 @@ import { REDUCED_MOTION } from './support/reducedMotion';
  *  1. A card that wraps its whole body in a `LocalizedLink`, putting its tag
  *     chips and favorite / add-to-trip / check-in / share buttons inside that
  *     anchor. Those cards now render the card link as an absolutely-positioned
- *     overlay *sibling* (EventCard, VenueCard, GeoCard, NewsCard, EntityCard,
+ *     overlay *sibling* (EventCard, VenueCard, NewsCard, EntityCard,
  *     UserDirectoryGrid).
  *  2. `<LocalizedLink><Button>…</Button></LocalizedLink>`, which nests a real
  *     `<button>` inside the `<a>`. Those sites now use `<Button asChild>` with

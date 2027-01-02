@@ -19,9 +19,6 @@ vi.mock('@/providers/SearchTelemetryProvider', () => ({ useSearchTelemetry: () =
 vi.mock('@/components/security/AdminRouteGuard', () => ({
   AdminRouteGuard: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
-vi.mock('@/components/motion', () => ({
-  MotionPage: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-}));
 
 function Landed() {
   const { pathname, search } = useLocation();

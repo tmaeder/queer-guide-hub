@@ -19,8 +19,6 @@ import type { ProgrammeRole } from '@/lib/programmeRoles';
  * a reader scanning "Festival" should not miss it for being also a film.
  */
 
-export type ProgrammeLane = 'parade' | 'festival' | 'week';
-
 export interface ProgrammeChild {
   id: string;
   slug: string;

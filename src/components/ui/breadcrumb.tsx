@@ -1,4 +1,4 @@
-import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { Slot } from '@radix-ui/react-slot';
 import { ChevronRight, MoreHorizontal } from '@/components/icons';
 import { cn } from '@/lib/utils';
@@ -107,8 +107,6 @@ function BreadcrumbEllipsis({ className, ...props }: ComponentPropsWithoutRef<'s
     </span>
   );
 }
-
-export type BreadcrumbCrumb = { label: ReactNode; href?: string };
 
 export {
   Breadcrumb,

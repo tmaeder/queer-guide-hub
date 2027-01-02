@@ -753,10 +753,6 @@ export default tseslint.config(
                 'Decorative animation wrappers are not allowed in the admin tree (Cluster 3).',
             },
             {
-              group: ['@/components/motion/*'],
-              message: 'Decorative motion wrappers are not allowed in the admin tree (Cluster 3).',
-            },
-            {
               group: ['@mui/*', '@mui/**'],
               message: 'MUI migration complete (ADR 0001). Use shadcn/ui components + Tailwind.',
             },

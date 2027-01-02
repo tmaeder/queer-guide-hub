@@ -1,6 +1,6 @@
 {
   "project": "tsconfig.app.json",
-  "total": 539,
+  "total": 525,
   "files": {
     "src/assets/intimate/pictograms.tsx": {
       "TS2503": 2
@@ -99,9 +99,6 @@
     "src/components/admin/venues/VenueImportDialog.tsx": {
       "TS2345": 2
     },
-    "src/components/analytics/UmamiAnalyticsDashboard.tsx": {
-      "TS2339": 2
-    },
     "src/components/animation/__tests__/ScrollReveal.test.tsx": {
       "TS2503": 1,
       "TS2604": 1,
@@ -193,25 +190,6 @@
     },
     "src/components/messaging/TripEmailThread.tsx": {
       "TS2367": 1
-    },
-    "src/components/messaging/__tests__/StartConversationButton.test.tsx": {
-      "TS2454": 1
-    },
-    "src/components/motion/__tests__/SlideIn.test.tsx": {
-      "TS2503": 1,
-      "TS2604": 1,
-      "TS2786": 1
-    },
-    "src/components/motion/__tests__/StaggerItem.test.tsx": {
-      "TS2503": 1,
-      "TS2604": 1,
-      "TS2786": 1
-    },
-    "src/components/motion/__tests__/Tappable.test.tsx": {
-      "TS2503": 1,
-      "TS2604": 1,
-      "TS2786": 1,
-      "TS6133": 1
     },
     "src/components/news/editorial/StoryCollectionsBand.tsx": {
       "TS2352": 1
@@ -318,9 +296,6 @@
     },
     "src/components/venues/VenueFilters.tsx": {
       "TS2322": 1
-    },
-    "src/components/venues/__tests__/VenueCheckInButton.test.tsx": {
-      "TS2739": 1
     },
     "src/components/venues/filters/useVenueFilters.ts": {
       "TS2554": 2

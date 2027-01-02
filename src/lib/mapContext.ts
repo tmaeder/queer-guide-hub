@@ -58,8 +58,6 @@ export const SHAREABLE_PARAMS = [
   'route',
 ] as const;
 
-export type ShareableParam = (typeof SHAREABLE_PARAMS)[number];
-
 /** Keys that must NEVER be shared. Named so the test can assert both ways. */
 export const PRIVATE_PARAMS = ['near', 'accessible', 'visited', 'saved', 'back'] as const;
 

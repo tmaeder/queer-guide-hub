@@ -19,8 +19,6 @@ export const LEGAL_SOURCE_TYPES = [
   // the OHCHR and has to be labellable as what it is.
   'resolution',
 ] as const;
-export type LegalSourceType = (typeof LEGAL_SOURCE_TYPES)[number];
-
 /**
  * Clinical practice guidance a tag's definition is derived from — a named, dated,
  * published document (the UCSF trans care guidelines, the WPATH Standards of Care).
@@ -33,8 +31,6 @@ export type LegalSourceType = (typeof LEGAL_SOURCE_TYPES)[number];
  * `supabase/migrations/20261013110300_tag_sources_clinical_guideline.sql`.
  */
 export const CLINICAL_SOURCE_TYPES = ['clinical_guideline'] as const;
-export type ClinicalSourceType = (typeof CLINICAL_SOURCE_TYPES)[number];
-
 /**
  * An authoritative expert restatement of existing law — soft law.
  *
@@ -57,8 +53,6 @@ export type ClinicalSourceType = (typeof CLINICAL_SOURCE_TYPES)[number];
  * `supabase/migrations/99991796066118_tag_sources_soft_law_yogyakarta.sql`.
  */
 export const SOFT_LAW_SOURCE_TYPES = ['soft_law'] as const;
-export type SoftLawSourceType = (typeof SOFT_LAW_SOURCE_TYPES)[number];
-
 /** Everything a human may publish, as against backfill provenance. */
 export const CITABLE_SOURCE_TYPES = [
   ...LEGAL_SOURCE_TYPES,
@@ -72,8 +66,6 @@ export const INSTRUMENT_STATUSES = [
   'superseded',
   'partially_invalidated',
 ] as const;
-export type InstrumentStatus = (typeof INSTRUMENT_STATUSES)[number];
-
 export interface TagSource {
   id: string;
   tag_id: string;
