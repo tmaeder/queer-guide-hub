@@ -200,7 +200,12 @@ describe('CMSEditorLayout', () => {
       <CMSEditorLayout contentType="venues" itemId="venue-1" onClose={vi.fn()} />,
     );
     expect(container.querySelector('.transit-marker')).toHaveClass('bg-track-pink');
-    expect(screen.getByRole('tablist')).toHaveClass('flex-wrap', 'h-auto');
+    expect(screen.getByRole('tablist')).toHaveClass(
+      'flex-nowrap',
+      'overflow-x-auto',
+      'sm:flex-wrap',
+      'h-auto',
+    );
     expect(screen.getByRole('link', { name: 'CRM relationship' })).toHaveAttribute(
       'href',
       '/admin/postfach?view=crm&org=org-1',
