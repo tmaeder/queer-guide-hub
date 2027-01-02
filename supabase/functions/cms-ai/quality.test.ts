@@ -1,4 +1,4 @@
-import { qualityInput, qualityOutput } from './quality.ts';
+import { qualityInput, qualityOutput, shouldPauseQuality } from './quality.ts';
 
 function check(condition: boolean, message: string) {
   if (!condition) throw new Error(message);
@@ -59,4 +59,11 @@ Deno.test('an unknown critical field or an ID-only record cannot silently pass',
     qualityInput({ city_id: 'opaque' }).issues[0]?.severity === 'medium',
     'Missing manual check',
   );
+});
+
+Deno.test('NVIDIA throttling keeps the scheduler running while hard failures pause it', () => {
+  check(!shouldPauseQuality('rate_limited'), 'A 429 must only requeue the affected record');
+  check(!shouldPauseQuality('transient'), 'Temporary outages should retry');
+  check(shouldPauseQuality('exhausted'), 'Quota exhaustion must pause checks');
+  check(shouldPauseQuality('auth'), 'Invalid credentials must pause checks');
 });
