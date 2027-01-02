@@ -26,14 +26,6 @@ export const LOOKING_FOR_OPTIONS = [
 ] as const;
 export type LookingFor = (typeof LOOKING_FOR_OPTIONS)[number];
 
-export const LOOKING_FOR_LABELS: Record<LookingFor, string> = {
-  friends: 'Friends',
-  dating: 'Dating',
-  travel_buddies: 'Travel buddies',
-  locals: 'Locals where I am',
-  networking: 'Networking',
-};
-
 /**
  * user_mode is single-valued and still read across the app (ranking bias;
  * 'dating' unlocks dating surfaces), but the UI now asks only one multi-select

@@ -23,10 +23,8 @@
  * Sweeping for other writers found two more, and the sweep is why the claim
  * "the one surface that creates tags" was wrong:
  *
- *   useUnifiedTags.createTag   — identically lossy, but DORMANT: its only
- *     production consumer (useVenueFilters) takes { tags, loading, fetchTags }
- *     and never createTag. Fixed anyway; dormant is a reason to schedule the
- *     work last, not to leave it armed.
+ *   useUnifiedTags.createTag   — identically lossy, but without a caller; the
+ *     whole hook has since been deleted.
  *
  *   useTagAliases.createAlias  — LIVE, and worse than the tag path, because
  *     `tag_aliases.alias_slug` is NOT NULL with no default and NO BEFORE
@@ -62,7 +60,6 @@ const statementsOf = (rel: string): string =>
 describe('no client-side tag slug derivation', () => {
   const ADMIN = 'src/pages/admin/AdminTags.tsx';
   const HOOK = 'src/hooks/useCentralizedTags.tsx';
-  const UNIFIED = 'src/hooks/useUnifiedTags.tsx';
   const ALIASES = 'src/hooks/useTagAliases.ts';
 
   it('AdminTags.tsx does not strip characters out of a slug', () => {
@@ -107,14 +104,6 @@ describe('no client-side tag slug derivation', () => {
       // of a slugifier wherever it is written.
       expect(statementsOf(rel)).not.toMatch(/toLowerCase\(\)[\s\S]{0,80}?replace\([^)]*'-'\)/);
     }
-  });
-
-  it('useUnifiedTags writes no tags at all', () => {
-    // Its dormant CRUD helpers (createTag included) were deleted; a write path
-    // reappearing here would need its own slug review.
-    const src = statementsOf(UNIFIED);
-    expect(src).toContain("from('unified_tags')");
-    expect(src).not.toMatch(/\.(insert|update|upsert|delete)\(/);
   });
 
   it('createAlias takes its slug from the database, not a regex', () => {

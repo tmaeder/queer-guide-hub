@@ -378,36 +378,6 @@ export function usePersonalities(autoFetch: boolean = true) {
   };
 }
 
-/**
- * Small one-shot hook for the Featured rail on /personalities.
- * Returns up to `limit` is_featured=true personalities, sorted by view_count.
- */
-// Stable empty fallback so consumers' memos/effects don't re-run every render.
-const NO_PERSONALITIES: Personality[] = [];
-
-export function useFeaturedPersonalities(limit: number = 8) {
-  const { data, isLoading, error } = useQuery({
-    queryKey: ['personalities-featured', limit],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('personalities')
-        .select('*')
-        .eq('visibility', 'public')
-        .eq('is_featured', true)
-        .order('view_count', { ascending: false })
-        .limit(limit);
-      if (error) throw error;
-      return (data || []).map(transformRow);
-    },
-  });
-
-  return {
-    featured: data ?? NO_PERSONALITIES,
-    loading: isLoading,
-    error: error ? error.message || 'Failed to load featured personalities' : null,
-  };
-}
-
 export interface ProfessionFacet {
   profession: string;
   count: number;

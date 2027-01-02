@@ -81,21 +81,3 @@ export function useObservanceNews(observanceId: string | undefined) {
     },
   });
 }
-
-/** Event ids linked to one observance — the /events facet filters the feed by these. */
-export function useObservanceEventIds(slug: string | null) {
-  return useQuery({
-    queryKey: ['observance-event-ids', slug],
-    enabled: !!slug,
-    staleTime: HOUR,
-    queryFn: async () => {
-      const { data, error } = await untypedFrom('event_observances')
-        .select('event_id, observance:observances!inner(slug)')
-        .eq('observance.slug', slug!)
-        .eq('status', 'linked')
-        .limit(1000);
-      if (error) throw error;
-      return ((data ?? []) as { event_id: string }[]).map((r) => r.event_id);
-    },
-  });
-}
