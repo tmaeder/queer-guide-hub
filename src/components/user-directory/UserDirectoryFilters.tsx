@@ -39,10 +39,28 @@ interface UserDirectoryFiltersProps {
   hideSearch?: boolean;
 }
 
-const asIs = (value: string) => value;
 const VERIFIED = 'Verified profiles';
 const BUSINESS = 'Business accounts';
 const FACE_PHOTO = 'Face photos';
+
+/** Filter values stay English (they are stored and sent as is); only their labels are translated. */
+const VALUE_KEYS: Record<string, string> = {
+  [VERIFIED]: 'memberList.verifiedOnly',
+  [BUSINESS]: 'memberList.businessOnly',
+  [FACE_PHOTO]: 'memberList.faceOnly',
+  'High School': 'memberList.education.highSchool',
+  'Some College': 'memberList.education.someCollege',
+  "Bachelor's": 'memberList.education.bachelor',
+  "Master's": 'memberList.education.master',
+  PhD: 'memberList.education.phd',
+  'Trade School': 'memberList.education.trade',
+  Man: 'settings.identity.options.man',
+  Woman: 'settings.identity.options.woman',
+  'Non-binary': 'settings.identity.options.nonBinary',
+  Genderfluid: 'settings.identity.options.genderfluid',
+  Agender: 'settings.identity.options.agender',
+  Other: 'settings.identity.options.other',
+};
 
 /**
  * The Everyone view's toolbar: search, then the same menu-button row the
@@ -68,6 +86,8 @@ export const UserDirectoryFilters = ({
     setFilters((prev) => ({ ...prev, [key]: value }));
   const one = (value: string) => (value && value !== 'all' ? [value] : []);
 
+  const label = (value: string) => (VALUE_KEYS[value] ? t(VALUE_KEYS[value], value) : value);
+
   const moreCount =
     (filters.occupation ? 1 : 0) +
     (filters.education && filters.education !== 'all' ? 1 : 0) +
@@ -90,7 +110,7 @@ export const UserDirectoryFilters = ({
     filters.genderIdentity &&
       filters.genderIdentity !== 'all' && {
         key: 'gender',
-        label: filters.genderIdentity,
+        label: label(filters.genderIdentity),
         remove: () => set('genderIdentity', 'all'),
       },
     ...filters.interests.map((id) => ({
@@ -110,22 +130,22 @@ export const UserDirectoryFilters = ({
     filters.education &&
       filters.education !== 'all' && {
         key: 'education',
-        label: filters.education,
+        label: label(filters.education),
         remove: () => set('education', 'all'),
       },
     filters.isVerified && {
       key: 'verified',
-      label: VERIFIED,
+      label: label(VERIFIED),
       remove: () => set('isVerified', false),
     },
     filters.isBusiness && {
       key: 'business',
-      label: BUSINESS,
+      label: label(BUSINESS),
       remove: () => set('isBusiness', false),
     },
     filters.facePhotoOnly && {
       key: 'face-photo',
-      label: FACE_PHOTO,
+      label: label(FACE_PHOTO),
       remove: () => set('facePhotoOnly', false),
     },
   ].filter(Boolean) as FilterChip[];
@@ -141,11 +161,11 @@ export const UserDirectoryFilters = ({
           className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
         />
         <Input
-          placeholder="Search by name, bio, or location…"
+          placeholder={t('memberList.searchPlaceholder', 'Search by name, bio, or location…')}
           value={filters.searchQuery}
           onChange={(e) => set('searchQuery', e.target.value)}
           className="h-12 pl-10 text-base"
-          aria-label="Search members"
+          aria-label={t('memberList.search', 'Search members')}
         />
       </div>
 
@@ -153,14 +173,14 @@ export const UserDirectoryFilters = ({
         <>
           <FilterMenuRow leading={leading}>
             <FilterPopover
-              label="Location"
+              label={t('profile.location', 'Location')}
               icon={MapPin}
               count={filters.location ? 1 : 0}
               summary={filters.location || undefined}
             >
               <div className="flex flex-col gap-2">
                 <Label htmlFor="member-filter-location" className="text-xs text-muted-foreground">
-                  City or region
+                  {t('memberList.cityOrRegion', 'City or region')}
                 </Label>
                 <Input
                   id="member-filter-location"
@@ -170,18 +190,18 @@ export const UserDirectoryFilters = ({
               </div>
             </FilterPopover>
             <FilterPopover
-              label="Age"
+              label={t('profile.dating.age', 'Age')}
               icon={Cake}
               count={one(filters.ageRange).length}
               summary={one(filters.ageRange)[0]}
             >
               <InlineMultiSelect
-                label="Age range"
+                label={t('pages.professions.ageRange', 'Age range')}
                 values={ageRanges}
                 selected={one(filters.ageRange)}
                 onChange={(v) => set('ageRange', v[0] ?? 'all')}
                 single
-                format={asIs}
+                format={label}
               />
               <p className="mt-2 text-13 text-muted-foreground">
                 {t('pages.members.ageFilterHint', {
@@ -190,19 +210,19 @@ export const UserDirectoryFilters = ({
               </p>
             </FilterPopover>
             <FilterPopover
-              label="Gender"
+              label={t('profile.about.gender', 'Gender')}
               icon={Users}
               count={one(filters.genderIdentity).length}
-              summary={one(filters.genderIdentity)[0]}
+              summary={one(filters.genderIdentity).map(label)[0]}
             >
               <InlineMultiSelect
-                label="Gender identity"
+                label={t('memberList.genderIdentity', 'Gender identity')}
                 values={genderIdentities}
                 icons={GENDER_ICONS}
                 selected={one(filters.genderIdentity)}
                 onChange={(v) => set('genderIdentity', v[0] ?? 'all')}
                 single
-                format={asIs}
+                format={label}
               />
               <p className="mt-2 text-13 text-muted-foreground">
                 {t('pages.members.genderFilterHint', {
@@ -212,13 +232,13 @@ export const UserDirectoryFilters = ({
             </FilterPopover>
             {interestTerms.length > 0 && (
               <FilterPopover
-                label="Interests"
+                label={t('profile.interests', 'Interests')}
                 icon={Sparkles}
                 count={filters.interests.length}
                 wide
               >
                 <InlineMultiSelect
-                  label="Interests"
+                  label={t('profile.interests', 'Interests')}
                   values={interestTerms.map((term) => term.tagId)}
                   selected={filters.interests}
                   onChange={(v) => set('interests', v)}
@@ -231,7 +251,12 @@ export const UserDirectoryFilters = ({
                 </p>
               </FilterPopover>
             )}
-            <FilterPopover label="More" icon={SlidersHorizontal} count={moreCount} wide>
+            <FilterPopover
+              label={t('common.more', 'More')}
+              icon={SlidersHorizontal}
+              count={moreCount}
+              wide
+            >
               <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-2">
                   <Label
@@ -239,7 +264,7 @@ export const UserDirectoryFilters = ({
                     className="flex items-center gap-1.5 text-xs text-muted-foreground"
                   >
                     <Briefcase size={12} aria-hidden />
-                    Occupation
+                    {t('settings.basicInfo.occupation', 'Occupation')}
                   </Label>
                   <Input
                     id="member-filter-occupation"
@@ -248,15 +273,15 @@ export const UserDirectoryFilters = ({
                   />
                 </div>
                 <InlineMultiSelect
-                  label="Education"
+                  label={t('settings.basicInfo.education', 'Education')}
                   values={educationLevels}
                   selected={one(filters.education)}
                   onChange={(v) => set('education', v[0] ?? 'all')}
                   single
-                  format={asIs}
+                  format={label}
                 />
                 <InlineMultiSelect
-                  label="Show only"
+                  label={t('memberList.showOnly', 'Show only')}
                   values={[FACE_PHOTO, VERIFIED, BUSINESS]}
                   selected={[
                     ...(filters.facePhotoOnly ? [FACE_PHOTO] : []),
@@ -271,7 +296,7 @@ export const UserDirectoryFilters = ({
                       isBusiness: v.includes(BUSINESS),
                     }))
                   }
-                  format={asIs}
+                  format={label}
                 />
               </div>
             </FilterPopover>

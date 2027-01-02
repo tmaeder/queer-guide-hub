@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useCallback } from 'react';
 import { ChevronUp, Clock } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
@@ -37,8 +38,12 @@ interface FeedbackCardProps {
 
 export function FeedbackCard({ item, voteCount, hasVoted, onVote, onClick }: FeedbackCardProps) {
   const { user } = useAuth();
+  const { t, i18n } = useTranslation();
   const cat = feedbackCategoryMap[item.data.category] || feedbackCategoryMap.idea;
   const Icon = cat.icon;
+  const voteLabel = hasVoted
+    ? t('feedback.removeVote', 'Remove vote')
+    : t('feedback.upvote', 'Upvote');
 
   const handleVoteClick = useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -67,7 +72,7 @@ export function FeedbackCard({ item, voteCount, hasVoted, onVote, onClick }: Fee
               onClick={handleVoteClick}
               // The visible text is the count, so the name must contain it
               // (label-content-name-mismatch).
-              aria-label={`${voteCount} ${hasVoted ? 'Remove vote' : 'Upvote'}`}
+              aria-label={`${voteCount} ${voteLabel}`}
               className="relative z-10 flex min-h-0 flex-col items-center gap-0.5 pt-0.5 cursor-pointer self-start rounded-element focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               style={{ minWidth: 36 }}
             >
@@ -89,7 +94,7 @@ export function FeedbackCard({ item, voteCount, hasVoted, onVote, onClick }: Fee
             </button>
           </TooltipTrigger>
           <TooltipContent>
-            {user ? (hasVoted ? 'Remove vote' : 'Upvote') : 'Log in to vote'}
+            {user ? voteLabel : t('feedback.loginToVote', 'Log in to vote')}
           </TooltipContent>
         </Tooltip>
 
@@ -107,7 +112,7 @@ export function FeedbackCard({ item, voteCount, hasVoted, onVote, onClick }: Fee
               className="text-2xs inline-flex"
             >
               <Icon style={{ width: 10, height: 10 }} />
-              {cat.label}
+              {t(`feedback.category.${item.data.category}`, cat.label)}
             </Badge>
           </div>
           <p className="text-sm font-semibold mb-0.5 truncate">{item.data.title}</p>
@@ -124,7 +129,9 @@ export function FeedbackCard({ item, voteCount, hasVoted, onVote, onClick }: Fee
           </p>
           <div className="flex items-center gap-1 mt-1.5">
             <Clock size={10} className="text-muted-foreground" />
-            <span className="text-2xs text-muted-foreground">{timeAgo(item.submitted_at)}</span>
+            <span className="text-2xs text-muted-foreground">
+              {timeAgo(item.submitted_at, i18n?.language)}
+            </span>
           </div>
         </div>
       </div>

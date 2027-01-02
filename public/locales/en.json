@@ -12105,7 +12105,26 @@
     "emptyBody": "Found a bug or have an idea? Send it and it appears here for others to vote on.",
     "filterLabel": "Filter by status",
     "columnEmpty": "Nothing here yet.",
-    "signInToVote": "Voting takes you to sign in and back here."
+    "signInToVote": "Voting takes you to sign in and back here.",
+    "boardTitle": "Community feedback",
+    "boardLede": "Ideas, bugs, and improvements from the community. Vote on what matters most.",
+    "status": {
+      "new": "New",
+      "under_review": "Under review",
+      "planned": "Planned",
+      "in_progress": "In progress",
+      "done": "Done"
+    },
+    "category": {
+      "bug": "Bug",
+      "idea": "Idea",
+      "improvement": "Improvement",
+      "content-idea": "Content"
+    },
+    "votes": "Votes: {{n}}",
+    "removeVote": "Remove vote",
+    "upvote": "Upvote",
+    "loginToVote": "Log in to vote"
   },
   "newsStory": {
     "sameHeadlineAs": "Same headline as the earlier {{publisher}} report",
@@ -13334,5 +13353,72 @@
     "provider": "Provider",
     "providerExample": "e.g. Booking.com, Ryanair",
     "url": "Booking URL"
+  },
+  "memberList": {
+    "searchPlaceholder": "Search by name, bio, or location…",
+    "search": "Search members",
+    "cityOrRegion": "City or region",
+    "genderIdentity": "Gender identity",
+    "showOnly": "Show only",
+    "verifiedOnly": "Verified profiles",
+    "businessOnly": "Business accounts",
+    "faceOnly": "Face photos",
+    "education": {
+      "highSchool": "High school",
+      "someCollege": "Some college",
+      "bachelor": "Bachelor's",
+      "master": "Master's",
+      "phd": "PhD",
+      "trade": "Trade school"
+    },
+    "count": "People: {{n}}",
+    "filtered": "filtered",
+    "sort": {
+      "newest": "Newest members",
+      "oldest": "Oldest members"
+    },
+    "anonymous": "Anonymous member",
+    "none": "No members found",
+    "tryOther": "Try adjusting your search terms or filters.",
+    "noneYet": "No member profiles to show yet."
+  },
+  "filterMenu": {
+    "active": "Active filters",
+    "remove": "Remove {{name}} filter"
+  },
+  "authDialog": {
+    "failed": "Sign in failed",
+    "captcha": "Please complete the captcha and try again.",
+    "later": "Please try again later.",
+    "lede": "Sign in to save trips, follow events and meet people.",
+    "email": "Email address",
+    "passwordHint": "Enter your password",
+    "signingIn": "Signing in...",
+    "newHere": "New to Queer Guide?"
+  },
+  "socialLinks": {
+    "title": "Social profiles",
+    "copiedBody": "Paste this into the bio of the account you want to verify.",
+    "confirmed": "{{platform}}: this account is yours.",
+    "notYet": "Not verified yet",
+    "notYetBody": "Add your profile link to the bio, then try again.",
+    "verifyFailed": "Verification failed",
+    "verifyFailedBody": "Save your links first, then verify. Some platforms can’t be read.",
+    "saved": "Social profiles saved",
+    "savedBody": "Your links are up to date.",
+    "saveFailed": "Failed to save. Please try again.",
+    "paste": "Paste any social URL (e.g. https://bsky.app/profile/you.bsky.social)",
+    "detected": "Detected: {{platform}}",
+    "howTo": "To verify an account, add this link to its bio, then click Verify:",
+    "verify": "Verify",
+    "verified": "Verified",
+    "checking": "Checking…",
+    "copyLink": "Copy profile link",
+    "selfLinked": "Self-linked",
+    "makeFeatured": "Make featured",
+    "linkTitle": "Link title",
+    "linkTitleHint": "Title (optional)",
+    "section": "Section heading",
+    "sectionHint": "Section heading (optional)"
   }
 }

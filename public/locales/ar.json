@@ -12524,7 +12524,26 @@
     "emptyBody": "وجدت خطأً أو لديك فكرة؟ أرسلها وستظهر هنا ليصوّت عليها الآخرون.",
     "filterLabel": "التصفية حسب الحالة",
     "columnEmpty": "لا شيء هنا بعد.",
-    "signInToVote": "التصويت ينقلك إلى تسجيل الدخول ثم يعيدك إلى هنا."
+    "signInToVote": "التصويت ينقلك إلى تسجيل الدخول ثم يعيدك إلى هنا.",
+    "boardTitle": "آراء المجتمع",
+    "boardLede": "أفكار وأخطاء وتحسينات من المجتمع. صوّت لما هو أهم.",
+    "status": {
+      "new": "جديد",
+      "under_review": "قيد المراجعة",
+      "planned": "مخطط له",
+      "in_progress": "قيد التنفيذ",
+      "done": "منجز"
+    },
+    "category": {
+      "bug": "خطأ",
+      "idea": "فكرة",
+      "improvement": "تحسين",
+      "content-idea": "محتوى"
+    },
+    "votes": "الأصوات: {{n}}",
+    "removeVote": "سحب الصوت",
+    "upvote": "صوّت",
+    "loginToVote": "سجّل الدخول للتصويت"
   },
   "newsStory": {
     "sameHeadlineAs": "العنوان نفسه في تقرير {{publisher}} السابق",
@@ -13805,5 +13824,72 @@
     "provider": "مزوّد الخدمة",
     "providerExample": "مثال: Booking.com وRyanair",
     "url": "رابط الحجز"
+  },
+  "memberList": {
+    "searchPlaceholder": "ابحث بالاسم أو النبذة أو المكان…",
+    "search": "ابحث عن أعضاء",
+    "cityOrRegion": "المدينة أو المنطقة",
+    "genderIdentity": "الهوية الجندرية",
+    "showOnly": "إظهار فقط",
+    "verifiedOnly": "ملفات موثّقة",
+    "businessOnly": "حسابات الأعمال",
+    "faceOnly": "صور الوجه",
+    "education": {
+      "highSchool": "الثانوية",
+      "someCollege": "دراسة جامعية غير مكتملة",
+      "bachelor": "بكالوريوس",
+      "master": "ماجستير",
+      "phd": "دكتوراه",
+      "trade": "تعليم مهني"
+    },
+    "count": "الأشخاص: {{n}}",
+    "filtered": "مع تصفية",
+    "sort": {
+      "newest": "الأعضاء الأحدث",
+      "oldest": "الأعضاء الأقدم"
+    },
+    "anonymous": "عضو مجهول",
+    "none": "لم يُعثر على أعضاء",
+    "tryOther": "جرّب كلمات بحث أو عوامل تصفية أخرى.",
+    "noneYet": "لا توجد ملفات أعضاء بعد."
+  },
+  "filterMenu": {
+    "active": "عوامل التصفية المفعّلة",
+    "remove": "إزالة عامل التصفية {{name}}"
+  },
+  "authDialog": {
+    "failed": "تعذّر تسجيل الدخول",
+    "captcha": "أكمل رمز التحقق ثم حاول مجددًا.",
+    "later": "حاول مرة أخرى لاحقًا.",
+    "lede": "سجّل الدخول لحفظ الرحلات ومتابعة الفعاليات والتعرّف إلى الناس.",
+    "email": "البريد الإلكتروني",
+    "passwordHint": "أدخل كلمة المرور",
+    "signingIn": "جارٍ تسجيل الدخول…",
+    "newHere": "جديد على Queer Guide؟"
+  },
+  "socialLinks": {
+    "title": "حسابات التواصل",
+    "copiedBody": "الصق هذا في نبذة الحساب الذي تريد توثيقه.",
+    "confirmed": "{{platform}}: تم التأكد من أن الحساب لك.",
+    "notYet": "لم يُوثّق بعد",
+    "notYetBody": "أضف رابط ملفك إلى النبذة ثم حاول مجددًا.",
+    "verifyFailed": "فشل التوثيق",
+    "verifyFailedBody": "احفظ روابطك أولًا ثم وثّقها. بعض المنصات لا يمكن قراءتها.",
+    "saved": "تم حفظ الحسابات",
+    "savedBody": "روابطك محدّثة.",
+    "saveFailed": "تعذّر الحفظ. حاول مجددًا.",
+    "paste": "الصق رابط حساب (مثال: https://bsky.app/profile/you.bsky.social)",
+    "detected": "تم التعرّف على: {{platform}}",
+    "howTo": "لتوثيق حساب، أضف هذا الرابط إلى نبذته ثم انقر «توثيق»:",
+    "verify": "توثيق",
+    "verified": "موثّق",
+    "checking": "جارٍ التحقق…",
+    "copyLink": "نسخ رابط الملف",
+    "selfLinked": "رابط أضافه صاحبه",
+    "makeFeatured": "إبراز",
+    "linkTitle": "عنوان الرابط",
+    "linkTitleHint": "العنوان (اختياري)",
+    "section": "عنوان القسم",
+    "sectionHint": "عنوان القسم (اختياري)"
   }
 }
