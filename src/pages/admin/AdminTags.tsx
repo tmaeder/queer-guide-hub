@@ -25,45 +25,47 @@ export default function AdminTags() {
       ]
     : [['tags', 'Tags']];
 
+  const navigation = (
+    <nav aria-label="Tag workspace" className="mb-4 flex flex-wrap items-center gap-2">
+      {sections.map(([key, label]) => (
+        <Button
+          key={key}
+          size="sm"
+          className="shrink-0"
+          variant={section === key ? 'default' : 'outline'}
+          aria-current={section === key ? 'page' : undefined}
+          onClick={() => {
+            const next = new URLSearchParams(params);
+            if (key === 'tags') next.delete('section');
+            else next.set('section', key);
+            setParams(next);
+          }}
+        >
+          {label}
+        </Button>
+      ))}
+      {canManage && (
+        <Button asChild variant="ghost" size="sm" className="ml-auto shrink-0">
+          <Link to="/admin/governance?mode=tags">Tag governance</Link>
+        </Button>
+      )}
+    </nav>
+  );
   return (
-    <div className="flex flex-col gap-6">
-      <nav
-        aria-label="Tag workspace"
-        className="flex items-center gap-2 overflow-x-auto border-b border-border pb-2"
-      >
-        {sections.map(([key, label]) => (
-          <Button
-            key={key}
-            size="sm"
-            className="shrink-0"
-            variant={section === key ? 'default' : 'outline'}
-            aria-current={section === key ? 'page' : undefined}
-            onClick={() => {
-              const next = new URLSearchParams(params);
-              if (key === 'tags') next.delete('section');
-              else next.set('section', key);
-              setParams(next);
-            }}
-          >
-            {label}
-          </Button>
-        ))}
-        {canManage && (
-          <Button asChild variant="ghost" size="sm" className="ml-auto shrink-0">
-            <Link to="/admin/governance?mode=tags">Tag governance</Link>
-          </Button>
-        )}
-      </nav>
-      {section === 'tags' && <ContentListPanel contentTypeId="unified_tags" />}
+    <div className="flex flex-col">
+      {section === 'tags' && (
+        <ContentListPanel contentTypeId="unified_tags" afterHeader={navigation} />
+      )}
       {section === 'tools' && (
         <>
           <AdminArchetypeHeader title="Categories & tools" />
+          {navigation}
           <Suspense fallback={<AdminTableSkeleton />}>
             <TagCollectionTools />
           </Suspense>
         </>
       )}
-      {section === 'vocabularies' && <TaxonomyDirectory />}
+      {section === 'vocabularies' && <TaxonomyDirectory afterHeader={navigation} />}
     </div>
   );
 }

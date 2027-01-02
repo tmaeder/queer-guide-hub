@@ -28,6 +28,14 @@ describe('StatusLegend', () => {
     ]);
   });
 
+  it('keeps the English console independent of the public language', async () => {
+    i18n.addResourceBundle('de', 'translation', de, true, true);
+    await act(() => i18n.changeLanguage('de'));
+    render(<StatusLegend language="en" />);
+    expect(screen.getByText('Needs review')).toBeInTheDocument();
+    expect(i18n.language).toBe('de');
+  });
+
   it('follows a language change without a reload', async () => {
     i18n.addResourceBundle('de', 'translation', de, true, true);
     render(<StatusLegend />);
