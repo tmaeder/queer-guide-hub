@@ -30,6 +30,7 @@ const HOLD_VERSIONS = new Set([
   '99991798716184',
 ]);
 const HOLD_BLOBS = new Set([
+  'a61a76e28cd561ab027693c47e813db8b10d1f84', // keep_verified_embedded_us_zip
   'db8cabd385dd7c68ddb86a7183e8159e1be181d6',
   '55617a2a04ede6040841bfcba75238931bff6757',
   '46ed2cf3c113c7c05d3a2f0c2a1924f05f87620e', // lgbtq_archives_round3
@@ -704,6 +705,12 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     path: 'supabase/migrations/20270101215048_lgbtq_archives_round3.sql',
     blob: '46ed2cf3c113c7c05d3a2f0c2a1924f05f87620e',
     digest: 'c4256810c62e0d3d9c149154b982448f',
+  },
+  {
+    version: '20270102072325',
+    path: 'supabase/migrations/20270102072325_keep_verified_embedded_us_zip.sql',
+    blob: 'a61a76e28cd561ab027693c47e813db8b10d1f84',
+    digest: 'e27efd39071b2f3d7eea678d2b40a62c',
   },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept
