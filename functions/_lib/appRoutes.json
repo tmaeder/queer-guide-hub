@@ -364,6 +364,7 @@
     "/sos/:alertId",
     "/spots",
     "/spots/:slug",
+    "/stolpersteine",
     "/styleguide",
     "/submit",
     "/submit/:contentType",

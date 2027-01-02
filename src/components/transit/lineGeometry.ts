@@ -161,75 +161,7 @@ export const pct = (v: number, span: number): string => `${((v / span) * 100).to
 
 /* ── Presets ─────────────────────────────────────────────────────────────── */
 
-/**
- * The desktop plate box, and the band height it FORCES.
- *
- * These three numbers are one equation, not three choices. Stations sit on the
- * band's mid-line; an "above" plate hangs `GAP` above it and a "below" plate
- * `GAP` below, so the band must be `2 * (PLATE_H + GAP)` or the outer plates
- * overflow the section and collide with the next band.
- *
- * This was a magic 420px picked against an assumed ~180px plate. Measured in a
- * browser, real plates run 201-217px — a legality line, a village name and an
- * event line are each conditional — so the top plates hung 15-31px above the
- * band and were clipped. Hence a FIXED plate height with the content clipped to
- * it, rather than a min-height that content can push past: the geometry has to
- * be able to trust this number.
- */
-// Measured against the WORST case, not the typical one: ordinal row, city name,
-// country, two clamped lines of prose, the counts row, a village name, the
-// legality line AND an upcoming event. At 228 that case overflowed its own box
-// by 15px and the event line was clipped.
-export const ROUTE_PLATE_H = 256;
-export const ROUTE_PLATE_GAP = 56;
-export const ROUTE_BAND_H = (ROUTE_PLATE_H + ROUTE_PLATE_GAP) * 2;
-
 /** /history era line, horizontal. */
 export const ERA_H: HorizontalOpts = { view: { w: 1000, h: 200 }, mid: 100, crest: 62 };
 /** /history era line, vertical. */
 export const ERA_V: VerticalOpts = { row: 56, gutter: 40, mid: 20, crest: 18 };
-
-/**
- * Filter lines (the /trips/discover picker), horizontal.
- *
- * A shallow band: the crest is 8 of 44, about 18%, because this line sits under
- * a row of labels and a deeper swing would collide with them. It is drawn at a
- * fixed 44px height rather than stretched vertically, so 18% survives.
- */
-export const PICKER_H: HorizontalOpts = { view: { w: 300, h: 44 }, mid: 22, crest: 8 };
-
-/**
- * /trips/discover generated route, horizontal.
- *
- * THE CREST IS BOUNDED BY THE PLATE CORRIDOR, which is why it is far shallower
- * than the era line's. Plates alternate above and below the mid-line, so the
- * only band of clear space the track has to itself is the `2 * ROUTE_PLATE_GAP`
- * corridor between the two rows. Set the crest deeper than that and the line's
- * peaks pass BEHIND the plates: measured at crest 62, the swing was +/-168
- * device px against a 48px corridor, and the track read as disconnected blue
- * fragments between boxes rather than as one line.
- *
- * 15 of 200 is 7.5%: at the 624px band that is +/-47 device px inside a 56px
- * half-corridor, measured as ~9px of clearance to the plate edge at every width
- * from 1024 to 1920 (the clearance is width-invariant because the band height
- * is fixed). 17 left only 3px, which is inside antialiasing range. If the plate
- * height or the gap changes, this number has to move with them.
- */
-export const ROUTE_H: HorizontalOpts = { view: { w: 1000, h: 200 }, mid: 100, crest: 15 };
-
-/**
- * /trips/discover generated route, vertical.
- *
- * `row` MUST equal the rendered height of one stacked plate, because the SVG
- * puts station `i` at `row * (i + 0.5)` while the HTML ring sits in a column of
- * that same height. They are two descriptions of one number.
- *
- * It was 192, guessed from a `min-h-[176px]` plus a stack gap. Measured at
- * 390px the real plates were 222-243px — a village name and an event line are
- * each conditional — so the rail was ~300px shorter than its own plate stack
- * and every ring below the first drifted further off the line than the last.
- * Hence `ROUTE_PLATE_H` on both breakpoints: the plate is a fixed box that
- * content clips into, on mobile as well as desktop.
- */
-export const ROUTE_V: VerticalOpts = { row: ROUTE_PLATE_H, gutter: 40, mid: 20, crest: 18 };
-

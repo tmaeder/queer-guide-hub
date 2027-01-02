@@ -3,11 +3,9 @@
  *
  * Since 99991791233840 a country may hold two cities of the same name in
  * different regions (Portland US-ME and Portland US-OR), so in the admin a
- * city name alone no longer identifies a row. Unlike the public
- * formatPlaceLabel (readable, region shown only where addresses carry one),
- * the admin always shows the raw ISO codes — and shows a missing region as
- * missing, because ~40% of cities have no region_code yet and that gap is
- * work, not noise.
+ * city name alone no longer identifies a row. The admin always shows the raw
+ * ISO codes, and shows a missing region as missing, because ~40% of cities have
+ * no region_code yet and that gap is work, not noise.
  */
 
 export interface CityCodesInput {

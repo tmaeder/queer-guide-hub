@@ -3,20 +3,6 @@
  * BrandReviewQueue.tsx so that module exports components only (Fast Refresh).
  */
 
-export interface BrandReviewRow {
-  id: string;
-  brand_key: string;
-  display_name: string;
-  suggested_tags: string[] | null;
-  ownership_tags: string[] | null;
-  confidence: number | null;
-  evidence: string | null;
-  detection_source: string | null;
-  product_count: number | null;
-  top_source: string | null;
-  sample_url: string | null;
-}
-
 export const OWNERSHIP_VOCAB = [
   'queer_owned',
   'trans_owned',

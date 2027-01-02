@@ -18,7 +18,6 @@ vi.mock('@/integrations/supabase/untyped', () => ({
 vi.mock('@/hooks/useBusinessSpine', () => ({
   ORG_ROLE_LABELS: {},
   useAdminOrgList: () => ({ data: [], isLoading: false }),
-  useOrgSpineDrift: () => ({ data: { organizations_total: 12, suggestions_open: 50 } }),
 }));
 
 import AdminBusiness from '../AdminBusiness';

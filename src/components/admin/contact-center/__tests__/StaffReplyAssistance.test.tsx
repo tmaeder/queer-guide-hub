@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { StaffReplyDialog } from '@/components/admin/StaffReplyDialog';
 const mocks = vi.hoisted(() => ({
   rpc: vi.fn(),
+  history: [] as { id: string; body: string; delivery_status: string }[],
   invoke: vi.fn(),
   close: vi.fn(),
   saved: vi.fn(),
@@ -37,7 +38,9 @@ function mount() {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.draft = null;
+  mocks.history = [];
   mocks.rpc.mockImplementation(async (name: string, args: Record<string, unknown>) => {
+    if (name === 'contact_center_replies') return { data: mocks.history, error: null };
     if (name === 'contact_center_draft_get') return { data: mocks.draft, error: null };
     if (name === 'contact_center_draft_save')
       mocks.draft = {
@@ -71,6 +74,54 @@ describe('Reply assistance and recovery', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save & close' }));
     await waitFor(() => expect(mocks.close).toHaveBeenCalled());
     expect(mocks.draft?.body).toBe('Updated wording');
+  });
+  it('sends edited saved wording directly and clears the matching draft', async () => {
+    mocks.draft = { body: 'Original', request_id: 'draft-1', locked: false };
+    mount();
+    fireEvent.change(await screen.findByLabelText('Reply message'), {
+      target: { value: 'Edited' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Send reply' }));
+    await waitFor(() => expect(mocks.close).toHaveBeenCalled());
+    expect(mocks.invoke).toHaveBeenCalledTimes(1);
+    expect(mocks.invoke.mock.calls[0][1].body).toMatchObject({
+      request_id: 'draft-1',
+      body: 'Edited',
+    });
+    expect(mocks.draft).toBeNull();
+  });
+  it('requires explicit follow-up after a conflicting delivery and never resends pending mail', async () => {
+    mocks.draft = { body: 'Original', request_id: 'draft-1', locked: false };
+    mocks.history = [{ id: 'draft-1', body: 'Other version', delivery_status: 'queued' }];
+    const conflict = {
+      data: null,
+      error: { context: { status: 409, json: async () => ({ error: 'Conflict' }) } },
+    };
+    mocks.invoke.mockResolvedValueOnce(conflict).mockResolvedValueOnce(conflict);
+    mount();
+    fireEvent.change(await screen.findByLabelText('Reply message'), {
+      target: { value: 'Edited' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Send reply' }));
+    await screen.findByText(/different version is pending/);
+    expect(screen.queryByText('Send separate reply')).toBeNull();
+    mocks.history[0].delivery_status = 'delivered';
+    fireEvent.click(screen.getByRole('button', { name: 'Retry reply' }));
+    const followUp = await screen.findByRole('button', { name: 'Send separate reply' });
+    expect(mocks.invoke.mock.calls.map((call) => call[1].body.request_id)).toEqual([
+      'draft-1',
+      'draft-1',
+    ]);
+    expect(screen.getByText('Other version')).toBeInTheDocument();
+    fireEvent.click(followUp);
+    await waitFor(() => expect(mocks.close).toHaveBeenCalled());
+    const sent = mocks.invoke.mock.calls[2][1].body;
+    expect(sent.request_id).not.toBe('draft-1');
+    expect(sent.body).toBe('Edited');
+    expect(mocks.rpc).toHaveBeenCalledWith('contact_center_draft_clear', {
+      p_ticket: 'ticket-1',
+      p_request: sent.request_id,
+    });
   });
   it('keeps an intentionally cleared saved draft empty after closing', async () => {
     mocks.draft = { body: 'Old wording', request_id: 'saved-request', locked: false };
