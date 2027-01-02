@@ -48,10 +48,13 @@ function MarkerGlyph({ icon, size = 20 }: { icon: TransitIconName; size?: number
 
 /** Small signal pills shared across variants. */
 function Signals({ point, compact }: { point: MapStation; compact?: boolean }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const price = priceLabel(point.priceRange);
   const dist = point.distanceKm != null ? formatDistance(point.distanceKm * 1000) : null;
-  const countdown = point.type === 'events' && !point.live ? timeUntil(point.startDate) : null;
+  const countdown =
+    point.type === 'events' && !point.live
+      ? timeUntil(point.startDate, undefined, i18n?.language)
+      : null;
   // t('map.card.trending', 'Trending') = editorially featured AND high trust. Honest proxy until a
   // real engagement/check-in signal exists; otherwise just t('common.featured', 'Featured').
   const trending = point.featured && (point.trustScore ?? 0) >= 80;

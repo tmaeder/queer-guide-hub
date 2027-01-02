@@ -27,7 +27,7 @@ found with a separate import graph that leaves tests out.
 | Hooks: `useHomeGlossaryPool`, `useVerifiedOwnedBrands`, `useObservanceEventIds`, `useOrgSpineDrift`, `useTrendingQuery`, `useFeaturedPersonalities`, `useEditorialRails`, `useRecommendedGuides` | No caller outside test mocks. |
 | `useMyKinkShareLinks`, `useCreateKinkShareLink`, `useRevokeKinkShareLink` | #5463 removed the Share tab on purpose. Production holds 0 share links, so nobody loses the ability to revoke one. |
 | Components: `VenueSidebar` (returned null), `ReviewGroupHeader`, `AdminRegistryRow`, `TimePopover` | No reference. |
-| Constants and helpers: `USER_MENU_ITEMS`, `HUMAN_REASON_LABEL`, `getContentType`, `queueByKey`, `roleLabel`, `MILESTONE_CATEGORIES`, `LOOKING_FOR_LABELS`, `CHIP`, `CHIP_OFF`, `categories`, `categoryLabels`, 6 route geometry constants, `buildAroundQuery` | No reference. |
+| Constants and helpers: `USER_MENU_ITEMS`, `HUMAN_REASON_LABEL`, `getContentType`, `queueByKey`, `roleLabel`, `MILESTONE_CATEGORIES`, `LOOKING_FOR_LABELS`, `CHIP`, `CHIP_OFF`, `categories`, `categoryLabels`, 6 route geometry constants | No reference. |
 | 37 types | No reference, including in their own file. |
 
 The typecheck and eslint-disable baselines shrank with the deleted code.
@@ -84,3 +84,7 @@ fault.
 - `open-data-geocoding`: failed once on 01-01, after six green days.
 - `pipeline-health`, `sitemap-freshness`, `lighthouse`: production monitors.
   `/sitemap-landings.xml` also returned 503 several times during this run.
+
+## Correction after merge
+
+`buildAroundQuery` in `supabase/functions/_shared/overpass.ts` was removed by mistake and has been restored. It has no caller, but the Supabase release guard pins that file byte for byte for the frozen `source-osm-venue` function, so the edit blocked every migration and edge function release from `main`. Files listed in `FROZEN_SOURCE_BLOBS` and `OSM_FROZEN_SOURCE_BLOBS` (`scripts/deploy-supabase-release-guard.mjs`) must not be edited, even to remove unused code. `src/lib/__tests__/frozenEdgeSources.test.ts` now fails on the pull request when one changes.

@@ -201,6 +201,7 @@ export function AdminShell() {
           Skip to admin content
         </a>
         <div
+          data-admin-shell=""
           className={
             reviewWorkspace
               ? 'flex w-full overflow-hidden bg-surface-container-low'
@@ -220,6 +221,7 @@ export function AdminShell() {
                   with nothing to announce. */}
               <SheetContent
                 side="left"
+                data-admin-shell=""
                 className="w-[min(300px,85vw)] p-0"
                 aria-label="Admin navigation"
               >

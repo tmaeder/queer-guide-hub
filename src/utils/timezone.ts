@@ -116,16 +116,24 @@ export function isValidTimezone(tz: string): boolean {
 /**
  * Compact relative time string: "just now", "5m ago", "3h ago", "2d ago", "1mo ago".
  * For dates older than 30 days, falls back to localized date string.
+ * Pass the site language to get the same in words of that language ("vor 5 Minuten").
  */
-export function timeAgo(dateStr: string): string {
+export function timeAgo(dateStr: string, locale?: string): string {
+  const rtf =
+    locale && !locale.startsWith('en')
+      ? new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
+      : null;
   const seconds = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
-  if (seconds < 60) return 'just now';
+  if (seconds < 60) return rtf ? rtf.format(0, 'second') : 'just now';
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 60) return rtf ? rtf.format(-minutes, 'minute') : `${minutes}m ago`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return rtf ? rtf.format(-hours, 'hour') : `${hours}h ago`;
   const days = Math.floor(hours / 24);
-  if (days < 30) return `${days}d ago`;
-  if (days < 365) return `${Math.floor(days / 30)}mo ago`;
-  return new Date(dateStr).toLocaleDateString();
+  if (days < 30) return rtf ? rtf.format(-days, 'day') : `${days}d ago`;
+  if (days < 365) {
+    const months = Math.floor(days / 30);
+    return rtf ? rtf.format(-months, 'month') : `${months}mo ago`;
+  }
+  return new Date(dateStr).toLocaleDateString(locale);
 }

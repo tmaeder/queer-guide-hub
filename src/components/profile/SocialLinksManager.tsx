@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -78,6 +79,7 @@ export function SocialLinksManager({
 }: SocialLinksManagerProps) {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [accounts, setAccounts] = useState<SocialAccount[]>(() =>
     Array.isArray(initialSocialAccounts) && initialSocialAccounts.length > 0
       ? (initialSocialAccounts as SocialAccount[])
@@ -152,8 +154,11 @@ export function SocialLinksManager({
     try {
       await navigator.clipboard.writeText(backlink);
       toast({
-        title: 'Copied',
-        description: 'Paste this into the bio of the account you want to verify.',
+        title: t('common.copied', 'Copied'),
+        description: t(
+          'socialLinks.copiedBody',
+          'Paste this into the bio of the account you want to verify.',
+        ),
       });
     } catch {
       /* clipboard unavailable */
@@ -180,18 +185,28 @@ export function SocialLinksManager({
               : a,
           ),
         );
-        toast({ title: 'Verified', description: `${account.platform} ownership confirmed.` });
+        toast({
+          title: t('socialLinks.verified', 'Verified'),
+          description: t('socialLinks.confirmed', '{{platform}}: this account is yours.', {
+            platform: account.platform,
+          }),
+        });
       } else {
         toast({
-          title: 'Not verified yet',
-          description: result.reason || 'Add your profile link to the bio, then try again.',
+          title: t('socialLinks.notYet', 'Not verified yet'),
+          description:
+            result.reason ||
+            t('socialLinks.notYetBody', 'Add your profile link to the bio, then try again.'),
           variant: 'destructive',
         });
       }
     } catch {
       toast({
-        title: 'Verification failed',
-        description: 'Save your links first, then verify. Some platforms can’t be read.',
+        title: t('socialLinks.verifyFailed', 'Verification failed'),
+        description: t(
+          'socialLinks.verifyFailedBody',
+          'Save your links first, then verify. Some platforms can’t be read.',
+        ),
         variant: 'destructive',
       });
     } finally {
@@ -209,13 +224,16 @@ export function SocialLinksManager({
         { social_accounts: accounts, social_links: toLegacyLinks(accounts) },
       );
       if (error) throw error;
-      toast({ title: 'Social profiles saved', description: 'Your links are up to date.' });
+      toast({
+        title: t('socialLinks.saved', 'Social profiles saved'),
+        description: t('socialLinks.savedBody', 'Your links are up to date.'),
+      });
       onUpdate?.(accounts);
     } catch (error) {
       console.error('Error saving social accounts:', error);
       toast({
-        title: 'Error',
-        description: 'Failed to save. Please try again.',
+        title: t('common.error', 'Error'),
+        description: t('socialLinks.saveFailed', 'Failed to save. Please try again.'),
         variant: 'destructive',
       });
     } finally {
@@ -228,7 +246,7 @@ export function SocialLinksManager({
       <CardHeader>
         <div className="flex items-center gap-2">
           <Globe className="w-5 h-5" />
-          <h3 className="text-base font-semibold">Social profiles</h3>
+          <h3 className="text-base font-semibold">{t('socialLinks.title', 'Social profiles')}</h3>
         </div>
       </CardHeader>
       <CardContent>
@@ -236,7 +254,10 @@ export function SocialLinksManager({
           <div className="flex flex-col gap-2">
             <div className="flex gap-2">
               <Input
-                placeholder="Paste any social URL (e.g. https://bsky.app/profile/you.bsky.social)"
+                placeholder={t(
+                  'socialLinks.paste',
+                  'Paste any social URL (e.g. https://bsky.app/profile/you.bsky.social)',
+                )}
                 value={quickAddUrl}
                 onChange={(e) => setQuickAddUrl(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && addAccount()}
@@ -244,11 +265,15 @@ export function SocialLinksManager({
               />
               <Button onClick={addAccount} disabled={!quickAddUrl.trim()}>
                 <Plus className="w-4 h-4 mr-2" />
-                Add
+                {t('trips.itinerary.add', 'Add')}
               </Button>
             </div>
             {detected && (
-              <p className="text-sm text-muted-foreground">Detected: {detected.platform}</p>
+              <p className="text-sm text-muted-foreground">
+                {t('socialLinks.detected', 'Detected: {{platform}}', {
+                  platform: detected.platform,
+                })}
+              </p>
             )}
           </div>
 
@@ -264,7 +289,7 @@ export function SocialLinksManager({
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label="Dismiss"
+                aria-label={t('common.dismiss', 'Dismiss')}
                 onClick={() => setShowSensitiveNotice(false)}
               >
                 <X size={14} />
@@ -275,7 +300,10 @@ export function SocialLinksManager({
           {accounts.length > 0 && backlink && (
             <div className="flex flex-col gap-2 rounded-element bg-muted px-2 py-2">
               <p className="text-xs text-muted-foreground">
-                To verify an account, add this link to its bio, then click Verify:
+                {t(
+                  'socialLinks.howTo',
+                  'To verify an account, add this link to its bio, then click Verify:',
+                )}
               </p>
               <div className="flex items-center gap-2">
                 <code className="flex-1 truncate text-xs">{backlink}</code>
@@ -283,7 +311,7 @@ export function SocialLinksManager({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label="Copy profile link"
+                  aria-label={t('socialLinks.copyLink', 'Copy profile link')}
                   onClick={copyBacklink}
                 >
                   <Copy size={14} />
@@ -317,13 +345,17 @@ export function SocialLinksManager({
                       <span className="flex items-center gap-1 text-sm font-medium truncate">
                         {account.title?.trim() || account.platform}
                         {account.verified === 'verified' && (
-                          <BadgeCheck size={14} className="text-foreground" aria-label="Verified" />
+                          <BadgeCheck
+                            size={14}
+                            className="text-foreground"
+                            aria-label={t('socialLinks.verified', 'Verified')}
+                          />
                         )}
                         {account.verified === 'linked' && (
                           <ShieldCheck
                             size={14}
                             className="text-muted-foreground"
-                            aria-label="Self-linked"
+                            aria-label={t('socialLinks.selfLinked', 'Self-linked')}
                           />
                         )}
                         {(account.sensitive || isSensitivePlatform(account.platform)) && (
@@ -366,17 +398,21 @@ export function SocialLinksManager({
                         onClick={() => verify(account)}
                       >
                         {account.verified === 'verified'
-                          ? 'Verified'
+                          ? t('socialLinks.verified', 'Verified')
                           : verifyingUrl === account.url
-                            ? 'Checking…'
-                            : 'Verify'}
+                            ? t('socialLinks.checking', 'Checking…')
+                            : t('socialLinks.verify', 'Verify')}
                       </Button>
                     )}
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon"
-                      aria-label={account.featured ? 'Featured' : 'Make featured'}
+                      aria-label={
+                        account.featured
+                          ? t('common.featured', 'Featured')
+                          : t('socialLinks.makeFeatured', 'Make featured')
+                      }
                       aria-pressed={account.featured}
                       onClick={() => setFeatured(index)}
                     >
@@ -393,7 +429,7 @@ export function SocialLinksManager({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      aria-label="Move up"
+                      aria-label={t('trips.itinerary.moveUp', 'Move up')}
                       disabled={index === 0}
                       onClick={() => move(index, -1)}
                     >
@@ -403,7 +439,7 @@ export function SocialLinksManager({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      aria-label="Move down"
+                      aria-label={t('trips.itinerary.moveDown', 'Move down')}
                       disabled={index === accounts.length - 1}
                       onClick={() => move(index, 1)}
                     >
@@ -413,7 +449,7 @@ export function SocialLinksManager({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      aria-label="Remove"
+                      aria-label={t('common.remove', 'Remove')}
                       onClick={() => removeAt(index)}
                     >
                       <Trash2 size={16} />
@@ -423,15 +459,15 @@ export function SocialLinksManager({
                     <Input
                       value={account.title ?? ''}
                       onChange={(e) => setText(index, 'title', e.target.value)}
-                      placeholder="Title (optional)"
-                      aria-label="Link title"
+                      placeholder={t('socialLinks.linkTitleHint', 'Title (optional)')}
+                      aria-label={t('socialLinks.linkTitle', 'Link title')}
                       className="h-8"
                     />
                     <Input
                       value={account.section ?? ''}
                       onChange={(e) => setText(index, 'section', e.target.value)}
-                      placeholder="Section heading (optional)"
-                      aria-label="Section heading"
+                      placeholder={t('socialLinks.sectionHint', 'Section heading (optional)')}
+                      aria-label={t('socialLinks.section', 'Section heading')}
                       list="social-link-sections"
                       className="h-8"
                     />
@@ -444,7 +480,7 @@ export function SocialLinksManager({
           <div className="flex justify-end">
             <Button onClick={save} disabled={isSaving}>
               <Save className="w-4 h-4 mr-2" />
-              {isSaving ? 'Saving…' : 'Save'}
+              {isSaving ? t('settings.body.saving', 'Saving…') : t('common.save', 'Save')}
             </Button>
           </div>
         </div>

@@ -19,7 +19,6 @@ import {
   Settings,
   Heart,
   ExternalLink,
-  Sparkles,
 } from '@/components/icons';
 import { useVenueOrganisation } from '@/hooks/useVenueOrganisation';
 import { useCMSEditor } from '@/hooks/useCMSEditor';
@@ -440,6 +439,7 @@ function CMSEditorBody({
           onSave={handleSave}
           onReset={reset}
           onClose={onClose}
+          onAiAssist={aiEnabled && !editorialActive ? () => setAiOpen(true) : undefined}
           onEnrich={handleEnrich}
           isEnriching={isEnriching}
           queueInfo={inQueue ? { index: queueIndex, total: queueTotal } : undefined}
@@ -505,7 +505,7 @@ function CMSEditorBody({
               value={editorialActive ? 'editorial' : state.activeGroup}
               onValueChange={selectEditorTab}
             >
-              <TabsList className="h-auto w-full flex-wrap gap-1 overflow-visible">
+              <TabsList className="h-auto w-full flex-nowrap gap-1 overflow-x-auto sm:flex-wrap sm:overflow-visible">
                 {fieldGroups.map((group) => {
                   const GroupIcon = fieldGroupIcons[group];
                   // The badge used to count FIELDS, which reads like work to do
@@ -710,25 +710,14 @@ function CMSEditorBody({
       </div>
 
       {aiEnabled && !editorialActive && (
-        <>
-          <Button
-            onClick={() => setAiOpen(true)}
-            className="fixed bottom-6 right-6 z-30 normal-case font-semibold"
-          >
-            <Sparkles size={16} className="mr-1" />
-            AI Assist
-          </Button>
-          {config && (
-            <AIAssistDrawer
-              open={aiOpen}
-              onClose={() => setAiOpen(false)}
-              config={config}
-              recordId={state.itemId ?? itemId ?? 'new'}
-              source={state.data}
-              onApply={handleAiApply}
-            />
-          )}
-        </>
+        <AIAssistDrawer
+          open={aiOpen}
+          onClose={() => setAiOpen(false)}
+          config={config}
+          recordId={state.itemId ?? itemId ?? 'new'}
+          source={state.data}
+          onApply={handleAiApply}
+        />
       )}
     </div>
   );

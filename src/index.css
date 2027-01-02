@@ -1214,6 +1214,17 @@ main:has(.knowledge-header, #knowledge-sections, .knowledge-destination) {
   }
 }
 
+.dark [data-admin-shell] {
+  --muted-foreground: 220 10% 76%;
+  --surface-container: 222 12% 17%;
+  --surface-container-high: 222 11% 20%;
+  --surface-container-highest: 222 10% 23%;
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-surface-container: hsl(var(--surface-container));
+  --color-surface-container-high: hsl(var(--surface-container-high));
+  --color-surface-container-highest: hsl(var(--surface-container-highest));
+}
+
 .dark main:has(.knowledge-header, #knowledge-sections, .knowledge-destination) {
   --foreground: 0 0% 100%;
   --knowledge-inverse: black;

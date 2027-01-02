@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { forwardRef, type ButtonHTMLAttributes, type ComponentType, type ReactNode } from 'react';
 import { ChevronDown, X } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -192,11 +193,12 @@ export function ActiveFilterChips({
   chips: FilterChip[];
   onClearAll: () => void;
 }) {
+  const { t } = useTranslation();
   if (!chips.length) return null;
   return (
     <div
       className="no-scrollbar -my-1 flex items-center gap-1.5 overflow-x-auto py-1"
-      aria-label="Active filters"
+      aria-label={t('filterMenu.active', 'Active filters')}
     >
       {chips.map((chip) => (
         <button
@@ -204,7 +206,7 @@ export function ActiveFilterChips({
           type="button"
           onClick={chip.remove}
           className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-element bg-surface-container px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label={`Remove ${chip.label} filter`}
+          aria-label={t('filterMenu.remove', 'Remove {{name}} filter', { name: chip.label })}
         >
           {chip.label}
           <X className="h-3 w-3" aria-hidden />
@@ -215,7 +217,7 @@ export function ActiveFilterChips({
         onClick={onClearAll}
         className="min-h-8 shrink-0 px-2 text-xs font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        Clear all
+        {t('common.clearAll', 'Clear all')}
       </button>
     </div>
   );
