@@ -48,7 +48,7 @@ export default function GroupDetail() {
   const { groupId } = useParams<{ groupId: string }>();
   const { pathname } = useLocation();
   const { user, loading: authLoading } = useAuth();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -175,14 +175,17 @@ export default function GroupDetail() {
         <MeetNavBar />
         <PageContainer>
           <div className="text-center flex flex-col gap-4">
-            <h1 className="text-2xl font-bold">Group not found</h1>
+            <h1 className="text-2xl font-bold">{t('groups.page.notFound', 'Group not found')}</h1>
             <p className="text-muted-foreground">
-              The group you're looking for doesn't exist or you don't have access to it.
+              {t(
+                'groups.page.notFoundText',
+                'This group does not exist, or you do not have access to it.',
+              )}
             </p>
             <Button asChild>
               <LocalizedLink to="/meet/groups">
                 <ArrowLeft size={16} className="mr-2" />
-                Back to Groups
+                {t('pages.groupDetail.opening.allGroups', 'All groups')}
               </LocalizedLink>
             </Button>
           </div>
@@ -259,10 +262,14 @@ export default function GroupDetail() {
                     })}
                   </span>
                   {group.city && <span>{group.city}</span>}
-                  {role && <Badge variant="secondary">{role}</Badge>}
+                  {role && (
+                    <Badge variant="secondary">
+                      {t(`groups.role.${role}`, { defaultValue: role })}
+                    </Badge>
+                  )}
                   <span>
                     {t('pages.groupDetail.opening.created', 'Created {{date}}', {
-                      date: new Date(group.created_at).toLocaleDateString(),
+                      date: new Date(group.created_at).toLocaleDateString(i18n?.language),
                     })}
                   </span>
                 </div>
@@ -486,7 +493,9 @@ export default function GroupDetail() {
               <Card>
                 <CardHeader>
                   <div className="flex items-center justify-between">
-                    <CardTitle>Members ({group.member_count})</CardTitle>
+                    <CardTitle>
+                      {t('pages.groupDetail.members', 'Members')} ({group.member_count})
+                    </CardTitle>
                     {canManage && groupId && (
                       <AddMemberDialog
                         groupId={groupId}
@@ -500,7 +509,9 @@ export default function GroupDetail() {
                 </CardHeader>
                 <CardContent>
                   {groupMembers.length === 0 ? (
-                    <p className="text-muted-foreground text-center py-8">No members yet.</p>
+                    <p className="text-muted-foreground text-center py-8">
+                      {t('groups.page.noMembers', 'No members yet.')}
+                    </p>
                   ) : (
                     <GroupMembersList
                       members={groupMembers}
@@ -508,8 +519,11 @@ export default function GroupDetail() {
                       groupId={groupId}
                       onStartConversation={(_userId) => {
                         toast({
-                          title: 'Not yet available',
-                          description: 'Direct messaging is not yet available.',
+                          title: t('groups.page.notAvailable', 'Not yet available'),
+                          description: t(
+                            'groups.page.noDirectMessages',
+                            'Direct messaging is not yet available.',
+                          ),
                         });
                       }}
                       onMembersChanged={() =>
@@ -567,11 +581,16 @@ export default function GroupDetail() {
                       style={{ margin: '0 auto 16px' }}
                       className="text-muted-foreground"
                     />
-                    <h3 className="text-lg font-semibold mb-2">No posts yet</h3>
+                    <h3 className="text-lg font-semibold mb-2">
+                      {t('groups.page.noPosts', 'No posts yet')}
+                    </h3>
                     <p className="text-muted-foreground mb-4">
                       {group.is_member
-                        ? 'Be the first to start a conversation in this group!'
-                        : 'Join the group to see and participate in discussions.'}
+                        ? t('groups.page.firstPost', 'Write the first post in this group.')
+                        : t(
+                            'groups.page.joinForPosts',
+                            'Join the group to see and participate in discussions.',
+                          )}
                     </p>
                     {group.is_member && (
                       <GroupPostDialog
@@ -608,7 +627,7 @@ export default function GroupDetail() {
               className="flex"
             >
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold">Group Events</h3>
+                <h3 className="text-lg font-semibold">{t('groups.page.events', 'Group events')}</h3>
                 {group.is_member && (
                   <CreateGroupEventDialog
                     onCreateEvent={createEvent}
@@ -633,11 +652,16 @@ export default function GroupDetail() {
                       style={{ margin: '0 auto 16px' }}
                       className="text-muted-foreground"
                     />
-                    <h3 className="text-lg font-semibold mb-2">No events yet</h3>
+                    <h3 className="text-lg font-semibold mb-2">
+                      {t('groups.page.noEvents', 'No events yet')}
+                    </h3>
                     <p className="text-muted-foreground mb-4">
                       {group.is_member
-                        ? 'Be the first to create an event for this group!'
-                        : 'Join the group to see and participate in events.'}
+                        ? t('groups.page.firstEvent', 'Create the first event for this group.')
+                        : t(
+                            'groups.page.joinForEvents',
+                            'Join the group to see and participate in events.',
+                          )}
                     </p>
                     {group.is_member && (
                       <CreateGroupEventDialog
