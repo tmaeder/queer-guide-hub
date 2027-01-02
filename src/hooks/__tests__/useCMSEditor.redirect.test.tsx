@@ -56,6 +56,21 @@ beforeEach(() => {
   );
 });
 describe('manual redirect CMS editor IO', () => {
+  it('resolves a new domain without marking the editor dirty or losing real edits', () => {
+    const { result } = renderHook(() => useCMSEditor({ contentType: 'redirects', itemId: null }));
+    const resolve = (domain_id: string | null) =>
+      act(() => result.current.setFields({ domain_id }, { resolveDomainDefault: true }));
+    resolve('unavailable');
+    expect(result.current.state.isDirty).toBe(false);
+    act(() => result.current.setField('slug', 'example'));
+    resolve(null);
+    expect(result.current.state.isDirty).toBe(true);
+    act(() => result.current.setField('slug', result.current.state.originalData.slug));
+    expect(result.current.state.isDirty).toBe(false);
+    act(() => result.current.setField('domain_id', '00000000-0000-4000-8000-000000000001'));
+    expect(result.current.state.isDirty).toBe(true);
+  });
+
   it('treats path conversion clears as submitted values rather than silently rejected fields', async () => {
     const { result } = renderHook(() => useCMSEditor({ contentType: 'redirects', itemId: row.id }));
     await waitFor(() => expect(result.current.state.data.slug).toBe('cms-fixture'));

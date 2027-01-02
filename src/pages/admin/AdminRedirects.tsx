@@ -4,7 +4,8 @@ import { exportToExcel, type ExportColumnDef } from '@/utils/excelExport';
 import { RedirectBulkActions } from '@/components/admin/redirects/RedirectBulkActions';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Plus, RefreshCw, SlidersHorizontal } from '@/components/icons';
+import { ContentBullet } from '@/components/cms/ContentBullet';
+import { Link2, Plus, RefreshCw, SlidersHorizontal } from '@/components/icons';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { AdminToolsPopover } from '@/components/admin/primitives/AdminToolsPopover';
 import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
@@ -231,14 +232,9 @@ export default function AdminRedirects() {
     <div className="min-w-0">
       <AdminArchetypeHeader
         className="sm:flex-col sm:items-start"
-        title={
-          <>
-            Redirects{' '}
-            <span className="text-muted-foreground tabular-nums">
-              {rows ? `${partial ? '≥ ' : ''}${rows.length.toLocaleString()}` : '…'}
-            </span>
-          </>
-        }
+        title="Redirects"
+        marker={<ContentBullet id="redirects" size={38} icon={Link2} />}
+        count={rows ? `${partial ? '≥ ' : ''}${rows.length.toLocaleString()}` : '…'}
         actions={
           <>
             <Button

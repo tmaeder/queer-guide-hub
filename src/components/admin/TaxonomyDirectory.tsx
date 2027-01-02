@@ -10,7 +10,7 @@ import { ExportExcelButton } from '@/components/admin/ExportExcelButton';
 import { ChevronRight, Download } from '@/components/icons';
 import { exportAllTaxonomies } from '@/lib/taxonomyExport';
 
-export function TaxonomyDirectory() {
+export function TaxonomyDirectory({ afterHeader }: { afterHeader?: React.ReactNode }) {
   const [search, setSearch] = useState('');
   const terms = getTaxonomyDestinations().filter((term) =>
     `${term.label} ${term.group}`.toLowerCase().includes(search.trim().toLowerCase()),
@@ -20,6 +20,7 @@ export function TaxonomyDirectory() {
   return (
     <div className="flex flex-col gap-4">
       <AdminArchetypeHeader title="Taxonomies" className="pb-0" />
+      {afterHeader}
       <p className="max-w-prose text-15 text-muted-foreground">
         Shared categories, tags and choices. Deactivate used terms to preserve existing references.
       </p>

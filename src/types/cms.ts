@@ -200,6 +200,7 @@ export interface FieldConfig {
 
 /** Optional guard for a validated hotel address resolver's asynchronous reply. */
 export interface FieldUpdateOptions {
+  resolveDomainDefault?: boolean;
   expectedValues?: Record<string, unknown>;
   validatedHotelPosition?: boolean;
 }
