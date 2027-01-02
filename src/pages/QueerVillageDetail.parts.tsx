@@ -31,6 +31,7 @@ export type VillageWithRelations = {
   city_id: string;
   country_id: string;
   description: string | null;
+  description_i18n?: Record<string, string> | null;
   history: string | null;
   image_url: string | null;
   image_metadata?: {
