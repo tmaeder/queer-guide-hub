@@ -8511,10 +8511,10 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Mamun Srizon · Unsplash · WebP rendition',
   },
   homohysteria: {
-    file: 'articles/homohysteria',
-    alt: 'Rainbow sign reading Love Is Love',
-    source: 'https://unsplash.com/photos/_FlNNNDezuw',
-    credit: 'Yoav Hornung · Unsplash · WebP rendition',
+    file: 'articles/homohysteria-c76bacaf1e',
+    alt: 'A figure in silhouette with light tracing the outline of the head and shoulders.',
+    source: 'https://unsplash.com/photos/CgqIfmD0k_Y',
+    credit: 'Haroon Niaz · Unsplash · WebP rendition',
   },
   'otter-chaser': {
     file: 'articles/otter-chaser',
@@ -13856,10 +13856,10 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Jihane Bishop · Unsplash · WebP rendition',
   },
   'breast-bondage': {
-    file: 'articles/breast-bondage',
-    alt: 'Macro detail of coarse natural fibres',
-    source: 'https://unsplash.com/photos/jDkcE6vM_e4',
-    credit: 'Anirudh · Unsplash · WebP rendition',
+    file: 'articles/breast-bondage-d2944bdb06',
+    alt: 'A close-up of a knot in pale rope.',
+    source: 'https://www.pexels.com/photo/14571937/',
+    credit: 'Suki Lee · Pexels · WebP rendition',
   },
   breeding: {
     file: 'articles/breeding',
@@ -14108,10 +14108,10 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'The Design Lady · Unsplash · WebP rendition',
   },
   kiddo: {
-    file: 'articles/kiddo',
-    alt: 'Crocheted cushions on a seat',
-    source: 'https://unsplash.com/photos/V4PW37n8_Yk',
-    credit: 'Marc Pell · Unsplash · WebP rendition',
+    file: 'articles/kiddo-87df04e3de',
+    alt: 'A heart-shaped note reading I Love You.',
+    source: 'https://www.pexels.com/photo/6795727/',
+    credit: 'Dhaya Eddine Bentaleb · Pexels · WebP rendition',
   },
   kinderfur: {
     file: 'articles/kinderfur',
@@ -14665,10 +14665,12 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'seeetz · Unsplash · WebP rendition',
   },
   'diaper-lover': {
-    file: 'articles/diaper-lover',
-    alt: 'Rolled white towels',
-    source: 'https://unsplash.com/photos/mgvb4Pga_nM',
-    credit: 'engin akyurt · Unsplash · WebP rendition',
+    file: 'articles/diaper-lover-da771a8865',
+    alt: 'An adult absorbent brief viewed through a leg opening.',
+    source: 'https://commons.wikimedia.org/wiki/File:H%C3%B6schenwindel-Inkontinenzpants.jpg',
+    credit: 'Boonekamp · CC BY-SA 4.0 · WebP rendition',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
   },
   ballbuster: {
     file: 'articles/ballbuster',
@@ -14843,10 +14845,10 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Tao Yuan · Unsplash · WebP rendition',
   },
   rimming: {
-    file: 'articles/rimming',
-    alt: 'Circular rim of a mirror',
-    source: 'https://unsplash.com/photos/VfVWAoH6KHY',
-    credit: 'Mads Schmidt Rasmussen · Unsplash · WebP rendition',
+    file: 'articles/rimming-55dc05ae7f',
+    alt: 'A red lipstick print on a white card.',
+    source: 'https://unsplash.com/photos/66tbl7pE84s',
+    credit: 'Sandra Seitamaa · Unsplash · WebP rendition',
   },
   'selective-nympho': {
     file: 'articles/selective-nympho',
@@ -14861,10 +14863,10 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Florian Berger · Unsplash · WebP rendition',
   },
   shallowing: {
-    file: 'articles/shallowing',
-    alt: 'Light rippling across shallow water',
-    source: 'https://unsplash.com/photos/Jiib1d9cHsE',
-    credit: 'Shengnan Gao · Unsplash · WebP rendition',
+    file: 'articles/shallowing-b21e88e970',
+    alt: 'An X-ray showing the pelvis and hip joints.',
+    source: 'https://unsplash.com/photos/RQuiTjveVIg',
+    credit: 'Rohit Choudhari · Unsplash · WebP rendition',
   },
   'sir-boy': {
     file: 'articles/sir-boy',
@@ -14939,10 +14941,10 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Pixabay · Pexels · WebP rendition',
   },
   'anal-pounding': {
-    file: 'articles/anal-pounding',
-    alt: 'Pair of drumsticks over a drumhead',
-    source: 'https://www.pexels.com/photo/4232249/',
-    credit: 'Caio Cardenas · Pexels · WebP rendition',
+    file: 'articles/anal-pounding-d7efaa6ddc',
+    alt: 'Pink condoms arranged in rows on blue.',
+    source: 'https://www.pexels.com/photo/6303707/',
+    credit: 'Klaus Nielsen · Pexels · WebP rendition',
   },
   fellatrix: {
     file: 'articles/fellatrix',
@@ -15200,10 +15202,12 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Ryan Berkebile · Unsplash · WebP rendition',
   },
   foreskin: {
-    file: 'articles/foreskin',
-    alt: 'Diagnostic tools mounted on a clinic wall',
-    source: 'https://unsplash.com/photos/K7Qh7RFtUuo',
-    credit: 'Brian Wangenheim · Unsplash · WebP rendition',
+    file: 'articles/foreskin-a49cce0e58',
+    alt: 'A labelled plastic anatomy model showing the prepuce and adjacent structures.',
+    source: 'https://commons.wikimedia.org/wiki/File:Male_genitalia_plastic_models.png',
+    credit: 'RWhitwam · CC BY-SA 4.0 · WebP rendition',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
   },
   gaff: {
     file: 'articles/gaff',
@@ -15354,10 +15358,10 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Max Kukurudziak · Unsplash · WebP rendition',
   },
   'group-masturbation': {
-    file: 'articles/group-masturbation',
-    alt: 'Empty chairs grouped together in dim light',
-    source: 'https://unsplash.com/photos/r-fQhUkbMsg',
-    credit: 'Spencer Liao · Unsplash · WebP rendition',
+    file: 'articles/group-masturbation-44318da60e',
+    alt: 'Hands casting shadows on a wall in a dim room.',
+    source: 'https://www.pexels.com/photo/4085394/',
+    credit: 'Raghav Modi · Pexels · WebP rendition',
   },
   'herbivore-men': {
     file: 'articles/herbivore-men',
@@ -15703,10 +15707,10 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Mikhail Nilov · Pexels · WebP rendition',
   },
   'daddy-chaser': {
-    file: 'articles/daddy-chaser',
-    alt: 'Silver fox against snowy trees',
-    source: 'https://www.pexels.com/photo/35917778/',
-    credit: 'Dominik Rheinheimer · Pexels · WebP rendition',
+    file: 'articles/daddy-chaser-ba50984f64',
+    alt: 'Cropped view of a beard and a shirt collar as a necktie is adjusted.',
+    source: 'https://unsplash.com/photos/2rGpDrsRF0Q',
+    credit: 'freestocks · Unsplash · WebP rendition',
   },
   homocurious: {
     file: 'articles/homocurious',
@@ -15854,10 +15858,10 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Nick Fewings · Unsplash · WebP rendition',
   },
   gangbang: {
-    file: 'articles/gangbang',
-    alt: 'Lounge with circular seating',
-    source: 'https://unsplash.com/photos/jEv0Hv4kZKA',
-    credit: 'Neon Wang · Unsplash · WebP rendition',
+    file: 'articles/gangbang-af0babcc41',
+    alt: 'Condom and opened packaging on red foil.',
+    source: 'https://unsplash.com/photos/aNHBgtjoUDE',
+    credit: 'charlesdeluvio · Unsplash · WebP rendition',
   },
   gaping: {
     file: 'articles/gaping',
@@ -16678,10 +16682,10 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Hưng Phạm · Unsplash · WebP rendition',
   },
   'air-tight': {
-    file: 'articles/air-tight',
-    alt: 'Three interlocking gold rings on pale fabric',
-    source: 'https://unsplash.com/photos/xYDlYgeaBrw',
-    credit: 'Deena Englard · Unsplash · WebP rendition',
+    file: 'articles/air-tight-aa0d7db248',
+    alt: 'A hand holding several individually wrapped condoms against blue.',
+    source: 'https://www.pexels.com/photo/5713040/',
+    credit: 'cottonbro studio · Pexels · WebP rendition',
   },
   'ass-play': {
     file: 'articles/ass-play',
@@ -16768,10 +16772,10 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Milad Fakurian · Unsplash · WebP rendition',
   },
   'suspended-congress': {
-    file: 'articles/suspended-congress',
-    alt: 'Handholds on a dark climbing wall',
-    source: 'https://unsplash.com/photos/VQpOgh5R68I',
-    credit: 'Markus Spiske · Unsplash · WebP rendition',
+    file: 'articles/suspended-congress-daf17afb8b',
+    alt: 'Two hands clasped together in a supporting grip.',
+    source: 'https://www.pexels.com/photo/5702459/',
+    credit: 'Tima Miroshnichenko · Pexels · WebP rendition',
   },
   clitoris: {
     file: 'articles/clitoris-810da58ac8',
