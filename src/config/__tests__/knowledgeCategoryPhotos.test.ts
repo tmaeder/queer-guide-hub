@@ -44,6 +44,57 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'impact-tools': 'd13796715b5965d6e38c8a83bf9ae28cd5e09bff0ecf89a2b1c5383e8faa2b96',
+  'nerds-geeks': '6e7b45fb9059c41e32dc1c6068c2c9930dd95007ee06de6800c59c2fe1a2228d',
+  'key-party': '5cf42b471ff83f2aad33beda6b66c93cf7069acd45ad45581b5f5fd56ee81c80',
+  fetnight: '6e5ff919d6d8f95256514bcef17601a6c1332221e0b94ab56d80e5edd5097ad1',
+  pervertables: '856aebb40bd7a50c306b0d06dc0424cd56b35fdc596e463c972e9db2848a963a',
+  'erotic-massage': 'feff39ca98391aac788c862c3411f524a9e2ce61dced3c17fcb10d70451c6923',
+  'nipple-clamps': 'cde7af4fc2f0dfd2baef2804e671da7987875091f8138dc1eb99e4a608f45246',
+  denim: '8222614d846c52f958717225da5d96175d18b475eac125050c3de1acd5c010f2',
+  camming: 'ebe01c0de3946512775aa68b053cdc093097bf54d89499912e555894980a94f9',
+  'cock-ring': 'fd14bf2820fd8b142c0c92d8509c5cda22efd4df5a7632eb1ed11b980dd81b55',
+  'dark-romance': '3232d62a509d7bb19482706a1b9336f543d984c2330830352896b6e7168ad2a7',
+  'impact-play': 'ba4a3a06b1757b205cc1fb4c6f749763fdb626c23eb4d1a840ea5c1d38134e23',
+  neotantra: '3375698138200a7e17fdea82a3f48b657a6ba5f38b93a8be4be7a6f57a2e0ded',
+  'period-sex': '2af2b367f2b8b967ab8892bad187653620c17d5a20627f6274ee0a5d6a9a804a',
+  pyrophilia: 'e039ebae58741437815fb4a70def45615ec74ee0d629d72b095b9ba43c16f476',
+  rope: 'f88003befecc767397e62218640ca7054f7c78c3d898220b1780e6e188cefb0d',
+  'sensation-play': '9f35de61135a1df0dda6a9c4484b7255e92c454423e2e60a84b5a1d53c7f7198',
+  sexting: '7b3a0613ddcba74f2bdca7d49a82d481d50b44179c6a2c0044ba849217ae6d70',
+  stocks: 'f83d04fb0e951f28e462372f7dd4581a7ae25933becde1a6f8f50993091c2dc5',
+  timophilia: '4e8f097ab863baff7a284ed65e58e7d2673f0863728f08d8bf196e444db3b768',
+  'uniform-fetish': '16b05885d5ed40299ac8c72aabb5081e6b5e6624b31df74ac46de9ba2773dffe',
+  tantra: '2c1080d6c89648f1f01d8b030de84ba1bb0007065a8e76ce0a999de14e5ae58f',
+  'medical-play': '5535b2dc524c9f6397500b1fd3d03486ae80f3dfc1a66ce35a3631e4cb2e11b2',
+  'high-heels-fetish': '5850e06a8b97184d5bafc4bc4d57f36e565d87f759c12ae5418c5c74fab0c121',
+  'wax-play': '337224f9158b5a8eb300181f2d75760f21cc5dd1aef90c9450d98e04c71efe95',
+  humbler: '8f2cffedb6f762145963879b2b79bb944a053c4432cde7fa9d103a603d44a5b0',
+  stockings: 'bad43be8f8ec4ac09901f4cefefa8115470a9587b31d19943650ae19ff55c404',
+  'temperature-play': '51abad7f6bcbb2c12aef0da541b83deebe863271a475038103ad084b9c0b15d9',
+  'glory-hole': '735207adc0b20fe550141c87527f4d00695b638916a0b15262d92020189c371e',
+  'glove-fetish': '16739edf48fe1bacca7b0c3cd638f19a47d4e3af000f810e960b1b350f225eec',
+  hojojutsu: 'ab995db0e3e4c9efd66026b7946421d1ebc9d47fabac9dd360a643234efa47e3',
+  hypnosis: '432ad71883610d380f588d7f94975bdde7daa5c779db1ce1bc58da6d165dc422',
+  mask: '1a78313dc75a8870259771d204feea5071a5df4f75dc28c8fae64957bb20c4fd',
+  'riding-crop': '769539bfa8c79c8277633127c3bb4542d00e656d0f82951c41ef023e46ec11cb',
+  'sex-swing': '143c042c85384ecd4b9be4aa1822b01b1402eb4772fe3d47066f7a8661aaeaf5',
+  straitjacket: '1cdb58c0f5034d6cf08545af90a7ca22a9e4f3d89a3d857153c9bba2a980cb99',
+  roleplay: '06713a9d66c93733a7338e4d207a68acd1067990a72264d37a23c17e0c6a555a',
+  paddle: '29ec31b6112fcb4f5ac087f58aeb49fa6382280bfac46c3d84e2ba9e01d4abf8',
+  cuffs: 'aa18e130e440c5973f7cd0fc3c4194b29ddcb88f285688a16ee996b272d6db21',
+  'corset-training': 'f9c45bfff9e0a9a58ca1b8c883489dea0f888e32fdc111aae3665b74fc528cfb',
+  bdsm: '592b9535410d5f3b9b7a16faf993119c5fa11ade1ba4d54e2fd9557127e3a0d7',
+  bondage: 'deb6261c47e91ce7f00d22551cb22c96af1d15e1bf2c2b20e3dc67a40a36b27c',
+  balloon: '7f6364c888ec8170ccb575706a6bfc8a8057cedeed1c24d4762bdb4b04f407e0',
+  'sensory-deprivation': '39ddd3138513a48a22bccfddd5d378415159204daa8358478cc1dfdfe63780cb',
+  shibari: '840a74626ea807664e5fb0f6806469cfbf89f79ef01407ce07c258a8bc48871d',
+  doraphilia: 'c6c92adfcf3b4d0ee206844b559539e4f8b5aa6e87cb590ecb1172fe50ac22b7',
+  'swimsuit-fetish': 'dd033a8ec68e7c8fcd406a59828efa2717e8d8c16c9030b731b4812d36cb0297',
+  collaring: '36ac976d1264d3d99ce8a1fc1e1393fefd33dfc60970f6ff9bc66e1ef1f8e3af',
+  tickling: '2c97bb2f769e3595bdde957d848c3014ed801fee3805d2bc0ab984275460ea6d',
+  'chastity-device': '5083b428a2f0c3b18bd221008b2b871bd58f89d588c21031c7d23bbb1b0ee14a',
+  'glasses-fetish': '9226b351ad94f8b46ec86f839cae2725f86bc5ec2586e5077c9c911b663138c8',
   'intimate-partner-violence': '0b1e52747b09ef6fa48fc32999c7ad651574746b21808c6d35af751e7a480413',
   'cis-woman': '91f2112dd13be7d0d366ac312d863d68ff4238d1f17cd1fbc23f68ad0b4be2ea',
   maverick: 'd5e7015c8f0ad742129c4cf7ee7122b7e16c52f527e0fb35fac5f531517fbc5e',
@@ -3076,7 +3127,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 2412 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 2463 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
@@ -3212,7 +3263,12 @@ describe('Knowledge article photos', () => {
   });
 
   it('keeps mismatched images off sensitive terms', () => {
-    for (const slug of ['sti-guide', 'shibari', 'harness', 'sexual-response-cycle']) {
+    expect(KNOWLEDGE_TOPIC_MEDIA.shibari).toBeUndefined();
+    expect(ARTICLE_PHOTOS.shibari).toMatchObject({
+      file: 'articles/shibari',
+      source: 'https://www.pexels.com/photo/11150618/',
+    });
+    for (const slug of ['sti-guide', 'harness', 'sexual-response-cycle']) {
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
       expect(ARTICLE_PHOTOS[slug], slug).toBeUndefined();
     }

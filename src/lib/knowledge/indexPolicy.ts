@@ -326,11 +326,11 @@ export const articleByTerm = new Map(
 );
 
 const filters = new Set(
-  `abseiling aunt conditions-disorders conference cosbied doppelkopf engaged
-evolving exploring festival guitarist hedonistic horny-net-geek-hng married
-martial-arts model monster niece not-applicable philosopher science
-separated single spider staff strawberry student tiger
-triathlon undecided villa workshop`.split(/\s+/),
+  `abseiling aunt conditions-disorders cosbied
+evolving exploring horny-net-geek-hng
+monster niece not-applicable philosopher
+separated single spider tiger
+undecided`.split(/\s+/),
 );
 const glossary = new Set(
   `69-position 88-sex-position abasiophilia abduction-play ablutophilia abrasion-play acault
