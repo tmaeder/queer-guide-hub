@@ -1208,3 +1208,32 @@ test('four exact native documentary sources cannot be replayed as fresh migratio
     assert.equal(planMigrations({...docBase,current:inv([a,...docFiles,file('99991798899999','unexpected_replay',blob)])}).reason,'held_execution_identity_present');
   }
 });
+
+test('native venue audience history remains documentary only; exact protection is sole new pending', () => {
+  const receipt = REVIEWED_DOCUMENTARY.find(r => r.version === '20270101211846');
+  assert.ok(receipt);
+  const original = file(receipt.version, 'venue_target_group_review', receipt.blob);
+  const pendingPath = 'supabase/migrations/99991798839993_accept_exact_venue_audience.sql';
+  const pendingSql = readFileSync(pendingPath);
+  const pendingBlob = createHash('sha1').update('blob ' + pendingSql.length + '\0').update(pendingSql).digest('hex');
+  const prospective = file('99991798839993', 'accept_exact_venue_audience', pendingBlob);
+  assert.match(pendingSql.toString('utf8'), /create or replace function public\.accept_exact_venue_audience_20270101\(/);
+  assert.doesNotMatch(pendingSql.toString('utf8'), /select\s+public\.accept_exact_venue_audience_20270101\(/i);
+  const rr = [...remote, row(receipt.version, 'venue_target_group_review', receipt.digest)];
+  const approved = { documentary: [receipt], priorPending: [], compatibleEdges: [] };
+  const settings = {
+    current: inv([...stable, original, prospective]),
+    remote: ledger(rr, rr.length),
+    readPendingSql: (f) => {
+      assert.equal(f.version, '99991798839993');
+      return pendingSql.toString('utf8');
+    },
+    reviewed: approved,
+  };
+  assert.deepEqual(plan(settings), { ok: true, reason: 'ordinary_or_exact_reviewed_pending', pending: ['99991798839993'] });
+  reason({ ...settings, remote: ledger([...remote, row(receipt.version, 'venue_target_group_review', '0'.repeat(32))], rr.length) }, 'documentary_receipt_missing_or_mismatch');
+  reason({ ...settings, current: inv([...stable, file(receipt.version, 'venue_target_group_review', '0'.repeat(40)), prospective]) }, 'documentary_receipt_missing_or_mismatch');
+  reason({ ...settings, remote: ledger(remote, remote.length) }, 'documentary_receipt_missing_or_mismatch');
+  reason({ ...settings, remote: ledger([...rr, row('20270101205716', 'unreviewed_unrelated')], rr.length+1) }, 'remote_only_migration');
+});
+
