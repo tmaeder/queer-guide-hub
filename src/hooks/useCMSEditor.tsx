@@ -253,8 +253,17 @@ export function useCMSEditor({
             ? hotelLocationPatch(prev.data, fields, options?.validatedHotelPosition)
             : fields;
         const newData = { ...prev.data, ...patch };
+        // The short-link domain arrives asynchronously. Resolve the initial
+        // placeholder without clearing edits made while the request was in flight.
+        const originalData =
+          contentType === 'redirects' &&
+          !prev.itemId &&
+          options?.resolveDomainDefault &&
+          prev.originalData.domain_id === prev.data.domain_id
+            ? { ...prev.originalData, domain_id: patch.domain_id }
+            : prev.originalData;
         for (const [name, value] of Object.entries(patch)) {
-          if (JSON.stringify(value) === JSON.stringify(prev.originalData[name])) {
+          if (JSON.stringify(value) === JSON.stringify(originalData[name])) {
             dirtyFieldsRef.current.delete(name);
           } else {
             dirtyFieldsRef.current.add(name);
@@ -263,6 +272,7 @@ export function useCMSEditor({
         return {
           ...prev,
           data: newData,
+          originalData,
           isDirty: dirtyFieldsRef.current.size > 0,
         };
       });

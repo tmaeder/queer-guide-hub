@@ -1,6 +1,7 @@
 import {
   Building2,
   Flower2,
+  Footprints,
   Landmark,
   MapPin,
   Mountain,
@@ -24,6 +25,8 @@ export function LandmarkKindIcon({ kind, className }: { kind: string; className?
       return <Building2 className={className} aria-hidden />;
     case 'viewpoint':
       return <Mountain className={className} aria-hidden />;
+    case 'stolperstein':
+      return <Footprints className={className} aria-hidden />;
     default:
       return <MapPin className={className} aria-hidden />;
   }

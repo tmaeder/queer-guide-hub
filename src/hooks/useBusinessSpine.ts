@@ -246,59 +246,9 @@ export function usePromoteToOrg() {
   });
 }
 
-export interface OrgLinkSuggestion {
-  id: string;
-  entity_type: OrgEntityType;
-  entity_id: string;
-  organization_id: string | null;
-  confidence: number;
-  reason: string;
-  payload: {
-    entity?: { name?: string; website?: string };
-    org?: { id?: string; name?: string } | null;
-  };
-  created_at: string;
-}
-
-export interface OrgSpineDrift {
-  hotels_unlinked: number;
-  merchants_unlinked: number;
-  partners_unlinked: number;
-  brands_owned_unlinked: number;
-  venues_unlinked_quality: number;
-  suggestions_open: number;
-  organizations_total: number;
-}
-
-export function useOrgSpineDrift() {
-  return useQuery({
-    queryKey: ['org-spine-drift'],
-    staleTime: 60_000,
-    queryFn: async (): Promise<OrgSpineDrift | null> => {
-      const { data, error } = await untypedRpc<OrgSpineDrift>('org_spine_drift_counts');
-      if (error) throw new Error(error.message);
-      return data;
-    },
-  });
-}
-
 export type QualityFindingState =
   'pass' | 'fail' | 'pending' | 'not_applicable' | 'source_unavailable';
 export type BusinessBrandEntityType = 'organization' | 'marketplace_brand';
-
-export interface BusinessBrandQualityFinding {
-  id: number;
-  entity_type: BusinessBrandEntityType;
-  entity_id: string;
-  entity_name: string;
-  dimension: string;
-  state: QualityFindingState;
-  reason_code: string;
-  evidence: Record<string, unknown>;
-  checked_at: string;
-  waived_at: string | null;
-  waiver_note: string | null;
-}
 
 export interface BusinessBrandQualityStats {
   latest: {
@@ -325,11 +275,4 @@ export interface BusinessBrandQualityStats {
     state: QualityFindingState;
     n: number;
   }>;
-}
-
-export interface BusinessBrandQualityFilters {
-  entityType?: BusinessBrandEntityType;
-  state?: Extract<QualityFindingState, 'fail' | 'pending'>;
-  dimension?: string;
-  resolution?: 'open' | 'waived';
 }

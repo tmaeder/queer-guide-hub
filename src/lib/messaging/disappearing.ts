@@ -1,7 +1,5 @@
 /** Disappearing-message timers. Must match the CHECK on conversations.message_ttl_seconds. */
 export const MESSAGE_TTL_OPTIONS = [86400, 604800, 7776000] as const;
-export type MessageTtl = (typeof MESSAGE_TTL_OPTIONS)[number];
-
 export const ttlLabelKey = (seconds: number | null | undefined) =>
   seconds === 86400
     ? { key: 'chat.disappearing.day', defaultValue: '24 hours' }

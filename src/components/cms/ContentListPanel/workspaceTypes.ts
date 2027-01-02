@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { createContext, type ReactNode } from 'react';
 import type { ContentTypeConfig } from '@/types/cms';
 export interface WorkspaceAction {
   label: string;
@@ -23,3 +23,11 @@ export interface WorkspaceListOptions {
   refreshKey?: number;
   selectionTools?: (rows: Record<string, unknown>[], refresh: () => void) => ReactNode;
 }
+
+// Only the visible list contributes to the workspace header. The directory
+// stays mounted in the background to preserve its filters and selection.
+export const WorkspaceHeaderContext = createContext<{
+  activeId: string;
+  count: HTMLSpanElement | null;
+  actions: HTMLDivElement | null;
+} | null>(null);

@@ -20,7 +20,6 @@ vi.mock('@/hooks/usePersonalities', () => ({
     fetchPersonalities: vi.fn(),
   }),
   useProfessionFacets: () => ({ facets: [], loading: false }),
-  useFeaturedPersonalities: () => ({ personalities: [], loading: false }),
   useEditorialPersonalities: () => ({ personalities: [], loading: false }),
 }));
 vi.mock('@/components/personalities/EditorialEntries', () => ({ EditorialEntries: () => null }));

@@ -88,15 +88,6 @@ export interface KinkCompareSummary {
   excluded_count: number;
 }
 
-export interface KinkShareLink {
-  id: string;
-  code: string;
-  expires_at: string | null;
-  revoked_at: string | null;
-  view_count: number;
-  created_at: string;
-}
-
 /** Sides a rating can take for a given axis. */
 export const AXIS_SIDES: Record<KinkAxis, KinkSide[]> = {
   general: ['general'],

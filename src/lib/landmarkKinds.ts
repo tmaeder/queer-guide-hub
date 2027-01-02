@@ -8,10 +8,9 @@ export const LANDMARK_KINDS = [
   'building',
   'viewpoint',
   'landmark',
+  'stolperstein',
   'other',
 ] as const;
-
-export type LandmarkKind = (typeof LANDMARK_KINDS)[number];
 
 export function landmarkKindLabel(kind: string, t: TFunction): string {
   switch (kind) {
@@ -29,6 +28,8 @@ export function landmarkKindLabel(kind: string, t: TFunction): string {
       return t('geo.landmarkKind.viewpoint', 'Viewpoint');
     case 'landmark':
       return t('geo.landmarkKind.landmark', 'Landmark');
+    case 'stolperstein':
+      return t('geo.landmarkKind.stolperstein', 'Stolperstein');
     default:
       return t('geo.landmarkKind.other', 'Place');
   }
