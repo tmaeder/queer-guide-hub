@@ -1196,8 +1196,8 @@ test('release only the four intact main migrations, in version order', () => {
   }
 });
 
-test('four exact native documentary sources cannot be replayed as fresh migration blobs', () => {
-  const ids = ['20270101205716','20270101211846','99991798820515','99991798820516'];
+test('exact native documentary sources cannot be replayed as fresh migration blobs', () => {
+  const ids = ['20270101205716', '20270101211846', '99991798820515', '99991798820516', '99991798876498'];
   for (const version of ids) {
     const r = REVIEWED_DOCUMENTARY.find(x => x.version === version);
     assert.ok(r);
