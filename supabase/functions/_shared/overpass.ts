@@ -141,3 +141,14 @@ export function pickMatchingElement(
   if (named.length > 1) return { reason: 'ambiguous' }
   return { reason: 'no_match' }
 }
+
+/** Query A from docs/architecture/open-data-integration.md §3.2, radius in metres. */
+export function buildAroundQuery(lat: number, lon: number, radiusM: number, timeoutS = 60): string {
+  return `[out:json][timeout:${timeoutS}];
+(
+  nwr(around:${radiusM},${lat},${lon})["amenity"];
+  nwr(around:${radiusM},${lat},${lon})["tourism"];
+  nwr(around:${radiusM},${lat},${lon})["leisure"];
+);
+out tags center;`
+}
