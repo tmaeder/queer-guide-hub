@@ -39,6 +39,10 @@ export default function ClaimInvitation() {
     'Open this link with the account that requested it',
   );
 
+  const wrongRecipient = action.error?.message.includes(
+    'Sign in with the verified email that received this invitation',
+  );
+
   // Outreach emails tell people to click "This isn't mine"; they can do so even after the
   // link expired (the server allows declining an expired outreach invitation).
   const outreach = invitation?.origin === 'outreach';
@@ -127,11 +131,17 @@ export default function ClaimInvitation() {
     body = (
       <>
         <p>
-          {t(
-            'claimInvitation.intro',
-            'Welcome! We sent this link to {{email}}, the address on this listing. Take it over to add photos, keep opening hours and contact details current, and tell visitors what makes your place welcoming. It is free.',
-            { email: invitation.masked_email ?? '' },
-          )}
+          {invitation.private_invitation
+            ? t(
+                'claimInvitation.privateIntro',
+                'Sign in or create an account with {{email}} and verify your email to accept this invitation. Your address will stay off the public listing.',
+                { email: invitation.masked_email ?? '' },
+              )
+            : t(
+                'claimInvitation.intro',
+                'Welcome! We sent this link to {{email}}, the address on this listing. Take it over to add photos, keep opening hours and contact details current, and tell visitors what makes your place welcoming. It is free.',
+                { email: invitation.masked_email ?? '' },
+              )}
         </p>
         {invitation.requires_requester && (
           <p className="text-13 text-muted-foreground">
@@ -151,7 +161,7 @@ export default function ClaimInvitation() {
               : action.error.message}
           </p>
         )}
-        {wrongAccount && (
+        {(wrongAccount || wrongRecipient) && (
           <Button variant="outline" className="self-start" onClick={() => void signOut()}>
             {t('claimInvitation.signOut', 'Sign out')}
           </Button>

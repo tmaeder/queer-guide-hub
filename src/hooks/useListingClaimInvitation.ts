@@ -10,6 +10,7 @@ export interface ListingClaimInvitation {
   listing_slug?: string | null;
   masked_email?: string | null;
   requires_requester?: boolean;
+  private_invitation?: boolean;
 }
 
 export function useListingClaimInvitation(token: string | undefined) {

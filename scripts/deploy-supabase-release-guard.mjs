@@ -30,6 +30,10 @@ const HOLD_VERSIONS = new Set([
   '99991798716184',
 ]);
 const HOLD_BLOBS = new Set([
+  '5a1ca919232bb48156b8dc24a48be74a6a7e3b27', // pace_cms_quality
+  '16f1f11251d46d88cd53413dffe18640b5c7dbf8', // exclude_confirmed_nonvenue_archives
+  'f4a5dcc9fd70db0562f912e6a9d967ce0e6f0fd0', // reject_rounded_unverified_venue_pins
+  'a61a76e28cd561ab027693c47e813db8b10d1f84', // keep_verified_embedded_us_zip
   'db8cabd385dd7c68ddb86a7183e8159e1be181d6',
   '55617a2a04ede6040841bfcba75238931bff6757',
   '46ed2cf3c113c7c05d3a2f0c2a1924f05f87620e', // lgbtq_archives_round3
@@ -704,6 +708,30 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     path: 'supabase/migrations/20270101215048_lgbtq_archives_round3.sql',
     blob: '46ed2cf3c113c7c05d3a2f0c2a1924f05f87620e',
     digest: 'c4256810c62e0d3d9c149154b982448f',
+  },
+  {
+    version: '20270102072325',
+    path: 'supabase/migrations/20270102072325_keep_verified_embedded_us_zip.sql',
+    blob: 'a61a76e28cd561ab027693c47e813db8b10d1f84',
+    digest: 'e27efd39071b2f3d7eea678d2b40a62c',
+  },
+  {
+    version: '20270102073200',
+    path: 'supabase/migrations/20270102073200_reject_rounded_unverified_venue_pins.sql',
+    blob: 'f4a5dcc9fd70db0562f912e6a9d967ce0e6f0fd0',
+    digest: '4af5f812b6c8117722cb7d36220b16ec',
+  },
+  {
+    version: '20270102075037',
+    path: 'supabase/migrations/20270102075037_exclude_confirmed_nonvenue_archives.sql',
+    blob: '16f1f11251d46d88cd53413dffe18640b5c7dbf8',
+    digest: 'e2e56ad4dbaf6fe5217ab42e63e5c9bc',
+  },
+  {
+    version: '99991798873296',
+    path: 'supabase/migrations/99991798873296_pace_cms_quality.sql',
+    blob: '5a1ca919232bb48156b8dc24a48be74a6a7e3b27',
+    digest: '92ef33deac0435faeae55ee2a606b736',
   },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept
