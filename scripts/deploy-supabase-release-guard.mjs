@@ -739,6 +739,29 @@ export const REVIEWED = Object.freeze({
       scope: 'approved_prior_ordinary_no_schedule',
     },
   ]),
+  // Merged migrations that never ran and fell below the applied ceiling while
+  // their pull request waited. Each entry allows one move to one later version
+  // with byte-identical SQL, and only while neither version has been applied.
+  reorders: Object.freeze([
+    {
+      from: '99991798739212',
+      to: '99991798824885',
+      name: 'berlin_motzstrasse_google_comparison',
+      blob: '7d82c8450bbaf8752079381d50ed72a0bcf50dad',
+    },
+    {
+      from: '99991798811590',
+      to: '99991798825792',
+      name: 'location_stamps_observe',
+      blob: 'f91903bad9af13fbe168bf3908956dc54a78331f',
+    },
+    {
+      from: '99991798823009',
+      to: '99991798825793',
+      name: 'body_profile_sizes_owner_only',
+      blob: '1070a877d925d386b3a131bab2d84076c6672ceb',
+    },
+  ]),
   compatibleEdges: Object.freeze([]),
 });
 const SHA256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -828,6 +851,18 @@ export function planMigrations({
   // Mandatory reviewed historical package: both source and exact native
   // receipt must exist and match, even if it is already on the base.
   if (!Array.isArray(reviewed.documentary)) return bad('documentary_inventory_unknown');
+  const approvedReorder = (old, next) =>
+    Array.isArray(reviewed.reorders) &&
+    reviewed.reorders.some(
+      (r) =>
+        r.from === old.version &&
+        r.to === next?.version &&
+        r.to > r.from &&
+        [old, next].every((f) => f.blob === r.blob && f.name === r.name) &&
+        !current.has(r.from) &&
+        !remote.has(r.from) &&
+        !remote.has(r.to),
+    );
   const docSeen = new Set();
   for (const receipt of reviewed.documentary) {
     if (
@@ -866,6 +901,7 @@ export function planMigrations({
         (replacement.originalBlob ?? replacement.blob) === f.blob &&
         current.get(replacement.version)?.name === f.name
       ) continue;
+      if ([...current.values()].some((moved) => approvedReorder(f, moved))) continue;
       return bad('base_migration_identity_changed');
     }
   }
@@ -888,7 +924,12 @@ export function planMigrations({
     // Prevent same source at a different execution identity, even when Git
     // reports delete/add instead of a rename.
     for (const prior of [previous, successful]) {
-      if ([...prior.values()].some((old) => old.version !== f.version && old.blob === f.blob))
+      if (
+        [...prior.values()].some(
+          (old) =>
+            old.version !== f.version && old.blob === f.blob && !approvedReorder(old, f),
+        )
+      )
         return bad('moved_execution_identity');
     }
     let sql;
