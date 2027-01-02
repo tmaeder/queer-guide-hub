@@ -86,7 +86,11 @@ export function useAdminFeedbackController() {
             update({ tab: 'stories', story: storyId });
           },
           onError: (e: Error) =>
-            mutations.toast({ title: 'Create story failed', description: e.message, variant: 'destructive' }),
+            mutations.toast({
+              title: 'Create story failed',
+              description: e.message,
+              variant: 'destructive',
+            }),
         },
       );
     },
@@ -105,7 +109,11 @@ export function useAdminFeedbackController() {
             selection.clearSelection();
           },
           onError: (e: Error) =>
-            mutations.toast({ title: 'Add to story failed', description: e.message, variant: 'destructive' }),
+            mutations.toast({
+              title: 'Add to story failed',
+              description: e.message,
+              variant: 'destructive',
+            }),
         },
       );
     },
@@ -241,5 +249,3 @@ export function useAdminFeedbackController() {
     handleAddSelectionToStory,
   };
 }
-
-export type AdminFeedbackController = ReturnType<typeof useAdminFeedbackController>;

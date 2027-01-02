@@ -8,16 +8,6 @@ export interface RedirectConversion {
   amount: string | number | null;
   currency: string | null;
 }
-export interface JourneyEvent {
-  id: string;
-  kind: 'click' | 'lead' | 'sale';
-  occurred_at: string;
-  source: string | null;
-  event_name: string;
-  amount: string | number | null;
-  currency: string | null;
-  click_id: string;
-}
 export function amountMicros(amount: string | number): bigint {
   const text = typeof amount === 'number' ? amount.toFixed(6) : amount;
   if (!/^\d+(?:\.\d{1,6})?$/.test(text)) throw new Error('Invalid recorded revenue amount');

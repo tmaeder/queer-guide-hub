@@ -142,10 +142,6 @@ for (const t of CONTENT_TYPES) {
   for (const a of t.aliasTypes) BY_ALIAS.set(a, t);
 }
 
-export function getContentType(id: string): ContentType | undefined {
-  return BY_ID.get(id);
-}
-
 /** Resolve a hit's `result.type` (which may be plural, singular, or legacy) to a canonical id. */
 export function resolveType(rawType: string | undefined | null): string | null {
   if (!rawType) return null;

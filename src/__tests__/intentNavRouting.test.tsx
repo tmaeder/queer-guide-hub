@@ -40,10 +40,6 @@ vi.mock('@/components/security/AdminRouteGuard', () => ({
   AdminRouteGuard: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
-vi.mock('@/components/motion', () => ({
-  MotionPage: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-}));
-
 vi.mock('@/pages/intent/GoingOut', () => ({ default: () => <div>GOING_OUT_SENTINEL</div> }));
 vi.mock('@/pages/intent/Rights', () => ({ default: () => <div>RIGHTS_SENTINEL</div> }));
 vi.mock('@/pages/rights/RightsSources', () => ({

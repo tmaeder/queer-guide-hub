@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Technical debt cleanup (2027-01-01)
+- Remove 16 unused modules, 11 unused hooks and about 50 unused components, constants and types, with their tests. Fix the test that stopped the unused-code check from seeing anything in `src/`.
+- Pin two mobile animation libraries to the last versions the Android release build passed with.
+- Full list and open questions: `docs/audits/2027-01-01-tech-debt-sweep.md`.
+
 ### Batch geocoding
 - Fill missing locations from verified, licensed Overture address points with source attribution, dry-run reports, safety checks and scheduled queue processing.
 - Prioritize approved venues, then upcoming events; preserve existing coordinates and hold ambiguous matches for review.
