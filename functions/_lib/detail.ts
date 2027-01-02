@@ -28,7 +28,7 @@ import {
   type GlossaryLinkTerm,
 } from '../../src/lib/glossaryLinks';
 import { getGlossaryVocabulary } from './glossaryVocabulary';
-import { SITE_ORIGIN, DEFAULT_OG_IMAGE, type RouteMeta } from './routeMeta';
+import { SITE_ORIGIN, DEFAULT_OG_IMAGE, localizedUrl, type RouteMeta } from './routeMeta';
 import {
   eventState,
   eventStateLabel,
@@ -2319,12 +2319,13 @@ async function villageDetail(
   env: Env,
   slug: string,
   pathname: string,
+  locale?: string | null,
 ): Promise<DetailResult | null> {
   // duplicate_of_id=is.null — see the identical comment in venueDetail.
   const rows = await fetchRows(
     env,
     'queer_villages',
-    'id,name,slug,description,history,latitude,longitude,images,image_url,notable_landmarks,website,updated_at,seo_indexable,cities(name,slug,seo_indexable,duplicate_of_id,shell_status)',
+    'id,name,slug,description,description_i18n,history,latitude,longitude,images,image_url,notable_landmarks,website,updated_at,seo_indexable,cities(name,slug,seo_indexable,duplicate_of_id,shell_status)',
     `slug=eq.${encodeURIComponent(slug)}&duplicate_of_id=is.null`,
     1,
   );
@@ -2332,7 +2333,8 @@ async function villageDetail(
   if (!row) return null;
 
   const name = stringField(row, 'name') ?? slug;
-  const description = stringField(row, 'description') ?? '';
+  const translation = descriptionTranslation(row, locale);
+  const description = translation.text ?? stringField(row, 'description') ?? '';
   const history = stringField(row, 'history') ?? '';
   const landmarks = arrayField(row, 'notable_landmarks') ?? [];
   const image =
@@ -2395,7 +2397,7 @@ async function villageDetail(
     '@type': 'TouristDestination',
     name,
     description: descriptionSummary(description) || undefined,
-    url: `${SITE_ORIGIN}${pathname}`,
+    url: translation.text && locale ? localizedUrl(locale, pathname) : `${SITE_ORIGIN}${pathname}`,
     image,
     geo:
       numField(row, 'latitude') !== undefined && numField(row, 'longitude') !== undefined
@@ -2420,6 +2422,7 @@ async function villageDetail(
     body,
     jsonLd: renderLd(prune(placeLd)),
     indexable: row.seo_indexable !== false,
+    translatedLocales: translation.locales,
     preloads: heroPreload ? [heroPreload] : undefined,
   };
 }
@@ -4042,7 +4045,7 @@ export async function resolveDetailRoute(
     if (kindRaw === 'city') return await cityDetail(env, slug, pathname, locale);
     if (kindRaw === 'country') return await countryDetail(env, slug, pathname, locale);
     if (kindRaw.startsWith('hotel')) return await hotelDetail(env, slug, pathname);
-    if (kindRaw.startsWith('village')) return await villageDetail(env, slug, pathname);
+    if (kindRaw.startsWith('village')) return await villageDetail(env, slug, pathname, locale);
     if (kindRaw === 'place') return await placeDetail(env, slug, pathname);
     if (kindRaw.startsWith('tag')) return await tagDetail(env, slug, pathname);
     if (kindRaw === 'history') return await milestoneDetail(env, slug, pathname);
