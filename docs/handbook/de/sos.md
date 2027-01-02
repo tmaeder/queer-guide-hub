@@ -18,6 +18,16 @@ Mit SOS alarmiert ein Mitglied die eigenen Freund*innen auf Queer Guide und teil
 
 Das nächste SOS ist nach 5 Minuten möglich. Diese Sperre setzt der Server durch. Mit **SOS üben** über der Liste der SOS-Kontakte können Mitglieder den Ablauf ausprobieren. Dabei wird nichts verschickt, und die 5 Minuten beginnen nicht.
 
+## So endet ein SOS
+
+1. Ist die Person in Sicherheit, tippt sie auf der Seite ihres SOS auf **Mir geht es gut**. Alle Alarmierten bekommen Bescheid und werden gebeten, mit ihr zu sprechen. Das SOS bleibt offen.
+2. Wer sich kümmert, tippt auf **Ich melde mich**. Die anderen sehen dann den Namen dieser Person.
+3. Nach dem Gespräch tippt sie auf **Ich habe gesprochen** und wählt **Alles gut** oder **Braucht noch Hilfe**.
+4. Bei **Alles gut** ist das SOS beendet, alle bekommen Entwarnung, und der Standort wird gelöscht. Bei **Braucht noch Hilfe** bleibt das SOS offen, und die anderen werden noch einmal benachrichtigt.
+5. Bestätigt etwa 15 Minuten lang niemand ein Gespräch, werden alle einmal erinnert.
+
+Die Person, die das SOS gesendet hat, kann es nicht allein beenden. So kann niemand sie dazu zwingen. Ob wirklich gesprochen wurde, kann die App nicht prüfen. Nach 7 Tagen sind keine Antworten mehr möglich.
+
 ## Wer ein SOS bekommt
 
 Mitglieder legen das im Profil-Menü unter **SOS-Kontakte** fest. Dort hat jede befreundete Person einen Schalter. Dieselbe Liste gibt es unter Hub → Freunde → SOS-Kontakte und unter Einstellungen → Anmeldung & Sicherheit. Wer alarmiert wird, steht in der Rückfrage vor dem Senden.
@@ -37,7 +47,9 @@ Mitglieder legen das im Profil-Menü unter **SOS-Kontakte** fest. Dort hat jede 
 
 | Information | Wer sie sieht | Wie lange |
 | --- | --- | --- |
-| Standort | sendende Person und Empfänger*innen, solange sie befreundet sind | stündlich geplante Löschung nach 7 Tagen; Verzögerungen überwachen |
+| Standort | sendende Person und Empfänger*innen, solange sie befreundet sind | bis zur Entwarnung, sonst stündlich geplante Löschung nach 7 Tagen; Verzögerungen überwachen |
+| Alle alarmierten Personen | nur die sendende Person | bleibt |
+| Wer sich meldet und wer das Gespräch bestätigt hat | sendende Person und Empfänger*innen | bleibt |
 | Dass, wann und von wem ein SOS gesendet wurde | sendende Person und Empfänger*innen | bleibt |
 | Push-Nachricht auf dem Sperrbildschirm | alle, die das Handy sehen | nur „Dringende Nachricht“, ohne Namen oder Standort |
 
@@ -62,10 +74,13 @@ Geht zusammen diese Punkte durch:
 5. Sind Push-Benachrichtigungen auf ihrem Gerät eingeschaltet? Auf dem iPhone muss die Web-App dafür zum Home-Bildschirm hinzugefügt sein.
 
 **„Ich sehe keinen Standort“**
-Entweder wurde er nicht geteilt, oder er ist nach 7 Tagen gelöscht worden. Die Seite zeigt, was zutrifft. Ein gelöschter Standort lässt sich in der App nicht zurückholen.
+Entweder wurde er nicht geteilt, oder er ist mit der Entwarnung oder nach 7 Tagen gelöscht worden. Die Seite zeigt, was zutrifft. Ein gelöschter Standort lässt sich in der App nicht zurückholen.
 
 **„Dieses SOS ist für dich nicht verfügbar“**
 Das SOS ging nicht an dieses Konto, oder die Freundschaft besteht nicht mehr. Sag nicht, welcher Fall es ist: Das ginge nur die sendende Person etwas an.
+
+**„Ich will mein SOS zurückziehen“**
+Ein gesendetes SOS lässt sich nicht löschen. Die Person tippt auf **Mir geht es gut** und spricht danach kurz mit einer der alarmierten Personen. Diese bestätigt das Gespräch und beendet damit das SOS. Ihr SOS findet sie im Postfach.
 
 **„Jemand missbraucht SOS“**
 Rate dazu, die Person zu blockieren. Danach kommt von ihr kein SOS mehr an. Reicht das nicht, prüfe das Konto unter **System → Trust & safety** (`/admin/trust`, nur Admins).
@@ -80,7 +95,9 @@ Die Person muss selbst darum bitten, ausgeschaltet zu werden. Alternativ kann si
 - Pausiere sie nicht. `/sos` verspricht Mitgliedern die Löschung nach 7 Tagen.
 - Steht sie auf „Paused“ oder „Needs attention“, behebe das noch am selben Tag. Sonst bleiben Standorte länger gespeichert als versprochen.
 
-**Push-Nachrichten.** Der Server versucht den Versand bis zu dreimal. Ist ein SOS älter als eine Stunde, wird keine Push-Nachricht mehr gesendet. Der Eintrag im Postfach bleibt davon unberührt.
+**Erinnerung nach 15 Minuten.** Die Automation **Sends reminders to members** (Suche nach „sos“) läuft alle 5 Minuten und erinnert pro SOS höchstens einmal. Auch sie ist auf `/sos` versprochen: Pausiere sie nicht.
+
+**Push-Nachrichten.** Der Server versucht den Versand bis zu dreimal. Ist ein SOS älter als eine Stunde, wird dafür keine Push-Nachricht mehr gesendet. Wer das SOS gesendet hat, bekommt dazu nie eine Push-Nachricht, nur den Eintrag im Postfach: Das Handy könnte in fremden Händen sein. Der Eintrag im Postfach bleibt davon unberührt.
 
 ## Bekannte Lücken
 

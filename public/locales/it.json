@@ -4728,7 +4728,12 @@
       "withLocation": "Ha inviato un SOS con la posizione. Aprilo ora.",
       "noLocation": "Ha inviato un SOS. Aprilo ora.",
       "chosen": "{{name}} ti ha scelto come contatto SOS",
-      "chosenBody": "Leggi cosa significa e come restare raggiungibile."
+      "chosenBody": "Leggi cosa significa e come restare raggiungibile.",
+      "stillNeeds": "{{name}} ha ancora bisogno di aiuto",
+      "nobodyYet": "Nessuno ha ancora parlato con {{name}}",
+      "nobodyBody": "L’SOS è ancora aperto. Mettiti in contatto, per favore.",
+      "staysOpen": "Il tuo SOS resta aperto",
+      "askedAgain": "{{contact}} ha chiesto di nuovo aiuto agli altri"
     },
     "alert": {
       "pageTitle": "Messaggio urgente",
@@ -4764,7 +4769,9 @@
       "sendTitle": "Invia",
       "send": "Apri il menu Hub, tocca «SOS» in alto e conferma.",
       "thenTitle": "Cosa succede",
-      "then": "I tuoi contatti ricevono subito un messaggio, con la tua posizione se il dispositivo la condivide."
+      "then": "I tuoi contatti ricevono subito un messaggio, con la tua posizione se il dispositivo la condivide.",
+      "endTitle": "Termina",
+      "end": "Quando sei al sicuro, tocca «Sto bene». L’SOS finisce quando qualcuno ha parlato con te."
     },
     "practice": {
       "button": "Prova l’SOS",
@@ -4780,6 +4787,49 @@
       "locationHint": "Con un vero SOS, il dispositivo può chiederti la posizione. Consentila, così i tuoi contatti possono trovarti.",
       "again": "Prova di nuovo",
       "finish": "Fatto"
+    },
+    "status": {
+      "failed": "Non ha funzionato. Riprova.",
+      "loadFailed": "Impossibile caricare cosa è successo da allora.",
+      "openMine": "Vedi il tuo SOS aperto",
+      "someone": "Qualcuno",
+      "outcome": "Com’è finita",
+      "good": "Tutto bene",
+      "sent": "SOS inviato",
+      "now": "Cosa sta succedendo",
+      "since": "dalle {{time}}",
+      "answer": "Rispondi al telefono, per favore.",
+      "youOk": "Hai segnalato: sto bene",
+      "talkOpen": "Ancora aperto: la conversazione",
+      "endsWhen": "L’SOS finisce appena qualcuno ha parlato con te.",
+      "iAmOk": "Sto bene",
+      "iAmOkHint": "Poi qualcuno parlerà brevemente con te. Solo allora l’SOS finisce.",
+      "speakTitle": "Parlatevi un momento, per favore",
+      "who": "Chi si mette in contatto?",
+      "nobody": "Ancora nessuno.",
+      "takeHint": "Le altre persone avvisate vedranno il tuo nome.",
+      "call": "Meglio chiamare. Un messaggio può scriverlo anche qualcun altro.",
+      "goodHint": "Termina l’SOS. Tutti sapranno che vi siete parlati e la posizione viene eliminata.",
+      "help": "Ha ancora bisogno di aiuto",
+      "helpHint": "L’SOS resta aperto. Tutti vengono avvisati di nuovo.",
+      "endedMine": "Il tuo SOS è terminato",
+      "locationGone": "Eliminata alla fine dell’SOS.",
+      "spokeBy": "{{contact}} ha parlato con {{name}}",
+      "spokeYou": "{{contact}} ha parlato con te",
+      "spokeMe": "Hai parlato con {{name}}",
+      "contactYou": "{{contact}} si sta mettendo in contatto con te",
+      "speakBody": "L’SOS resta aperto finché qualcuno non ha parlato con {{name}}.",
+      "youTake": "Ti stai mettendo in contatto con {{name}}",
+      "theyTake": "{{contact}} si sta mettendo in contatto con {{name}}",
+      "take": "Mi metto in contatto con {{name}}",
+      "spoke": "Ho parlato con {{name}}",
+      "howIs": "Come sta {{name}}?",
+      "onlyIf": "Conferma solo se hai davvero parlato con {{name}}.",
+      "clear": "Cessato allarme per {{name}}",
+      "saysOk": "{{name}} segnala: sto bene",
+      "alerted_one": "{{count}} persona avvisata",
+      "alerted_many": "{{count}} persone avvisate",
+      "alerted_other": "{{count}} persone avvisate"
     }
   },
   "home": {
@@ -7460,6 +7510,7 @@
       "avatarTitle": "Avatar e immagine del profilo",
       "vibeTitle": "Il tuo vibe e cosa cerchi qui",
       "descriptions": {
+        "sos": "Chi riceve un messaggio quando invii un SOS.",
         "dating": "Scegli chi vuoi incontrare. I tuoi dettagli intimi facoltativi sono visibili solo agli adulti che hanno aderito.",
         "body": "Corporatura, altezza, peso e taglie dei vestiti. Corporatura, altezza e peso sono privati, a meno che tu non li mostri sul profilo. Le taglie non vi appaiono mai; il negozio le usa per filtrare gli articoli."
       }

@@ -6,6 +6,7 @@ import { PageContainer } from '@/components/layout/PageContainer';
 import { EntityMap } from '@/components/map/EntityMap';
 import { StartConversationButton } from '@/components/messaging/StartConversationButton';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
+import { SosStatusCard } from '@/components/safety/SosStatusCard';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/EmptyState';
@@ -13,8 +14,9 @@ import { useAuth } from '@/hooks/useAuth';
 import { useGeoCountry } from '@/hooks/useGeoCountry';
 import { useMeta } from '@/hooks/useMeta';
 import { useSosAlert, type SosAlert } from '@/hooks/useSosAlert';
+import { useSosStatus } from '@/hooks/useSosStatus';
 
-function AlertBody({ alert }: { alert: SosAlert }) {
+function AlertBody({ alert, sos }: { alert: SosAlert; sos: ReturnType<typeof useSosStatus> }) {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const mine = alert.sender_id === user?.id;
@@ -23,22 +25,52 @@ function AlertBody({ alert }: { alert: SosAlert }) {
     dateStyle: 'full',
     timeStyle: 'short',
   });
+  const { status } = sos;
+  const ended = !!status?.resolved_at;
   const { lat, lng } = alert;
+
+  let heading = mine
+    ? t('sos.alert.mine', 'Your SOS')
+    : t('sos.alert.needsHelp', { name, defaultValue: '{{name}} needs help' });
+  if (ended)
+    heading = mine
+      ? t('sos.status.endedMine', 'Your SOS has ended')
+      : t('sos.status.clear', { name, defaultValue: 'All clear for {{name}}' });
+  else if (!mine && status?.ok_at)
+    heading = t('sos.status.saysOk', { name, defaultValue: '{{name}} says: I am okay' });
+
+  let noLocation = t('sos.alert.noLocation', 'No location was shared with this SOS.');
+  if (ended && (lat != null || alert.location_deleted_at))
+    noLocation = t('sos.status.locationGone', 'Deleted with the all clear.');
+  else if (alert.location_deleted_at)
+    noLocation = t('sos.alert.locationDeleted', 'The location was deleted after 7 days.');
 
   return (
     <>
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-display leading-none">
-          {mine
-            ? t('sos.alert.mine', 'Your SOS')
-            : t('sos.alert.needsHelp', { name, defaultValue: '{{name}} needs help' })}
-        </h1>
+        <h1 className="font-display text-display leading-none">{heading}</h1>
         <p className="text-body-lg">
           <time dateTime={alert.created_at}>
             {t('sos.alert.sentAt', { time: sentAt, defaultValue: 'Sent {{time}}' })}
           </time>
         </p>
       </header>
+      {status && (
+        <SosStatusCard
+          status={status}
+          sentAt={alert.created_at}
+          name={name}
+          mine={mine}
+          saving={sos.saving}
+          send={sos.send}
+        />
+      )}
+      {sos.isError && !status && (
+        <ErrorState
+          title={t('sos.status.loadFailed', 'Could not load what has happened since.')}
+          onRetry={() => void sos.refetch()}
+        />
+      )}
       {!mine && (
         <div className="flex flex-wrap gap-2">
           <StartConversationButton userId={alert.sender_id} userName={name} />
@@ -53,12 +85,8 @@ function AlertBody({ alert }: { alert: SosAlert }) {
         <h2 id="sos-location" className="text-headline">
           {t('sos.alert.location', 'Location')}
         </h2>
-        {lat == null || lng == null ? (
-          <p className="text-body-lg">
-            {alert.location_deleted_at
-              ? t('sos.alert.locationDeleted', 'The location was deleted after 7 days.')
-              : t('sos.alert.noLocation', 'No location was shared with this SOS.')}
-          </p>
+        {ended || lat == null || lng == null ? (
+          <p className="text-body-lg">{noLocation}</p>
         ) : (
           <>
             <p className="text-sm text-muted-foreground">
@@ -108,7 +136,10 @@ export default function SosAlertPage() {
   const { t } = useTranslation();
   const { alertId } = useParams();
   const { country } = useGeoCountry();
-  const { data: alert, isLoading, isError, refetch } = useSosAlert(alertId);
+  const sos = useSosStatus(alertId);
+  const s = sos.status;
+  const latest = [s?.ok_at, s?.contact_at, s?.spoke_at].filter(Boolean).sort().at(-1);
+  const { data: alert, isLoading, isError, refetch } = useSosAlert(alertId, latest);
   // The tab title and history entry stay neutral.
   useMeta({ title: t('sos.alert.pageTitle', 'Urgent message'), noIndex: true });
 
@@ -128,7 +159,7 @@ export default function SosAlertPage() {
           ) : isLoading ? (
             <TrackLoader label={t('sos.alert.loading', 'Loading SOS')} />
           ) : alert ? (
-            <AlertBody alert={alert} />
+            <AlertBody alert={alert} sos={sos} />
           ) : (
             <h1 className="text-headline">
               {t('sos.alert.gone', 'This SOS is not available to you.')}
