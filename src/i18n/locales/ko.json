@@ -806,7 +806,8 @@
     "undo": "실행 취소",
     "video": "동영상",
     "loadingPage": "이 역을 불러오는 중",
-    "loadingSlow": "예상보다 오래 걸리고 있습니다."
+    "loadingSlow": "예상보다 오래 걸리고 있습니다.",
+    "exploreMore": "더 보기"
   },
   "navigation": {
     "home": "홈",
@@ -865,7 +866,8 @@
     "navigation": "푸터 내비게이션",
     "legalNav": "소개 및 법적 고지",
     "technical": "기술 페이지",
-    "whatsNew": "새로운 소식"
+    "whatsNew": "새로운 소식",
+    "apiDocs": "API 및 에이전트"
   },
   "trips": {
     "title": "내 여행",
@@ -1139,7 +1141,14 @@
       "moveToDay": "{{number}}일차로 이동",
       "removeStop": "방문지 삭제",
       "moveFailed": "방문지를 이동하지 못했습니다",
-      "moveRetry": "연결을 확인한 후 다시 시도하세요."
+      "moveRetry": "연결을 확인한 후 다시 시도하세요.",
+      "slot": {
+        "morning": "오전",
+        "afternoon": "오후",
+        "evening": "저녁",
+        "night": "밤"
+      },
+      "thisCity": "이 도시"
     },
     "map": {
       "emptyNoPlaces": "지도에서 보려면 장소를 추가하세요",
@@ -3690,6 +3699,17 @@
       "gearSubtitle": "행사에 맞는 마켓 상품.",
       "thisWeek": "이번 주",
       "seeCollection": "컬렉션 보기"
+    },
+    "collectionPage": {
+      "label": "컬렉션",
+      "eyebrow": "마켓플레이스 · 컬렉션",
+      "metaFallback": "Queer Guide의 컬렉션입니다.",
+      "notFound": "그런 컬렉션이 없습니다.",
+      "notFoundBody": "컬렉션이 옮겨졌거나 아직 공개되지 않았을 수 있습니다.",
+      "back": "마켓플레이스로 돌아가기",
+      "items": "상품: {{n}}",
+      "empty": "이 컬렉션은 아직 비어 있습니다.",
+      "browse": "마켓플레이스 보기"
     }
   },
   "profile": {
@@ -5042,7 +5062,15 @@
         "venues": "장소",
         "events": "이벤트",
         "hotels": "숙소",
-        "restrooms": "화장실"
+        "restrooms": "화장실",
+        "cruising": "크루징",
+        "organizations": "단체",
+        "venuesShort": "장소",
+        "eventsShort": "행사",
+        "cruisingShort": "크루징",
+        "hotelsShort": "숙소",
+        "organizationsShort": "단체",
+        "restroomsShort": "화장실"
       }
     },
     "glossary": {
@@ -5070,7 +5098,18 @@
       "title": "나의 노선",
       "description": "최근에 본 장소와 항목입니다.",
       "reasonFeatured": "볼 만한 곳",
-      "reasonIn": "{{city}}"
+      "reasonIn": "{{city}}",
+      "type": {
+        "venue": "장소",
+        "event": "행사",
+        "city": "도시",
+        "country": "국가",
+        "personality": "인물",
+        "hotel": "숙소",
+        "marketplace": "상품",
+        "queer_village": "동네",
+        "organization": "단체"
+      }
     }
   },
   "header": {
@@ -6153,7 +6192,8 @@
       },
       "detail": {
         "inTheNews": "관련 뉴스",
-        "relatedEvents": "관련 행사"
+        "relatedEvents": "관련 행사",
+        "memorials": "추모 장소"
       },
       "competitions": {
         "heading": "대회와 타이틀 보유자",
@@ -8638,7 +8678,8 @@
     "deleteAlertFailed": "알림을 삭제하지 못했습니다.",
     "loading": "불러오는 중…",
     "empty": "아직 새 소식이 없습니다",
-    "notificationSettings": "알림 설정"
+    "notificationSettings": "알림 설정",
+    "signal": "알림"
   },
   "extension": {
     "signInGate": {
@@ -8743,7 +8784,10 @@
     "guides": "가이드",
     "people": "사람 만나기",
     "showCollapsed": "상위 단계 보기",
-    "competitions": "대회"
+    "competitions": "대회",
+    "goingOut": "외출",
+    "support": "지원",
+    "travel": "여행"
   },
   "chat": {
     "react": "반응",
@@ -8787,7 +8831,13 @@
       "emoji": "이모지 선택"
     },
     "stickers": {
-      "title": "스티커"
+      "title": "스티커",
+      "recent": "최근 사용",
+      "results": "스티커: {{count}}",
+      "search": "스티커 검색",
+      "clear": "검색 지우기",
+      "packs": "스티커 팩",
+      "none": "일치하는 스티커가 없습니다."
     },
     "freeToMeet": {
       "title": "만날 수 있음",
@@ -8820,7 +8870,8 @@
       "spark": "대화 시작하기",
       "addToGuide": "Queer Guide에 추가",
       "stickers": "스티커",
-      "emoji": "이모지"
+      "emoji": "이모지",
+      "placeholder": "메시지 입력…"
     },
     "newMessages": "새 메시지 · 최신 메시지로 이동",
     "e2ee": {
@@ -10355,7 +10406,11 @@
         "plural": "복수형",
         "misspelling": "흔한 오기",
         "historical": "역사적 표현",
-        "slang": "속어"
+        "slang": "속어",
+        "spelling_variant": "다른 표기",
+        "brand_name": "상표명",
+        "multilingual": "다른 언어",
+        "covers": "함께 다룸"
       },
       "sourceOfLaw": "법적 근거",
       "clinicalGuidance": "임상 지침",
@@ -10408,7 +10463,8 @@
       "externalArticle": "외부 글 ↗",
       "readAtPublisher": "{{title}}, {{publisher}}(새 탭에서 열림)",
       "readExternal": "{{title}}(새 탭에서 열림)",
-      "relatedCatalogue": "관련 콘텐츠"
+      "relatedCatalogue": "관련 콘텐츠",
+      "explore": "여기서 더 보기"
     },
     "flagWall": {
       "eyebrow": "상징",
@@ -10565,7 +10621,13 @@
     },
     "filterPlaceholder": "태그 선택…",
     "filterSearch": "태그 검색…",
-    "filterEmpty": "일치하는 태그 없음"
+    "filterEmpty": "일치하는 태그 없음",
+    "facets": {
+      "activity": "주제 및 활동",
+      "audience": "대상",
+      "service": "서비스",
+      "feature": "특징"
+    }
   },
   "village": {
     "eyebrow": "빌리지 · 초록 노선",
@@ -11325,7 +11387,8 @@
     }
   },
   "a11y": {
-    "skipToContent": "본문으로 건너뛰기"
+    "skipToContent": "본문으로 건너뛰기",
+    "navigatedTo": "페이지 열림: {{title}}"
   },
   "theme": {
     "toggle": "테마 전환",
@@ -12198,7 +12261,21 @@
       "website": "웹사이트",
       "accessibility": "접근성",
       "openMap": "지도에서 열기",
-      "overview": "개요"
+      "overview": "개요",
+      "remembers": "기억하는 사람",
+      "visiting": "방문",
+      "goneNotice": "원래 장소는 더 이상 없습니다. 아래는 그 장소가 있던 위치입니다.",
+      "opened": "제막",
+      "removed": "철거됨",
+      "closed": "폐쇄됨",
+      "address": "주소",
+      "about": "소개",
+      "sources": "출처",
+      "nearby": "근처",
+      "moreIn": "{{city}}의 다른 명소",
+      "more": "다른 명소",
+      "distanceM": "{{n}}m",
+      "distanceKm": "{{n}}km"
     },
     "landmarkKind": {
       "beach": "해변",
@@ -12208,7 +12285,8 @@
       "memorial": "추모 시설",
       "building": "건물",
       "viewpoint": "전망대",
-      "landmark": "명소"
+      "landmark": "명소",
+      "stolperstein": "슈톨퍼슈타인"
     },
     "landmarks": {
       "railTitle": "공원, 해변, 명소"
@@ -12893,7 +12971,9 @@
     "personalities": "인물",
     "news": "뉴스",
     "venues": "장소",
-    "places": "지역"
+    "places": "지역",
+    "map": "지도",
+    "community": "커뮤니티"
   },
   "prefs": {
     "saveDefault": {
@@ -13011,7 +13091,9 @@
       "declined": "친구 요청을 거절했습니다.",
       "declineFailed": "친구 요청을 거절하지 못했습니다.",
       "sent": "친구 요청을 보냈습니다.",
-      "sendFailed": "친구 요청을 보내지 못했습니다."
+      "sendFailed": "친구 요청을 보내지 못했습니다.",
+      "removed": "삭제했습니다.",
+      "removeFailed": "삭제하지 못했습니다."
     }
   },
   "contact": {
@@ -13108,10 +13190,14 @@
     "photos": {
       "gathering": "보드게임을 하며 함께 웃는 친구들.",
       "owners": "카페 카운터 뒤에서 함께 웃고 있는 두 사람."
-    }
+    },
+    "footer": "등록 정보 소유 신청 또는 등록"
   },
   "news": {
-    "podcastEpisode": "팟캐스트 에피소드"
+    "podcastEpisode": "팟캐스트 에피소드",
+    "coverageArticlesPublishers": "보도: 매체 {{publishers}}곳의 기사 {{count}}건",
+    "coverageFromPublishers": "매체 {{publishers}}곳에서 보도",
+    "coverageArticles": "이 소식에 대한 기사: {{count}}"
   },
   "docs": {
     "upload": {
@@ -13161,6 +13247,17 @@
       "uploaded": "업로드:",
       "open": "열기",
       "delete": "삭제"
+    },
+    "type": {
+      "passport": "여권",
+      "id_card": "신분증",
+      "visa": "비자",
+      "vaccine": "예방 접종 증명서",
+      "insurance": "보험",
+      "flight_ticket": "항공권",
+      "hotel_voucher": "호텔 바우처",
+      "event_ticket": "행사 티켓",
+      "other": "기타"
     }
   },
   "tagSelector": {
@@ -13453,5 +13550,75 @@
     "linkTitleHint": "제목 (선택)",
     "section": "섹션 제목",
     "sectionHint": "섹션 제목 (선택)"
+  },
+  "stolpersteine": {
+    "title": "나치의 LGBTQ+ 희생자를 기리는 슈톨퍼슈타인",
+    "metaDescription": "동성애자로 여겨지거나 성별 정체성 때문에 나치에게 박해받은 사람들을 위한 슈톨퍼슈타인을 도시별로, 각자의 이야기와 함께 보여 줍니다.",
+    "eyebrow": "슈톨퍼슈타인",
+    "intro": "슈톨퍼슈타인은 나치 희생자가 마지막으로 스스로 선택해 살던 집 앞 보도에 박아 넣은 작은 황동판입니다. 이 목록은 동성애자로 여겨지거나 제175조에 따라, 또는 성별 정체성 때문에 박해받은 사람들을 위한 돌을 보여 줍니다. 각 항목은 그 사람의 이야기로 연결됩니다.",
+    "count": "돌: {{count}}",
+    "error": "목록을 불러오지 못했습니다.",
+    "empty": "아직 돌이 없습니다.",
+    "unknownCountry": "기타",
+    "unknownCity": "기타 장소"
+  },
+  "countryData": {
+    "updated": "업데이트: {{date}}",
+    "wbUpdated": "세계은행 데이터, 업데이트: {{date}}",
+    "noData": "데이터 없음",
+    "sdgTitle": "유엔 지속가능발전목표",
+    "sdgNumber": "목표 {{n}}",
+    "sdg": {
+      "1": "빈곤 퇴치",
+      "2": "기아 종식",
+      "3": "건강과 웰빙",
+      "4": "양질의 교육",
+      "5": "성평등",
+      "6": "깨끗한 물",
+      "7": "적정 가격의 에너지",
+      "8": "양질의 일자리",
+      "9": "산업과 혁신",
+      "10": "불평등 감소",
+      "11": "지속가능한 도시",
+      "12": "책임 있는 소비",
+      "13": "기후 행동",
+      "14": "해양 생태계",
+      "15": "육상 생태계",
+      "16": "평화와 정의",
+      "17": "파트너십"
+    },
+    "economy": "경제",
+    "demographics": "인구 통계",
+    "society": "사회",
+    "environment": "환경과 건강",
+    "gdp": "국내총생산(GDP)",
+    "gdpPerCapita": "1인당 GDP",
+    "gniPerCapita": "1인당 GNI",
+    "incomeLevel": "소득 수준",
+    "unemployment": "실업률",
+    "inflation": "물가 상승률",
+    "trade": "무역 (GDP 대비 %)",
+    "population": "인구",
+    "populationGrowth": "인구 증가율",
+    "urban": "도시 인구",
+    "lifeExpectancy": "기대 수명",
+    "childMortality": "5세 미만 사망률",
+    "literacy": "문해율",
+    "hdi": "인간개발지수",
+    "internet": "인터넷 이용자",
+    "electricity": "전기 접근성",
+    "gini": "지니 계수",
+    "healthSpend": "1인당 보건 지출",
+    "educationSpend": "교육 (GDP 대비 %)",
+    "co2": "1인당 CO2 배출량",
+    "income": {
+      "high": "고소득",
+      "upperMiddle": "중상위 소득",
+      "lowerMiddle": "중하위 소득",
+      "low": "저소득"
+    },
+    "perYear": "연 {{n}}%",
+    "years": "{{n}}세",
+    "perThousand": "1,000명당 {{n}}"
   }
 }

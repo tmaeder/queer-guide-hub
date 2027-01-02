@@ -806,7 +806,8 @@
     "undo": "撤销",
     "video": "视频",
     "loadingPage": "正在加载此站",
-    "loadingSlow": "加载时间比预期长。"
+    "loadingSlow": "加载时间比预期长。",
+    "exploreMore": "查看更多"
   },
   "navigation": {
     "home": "首页",
@@ -865,7 +866,8 @@
     "navigation": "页脚导航",
     "legalNav": "关于与法律信息",
     "technical": "技术页面",
-    "whatsNew": "最新动态"
+    "whatsNew": "最新动态",
+    "apiDocs": "API 与智能体"
   },
   "trips": {
     "title": "我的行程",
@@ -1139,7 +1141,14 @@
       "moveToDay": "移至第 {{number}} 天",
       "removeStop": "移除站点",
       "moveFailed": "无法移动此站点",
-      "moveRetry": "请检查网络连接后重试。"
+      "moveRetry": "请检查网络连接后重试。",
+      "slot": {
+        "morning": "上午",
+        "afternoon": "下午",
+        "evening": "傍晚",
+        "night": "夜晚"
+      },
+      "thisCity": "这座城市"
     },
     "map": {
       "emptyNoPlaces": "添加地点以在地图上查看",
@@ -3690,6 +3699,17 @@
       "gearSubtitle": "来自商城的应景之选。",
       "thisWeek": "本周",
       "seeCollection": "查看系列"
+    },
+    "collectionPage": {
+      "label": "合集",
+      "eyebrow": "市集 · 合集",
+      "metaFallback": "Queer Guide 上的合集。",
+      "notFound": "没有这个合集。",
+      "notFoundBody": "该合集可能已移动，或尚未发布。",
+      "back": "返回市集",
+      "items": "商品：{{n}}",
+      "empty": "此合集暂无内容。",
+      "browse": "浏览市集"
     }
   },
   "profile": {
@@ -5042,7 +5062,15 @@
         "venues": "地点",
         "events": "活动",
         "hotels": "住宿",
-        "restrooms": "洗手间"
+        "restrooms": "洗手间",
+        "cruising": "Cruising",
+        "organizations": "组织",
+        "venuesShort": "地点",
+        "eventsShort": "活动",
+        "cruisingShort": "Cruising",
+        "hotelsShort": "住宿",
+        "organizationsShort": "组织",
+        "restroomsShort": "厕所"
       }
     },
     "glossary": {
@@ -5070,7 +5098,18 @@
       "title": "您的线路",
       "description": "您最近查看过的内容。",
       "reasonFeatured": "值得一看",
-      "reasonIn": "位于{{city}}"
+      "reasonIn": "位于{{city}}",
+      "type": {
+        "venue": "地点",
+        "event": "活动",
+        "city": "城市",
+        "country": "国家",
+        "personality": "人物",
+        "hotel": "住宿",
+        "marketplace": "商品",
+        "queer_village": "街区",
+        "organization": "组织"
+      }
     }
   },
   "header": {
@@ -6153,7 +6192,8 @@
       },
       "detail": {
         "inTheNews": "相关新闻",
-        "relatedEvents": "相关活动"
+        "relatedEvents": "相关活动",
+        "memorials": "纪念场所"
       },
       "competitions": {
         "heading": "比赛与头衔得主",
@@ -8638,7 +8678,8 @@
     "deleteAlertFailed": "无法删除该提醒。",
     "loading": "加载中…",
     "empty": "暂无新内容",
-    "notificationSettings": "通知设置"
+    "notificationSettings": "通知设置",
+    "signal": "提醒"
   },
   "extension": {
     "signInGate": {
@@ -8743,7 +8784,10 @@
     "guides": "指南",
     "people": "认识朋友",
     "showCollapsed": "显示上级层级",
-    "competitions": "比赛"
+    "competitions": "比赛",
+    "goingOut": "出门玩",
+    "support": "支持",
+    "travel": "旅行"
   },
   "chat": {
     "react": "回应",
@@ -8787,7 +8831,13 @@
       "emoji": "选择表情"
     },
     "stickers": {
-      "title": "贴纸"
+      "title": "贴纸",
+      "recent": "最近使用",
+      "results": "贴纸：{{count}}",
+      "search": "搜索贴纸",
+      "clear": "清除搜索",
+      "packs": "贴纸包",
+      "none": "没有匹配的贴纸。"
     },
     "freeToMeet": {
       "title": "有空见面",
@@ -8820,7 +8870,8 @@
       "spark": "开启对话",
       "addToGuide": "添加到 Queer Guide",
       "stickers": "贴纸",
-      "emoji": "表情符号"
+      "emoji": "表情符号",
+      "placeholder": "输入消息…"
     },
     "newMessages": "新消息 · 跳转到最新消息",
     "e2ee": {
@@ -10355,7 +10406,11 @@
         "plural": "复数",
         "misspelling": "常见误写",
         "historical": "历史用法",
-        "slang": "俚语"
+        "slang": "俚语",
+        "spelling_variant": "也写作",
+        "brand_name": "品牌名称",
+        "multilingual": "其他语言",
+        "covers": "还包括"
       },
       "sourceOfLaw": "法律依据",
       "clinicalGuidance": "临床指南",
@@ -10408,7 +10463,8 @@
       "externalArticle": "外部文章 ↗",
       "readAtPublisher": "{{title}}，{{publisher}}（在新标签页中打开）",
       "readExternal": "{{title}}（在新标签页中打开）",
-      "relatedCatalogue": "相关内容"
+      "relatedCatalogue": "相关内容",
+      "explore": "从这里继续"
     },
     "flagWall": {
       "eyebrow": "符号",
@@ -10565,7 +10621,13 @@
     },
     "filterPlaceholder": "选择标签…",
     "filterSearch": "搜索标签…",
-    "filterEmpty": "没有匹配的标签"
+    "filterEmpty": "没有匹配的标签",
+    "facets": {
+      "activity": "主题与活动",
+      "audience": "面向人群",
+      "service": "服务",
+      "feature": "特色"
+    }
   },
   "village": {
     "eyebrow": "街区 · 绿线",
@@ -11325,7 +11387,8 @@
     }
   },
   "a11y": {
-    "skipToContent": "跳到主要内容"
+    "skipToContent": "跳到主要内容",
+    "navigatedTo": "已打开页面：{{title}}"
   },
   "theme": {
     "toggle": "切换主题",
@@ -12198,7 +12261,21 @@
       "website": "网站",
       "accessibility": "无障碍",
       "openMap": "在地图上打开",
-      "overview": "概览"
+      "overview": "概览",
+      "remembers": "纪念",
+      "visiting": "参观",
+      "goneNotice": "原址已不存在。以下位置为其原来所在地。",
+      "opened": "揭幕",
+      "removed": "已移除",
+      "closed": "已关闭",
+      "address": "地址",
+      "about": "简介",
+      "sources": "来源",
+      "nearby": "附近",
+      "moreIn": "{{city}} 的更多地标",
+      "more": "更多地标",
+      "distanceM": "{{n}} 米",
+      "distanceKm": "{{n}} 公里"
     },
     "landmarkKind": {
       "beach": "海滩",
@@ -12208,7 +12285,8 @@
       "memorial": "纪念馆",
       "building": "建筑",
       "viewpoint": "观景点",
-      "landmark": "地标"
+      "landmark": "地标",
+      "stolperstein": "绊脚石"
     },
     "landmarks": {
       "railTitle": "公园、海滩和地标"
@@ -12893,7 +12971,9 @@
     "personalities": "人物",
     "news": "新闻",
     "venues": "场所",
-    "places": "地点"
+    "places": "地点",
+    "map": "地图",
+    "community": "社群"
   },
   "prefs": {
     "saveDefault": {
@@ -13011,7 +13091,9 @@
       "declined": "已拒绝好友请求。",
       "declineFailed": "无法拒绝好友请求。",
       "sent": "好友请求已发送。",
-      "sendFailed": "无法发送好友请求。"
+      "sendFailed": "无法发送好友请求。",
+      "removed": "已移除。",
+      "removeFailed": "无法移除。"
     }
   },
   "contact": {
@@ -13108,10 +13190,14 @@
     "photos": {
       "gathering": "朋友们一边玩桌游一边大笑。",
       "owners": "两个人在咖啡馆柜台后一起微笑。"
-    }
+    },
+    "footer": "认领或登记条目"
   },
   "news": {
-    "podcastEpisode": "播客单集"
+    "podcastEpisode": "播客单集",
+    "coverageArticlesPublishers": "报道：{{publishers}} 家媒体的 {{count}} 篇文章",
+    "coverageFromPublishers": "{{publishers}} 家媒体报道",
+    "coverageArticles": "相关文章：{{count}}"
   },
   "docs": {
     "upload": {
@@ -13161,6 +13247,17 @@
       "uploaded": "上传于",
       "open": "打开",
       "delete": "删除"
+    },
+    "type": {
+      "passport": "护照",
+      "id_card": "身份证",
+      "visa": "签证",
+      "vaccine": "疫苗接种证",
+      "insurance": "保险",
+      "flight_ticket": "机票",
+      "hotel_voucher": "酒店凭证",
+      "event_ticket": "活动门票",
+      "other": "其他"
     }
   },
   "tagSelector": {
@@ -13453,5 +13550,75 @@
     "linkTitleHint": "标题（可选）",
     "section": "分区标题",
     "sectionHint": "分区标题（可选）"
+  },
+  "stolpersteine": {
+    "title": "纪念纳粹 LGBTQ+ 受害者的绊脚石",
+    "metaDescription": "为因被视为同性恋或因性别认同而遭纳粹迫害的人铺设的绊脚石，按城市排列，并附每个人的故事。",
+    "eyebrow": "绊脚石",
+    "intro": "绊脚石是嵌在人行道上的小型黄铜牌，位于纳粹受害者最后自由选择的住所前。此列表展示为因被视为同性恋、依第 175 条或因性别认同而受迫害的人铺设的石头。每个条目都链接到当事人的故事。",
+    "count": "石头数量：{{count}}",
+    "error": "无法加载列表。",
+    "empty": "暂无石头。",
+    "unknownCountry": "其他",
+    "unknownCity": "其他地点"
+  },
+  "countryData": {
+    "updated": "更新于 {{date}}",
+    "wbUpdated": "世界银行数据，更新于 {{date}}",
+    "noData": "暂无数据",
+    "sdgTitle": "联合国可持续发展目标",
+    "sdgNumber": "目标 {{n}}",
+    "sdg": {
+      "1": "无贫穷",
+      "2": "零饥饿",
+      "3": "良好健康与福祉",
+      "4": "优质教育",
+      "5": "性别平等",
+      "6": "清洁饮水",
+      "7": "经济适用的能源",
+      "8": "体面工作",
+      "9": "产业与创新",
+      "10": "减少不平等",
+      "11": "可持续城市",
+      "12": "负责任消费",
+      "13": "气候行动",
+      "14": "水下生物",
+      "15": "陆地生物",
+      "16": "和平与正义",
+      "17": "伙伴关系"
+    },
+    "economy": "经济",
+    "demographics": "人口统计",
+    "society": "社会",
+    "environment": "环境与健康",
+    "gdp": "国内生产总值",
+    "gdpPerCapita": "人均国内生产总值",
+    "gniPerCapita": "人均国民总收入",
+    "incomeLevel": "收入水平",
+    "unemployment": "失业率",
+    "inflation": "通货膨胀",
+    "trade": "贸易（占 GDP 百分比）",
+    "population": "人口",
+    "populationGrowth": "人口增长率",
+    "urban": "城市人口",
+    "lifeExpectancy": "预期寿命",
+    "childMortality": "5 岁以下儿童死亡率",
+    "literacy": "识字率",
+    "hdi": "人类发展指数",
+    "internet": "互联网用户",
+    "electricity": "通电率",
+    "gini": "基尼指数",
+    "healthSpend": "人均卫生支出",
+    "educationSpend": "教育（占 GDP 百分比）",
+    "co2": "人均二氧化碳排放",
+    "income": {
+      "high": "高收入",
+      "upperMiddle": "中高收入",
+      "lowerMiddle": "中低收入",
+      "low": "低收入"
+    },
+    "perYear": "每年 {{n}}%",
+    "years": "{{n}} 岁",
+    "perThousand": "每千人 {{n}}"
   }
 }

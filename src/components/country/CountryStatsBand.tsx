@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { incomeLevelLabel } from '@/lib/incomeLevelLabel';
 import { WorldBankDataPanel } from './WorldBankDataPanel';
 import { SDGDataPanel } from './SDGDataPanel';
 import type { KeyFact } from '@/components/entity/editorial';
@@ -32,11 +33,17 @@ export function CountryStatsBand({ country, worldBankData, sdgData }: CountrySta
     },
     {
       label: t('country.stats.hdi', 'HDI'),
-      value: country.human_development_index != null ? Number(country.human_development_index).toFixed(3) : null,
+      value:
+        country.human_development_index != null
+          ? Number(country.human_development_index).toFixed(3)
+          : null,
     },
     {
       label: t('country.stats.lifeExpectancy', 'Life expectancy'),
-      value: country.life_expectancy != null ? `${country.life_expectancy} yrs` : null,
+      value:
+        country.life_expectancy != null
+          ? t('countryData.years', '{{n}} years', { n: country.life_expectancy })
+          : null,
     },
     {
       label: t('country.stats.literacy', 'Literacy'),
@@ -44,7 +51,7 @@ export function CountryStatsBand({ country, worldBankData, sdgData }: CountrySta
     },
     {
       label: t('country.stats.income', 'Income level'),
-      value: country.wb_income_level || null,
+      value: incomeLevelLabel(t, country.wb_income_level),
     },
   ];
 
@@ -54,7 +61,9 @@ export function CountryStatsBand({ country, worldBankData, sdgData }: CountrySta
   return (
     <div className="flex flex-col gap-6">
       {hasHeadline && <KeyFactsStrip facts={facts} />}
-      {worldBankData?.hasData && <WorldBankDataPanel data={worldBankData} countryName={country.name} />}
+      {worldBankData?.hasData && (
+        <WorldBankDataPanel data={worldBankData} countryName={country.name} />
+      )}
       {sdgData?.hasData && <SDGDataPanel data={sdgData} countryName={country.name} />}
     </div>
   );

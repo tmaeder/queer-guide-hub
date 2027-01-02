@@ -317,7 +317,10 @@
     "guides": "Guides",
     "people": "Meet people",
     "showCollapsed": "Show the levels above",
-    "competitions": "Competitions"
+    "competitions": "Competitions",
+    "goingOut": "Going out",
+    "support": "Support",
+    "travel": "Travelling"
   },
   "cruising": {
     "views": {
@@ -587,7 +590,8 @@
     "deleteAlertFailed": "The alert could not be deleted.",
     "loading": "Loading…",
     "empty": "Nothing new yet",
-    "notificationSettings": "Notification settings"
+    "notificationSettings": "Notification settings",
+    "signal": "Signal"
   },
   "eventTypes": {
     "party": "Party",
@@ -1098,7 +1102,8 @@
     "undo": "Undo",
     "video": "Video",
     "loadingPage": "Loading this station",
-    "loadingSlow": "This is taking longer than expected."
+    "loadingSlow": "This is taking longer than expected.",
+    "exploreMore": "See more"
   },
   "navigation": {
     "home": "Home",
@@ -1157,7 +1162,8 @@
     "navigation": "Footer navigation",
     "legalNav": "About and legal",
     "technical": "Technical pages",
-    "whatsNew": "What's new"
+    "whatsNew": "What's new",
+    "apiDocs": "API & agents"
   },
   "auth": {
     "welcome": "Welcome!",
@@ -2654,6 +2660,17 @@
       "gearSubtitle": "Occasion picks from the marketplace.",
       "thisWeek": "This week",
       "seeCollection": "See the collection"
+    },
+    "collectionPage": {
+      "label": "Collection",
+      "eyebrow": "Marketplace · Collection",
+      "metaFallback": "A collection on Queer Guide.",
+      "notFound": "No such collection.",
+      "notFoundBody": "This collection may have moved, or it is not published yet.",
+      "back": "Back to the marketplace",
+      "items": "Items: {{n}}",
+      "empty": "Nothing in this collection yet.",
+      "browse": "Browse the marketplace"
     }
   },
   "profile": {
@@ -3678,7 +3695,14 @@
       "moveToDay": "Move to day {{number}}",
       "removeStop": "Remove stop",
       "moveFailed": "Could not move this stop",
-      "moveRetry": "Check your connection and try again."
+      "moveRetry": "Check your connection and try again.",
+      "slot": {
+        "morning": "Morning",
+        "afternoon": "Afternoon",
+        "evening": "Evening",
+        "night": "Night"
+      },
+      "thisCity": "This city"
     },
     "map": {
       "emptyNoPlaces": "Add places to see them on the map",
@@ -5179,7 +5203,15 @@
         "venues": "Places",
         "events": "Events",
         "hotels": "Stays",
-        "restrooms": "Restrooms"
+        "restrooms": "Restrooms",
+        "cruising": "Cruising",
+        "organizations": "Organisations",
+        "venuesShort": "Places",
+        "eventsShort": "Events",
+        "cruisingShort": "Cruising",
+        "hotelsShort": "Stays",
+        "organizationsShort": "Orgs",
+        "restroomsShort": "Toilets"
       }
     },
     "heroLine1": "Queer venues,",
@@ -5345,7 +5377,18 @@
       "title": "Your lines",
       "description": "Places and things you looked at recently.",
       "reasonFeatured": "Worth a look",
-      "reasonIn": "In {{city}}"
+      "reasonIn": "In {{city}}",
+      "type": {
+        "venue": "Venue",
+        "event": "Event",
+        "city": "City",
+        "country": "Country",
+        "personality": "Person",
+        "hotel": "Stay",
+        "marketplace": "Product",
+        "queer_village": "Neighbourhood",
+        "organization": "Organisation"
+      }
     }
   },
   "header": {
@@ -6428,7 +6471,8 @@
       },
       "detail": {
         "inTheNews": "In the news",
-        "relatedEvents": "Related events"
+        "relatedEvents": "Related events",
+        "memorials": "Memorials"
       },
       "competitions": {
         "heading": "Competitions & titleholders",
@@ -8856,7 +8900,13 @@
       "emoji": "Pick an emoji"
     },
     "stickers": {
-      "title": "Stickers"
+      "title": "Stickers",
+      "recent": "Recent",
+      "results": "Stickers: {{count}}",
+      "search": "Search stickers",
+      "clear": "Clear search",
+      "packs": "Sticker packs",
+      "none": "No stickers match."
     },
     "freeToMeet": {
       "title": "Free to meet",
@@ -8889,7 +8939,8 @@
       "spark": "Spark a conversation",
       "addToGuide": "Add to Queer Guide",
       "stickers": "Stickers",
-      "emoji": "Emoji"
+      "emoji": "Emoji",
+      "placeholder": "Type a message…"
     },
     "newMessages": "New messages · Jump to latest",
     "e2ee": {
@@ -10436,7 +10487,11 @@
         "plural": "Plural",
         "misspelling": "Common misspelling",
         "historical": "Historically",
-        "slang": "Slang"
+        "slang": "Slang",
+        "spelling_variant": "Also written",
+        "brand_name": "Brand names",
+        "multilingual": "In other languages",
+        "covers": "Also covers"
       },
       "spansAllRights": "This covers a whole field of law, not one statute. We track 18 separate rights, country by country.",
       "seeAllRights": "See all 18 rights by country",
@@ -10472,7 +10527,8 @@
       "externalArticle": "External article ↗",
       "readAtPublisher": "{{title}}, at {{publisher}} (opens in a new tab)",
       "readExternal": "{{title}} (opens in a new tab)",
-      "relatedCatalogue": "Related content"
+      "relatedCatalogue": "Related content",
+      "explore": "Continue from here"
     },
     "flagWall": {
       "eyebrow": "Symbols",
@@ -10629,7 +10685,13 @@
     },
     "filterPlaceholder": "Choose tags…",
     "filterSearch": "Search tags…",
-    "filterEmpty": "No matching tags"
+    "filterEmpty": "No matching tags",
+    "facets": {
+      "activity": "Topics & activities",
+      "audience": "Audience",
+      "service": "Services",
+      "feature": "Features"
+    }
   },
   "village": {
     "eyebrow": "District · Green line",
@@ -11292,7 +11354,8 @@
     }
   },
   "a11y": {
-    "skipToContent": "Skip to main content"
+    "skipToContent": "Skip to main content",
+    "navigatedTo": "Navigated to {{title}}"
   },
   "theme": {
     "toggle": "Toggle theme",
@@ -12165,7 +12228,21 @@
       "website": "Website",
       "accessibility": "Accessibility",
       "openMap": "Open on map",
-      "overview": "Overview"
+      "overview": "Overview",
+      "remembers": "Remembers",
+      "visiting": "Visiting",
+      "goneNotice": "The original site is no longer there. The location below is where it stood.",
+      "opened": "Unveiled",
+      "removed": "Removed",
+      "closed": "Closed",
+      "address": "Address",
+      "about": "About",
+      "sources": "Sources",
+      "nearby": "Nearby",
+      "moreIn": "More landmarks in {{city}}",
+      "more": "More landmarks",
+      "distanceM": "{{n}} m",
+      "distanceKm": "{{n}} km"
     },
     "landmarkKind": {
       "beach": "Beach",
@@ -12175,7 +12252,8 @@
       "memorial": "Memorial",
       "building": "Building",
       "viewpoint": "Viewpoint",
-      "landmark": "Landmark"
+      "landmark": "Landmark",
+      "stolperstein": "Stolperstein"
     },
     "landmarks": {
       "railTitle": "Parks, beaches & landmarks"
@@ -12860,7 +12938,9 @@
     "personalities": "Personalities",
     "news": "News",
     "venues": "Venues",
-    "places": "Places"
+    "places": "Places",
+    "map": "Map",
+    "community": "Community"
   },
   "prefs": {
     "saveDefault": {
@@ -12978,7 +13058,9 @@
       "declined": "Friend request declined.",
       "declineFailed": "Could not decline the friend request.",
       "sent": "Friend request sent.",
-      "sendFailed": "Could not send the friend request."
+      "sendFailed": "Could not send the friend request.",
+      "removed": "Removed.",
+      "removeFailed": "Could not remove."
     }
   },
   "contact": {
@@ -13075,10 +13157,14 @@
     "photos": {
       "gathering": "Friends laughing together while playing a board game.",
       "owners": "Two people smiling together behind a café counter."
-    }
+    },
+    "footer": "Claim or register a listing"
   },
   "news": {
-    "podcastEpisode": "Podcast episode"
+    "podcastEpisode": "Podcast episode",
+    "coverageArticlesPublishers": "Coverage in {{count}} articles from {{publishers}} publishers",
+    "coverageFromPublishers": "Coverage from {{publishers}} publishers",
+    "coverageArticles": "Articles on this story: {{count}}"
   },
   "docs": {
     "upload": {
@@ -13128,6 +13214,17 @@
       "uploaded": "Uploaded",
       "open": "Open",
       "delete": "Delete"
+    },
+    "type": {
+      "passport": "Passport",
+      "id_card": "ID card",
+      "visa": "Visa",
+      "vaccine": "Vaccine card",
+      "insurance": "Insurance",
+      "flight_ticket": "Flight ticket",
+      "hotel_voucher": "Hotel voucher",
+      "event_ticket": "Event ticket",
+      "other": "Other"
     }
   },
   "tagSelector": {
@@ -13420,5 +13517,75 @@
     "linkTitleHint": "Title (optional)",
     "section": "Section heading",
     "sectionHint": "Section heading (optional)"
+  },
+  "stolpersteine": {
+    "title": "Stolpersteine for LGBTQ+ victims of the Nazis",
+    "metaDescription": "Stolpersteine for people persecuted by the Nazis as homosexual or for their gender identity, by city, each with the person’s story.",
+    "eyebrow": "Stolpersteine",
+    "intro": "Stolpersteine are small brass plaques set into the pavement outside the last freely chosen home of a victim of the Nazis. This list shows the stones laid for people persecuted as homosexual, under Paragraph 175, or for their gender identity. Each entry links to the person’s story.",
+    "count": "Stones: {{count}}",
+    "error": "The list could not be loaded.",
+    "empty": "No stones yet.",
+    "unknownCountry": "Other",
+    "unknownCity": "Other places"
+  },
+  "countryData": {
+    "updated": "Updated {{date}}",
+    "wbUpdated": "World Bank data updated {{date}}",
+    "noData": "No data available",
+    "sdgTitle": "UN Sustainable Development Goals",
+    "sdgNumber": "SDG {{n}}",
+    "sdg": {
+      "1": "No Poverty",
+      "2": "Zero Hunger",
+      "3": "Good Health",
+      "4": "Quality Education",
+      "5": "Gender Equality",
+      "6": "Clean Water",
+      "7": "Affordable Energy",
+      "8": "Decent Work",
+      "9": "Industry & Innovation",
+      "10": "Reduced Inequality",
+      "11": "Sustainable Cities",
+      "12": "Responsible Consumption",
+      "13": "Climate Action",
+      "14": "Life Below Water",
+      "15": "Life on Land",
+      "16": "Peace & Justice",
+      "17": "Partnerships"
+    },
+    "economy": "Economy",
+    "demographics": "Demographics",
+    "society": "Society",
+    "environment": "Environment & Health",
+    "gdp": "GDP",
+    "gdpPerCapita": "GDP per capita",
+    "gniPerCapita": "GNI per capita",
+    "incomeLevel": "Income level",
+    "unemployment": "Unemployment",
+    "inflation": "Inflation",
+    "trade": "Trade (% of GDP)",
+    "population": "Population",
+    "populationGrowth": "Population growth",
+    "urban": "Urban population",
+    "lifeExpectancy": "Life expectancy",
+    "childMortality": "Under-5 mortality",
+    "literacy": "Literacy rate",
+    "hdi": "Human Development Index",
+    "internet": "Internet users",
+    "electricity": "Electricity access",
+    "gini": "Gini index",
+    "healthSpend": "Health spending per capita",
+    "educationSpend": "Education (% of GDP)",
+    "co2": "CO2 emissions per capita",
+    "income": {
+      "high": "High income",
+      "upperMiddle": "Upper middle income",
+      "lowerMiddle": "Lower middle income",
+      "low": "Low income"
+    },
+    "perYear": "{{n}}% / year",
+    "years": "{{n}} years",
+    "perThousand": "{{n}} per 1,000"
   }
 }

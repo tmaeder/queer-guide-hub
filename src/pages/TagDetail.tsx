@@ -1034,7 +1034,7 @@ export default function TagDetail() {
       >
         {showExplore && (
           <p id="tag-explore" className="sr-only">
-            {t('tags.detail.explore', 'Explore from here')}
+            {t('tags.detail.explore', 'Continue from here')}
           </p>
         )}
         <TagInterchange tagId={tag.id} tagName={tag.name} />

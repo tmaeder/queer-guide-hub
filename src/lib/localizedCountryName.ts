@@ -17,6 +17,8 @@ function regionLookup(locale: string): Map<string, string> {
         if (label && label !== code) lookup.set(label.toLowerCase(), code);
       }
     }
+    // CLDR says "Czechia"; our data also uses the older English name.
+    if (locale === 'en') lookup.set('czech republic', 'CZ');
     regionLookups.set(locale, lookup);
   }
   return lookup;

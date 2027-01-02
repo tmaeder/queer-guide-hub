@@ -109,7 +109,7 @@ export function TripsStrip({ hideTitle = false }: { hideTitle?: boolean } = {}) 
 
       {error && !isLoading && (
         <ErrorState
-          message={t('trips.error')}
+          message={t('trips.error.load-error.title')}
           onRetry={() => {
             void refetch();
           }}

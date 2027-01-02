@@ -806,7 +806,8 @@
     "undo": "Rückgängig",
     "video": "Video",
     "loadingPage": "Station wird geladen",
-    "loadingSlow": "Das dauert länger als erwartet."
+    "loadingSlow": "Das dauert länger als erwartet.",
+    "exploreMore": "Mehr ansehen"
   },
   "navigation": {
     "home": "Startseite",
@@ -865,7 +866,8 @@
     "navigation": "Fußzeilen-Navigation",
     "legalNav": "Über uns und Rechtliches",
     "technical": "Technische Seiten",
-    "whatsNew": "Neuigkeiten"
+    "whatsNew": "Neuigkeiten",
+    "apiDocs": "API und Agenten"
   },
   "trips": {
     "title": "Meine Reisen",
@@ -1139,7 +1141,14 @@
       "moveToDay": "Auf Tag {{number}} verschieben",
       "removeStop": "Stopp entfernen",
       "moveFailed": "Dieser Stopp konnte nicht verschoben werden",
-      "moveRetry": "Prüfe deine Verbindung und versuche es erneut."
+      "moveRetry": "Prüfe deine Verbindung und versuche es erneut.",
+      "slot": {
+        "morning": "Vormittag",
+        "afternoon": "Nachmittag",
+        "evening": "Abend",
+        "night": "Nacht"
+      },
+      "thisCity": "Diese Stadt"
     },
     "map": {
       "emptyNoPlaces": "Füge Orte hinzu, um sie auf der Karte zu sehen",
@@ -4117,6 +4126,17 @@
       "gearSubtitle": "Passend zum Anlass, aus dem Marktplatz.",
       "thisWeek": "Diese Woche",
       "seeCollection": "Kollektion ansehen"
+    },
+    "collectionPage": {
+      "label": "Sammlung",
+      "eyebrow": "Marktplatz · Sammlung",
+      "metaFallback": "Eine Sammlung auf Queer Guide.",
+      "notFound": "Diese Sammlung gibt es nicht.",
+      "notFoundBody": "Die Sammlung wurde vielleicht verschoben oder ist noch nicht veröffentlicht.",
+      "back": "Zurück zum Marktplatz",
+      "items": "Angebote: {{n}}",
+      "empty": "In dieser Sammlung ist noch nichts.",
+      "browse": "Zum Marktplatz"
     }
   },
   "profile": {
@@ -5042,7 +5062,15 @@
         "venues": "Orte",
         "events": "Events",
         "hotels": "Unterkünfte",
-        "restrooms": "Toiletten"
+        "restrooms": "Toiletten",
+        "cruising": "Cruising",
+        "organizations": "Organisationen",
+        "venuesShort": "Orte",
+        "eventsShort": "Events",
+        "cruisingShort": "Cruising",
+        "hotelsShort": "Hotels",
+        "organizationsShort": "Orgas",
+        "restroomsShort": "WCs"
       }
     },
     "glossary": {
@@ -5070,7 +5098,18 @@
       "title": "Deine Linien",
       "description": "Was du dir zuletzt angesehen hast.",
       "reasonFeatured": "Einen Blick wert",
-      "reasonIn": "In {{city}}"
+      "reasonIn": "In {{city}}",
+      "type": {
+        "venue": "Ort",
+        "event": "Veranstaltung",
+        "city": "Stadt",
+        "country": "Land",
+        "personality": "Person",
+        "hotel": "Unterkunft",
+        "marketplace": "Produkt",
+        "queer_village": "Viertel",
+        "organization": "Organisation"
+      }
     }
   },
   "header": {
@@ -6153,7 +6192,8 @@
       },
       "detail": {
         "inTheNews": "In den Nachrichten",
-        "relatedEvents": "Verwandte Veranstaltungen"
+        "relatedEvents": "Verwandte Veranstaltungen",
+        "memorials": "Gedenkorte"
       },
       "competitions": {
         "heading": "Wettbewerbe & Titelträger:innen",
@@ -8638,7 +8678,8 @@
     "deleteAlertFailed": "Der Alert konnte nicht gelöscht werden.",
     "loading": "Wird geladen…",
     "empty": "Noch nichts Neues",
-    "notificationSettings": "Benachrichtigungen einstellen"
+    "notificationSettings": "Benachrichtigungen einstellen",
+    "signal": "Signal"
   },
   "extension": {
     "signInGate": {
@@ -8743,7 +8784,10 @@
     "guides": "Guides",
     "people": "Leute treffen",
     "showCollapsed": "Übergeordnete Ebenen anzeigen",
-    "competitions": "Wettbewerbe"
+    "competitions": "Wettbewerbe",
+    "goingOut": "Ausgehen",
+    "support": "Unterstützung",
+    "travel": "Reisen"
   },
   "chat": {
     "react": "Reagieren",
@@ -8787,7 +8831,13 @@
       "emoji": "Emoji wählen"
     },
     "stickers": {
-      "title": "Sticker"
+      "title": "Sticker",
+      "recent": "Zuletzt benutzt",
+      "results": "Sticker: {{count}}",
+      "search": "Sticker suchen",
+      "clear": "Suche leeren",
+      "packs": "Sticker-Pakete",
+      "none": "Keine passenden Sticker."
     },
     "freeToMeet": {
       "title": "Zeit zum Treffen",
@@ -8820,7 +8870,8 @@
       "spark": "Unterhaltung anregen",
       "addToGuide": "Zu Queer Guide hinzufügen",
       "stickers": "Sticker",
-      "emoji": "Emoji"
+      "emoji": "Emoji",
+      "placeholder": "Nachricht schreiben…"
     },
     "newMessages": "Neue Nachrichten · Zur neuesten springen",
     "e2ee": {
@@ -10355,7 +10406,11 @@
         "plural": "Plural",
         "misspelling": "Häufiger Tippfehler",
         "historical": "Historisch",
-        "slang": "Slang"
+        "slang": "Slang",
+        "spelling_variant": "Auch geschrieben",
+        "brand_name": "Markennamen",
+        "multilingual": "In anderen Sprachen",
+        "covers": "Umfasst auch"
       },
       "sourceOfLaw": "Rechtsgrundlage",
       "clinicalGuidance": "Klinische Leitlinien",
@@ -10408,7 +10463,8 @@
       "externalArticle": "Externer Artikel ↗",
       "readAtPublisher": "{{title}}, bei {{publisher}} (öffnet in einem neuen Tab)",
       "readExternal": "{{title}} (öffnet in einem neuen Tab)",
-      "relatedCatalogue": "Ähnliche Inhalte"
+      "relatedCatalogue": "Ähnliche Inhalte",
+      "explore": "Von hier aus weiter"
     },
     "flagWall": {
       "eyebrow": "Symbole",
@@ -10565,7 +10621,13 @@
     },
     "filterPlaceholder": "Tags auswählen…",
     "filterSearch": "Tags suchen…",
-    "filterEmpty": "Keine passenden Tags"
+    "filterEmpty": "Keine passenden Tags",
+    "facets": {
+      "activity": "Themen und Aktivitäten",
+      "audience": "Für wen",
+      "service": "Angebote",
+      "feature": "Ausstattung"
+    }
   },
   "village": {
     "eyebrow": "Viertel · Grüne Linie",
@@ -11325,7 +11387,8 @@
     }
   },
   "a11y": {
-    "skipToContent": "Zum Hauptinhalt springen"
+    "skipToContent": "Zum Hauptinhalt springen",
+    "navigatedTo": "Seite geöffnet: {{title}}"
   },
   "theme": {
     "toggle": "Design wechseln",
@@ -12198,7 +12261,21 @@
       "website": "Website",
       "accessibility": "Barrierefreiheit",
       "openMap": "Auf der Karte öffnen",
-      "overview": "Überblick"
+      "overview": "Überblick",
+      "remembers": "Erinnert an",
+      "visiting": "Besuch",
+      "goneNotice": "Den ursprünglichen Ort gibt es nicht mehr. Die Angabe unten zeigt, wo er war.",
+      "opened": "Eingeweiht",
+      "removed": "Entfernt",
+      "closed": "Geschlossen",
+      "address": "Adresse",
+      "about": "Über diesen Ort",
+      "sources": "Quellen",
+      "nearby": "In der Nähe",
+      "moreIn": "Weitere Orte der Erinnerung und Sehenswürdigkeiten in {{city}}",
+      "more": "Weitere Sehenswürdigkeiten",
+      "distanceM": "{{n}} m",
+      "distanceKm": "{{n}} km"
     },
     "landmarkKind": {
       "beach": "Strand",
@@ -12208,7 +12285,8 @@
       "memorial": "Gedenkstätte",
       "building": "Gebäude",
       "viewpoint": "Aussichtspunkt",
-      "landmark": "Sehenswürdigkeit"
+      "landmark": "Sehenswürdigkeit",
+      "stolperstein": "Stolperstein"
     },
     "landmarks": {
       "railTitle": "Parks, Strände und Sehenswürdigkeiten"
@@ -12893,7 +12971,9 @@
     "personalities": "Persönlichkeiten",
     "news": "Nachrichten",
     "venues": "Locations",
-    "places": "Orte"
+    "places": "Orte",
+    "map": "Karte",
+    "community": "Community"
   },
   "prefs": {
     "saveDefault": {
@@ -13011,7 +13091,9 @@
       "declined": "Freundschaftsanfrage abgelehnt.",
       "declineFailed": "Die Freundschaftsanfrage konnte nicht abgelehnt werden.",
       "sent": "Freundschaftsanfrage gesendet.",
-      "sendFailed": "Die Freundschaftsanfrage konnte nicht gesendet werden."
+      "sendFailed": "Die Freundschaftsanfrage konnte nicht gesendet werden.",
+      "removed": "Entfernt.",
+      "removeFailed": "Entfernen fehlgeschlagen."
     }
   },
   "contact": {
@@ -13108,10 +13190,14 @@
     "photos": {
       "gathering": "Freund*innen lachen zusammen bei einem Brettspiel.",
       "owners": "Zwei Personen lächeln gemeinsam hinter einer Café-Theke."
-    }
+    },
+    "footer": "Eintrag übernehmen oder anmelden"
   },
   "news": {
-    "podcastEpisode": "Podcast-Folge"
+    "podcastEpisode": "Podcast-Folge",
+    "coverageArticlesPublishers": "Berichte: {{count}} Artikel aus {{publishers}} Redaktionen",
+    "coverageFromPublishers": "Berichte aus {{publishers}} Redaktionen",
+    "coverageArticles": "Artikel zu dieser Meldung: {{count}}"
   },
   "docs": {
     "upload": {
@@ -13161,6 +13247,17 @@
       "uploaded": "Hochgeladen:",
       "open": "Öffnen",
       "delete": "Löschen"
+    },
+    "type": {
+      "passport": "Reisepass",
+      "id_card": "Personalausweis",
+      "visa": "Visum",
+      "vaccine": "Impfausweis",
+      "insurance": "Versicherung",
+      "flight_ticket": "Flugticket",
+      "hotel_voucher": "Hotelgutschein",
+      "event_ticket": "Eintrittskarte",
+      "other": "Sonstiges"
     }
   },
   "tagSelector": {
@@ -13453,5 +13550,75 @@
     "linkTitleHint": "Titel (optional)",
     "section": "Überschrift des Abschnitts",
     "sectionHint": "Überschrift des Abschnitts (optional)"
+  },
+  "stolpersteine": {
+    "title": "Stolpersteine für LGBTQ+-Opfer des Nationalsozialismus",
+    "metaDescription": "Stolpersteine für Menschen, die im Nationalsozialismus als homosexuell oder wegen ihrer Geschlechtsidentität verfolgt wurden, nach Stadt und mit ihrer Geschichte.",
+    "eyebrow": "Stolpersteine",
+    "intro": "Stolpersteine sind kleine Messingtafeln im Gehweg vor dem letzten selbst gewählten Wohnort eines Opfers des Nationalsozialismus. Diese Liste zeigt Steine für Menschen, die als homosexuell, nach Paragraf 175 oder wegen ihrer Geschlechtsidentität verfolgt wurden. Jeder Eintrag führt zur Geschichte der Person.",
+    "count": "Steine: {{count}}",
+    "error": "Die Liste konnte nicht geladen werden.",
+    "empty": "Noch keine Steine.",
+    "unknownCountry": "Andere",
+    "unknownCity": "Andere Orte"
+  },
+  "countryData": {
+    "updated": "Stand: {{date}}",
+    "wbUpdated": "Daten der Weltbank, Stand: {{date}}",
+    "noData": "Keine Daten vorhanden",
+    "sdgTitle": "UN-Ziele für nachhaltige Entwicklung",
+    "sdgNumber": "Ziel {{n}}",
+    "sdg": {
+      "1": "Keine Armut",
+      "2": "Kein Hunger",
+      "3": "Gesundheit und Wohlergehen",
+      "4": "Hochwertige Bildung",
+      "5": "Geschlechtergleichheit",
+      "6": "Sauberes Wasser",
+      "7": "Bezahlbare Energie",
+      "8": "Menschenwürdige Arbeit",
+      "9": "Industrie und Innovation",
+      "10": "Weniger Ungleichheiten",
+      "11": "Nachhaltige Städte",
+      "12": "Nachhaltiger Konsum",
+      "13": "Maßnahmen zum Klimaschutz",
+      "14": "Leben unter Wasser",
+      "15": "Leben an Land",
+      "16": "Frieden und Gerechtigkeit",
+      "17": "Partnerschaften"
+    },
+    "economy": "Wirtschaft",
+    "demographics": "Bevölkerung",
+    "society": "Gesellschaft",
+    "environment": "Umwelt und Gesundheit",
+    "gdp": "BIP",
+    "gdpPerCapita": "BIP pro Kopf",
+    "gniPerCapita": "Bruttonationaleinkommen pro Kopf",
+    "incomeLevel": "Einkommensniveau",
+    "unemployment": "Arbeitslosigkeit",
+    "inflation": "Inflation",
+    "trade": "Handel (% des BIP)",
+    "population": "Einwohnerzahl",
+    "populationGrowth": "Bevölkerungswachstum",
+    "urban": "Stadtbevölkerung",
+    "lifeExpectancy": "Lebenserwartung",
+    "childMortality": "Sterblichkeit unter 5 Jahren",
+    "literacy": "Alphabetisierungsrate",
+    "hdi": "Index der menschlichen Entwicklung",
+    "internet": "Menschen mit Internet",
+    "electricity": "Zugang zu Strom",
+    "gini": "Gini-Index",
+    "healthSpend": "Gesundheitsausgaben pro Kopf",
+    "educationSpend": "Bildung (% des BIP)",
+    "co2": "CO2-Ausstoß pro Kopf",
+    "income": {
+      "high": "Hohes Einkommen",
+      "upperMiddle": "Mittleres Einkommen, obere Gruppe",
+      "lowerMiddle": "Mittleres Einkommen, untere Gruppe",
+      "low": "Niedriges Einkommen"
+    },
+    "perYear": "{{n}} % pro Jahr",
+    "years": "{{n}} Jahre",
+    "perThousand": "{{n}} von 1.000"
   }
 }

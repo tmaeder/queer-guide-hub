@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { incomeLevelLabel } from '@/lib/incomeLevelLabel';
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -49,14 +51,20 @@ const DataRow = ({
   );
 };
 
-const formatLargeNumber = (num: number): string => {
+/** "1,23 Mrd." and the like. English keeps its own short form. */
+const compact = (num: number, locale: string) =>
+  new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 2 }).format(num);
+
+const formatLargeNumber = (num: number, locale?: string): string => {
+  if (locale && !locale.startsWith('en') && num >= 1e6) return `$${compact(num, locale)}`;
   if (num >= 1e12) return `$${(num / 1e12).toFixed(2)}T`;
   if (num >= 1e9) return `$${(num / 1e9).toFixed(2)}B`;
   if (num >= 1e6) return `$${(num / 1e6).toFixed(1)}M`;
   return `$${num.toLocaleString()}`;
 };
 
-const formatPopulation = (num: number): string => {
+const formatPopulation = (num: number, locale?: string): string => {
+  if (locale && !locale.startsWith('en') && num >= 1e6) return compact(num, locale);
   if (num >= 1e9) return `${(num / 1e9).toFixed(2)} billion`;
   if (num >= 1e6) return `${(num / 1e6).toFixed(1)} million`;
   if (num >= 1e3) return `${(num / 1e3).toFixed(0)}K`;
@@ -76,6 +84,8 @@ export const WorldBankDataPanel = ({
   data,
   countryName: _countryName,
 }: WorldBankDataPanelProps) => {
+  const { t, i18n } = useTranslation();
+  const locale = i18n?.language;
   const { indicators } = data;
   const hasEconomyData =
     data.gdp_usd ||
@@ -120,7 +130,7 @@ export const WorldBankDataPanel = ({
               color: 'white',
             }}
           >
-            {data.wb_income_level}
+            {incomeLevelLabel(t, data.wb_income_level)}
           </Badge>
           {data.wb_region && (
             <Badge className="text-13" variant="outline" style={{ padding: '4px 12px' }}>
@@ -129,7 +139,9 @@ export const WorldBankDataPanel = ({
           )}
           {data.wb_last_synced_at && (
             <span className="text-xs text-muted-foreground">
-              World Bank data updated {new Date(data.wb_last_synced_at).toLocaleDateString()}
+              {t('countryData.wbUpdated', 'World Bank data updated {{date}}', {
+                date: new Date(data.wb_last_synced_at).toLocaleDateString(locale),
+              })}
             </span>
           )}
         </div>
@@ -142,34 +154,42 @@ export const WorldBankDataPanel = ({
             <CardHeader>
               <CardTitle>
                 <TrendingUp size={20} />
-                Economy
+                {t('countryData.economy', 'Economy')}
               </CardTitle>
             </CardHeader>
             <CardContent>
               {data.gdp_usd && (
-                <DataRow icon={DollarSign} label="GDP" value={formatLargeNumber(data.gdp_usd)} />
+                <DataRow
+                  icon={DollarSign}
+                  label={t('countryData.gdp', 'GDP')}
+                  value={formatLargeNumber(data.gdp_usd, locale)}
+                />
               )}
               {data.gdp_per_capita_usd && (
                 <DataRow
                   icon={DollarSign}
-                  label="GDP per Capita"
+                  label={t('countryData.gdpPerCapita', 'GDP per capita')}
                   value={`$${data.gdp_per_capita_usd.toLocaleString()}`}
                 />
               )}
               {indicators.gni_per_capita && (
                 <DataRow
                   icon={DollarSign}
-                  label="GNI per Capita"
+                  label={t('countryData.gniPerCapita', 'GNI per capita')}
                   value={`$${Math.round(indicators.gni_per_capita).toLocaleString()}`}
                 />
               )}
               {data.wb_income_level && (
-                <DataRow icon={BarChart3} label="Income Level" value={data.wb_income_level} />
+                <DataRow
+                  icon={BarChart3}
+                  label={t('countryData.incomeLevel', 'Income level')}
+                  value={incomeLevelLabel(t, data.wb_income_level)}
+                />
               )}
               {indicators.unemployment_rate != null && (
                 <DataRow
                   icon={Briefcase}
-                  label="Unemployment"
+                  label={t('countryData.unemployment', 'Unemployment')}
                   value={indicators.unemployment_rate.toFixed(1)}
                   suffix="%"
                 />
@@ -177,7 +197,7 @@ export const WorldBankDataPanel = ({
               {indicators.inflation_rate != null && (
                 <DataRow
                   icon={TrendingUp}
-                  label="Inflation"
+                  label={t('countryData.inflation', 'Inflation')}
                   value={indicators.inflation_rate.toFixed(1)}
                   suffix="%"
                 />
@@ -185,13 +205,17 @@ export const WorldBankDataPanel = ({
               {indicators.trade_pct_gdp != null && (
                 <DataRow
                   icon={Globe}
-                  label="Trade (% of GDP)"
+                  label={t('countryData.trade', 'Trade (% of GDP)')}
                   value={indicators.trade_pct_gdp.toFixed(1)}
                   suffix="%"
                 />
               )}
               {data.currency && (
-                <DataRow icon={DollarSign} label="Currency" value={data.currency} />
+                <DataRow
+                  icon={DollarSign}
+                  label={t('trips.budget.currency', 'Currency')}
+                  value={data.currency}
+                />
               )}
             </CardContent>
           </Card>
@@ -203,29 +227,30 @@ export const WorldBankDataPanel = ({
             <CardHeader>
               <CardTitle>
                 <Users size={20} />
-                Demographics
+                {t('countryData.demographics', 'Demographics')}
               </CardTitle>
             </CardHeader>
             <CardContent>
               {data.population && (
                 <DataRow
                   icon={Users}
-                  label="Population"
-                  value={formatPopulation(data.population)}
+                  label={t('countryData.population', 'Population')}
+                  value={formatPopulation(data.population, locale)}
                 />
               )}
               {indicators.population_growth != null && (
                 <DataRow
                   icon={TrendingUp}
-                  label="Population Growth"
-                  value={indicators.population_growth.toFixed(2)}
-                  suffix="% / year"
+                  label={t('countryData.populationGrowth', 'Population growth')}
+                  value={t('countryData.perYear', '{{n}}% / year', {
+                    n: indicators.population_growth.toFixed(2),
+                  })}
                 />
               )}
               {indicators.urban_population_pct != null && (
                 <DataRow
                   icon={Building2}
-                  label="Urban Population"
+                  label={t('countryData.urban', 'Urban population')}
                   value={indicators.urban_population_pct.toFixed(1)}
                   suffix="%"
                 />
@@ -233,17 +258,17 @@ export const WorldBankDataPanel = ({
               {data.life_expectancy && (
                 <DataRow
                   icon={Heart}
-                  label="Life Expectancy"
-                  value={data.life_expectancy}
-                  suffix=" years"
+                  label={t('countryData.lifeExpectancy', 'Life expectancy')}
+                  value={t('countryData.years', '{{n}} years', { n: data.life_expectancy })}
                 />
               )}
               {indicators.child_mortality_rate != null && (
                 <DataRow
                   icon={Heart}
-                  label="Under-5 Mortality"
-                  value={indicators.child_mortality_rate.toFixed(1)}
-                  suffix=" per 1,000"
+                  label={t('countryData.childMortality', 'Under-5 mortality')}
+                  value={t('countryData.perThousand', '{{n}} per 1,000', {
+                    n: indicators.child_mortality_rate.toFixed(1),
+                  })}
                 />
               )}
             </CardContent>
@@ -256,14 +281,14 @@ export const WorldBankDataPanel = ({
             <CardHeader>
               <CardTitle>
                 <GraduationCap size={20} />
-                Society
+                {t('countryData.society', 'Society')}
               </CardTitle>
             </CardHeader>
             <CardContent>
               {data.literacy_rate && (
                 <DataRow
                   icon={GraduationCap}
-                  label="Literacy Rate"
+                  label={t('countryData.literacy', 'Literacy rate')}
                   value={Number(data.literacy_rate).toFixed(1)}
                   suffix="%"
                 />
@@ -271,14 +296,14 @@ export const WorldBankDataPanel = ({
               {data.human_development_index && (
                 <DataRow
                   icon={BarChart3}
-                  label="Human Development Index"
+                  label={t('countryData.hdi', 'Human Development Index')}
                   value={Number(data.human_development_index).toFixed(3)}
                 />
               )}
               {indicators.internet_users_pct != null && (
                 <DataRow
                   icon={Wifi}
-                  label="Internet Users"
+                  label={t('countryData.internet', 'Internet users')}
                   value={indicators.internet_users_pct.toFixed(1)}
                   suffix="%"
                 />
@@ -286,7 +311,7 @@ export const WorldBankDataPanel = ({
               {indicators.electricity_access_pct != null && (
                 <DataRow
                   icon={Zap}
-                  label="Electricity Access"
+                  label={t('countryData.electricity', 'Electricity access')}
                   value={indicators.electricity_access_pct.toFixed(1)}
                   suffix="%"
                 />
@@ -294,7 +319,7 @@ export const WorldBankDataPanel = ({
               {indicators.gini_index != null && (
                 <DataRow
                   icon={BarChart3}
-                  label="GINI Index"
+                  label={t('countryData.gini', 'Gini index')}
                   value={indicators.gini_index.toFixed(1)}
                 />
               )}
@@ -308,21 +333,21 @@ export const WorldBankDataPanel = ({
             <CardHeader>
               <CardTitle>
                 <Leaf size={20} />
-                Environment & Health
+                {t('countryData.environment', 'Environment & Health')}
               </CardTitle>
             </CardHeader>
             <CardContent>
               {indicators.health_expenditure_pc != null && (
                 <DataRow
                   icon={Heart}
-                  label="Health Expenditure / Capita"
+                  label={t('countryData.healthSpend', 'Health spending per capita')}
                   value={`$${Math.round(indicators.health_expenditure_pc).toLocaleString()}`}
                 />
               )}
               {indicators.education_expenditure_pct != null && (
                 <DataRow
                   icon={GraduationCap}
-                  label="Education (% of GDP)"
+                  label={t('countryData.educationSpend', 'Education (% of GDP)')}
                   value={indicators.education_expenditure_pct.toFixed(1)}
                   suffix="%"
                 />
@@ -330,7 +355,7 @@ export const WorldBankDataPanel = ({
               {indicators.co2_emissions_pc != null && (
                 <DataRow
                   icon={Leaf}
-                  label="CO2 Emissions / Capita"
+                  label={t('countryData.co2', 'CO2 emissions per capita')}
                   value={indicators.co2_emissions_pc.toFixed(1)}
                   suffix=" t"
                 />

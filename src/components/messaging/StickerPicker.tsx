@@ -99,7 +99,7 @@ export function StickerPicker({
     })),
   ];
   const heading = q
-    ? t('chat.stickers.results', { defaultValue: '{{count}} stickers', count: items.length })
+    ? t('chat.stickers.results', { defaultValue: 'Stickers: {{count}}', count: items.length })
     : (tabs.find((x) => x.id === tab)?.label ?? '');
 
   return (

@@ -42,6 +42,17 @@ const currencies = [
   { value: 'THB', label: 'THB – Thai Baht' },
 ];
 
+/** "CHF – Schweizer Franken": the browser knows currency names in every site language. */
+function currencyLabel(code: string, fallback: string, locale?: string): string {
+  if (!locale || locale.startsWith('en')) return fallback;
+  try {
+    const name = new Intl.DisplayNames([locale], { type: 'currency' }).of(code);
+    return name && name !== code ? `${code} – ${name}` : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 interface Props {
   open: boolean;
   onClose: () => void;
@@ -63,7 +74,7 @@ export function CreateTripDialog({
   initialEnd,
   source = 'create-dialog',
 }: Props) {
-  const { t, ready } = useTranslation();
+  const { t, i18n, ready } = useTranslation();
   const navigate = useLocalizedNavigate();
   const { createTrip } = useTripMutations();
   const activeTripContext = useOptionalActiveTrip();
@@ -254,7 +265,7 @@ export function CreateTripDialog({
                   <SelectContent>
                     {currencies.map((c) => (
                       <SelectItem key={c.value} value={c.value}>
-                        {c.label}
+                        {currencyLabel(c.value, c.label, i18n?.language)}
                       </SelectItem>
                     ))}
                   </SelectContent>

@@ -1,3 +1,4 @@
+import { localizedCountryName } from '@/lib/localizedCountryName';
 import { useTranslation } from 'react-i18next';
 import { Footprints } from '@/components/icons';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -11,7 +12,7 @@ import { groupStolpersteine, useStolpersteine } from '@/hooks/useGeoPlaces';
  * and city. Each stone has its own landmark page (/place/:slug).
  */
 export default function Stolpersteine() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data, isLoading, error } = useStolpersteine();
   const groups = groupStolpersteine(data ?? []);
   const total = data?.length ?? 0;
@@ -42,7 +43,7 @@ export default function Stolpersteine() {
         </p>
         {total > 0 && (
           <p className="text-15 text-muted-foreground">
-            {t('stolpersteine.count', '{{count}} stones', { count: total })}
+            {t('stolpersteine.count', 'Stones: {{count}}', { count: total })}
           </p>
         )}
       </header>
@@ -61,7 +62,8 @@ export default function Stolpersteine() {
         {groups.map((g) => (
           <section key={g.country} aria-labelledby={`country-${g.country}`}>
             <h2 id={`country-${g.country}`} className="mb-4 text-title font-bold">
-              {g.country || t('stolpersteine.unknownCountry', 'Other')}
+              {localizedCountryName(g.country, i18n?.language ?? 'en') ||
+                t('stolpersteine.unknownCountry', 'Other')}
             </h2>
             <div className="flex flex-col gap-8">
               {g.cities.map((c) => (

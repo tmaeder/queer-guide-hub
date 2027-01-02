@@ -15,14 +15,17 @@ import { Button } from '@/components/ui/button';
 import { PageContainer } from '@/components/layout/PageContainer';
 
 const MarketplaceCollection = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { slug } = useParams<{ slug: string }>();
   const { user } = useAuth();
   const { collection, listings, loading, notFound } = useMarketplaceCollectionBySlug(slug);
 
   useMeta({
-    title: collection?.title ?? 'Collection',
-    description: collection?.editor_blurb ?? collection?.subtitle ?? 'A collection on Queer Guide.',
+    title: collection?.title ?? t('marketplace.collectionPage.label', 'Collection'),
+    description:
+      collection?.editor_blurb ??
+      collection?.subtitle ??
+      t('marketplace.collectionPage.metaFallback', 'A collection on Queer Guide.'),
     canonicalPath: collection ? `/marketplace/collection/${collection.slug}` : undefined,
   });
 
@@ -41,15 +44,20 @@ const MarketplaceCollection = () => {
   if (notFound) {
     return (
       <PageContainer>
-        <h1 className="font-display text-display leading-[0.95]">No such collection.</h1>
+        <h1 className="font-display text-display leading-[0.95]">
+          {t('marketplace.collectionPage.notFound', 'No such collection.')}
+        </h1>
         <p className="mt-4 max-w-reading text-body-lg text-muted-foreground">
-          This collection may have moved, or it is not published yet.
+          {t(
+            'marketplace.collectionPage.notFoundBody',
+            'This collection may have moved, or it is not published yet.',
+          )}
         </p>
         <DeadEndTrack className="mt-10" label={slug ?? 'Unknown'} type="marketplace" />
         <div className="mt-8">
           <Button asChild>
             <LocalizedLink to="/marketplace" className="no-underline">
-              Back to the marketplace
+              {t('marketplace.collectionPage.back', 'Back to the marketplace')}
             </LocalizedLink>
           </Button>
         </div>
@@ -60,7 +68,7 @@ const MarketplaceCollection = () => {
   if (loading || !collection) {
     return (
       <PageContainer className="flex justify-center">
-        <TrackLoader label="Loading" />
+        <TrackLoader label={t('common.loading', 'Loading')} />
       </PageContainer>
     );
   }
@@ -69,11 +77,13 @@ const MarketplaceCollection = () => {
     <div className="min-h-screen">
       <MarketplaceMasthead
         size="page"
-        backTo={{ label: 'Marketplace', to: '/marketplace' }}
-        eyebrow="Marketplace · Collection"
+        backTo={{ label: t('breadcrumb.marketplace', 'Marketplace'), to: '/marketplace' }}
+        eyebrow={t('marketplace.collectionPage.eyebrow', 'Marketplace · Collection')}
         title={collection.title}
         lede={collection.editor_blurb?.trim() || collection.subtitle || undefined}
-        count={`${listings.length.toLocaleString()} item${listings.length !== 1 ? 's' : ''}`}
+        count={t('marketplace.collectionPage.items', 'Items: {{n}}', {
+          n: listings.length.toLocaleString(i18n?.language),
+        })}
         actions={
           listings.length > 0 && (
             <Button asChild variant="outline">
@@ -94,7 +104,7 @@ const MarketplaceCollection = () => {
         {collection.published_at && (
           <p className="mt-4 text-13 text-muted-foreground">
             {t('marketplace.collectionPublished', 'Published {{date}}', {
-              date: new Date(collection.published_at).toLocaleDateString(undefined, {
+              date: new Date(collection.published_at).toLocaleDateString(i18n?.language, {
                 year: 'numeric',
                 month: 'long',
                 day: 'numeric',
@@ -107,9 +117,9 @@ const MarketplaceCollection = () => {
       <PageContainer id="collection-items">
         {listings.length === 0 ? (
           <p className="text-muted-foreground">
-            Nothing in this collection yet.{' '}
+            {t('marketplace.collectionPage.empty', 'Nothing in this collection yet.')}{' '}
             <LocalizedLink to="/marketplace" className="underline underline-offset-4">
-              Browse the marketplace
+              {t('marketplace.collectionPage.browse', 'Browse the marketplace')}
             </LocalizedLink>
           </p>
         ) : (

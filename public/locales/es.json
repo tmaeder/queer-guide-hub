@@ -806,7 +806,8 @@
     "undo": "Deshacer",
     "video": "Vídeo",
     "loadingPage": "Cargando esta estación",
-    "loadingSlow": "Está tardando más de lo previsto."
+    "loadingSlow": "Está tardando más de lo previsto.",
+    "exploreMore": "Ver más"
   },
   "navigation": {
     "home": "Inicio",
@@ -865,7 +866,8 @@
     "navigation": "Navegación del pie de página",
     "legalNav": "Acerca de y legal",
     "technical": "Páginas técnicas",
-    "whatsNew": "Novedades"
+    "whatsNew": "Novedades",
+    "apiDocs": "API y agentes"
   },
   "trips": {
     "title": "Mis viajes",
@@ -1139,7 +1141,14 @@
       "moveToDay": "Mover al día {{number}}",
       "removeStop": "Quitar parada",
       "moveFailed": "No se pudo mover esta parada",
-      "moveRetry": "Comprueba tu conexión y vuelve a intentarlo."
+      "moveRetry": "Comprueba tu conexión y vuelve a intentarlo.",
+      "slot": {
+        "morning": "Mañana",
+        "afternoon": "Tarde",
+        "evening": "Tarde-noche",
+        "night": "Noche"
+      },
+      "thisCity": "Esta ciudad"
     },
     "map": {
       "emptyNoPlaces": "Añade lugares para verlos en el mapa",
@@ -3690,6 +3699,17 @@
       "gearSubtitle": "Para la ocasión, del mercado.",
       "thisWeek": "Esta semana",
       "seeCollection": "Ver la colección"
+    },
+    "collectionPage": {
+      "label": "Colección",
+      "eyebrow": "Mercado · Colección",
+      "metaFallback": "Una colección en Queer Guide.",
+      "notFound": "Esa colección no existe.",
+      "notFoundBody": "Puede que la colección se haya movido o aún no esté publicada.",
+      "back": "Volver al mercado",
+      "items": "Artículos: {{n}}",
+      "empty": "Aún no hay nada en esta colección.",
+      "browse": "Ver el mercado"
     }
   },
   "profile": {
@@ -5043,7 +5063,15 @@
         "venues": "Lugares",
         "events": "Eventos",
         "hotels": "Alojamiento",
-        "restrooms": "Baños"
+        "restrooms": "Baños",
+        "cruising": "Cruising",
+        "organizations": "Organizaciones",
+        "venuesShort": "Lugares",
+        "eventsShort": "Eventos",
+        "cruisingShort": "Cruising",
+        "hotelsShort": "Hoteles",
+        "organizationsShort": "Orgs",
+        "restroomsShort": "Baños"
       }
     },
     "glossary": {
@@ -5071,7 +5099,18 @@
       "title": "Tus líneas",
       "description": "Lugares y cosas que has visto hace poco.",
       "reasonFeatured": "Vale la pena verlo",
-      "reasonIn": "En {{city}}"
+      "reasonIn": "En {{city}}",
+      "type": {
+        "venue": "Lugar",
+        "event": "Evento",
+        "city": "Ciudad",
+        "country": "País",
+        "personality": "Persona",
+        "hotel": "Alojamiento",
+        "marketplace": "Artículo",
+        "queer_village": "Barrio",
+        "organization": "Organización"
+      }
     }
   },
   "header": {
@@ -6154,7 +6193,8 @@
       },
       "detail": {
         "inTheNews": "En las noticias",
-        "relatedEvents": "Eventos relacionados"
+        "relatedEvents": "Eventos relacionados",
+        "memorials": "Lugares conmemorativos"
       },
       "competitions": {
         "heading": "Competiciones y titulares",
@@ -8639,7 +8679,8 @@
     "deleteAlertFailed": "No se pudo eliminar la alerta.",
     "loading": "Cargando…",
     "empty": "Aún no hay nada nuevo",
-    "notificationSettings": "Ajustes de notificaciones"
+    "notificationSettings": "Ajustes de notificaciones",
+    "signal": "Aviso"
   },
   "extension": {
     "signInGate": {
@@ -8744,7 +8785,10 @@
     "guides": "Guías",
     "people": "Conocer gente",
     "showCollapsed": "Mostrar los niveles superiores",
-    "competitions": "Competiciones"
+    "competitions": "Competiciones",
+    "goingOut": "Salir",
+    "support": "Apoyo",
+    "travel": "Viajar"
   },
   "chat": {
     "react": "Reaccionar",
@@ -8788,7 +8832,13 @@
       "emoji": "Elegir un emoji"
     },
     "stickers": {
-      "title": "Stickers"
+      "title": "Stickers",
+      "recent": "Recientes",
+      "results": "Stickers: {{count}}",
+      "search": "Buscar stickers",
+      "clear": "Borrar búsqueda",
+      "packs": "Paquetes de stickers",
+      "none": "Ningún sticker coincide."
     },
     "freeToMeet": {
       "title": "Libre para quedar",
@@ -8821,7 +8871,8 @@
       "spark": "Iniciar una conversación",
       "addToGuide": "Añadir a Queer Guide",
       "stickers": "Stickers",
-      "emoji": "Emoji"
+      "emoji": "Emoji",
+      "placeholder": "Escribe un mensaje…"
     },
     "newMessages": "Mensajes nuevos · Ir al más reciente",
     "e2ee": {
@@ -10356,7 +10407,11 @@
         "plural": "Plural",
         "misspelling": "Error frecuente",
         "historical": "Históricamente",
-        "slang": "Jerga"
+        "slang": "Jerga",
+        "spelling_variant": "También se escribe",
+        "brand_name": "Nombres comerciales",
+        "multilingual": "En otros idiomas",
+        "covers": "También abarca"
       },
       "sourceOfLaw": "Fuente del derecho",
       "clinicalGuidance": "Guía clínica",
@@ -10409,7 +10464,8 @@
       "externalArticle": "Artículo externo ↗",
       "readAtPublisher": "{{title}}, en {{publisher}} (se abre en una pestaña nueva)",
       "readExternal": "{{title}} (se abre en una pestaña nueva)",
-      "relatedCatalogue": "Contenido relacionado"
+      "relatedCatalogue": "Contenido relacionado",
+      "explore": "Sigue desde aquí"
     },
     "flagWall": {
       "eyebrow": "Símbolos",
@@ -10566,7 +10622,13 @@
     },
     "filterPlaceholder": "Elegir etiquetas…",
     "filterSearch": "Buscar etiquetas…",
-    "filterEmpty": "Ninguna etiqueta coincide"
+    "filterEmpty": "Ninguna etiqueta coincide",
+    "facets": {
+      "activity": "Temas y actividades",
+      "audience": "Para quién",
+      "service": "Servicios",
+      "feature": "Características"
+    }
   },
   "village": {
     "eyebrow": "Barrio · Línea verde",
@@ -11326,7 +11388,8 @@
     }
   },
   "a11y": {
-    "skipToContent": "Saltar al contenido principal"
+    "skipToContent": "Saltar al contenido principal",
+    "navigatedTo": "Página abierta: {{title}}"
   },
   "theme": {
     "toggle": "Cambiar tema",
@@ -12199,7 +12262,21 @@
       "website": "Sitio web",
       "accessibility": "Accesibilidad",
       "openMap": "Abrir en el mapa",
-      "overview": "Resumen"
+      "overview": "Resumen",
+      "remembers": "Recuerda a",
+      "visiting": "Visita",
+      "goneNotice": "El lugar original ya no existe. La ubicación de abajo indica dónde estaba.",
+      "opened": "Inaugurado",
+      "removed": "Retirado",
+      "closed": "Cerrado",
+      "address": "Dirección",
+      "about": "Sobre este lugar",
+      "sources": "Fuentes",
+      "nearby": "Cerca",
+      "moreIn": "Más lugares emblemáticos en {{city}}",
+      "more": "Más lugares emblemáticos",
+      "distanceM": "{{n}} m",
+      "distanceKm": "{{n}} km"
     },
     "landmarkKind": {
       "beach": "Playa",
@@ -12209,7 +12286,8 @@
       "memorial": "Memorial",
       "building": "Edificio",
       "viewpoint": "Mirador",
-      "landmark": "Lugar de interés"
+      "landmark": "Lugar de interés",
+      "stolperstein": "Stolperstein"
     },
     "landmarks": {
       "railTitle": "Parques, playas y monumentos"
@@ -12894,7 +12972,9 @@
     "personalities": "Personalidades",
     "news": "Noticias",
     "venues": "Locales",
-    "places": "Lugares"
+    "places": "Lugares",
+    "map": "Mapa",
+    "community": "Comunidad"
   },
   "prefs": {
     "saveDefault": {
@@ -13012,7 +13092,9 @@
       "declined": "Solicitud de amistad rechazada.",
       "declineFailed": "No se pudo rechazar la solicitud de amistad.",
       "sent": "Solicitud de amistad enviada.",
-      "sendFailed": "No se pudo enviar la solicitud de amistad."
+      "sendFailed": "No se pudo enviar la solicitud de amistad.",
+      "removed": "Eliminado.",
+      "removeFailed": "No se pudo eliminar."
     }
   },
   "contact": {
@@ -13109,10 +13191,14 @@
     "photos": {
       "gathering": "Amistades riendo mientras juegan a un juego de mesa.",
       "owners": "Dos personas sonríen juntas detrás de la barra de un café."
-    }
+    },
+    "footer": "Reclamar o registrar una ficha"
   },
   "news": {
-    "podcastEpisode": "Episodio de pódcast"
+    "podcastEpisode": "Episodio de pódcast",
+    "coverageArticlesPublishers": "Cobertura: {{count}} artículos de {{publishers}} medios",
+    "coverageFromPublishers": "Cobertura de {{publishers}} medios",
+    "coverageArticles": "Artículos sobre esta noticia: {{count}}"
   },
   "docs": {
     "upload": {
@@ -13162,6 +13248,17 @@
       "uploaded": "Subido:",
       "open": "Abrir",
       "delete": "Eliminar"
+    },
+    "type": {
+      "passport": "Pasaporte",
+      "id_card": "Documento de identidad",
+      "visa": "Visado",
+      "vaccine": "Cartilla de vacunación",
+      "insurance": "Seguro",
+      "flight_ticket": "Billete de avión",
+      "hotel_voucher": "Bono de hotel",
+      "event_ticket": "Entrada",
+      "other": "Otro"
     }
   },
   "tagSelector": {
@@ -13454,5 +13551,75 @@
     "linkTitleHint": "Título (opcional)",
     "section": "Título de la sección",
     "sectionHint": "Título de la sección (opcional)"
+  },
+  "stolpersteine": {
+    "title": "Stolpersteine para víctimas LGBTQ+ del nazismo",
+    "metaDescription": "Stolpersteine para personas perseguidas por los nazis como homosexuales o por su identidad de género, por ciudad y con la historia de cada una.",
+    "eyebrow": "Stolpersteine",
+    "intro": "Los Stolpersteine son pequeñas placas de latón colocadas en la acera ante la última vivienda elegida libremente por una víctima del nazismo. Esta lista muestra las piedras dedicadas a personas perseguidas como homosexuales, en virtud del artículo 175 o por su identidad de género. Cada entrada enlaza con la historia de la persona.",
+    "count": "Piedras: {{count}}",
+    "error": "No se pudo cargar la lista.",
+    "empty": "Aún no hay piedras.",
+    "unknownCountry": "Otros",
+    "unknownCity": "Otros lugares"
+  },
+  "countryData": {
+    "updated": "Actualizado: {{date}}",
+    "wbUpdated": "Datos del Banco Mundial, actualizados: {{date}}",
+    "noData": "Sin datos",
+    "sdgTitle": "Objetivos de Desarrollo Sostenible de la ONU",
+    "sdgNumber": "ODS {{n}}",
+    "sdg": {
+      "1": "Fin de la pobreza",
+      "2": "Hambre cero",
+      "3": "Salud y bienestar",
+      "4": "Educación de calidad",
+      "5": "Igualdad de género",
+      "6": "Agua limpia",
+      "7": "Energía asequible",
+      "8": "Trabajo decente",
+      "9": "Industria e innovación",
+      "10": "Reducción de las desigualdades",
+      "11": "Ciudades sostenibles",
+      "12": "Consumo responsable",
+      "13": "Acción por el clima",
+      "14": "Vida submarina",
+      "15": "Vida de ecosistemas terrestres",
+      "16": "Paz y justicia",
+      "17": "Alianzas"
+    },
+    "economy": "Economía",
+    "demographics": "Demografía",
+    "society": "Sociedad",
+    "environment": "Medioambiente y salud",
+    "gdp": "PIB",
+    "gdpPerCapita": "PIB per cápita",
+    "gniPerCapita": "INB per cápita",
+    "incomeLevel": "Nivel de ingresos",
+    "unemployment": "Desempleo",
+    "inflation": "Inflación",
+    "trade": "Comercio (% del PIB)",
+    "population": "Población",
+    "populationGrowth": "Crecimiento de la población",
+    "urban": "Población urbana",
+    "lifeExpectancy": "Esperanza de vida",
+    "childMortality": "Mortalidad de menores de 5 años",
+    "literacy": "Tasa de alfabetización",
+    "hdi": "Índice de desarrollo humano",
+    "internet": "Usuarios de internet",
+    "electricity": "Acceso a la electricidad",
+    "gini": "Índice de Gini",
+    "healthSpend": "Gasto sanitario per cápita",
+    "educationSpend": "Educación (% del PIB)",
+    "co2": "Emisiones de CO2 per cápita",
+    "income": {
+      "high": "Ingresos altos",
+      "upperMiddle": "Ingresos medianos altos",
+      "lowerMiddle": "Ingresos medianos bajos",
+      "low": "Ingresos bajos"
+    },
+    "perYear": "{{n}} % al año",
+    "years": "{{n}} años",
+    "perThousand": "{{n}} por cada 1000"
   }
 }

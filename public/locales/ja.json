@@ -806,7 +806,8 @@
     "undo": "元に戻す",
     "video": "動画",
     "loadingPage": "この駅を読み込み中",
-    "loadingSlow": "予想より時間がかかっています。"
+    "loadingSlow": "予想より時間がかかっています。",
+    "exploreMore": "もっと見る"
   },
   "navigation": {
     "home": "ホーム",
@@ -865,7 +866,8 @@
     "navigation": "フッターナビゲーション",
     "legalNav": "概要と法的情報",
     "technical": "技術ページ",
-    "whatsNew": "新着情報"
+    "whatsNew": "新着情報",
+    "apiDocs": "APIとエージェント"
   },
   "trips": {
     "title": "マイトリップ",
@@ -1139,7 +1141,14 @@
       "moveToDay": "{{number}}日目に移動",
       "removeStop": "立ち寄り先を削除",
       "moveFailed": "立ち寄り先を移動できませんでした",
-      "moveRetry": "接続を確認して、もう一度お試しください。"
+      "moveRetry": "接続を確認して、もう一度お試しください。",
+      "slot": {
+        "morning": "午前",
+        "afternoon": "午後",
+        "evening": "夕方",
+        "night": "夜"
+      },
+      "thisCity": "この都市"
     },
     "map": {
       "emptyNoPlaces": "地図に表示するにはスポットを追加してください",
@@ -3690,6 +3699,17 @@
       "gearSubtitle": "イベントに合わせた商品。",
       "thisWeek": "今週",
       "seeCollection": "コレクションを見る"
+    },
+    "collectionPage": {
+      "label": "コレクション",
+      "eyebrow": "マーケット · コレクション",
+      "metaFallback": "Queer Guideのコレクション。",
+      "notFound": "このコレクションはありません。",
+      "notFoundBody": "このコレクションは移動したか、まだ公開されていない可能性があります。",
+      "back": "マーケットに戻る",
+      "items": "商品：{{n}}点",
+      "empty": "このコレクションにはまだ何もありません。",
+      "browse": "マーケットを見る"
     }
   },
   "profile": {
@@ -5042,7 +5062,15 @@
         "venues": "スポット",
         "events": "イベント",
         "hotels": "宿泊",
-        "restrooms": "トイレ"
+        "restrooms": "トイレ",
+        "cruising": "クルージング",
+        "organizations": "団体",
+        "venuesShort": "お店",
+        "eventsShort": "イベント",
+        "cruisingShort": "クルージング",
+        "hotelsShort": "宿",
+        "organizationsShort": "団体",
+        "restroomsShort": "トイレ"
       }
     },
     "glossary": {
@@ -5070,7 +5098,18 @@
       "title": "あなたの路線",
       "description": "最近見た場所やもの。",
       "reasonFeatured": "注目",
-      "reasonIn": "{{city}}"
+      "reasonIn": "{{city}}",
+      "type": {
+        "venue": "お店",
+        "event": "イベント",
+        "city": "都市",
+        "country": "国",
+        "personality": "人物",
+        "hotel": "宿泊先",
+        "marketplace": "商品",
+        "queer_village": "エリア",
+        "organization": "団体"
+      }
     }
   },
   "header": {
@@ -6153,7 +6192,8 @@
       },
       "detail": {
         "inTheNews": "ニュース",
-        "relatedEvents": "関連イベント"
+        "relatedEvents": "関連イベント",
+        "memorials": "記念の場所"
       },
       "competitions": {
         "heading": "コンテストとタイトル保持者",
@@ -8638,7 +8678,8 @@
     "deleteAlertFailed": "アラートを削除できませんでした。",
     "loading": "読み込み中…",
     "empty": "新着はまだありません",
-    "notificationSettings": "通知設定"
+    "notificationSettings": "通知設定",
+    "signal": "お知らせ"
   },
   "extension": {
     "signInGate": {
@@ -8743,7 +8784,10 @@
     "guides": "ガイド",
     "people": "出会う",
     "showCollapsed": "上の階層を表示",
-    "competitions": "コンテスト"
+    "competitions": "コンテスト",
+    "goingOut": "おでかけ",
+    "support": "サポート",
+    "travel": "旅行"
   },
   "chat": {
     "react": "リアクション",
@@ -8787,7 +8831,13 @@
       "emoji": "絵文字を選ぶ"
     },
     "stickers": {
-      "title": "スタンプ"
+      "title": "スタンプ",
+      "recent": "最近使ったもの",
+      "results": "スタンプ：{{count}}",
+      "search": "スタンプを検索",
+      "clear": "検索をクリア",
+      "packs": "スタンプパック",
+      "none": "一致するスタンプはありません。"
     },
     "freeToMeet": {
       "title": "会える状態",
@@ -8820,7 +8870,8 @@
       "spark": "会話を始める",
       "addToGuide": "Queer Guideに追加",
       "stickers": "ステッカー",
-      "emoji": "絵文字"
+      "emoji": "絵文字",
+      "placeholder": "メッセージを入力…"
     },
     "newMessages": "新しいメッセージ · 最新に移動",
     "e2ee": {
@@ -10355,7 +10406,11 @@
         "plural": "複数形",
         "misspelling": "よくある誤記",
         "historical": "歴史的表現",
-        "slang": "スラング"
+        "slang": "スラング",
+        "spelling_variant": "別の表記",
+        "brand_name": "商品名",
+        "multilingual": "他の言語で",
+        "covers": "含まれるもの"
       },
       "sourceOfLaw": "法的根拠",
       "clinicalGuidance": "臨床ガイダンス",
@@ -10408,7 +10463,8 @@
       "externalArticle": "外部記事 ↗",
       "readAtPublisher": "{{title}}、{{publisher}}（新しいタブで開きます）",
       "readExternal": "{{title}}（新しいタブで開きます）",
-      "relatedCatalogue": "関連コンテンツ"
+      "relatedCatalogue": "関連コンテンツ",
+      "explore": "ここから進む"
     },
     "flagWall": {
       "eyebrow": "シンボル",
@@ -10565,7 +10621,13 @@
     },
     "filterPlaceholder": "タグを選択…",
     "filterSearch": "タグを検索…",
-    "filterEmpty": "一致するタグはありません"
+    "filterEmpty": "一致するタグはありません",
+    "facets": {
+      "activity": "テーマとアクティビティ",
+      "audience": "対象",
+      "service": "サービス",
+      "feature": "特徴"
+    }
   },
   "village": {
     "eyebrow": "エリア · グリーンライン",
@@ -11325,7 +11387,8 @@
     }
   },
   "a11y": {
-    "skipToContent": "メインコンテンツへスキップ"
+    "skipToContent": "メインコンテンツへスキップ",
+    "navigatedTo": "ページを開きました：{{title}}"
   },
   "theme": {
     "toggle": "テーマを切り替え",
@@ -12198,7 +12261,21 @@
       "website": "ウェブサイト",
       "accessibility": "アクセシビリティ",
       "openMap": "地図で開く",
-      "overview": "概要"
+      "overview": "概要",
+      "remembers": "追悼",
+      "visiting": "訪れる",
+      "goneNotice": "元の場所はもうありません。下の位置は、かつてあった場所です。",
+      "opened": "除幕",
+      "removed": "撤去",
+      "closed": "閉鎖",
+      "address": "住所",
+      "about": "この場所について",
+      "sources": "出典",
+      "nearby": "近く",
+      "moreIn": "{{city}}のその他のランドマーク",
+      "more": "その他のランドマーク",
+      "distanceM": "{{n}} m",
+      "distanceKm": "{{n}} km"
     },
     "landmarkKind": {
       "beach": "ビーチ",
@@ -12208,7 +12285,8 @@
       "memorial": "追悼の場",
       "building": "建物",
       "viewpoint": "展望スポット",
-      "landmark": "名所"
+      "landmark": "名所",
+      "stolperstein": "つまずきの石"
     },
     "landmarks": {
       "railTitle": "公園、ビーチ、名所"
@@ -12893,7 +12971,9 @@
     "personalities": "人物",
     "news": "ニュース",
     "venues": "スポット",
-    "places": "場所"
+    "places": "場所",
+    "map": "地図",
+    "community": "コミュニティ"
   },
   "prefs": {
     "saveDefault": {
@@ -13011,7 +13091,9 @@
       "declined": "友達リクエストを断りました。",
       "declineFailed": "友達リクエストを断れませんでした。",
       "sent": "友達リクエストを送りました。",
-      "sendFailed": "友達リクエストを送れませんでした。"
+      "sendFailed": "友達リクエストを送れませんでした。",
+      "removed": "削除しました。",
+      "removeFailed": "削除できませんでした。"
     }
   },
   "contact": {
@@ -13108,10 +13190,14 @@
     "photos": {
       "gathering": "ボードゲームをしながら笑い合う友人たち。",
       "owners": "カフェのカウンターの中でほほえむ二人。"
-    }
+    },
+    "footer": "掲載の申請・登録"
   },
   "news": {
-    "podcastEpisode": "ポッドキャストのエピソード"
+    "podcastEpisode": "ポッドキャストのエピソード",
+    "coverageArticlesPublishers": "報道：{{publishers}}媒体の{{count}}件の記事",
+    "coverageFromPublishers": "{{publishers}}媒体が報道",
+    "coverageArticles": "このニュースの記事：{{count}}件"
   },
   "docs": {
     "upload": {
@@ -13161,6 +13247,17 @@
       "uploaded": "アップロード：",
       "open": "開く",
       "delete": "削除"
+    },
+    "type": {
+      "passport": "パスポート",
+      "id_card": "身分証明書",
+      "visa": "ビザ",
+      "vaccine": "ワクチン接種証明",
+      "insurance": "保険",
+      "flight_ticket": "航空券",
+      "hotel_voucher": "ホテルバウチャー",
+      "event_ticket": "イベントチケット",
+      "other": "その他"
     }
   },
   "tagSelector": {
@@ -13453,5 +13550,75 @@
     "linkTitleHint": "タイトル（任意）",
     "section": "セクションの見出し",
     "sectionHint": "セクションの見出し（任意）"
+  },
+  "stolpersteine": {
+    "title": "ナチスのLGBTQ+犠牲者のためのつまずきの石",
+    "metaDescription": "同性愛者として、または性自認を理由にナチスに迫害された人々のつまずきの石。都市ごとに、一人ひとりの物語とともに。",
+    "eyebrow": "つまずきの石",
+    "intro": "つまずきの石は、ナチスの犠牲者が最後に自ら選んで住んだ家の前の歩道に埋め込まれた小さな真鍮のプレートです。この一覧には、同性愛者として、刑法175条により、または性自認を理由に迫害された人々の石を掲載しています。各項目からその人の物語を読めます。",
+    "count": "石の数：{{count}}",
+    "error": "一覧を読み込めませんでした。",
+    "empty": "まだ石はありません。",
+    "unknownCountry": "その他",
+    "unknownCity": "その他の場所"
+  },
+  "countryData": {
+    "updated": "更新日：{{date}}",
+    "wbUpdated": "世界銀行のデータ、更新日：{{date}}",
+    "noData": "データなし",
+    "sdgTitle": "国連の持続可能な開発目標（SDGs）",
+    "sdgNumber": "目標{{n}}",
+    "sdg": {
+      "1": "貧困をなくそう",
+      "2": "飢餓をゼロに",
+      "3": "すべての人に健康と福祉を",
+      "4": "質の高い教育",
+      "5": "ジェンダー平等",
+      "6": "安全な水",
+      "7": "手頃なエネルギー",
+      "8": "働きがい",
+      "9": "産業と技術革新",
+      "10": "不平等をなくそう",
+      "11": "住み続けられるまち",
+      "12": "つくる責任つかう責任",
+      "13": "気候変動対策",
+      "14": "海の豊かさを守ろう",
+      "15": "陸の豊かさも守ろう",
+      "16": "平和と公正",
+      "17": "パートナーシップ"
+    },
+    "economy": "経済",
+    "demographics": "人口統計",
+    "society": "社会",
+    "environment": "環境と健康",
+    "gdp": "GDP（国内総生産）",
+    "gdpPerCapita": "1人当たりGDP",
+    "gniPerCapita": "1人当たりGNI",
+    "incomeLevel": "所得水準",
+    "unemployment": "失業率",
+    "inflation": "インフレ率",
+    "trade": "貿易（GDP比）",
+    "population": "人口",
+    "populationGrowth": "人口増加率",
+    "urban": "都市人口",
+    "lifeExpectancy": "平均寿命",
+    "childMortality": "5歳未満児死亡率",
+    "literacy": "識字率",
+    "hdi": "人間開発指数",
+    "internet": "インターネット利用者",
+    "electricity": "電力へのアクセス",
+    "gini": "ジニ指数",
+    "healthSpend": "1人当たり医療費",
+    "educationSpend": "教育（GDP比）",
+    "co2": "1人当たりCO2排出量",
+    "income": {
+      "high": "高所得",
+      "upperMiddle": "上位中所得",
+      "lowerMiddle": "下位中所得",
+      "low": "低所得"
+    },
+    "perYear": "年{{n}}%",
+    "years": "{{n}}歳",
+    "perThousand": "1,000人あたり{{n}}"
   }
 }

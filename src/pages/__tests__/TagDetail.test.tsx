@@ -589,7 +589,7 @@ describe('TagDetail — topic path and navigation layers', () => {
   it('groups onward exploration under one labelled region', async () => {
     renderPage();
     await screen.findByRole('heading', { level: 1, name: 'Bear' });
-    expect(screen.getByRole('region', { name: 'Explore from here' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Continue from here' })).toBeInTheDocument();
   });
 
   it('adds no Explore region when nothing carries the tag', async () => {
@@ -605,7 +605,7 @@ describe('TagDetail — topic path and navigation layers', () => {
     };
     renderPage();
     await screen.findByRole('heading', { level: 1, name: 'Bear' });
-    expect(screen.queryByRole('region', { name: 'Explore from here' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Continue from here' })).toBeNull();
   });
 });
 
@@ -627,7 +627,7 @@ describe('Editorial topic layout', () => {
     await screen.findByRole('heading', { level: 1, name: 'Bear' });
     const article = container.querySelector('#about')!;
     const sources = container.querySelector('#term-sources')!;
-    const exploration = screen.getByRole('region', { name: 'Explore from here' });
+    const exploration = screen.getByRole('region', { name: 'Continue from here' });
     expect(
       article.compareDocumentPosition(sources) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();

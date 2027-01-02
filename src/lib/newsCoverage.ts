@@ -163,7 +163,7 @@ export function coverageLabel(
   }
   return {
     key: 'news.coverageArticles',
-    defaultValue: 'Coverage in {{count}} articles',
+    defaultValue: 'Articles on this story: {{count}}',
     count: articleCount,
     publishers: publisherCount,
   };
