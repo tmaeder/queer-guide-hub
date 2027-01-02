@@ -156,12 +156,33 @@ test.describe('Marketplace — discovery surface', () => {
         )
         .toBe(true);
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-      await page.waitForTimeout(300);
+      // Fonts, aria-busy and images were not enough on their own: on
+      // 2027-01-02 CI still read a baseline of 1068.125 against a stable
+      // post-filter 1072.531 (PRs #7890, #7837) — something above the band
+      // was still laying out. So read the band's position until two
+      // consecutive reads 300ms apart agree; only a settled layout is a
+      // baseline. This does not loosen the 2px tolerance below: an editorial
+      // block unmounting on filter is a stable, hundreds-of-px difference.
+      let previous = Number.NaN;
+      let settledY = Number.NaN;
+      await expect
+        .poll(
+          async () => {
+            await page.waitForTimeout(300);
+            const y = (await band.boundingBox())?.y ?? Number.NaN;
+            const stable = Math.abs(y - previous) < 0.5;
+            previous = y;
+            if (stable) settledY = y;
+            return stable;
+          },
+          { timeout: 20_000, intervals: [0] },
+        )
+        .toBe(true);
+      return settledY;
     };
 
-    await settle();
-    const beforeY = (await band.boundingBox())?.y;
-    expect(beforeY, 'control band must have a measurable position').toBeDefined();
+    const beforeY = await settle();
+    expect(Number.isFinite(beforeY), 'control band must have a measurable position').toBe(true);
 
     await page.getByRole('button', { name: 'Queer-owned', exact: true }).click();
     await expect(page).toHaveURL(/owned=/, { timeout: 15_000 });
@@ -169,15 +190,14 @@ test.describe('Marketplace — discovery surface', () => {
     // The department index must survive the filter — it is the map, and losing
     // it at the moment of use is what made this feel like two different pages.
     await expect(index).toBeVisible();
-    await settle();
 
     // 2px, not exact equality. What this guards is a band that jumps hundreds
     // of px because an editorial block above it unmounted; sub-pixel font
     // metrics are not that, and demanding Object.is on a fractional CSS pixel
     // makes the guard fail for reasons that have nothing to do with the rule.
-    const afterY = (await band.boundingBox())?.y;
+    const afterY = await settle();
     expect(
-      Math.abs((afterY ?? 0) - (beforeY ?? 0)),
+      Math.abs(afterY - beforeY),
       `control band moved ${beforeY} -> ${afterY}`,
     ).toBeLessThanOrEqual(2);
   });
