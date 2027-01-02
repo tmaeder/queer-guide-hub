@@ -3,6 +3,8 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { CardHoverEffect } from '@/components/effects/CardHoverEffect';
 import { BookOpen } from '@/components/icons';
 import { formatDistanceToNow } from 'date-fns';
+import { dateFnsLocaleFor } from '@/i18n/dateFnsLocale';
+import { newsCategoryLabel } from '@/lib/newsCategoryLabel';
 import { estimateReadingTime } from '@/lib/share';
 import type { Tables } from '@/integrations/supabase/types';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -107,7 +109,7 @@ const NewsCardImpl = ({
     const catEntry = Object.values(categoriesMap).find(
       (c) => c.slug === category || c.name.toLowerCase() === category.toLowerCase(),
     );
-    if (catEntry) return catEntry.name;
+    if (catEntry) return newsCategoryLabel(t, catEntry.slug, catEntry.name);
     return category?.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
   };
 
@@ -172,7 +174,10 @@ const NewsCardImpl = ({
 
   const relativeDate =
     !hideDate && article.published_at
-      ? formatDistanceToNow(new Date(article.published_at), { addSuffix: true })
+      ? formatDistanceToNow(new Date(article.published_at), {
+          addSuffix: true,
+          locale: dateFnsLocaleFor(i18n?.language),
+        })
       : null;
   const dek = excerptText;
 
@@ -248,7 +253,11 @@ const NewsCardImpl = ({
             {dek && (density !== 'compact' || mediaSide || isLead) && (
               <p className="m-0 max-w-reading line-clamp-3 text-base leading-relaxed">{dek}</p>
             )}
-            {authorName && <p className="m-0 mt-auto pt-4 text-xs font-medium">By {authorName}</p>}
+            {authorName && (
+              <p className="m-0 mt-auto pt-4 text-xs font-medium">
+                {t('newsDetail.byAuthor', 'By {{author}}', { author: authorName })}
+              </p>
+            )}
           </div>
           {hasImage && (
             <div
@@ -347,7 +356,7 @@ const NewsCardImpl = ({
           <div className="flex items-center gap-2 text-2xs uppercase tracking-wider text-muted-foreground">
             {authorName && (
               <span className="inline-flex items-center gap-1 rounded-element bg-muted px-2 py-1">
-                By {authorName}
+                {t('newsDetail.byAuthor', 'By {{author}}', { author: authorName })}
               </span>
             )}
             {readingTime !== null && (
@@ -500,7 +509,7 @@ const NewsCardImpl = ({
               )}
               {authorName && (
                 <span className="truncate inline-flex items-center gap-1 rounded-element bg-muted px-2 py-1">
-                  By {authorName}
+                  {t('newsDetail.byAuthor', 'By {{author}}', { author: authorName })}
                 </span>
               )}
             </div>

@@ -46,6 +46,7 @@ import { topicListLabel, type RightTopic } from '@/lib/rights/rightsCatalog';
 type FeaturedArticle = Tables<'news_articles'> & { news_sources?: Tables<'news_sources'> };
 import { StaggerGrid } from '@/components/animation/StaggerGrid';
 import { useTranslation } from 'react-i18next';
+import { newsCategoryLabel } from '@/lib/newsCategoryLabel';
 import {
   PageContainer,
   PAGE_BLEED,
@@ -60,6 +61,7 @@ const ARTICLES_PER_PAGE = 24;
 interface SortOption {
   value: string;
   label: string;
+  key: string;
   field: string;
   order: 'asc' | 'desc';
 }
@@ -67,18 +69,21 @@ const sortOptions: SortOption[] = [
   {
     value: 'date-desc',
     label: 'Latest',
+    key: 'pages.news.sortLatest',
     field: 'published_at',
     order: 'desc',
   },
   {
     value: 'views-desc',
     label: 'Most read',
+    key: 'pages.news.sortRead',
     field: 'views_count',
     order: 'desc',
   },
   {
     value: 'date-asc',
     label: 'Oldest',
+    key: 'pages.news.sortOldest',
     field: 'published_at',
     order: 'asc',
   },
@@ -539,6 +544,7 @@ export default function NewsArchive() {
     queueMicrotask(() => searchInputRef.current?.focus());
   };
 
+  const sortOption = sortOptions.find((o) => o.value === sortBy);
   const hasActiveFilters =
     quickSearch ||
     activeCategory ||
@@ -681,7 +687,7 @@ export default function NewsArchive() {
         {showFeatured && featuredArticles[0] && (
           <section className="mb-6" aria-labelledby="featured-stories-heading">
             <h2 id="featured-stories-heading" className="sr-only">
-              Featured story
+              {t('pages.news.featuredStory', 'Featured story')}
             </h2>
             <NewsCard
               article={featuredArticles[0]}
@@ -718,7 +724,7 @@ export default function NewsArchive() {
               }`}
               onClick={() => handleCategoryClick(null)}
             >
-              All
+              {t('search.all', 'All')}
             </button>
             {categories.map((cat) => {
               const count = categoryCounts[cat.slug] || 0;
@@ -742,7 +748,7 @@ export default function NewsArchive() {
                   }
                   onClick={() => handleCategoryClick(cat.slug)}
                 >
-                  {cat.name}
+                  {newsCategoryLabel(t, cat.slug, cat.name)}
                   {count > 0 ? ` (${count})` : ''}
                 </button>
               );
@@ -782,14 +788,17 @@ export default function NewsArchive() {
 
             <div className="flex items-center gap-2 md:ml-auto">
               <Select value={sortBy} onValueChange={handleSortChange}>
-                <SelectTrigger style={{ width: 150 }} aria-label="Sort articles">
+                <SelectTrigger
+                  style={{ width: 150 }}
+                  aria-label={t('pages.news.sortLabel', 'Sort articles')}
+                >
                   <SortAsc size={16} className="mr-2" />
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {sortOptions.map((option) => (
                     <SelectItem key={option.value} value={option.value}>
-                      {option.label}
+                      {t(option.key, option.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -799,16 +808,16 @@ export default function NewsArchive() {
               <div
                 className="hidden md:flex items-center rounded-element p-1 bg-surface-container"
                 role="group"
-                aria-label="View mode"
+                aria-label={t('pages.news.viewMode', 'View mode')}
               >
                 <Button
                   variant={viewMode === 'grid' ? 'default' : 'ghost'}
                   size="sm"
                   onClick={() => setViewMode('grid')}
                   style={{ height: 32, width: 32, padding: 0 }}
-                  aria-label="Grid view"
+                  aria-label={t('search.viewMode.grid', 'Grid view')}
                   aria-pressed={viewMode === 'grid'}
-                  title="Grid"
+                  title={t('marketplace.bar.grid', 'Grid')}
                 >
                   <Grid3X3 size={16} />
                 </Button>
@@ -817,9 +826,9 @@ export default function NewsArchive() {
                   size="sm"
                   onClick={() => setViewMode('list')}
                   style={{ height: 32, width: 32, padding: 0 }}
-                  aria-label="List view"
+                  aria-label={t('search.viewMode.list', 'List view')}
                   aria-pressed={viewMode === 'list'}
-                  title="List"
+                  title={t('marketplace.bar.list', 'List')}
                 >
                   <List size={16} />
                 </Button>
@@ -829,10 +838,10 @@ export default function NewsArchive() {
                 variant={showFilters ? 'default' : 'outline'}
                 onClick={() => setShowFilters(!showFilters)}
                 style={{ display: 'flex', gap: 8 }}
-                aria-label="Toggle filters"
+                aria-label={t('pages.news.toggleFilters', 'Toggle filters')}
               >
                 <Filter size={16} />
-                <span className="hidden sm:inline">Filters</span>
+                <span className="hidden sm:inline">{t('pages.news.filters', 'Filters')}</span>
                 {hasActiveFilters && (
                   <Badge
                     variant="secondary"
@@ -855,8 +864,10 @@ export default function NewsArchive() {
               onClick={() => setViewMode('stories')}
               className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-element"
             >
-              <Layers size={14} /> {filteredStories.length} multi-article story{' '}
-              {filteredStories.length === 1 ? 'collection' : 'collections'} →
+              <Layers size={14} />{' '}
+              {t('pages.news.storyLink', 'Stories with several articles: {{n}}', {
+                n: filteredStories.length,
+              })}
             </button>
           </div>
         )}
@@ -880,20 +891,31 @@ export default function NewsArchive() {
               <p className="text-sm text-muted-foreground">
                 {t('pages.news.activeFilters', 'Active filters')}
               </p>
-              {quickSearch && <Badge variant="outline">Search: {quickSearch}</Badge>}
+              {quickSearch && (
+                <Badge variant="outline">
+                  {t('pages.news.filterSearch', 'Search')}: {quickSearch}
+                </Badge>
+              )}
               {activeCategory && (
                 <Badge variant="outline">
-                  Category: {categoriesMap[activeCategory]?.name || activeCategory}
+                  {t('pages.news.filterCategory', 'Category')}:{' '}
+                  {newsCategoryLabel(
+                    t,
+                    activeCategory,
+                    categoriesMap[activeCategory]?.name || activeCategory,
+                  )}
                 </Badge>
               )}
               {activeRight && (
                 <Badge variant="outline" className="gap-2">
-                  Right: {topicListLabel(activeRight, t)}
+                  {t('pages.news.filterRight', 'Right')}: {topicListLabel(activeRight, t)}
                   <button
                     type="button"
                     onClick={clearRightFilter}
                     className="rounded-element text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    aria-label={`Remove ${topicListLabel(activeRight, t)} filter`}
+                    aria-label={t('pages.news.removeFilter', 'Remove {{name}} filter', {
+                      name: topicListLabel(activeRight, t),
+                    })}
                   >
                     ×
                   </button>
@@ -901,7 +923,9 @@ export default function NewsArchive() {
               )}
               {currentFilters.sourceId && (
                 <Badge variant="outline">
-                  Source: {sourcesMap[currentFilters.sourceId as string]?.name || 'Unknown'}
+                  {t('pages.news.filterSource', 'Source')}:{' '}
+                  {sourcesMap[currentFilters.sourceId as string]?.name ||
+                    t('common.unknown', 'Unknown')}
                 </Badge>
               )}
               {(currentFilters.authorNames as string[] | undefined)?.length === 1 && (
@@ -922,18 +946,19 @@ export default function NewsArchive() {
               )}
               {sortBy !== 'date-desc' && (
                 <Badge variant="outline">
-                  Sort: {sortOptions.find((o) => o.value === sortBy)?.label}
+                  {t('pages.news.sortBy', 'Sort')}:{' '}
+                  {sortOption && t(sortOption.key, sortOption.label)}
                 </Badge>
               )}
               {currentFilters.featured !== undefined && (
-                <Badge variant="outline">Featured only</Badge>
+                <Badge variant="outline">{t('pages.news.filterFeatured', 'Featured only')}</Badge>
               )}
             </div>
             <Button
               variant="ghost"
               size="sm"
               onClick={clearAllFilters}
-              aria-label="Clear all filters"
+              aria-label={t('pages.news.clearAllFilters', 'Clear all filters')}
             >
               {t('pages.news.clearAll', 'Clear All')}
             </Button>
@@ -1000,7 +1025,11 @@ export default function NewsArchive() {
                     ...(activeCategory
                       ? [
                           {
-                            label: `${t('pages.news.filterCategory', 'Category')}: ${categoriesMap[activeCategory]?.name || activeCategory}`,
+                            label: `${t('pages.news.filterCategory', 'Category')}: ${newsCategoryLabel(
+                              t,
+                              activeCategory,
+                              categoriesMap[activeCategory]?.name || activeCategory,
+                            )}`,
                             onRemove: () => handleCategoryClick(null),
                           },
                         ]
@@ -1016,7 +1045,7 @@ export default function NewsArchive() {
                     ...(currentFilters.sourceId
                       ? [
                           {
-                            label: `${t('pages.news.filterSource', 'Source')}: ${sourcesMap[currentFilters.sourceId as string]?.name || 'Unknown'}`,
+                            label: `${t('pages.news.filterSource', 'Source')}: ${sourcesMap[currentFilters.sourceId as string]?.name || t('common.unknown', 'Unknown')}`,
                             onRemove: () =>
                               applyFiltersAndFetch({ ...currentFilters, sourceId: undefined }),
                           },
@@ -1079,7 +1108,9 @@ export default function NewsArchive() {
                     aria-atomic="true"
                   >
                     {viewMode === 'stories'
-                      ? `${filteredStories.length} story collection${filteredStories.length !== 1 ? 's' : ''}`
+                      ? t('pages.news.storyCount', 'Story collections: {{n}}', {
+                          n: filteredStories.length,
+                        })
                       : (() => {
                           // Prefer the active-category true total when known, then the
                           // global total. Fall back to the slice length until counts
@@ -1100,8 +1131,15 @@ export default function NewsArchive() {
                           const totalForFilter = truth ?? sliceLen;
                           const isCapped = sliceLen >= 200 && truth === undefined;
                           const totalLabel = `${totalForFilter}${isCapped ? '+' : ''}`;
-                          const plural = totalForFilter !== 1 ? 's' : '';
-                          return `${totalLabel} article${plural}${hasMore ? ` · showing ${paginatedArticles.length}` : ''}`;
+                          return [
+                            t('pages.news.articleCount', 'Articles: {{n}}', { n: totalLabel }),
+                            hasMore &&
+                              t('pages.news.showingCount', 'showing {{n}}', {
+                                n: paginatedArticles.length,
+                              }),
+                          ]
+                            .filter(Boolean)
+                            .join(' · ');
                         })()}
                   </p>
 
@@ -1115,10 +1153,16 @@ export default function NewsArchive() {
                         transition={tweens.fast}
                       >
                         {storiesLoading ? (
-                          <PageLoadingState count={3} label="Loading story lines" />
+                          <PageLoadingState
+                            count={3}
+                            label={t('pages.news.loadingTopics', 'Loading stories')}
+                          />
                         ) : filteredStories.length === 0 ? (
                           <p className="text-sm text-muted-foreground">
-                            No multi-article stories yet. Check back as more coverage accumulates.
+                            {t(
+                              'pages.news.noTopics',
+                              'No multi-article stories yet. Check back as more coverage accumulates.',
+                            )}
                           </p>
                         ) : (
                           <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
