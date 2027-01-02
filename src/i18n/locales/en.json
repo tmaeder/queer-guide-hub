@@ -13104,5 +13104,80 @@
     "clearPreference": "Clear alert preference",
     "savePreference": "Save alert preference",
     "history": "Reading history"
+  },
+  "orgList": {
+    "title": "Organizations",
+    "lede": "Find queer organizations to turn to, learn from, or get involved with.",
+    "introLabel": "Organizations to get to know",
+    "tab": {
+      "all": "Overview",
+      "support": "Support",
+      "advocacy": "Advocacy",
+      "publisher": "News outlets",
+      "seller": "Shops",
+      "organizer": "Organisers",
+      "community": "Community",
+      "venue": "Venues"
+    },
+    "seeAll": "All: {{name}}",
+    "search": "Search organizations",
+    "searchPlaceholder": "Search organizations by name",
+    "allCountries": "All countries",
+    "filterKind": "Filter by kind",
+    "noMatch": "No organizations match “{{q}}”.",
+    "noMatchIn": "No organizations match “{{q}}” ({{country}}).",
+    "noneIn": "No organizations yet: {{country}}",
+    "none": "No organizations yet.",
+    "showAllCountries": "Show all countries",
+    "clearSearch": "Clear search",
+    "role": {
+      "hotel": "Accommodation",
+      "brand": "Brand",
+      "affiliate_partner": "Partner"
+    },
+    "dissolved": "Dissolved {{year}}"
+  },
+  "savedTab": {
+    "loadFailed": "Failed to load saved items. Please try again.",
+    "loading": "Loading your saved items…",
+    "count": "Saved items: {{n}}",
+    "type": {
+      "venue": "Venue",
+      "event": "Event",
+      "marketplace": "Product",
+      "news": "News"
+    },
+    "subscribe": "Subscribe to events calendar",
+    "subscribeText": "Subscribe to your saved events in any calendar application that supports iCal feeds.",
+    "url": "Calendar subscription URL:",
+    "inApp": "Subscribe in calendar app",
+    "inAppText": "Copy the URL above and add it as a new calendar subscription in your preferred calendar app.",
+    "stepsGoogle": "Settings → Add calendar → From URL",
+    "stepsApple": "File → New Calendar Subscription",
+    "stepsOutlook": "Add calendar → Subscribe from web",
+    "copyUrl": "Copy subscription URL",
+    "file": "Download calendar file",
+    "fileText": "Download a one-time .ics file that you can import into any calendar application.",
+    "fileNote": "Downloaded files do not update when you save new events. Use the subscription URL for automatic updates.",
+    "downloadIcs": "Download .ics file",
+    "emptyTitle": "Nothing saved yet",
+    "emptyText": "Heart the things you love and find them here.",
+    "browseVenues": "Browse venues",
+    "shareTitle": "My marketplace favorites",
+    "linkCopiedText": "Share link copied to clipboard.",
+    "shareList": "Share list",
+    "cal": {
+      "signIn": "Sign in first",
+      "signInText": "Please sign in to get your calendar feed.",
+      "urlFailed": "Failed to generate calendar feed URL.",
+      "copied": "Calendar URL copied",
+      "copiedText": "You can now paste this URL into your calendar application to subscribe to your favorite events.",
+      "copyFailed": "Copy failed",
+      "copyFailedText": "Please manually copy the URL from the dialog.",
+      "downloaded": "Calendar downloaded",
+      "downloadedText": "Your favorite events calendar has been downloaded as an .ics file.",
+      "downloadFailed": "Download failed",
+      "downloadFailedText": "Failed to download the calendar file."
+    }
   }
 }

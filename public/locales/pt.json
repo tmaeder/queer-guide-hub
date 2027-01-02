@@ -13137,5 +13137,80 @@
     "clearPreference": "Remover preferência de aviso",
     "savePreference": "Salvar preferência de aviso",
     "history": "Histórico de leitura"
+  },
+  "orgList": {
+    "title": "Organizações",
+    "lede": "Organizações queer para pedir apoio, aprender ou participar.",
+    "introLabel": "Organizações para conhecer",
+    "tab": {
+      "all": "Visão geral",
+      "support": "Apoio",
+      "advocacy": "Ativismo",
+      "publisher": "Veículos de notícias",
+      "seller": "Lojas",
+      "organizer": "Organização de eventos",
+      "community": "Comunidade",
+      "venue": "Locais"
+    },
+    "seeAll": "Tudo: {{name}}",
+    "search": "Buscar organizações",
+    "searchPlaceholder": "Buscar organizações por nome",
+    "allCountries": "Todos os países",
+    "filterKind": "Filtrar por tipo",
+    "noMatch": "Nenhuma organização corresponde a “{{q}}”.",
+    "noMatchIn": "Nenhuma organização corresponde a “{{q}}” ({{country}}).",
+    "noneIn": "Ainda não há organizações: {{country}}",
+    "none": "Ainda não há organizações.",
+    "showAllCountries": "Mostrar todos os países",
+    "clearSearch": "Limpar busca",
+    "role": {
+      "hotel": "Hospedagem",
+      "brand": "Marca",
+      "affiliate_partner": "Parceria"
+    },
+    "dissolved": "Encerrada em {{year}}"
+  },
+  "savedTab": {
+    "loadFailed": "Não foi possível carregar seus salvos. Tente de novo.",
+    "loading": "Carregando seus salvos…",
+    "count": "Salvos: {{n}}",
+    "type": {
+      "venue": "Local",
+      "event": "Evento",
+      "marketplace": "Produto",
+      "news": "Notícia"
+    },
+    "subscribe": "Assinar calendário de eventos",
+    "subscribeText": "Assine seus eventos salvos em qualquer app de calendário compatível com iCal.",
+    "url": "URL de assinatura do calendário:",
+    "inApp": "Assinar no app de calendário",
+    "inAppText": "Copie a URL acima e adicione como nova assinatura no seu app de calendário.",
+    "stepsGoogle": "Configurações → Adicionar agenda → Do URL",
+    "stepsApple": "Arquivo → Nova Assinatura de Calendário",
+    "stepsOutlook": "Adicionar calendário → Assinar da Web",
+    "copyUrl": "Copiar URL de assinatura",
+    "file": "Baixar arquivo de calendário",
+    "fileText": "Baixe um arquivo .ics avulso para importar em qualquer calendário.",
+    "fileNote": "Arquivos baixados não são atualizados quando você salva novos eventos. Para isso, use a URL de assinatura.",
+    "downloadIcs": "Baixar arquivo .ics",
+    "emptyTitle": "Nada salvo ainda",
+    "emptyText": "Toque no coração do que você gosta e encontre tudo aqui.",
+    "browseVenues": "Ver locais",
+    "shareTitle": "Meus favoritos da loja",
+    "linkCopiedText": "Link copiado para a área de transferência.",
+    "shareList": "Compartilhar lista",
+    "cal": {
+      "signIn": "Entre primeiro",
+      "signInText": "Entre para obter seu calendário.",
+      "urlFailed": "Não foi possível criar a URL do calendário.",
+      "copied": "URL do calendário copiada",
+      "copiedText": "Cole esta URL no seu app de calendário para assinar seus eventos salvos.",
+      "copyFailed": "Não foi possível copiar",
+      "copyFailedText": "Copie a URL manualmente na janela.",
+      "downloaded": "Calendário baixado",
+      "downloadedText": "Seus eventos salvos foram baixados como arquivo .ics.",
+      "downloadFailed": "Não foi possível baixar",
+      "downloadFailedText": "Não foi possível baixar o arquivo de calendário."
+    }
   }
 }

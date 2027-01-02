@@ -13137,5 +13137,80 @@
     "clearPreference": "通知の希望を消す",
     "savePreference": "通知の希望を保存",
     "history": "閲覧履歴"
+  },
+  "orgList": {
+    "title": "団体",
+    "lede": "相談したり、学んだり、参加したりできるクィア団体。",
+    "introLabel": "知っておきたい団体",
+    "tab": {
+      "all": "概要",
+      "support": "サポート",
+      "advocacy": "権利擁護",
+      "publisher": "ニュースメディア",
+      "seller": "ショップ",
+      "organizer": "主催者",
+      "community": "コミュニティ",
+      "venue": "お店"
+    },
+    "seeAll": "すべて：{{name}}",
+    "search": "団体を検索",
+    "searchPlaceholder": "団体名で検索",
+    "allCountries": "すべての国",
+    "filterKind": "種類で絞り込み",
+    "noMatch": "「{{q}}」に一致する団体はありません。",
+    "noMatchIn": "「{{q}}」に一致する団体はありません（{{country}}）。",
+    "noneIn": "まだ団体がありません：{{country}}",
+    "none": "まだ団体がありません。",
+    "showAllCountries": "すべての国を表示",
+    "clearSearch": "検索をクリア",
+    "role": {
+      "hotel": "宿泊施設",
+      "brand": "ブランド",
+      "affiliate_partner": "パートナー"
+    },
+    "dissolved": "{{year}}年に解散"
+  },
+  "savedTab": {
+    "loadFailed": "保存した項目を読み込めませんでした。もう一度お試しください。",
+    "loading": "保存した項目を読み込み中…",
+    "count": "保存済み：{{n}}",
+    "type": {
+      "venue": "お店",
+      "event": "イベント",
+      "marketplace": "商品",
+      "news": "ニュース"
+    },
+    "subscribe": "イベントカレンダーを購読",
+    "subscribeText": "iCal対応のカレンダーアプリで、保存したイベントを購読できます。",
+    "url": "カレンダー購読URL：",
+    "inApp": "カレンダーアプリで購読",
+    "inAppText": "上のURLをコピーし、お使いのカレンダーアプリで新しい購読として追加してください。",
+    "stepsGoogle": "設定 → カレンダーを追加 → URLで追加",
+    "stepsApple": "ファイル → 新規照会カレンダー",
+    "stepsOutlook": "予定表を追加 → Webから購読",
+    "copyUrl": "購読URLをコピー",
+    "file": "カレンダーファイルをダウンロード",
+    "fileText": "どのカレンダーにも取り込める.icsファイルを一度だけダウンロードします。",
+    "fileNote": "ダウンロードしたファイルは、新しいイベントを保存しても更新されません。自動更新には購読URLを使ってください。",
+    "downloadIcs": ".icsファイルをダウンロード",
+    "emptyTitle": "まだ何も保存していません",
+    "emptyText": "ハートを押すと、ここに表示されます。",
+    "browseVenues": "お店を見る",
+    "shareTitle": "お気に入りの商品",
+    "linkCopiedText": "共有リンクをコピーしました。",
+    "shareList": "リストを共有",
+    "cal": {
+      "signIn": "先にログインしてください",
+      "signInText": "カレンダーの購読にはログインが必要です。",
+      "urlFailed": "カレンダーのURLを作成できませんでした。",
+      "copied": "カレンダーのURLをコピーしました",
+      "copiedText": "このURLをカレンダーアプリに貼り付けると、保存したイベントを購読できます。",
+      "copyFailed": "コピーできませんでした",
+      "copyFailedText": "ダイアログからURLを手動でコピーしてください。",
+      "downloaded": "カレンダーをダウンロードしました",
+      "downloadedText": "保存したイベントを.icsファイルでダウンロードしました。",
+      "downloadFailed": "ダウンロードできませんでした",
+      "downloadFailedText": "カレンダーファイルをダウンロードできませんでした。"
+    }
   }
 }

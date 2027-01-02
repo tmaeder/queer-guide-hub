@@ -13137,5 +13137,80 @@
     "clearPreference": "알림 설정 지우기",
     "savePreference": "알림 설정 저장",
     "history": "읽은 기록"
+  },
+  "orgList": {
+    "title": "단체",
+    "lede": "도움을 받고, 배우고, 함께할 수 있는 퀴어 단체.",
+    "introLabel": "알아 두면 좋은 단체",
+    "tab": {
+      "all": "개요",
+      "support": "지원",
+      "advocacy": "권익 옹호",
+      "publisher": "언론사",
+      "seller": "상점",
+      "organizer": "주최자",
+      "community": "커뮤니티",
+      "venue": "장소"
+    },
+    "seeAll": "전체: {{name}}",
+    "search": "단체 검색",
+    "searchPlaceholder": "이름으로 단체 검색",
+    "allCountries": "모든 국가",
+    "filterKind": "유형별 필터",
+    "noMatch": "“{{q}}”에 맞는 단체가 없습니다.",
+    "noMatchIn": "“{{q}}”에 맞는 단체가 없습니다 ({{country}}).",
+    "noneIn": "아직 단체가 없습니다: {{country}}",
+    "none": "아직 단체가 없습니다.",
+    "showAllCountries": "모든 국가 보기",
+    "clearSearch": "검색 지우기",
+    "role": {
+      "hotel": "숙소",
+      "brand": "브랜드",
+      "affiliate_partner": "파트너"
+    },
+    "dissolved": "{{year}}년 해산"
+  },
+  "savedTab": {
+    "loadFailed": "저장한 항목을 불러오지 못했습니다. 다시 시도해 주세요.",
+    "loading": "저장한 항목 불러오는 중…",
+    "count": "저장됨: {{n}}",
+    "type": {
+      "venue": "장소",
+      "event": "이벤트",
+      "marketplace": "상품",
+      "news": "뉴스"
+    },
+    "subscribe": "이벤트 캘린더 구독",
+    "subscribeText": "iCal을 지원하는 캘린더 앱에서 저장한 이벤트를 구독할 수 있습니다.",
+    "url": "캘린더 구독 주소:",
+    "inApp": "캘린더 앱에서 구독",
+    "inAppText": "위 주소를 복사해 사용하는 캘린더 앱에 새 구독으로 추가하세요.",
+    "stepsGoogle": "설정 → 캘린더 추가 → URL로 추가",
+    "stepsApple": "파일 → 새로운 캘린더 구독",
+    "stepsOutlook": "일정 추가 → 웹에서 구독",
+    "copyUrl": "구독 주소 복사",
+    "file": "캘린더 파일 내려받기",
+    "fileText": "어떤 캘린더에도 가져올 수 있는 일회용 .ics 파일을 내려받습니다.",
+    "fileNote": "내려받은 파일은 새 이벤트를 저장해도 바뀌지 않습니다. 자동 업데이트에는 구독 주소를 사용하세요.",
+    "downloadIcs": ".ics 파일 내려받기",
+    "emptyTitle": "아직 저장한 항목이 없습니다",
+    "emptyText": "하트를 누르면 여기에 모입니다.",
+    "browseVenues": "장소 보기",
+    "shareTitle": "내가 좋아하는 상품",
+    "linkCopiedText": "공유 링크를 클립보드에 복사했습니다.",
+    "shareList": "목록 공유",
+    "cal": {
+      "signIn": "먼저 로그인해 주세요",
+      "signInText": "캘린더 구독을 받으려면 로그인해 주세요.",
+      "urlFailed": "캘린더 주소를 만들지 못했습니다.",
+      "copied": "캘린더 주소를 복사했습니다",
+      "copiedText": "이 주소를 캘린더 앱에 붙여 넣으면 저장한 이벤트를 구독할 수 있습니다.",
+      "copyFailed": "복사하지 못했습니다",
+      "copyFailedText": "창에서 주소를 직접 복사해 주세요.",
+      "downloaded": "캘린더를 내려받았습니다",
+      "downloadedText": "저장한 이벤트를 .ics 파일로 내려받았습니다.",
+      "downloadFailed": "내려받지 못했습니다",
+      "downloadFailedText": "캘린더 파일을 내려받지 못했습니다."
+    }
   }
 }

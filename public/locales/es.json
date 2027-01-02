@@ -13137,5 +13137,80 @@
     "clearPreference": "Quitar preferencia de aviso",
     "savePreference": "Guardar preferencia de aviso",
     "history": "Historial de lectura"
+  },
+  "orgList": {
+    "title": "Organizaciones",
+    "lede": "Organizaciones queer a las que acudir, de las que aprender o con las que colaborar.",
+    "introLabel": "Organizaciones para conocer",
+    "tab": {
+      "all": "Resumen",
+      "support": "Apoyo",
+      "advocacy": "Activismo",
+      "publisher": "Medios",
+      "seller": "Tiendas",
+      "organizer": "Organización de eventos",
+      "community": "Comunidad",
+      "venue": "Locales"
+    },
+    "seeAll": "Todo: {{name}}",
+    "search": "Buscar organizaciones",
+    "searchPlaceholder": "Buscar organizaciones por nombre",
+    "allCountries": "Todos los países",
+    "filterKind": "Filtrar por tipo",
+    "noMatch": "Ninguna organización coincide con «{{q}}».",
+    "noMatchIn": "Ninguna organización coincide con «{{q}}» ({{country}}).",
+    "noneIn": "Aún no hay organizaciones: {{country}}",
+    "none": "Aún no hay organizaciones.",
+    "showAllCountries": "Mostrar todos los países",
+    "clearSearch": "Borrar búsqueda",
+    "role": {
+      "hotel": "Alojamiento",
+      "brand": "Marca",
+      "affiliate_partner": "Socio"
+    },
+    "dissolved": "Disuelta en {{year}}"
+  },
+  "savedTab": {
+    "loadFailed": "No se pudieron cargar tus guardados. Inténtalo de nuevo.",
+    "loading": "Cargando tus guardados…",
+    "count": "Guardados: {{n}}",
+    "type": {
+      "venue": "Lugar",
+      "event": "Evento",
+      "marketplace": "Producto",
+      "news": "Noticia"
+    },
+    "subscribe": "Suscribirse al calendario de eventos",
+    "subscribeText": "Suscríbete a tus eventos guardados en cualquier app de calendario compatible con iCal.",
+    "url": "URL de suscripción al calendario:",
+    "inApp": "Suscribirse en la app de calendario",
+    "inAppText": "Copia la URL de arriba y añádela como nueva suscripción en tu app de calendario.",
+    "stepsGoogle": "Configuración → Añadir calendario → Desde URL",
+    "stepsApple": "Archivo → Nueva suscripción a calendario",
+    "stepsOutlook": "Agregar calendario → Suscribirse desde la web",
+    "copyUrl": "Copiar URL de suscripción",
+    "file": "Descargar archivo de calendario",
+    "fileText": "Descarga un archivo .ics puntual que puedes importar en cualquier calendario.",
+    "fileNote": "Los archivos descargados no se actualizan al guardar nuevos eventos. Para eso usa la URL de suscripción.",
+    "downloadIcs": "Descargar archivo .ics",
+    "emptyTitle": "Aún no has guardado nada",
+    "emptyText": "Toca el corazón de lo que te guste y lo encontrarás aquí.",
+    "browseVenues": "Ver lugares",
+    "shareTitle": "Mis favoritos de la tienda",
+    "linkCopiedText": "Enlace copiado al portapapeles.",
+    "shareList": "Compartir lista",
+    "cal": {
+      "signIn": "Inicia sesión primero",
+      "signInText": "Inicia sesión para obtener tu calendario.",
+      "urlFailed": "No se pudo crear la URL del calendario.",
+      "copied": "URL del calendario copiada",
+      "copiedText": "Pega esta URL en tu app de calendario para suscribirte a tus eventos guardados.",
+      "copyFailed": "No se pudo copiar",
+      "copyFailedText": "Copia la URL a mano desde la ventana.",
+      "downloaded": "Calendario descargado",
+      "downloadedText": "Tus eventos guardados se han descargado como archivo .ics.",
+      "downloadFailed": "No se pudo descargar",
+      "downloadFailedText": "No se pudo descargar el archivo de calendario."
+    }
   }
 }
