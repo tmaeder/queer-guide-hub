@@ -44,6 +44,7 @@ const pendingRights = [
 
 // Original exact rendition pins, including held candidates (not publication approval).
 const candidateDigests = {
+  'intimate-partner-violence': '0b1e52747b09ef6fa48fc32999c7ad651574746b21808c6d35af751e7a480413',
   'cis-woman': '91f2112dd13be7d0d366ac312d863d68ff4238d1f17cd1fbc23f68ad0b4be2ea',
   maverick: 'd5e7015c8f0ad742129c4cf7ee7122b7e16c52f527e0fb35fac5f531517fbc5e',
   'face-fucking': '83ea2081787f90c290249274e9ea29bc611f031c4dba9d9121815bc495639c35',
@@ -80,7 +81,7 @@ const candidateDigests = {
   'clit-and-pussy-torture-cpt': '9463004444270add973ce21021372ff3e5ab4e26b305ddc9a64a0d95b7c4ad78',
   facial: '0900142cf33032959bd4ebcabf95d968028c95d00ab3a3b4ff85c0b5f14a9593',
   'suspended-congress': 'dc55985f7f7f897acbf12df99e8a04a2eeb49627756acac5f8891d8a880cbe83',
-  clitoris: '8747073417e91e372358c7f4c5c65b41f0dfad74f70d4fe581c48ace030ae4cf',
+  clitoris: '810da58ac848290890832bcff1affe696bf57431f63624181c901ace82337b66',
   'cis-man': '6d6a8836fc8b45832e3de2ef8ab3febf46ad8cb2a651ee9dd4be575860209b80',
   'stretch-marks-fetish': '4102abd98c20e0a74c9d253039f7e7e2628893b466fa3cabbeabc76765a5f8c7',
   themdom: 'b49528bd09bca5f81b6275e4f3b7602f891057f42262931e9ea23cd6e14d81f5',
@@ -115,7 +116,7 @@ const candidateDigests = {
   'silicone-clothing': '9bdc58f245f572502df4ec1a8edc6df421055012703347e7de5b9479d09abf30',
   'throat-fucking': '63ef69698c3af4912d694222ba34a48d5b744cd9ff7ac23baa2ccb7b8798b4fd',
   penis: 'b4689795e9fc00dae8efded919ddf272798638dabe5b7b98a13b82f814af3963',
-  'g-spot': '830b89dde902cda328c65310e94cab4ccb00c03e64d1793f515bb4b0d2130d51',
+  'g-spot': 'c12e32c99f008b3ecd9e3d6b4c9842fba7578f4eb1b7433b9fa231b08a3fb2a5',
   anus: 'e4c530225f4a2f01d184cb0c2e88ce6d61414834998a90d39d3c30c94f295998',
   'whip-catcher': '980067412f4a826f804780dedb6093009b8c83de960a95f1fe2c15c077a34c45',
   mistrix: 'c3e120e58b642b990dc038b083f60dfebe700f76b7df50353e5584d03276aecb',
@@ -1444,13 +1445,13 @@ const candidateDigests = {
   'pick-up-play': '0b0bbb77fd86cafed3a99862f48430500538c9fa9c89eee286acc24e8144d349',
   'self-spanking': 'a8b835c46f7fe1a03372eb0895e23f29a5f001536982434afbbbcfe5bef172be',
   'wartenberg-wheel': 'bd719b5bb294ef70d95e76d8d38382b7dc89b815c3ec95c0a64e1c6b2cace6fb',
-  'impact-bottom': '5b719d398ba047a4ac1407107cbdbeb39b147421c92ad83f937d73ddcf320db8',
+  'impact-bottom': '5e16350f6312d7eea4269fbb99a08f1ba7b2cc73ec7821363187287bf10c9cd6',
   'bondage-bottom': 'b1be0358b8a57b52f25e5e92bba0b82a8d90b6301cb22b0b7600ed3a05baf31b',
-  'spanking-fetish': '8b0bbf034f10cf25d4342339e17a85db104eb9958dd3379ee8970c834446b06b',
+  'spanking-fetish': '76e160b257eb4f805532f98c070c566b346ebbcc5f3d44d6c224f1a9c3b1e2ec',
   'sensation-stimulation-devices':
     '645ae87f76a63d9cc51e858560c2feb46d60caf0d4cfa8112e48c7d6fded13e9',
   'device-bondage': '615f96c1c6eed8912c0b904a0a3d113199baec9659d5b8f266d1cd8a25e21a2b',
-  fetishist: '26202cd3d624b456d6c70811ebf6c3cfd6fcb7967781d8f273a03affed74bdc4',
+  fetishist: '8cda0433867b52b91c957ac27b4b974afd91ffa8130d831311913b0cd657d9b5',
   monosexism: 'd795b178f49bf2033d272ff13d615f513606fb239c75161aed790355f45ec6d7',
   dyke: '56b15095d50ed346a9e0f639ad4096b014b4c3543f6fec6e875a4682706aafe5',
   'anti-lgbt-movement-in-the-united-states':
@@ -1744,7 +1745,7 @@ const candidateDigests = {
   'refractory-period': '7760372e6962e7908a3dfba7bc367e6e4df881dbd5d4519305a21b960dbb4d83',
   smegma: '4517bc8a52de6601ba05e530cbd4adcadc7dc08b24b50a266fde41fa2243c4a9',
   stealthing: '7f2f9e15e27743e39895ed378db44914f691b61f08091865a309ca8f049d8ec2',
-  'trans-woman': '694334b47b5c9a89b2dbd4203670f27f2db28001624bb7cf1741c16546c9fac7',
+  'trans-woman': 'fa221ec8fafefc357f204b9bec09d1aa65a9d4a18b2aa7769487f3ae3bf16675',
   'nm-2-ai': '25d9a6715e60741d5d51e7b678fa75341f0cf011af4b0b39d5a58e541b88f863',
   '1p-eth-lad': '719f845ae971a9a0944b16c13d5e51489a20db5349594c18882531cad0926117',
   phenibut: 'e0b46fa50bc56848773f9a100a8b7252286e6a92fda5cc2c949e9a13271164db',
@@ -2025,7 +2026,7 @@ const candidateDigests = {
   'intellectual-sadomasochist': 'a5e2ea5c4bdf164b25abea3d5ef22f2c978dbd0eb03c5346301ca1f321510612',
   mademoiselle: '242273d091ae96f1283111b95ba028d5e45c389736e776794fb2de35e0d07253',
   'self-spanker': '731f4f663afb68ee6c60ca56412f765b9b5e002e17abea0986c533c363ecdda8',
-  'gender-expansive': '8c69985e0c29df676943015128ebfcdbd26117890f9a840c03969f2a5cf2e314',
+  'gender-expansive': '1ec8aafba6ad3a737e740c53ee9db718a33e97e8adc7a5713487c1ad2ee66dd7',
   'wpath-standards-of-care': 'e3e248d9abad2247deeb9b1fc071237a54b1c2c4cd965c04c0bc4b397dd88b90',
   tokenism: 'f78a5811f22f7b293d13953b222d916fa4ec5aeff15615ee5c2906c3c91b0a42',
   'sexual-assault-resources': 'd2a2073158f4cb3a0e28a604a4d36220916a2fd9498fca2c3afab5400abe927b',
@@ -2176,7 +2177,7 @@ const candidateDigests = {
   'leather-dyke': 'd0a0823d335a2b8b827f4f58a06968967d6fc750dd57b17895e326c5629f0070',
   'leather-bottom': '834006a84ce08a2663be86da79902f51a1f4d85d7e156161512cae048f092c45',
   'leather-pet': '1b58a10fe18f6b86b4b5cf367375afca749aa1944bc856033903fce989b78ad7',
-  collared: '364805cee7e2df8ba65b8857677cd7618b466e7363a83927ee3f0b8384fbb343',
+  collared: 'b0317a9bc33919ecc1bd6e4b03929c099594eeec0bf45a33062260ad3962a3ac',
   'sock-puppet': '1d81f7a7c33ef5dc950e8d6a1577e6ed9a13ced8929348d49a3c9c371c4ce15b',
   'impact-top': 'f566de307321556d7b8777e6f5b79e6c0e0f10c1c1beb54feaba23114946ace9',
   disappearance: '23829a40f0f77e7a1ee1acd5651f449a9cfe9bcfdc6967e42696c974cc9648ff',
@@ -3075,7 +3076,7 @@ describe('Knowledge article photos', () => {
       expect(OBSERVANCE_PHOTOS[slug], slug).toBeUndefined();
       expect(KNOWLEDGE_TOPIC_MEDIA[slug], slug).toBeUndefined();
     }
-    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 2411 - 64);
+    expect(activeAdditions).toHaveLength(39 + 74 + 67 + 2412 - 64);
   });
   it('removes only the 42 Envato source files from the current public tree', () => {
     const removed = new Set<string>(removedEnvato);
@@ -3095,7 +3096,7 @@ describe('Knowledge article photos', () => {
       expect(existsSync(`public/images/knowledge/articles/${slug}.webp`), slug).toBe(false);
     }
     expect(Object.keys(ARTICLE_PHOTOS).length + Object.keys(OBSERVANCE_PHOTOS).length).toBe(
-      25 + activeAdditions.length + Object.keys(replacementDigests).length,
+      24 + activeAdditions.length + Object.keys(replacementDigests).length,
     );
   });
   it('keeps the exact 64 source exclusions out of the public registry and source tree', () => {
@@ -3111,9 +3112,23 @@ describe('Knowledge article photos', () => {
     expect(stock).toEqual([]);
   });
   it('serves the exact approved WebP for each additional article', () => {
+    const refreshed = new Set([
+      'clitoris',
+      'collared',
+      'fetishist',
+      'g-spot',
+      'gender-expansive',
+      'impact-bottom',
+      'intimate-partner-violence',
+      'spanking-fetish',
+      'trans-woman',
+    ]);
     for (const [slug, digest] of activeAdditions) {
-      expect(ARTICLE_PHOTOS[slug]?.file).toBe('articles/' + slug);
-      const bytes = readFileSync(`public/images/knowledge/articles/${slug}.webp`);
+      const file = refreshed.has(slug)
+        ? `articles/${slug}-${digest.slice(0, 10)}`
+        : 'articles/' + slug;
+      expect(ARTICLE_PHOTOS[slug]?.file).toBe(file);
+      const bytes = readFileSync(`public/images/knowledge/${file}.webp`);
       expect(createHash('sha256').update(bytes).digest('hex'), slug).toBe(digest);
     }
   });
