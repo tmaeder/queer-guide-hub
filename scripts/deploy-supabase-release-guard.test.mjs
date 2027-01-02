@@ -546,8 +546,8 @@ const docBase = {
     throw Error('documentary SQL must not be read as pending');
   },
 };
-test('actual mandatory 75-entry observed historical package passes exact original receipts, no pending execution', () => {
-  assert.equal(docs.length, 75);
+test('actual mandatory 76-entry observed historical package passes exact original receipts, no pending execution', () => {
+  assert.equal(docs.length, 76);
   assert.deepEqual(planMigrations(docBase), { ok: true, reason: 'aligned', pending: [] });
 });
 test('every missing native or local historical receipt fails closed including both absent', () => {
@@ -1051,8 +1051,8 @@ test('all thirty-two applied originals retained but none may become a pending ex
   }
 });
 test('reviewed location migrations cannot be replayed under another version', () => {
-  const locations = docs.filter((r) => r.version.startsWith('20270101') || r.version === '20270102072325');
-  assert.equal(locations.length, 27);
+  const locations = docs.filter((r) => /^2027010[12]/.test(r.version));
+  assert.equal(locations.length, 28);
   const alternateSources = [
     { blob: 'db8cabd385dd7c68ddb86a7183e8159e1be181d6' }, // Archive without trailing newline
     { blob: '55617a2a04ede6040841bfcba75238931bff6757' }, // Japanese addresses with transaction wrapper
