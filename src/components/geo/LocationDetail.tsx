@@ -207,7 +207,7 @@ export function LocationExploreMore({
   return (
     <section aria-labelledby="location-explore-more" hidden={allEmpty}>
       <h2 id="location-explore-more" className="font-display text-headline leading-tight">
-        {title ?? t('common.exploreMore', 'Explore more')}
+        {title ?? t('common.exploreMore', 'See more')}
       </h2>
       {lead && <div className="mt-4">{lead}</div>}
       <div className="mt-4">

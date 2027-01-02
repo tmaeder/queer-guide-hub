@@ -109,7 +109,7 @@ describe('coverageLabel', () => {
       'Coverage in {{count}} articles from {{publishers}} publishers',
     );
     expect(coverageLabel(3, 3).defaultValue).toBe('Coverage from {{publishers}} publishers');
-    expect(coverageLabel(4, 1).defaultValue).toBe('Coverage in {{count}} articles');
+    expect(coverageLabel(4, 1).defaultValue).toBe('Articles on this story: {{count}}');
     for (const [a, p] of [
       [6, 5],
       [3, 3],

@@ -842,7 +842,8 @@
     "undo": "تراجع",
     "video": "فيديو",
     "loadingPage": "جارٍ تحميل هذه المحطة",
-    "loadingSlow": "يستغرق هذا وقتًا أطول من المتوقع."
+    "loadingSlow": "يستغرق هذا وقتًا أطول من المتوقع.",
+    "exploreMore": "شاهد المزيد"
   },
   "navigation": {
     "home": "الرئيسية",
@@ -901,7 +902,8 @@
     "navigation": "تنقل التذييل",
     "legalNav": "حول الموقع والمعلومات القانونية",
     "technical": "الصفحات التقنية",
-    "whatsNew": "ما الجديد"
+    "whatsNew": "ما الجديد",
+    "apiDocs": "واجهة API والوكلاء"
   },
   "trips": {
     "title": "رحلاتي",
@@ -1179,7 +1181,14 @@
       "moveToDay": "النقل إلى اليوم {{number}}",
       "removeStop": "إزالة المحطة",
       "moveFailed": "تعذّر نقل هذه المحطة",
-      "moveRetry": "تحقّق من الاتصال وحاول مجددًا."
+      "moveRetry": "تحقّق من الاتصال وحاول مجددًا.",
+      "slot": {
+        "morning": "الصباح",
+        "afternoon": "بعد الظهر",
+        "evening": "المساء",
+        "night": "الليل"
+      },
+      "thisCity": "هذه المدينة"
     },
     "map": {
       "emptyNoPlaces": "أضف أماكن لعرضها على الخريطة",
@@ -3828,6 +3837,17 @@
       "gearSubtitle": "منتجات للمناسبة من المتجر.",
       "thisWeek": "هذا الأسبوع",
       "seeCollection": "عرض المجموعة"
+    },
+    "collectionPage": {
+      "label": "مجموعة",
+      "eyebrow": "السوق · مجموعة",
+      "metaFallback": "مجموعة على Queer Guide.",
+      "notFound": "لا توجد مجموعة كهذه.",
+      "notFoundBody": "ربما نُقلت المجموعة أو لم تُنشر بعد.",
+      "back": "العودة إلى السوق",
+      "items": "المنتجات: {{n}}",
+      "empty": "لا شيء في هذه المجموعة بعد.",
+      "browse": "تصفّح السوق"
     }
   },
   "profile": {
@@ -5196,7 +5216,15 @@
         "venues": "أماكن",
         "events": "فعاليات",
         "hotels": "إقامة",
-        "restrooms": "دورات مياه"
+        "restrooms": "دورات مياه",
+        "cruising": "Cruising",
+        "organizations": "منظمات",
+        "venuesShort": "أماكن",
+        "eventsShort": "فعاليات",
+        "cruisingShort": "Cruising",
+        "hotelsShort": "إقامة",
+        "organizationsShort": "منظمات",
+        "restroomsShort": "مراحيض"
       }
     },
     "glossary": {
@@ -5224,7 +5252,18 @@
       "title": "خطوطك",
       "description": "أماكن وأشياء اطّلعت عليها مؤخرًا.",
       "reasonFeatured": "يستحق نظرة",
-      "reasonIn": "في {{city}}"
+      "reasonIn": "في {{city}}",
+      "type": {
+        "venue": "مكان",
+        "event": "فعالية",
+        "city": "مدينة",
+        "country": "بلد",
+        "personality": "شخصية",
+        "hotel": "إقامة",
+        "marketplace": "منتج",
+        "queer_village": "حي",
+        "organization": "منظمة"
+      }
     }
   },
   "header": {
@@ -6363,7 +6402,8 @@
       },
       "detail": {
         "inTheNews": "في الأخبار",
-        "relatedEvents": "فعاليات ذات صلة"
+        "relatedEvents": "فعاليات ذات صلة",
+        "memorials": "أماكن تذكارية"
       },
       "competitions": {
         "heading": "المسابقات وحاملو الألقاب",
@@ -8948,7 +8988,8 @@
     "deleteAlertFailed": "تعذّر حذف التنبيه.",
     "loading": "جارٍ التحميل…",
     "empty": "لا جديد بعد",
-    "notificationSettings": "إعدادات الإشعارات"
+    "notificationSettings": "إعدادات الإشعارات",
+    "signal": "تنبيه"
   },
   "extension": {
     "signInGate": {
@@ -9053,7 +9094,10 @@
     "guides": "الأدلة",
     "people": "تعرّف على أشخاص",
     "showCollapsed": "إظهار المستويات الأعلى",
-    "competitions": "المسابقات"
+    "competitions": "المسابقات",
+    "goingOut": "السهر",
+    "support": "الدعم",
+    "travel": "السفر"
   },
   "chat": {
     "react": "تفاعل",
@@ -9097,7 +9141,13 @@
       "emoji": "اختر رمزًا تعبيريًا"
     },
     "stickers": {
-      "title": "ملصقات"
+      "title": "ملصقات",
+      "recent": "الأخيرة",
+      "results": "الملصقات: {{count}}",
+      "search": "ابحث عن ملصقات",
+      "clear": "مسح البحث",
+      "packs": "حزم الملصقات",
+      "none": "لا توجد ملصقات مطابقة."
     },
     "freeToMeet": {
       "title": "متاح للقاء",
@@ -9130,7 +9180,8 @@
       "spark": "بدء محادثة",
       "addToGuide": "إضافة إلى Queer Guide",
       "stickers": "ملصقات",
-      "emoji": "رموز تعبيرية"
+      "emoji": "رموز تعبيرية",
+      "placeholder": "اكتب رسالة…"
     },
     "newMessages": "رسائل جديدة · الانتقال إلى الأحدث",
     "e2ee": {
@@ -10701,7 +10752,11 @@
         "plural": "الجمع",
         "misspelling": "خطأ شائع",
         "historical": "تاريخيًا",
-        "slang": "عامية"
+        "slang": "عامية",
+        "spelling_variant": "يُكتب أيضًا",
+        "brand_name": "أسماء تجارية",
+        "multilingual": "بلغات أخرى",
+        "covers": "يشمل أيضًا"
       },
       "sourceOfLaw": "المصدر القانوني",
       "clinicalGuidance": "إرشادات سريرية",
@@ -10754,7 +10809,8 @@
       "externalArticle": "مقال خارجي ↗",
       "readAtPublisher": "{{title}}، {{publisher}} (يُفتح في علامة تبويب جديدة)",
       "readExternal": "{{title}} (يُفتح في علامة تبويب جديدة)",
-      "relatedCatalogue": "محتوى ذو صلة"
+      "relatedCatalogue": "محتوى ذو صلة",
+      "explore": "تابع من هنا"
     },
     "flagWall": {
       "eyebrow": "رموز",
@@ -10911,7 +10967,13 @@
     },
     "filterPlaceholder": "اختر الوسوم…",
     "filterSearch": "ابحث في الوسوم…",
-    "filterEmpty": "لا توجد وسوم مطابقة"
+    "filterEmpty": "لا توجد وسوم مطابقة",
+    "facets": {
+      "activity": "مواضيع وأنشطة",
+      "audience": "لمن",
+      "service": "خدمات",
+      "feature": "ميزات"
+    }
   },
   "village": {
     "eyebrow": "حي · الخط الأخضر",
@@ -11679,7 +11741,8 @@
     }
   },
   "a11y": {
-    "skipToContent": "الانتقال إلى المحتوى الرئيسي"
+    "skipToContent": "الانتقال إلى المحتوى الرئيسي",
+    "navigatedTo": "تم فتح الصفحة: {{title}}"
   },
   "theme": {
     "toggle": "تبديل المظهر",
@@ -12565,7 +12628,21 @@
       "website": "الموقع الإلكتروني",
       "accessibility": "إمكانية الوصول",
       "openMap": "افتح على الخريطة",
-      "overview": "نظرة عامة"
+      "overview": "نظرة عامة",
+      "remembers": "تخليدًا لذكرى",
+      "visiting": "الزيارة",
+      "goneNotice": "لم يعد الموقع الأصلي موجودًا. الموقع أدناه هو المكان الذي كان فيه.",
+      "opened": "أُزيح الستار",
+      "removed": "أُزيل",
+      "closed": "مغلق",
+      "address": "العنوان",
+      "about": "نبذة",
+      "sources": "المصادر",
+      "nearby": "بالقرب",
+      "moreIn": "المزيد من المعالم في {{city}}",
+      "more": "المزيد من المعالم",
+      "distanceM": "{{n}} م",
+      "distanceKm": "{{n}} كم"
     },
     "landmarkKind": {
       "beach": "شاطئ",
@@ -12575,7 +12652,8 @@
       "memorial": "نصب تذكاري",
       "building": "مبنى",
       "viewpoint": "نقطة مشاهدة",
-      "landmark": "مَعلم"
+      "landmark": "مَعلم",
+      "stolperstein": "حجر عثرة تذكاري"
     },
     "landmarks": {
       "railTitle": "الحدائق والشواطئ والمعالم"
@@ -13272,7 +13350,9 @@
     "personalities": "الشخصيات",
     "news": "الأخبار",
     "venues": "الأماكن",
-    "places": "الوجهات"
+    "places": "الوجهات",
+    "map": "الخريطة",
+    "community": "المجتمع"
   },
   "prefs": {
     "saveDefault": {
@@ -13430,7 +13510,9 @@
       "declined": "رُفض طلب الصداقة.",
       "declineFailed": "تعذّر رفض طلب الصداقة.",
       "sent": "أُرسل طلب الصداقة.",
-      "sendFailed": "تعذّر إرسال طلب الصداقة."
+      "sendFailed": "تعذّر إرسال طلب الصداقة.",
+      "removed": "تمت الإزالة.",
+      "removeFailed": "تعذّرت الإزالة."
     }
   },
   "contact": {
@@ -13527,10 +13609,14 @@
     "photos": {
       "gathering": "أصدقاء يضحكون معًا أثناء لعبة لوحية.",
       "owners": "شخصان يبتسمان معًا خلف منضدة مقهى."
-    }
+    },
+    "footer": "المطالبة بصفحة أو تسجيلها"
   },
   "news": {
-    "podcastEpisode": "حلقة بودكاست"
+    "podcastEpisode": "حلقة بودكاست",
+    "coverageArticlesPublishers": "التغطية: {{count}} من المقالات لدى {{publishers}} من الناشرين",
+    "coverageFromPublishers": "عدد الناشرين: {{publishers}}",
+    "coverageArticles": "مقالات حول هذا الخبر: {{count}}"
   },
   "docs": {
     "upload": {
@@ -13580,6 +13666,17 @@
       "uploaded": "رُفع:",
       "open": "فتح",
       "delete": "حذف"
+    },
+    "type": {
+      "passport": "جواز السفر",
+      "id_card": "بطاقة الهوية",
+      "visa": "التأشيرة",
+      "vaccine": "بطاقة التطعيم",
+      "insurance": "التأمين",
+      "flight_ticket": "تذكرة طيران",
+      "hotel_voucher": "قسيمة فندق",
+      "event_ticket": "تذكرة فعالية",
+      "other": "أخرى"
     }
   },
   "tagSelector": {
@@ -13805,5 +13902,75 @@
     "provider": "مزوّد الخدمة",
     "providerExample": "مثال: Booking.com وRyanair",
     "url": "رابط الحجز"
+  },
+  "stolpersteine": {
+    "title": "أحجار العثرة لضحايا النازية من LGBTQ+",
+    "metaDescription": "أحجار عثرة لأشخاص اضطهدهم النازيون بوصفهم مثليين أو بسبب هويتهم الجندرية، مرتبة حسب المدينة، ومع كل حجر قصة صاحبه.",
+    "eyebrow": "أحجار العثرة",
+    "intro": "أحجار العثرة لوحات نحاسية صغيرة تُثبَّت في الرصيف أمام آخر منزل اختاره أحد ضحايا النازية بحرية. تعرض هذه القائمة الأحجار الموضوعة لأشخاص اضطُهدوا بوصفهم مثليين، أو بموجب المادة 175، أو بسبب هويتهم الجندرية. ويقود كل مدخل إلى قصة الشخص.",
+    "count": "الأحجار: {{count}}",
+    "error": "تعذّر تحميل القائمة.",
+    "empty": "لا توجد أحجار بعد.",
+    "unknownCountry": "أخرى",
+    "unknownCity": "أماكن أخرى"
+  },
+  "countryData": {
+    "updated": "آخر تحديث: {{date}}",
+    "wbUpdated": "بيانات البنك الدولي، آخر تحديث: {{date}}",
+    "noData": "لا توجد بيانات",
+    "sdgTitle": "أهداف الأمم المتحدة للتنمية المستدامة",
+    "sdgNumber": "الهدف {{n}}",
+    "sdg": {
+      "1": "القضاء على الفقر",
+      "2": "القضاء التام على الجوع",
+      "3": "الصحة الجيدة والرفاه",
+      "4": "التعليم الجيد",
+      "5": "المساواة بين الجنسين",
+      "6": "المياه النظيفة",
+      "7": "طاقة بأسعار معقولة",
+      "8": "العمل اللائق",
+      "9": "الصناعة والابتكار",
+      "10": "الحد من أوجه عدم المساواة",
+      "11": "مدن مستدامة",
+      "12": "الاستهلاك المسؤول",
+      "13": "العمل المناخي",
+      "14": "الحياة تحت الماء",
+      "15": "الحياة في البر",
+      "16": "السلام والعدل",
+      "17": "الشراكات"
+    },
+    "economy": "الاقتصاد",
+    "demographics": "السكان",
+    "society": "المجتمع",
+    "environment": "البيئة والصحة",
+    "gdp": "الناتج المحلي الإجمالي",
+    "gdpPerCapita": "نصيب الفرد من الناتج المحلي",
+    "gniPerCapita": "نصيب الفرد من الدخل القومي",
+    "incomeLevel": "مستوى الدخل",
+    "unemployment": "البطالة",
+    "inflation": "التضخم",
+    "trade": "التجارة (% من الناتج المحلي)",
+    "population": "عدد السكان",
+    "populationGrowth": "نمو السكان",
+    "urban": "سكان المدن",
+    "lifeExpectancy": "متوسط العمر المتوقع",
+    "childMortality": "وفيات الأطفال دون الخامسة",
+    "literacy": "معدل الإلمام بالقراءة والكتابة",
+    "hdi": "مؤشر التنمية البشرية",
+    "internet": "مستخدمو الإنترنت",
+    "electricity": "الوصول إلى الكهرباء",
+    "gini": "مؤشر جيني",
+    "healthSpend": "الإنفاق الصحي للفرد",
+    "educationSpend": "التعليم (% من الناتج المحلي)",
+    "co2": "انبعاثات CO2 للفرد",
+    "income": {
+      "high": "دخل مرتفع",
+      "upperMiddle": "دخل متوسط أعلى",
+      "lowerMiddle": "دخل متوسط أدنى",
+      "low": "دخل منخفض"
+    },
+    "perYear": "{{n}}٪ سنويًا",
+    "years": "{{n}} سنة",
+    "perThousand": "{{n}} لكل 1000"
   }
 }

@@ -806,7 +806,8 @@
     "undo": "Annuler",
     "video": "Vidéo",
     "loadingPage": "Chargement de cette station",
-    "loadingSlow": "C’est plus long que prévu."
+    "loadingSlow": "C’est plus long que prévu.",
+    "exploreMore": "Voir plus"
   },
   "navigation": {
     "home": "Accueil",
@@ -865,7 +866,8 @@
     "navigation": "Navigation du pied de page",
     "legalNav": "À propos et mentions légales",
     "technical": "Pages techniques",
-    "whatsNew": "Nouveautés"
+    "whatsNew": "Nouveautés",
+    "apiDocs": "API et agents"
   },
   "trips": {
     "title": "Mes voyages",
@@ -1142,7 +1144,14 @@
       "moveToDay": "Déplacer au jour {{number}}",
       "removeStop": "Retirer l’étape",
       "moveFailed": "Impossible de déplacer cette étape",
-      "moveRetry": "Vérifiez votre connexion et réessayez."
+      "moveRetry": "Vérifiez votre connexion et réessayez.",
+      "slot": {
+        "morning": "Matin",
+        "afternoon": "Après-midi",
+        "evening": "Soirée",
+        "night": "Nuit"
+      },
+      "thisCity": "Cette ville"
     },
     "map": {
       "emptyNoPlaces": "Ajoutez des lieux pour les voir sur la carte",
@@ -3694,6 +3703,17 @@
       "gearSubtitle": "Pour l’occasion, dans la boutique.",
       "thisWeek": "Cette semaine",
       "seeCollection": "Voir la collection"
+    },
+    "collectionPage": {
+      "label": "Collection",
+      "eyebrow": "Marketplace · Collection de produits",
+      "metaFallback": "Une collection sur Queer Guide.",
+      "notFound": "Cette collection n'existe pas.",
+      "notFoundBody": "Cette collection a peut-être été déplacée ou n'est pas encore publiée.",
+      "back": "Retour au marketplace",
+      "items": "Articles : {{n}}",
+      "empty": "Cette collection est encore vide.",
+      "browse": "Parcourir le marketplace"
     }
   },
   "profile": {
@@ -5047,7 +5067,15 @@
         "venues": "Lieux",
         "events": "Événements",
         "hotels": "Hébergements",
-        "restrooms": "Toilettes"
+        "restrooms": "Toilettes",
+        "cruising": "Cruising",
+        "organizations": "Organisations",
+        "venuesShort": "Lieux",
+        "eventsShort": "Événements",
+        "cruisingShort": "Cruising",
+        "hotelsShort": "Hôtels",
+        "organizationsShort": "Assos",
+        "restroomsShort": "Toilettes"
       }
     },
     "glossary": {
@@ -5075,7 +5103,18 @@
       "title": "Tes lignes",
       "description": "Ce que tu as regardé récemment.",
       "reasonFeatured": "À voir",
-      "reasonIn": "À {{city}}"
+      "reasonIn": "À {{city}}",
+      "type": {
+        "venue": "Lieu",
+        "event": "Événement",
+        "city": "Ville",
+        "country": "Pays",
+        "personality": "Personne",
+        "hotel": "Hébergement",
+        "marketplace": "Produit",
+        "queer_village": "Quartier",
+        "organization": "Organisation"
+      }
     }
   },
   "header": {
@@ -6158,7 +6197,8 @@
       },
       "detail": {
         "inTheNews": "Dans l’actualité",
-        "relatedEvents": "Événements associés"
+        "relatedEvents": "Événements associés",
+        "memorials": "Lieux de mémoire"
       },
       "competitions": {
         "heading": "Compétitions et titulaires",
@@ -8643,7 +8683,8 @@
     "deleteAlertFailed": "Impossible de supprimer l’alerte.",
     "loading": "Chargement…",
     "empty": "Rien de nouveau pour l’instant",
-    "notificationSettings": "Réglages des notifications"
+    "notificationSettings": "Réglages des notifications",
+    "signal": "Signal"
   },
   "extension": {
     "signInGate": {
@@ -8748,7 +8789,10 @@
     "guides": "Guides",
     "people": "Rencontrer",
     "showCollapsed": "Afficher les niveaux supérieurs",
-    "competitions": "Compétitions"
+    "competitions": "Compétitions",
+    "goingOut": "Sortir",
+    "support": "Soutien",
+    "travel": "Voyager"
   },
   "chat": {
     "react": "Réagir",
@@ -8792,7 +8836,13 @@
       "emoji": "Choisir un emoji"
     },
     "stickers": {
-      "title": "Stickers"
+      "title": "Stickers",
+      "recent": "Récents",
+      "results": "Stickers : {{count}}",
+      "search": "Rechercher des stickers",
+      "clear": "Effacer la recherche",
+      "packs": "Packs de stickers",
+      "none": "Aucun sticker trouvé."
     },
     "freeToMeet": {
       "title": "Dispo pour se voir",
@@ -8825,7 +8875,8 @@
       "spark": "Lancer une conversation",
       "addToGuide": "Ajouter à Queer Guide",
       "stickers": "Autocollants",
-      "emoji": "Emoji"
+      "emoji": "Emoji",
+      "placeholder": "Écris un message…"
     },
     "newMessages": "Nouveaux messages · Aller au plus récent",
     "e2ee": {
@@ -10360,7 +10411,11 @@
         "plural": "Pluriel",
         "misspelling": "Faute courante",
         "historical": "Historiquement",
-        "slang": "Argot"
+        "slang": "Argot",
+        "spelling_variant": "S'écrit aussi",
+        "brand_name": "Noms de marque",
+        "multilingual": "Dans d'autres langues",
+        "covers": "Couvre aussi"
       },
       "sourceOfLaw": "Source du droit",
       "clinicalGuidance": "Recommandations cliniques",
@@ -10413,7 +10468,8 @@
       "externalArticle": "Article externe ↗",
       "readAtPublisher": "{{title}}, sur {{publisher}} (s’ouvre dans un nouvel onglet)",
       "readExternal": "{{title}} (s’ouvre dans un nouvel onglet)",
-      "relatedCatalogue": "Contenu associé"
+      "relatedCatalogue": "Contenu associé",
+      "explore": "Continuer d'ici"
     },
     "flagWall": {
       "eyebrow": "Symboles",
@@ -10570,7 +10626,13 @@
     },
     "filterPlaceholder": "Choisir des tags…",
     "filterSearch": "Rechercher des tags…",
-    "filterEmpty": "Aucun tag correspondant"
+    "filterEmpty": "Aucun tag correspondant",
+    "facets": {
+      "activity": "Thèmes et activités",
+      "audience": "Pour qui",
+      "service": "Services",
+      "feature": "Équipements"
+    }
   },
   "village": {
     "eyebrow": "Quartier · Ligne verte",
@@ -11330,7 +11392,8 @@
     }
   },
   "a11y": {
-    "skipToContent": "Aller au contenu principal"
+    "skipToContent": "Aller au contenu principal",
+    "navigatedTo": "Page ouverte : {{title}}"
   },
   "theme": {
     "toggle": "Changer de thème",
@@ -12184,7 +12247,21 @@
       "website": "Site web",
       "accessibility": "Accessibilité",
       "openMap": "Ouvrir sur la carte",
-      "overview": "Aperçu"
+      "overview": "Aperçu",
+      "remembers": "En mémoire de",
+      "visiting": "Visite",
+      "goneNotice": "Le lieu d'origine n'existe plus. L'emplacement ci-dessous indique où il se trouvait.",
+      "opened": "Inauguré",
+      "removed": "Retiré",
+      "closed": "Fermé",
+      "address": "Adresse",
+      "about": "À propos",
+      "sources": "Sources",
+      "nearby": "À proximité",
+      "moreIn": "Autres lieux marquants à {{city}}",
+      "more": "Autres lieux marquants",
+      "distanceM": "{{n}} m",
+      "distanceKm": "{{n}} km"
     },
     "landmarkKind": {
       "beach": "Plage",
@@ -12194,7 +12271,8 @@
       "memorial": "Mémorial",
       "building": "Bâtiment",
       "viewpoint": "Point de vue",
-      "landmark": "Site remarquable"
+      "landmark": "Site remarquable",
+      "stolperstein": "Stolperstein"
     },
     "landmarks": {
       "railTitle": "Parcs, plages et monuments"
@@ -12879,7 +12957,9 @@
     "personalities": "Personnalités",
     "news": "Actualités",
     "venues": "Établissements",
-    "places": "Destinations"
+    "places": "Destinations",
+    "map": "Carte",
+    "community": "Communauté"
   },
   "prefs": {
     "saveDefault": {
@@ -12997,7 +13077,9 @@
       "declined": "Demande d’amitié refusée.",
       "declineFailed": "Impossible de refuser la demande d’amitié.",
       "sent": "Demande d’amitié envoyée.",
-      "sendFailed": "Impossible d’envoyer la demande d’amitié."
+      "sendFailed": "Impossible d’envoyer la demande d’amitié.",
+      "removed": "Retiré.",
+      "removeFailed": "Impossible de retirer."
     }
   },
   "contact": {
@@ -13094,10 +13176,14 @@
     "photos": {
       "gathering": "Des ami·es rient ensemble autour d’un jeu de société.",
       "owners": "Deux personnes sourient ensemble derrière le comptoir d’un café."
-    }
+    },
+    "footer": "Revendiquer ou ajouter une fiche"
   },
   "news": {
-    "podcastEpisode": "Épisode de podcast"
+    "podcastEpisode": "Épisode de podcast",
+    "coverageArticlesPublishers": "Couverture : {{count}} articles de {{publishers}} médias",
+    "coverageFromPublishers": "Couverture par {{publishers}} médias",
+    "coverageArticles": "Articles sur ce sujet : {{count}}"
   },
   "docs": {
     "upload": {
@@ -13147,6 +13233,17 @@
       "uploaded": "Envoyé :",
       "open": "Ouvrir",
       "delete": "Supprimer"
+    },
+    "type": {
+      "passport": "Passeport",
+      "id_card": "Carte d'identité",
+      "visa": "Visa",
+      "vaccine": "Carnet de vaccination",
+      "insurance": "Assurance",
+      "flight_ticket": "Billet d'avion",
+      "hotel_voucher": "Bon d'hôtel",
+      "event_ticket": "Billet d'événement",
+      "other": "Autre"
     }
   },
   "tagSelector": {
@@ -13372,5 +13469,75 @@
     "provider": "Prestataire",
     "providerExample": "p. ex. Booking.com, Ryanair",
     "url": "Lien de la réservation"
+  },
+  "stolpersteine": {
+    "title": "Stolpersteine pour les victimes LGBTQ+ du nazisme",
+    "metaDescription": "Stolpersteine pour les personnes persécutées par les nazis comme homosexuelles ou pour leur identité de genre, par ville, avec l'histoire de chacune.",
+    "eyebrow": "Stolpersteine",
+    "intro": "Les Stolpersteine sont de petites plaques de laiton posées dans le trottoir devant le dernier domicile librement choisi d'une victime du nazisme. Cette liste montre les pierres posées pour des personnes persécutées comme homosexuelles, au titre du paragraphe 175, ou pour leur identité de genre. Chaque entrée mène à l'histoire de la personne.",
+    "count": "Pierres : {{count}}",
+    "error": "Impossible de charger la liste.",
+    "empty": "Pas encore de pierres.",
+    "unknownCountry": "Autres",
+    "unknownCity": "Autres lieux"
+  },
+  "countryData": {
+    "updated": "Mis à jour : {{date}}",
+    "wbUpdated": "Données de la Banque mondiale, mises à jour : {{date}}",
+    "noData": "Aucune donnée",
+    "sdgTitle": "Objectifs de développement durable de l'ONU",
+    "sdgNumber": "ODD {{n}}",
+    "sdg": {
+      "1": "Pas de pauvreté",
+      "2": "Faim « zéro »",
+      "3": "Bonne santé et bien-être",
+      "4": "Éducation de qualité",
+      "5": "Égalité entre les sexes",
+      "6": "Eau propre",
+      "7": "Énergie abordable",
+      "8": "Travail décent",
+      "9": "Industrie et innovation",
+      "10": "Inégalités réduites",
+      "11": "Villes durables",
+      "12": "Consommation responsable",
+      "13": "Action climatique",
+      "14": "Vie aquatique",
+      "15": "Vie terrestre",
+      "16": "Paix et justice",
+      "17": "Partenariats"
+    },
+    "economy": "Économie",
+    "demographics": "Démographie",
+    "society": "Société",
+    "environment": "Environnement et santé",
+    "gdp": "PIB",
+    "gdpPerCapita": "PIB par habitant",
+    "gniPerCapita": "RNB par habitant",
+    "incomeLevel": "Niveau de revenu",
+    "unemployment": "Chômage",
+    "inflation": "Inflation",
+    "trade": "Commerce (% du PIB)",
+    "population": "Population",
+    "populationGrowth": "Croissance démographique",
+    "urban": "Population urbaine",
+    "lifeExpectancy": "Espérance de vie",
+    "childMortality": "Mortalité avant 5 ans",
+    "literacy": "Taux d'alphabétisation",
+    "hdi": "Indice de développement humain",
+    "internet": "Internautes",
+    "electricity": "Accès à l'électricité",
+    "gini": "Indice de Gini",
+    "healthSpend": "Dépenses de santé par habitant",
+    "educationSpend": "Éducation (% du PIB)",
+    "co2": "Émissions de CO2 par habitant",
+    "income": {
+      "high": "Revenu élevé",
+      "upperMiddle": "Revenu intermédiaire supérieur",
+      "lowerMiddle": "Revenu intermédiaire inférieur",
+      "low": "Faible revenu"
+    },
+    "perYear": "{{n}} % par an",
+    "years": "{{n}} ans",
+    "perThousand": "{{n}} pour 1 000"
   }
 }

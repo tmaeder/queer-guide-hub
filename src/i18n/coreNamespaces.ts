@@ -32,6 +32,7 @@ export const CORE_EN_KEYS = [
   'common',
   'errorToast',
   'events.state',
+  'claimOrRegister.footer',
   'footer',
   'header',
   'home',

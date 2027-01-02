@@ -93,16 +93,17 @@ export function ItineraryGenerator({ trip, canEdit }: Props) {
           .sort((a, b) => a.sort_order - b.sort_order)
           .map((p) => ({
             cityId: p.city_id as string,
-            name: p.custom_name ?? trip.primary_city_name ?? 'This city',
+            name:
+              p.custom_name ?? trip.primary_city_name ?? t('trips.itinerary.thisCity', 'This city'),
           })),
         trip.primary_city_id
           ? {
               cityId: trip.primary_city_id,
-              name: trip.primary_city_name ?? 'This city',
+              name: trip.primary_city_name ?? t('trips.itinerary.thisCity', 'This city'),
             }
           : null,
       ),
-    [trip],
+    [trip, t],
   );
 
   const cityIds = useMemo(() => days.map((d) => d.cityId), [days]);
@@ -228,7 +229,7 @@ export function ItineraryGenerator({ trip, canEdit }: Props) {
             ))}
           </div>
           <p className="text-xs text-muted-foreground mt-2">
-            {plannedSlots.map((s) => SLOT_LABEL[s]).join(' · ')}
+            {plannedSlots.map((s) => t(`trips.itinerary.slot.${s}`, SLOT_LABEL[s])).join(' · ')}
           </p>
         </div>
       </div>
@@ -319,7 +320,7 @@ export function ItineraryGenerator({ trip, canEdit }: Props) {
                         <Icon size={16} className="text-muted-foreground shrink-0 mt-0.5" />
                         <div className="min-w-0 flex-1">
                           <p className="text-2xs uppercase tracking-wider text-muted-foreground">
-                            {SLOT_LABEL[slot.dayPart]}
+                            {t(`trips.itinerary.slot.${slot.dayPart}`, SLOT_LABEL[slot.dayPart])}
                           </p>
                           {slot.candidate ? (
                             <>

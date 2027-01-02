@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Target } from '@/components/icons';
@@ -38,6 +39,7 @@ const formatValue = (value: number | null | undefined, unit: string): string => 
 };
 
 export const SDGDataPanel = ({ data, countryName: _countryName }: SDGDataPanelProps) => {
+  const { t, i18n } = useTranslation();
   if (!data.hasData) {
     return null;
   }
@@ -48,11 +50,13 @@ export const SDGDataPanel = ({ data, countryName: _countryName }: SDGDataPanelPr
         <CardTitle>
           <div className="flex items-center gap-2">
             <Target size={20} />
-            UN Sustainable Development Goals
+            {t('countryData.sdgTitle', 'UN Sustainable Development Goals')}
           </div>
           {data.lastSyncedAt && (
             <span className="text-xs text-muted-foreground font-normal">
-              Updated {new Date(data.lastSyncedAt).toLocaleDateString()}
+              {t('countryData.updated', 'Updated {{date}}', {
+                date: new Date(data.lastSyncedAt).toLocaleDateString(i18n?.language),
+              })}
             </span>
           )}
         </CardTitle>
@@ -70,7 +74,7 @@ export const SDGDataPanel = ({ data, countryName: _countryName }: SDGDataPanelPr
                     className="text-xs font-bold uppercase"
                     style={{ letterSpacing: '0.05em', color: goal.color }}
                   >
-                    SDG {goal.number}
+                    {t('countryData.sdgNumber', 'SDG {{n}}', { n: goal.number })}
                   </span>
                   {hasValue && goalData?.year && (
                     <Badge
@@ -83,7 +87,9 @@ export const SDGDataPanel = ({ data, countryName: _countryName }: SDGDataPanelPr
                   )}
                 </div>
 
-                <p className="text-sm font-semibold leading-tight">{goal.title}</p>
+                <p className="text-sm font-semibold leading-tight">
+                  {t(`countryData.sdg.${goal.number}`, goal.title)}
+                </p>
 
                 {hasValue ? (
                   <>
@@ -99,7 +105,7 @@ export const SDGDataPanel = ({ data, countryName: _countryName }: SDGDataPanelPr
                     className="text-sm mt-1 italic"
                     style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}
                   >
-                    No data available
+                    {t('countryData.noData', 'No data available')}
                   </p>
                 )}
               </div>
