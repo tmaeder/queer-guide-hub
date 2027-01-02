@@ -13,7 +13,7 @@ describe('edge sources pinned by the release guard', () => {
     ['venue-contact-enrich', FROZEN_SOURCE_BLOBS],
     ['source-osm-venue', OSM_FROZEN_SOURCE_BLOBS],
   ])('%s: every pinned file is unchanged', (_slug, pins) => {
-    const entries = Object.entries(pins as Record<string, string>);
+    const entries = Object.entries(pins);
     expect(entries.length).toBeGreaterThan(5);
     const changed = entries
       .filter(
