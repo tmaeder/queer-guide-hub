@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState, useMemo } from 'react';
+import { sourceHealth } from '@/lib/adminDataSources';
 import { Link } from 'react-router';
 import { formatDistanceToNow } from 'date-fns';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -42,6 +43,7 @@ interface ScrapeSource {
   target_table: string | null;
   content_type: string | null;
   schedule_cron: string | null;
+  schedule_interval_hours: number | null;
   is_enabled: boolean;
   priority: number;
   last_run_at: string | null;
@@ -62,19 +64,32 @@ function statusFor(s: ScrapeSource): {
   className: string;
   label: string;
 } {
-  if (!s.is_enabled)
+  const health = sourceHealth({
+    enabled: s.is_enabled,
+    autoPaused: false,
+    lastError: s.last_error,
+    failures: s.consecutive_failures,
+    lastSuccess: s.last_success_at,
+    intervalHours: s.schedule_interval_hours,
+  });
+  if (health === 'disabled')
     return { key: 'disabled', icon: Power, className: 'text-muted-foreground', label: 'disabled' };
-  if (s.consecutive_failures >= 3)
+  if (health === 'failing')
     return {
       key: 'failing',
       icon: AlertTriangle,
       className: 'text-destructive',
-      label: `${s.consecutive_failures} failures`,
+      label: s.consecutive_failures > 1 ? `${s.consecutive_failures} failures` : 'Last run failed',
     };
-  if (!s.last_success_at)
-    return { key: 'never', icon: Clock, className: 'text-muted-foreground', label: 'never run' };
+  if (health === 'never' || !s.last_success_at)
+    return {
+      key: 'never',
+      icon: Clock,
+      className: 'text-muted-foreground',
+      label: 'No successful run',
+    };
   const hrs = (Date.now() - new Date(s.last_success_at).getTime()) / 3_600_000;
-  if (hrs > 48)
+  if (health === 'stale')
     return {
       key: 'stale',
       icon: AlertTriangle,
@@ -249,7 +264,9 @@ export default function SourcesTab() {
       key: 'schedule',
       header: 'Schedule',
       cellClassName: 'py-2.5 align-top text-xs2 text-muted-foreground font-mono',
-      render: (s) => s.schedule_cron ?? '—',
+      render: (s) =>
+        s.schedule_cron ??
+        (s.schedule_interval_hours ? `Every ${s.schedule_interval_hours}h` : '—'),
     },
     {
       key: 'actions',
