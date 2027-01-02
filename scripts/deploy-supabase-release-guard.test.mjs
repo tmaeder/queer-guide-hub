@@ -171,6 +171,51 @@ test('prior pending ordinary exact reviewed identity may proceed', () => {
   assert.equal(r.ok, true);
   assert.deepEqual(r.pending, [next]);
 });
+test('approved reorder moves only the exact unapplied file to its exact version', () => {
+  const blob = '6'.repeat(40);
+  const from = '99991700000001';
+  const later = String(BigInt(next) + 1n);
+  const entry = { from, to: next, name: 'ordinary', blob };
+  const old = file(from, 'ordinary', blob);
+  const run = (extra = {}, reorders = [entry]) =>
+    plan({
+      previous: inv([...stable, old]),
+      current: inv([...stable, file(next, 'ordinary', blob)]),
+      reviewed: { documentary: [], priorPending: [], compatibleEdges: [], reorders },
+      ...extra,
+    });
+  assert.deepEqual(run().pending, [next]);
+  const changed = 'base_migration_identity_changed';
+  assert.equal(run({}, []).reason, changed);
+  assert.equal(run({}, [{ ...entry, blob: '7'.repeat(40) }]).reason, changed);
+  assert.equal(
+    run({ current: inv([...stable, file(next, 'ordinary', '7'.repeat(40))]) }).reason,
+    changed,
+  );
+  assert.equal(
+    run({ current: inv([...stable, file(next, 'renamed', blob)]) }).reason,
+    changed,
+  );
+  assert.equal(
+    run({ current: inv([...stable, file(later, 'ordinary', blob)]) }).reason,
+    changed,
+  );
+  // Dropping the file, or moving one that already ran, stays blocked.
+  assert.equal(run({ current: inv(stable) }).reason, changed);
+  for (const applied of [from, next])
+    assert.equal(
+      run({ remote: ledger([...remote, row(applied, 'ordinary')], remote.length + 1) }).ok,
+      false,
+    );
+});
+test('shipped reorder entries match the repository files', () => {
+  for (const r of REVIEWED.reorders) {
+    const path = `supabase/migrations/${r.to}_${r.name}.sql`;
+    const blob = execFileSync('git', ['hash-object', path], { encoding: 'utf8' }).trim();
+    assert.equal(blob, r.blob);
+    assert.equal(heldSql(readFileSync(path, 'utf8')), false);
+  }
+});
 test('prior pending approval missing digest not accepted', () => {
   const f = file(next, 'ordinary', '5'.repeat(40));
   reason(
