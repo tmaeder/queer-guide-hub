@@ -203,6 +203,21 @@ describe('page-scoped embedded counts', () => {
     expect(fixtures.queries.some((query) => query.select.includes('venues(count)'))).toBe(false);
     expect(fixtures.queries.some((query) => query.select.includes('events(count)'))).toBe(true);
   });
+  it('skips venue queries in the gallery and restores counts in the table', async () => {
+    fixtures.config.listEmbedScopes[0].venueCountForeignKey = 'queer_village_id';
+    const { result } = renderHook(() => useContentListController({ contentTypeId: 'cities' }), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    fixtures.queries.length = 0;
+    act(() => result.current.setView('gallery'));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.items).toHaveLength(2);
+    expect(fixtures.queries.some((query) => query.table === 'venues')).toBe(false);
+    act(() => result.current.setView('table'));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(fixtures.queries.filter((query) => query.table === 'venues')).toHaveLength(2);
+  });
   it('keeps village event counts embedded while venue counts use the village FK', async () => {
     fixtures.config.listCountsAfterPagination = false;
     fixtures.config.listEmbedScopes[0].venueCountForeignKey = 'queer_village_id';

@@ -222,7 +222,13 @@ export async function fetchDataSources(signal?: AbortSignal): Promise<DataSource
   return combineDataSources(scrapers, imports, news);
 }
 
-export function sourceHealth(source: DataSource, now = Date.now()): SourceHealth {
+export function sourceHealth(
+  source: Pick<
+    DataSource,
+    'enabled' | 'autoPaused' | 'lastError' | 'failures' | 'lastSuccess' | 'intervalHours'
+  >,
+  now = Date.now(),
+): SourceHealth {
   if (!source.enabled) return 'disabled';
   if (source.autoPaused) return 'paused';
   if (source.lastError || source.failures > 0) return 'failing';

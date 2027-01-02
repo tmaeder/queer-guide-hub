@@ -29,8 +29,12 @@ export interface TagFigureVisibility {
   hasFigure: boolean;
 }
 
+// Salon describes a rope gathering. Ignore only the old hairdressing photo.
+export const SUPERSEDED_SALON_PHOTO =
+  'https://img.queer.guide/tag-images/ae8b476c64c6512f538722e4a4791086a86840457921554c7f229bc1dec850b9.jpg';
+
 export function shouldShowTagFigure(input: TagFigureVisibility): boolean {
-  if (!input.imageUrl) return false;
+  if (!input.imageUrl || input.imageUrl === SUPERSEDED_SALON_PHOTO) return false;
 
   // Safe mode hides explicit imagery outright — the same rule the figure
   // registry, `rankSimilarTags` and `TagInterchange` already apply. It is a

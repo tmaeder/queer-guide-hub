@@ -121,7 +121,7 @@ import { TagFlagBand } from '@/components/tags/TagFlagBand';
 import { TagFigure } from '@/components/tags/TagFigure';
 import { KnowledgeTopicMedia } from '@/components/knowledge/KnowledgeTopicMedia';
 import { knowledgeTopicMediaForSlug } from '@/config/knowledgeTopicMedia';
-import { shouldShowTagFigure } from '@/lib/tags/tagFigureVisibility';
+import { shouldShowTagFigure, SUPERSEDED_SALON_PHOTO } from '@/lib/tags/tagFigureVisibility';
 import { TagFlagRailCard } from '@/components/tags/TagFlagRailCard';
 import { TagHankyCodeBand } from '@/components/tags/TagHankyCodeBand';
 import { flagByTagSlug, flagsForIdentityTag, HANKY_CODE_TAG_SLUG } from '@/lib/flags';
@@ -651,7 +651,10 @@ export default function TagDetail() {
       // Same rule as tagOgImage in functions/_lib/detail.ts: a link preview is
       // shown outside the age gate, so adult terms and explicit images keep the
       // site card.
-      ogImage: !isAdult && !tag.image_explicit && tag.image_url ? tag.image_url : undefined,
+      ogImage:
+        !isAdult && !tag.image_explicit && tag.image_url && tag.image_url !== SUPERSEDED_SALON_PHOTO
+          ? tag.image_url
+          : undefined,
     };
     // `publishedSources` MUST stay in this list. It arrives with the same fetch as
     // `tag`, but omitting it is the useMeta-freezing bug: the memo would keep the
