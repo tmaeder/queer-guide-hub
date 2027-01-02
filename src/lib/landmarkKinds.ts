@@ -11,8 +11,6 @@ export const LANDMARK_KINDS = [
   'other',
 ] as const;
 
-export type LandmarkKind = (typeof LANDMARK_KINDS)[number];
-
 export function landmarkKindLabel(kind: string, t: TFunction): string {
   switch (kind) {
     case 'park':

@@ -175,8 +175,3 @@ export const defaultViewport = {
   amount: 0.15,
   margin: '0px 0px -40px 0px',
 } as const;
-
-// ── Aceternity-inspired hover/tap shorthands ─────────────────────────────────
-// Pass directly into whileHover / whileTap on motion components.
-export const hoverScale = { scale: 1.02, transition: springs.snappy };
-export const tapScale = { scale: 0.98, transition: springs.snappy };

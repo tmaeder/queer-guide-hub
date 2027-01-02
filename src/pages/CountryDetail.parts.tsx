@@ -32,11 +32,6 @@ export type EventRelation = any;
 export type ArticleRelation = any;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type WeatherDataType = any;
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type WorldBankDataType = any;
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type SDGDataType = any;
-
 export async function fetchCountryWeather(country: CountryRelation): Promise<WeatherDataType> {
   if (!country?.latitude || !country?.longitude) return null;
   try {

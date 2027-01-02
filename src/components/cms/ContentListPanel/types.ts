@@ -22,8 +22,6 @@ export type SortDir = 'asc' | 'desc';
 export type DateRange = { from?: string; to?: string };
 export type NumberRange = { min?: number; max?: number };
 export type FilterValue = string | boolean | DateRange | NumberRange | undefined;
-export type FilterState = Record<string, FilterValue>;
-
 /** Views every content type gets. Table is the default and always available. */
 export type ContentView = 'table' | 'gallery' | 'board' | 'timeline' | 'calendar';
 

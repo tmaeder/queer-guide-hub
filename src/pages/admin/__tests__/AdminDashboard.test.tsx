@@ -87,7 +87,6 @@ vi.mock('@/hooks/useNewsStagingSummaries', () => ({
   }),
 }));
 vi.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => false }));
-vi.mock('@/components/admin/triage/TriageItemRow', () => ({ TriageItemRow: () => null }));
 import AdminDashboard from '../AdminDashboard';
 describe('admin landing review workspace', () => {
   it('refreshes the visible worklist without starting an automation summary', () => {

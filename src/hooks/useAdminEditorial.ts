@@ -3,17 +3,6 @@ import { supabase } from '@/integrations/supabase/client';
 
 export type EditorialEntityType = 'country' | 'city' | 'village';
 
-export interface EditorialDraft {
-  id: string;
-  entity_type: EditorialEntityType;
-  entity_id: string;
-  draft_hook: string | null;
-  draft_long: string | null;
-  status: 'pending' | 'approved' | 'rejected' | 'published';
-  generated_at: string;
-  model: string | null;
-}
-
 export interface EditorialCoverRow {
   id: string;
   entity_type: EditorialEntityType;
