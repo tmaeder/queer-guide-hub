@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -78,6 +79,7 @@ export function HotelSearchForm({
   initialLgbtqFriendlyOnly,
   onSearch,
 }: HotelSearchFormProps) {
+  const { t } = useTranslation();
   const [city, setCity] = useState(initialCity || '');
   const [checkIn, setCheckIn] = useState(initialCheckIn || '');
   const [checkOut, setCheckOut] = useState(initialCheckOut || '');
@@ -115,7 +117,7 @@ export function HotelSearchForm({
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_96px]">
         <div className="flex flex-col gap-1.5 sm:col-span-2 lg:col-span-1">
-          <Label htmlFor="hotel-city">Where</Label>
+          <Label htmlFor="hotel-city">{t('pages.events.filterWhere', 'Where')}</Label>
           <Input
             id="hotel-city"
             value={city}
@@ -125,7 +127,7 @@ export function HotelSearchForm({
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="hotel-checkin">Check-in</Label>
+          <Label htmlFor="hotel-checkin">{t('hotelSearch.checkIn', 'Check-in')}</Label>
           <Input
             id="hotel-checkin"
             type="date"
@@ -134,7 +136,7 @@ export function HotelSearchForm({
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="hotel-checkout">Check-out</Label>
+          <Label htmlFor="hotel-checkout">{t('hotelSearch.checkOut', 'Check-out')}</Label>
           <Input
             id="hotel-checkout"
             type="date"
@@ -143,7 +145,7 @@ export function HotelSearchForm({
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="hotel-guests">Guests</Label>
+          <Label htmlFor="hotel-guests">{t('hotelSearch.guests', 'Guests')}</Label>
           <Input
             id="hotel-guests"
             type="number"
@@ -156,30 +158,32 @@ export function HotelSearchForm({
       </div>
       <div className="flex flex-wrap items-end gap-4">
         <div className="flex w-44 flex-col gap-1.5">
-          <Label>Type</Label>
+          <Label>{t('pages.travel.hotels.typeLabel', 'Type')}</Label>
           <Select value={hotelType} onValueChange={(v) => setHotelType(v as HotelTypeOption)}>
-            <SelectTrigger aria-label="Accommodation type">
+            <SelectTrigger aria-label={t('hotelSearch.typeLabel', 'Accommodation type')}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {HOTEL_TYPE_OPTIONS.map((opt) => (
                 <SelectItem key={opt} value={opt}>
-                  {TYPE_LABELS[opt]}
+                  {t(`pages.travel.hotels.type.${opt}`, TYPE_LABELS[opt])}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
         <fieldset className="flex flex-col gap-1.5">
-          <legend className="mb-1.5 text-sm font-medium">Price per night (€)</legend>
+          <legend className="mb-1.5 text-sm font-medium">
+            {t('hotelSearch.price', 'Price per night (€)')}
+          </legend>
           <div className="flex items-center gap-2">
             <Input
               type="number"
               value={priceMin}
               onChange={(e) => setPriceMin(e.target.value)}
               min={0}
-              placeholder="Min"
-              aria-label="Minimum price"
+              placeholder={t('hotelSearch.min', 'Min')}
+              aria-label={t('hotelSearch.minLabel', 'Minimum price')}
               className="w-24"
             />
             <span aria-hidden className="text-muted-foreground">
@@ -190,8 +194,8 @@ export function HotelSearchForm({
               value={priceMax}
               onChange={(e) => setPriceMax(e.target.value)}
               min={0}
-              placeholder="Max"
-              aria-label="Maximum price"
+              placeholder={t('hotelSearch.max', 'Max')}
+              aria-label={t('hotelSearch.maxLabel', 'Maximum price')}
               className="w-24"
             />
           </div>
@@ -202,13 +206,13 @@ export function HotelSearchForm({
           label={
             <>
               <Heart size={14} aria-hidden />
-              LGBTQ+ friendly only
+              {t('hotelSearch.friendlyOnly', 'LGBTQ+ friendly only')}
             </>
           }
         />
         <Button type="submit" className="ms-auto">
           <Search size={16} />
-          Search stays
+          {t('hotelSearch.submit', 'Search stays')}
         </Button>
       </div>
     </form>

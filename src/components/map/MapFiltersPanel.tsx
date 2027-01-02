@@ -166,7 +166,7 @@ export const MapFiltersPanel = ({
     <div className="flex flex-col gap-4">
       {showCategory && (
         <div className="flex flex-col gap-2">
-          <SectionLabel>Category</SectionLabel>
+          <SectionLabel>{t('pages.news.filterCategory', 'Category')}</SectionLabel>
           <div className="flex flex-wrap gap-1.5">
             {CATEGORIES.map((c) => {
               const active = filters.category === c.value;
@@ -188,7 +188,7 @@ export const MapFiltersPanel = ({
 
       {showNearMe && (
         <div className="flex flex-col gap-2">
-          <SectionLabel>Distance</SectionLabel>
+          <SectionLabel>{t('search.sort.distance', 'Distance')}</SectionLabel>
           <button
             type="button"
             aria-pressed={!!filters.nearMe}
@@ -197,25 +197,28 @@ export const MapFiltersPanel = ({
             className={cn(chip, 'self-start', filters.nearMe ? chipOn : chipOff)}
           >
             {locating ? <TrackLoader size={14} /> : <TransitIcon name="near-you" size={18} />}
-            {filters.nearMe ? 'Within 10 km of you' : 'Near me'}
+            {filters.nearMe
+              ? t('map.filters.within', 'Within 10 km of you')
+              : t('search.nearMe', 'Near me')}
           </button>
         </div>
       )}
 
       {showTags && (
         <div className="flex flex-col gap-2">
-          <SectionLabel count={selectedTags.length}>Tags</SectionLabel>
+          <SectionLabel count={selectedTags.length}>{t('search.filter.tags', 'Tags')}</SectionLabel>
           <Command className="bg-card rounded-container shadow-soft">
-            <CommandInput placeholder="Search tags…" className="h-9" />
+            <CommandInput placeholder={t('tags.filterSearch', 'Search tags…')} className="h-9" />
             <CommandList className="max-h-44">
-              <CommandEmpty>No tags found.</CommandEmpty>
+              <CommandEmpty>{t('venues.advanced.noTags', 'No tags found.')}</CommandEmpty>
               <CommandGroup>
                 {TAGS.map((tag) => {
+                  const tagLabel = t(`map.tag.${tag.value}`, { defaultValue: tag.label });
                   const active = selectedTags.includes(tag.value);
                   return (
                     <CommandItem
                       key={tag.value}
-                      value={tag.label}
+                      value={tagLabel}
                       onSelect={() => toggleTag(tag.value)}
                       className="flex items-center gap-2 cursor-pointer"
                     >
@@ -223,7 +226,7 @@ export const MapFiltersPanel = ({
                         size={14}
                         className={cn('shrink-0', active ? 'opacity-100' : 'opacity-0')}
                       />
-                      <span className="text-sm">{tag.label}</span>
+                      <span className="text-sm">{tagLabel}</span>
                     </CommandItem>
                   );
                 })}

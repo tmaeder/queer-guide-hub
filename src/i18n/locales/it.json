@@ -1916,7 +1916,13 @@
         "flight": "Volo",
         "rail": "Treno",
         "bus": "Autobus"
-      }
+      },
+      "cannotAdd": "Impossibile aggiungere",
+      "missingData": "Mancano i dati del luogo.",
+      "addCities": "Aggiungi città per vedere suggerimenti",
+      "forCity": "Suggerimenti per {{city}}",
+      "unknownCity": "Città sconosciuta",
+      "none": "Nessun suggerimento al momento. Prova un altro filtro."
     },
     "journal": {
       "placeholder": "Cosa è successo oggi? Anche i piccoli momenti contano.",
@@ -3069,7 +3075,19 @@
       "failedTitle": "Check-in non riuscito",
       "failedBody": "Il check-in non ha funzionato. Riprova.",
       "sharingNotice": "I check-in condivisi sono visibili ai contatti accettati, senza le coordinate esatte del tuo dispositivo. Se hai attivato la condivisione delle attività su Bluesky, il check-in potrebbe essere pubblicato anche lì. Lascia la condivisione disattivata se non vuoi che altre persone iscritte vedano il check-in."
-    }
+    },
+    "advanced": {
+      "label": "Filtri per i locali",
+      "city": "Scrivi una città…",
+      "tags": "Scegli i tag…",
+      "noTags": "Nessun tag trovato.",
+      "groups": "Pubblico",
+      "selectGroups": "Scegli il pubblico…",
+      "searchGroups": "Cerca il pubblico…",
+      "noGroups": "Nessun pubblico trovato."
+    },
+    "resultCount": "Luoghi: {{n}}",
+    "resultCountOf": "Luoghi: {{n}} di {{total}}"
   },
   "marketplace": {
     "title": "Mercato",
@@ -7922,12 +7940,32 @@
       "openNow": "Aperto ora",
       "customDates": "Scegli date precise",
       "saved": "Solo salvati",
-      "sharedMobility": "Bici e monopattini in sharing"
+      "sharedMobility": "Bici e monopattini in sharing",
+      "within": "Entro 10 km da te"
     },
     "actions": {
       "locate": "La mia posizione",
       "fit": "Adatta ai risultati",
       "share": "Condividi questa vista"
+    },
+    "card": {
+      "trending": "Di tendenza",
+      "going": "Partecipano: {{n}}"
+    },
+    "tag": {
+      "lgbt-friendly": "LGBT friendly",
+      "gay-bar": "Bar gay",
+      "gay-friendly": "Gay friendly",
+      "lgbtq-friendly": "LGBTQ friendly",
+      "clothing-optional": "Abbigliamento facoltativo",
+      "casual": "Informale",
+      "trendy": "Alla moda",
+      "good-for-groups": "Ideale per gruppi",
+      "good-for-singles": "Ideale per single",
+      "good-for-dates": "Ideale per appuntamenti",
+      "great-value": "Ottimo rapporto qualità-prezzo",
+      "dinner": "Cena",
+      "local-tips": "Consigli locali"
     }
   },
   "cities": {
@@ -12396,7 +12434,23 @@
     "creating": "Creazione…"
   },
   "venueCategories": {
-    "other": "Altro"
+    "other": "Altro",
+    "bar": "Bar",
+    "club": "Discoteca",
+    "cafe": "Caffè",
+    "restaurant": "Ristorante",
+    "hotel": "Hotel",
+    "sauna": "Sauna",
+    "cruising": "Cruising",
+    "outdoor": "All'aperto",
+    "shop": "Negozio",
+    "community_center": "Comunità",
+    "event-venue": "Spazio per eventi",
+    "theater": "Teatro",
+    "gallery": "Galleria",
+    "salon": "Salone di bellezza",
+    "gym": "Palestra",
+    "toilet": "Bagno"
   },
   "culture": {
     "metaTitle": "Simboli queer e la loro storia",
@@ -13263,5 +13317,56 @@
       "downloadFailed": "Download non riuscito",
       "downloadFailedText": "Impossibile scaricare il file del calendario."
     }
+  },
+  "spotsPage": {
+    "title": "Luoghi e organizzazioni",
+    "lede": "Luoghi dove andare e organizzazioni a cui rivolgersi, in un'unica lista.",
+    "place": "Luogo",
+    "organization": "Organizzazione",
+    "search": "Cerca luoghi e organizzazioni",
+    "searchName": "Cerca per nome",
+    "map": "Mappa dei luoghi",
+    "failed": "Impossibile caricare la lista.",
+    "noMatch": "Nessun risultato per «{{q}}».",
+    "none": "Ancora nessuna voce.",
+    "pages": "Pagine",
+    "range": "{{from}}–{{to}} di {{total}}"
+  },
+  "hotelSearch": {
+    "checkIn": "Arrivo",
+    "checkOut": "Partenza",
+    "guests": "Ospiti",
+    "typeLabel": "Tipo di alloggio",
+    "price": "Prezzo per notte (€)",
+    "min": "Min",
+    "max": "Max",
+    "minLabel": "Prezzo minimo",
+    "maxLabel": "Prezzo massimo",
+    "friendlyOnly": "Solo LGBTQ+ friendly",
+    "submit": "Cerca alloggio"
+  },
+  "resForm": {
+    "edit": "Modifica prenotazione",
+    "updated": "Prenotazione aggiornata",
+    "added": "Prenotazione aggiunta",
+    "failed": "Impossibile salvare la prenotazione",
+    "type": {
+      "flight": "Volo",
+      "hotel": "Hotel",
+      "activity": "Attività",
+      "transport": "Trasporto",
+      "other": "Altro"
+    },
+    "departure": "Partenza",
+    "arrival": "Arrivo",
+    "start": "Inizio",
+    "end": "Fine",
+    "titleFlight": "es. LHR – BCN",
+    "titleOther": "es. Hotel Rainbow",
+    "code": "Codice di conferma",
+    "codeExample": "es. ABC123",
+    "provider": "Fornitore",
+    "providerExample": "es. Booking.com, Ryanair",
+    "url": "Link della prenotazione"
   }
 }

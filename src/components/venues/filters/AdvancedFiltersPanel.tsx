@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useVocabularyOptions } from '@/hooks/useManagedOptions';
 import { KinkFilterGroup } from '@/components/kink/KinkFilterGroup';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -58,10 +59,14 @@ export interface AdvancedFiltersPanelProps {
  */
 export function AdvancedFiltersPanel(props: AdvancedFiltersPanelProps) {
   const { open, onOpenChange } = props;
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
   if (!isMobile) {
     return (
-      <nav aria-label="Venue filters" className="flex flex-col gap-6 pt-6 mt-1">
+      <nav
+        aria-label={t('venues.advanced.label', 'Venue filters')}
+        className="flex flex-col gap-6 pt-6 mt-1"
+      >
         <PanelBody {...props} />
       </nav>
     );
@@ -70,7 +75,7 @@ export function AdvancedFiltersPanel(props: AdvancedFiltersPanelProps) {
     <Sheet open={open} onOpenChange={(o) => !o && onOpenChange(false)}>
       <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto p-4">
         <SheetHeader>
-          <SheetTitle>Refine</SheetTitle>
+          <SheetTitle>{t('marketplace.category.refine', 'Refine')}</SheetTitle>
         </SheetHeader>
         <PanelBody {...props} />
       </SheetContent>
@@ -107,6 +112,7 @@ function PanelBody({
   hasActiveFilters,
   onClearFilters,
 }: AdvancedFiltersPanelProps) {
+  const { t } = useTranslation();
   const serviceOptions = useVocabularyOptions(
     {
       table: 'venue_services',
@@ -123,18 +129,18 @@ function PanelBody({
       <div>
         <span className="inline-flex items-center gap-1.5 rounded-badge bg-muted px-4 py-2 text-xs2 font-bold uppercase tracking-label text-foreground mb-4">
           <span className="w-1.5 h-1.5 rounded-full bg-foreground" aria-hidden="true" />
-          Refine
+          {t('marketplace.category.refine', 'Refine')}
         </span>
       </div>
 
       {/* City input */}
       <div className="max-w-[400px] flex flex-col gap-1.5">
         <Label htmlFor="city" className="text-xs2 uppercase tracking-wider text-muted-foreground">
-          City
+          {t('search.filter.city', 'City')}
         </Label>
         <Input
           id="city"
-          placeholder="Enter city..."
+          placeholder={t('venues.advanced.city', 'Enter city...')}
           value={city}
           onChange={(e) => onCityChange(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && onSearch()}
@@ -148,16 +154,16 @@ function PanelBody({
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {/* Tags */}
         <FilterDropdown
-          label="Tags"
+          label={t('search.filter.tags', 'Tags')}
           open={tagsOpen}
           onOpenChange={onTagsOpenChange}
           selected={selectedTags}
           loading={tagsLoading}
           items={tagItems}
           onToggle={onToggleTag}
-          placeholder="Select tags..."
-          searchPlaceholder="Search tags..."
-          emptyMessage="No tags found."
+          placeholder={t('venues.advanced.tags', 'Select tags...')}
+          searchPlaceholder={t('tags.filterSearch', 'Search tags…')}
+          emptyMessage={t('venues.advanced.noTags', 'No tags found.')}
         />
 
         {/* What you need — consolidated amenities + services + accessibility */}
@@ -181,16 +187,16 @@ function PanelBody({
 
         {/* Target Groups */}
         <FilterDropdown
-          label="Target Groups"
+          label={t('venues.advanced.groups', 'Target groups')}
           open={targetGroupsOpen}
           onOpenChange={onTargetGroupsOpenChange}
           selected={selectedTargetGroups}
           loading={targetGroupsLoading}
           items={targetGroupItems}
           onToggle={onToggleTargetGroup}
-          placeholder="Select target groups..."
-          searchPlaceholder="Search target groups..."
-          emptyMessage="No target groups found."
+          placeholder={t('venues.advanced.selectGroups', 'Select target groups...')}
+          searchPlaceholder={t('venues.advanced.searchGroups', 'Search target groups...')}
+          emptyMessage={t('venues.advanced.noGroups', 'No target groups found.')}
         />
       </div>
 
@@ -199,7 +205,7 @@ function PanelBody({
         <div className="flex gap-4">
           <Button variant="outline" onClick={onClearFilters} size="sm">
             <X size={14} />
-            Clear All
+            {t('common.clearAll', 'Clear all')}
           </Button>
         </div>
       )}
