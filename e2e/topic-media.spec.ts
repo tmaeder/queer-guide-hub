@@ -19,12 +19,6 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('science keeps its search destination after leaving the article index', async ({ page }) => {
-  await page.goto('/tags/science');
-  await expect(page).toHaveURL(/\/search\?q=science(?:[&#]|$)/);
-  await expect(page.locator('#photo video')).toHaveCount(0);
-});
-
 for (const width of [390, 1280]) {
   for (const slug of [
     'transphobia',
@@ -61,7 +55,7 @@ for (const width of [390, 1280]) {
       await page.screenshot({ path: testInfo.outputPath('topic-photo.png'), fullPage: true });
     });
   }
-  for (const slug of ['peer-support', 'massage-oil', 'punk']) {
+  for (const slug of ['science', 'peer-support', 'massage-oil', 'punk']) {
     test(`illustrative ${slug} video autoplays and fills article cover at ${width}px`, async ({
       page,
     }, testInfo) => {
