@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
@@ -39,6 +40,7 @@ type Page = { posts: CommunityPost[]; nextPage: number | null };
 export const useCommunityPosts = (userId?: string) => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   const { data, isLoading, error, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
@@ -203,8 +205,11 @@ export const useCommunityPosts = (userId?: string) => {
             .eq('user_id', user.id);
         } catch (e) {
           toast({
-            title: 'Posted here, not on Bluesky',
-            description: e instanceof Error ? e.message : 'Bluesky did not accept the post.',
+            title: t('posts.toast.notOnBluesky', 'Posted here, not on Bluesky'),
+            description:
+              e instanceof Error
+                ? e.message
+                : t('posts.toast.blueskyRefused', 'Bluesky did not accept the post.'),
             variant: 'destructive',
           });
         }
@@ -214,13 +219,13 @@ export const useCommunityPosts = (userId?: string) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['community-posts'] });
       toast({
-        title: 'Post created',
-        description: 'Your post has been shared successfully.',
+        title: t('posts.toast.createdTitle', 'Post created'),
+        description: t('posts.toast.createdText', 'Your post has been shared successfully.'),
       });
     },
     onError: (error: Error) => {
       toast({
-        title: 'Failed to create post',
+        title: t('posts.toast.createFailed', 'Failed to create post'),
         description: error.message,
         variant: 'destructive',
       });
@@ -320,13 +325,13 @@ export const useCommunityPosts = (userId?: string) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['community-posts'] });
       toast({
-        title: 'Post deleted',
-        description: 'Your post has been deleted successfully.',
+        title: t('posts.toast.deletedTitle', 'Post deleted'),
+        description: t('posts.toast.deletedText', 'Your post has been deleted successfully.'),
       });
     },
     onError: (error: Error) => {
       toast({
-        title: 'Failed to delete post',
+        title: t('posts.toast.deleteFailed', 'Failed to delete post'),
         description: error.message,
         variant: 'destructive',
       });

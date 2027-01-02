@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import {
   Dialog,
@@ -54,6 +55,7 @@ export const GroupPostDialog = ({
   canPin = false,
 }: CreatePostDialogProps) => {
   const [open, setOpen] = useState(false);
+  const { t } = useTranslation();
   const [content, setContent] = useState('');
   const [postType, setPostType] = useState<'text' | 'announcement' | 'poll'>('text');
   const [isPinned, setIsPinned] = useState(false);
@@ -150,13 +152,13 @@ export const GroupPostDialog = ({
       <DialogTrigger asChild>
         <Button>
           <MessageSquare size={16} className="mr-2" />
-          New Post
+          {t('groups.post.new', 'New post')}
         </Button>
       </DialogTrigger>
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Create New Post</DialogTitle>
+          <DialogTitle>{t('groups.post.createNew', 'Create new post')}</DialogTitle>
         </DialogHeader>
 
         <div className="flex flex-col gap-6">
@@ -170,7 +172,7 @@ export const GroupPostDialog = ({
               <TabsTrigger value="text">
                 <div className="flex items-center gap-2">
                   <MessageSquare size={16} />
-                  Post
+                  {t('groups.post.post', 'Post')}
                 </div>
               </TabsTrigger>
 
@@ -178,7 +180,7 @@ export const GroupPostDialog = ({
                 <TabsTrigger value="announcement">
                   <div className="flex items-center gap-2">
                     <Megaphone size={16} />
-                    Announcement
+                    {t('groups.post.announcement', 'Announcement')}
                   </div>
                 </TabsTrigger>
               )}
@@ -186,7 +188,7 @@ export const GroupPostDialog = ({
               <TabsTrigger value="poll">
                 <div className="flex items-center gap-2">
                   <BarChart3 size={16} />
-                  Poll
+                  {t('groups.post.poll', 'Poll')}
                 </div>
               </TabsTrigger>
             </TabsList>
@@ -194,12 +196,17 @@ export const GroupPostDialog = ({
             <TabsContent value="text">
               <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="content">What's on your mind?</Label>
+                  <Label htmlFor="content">
+                    {t('groups.post.onYourMind', "What's on your mind?")}
+                  </Label>
                   <Textarea
                     id="content"
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
-                    placeholder="Share your thoughts with the group..."
+                    placeholder={t(
+                      'groups.post.sharePlaceholder',
+                      'Share your thoughts with the group...',
+                    )}
                     rows={4}
                   />
                 </div>
@@ -209,16 +216,24 @@ export const GroupPostDialog = ({
             <TabsContent value="announcement">
               <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="announcement-content">Announcement</Label>
+                  <Label htmlFor="announcement-content">
+                    {t('groups.post.announcement', 'Announcement')}
+                  </Label>
                   <Textarea
                     id="announcement-content"
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
-                    placeholder="Make an important announcement to the group..."
+                    placeholder={t(
+                      'groups.post.announcePlaceholder',
+                      'Make an important announcement to the group...',
+                    )}
                     rows={4}
                   />
                   <p className="text-xs text-muted-foreground">
-                    Announcements are highlighted and appear at the top of the group feed.
+                    {t(
+                      'groups.post.announceHint',
+                      'Announcements are highlighted and appear at the top of the group feed.',
+                    )}
                   </p>
                 </div>
               </div>
@@ -227,23 +242,28 @@ export const GroupPostDialog = ({
             <TabsContent value="poll">
               <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="poll-question">Poll Question</Label>
+                  <Label htmlFor="poll-question">
+                    {t('groups.post.pollQuestion', 'Poll question')}
+                  </Label>
                   <Input
                     id="poll-question"
                     value={pollQuestion}
                     onChange={(e) => setPollQuestion(e.target.value)}
-                    placeholder="What would you like to ask the group?"
+                    placeholder={t(
+                      'groups.post.pollPlaceholder',
+                      'What would you like to ask the group?',
+                    )}
                   />
                 </div>
 
                 <div className="flex flex-col gap-4">
-                  <Label>Poll Options</Label>
+                  <Label>{t('groups.post.pollOptions', 'Poll options')}</Label>
                   {pollOptions.map((option, index) => (
                     <div key={index} className="flex items-center gap-2">
                       <Input
                         value={option}
                         onChange={(e) => updatePollOption(index, e.target.value)}
-                        placeholder={`Option ${index + 1}`}
+                        placeholder={t('groups.post.option', 'Option {{n}}', { n: index + 1 })}
                       />
                       {pollOptions.length > 2 && (
                         <Button variant="ghost" size="sm" onClick={() => removePollOption(index)}>
@@ -257,7 +277,7 @@ export const GroupPostDialog = ({
                     <Button variant="soft" size="sm" onClick={addPollOption}>
                       <div className="flex items-center gap-2">
                         <Plus size={16} />
-                        Add Option
+                        {t('groups.post.addOption', 'Add option')}
                       </div>
                     </Button>
                   )}
@@ -269,7 +289,9 @@ export const GroupPostDialog = ({
                     checked={allowMultipleChoice}
                     onCheckedChange={setAllowMultipleChoice}
                   />
-                  <Label htmlFor="multiple-choice">Allow multiple selections</Label>
+                  <Label htmlFor="multiple-choice">
+                    {t('groups.post.multiple', 'Allow multiple selections')}
+                  </Label>
                 </div>
               </div>
             </TabsContent>
@@ -278,20 +300,22 @@ export const GroupPostDialog = ({
           {/* Mentions Section */}
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between">
-              <Label>Mentions</Label>
+              <Label>{t('groups.post.mentions', 'Mentions')}</Label>
 
               <Popover open={showMentions} onOpenChange={setShowMentions}>
                 <PopoverTrigger asChild>
                   <Button variant="soft" size="sm">
                     <AtSign size={16} className="mr-2" />
-                    Mention Someone
+                    {t('groups.post.mention', 'Mention someone')}
                   </Button>
                 </PopoverTrigger>
 
                 <PopoverContent align="end">
                   <Command>
-                    <CommandInput placeholder="Search group members..." />
-                    <CommandEmpty>No members found.</CommandEmpty>
+                    <CommandInput
+                      placeholder={t('groups.post.searchMembers', 'Search group members...')}
+                    />
+                    <CommandEmpty>{t('groups.post.noMembers', 'No members found.')}</CommandEmpty>
                     <CommandList>
                       <CommandGroup>
                         {groupMembers.map((member) => (
@@ -342,7 +366,7 @@ export const GroupPostDialog = ({
                 <Label htmlFor="pin-post">
                   <div className="flex items-center gap-2">
                     <Pin size={16} />
-                    Pin this post to the top
+                    {t('groups.post.pin', 'Pin this post to the top')}
                   </div>
                 </Label>
               </div>
@@ -351,13 +375,15 @@ export const GroupPostDialog = ({
 
           <div className="flex justify-end gap-2 pt-4">
             <Button variant="soft" onClick={() => setOpen(false)}>
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
             <Button
               onClick={handleSubmit}
               disabled={isCreating || (!content.trim() && postType !== 'poll')}
             >
-              {isCreating ? 'Creating...' : 'Create Post'}
+              {isCreating
+                ? t('groups.form.creating', 'Creating...')
+                : t('groups.post.create', 'Create post')}
             </Button>
           </div>
         </div>

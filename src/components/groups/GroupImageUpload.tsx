@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,7 @@ export const GroupImageUpload = ({
   maxImages = 5,
 }: GroupImageUploadProps) => {
   const [isUploading, setIsUploading] = useState(false);
+  const { t } = useTranslation();
   const { toast } = useToast();
   const { user } = useAuth();
 
@@ -30,8 +32,10 @@ export const GroupImageUpload = ({
     const remainingSlots = maxImages - currentImages.length;
     if (remainingSlots <= 0) {
       toast({
-        title: 'Upload limit reached',
-        description: `You can only upload up to ${maxImages} images.`,
+        title: t('groups.images.limitTitle', 'Upload limit reached'),
+        description: t('groups.images.limitText', 'Maximum number of images: {{n}}', {
+          n: maxImages,
+        }),
         variant: 'destructive',
       });
       return;
@@ -48,14 +52,16 @@ export const GroupImageUpload = ({
       onImagesChange(newImages);
 
       toast({
-        title: 'Images uploaded successfully',
-        description: `${uploadedUrls.length} image(s) uploaded.`,
+        title: t('groups.images.uploaded', 'Images uploaded'),
+        description: t('groups.images.uploadedCount', 'Uploaded: {{n}}', {
+          n: uploadedUrls.length,
+        }),
       });
     } catch (error) {
       console.error('Error uploading images:', error);
       toast({
-        title: 'Upload failed',
-        description: 'Failed to upload images. Please try again.',
+        title: t('groups.images.failedTitle', 'Upload failed'),
+        description: t('groups.images.failedText', 'Failed to upload images. Please try again.'),
         variant: 'destructive',
       });
     } finally {
@@ -74,7 +80,10 @@ export const GroupImageUpload = ({
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         <Label>
-          Group Images ({currentImages.length}/{maxImages})
+          {t('groups.images.title', 'Group images ({{n}}/{{max}})', {
+            n: currentImages.length,
+            max: maxImages,
+          })}
         </Label>
         <div className="flex items-center gap-2">
           <Input
@@ -96,18 +105,20 @@ export const GroupImageUpload = ({
             {isUploading ? (
               <>
                 <TrackLoader size={16} />
-                Uploading...
+                {t('groups.images.uploading', 'Uploading...')}
               </>
             ) : (
               <>
                 <Upload size={16} />
-                Upload Images
+                {t('groups.images.upload', 'Upload images')}
               </>
             )}
           </Label>
         </div>
         {currentImages.length >= maxImages && (
-          <p className="text-sm text-muted-foreground">Maximum number of images reached.</p>
+          <p className="text-sm text-muted-foreground">
+            {t('groups.images.max', 'Maximum number of images reached.')}
+          </p>
         )}
       </div>
 
@@ -147,8 +158,12 @@ export const GroupImageUpload = ({
           style={{ borderColor: 'hsl(var(--muted-foreground) / 0.3)' }}
         >
           <ImageIcon size={48} style={{ margin: '0 auto', opacity: 0.5 }} className="mb-4" />
-          <p className="text-muted-foreground">No images uploaded yet</p>
-          <p className="text-sm text-muted-foreground">Upload images to showcase your group</p>
+          <p className="text-muted-foreground">
+            {t('groups.images.none', 'No images uploaded yet')}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            {t('groups.images.noneHint', 'Upload images to showcase your group')}
+          </p>
         </div>
       )}
     </div>

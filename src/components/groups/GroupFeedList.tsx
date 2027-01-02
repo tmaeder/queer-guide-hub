@@ -1,4 +1,5 @@
 import { formatDistanceToNow } from 'date-fns';
+import { dateFnsLocaleFor } from '@/i18n/dateFnsLocale';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -14,7 +15,7 @@ import { useMyGroupsFeed } from '@/hooks/useGroupPosts';
  * opens in its group, where liking, voting and commenting already live.
  */
 export function GroupFeedList({ searchTerm = '' }: { searchTerm?: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data = [], isLoading } = useMyGroupsFeed();
   const term = searchTerm.trim().toLowerCase();
   const posts = term
@@ -77,7 +78,7 @@ export function GroupFeedList({ searchTerm = '' }: { searchTerm?: string }) {
                     <p className="truncate text-sm text-muted-foreground">
                       <LocalizedLink to={groupPath}>{post.group_name}</LocalizedLink>
                       {!Number.isNaN(when.getTime()) &&
-                        ` · ${formatDistanceToNow(when, { addSuffix: true })}`}
+                        ` · ${formatDistanceToNow(when, { addSuffix: true, locale: dateFnsLocaleFor(i18n?.language) })}`}
                     </p>
                   </div>
                 </div>
