@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
@@ -32,6 +33,7 @@ export function useSOS(recipientIds: string[]) {
   const { user } = useAuth();
   const { toast } = useToast();
   const { t } = useTranslation();
+  const qc = useQueryClient();
   const [loading, setLoading] = useState(false);
   const [cooldownSeconds, setCooldownSeconds] = useState(0);
   const recipientIdsRef = useRef(recipientIds);
@@ -58,11 +60,12 @@ export function useSOS(recipientIds: string[]) {
 
   const canSend = !loading && cooldownSeconds === 0 && recipientIds.length > 0;
 
-  const sendSOS = useCallback(async () => {
-    if (!user) return;
+  /** Resolves to the id of the SOS, or null when it was not sent. */
+  const sendSOS = useCallback(async (): Promise<string | null> => {
+    if (!user) return null;
 
     const ids = recipientIdsRef.current;
-    if (ids.length === 0) return;
+    if (ids.length === 0) return null;
 
     setLoading(true);
     try {
@@ -88,10 +91,11 @@ export function useSOS(recipientIds: string[]) {
               : t('sos.error'),
           variant: 'destructive',
         });
-        return;
+        return null;
       }
 
-      const sent = (data as { recipients: number }[] | null)?.[0]?.recipients ?? ids.length;
+      const row = (data as { alert_id: string; recipients: number }[] | null)?.[0];
+      const sent = row?.recipients ?? ids.length;
       localStorage.setItem(STORAGE_KEY, Date.now().toString());
       setCooldownSeconds(Math.ceil(COOLDOWN_MS / 1000));
       toast({
@@ -104,16 +108,19 @@ export function useSOS(recipientIds: string[]) {
             ),
         duration: 12_000,
       });
+      void qc.invalidateQueries({ queryKey: ['sos-open'] });
+      return row?.alert_id ?? null;
     } catch (err) {
       console.error('SOS send failed:', err);
       toast({
         title: t('sos.error'),
         variant: 'destructive',
       });
+      return null;
     } finally {
       setLoading(false);
     }
-  }, [user, t, toast]);
+  }, [user, t, toast, qc]);
 
   return {
     sendSOS,

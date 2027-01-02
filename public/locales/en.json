@@ -5003,7 +5003,12 @@
       "withLocation": "Sent an SOS with their location. Open it now.",
       "noLocation": "Sent an SOS. Open it now.",
       "chosen": "{{name}} chose you as an SOS contact",
-      "chosenBody": "Read what this means and how to be reachable."
+      "chosenBody": "Read what this means and how to be reachable.",
+      "stillNeeds": "{{name}} still needs help",
+      "nobodyYet": "Nobody has spoken with {{name}} yet",
+      "nobodyBody": "The SOS is still open. Please get in touch.",
+      "staysOpen": "Your SOS stays open",
+      "askedAgain": "{{contact}} asked the others for help again"
     },
     "alert": {
       "pageTitle": "Urgent message",
@@ -5039,7 +5044,9 @@
       "sendTitle": "Send",
       "send": "Open the Hub menu, tap “SOS” at the top and confirm.",
       "thenTitle": "What happens",
-      "then": "Your contacts get a message right away, with your location if your device shares it."
+      "then": "Your contacts get a message right away, with your location if your device shares it.",
+      "endTitle": "End it",
+      "end": "Once you are safe, tap “I am okay”. The SOS ends when someone has spoken with you."
     },
     "practice": {
       "button": "Practice SOS",
@@ -5055,6 +5062,48 @@
       "locationHint": "With a real SOS, your device may ask for your location. Allow it, so your contacts can find you.",
       "again": "Practice again",
       "finish": "Done"
+    },
+    "status": {
+      "failed": "That did not work. Please try again.",
+      "loadFailed": "Could not load what has happened since.",
+      "openMine": "View your open SOS",
+      "someone": "Someone",
+      "outcome": "How it ended",
+      "good": "All good",
+      "sent": "SOS sent",
+      "now": "What is happening",
+      "since": "since {{time}}",
+      "answer": "Please answer the phone.",
+      "youOk": "You said: I am okay",
+      "talkOpen": "Still open: the conversation",
+      "endsWhen": "The SOS ends as soon as someone has spoken with you.",
+      "iAmOk": "I am okay",
+      "iAmOkHint": "Someone will then speak with you briefly. Only that ends the SOS.",
+      "speakTitle": "Please speak with each other",
+      "who": "Who is getting in touch?",
+      "nobody": "Nobody yet.",
+      "takeHint": "The others who were alerted will see your name.",
+      "call": "Calling is best. A text message can be written by someone else.",
+      "goodHint": "Ends the SOS. Everyone learns that you two spoke, and the location is deleted.",
+      "help": "Still needs help",
+      "helpHint": "The SOS stays open. Everyone is notified again.",
+      "endedMine": "Your SOS has ended",
+      "locationGone": "Deleted with the all clear.",
+      "spokeBy": "{{contact}} spoke with {{name}}",
+      "spokeYou": "{{contact}} spoke with you",
+      "spokeMe": "You spoke with {{name}}",
+      "contactYou": "{{contact}} is getting in touch with you",
+      "speakBody": "The SOS stays open until someone has spoken with {{name}}.",
+      "youTake": "You are getting in touch with {{name}}",
+      "theyTake": "{{contact}} is getting in touch with {{name}}",
+      "take": "I will get in touch with {{name}}",
+      "spoke": "I have spoken with {{name}}",
+      "howIs": "How is {{name}}?",
+      "onlyIf": "Only confirm this if you have really spoken with {{name}}.",
+      "clear": "All clear for {{name}}",
+      "saysOk": "{{name}} says: I am okay",
+      "alerted_one": "{{count}} person alerted",
+      "alerted_other": "{{count}} people alerted"
     }
   },
   "home": {

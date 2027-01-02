@@ -4728,7 +4728,12 @@
       "withLocation": "发送了附带位置的 SOS。请立即打开。",
       "noLocation": "发送了 SOS。请立即打开。",
       "chosen": "{{name}} 将你选为 SOS 联系人",
-      "chosenBody": "了解这意味着什么，以及如何保持联络畅通。"
+      "chosenBody": "了解这意味着什么，以及如何保持联络畅通。",
+      "stillNeeds": "{{name}} 仍需要帮助",
+      "nobodyYet": "还没有人与 {{name}} 通话",
+      "nobodyBody": "SOS 仍未结束，请尽快联系。",
+      "staysOpen": "你的 SOS 保持开启",
+      "askedAgain": "{{contact}} 已再次请其他人帮忙"
     },
     "alert": {
       "pageTitle": "紧急消息",
@@ -4764,7 +4769,9 @@
       "sendTitle": "发送",
       "send": "打开“中心”菜单，点按顶部的“SOS”并确认。",
       "thenTitle": "接下来",
-      "then": "你的联系人会立即收到消息；如果你的设备共享位置，也会包含你的位置。"
+      "then": "你的联系人会立即收到消息；如果你的设备共享位置，也会包含你的位置。",
+      "endTitle": "结束",
+      "end": "安全后，点按“我没事”。有人与你通话后，SOS 就会结束。"
     },
     "practice": {
       "button": "练习 SOS",
@@ -4780,6 +4787,48 @@
       "locationHint": "发送真正的 SOS 时，设备可能会请求你的位置。请允许，以便联系人找到你。",
       "again": "再练习一次",
       "finish": "完成"
+    },
+    "status": {
+      "failed": "操作未成功，请重试。",
+      "loadFailed": "无法加载之后的情况。",
+      "openMine": "查看你未结束的 SOS",
+      "someone": "有人",
+      "outcome": "结果",
+      "good": "一切安好",
+      "sent": "SOS 已发送",
+      "now": "当前情况",
+      "since": "自 {{time}} 起",
+      "answer": "请接听电话。",
+      "youOk": "你已报告：我没事",
+      "talkOpen": "尚待完成：通话",
+      "endsWhen": "有人与你通话后，SOS 就会结束。",
+      "iAmOk": "我没事",
+      "iAmOkHint": "之后会有人与你简短通话。通话后 SOS 才会结束。",
+      "speakTitle": "请互相简短通话",
+      "who": "谁来联系？",
+      "nobody": "还没有人。",
+      "takeHint": "其他收到通知的人会看到你的名字。",
+      "call": "最好打电话。文字消息可能是别人写的。",
+      "goodHint": "结束 SOS。所有人都会得知你们已通话，位置会被删除。",
+      "help": "仍需要帮助",
+      "helpHint": "SOS 保持开启，所有人会再次收到通知。",
+      "endedMine": "你的 SOS 已结束",
+      "locationGone": "已随 SOS 结束删除。",
+      "spokeBy": "{{contact}} 已与 {{name}} 通话",
+      "spokeYou": "{{contact}} 已与你通话",
+      "spokeMe": "你已与 {{name}} 通话",
+      "contactYou": "{{contact}} 正在联系你",
+      "speakBody": "在有人与 {{name}} 通话之前，SOS 保持开启。",
+      "youTake": "你正在联系 {{name}}",
+      "theyTake": "{{contact}} 正在联系 {{name}}",
+      "take": "我来联系 {{name}}",
+      "spoke": "我已与 {{name}} 通话",
+      "howIs": "{{name}} 怎么样？",
+      "onlyIf": "只有真正与 {{name}} 通话后才确认。",
+      "clear": "{{name}} 已平安",
+      "saysOk": "{{name}} 报告：我没事",
+      "alerted_one": "已通知 {{count}} 人",
+      "alerted_other": "已通知 {{count}} 人"
     }
   },
   "home": {

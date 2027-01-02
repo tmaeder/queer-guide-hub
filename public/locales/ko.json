@@ -4728,7 +4728,12 @@
       "withLocation": "위치와 함께 SOS를 보냈어요. 지금 여세요.",
       "noLocation": "SOS를 보냈어요. 지금 여세요.",
       "chosen": "{{name}}님이 회원님을 SOS 연락처로 선택했어요",
-      "chosenBody": "무슨 뜻인지, 어떻게 연락을 받을 수 있는지 읽어 보세요."
+      "chosenBody": "무슨 뜻인지, 어떻게 연락을 받을 수 있는지 읽어 보세요.",
+      "stillNeeds": "{{name}}님에게 아직 도움이 필요해요",
+      "nobodyYet": "아직 아무도 {{name}}님과 통화하지 않았어요",
+      "nobodyBody": "SOS가 아직 열려 있어요. 연락해 주세요.",
+      "staysOpen": "내 SOS가 계속 열려 있어요",
+      "askedAgain": "{{contact}}님이 다른 사람들에게 다시 도움을 요청했어요"
     },
     "alert": {
       "pageTitle": "긴급 메시지",
@@ -4764,7 +4769,9 @@
       "sendTitle": "보내기",
       "send": "허브 메뉴를 열고 위쪽의 ‘SOS’를 누른 뒤 확인하세요.",
       "thenTitle": "보낸 뒤에는",
-      "then": "연락처에 있는 사람들이 바로 메시지를 받아요. 기기가 위치를 공유하면 위치도 함께 전달돼요."
+      "then": "연락처에 있는 사람들이 바로 메시지를 받아요. 기기가 위치를 공유하면 위치도 함께 전달돼요.",
+      "endTitle": "끝내기",
+      "end": "안전해지면 ‘저는 괜찮아요’를 누르세요. 누군가 회원님과 통화하면 SOS가 끝나요."
     },
     "practice": {
       "button": "SOS 연습하기",
@@ -4780,6 +4787,48 @@
       "locationHint": "실제 SOS를 보낼 때 기기가 위치 권한을 물어볼 수 있어요. 상대방이 찾을 수 있도록 허용하세요.",
       "again": "다시 연습하기",
       "finish": "완료"
+    },
+    "status": {
+      "failed": "처리하지 못했어요. 다시 시도해 주세요.",
+      "loadFailed": "그 뒤에 있었던 일을 불러오지 못했어요.",
+      "openMine": "진행 중인 내 SOS 보기",
+      "someone": "누군가",
+      "outcome": "결과",
+      "good": "괜찮아요",
+      "sent": "SOS 보냄",
+      "now": "지금 상황",
+      "since": "{{time}}부터",
+      "answer": "전화를 받아 주세요.",
+      "youOk": "‘저는 괜찮아요’라고 알렸어요",
+      "talkOpen": "아직 남음: 통화",
+      "endsWhen": "누군가 회원님과 통화하면 SOS가 끝나요.",
+      "iAmOk": "저는 괜찮아요",
+      "iAmOkHint": "그다음 누군가 회원님과 잠깐 통화해요. 그래야 SOS가 끝나요.",
+      "speakTitle": "잠깐 통화해 주세요",
+      "who": "누가 연락하나요?",
+      "nobody": "아직 없어요.",
+      "takeHint": "알림을 받은 다른 사람들에게 내 이름이 보여요.",
+      "call": "전화가 가장 좋아요. 문자 메시지는 다른 사람이 쓸 수도 있어요.",
+      "goodHint": "SOS를 끝내요. 통화한 사실을 모두에게 알리고 위치는 삭제돼요.",
+      "help": "아직 도움이 필요해요",
+      "helpHint": "SOS는 계속 열려 있어요. 모두에게 다시 알려요.",
+      "endedMine": "내 SOS가 끝났어요",
+      "locationGone": "SOS가 끝날 때 삭제됐어요.",
+      "spokeBy": "{{contact}}님이 {{name}}님과 통화했어요",
+      "spokeYou": "{{contact}}님이 회원님과 통화했어요",
+      "spokeMe": "{{name}}님과 통화했어요",
+      "contactYou": "{{contact}}님이 회원님에게 연락하고 있어요",
+      "speakBody": "누군가 {{name}}님과 통화할 때까지 SOS는 계속 열려 있어요.",
+      "youTake": "회원님이 {{name}}님에게 연락하고 있어요",
+      "theyTake": "{{contact}}님이 {{name}}님에게 연락하고 있어요",
+      "take": "{{name}}님에게 제가 연락할게요",
+      "spoke": "{{name}}님과 통화했어요",
+      "howIs": "{{name}}님은 어떤가요?",
+      "onlyIf": "{{name}}님과 실제로 통화했을 때만 확인하세요.",
+      "clear": "{{name}}님은 이제 괜찮아요",
+      "saysOk": "{{name}}님: 저는 괜찮아요",
+      "alerted_one": "{{count}}명에게 알림",
+      "alerted_other": "{{count}}명에게 알림"
     }
   },
   "home": {

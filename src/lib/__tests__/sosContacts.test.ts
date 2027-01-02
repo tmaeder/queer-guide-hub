@@ -10,6 +10,7 @@ const dir = resolve(process.cwd(), 'supabase/migrations');
 const read = (f: string) => readFileSync(resolve(dir, f), 'utf8');
 const migration = read(readdirSync(dir).find((f) => f.endsWith('_sos_contacts.sql'))!);
 const switches = read(readdirSync(dir).find((f) => f.endsWith('_sos_recipient_switch.sql'))!);
+const allClear = read(readdirSync(dir).find((f) => f.endsWith('_sos_all_clear.sql'))!);
 const uid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const [ME, ALEX, SAM, KIM] = [1, 2, 3, 4].map(uid);
 
@@ -37,6 +38,7 @@ create table public.user_relationships (
 create table public.notifications (
   id uuid primary key default gen_random_uuid(), user_id uuid, type text, title text, content text,
   action_url text, related_id uuid, read boolean default false, metadata jsonb,
+  created_at timestamptz default now(),
   constraint notifications_type_check check (type = any (array['dm','sos','a_later_type'])));
 create function public.are_friends(viewer uuid, owner uuid) returns boolean language sql stable security definer as $$
   select exists (select 1 from public.user_relationships ur where ur.relationship_type = 'friend' and ur.status = 'accepted'
@@ -45,7 +47,9 @@ create function public.is_blocked(p_a uuid, p_b uuid) returns boolean language s
   select exists (select 1 from public.user_relationships where relationship_type = 'block'
     and ((user_id = p_a and target_user_id = p_b) or (user_id = p_b and target_user_id = p_a))) $$;
 insert into auth.users select unnest(array['${ME}','${ALEX}','${SAM}','${KIM}']::uuid[]);
-insert into public.profiles values ('${ME}', 'Robin');
+insert into public.profiles values ('${ME}', 'Robin'), ('${ALEX}', 'Alex'), ('${SAM}', 'Sam');
+create function api_private.export_my_data(p uuid) returns jsonb language plpgsql as $f$ begin return
+  (select jsonb_agg(jsonb_build_object('location_deleted_at',x.location_deleted_at,'recipients',null)) from public.sos_alerts x); end $f$;
 ${read('20260623141131_sos_backend.sql')}
 alter function public.send_sos(double precision, double precision, double precision, text) set schema api_private;
 `;
@@ -83,6 +87,7 @@ beforeAll(async () => {
     insert into sos_trusted_contacts (user_id, contact_id, active) values
       ('${ME}', '${ALEX}', false), ('${ME}', '${SAM}', true), ('${SAM}', '${ALEX}', false);`);
   await db.exec(switches);
+  await db.exec(allClear);
 }, 60_000);
 afterAll(() => db.close());
 
@@ -368,6 +373,199 @@ describe('the alert', () => {
   });
 });
 
+describe('the all clear', () => {
+  interface Status {
+    can_act: boolean;
+    ok_at: string | null;
+    contact_me: boolean;
+    contact_name: string | null;
+    spoke_ok: boolean | null;
+    spoke_name: string | null;
+    resolved_at: string | null;
+    people: string[] | null;
+  }
+  let id: string;
+  const call = (who: string, fn: string, arg = '') => as(who, `select public.${fn}('${id}'${arg})`);
+  const status = async (who: string) =>
+    (await as<{ s: Status | null }>(who, `select public.sos_status('${id}') s`))[0].s;
+  const inbox = async (who: string) =>
+    (
+      await db.query<{ title: string; content: string; read: boolean }>(
+        `select title, content, read from notifications where type = 'sos' and user_id = '${who}'`,
+      )
+    ).rows;
+  const pushed = async (event: string) =>
+    (
+      await db.query<{ u: string }>(
+        `select u from public.sos_push_audience('${id}', '${event}') u order by 1`,
+      )
+    ).rows.map((r) => r.u);
+  const jobs = async () =>
+    (
+      await db.query<{ e: string | null }>(
+        `select payload->'body'->>'event' e from runtime_jobs order by id`,
+      )
+    ).rows.map((r) => r.e);
+  const stored = async () =>
+    (await db.query<Record<string, unknown>>(`select * from sos_alerts where id = '${id}'`))
+      .rows[0];
+  const remind = async () =>
+    (await db.query<{ r: { reminded: number } }>('select api_private.run_sos_reminders() r'))
+      .rows[0].r.reminded;
+  const age = (interval: string) =>
+    db.exec(`update sos_alerts set created_at = now() - interval '${interval}' where id = '${id}'`);
+
+  beforeEach(async () => {
+    id = (
+      await as<{ alert_id: string }>(ME, 'select * from api_private.send_sos(52.5, 13.4, 9)')
+    )[0].alert_id;
+    await db.exec('update notifications set read = true');
+  });
+
+  it('"I am okay" asks for a conversation and ends nothing', async () => {
+    await call(ME, 'sos_report_ok');
+    expect(await stored()).toMatchObject({ lat: 52.5, resolved_at: null });
+    expect(await inbox(SAM)).toEqual([
+      {
+        title: 'Robin says they are okay',
+        content: expect.stringContaining('Please speak with each other'),
+        read: false,
+      },
+    ]);
+    expect(await pushed('ok')).toEqual([ALEX, SAM]);
+    expect(await jobs()).toEqual([null, 'ok']);
+    await call(ME, 'sos_report_ok');
+    expect(await jobs()).toHaveLength(2);
+  });
+
+  it('shows the others who is getting in touch, and someone else can take over', async () => {
+    await call(SAM, 'sos_take_contact');
+    expect(await status(SAM)).toMatchObject({ contact_me: true });
+    expect(await status(ALEX)).toMatchObject({ contact_me: false, contact_name: 'Sam' });
+    expect(await inbox(ME)).toMatchObject([{ title: 'Sam is getting in touch with you' }]);
+    await call(ALEX, 'sos_take_contact');
+    expect(await status(SAM)).toMatchObject({ contact_me: false, contact_name: 'Alex' });
+    // No push to the sender: their phone may be in someone else's hands.
+    expect(await jobs()).toEqual([null]);
+  });
+
+  it('ends only when someone has spoken with them, and then deletes the location', async () => {
+    await call(SAM, 'sos_confirm_talk', ', true');
+    expect(await stored()).toMatchObject({ lat: null, lng: null, accuracy: null, spoke_by: SAM });
+    expect((await stored()).location_deleted_at).not.toBeNull();
+    expect(await inbox(ALEX)).toMatchObject([
+      { title: 'All clear for Robin', content: 'Sam spoke with them.', read: false },
+    ]);
+    expect(await inbox(ME)).toMatchObject([{ content: 'Sam confirmed that you spoke.' }]);
+    expect(await inbox(SAM)).toMatchObject([{ read: true }]);
+    expect(await pushed('resolved')).toEqual([ALEX]);
+    expect(await status(ALEX)).toMatchObject({ can_act: false, spoke_ok: true, spoke_name: 'Sam' });
+    for (const fn of [
+      () => call(ME, 'sos_report_ok'),
+      () => call(ALEX, 'sos_take_contact'),
+      () => call(ALEX, 'sos_confirm_talk', ', false'),
+    ])
+      await expect(fn()).rejects.toThrow('sos_closed');
+  });
+
+  it('does not claim a deleted location when none was shared', async () => {
+    await db.exec('update sos_alerts set lat = null, lng = null, accuracy = null');
+    await call(SAM, 'sos_confirm_talk', ', true');
+    expect((await stored()).location_deleted_at).toBeNull();
+  });
+
+  it('"still needs help" keeps it open, withdraws "I am okay" and alerts the others once', async () => {
+    await call(ME, 'sos_report_ok');
+    await call(SAM, 'sos_confirm_talk', ', false');
+    expect(await stored()).toMatchObject({ lat: 52.5, ok_at: null, resolved_at: null });
+    expect(await inbox(ALEX)).toMatchObject([{ title: 'Robin still needs help', read: false }]);
+    expect(await pushed('help')).toEqual([ALEX]);
+    // The outdated good news must not go out any more.
+    expect(await pushed('ok')).toEqual([]);
+    await db.exec('update notifications set read = true');
+    await db.exec(`update runtime_jobs set status = 'done'`);
+    await call(SAM, 'sos_confirm_talk', ', false');
+    expect(await inbox(ALEX)).toMatchObject([{ read: true }]);
+    await call(ME, 'sos_report_ok');
+    await call(SAM, 'sos_confirm_talk', ', true');
+    expect(await status(ME)).toMatchObject({ spoke_ok: true });
+    expect(await pushed('help')).toEqual([]);
+  });
+
+  it('nobody can end their own SOS, and a stranger learns nothing', async () => {
+    for (const who of [ME, KIM])
+      await expect(call(who, 'sos_confirm_talk', ', true')).rejects.toThrow('sos_not_available');
+    await expect(call(KIM, 'sos_take_contact')).rejects.toThrow('sos_not_available');
+    await expect(call(SAM, 'sos_report_ok')).rejects.toThrow('sos_not_available');
+    await expect(
+      as(ME, `update sos_alerts set resolved_at = now() where id = '${id}'`),
+    ).rejects.toThrow('permission denied');
+    expect(await status(KIM)).toBeNull();
+  });
+
+  it('shows the list of alerted people to the sender only', async () => {
+    expect((await status(ME))?.people).toEqual(['Alex', 'Sam']);
+    expect((await status(SAM))?.people).toBeNull();
+    expect(JSON.stringify(await status(SAM))).not.toContain('Alex');
+  });
+
+  it('hides a name from someone who was blocked', async () => {
+    await call(SAM, 'sos_take_contact');
+    await db.exec(`insert into user_relationships (user_id, target_user_id, relationship_type, status)
+      values ('${SAM}', '${ALEX}', 'block', 'accepted')`);
+    const seen = await status(ALEX);
+    expect(seen).toMatchObject({ contact_name: null });
+    expect(JSON.stringify(seen)).not.toContain('Sam');
+  });
+
+  it('ends for a recipient when the friendship ends', async () => {
+    await db.exec(`delete from user_relationships where user_id = '${SAM}'`);
+    expect(await status(SAM)).toBeNull();
+    await expect(call(SAM, 'sos_confirm_talk', ', true')).rejects.toThrow('sos_not_available');
+    await call(ME, 'sos_report_ok');
+    expect(await inbox(SAM)).toMatchObject([{ title: 'Robin needs help', read: true }]);
+    expect(await pushed('ok')).toEqual([ALEX]);
+  });
+
+  it('reminds everyone once after 15 minutes without a conversation', async () => {
+    await age('14 minutes');
+    expect(await remind()).toBe(0);
+    await age('16 minutes');
+    await call(SAM, 'sos_take_contact');
+    expect(await remind()).toBe(1);
+    expect(await remind()).toBe(0);
+    expect(await inbox(SAM)).toMatchObject([
+      { title: 'Nobody has spoken with Robin yet', read: false },
+    ]);
+    expect(await pushed('reminder')).toEqual([ALEX, SAM]);
+    await call(SAM, 'sos_confirm_talk', ', true');
+    expect(await pushed('reminder')).toEqual([]);
+  });
+
+  it.each([
+    ['after a conversation', '16 minutes', true],
+    ['about an old SOS', '61 minutes', false],
+  ])('does not remind %s', async (_label, interval, talked) => {
+    await age(interval);
+    if (talked) await call(SAM, 'sos_confirm_talk', ', false');
+    expect(await remind()).toBe(0);
+  });
+
+  it('closes an old SOS for answers without calling it solved', async () => {
+    await age('8 days');
+    expect(await status(SAM)).toMatchObject({ can_act: false, resolved_at: null });
+    await expect(call(SAM, 'sos_confirm_talk', ', true')).rejects.toThrow('sos_closed');
+  });
+
+  it('puts the new fields into the data export', async () => {
+    const { rows } = await db.query<{ d: string }>(
+      `select pg_get_functiondef('api_private.export_my_data(uuid)'::regprocedure) d`,
+    );
+    for (const f of ['ok_at', 'contact_id', 'spoke_by', 'spoke_ok', 'reminded_at'])
+      expect(rows[0].d.split(`'${f}',x.${f}`)).toHaveLength(2);
+  });
+});
+
 describe('the migration', () => {
   it('records who received earlier alerts', () => expect(backfilled).toBe(1));
 
@@ -392,6 +590,7 @@ describe('the migration', () => {
     await as(ME, `select public.sos_recipient_set('${ALEX}', false)`);
     await db.exec(migration);
     await db.exec(switches);
+    await db.exec(allClear);
     expect(await recipients()).toEqual([SAM]);
   });
 });

@@ -4728,7 +4728,12 @@
       "withLocation": "位置情報付きの SOS が送信されました。今すぐ開いてください。",
       "noLocation": "SOS が送信されました。今すぐ開いてください。",
       "chosen": "{{name}} があなたを SOS 連絡先に選びました",
-      "chosenBody": "その意味と、連絡を受けられるようにする方法をお読みください。"
+      "chosenBody": "その意味と、連絡を受けられるようにする方法をお読みください。",
+      "stillNeeds": "{{name}} はまだ助けが必要です",
+      "nobodyYet": "まだだれも {{name}} と話していません",
+      "nobodyBody": "SOS は継続中です。連絡してください。",
+      "staysOpen": "あなたの SOS は継続します",
+      "askedAgain": "{{contact}} がほかの人にもう一度助けを求めました"
     },
     "alert": {
       "pageTitle": "緊急メッセージ",
@@ -4764,7 +4769,9 @@
       "sendTitle": "送る",
       "send": "ハブメニューを開き、上部の「SOS」をタップして確認します。",
       "thenTitle": "送信後",
-      "then": "連絡先にすぐメッセージが届きます。端末が共有していれば位置情報も含まれます。"
+      "then": "連絡先にすぐメッセージが届きます。端末が共有していれば位置情報も含まれます。",
+      "endTitle": "終了する",
+      "end": "安全になったら「無事です」をタップします。だれかがあなたと話すと SOS は終了します。"
     },
     "practice": {
       "button": "SOS を練習",
@@ -4780,6 +4787,48 @@
       "locationHint": "実際の SOS では、端末が位置情報の許可を求めることがあります。連絡先があなたを見つけられるよう、許可してください。",
       "again": "もう一度練習",
       "finish": "完了"
+    },
+    "status": {
+      "failed": "うまくいきませんでした。もう一度お試しください。",
+      "loadFailed": "その後の状況を読み込めませんでした。",
+      "openMine": "継続中の SOS を見る",
+      "someone": "だれか",
+      "outcome": "結果",
+      "good": "問題なし",
+      "sent": "SOS 送信",
+      "now": "現在の状況",
+      "since": "{{time}} から",
+      "answer": "電話に出てください。",
+      "youOk": "「無事です」と伝えました",
+      "talkOpen": "未完了: 通話",
+      "endsWhen": "だれかがあなたと話すと、SOS は終了します。",
+      "iAmOk": "無事です",
+      "iAmOkHint": "このあと、だれかがあなたと短く話します。それで初めて SOS が終了します。",
+      "speakTitle": "お互いに短く話してください",
+      "who": "だれが連絡しますか？",
+      "nobody": "まだだれもいません。",
+      "takeHint": "通知を受けたほかの人に、あなたの名前が表示されます。",
+      "call": "電話がいちばんです。文字のメッセージは別の人でも書けます。",
+      "goodHint": "SOS を終了します。話したことが全員に伝わり、位置情報は削除されます。",
+      "help": "まだ助けが必要",
+      "helpHint": "SOS は継続します。全員にもう一度通知します。",
+      "endedMine": "あなたの SOS は終了しました",
+      "locationGone": "SOS の終了時に削除されました。",
+      "spokeBy": "{{contact}} が {{name}} と話しました",
+      "spokeYou": "{{contact}} があなたと話しました",
+      "spokeMe": "あなたは {{name}} と話しました",
+      "contactYou": "{{contact}} があなたに連絡します",
+      "speakBody": "だれかが {{name}} と話すまで、SOS は継続します。",
+      "youTake": "あなたが {{name}} に連絡します",
+      "theyTake": "{{contact}} が {{name}} に連絡します",
+      "take": "{{name}} に連絡します",
+      "spoke": "{{name}} と話しました",
+      "howIs": "{{name}} の様子は？",
+      "onlyIf": "本当に {{name}} と話した場合だけ確認してください。",
+      "clear": "{{name}} は無事です",
+      "saysOk": "{{name}} から:「無事です」",
+      "alerted_one": "{{count}} 人に通知しました",
+      "alerted_other": "{{count}} 人に通知しました"
     }
   },
   "home": {

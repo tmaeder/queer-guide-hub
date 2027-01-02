@@ -2760,7 +2760,12 @@
       "withLocation": "Hat ein SOS mit Standort gesendet. Jetzt öffnen.",
       "noLocation": "Hat ein SOS gesendet. Jetzt öffnen.",
       "chosen": "{{name}} hat dich als SOS-Kontakt ausgewählt",
-      "chosenBody": "Lies, was das bedeutet und wie du erreichbar bleibst."
+      "chosenBody": "Lies, was das bedeutet und wie du erreichbar bleibst.",
+      "stillNeeds": "{{name}} braucht noch Hilfe",
+      "nobodyYet": "Noch niemand hat mit {{name}} gesprochen",
+      "nobodyBody": "Das SOS ist noch offen. Bitte melde dich.",
+      "staysOpen": "Dein SOS bleibt offen",
+      "askedAgain": "{{contact}} hat die anderen noch einmal um Hilfe gebeten"
     },
     "alert": {
       "pageTitle": "Dringende Nachricht",
@@ -2796,7 +2801,9 @@
       "sendTitle": "Senden",
       "send": "Öffne das Hub-Menü, tippe oben auf „SOS“ und bestätige.",
       "thenTitle": "Was passiert",
-      "then": "Deine Kontakte bekommen sofort eine Nachricht, mit deinem Standort, falls dein Gerät ihn teilt."
+      "then": "Deine Kontakte bekommen sofort eine Nachricht, mit deinem Standort, falls dein Gerät ihn teilt.",
+      "endTitle": "Beenden",
+      "end": "Bist du in Sicherheit, tippe auf „Mir geht es gut“. Das SOS endet, wenn jemand mit dir gesprochen hat."
     },
     "practice": {
       "button": "SOS üben",
@@ -2812,6 +2819,48 @@
       "locationHint": "Bei einem echten SOS fragt dein Gerät eventuell nach deinem Standort. Erlaube es, damit deine Kontakte dich finden.",
       "again": "Noch einmal üben",
       "finish": "Fertig"
+    },
+    "status": {
+      "failed": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+      "loadFailed": "Was seitdem passiert ist, konnte nicht geladen werden.",
+      "openMine": "Dein offenes SOS ansehen",
+      "someone": "Jemand",
+      "outcome": "So ist es ausgegangen",
+      "good": "Alles gut",
+      "sent": "SOS gesendet",
+      "now": "Was gerade passiert",
+      "since": "seit {{time}}",
+      "answer": "Geh bitte ans Telefon.",
+      "youOk": "Du hast gemeldet: Mir geht es gut",
+      "talkOpen": "Noch offen: das Gespräch",
+      "endsWhen": "Das SOS endet, sobald jemand mit dir gesprochen hat.",
+      "iAmOk": "Mir geht es gut",
+      "iAmOkHint": "Danach spricht noch jemand kurz mit dir. Erst dann ist das SOS beendet.",
+      "speakTitle": "Bitte sprecht kurz miteinander",
+      "who": "Wer meldet sich?",
+      "nobody": "Bisher niemand.",
+      "takeHint": "Die anderen Alarmierten sehen dann deinen Namen.",
+      "call": "Am besten anrufen. Eine Textnachricht kann auch jemand anderes schreiben.",
+      "goodHint": "Beendet das SOS. Alle erfahren, dass ihr gesprochen habt, und der Standort wird gelöscht.",
+      "help": "Braucht noch Hilfe",
+      "helpHint": "Das SOS bleibt offen. Alle werden noch einmal benachrichtigt.",
+      "endedMine": "Dein SOS ist beendet",
+      "locationGone": "Mit der Entwarnung gelöscht.",
+      "spokeBy": "{{contact}} hat mit {{name}} gesprochen",
+      "spokeYou": "{{contact}} hat mit dir gesprochen",
+      "spokeMe": "Du hast mit {{name}} gesprochen",
+      "contactYou": "{{contact}} meldet sich bei dir",
+      "speakBody": "Das SOS bleibt offen, bis jemand mit {{name}} gesprochen hat.",
+      "youTake": "Du meldest dich bei {{name}}",
+      "theyTake": "{{contact}} meldet sich bei {{name}}",
+      "take": "Ich melde mich bei {{name}}",
+      "spoke": "Ich habe mit {{name}} gesprochen",
+      "howIs": "Wie geht es {{name}}?",
+      "onlyIf": "Bestätige das nur, wenn du wirklich mit {{name}} gesprochen hast.",
+      "clear": "Entwarnung für {{name}}",
+      "saysOk": "{{name}} meldet: Mir geht es gut",
+      "alerted_one": "{{count}} Person alarmiert",
+      "alerted_other": "{{count}} Personen alarmiert"
     }
   },
   "events": {
