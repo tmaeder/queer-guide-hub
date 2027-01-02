@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
@@ -37,10 +38,15 @@ export interface GroupMembership {
 export const useGroups = () => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   const onError = (error: Error) => {
-    toast({ title: 'Error', description: error.message, variant: 'destructive' });
+    toast({
+      title: t('common.error', 'Error'),
+      description: error.message,
+      variant: 'destructive',
+    });
   };
 
   // Fetch visible groups. Signed-out visitors get public groups only (read-only
@@ -171,7 +177,10 @@ export const useGroups = () => {
     },
     onSuccess: async () => {
       await invalidateGroupQueries(queryClient);
-      toast({ title: 'Success', description: 'Group created successfully!' });
+      toast({
+        title: t('groups.toast.success', 'Success'),
+        description: t('groups.toast.created', 'Group created.'),
+      });
     },
     onError,
   });
@@ -189,7 +198,10 @@ export const useGroups = () => {
     },
     onSuccess: async () => {
       await invalidateGroupQueries(queryClient);
-      toast({ title: 'Success', description: 'Joined group successfully!' });
+      toast({
+        title: t('groups.toast.success', 'Success'),
+        description: t('groups.toast.joined', 'You joined the group.'),
+      });
     },
     onError,
   });
@@ -207,7 +219,10 @@ export const useGroups = () => {
     },
     onSuccess: async () => {
       await invalidateGroupQueries(queryClient);
-      toast({ title: 'Request sent', description: 'A group admin will review your request.' });
+      toast({
+        title: t('groups.toast.requestSent', 'Request sent'),
+        description: t('groups.toast.requestText', 'A group admin will review your request.'),
+      });
     },
     onError,
   });
@@ -227,7 +242,7 @@ export const useGroups = () => {
     },
     onSuccess: async () => {
       await invalidateGroupQueries(queryClient);
-      toast({ title: 'Request cancelled' });
+      toast({ title: t('groups.toast.requestCancelled', 'Request cancelled') });
     },
     onError,
   });
@@ -246,7 +261,10 @@ export const useGroups = () => {
     },
     onSuccess: async () => {
       await invalidateGroupQueries(queryClient);
-      toast({ title: 'Success', description: 'Left group successfully!' });
+      toast({
+        title: t('groups.toast.success', 'Success'),
+        description: t('groups.toast.left', 'You left the group.'),
+      });
     },
     onError,
   });
@@ -267,7 +285,10 @@ export const useGroups = () => {
     },
     onSuccess: async () => {
       await invalidateGroupQueries(queryClient);
-      toast({ title: 'Success', description: 'Group updated successfully!' });
+      toast({
+        title: t('groups.toast.success', 'Success'),
+        description: t('groups.toast.updated', 'Group updated.'),
+      });
     },
     onError,
   });

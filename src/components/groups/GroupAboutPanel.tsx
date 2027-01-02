@@ -14,8 +14,8 @@ interface GroupAboutPanelProps {
   canManage?: boolean;
 }
 
-const longDate = (iso: string) =>
-  new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+const longDate = (iso: string, language?: string) =>
+  new Date(iso).toLocaleDateString(language, { year: 'numeric', month: 'long', day: 'numeric' });
 
 /**
  * What a visitor needs before joining: who runs the group, whether it is
@@ -36,7 +36,7 @@ export function GroupAboutPanel({
   isMember = false,
   canManage = false,
 }: GroupAboutPanelProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const activity = lastActivityAt || createdAt;
   const trimmedRules = rules?.trim();
 
@@ -56,7 +56,7 @@ export function GroupAboutPanel({
         <div>
           <dt className="font-bold">{t('pages.groupDetail.about.activity', 'Last activity')}</dt>
           <dd className="text-muted-foreground">
-            <time dateTime={activity}>{longDate(activity)}</time>
+            <time dateTime={activity}>{longDate(activity, i18n?.language)}</time>
           </dd>
         </div>
         <div>

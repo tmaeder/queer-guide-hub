@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import {
   Dialog,
@@ -31,6 +32,7 @@ export function AddMemberDialog({
   onMemberAdded,
 }: AddMemberDialogProps) {
   const [open, setOpen] = useState(false);
+  const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const { results, isSearching } = useSearchProfiles(search, existingMemberIds);
   const { addMember } = useGroupMemberManagement(groupId);
@@ -45,22 +47,26 @@ export function AddMemberDialog({
       <DialogTrigger asChild>
         <Button size="sm">
           <UserPlus size={16} className="mr-2" />
-          Add Member
+          {t('groups.manage.addMember', 'Add member')}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add Member</DialogTitle>
+          <DialogTitle>{t('groups.manage.addMember', 'Add member')}</DialogTitle>
         </DialogHeader>
         <Command shouldFilter={false}>
-          <CommandInput placeholder="Search by name..." value={search} onValueChange={setSearch} />
+          <CommandInput
+            placeholder={t('groups.manage.searchName', 'Search by name...')}
+            value={search}
+            onValueChange={setSearch}
+          />
           <CommandList>
             <CommandEmpty>
               {isSearching
-                ? 'Searching...'
+                ? t('groups.manage.searching', 'Searching...')
                 : search.length < 2
-                  ? 'Type at least 2 characters'
-                  : 'No users found'}
+                  ? t('groups.manage.typeMore', 'Type at least 2 characters')
+                  : t('groups.manage.noUsers', 'No users found')}
             </CommandEmpty>
             <CommandGroup>
               {results.map((profile) => (

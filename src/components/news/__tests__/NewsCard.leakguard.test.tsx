@@ -1,4 +1,5 @@
 import { describe, it, vi } from 'vitest';
+import '@/i18n';
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { NewsCard } from '../NewsCard';
@@ -65,17 +66,14 @@ describe('NewsCard — placeholder-leak guard', () => {
   });
 
   it('does not leak when author is an object (API drift)', () => {
-    const { container } = renderCard(
-      makeArticle({ author: { name: 'x' } as unknown }),
-    );
+    const { container } = renderCard(makeArticle({ author: { name: 'x' } as unknown }));
     expectNoPlaceholderLeaks(container);
   });
 
   it('does not leak when tags include placeholder literals', () => {
-    const { container } = renderCard(
-      makeArticle({ category: 'politics' }),
-      { tags: ['pride', 'null', 'undefined', ''] },
-    );
+    const { container } = renderCard(makeArticle({ category: 'politics' }), {
+      tags: ['pride', 'null', 'undefined', ''],
+    });
     expectNoPlaceholderLeaks(container);
   });
 
@@ -95,10 +93,9 @@ describe('NewsCard — placeholder-leak guard', () => {
   });
 
   it('headline variant does not leak with sparse data', () => {
-    const { container } = renderCard(
-      makeArticle({ publisher_name: null }),
-      { variant: 'headline' },
-    );
+    const { container } = renderCard(makeArticle({ publisher_name: null }), {
+      variant: 'headline',
+    });
     expectNoPlaceholderLeaks(container);
   });
 
