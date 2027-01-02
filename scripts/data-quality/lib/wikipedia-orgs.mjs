@@ -808,15 +808,23 @@ const VENUE_P31 =
   /\bbar\b|nightclub|bookshop|bookstore|book vendor|sex club|bathhouse|sauna|restaurant|caf[eé]|bed and breakfast|cabaret|hotel|gay village/i;
 /** Never a thing to route: lists, overviews, awareness days. */
 const JUNK_P31 =
-  /Wikimedia list article|Wikimedia category|aspect in a geographic region|awareness day|awareness period|group of awards|event edition|conference|pageant|frazione|disambiguation/i;
+  /Wikimedia list article|Wikimedia category|aspect in a geographic region|awareness day|awareness period|group of awards|event edition|conference|convention|pride in a geographic region|pageant|frazione|disambiguation/i;
 
 // Event trees list award winners and festival jurors as people; being in one
 // is no evidence of an LGBTQ connection, so people come only from activist trees.
 const PERSON_NEVER_VIA =
-  /^(Catégorie:Événement LGBT|Catégorie:Marche des fiertés|Catégorie:Festival (de cinéma )?LGBT|Kategorie:LGBT-Veranstaltung)$/;
+  /^(Catégorie:Événement LGBT|Catégorie:Marche des fiertés|Catégorie:Festival (de cinéma )?LGBT|Kategorie:LGBT-Veranstaltung|Categoría:(Eventos|Orgullo|Festivales de cine) LGBT|Categoria:(Eventi LGBT|Festival cinematografici LGBT))$/;
 
 /** Hand-read: concepts, single editions, awards, chains and buildings. */
 const NOT_ROUTED = new Set([
+  // es: Categoría:Eventos LGBT, not recurring festivals
+  'International Drag Day',
+  'T Boy Wrestling',
+  'Todo Mundo no Rio',
+  'Lesbian Feminist Meeting of Latin America and the Caribbean',
+  'First Black Lesbian Conference',
+  'International Colloquium on Sapphic Writings',
+  'Pride celebrations in Bolivia',
   // fr: Catégorie:Événement LGBT, not LGBTQ events
   'Espoo Ciné International Film Festival',
   "Equis, Ecuador's feminist film festival",
@@ -853,6 +861,15 @@ const NOT_ROUTED = new Set([
 
 /** Wikipedia name -> existing festival slug (same festival, different name). */
 export const FESTIVAL_SAME = new Map([
+  // es: Categoría:Eventos LGBT
+  ['Metro Manila Pride March', 'metro-manila-pride'],
+  ['Guadalajara Gay Pride', 'guadalajara-pride'],
+  ['Mexico City Pride', 'mexico-city-gay-pride'],
+  ['Pride Puerto Rico', 'puerto-rico-pride'],
+  ['Shanghai Pride', 'shanghai-gay-pride'],
+  ['Baltic Pride', 'baltic-pride-tallinn'],
+  ['Luxembourg Pride', 'luxembourg-pride-week'],
+  ['Copenhagen Pride', 'copenhagen-gay-pride'],
   // de: Kategorie:LGBT-Veranstaltung
   ['Christopher Street Day in Nürnberg', 'csd-nurnberg'],
   ['Hamburg Pride', 'hamburg-pride-csd'],
@@ -880,6 +897,9 @@ export const FESTIVAL_SAME = new Map([
 
 export function classifyOther(rec) {
   if (NOT_ROUTED.has(rec.name) || NOT_ROUTED.has(rec.label)) return null;
+  // A dated single edition ("1977 Barcelona Gay Pride demonstration",
+  // "WorldPride Madrid 2017") belongs to its festival, not beside it.
+  if (/^(19|20)\d\d\b|\b(19|20)\d\d$/.test(rec.label ?? rec.name ?? '')) return null;
   const l = (rec.p31Labels ?? []).join(' | ');
   const via = (rec.skippedVia ?? []).join(' | ');
   if (NEVER_VIA.test(via)) return null;
