@@ -12139,7 +12139,26 @@
     "emptyBody": "Hai trovato un errore o hai un'idea? Inviala e comparirà qui, così gli altri possono votarla.",
     "filterLabel": "Filtra per stato",
     "columnEmpty": "Ancora nulla qui.",
-    "signInToVote": "Per votare dovrai accedere e tornerai qui."
+    "signInToVote": "Per votare dovrai accedere e tornerai qui.",
+    "boardTitle": "Feedback della community",
+    "boardLede": "Idee, bug e miglioramenti dalla community. Vota ciò che conta di più.",
+    "status": {
+      "new": "Nuovo",
+      "under_review": "In esame",
+      "planned": "Pianificato",
+      "in_progress": "In corso",
+      "done": "Fatto"
+    },
+    "category": {
+      "bug": "Bug",
+      "idea": "Idea",
+      "improvement": "Miglioramento",
+      "content-idea": "Contenuto"
+    },
+    "votes": "Voti: {{n}}",
+    "removeVote": "Togli il voto",
+    "upvote": "Vota a favore",
+    "loginToVote": "Accedi per votare"
   },
   "newsStory": {
     "sameHeadlineAs": "Stesso titolo del precedente articolo di {{publisher}}",
@@ -13368,5 +13387,72 @@
     "provider": "Fornitore",
     "providerExample": "es. Booking.com, Ryanair",
     "url": "Link della prenotazione"
+  },
+  "memberList": {
+    "searchPlaceholder": "Cerca per nome, bio o luogo…",
+    "search": "Cerca membri",
+    "cityOrRegion": "Città o regione",
+    "genderIdentity": "Identità di genere",
+    "showOnly": "Mostra solo",
+    "verifiedOnly": "Profili verificati",
+    "businessOnly": "Account aziendali",
+    "faceOnly": "Foto con viso",
+    "education": {
+      "highSchool": "Scuola superiore",
+      "someCollege": "Università non terminata",
+      "bachelor": "Laurea triennale",
+      "master": "Laurea magistrale",
+      "phd": "Dottorato",
+      "trade": "Formazione professionale"
+    },
+    "count": "Persone: {{n}}",
+    "filtered": "filtrato",
+    "sort": {
+      "newest": "Membri più recenti",
+      "oldest": "Membri di più lunga data"
+    },
+    "anonymous": "Membro anonimo",
+    "none": "Nessun membro trovato",
+    "tryOther": "Prova altre parole o altri filtri.",
+    "noneYet": "Ancora nessun profilo di membri."
+  },
+  "filterMenu": {
+    "active": "Filtri attivi",
+    "remove": "Rimuovi il filtro {{name}}"
+  },
+  "authDialog": {
+    "failed": "Accesso non riuscito",
+    "captcha": "Completa il captcha e riprova.",
+    "later": "Riprova più tardi.",
+    "lede": "Accedi per salvare viaggi, seguire eventi e conoscere persone.",
+    "email": "Indirizzo email",
+    "passwordHint": "Inserisci la password",
+    "signingIn": "Accesso in corso…",
+    "newHere": "È la prima volta su Queer Guide?"
+  },
+  "socialLinks": {
+    "title": "Profili social",
+    "copiedBody": "Incollalo nella bio dell'account da verificare.",
+    "confirmed": "{{platform}}: l'account è tuo.",
+    "notYet": "Non ancora verificato",
+    "notYetBody": "Aggiungi il link del tuo profilo alla bio e riprova.",
+    "verifyFailed": "Verifica non riuscita",
+    "verifyFailedBody": "Salva prima i link, poi verifica. Alcune piattaforme non si possono leggere.",
+    "saved": "Profili salvati",
+    "savedBody": "I tuoi link sono aggiornati.",
+    "saveFailed": "Salvataggio non riuscito. Riprova.",
+    "paste": "Incolla il link di un profilo (es. https://bsky.app/profile/you.bsky.social)",
+    "detected": "Rilevato: {{platform}}",
+    "howTo": "Per verificare un account, aggiungi questo link alla sua bio e clicca su «Verifica»:",
+    "verify": "Verifica",
+    "verified": "Verificato",
+    "checking": "Controllo…",
+    "copyLink": "Copia il link del profilo",
+    "selfLinked": "Collegato dall'utente",
+    "makeFeatured": "Metti in evidenza",
+    "linkTitle": "Titolo del link",
+    "linkTitleHint": "Titolo (facoltativo)",
+    "section": "Titolo della sezione",
+    "sectionHint": "Titolo della sezione (facoltativo)"
   }
 }

@@ -12138,7 +12138,26 @@
     "emptyBody": "发现了错误或有想法？发送后会显示在这里，供其他人投票。",
     "filterLabel": "按状态筛选",
     "columnEmpty": "这里还没有内容。",
-    "signInToVote": "投票会先转到登录页面，登录后返回此处。"
+    "signInToVote": "投票会先转到登录页面，登录后返回此处。",
+    "boardTitle": "社群反馈",
+    "boardLede": "来自社群的想法、错误和改进建议。为最重要的投票。",
+    "status": {
+      "new": "新提交",
+      "under_review": "审核中",
+      "planned": "已计划",
+      "in_progress": "进行中",
+      "done": "已完成"
+    },
+    "category": {
+      "bug": "错误",
+      "idea": "想法",
+      "improvement": "改进",
+      "content-idea": "内容"
+    },
+    "votes": "票数：{{n}}",
+    "removeVote": "取消投票",
+    "upvote": "投票支持",
+    "loginToVote": "登录后投票"
   },
   "newsStory": {
     "sameHeadlineAs": "与 {{publisher}} 先前报道的标题相同",
@@ -13367,5 +13386,72 @@
     "provider": "提供方",
     "providerExample": "例如 Booking.com、Ryanair",
     "url": "预订链接"
+  },
+  "memberList": {
+    "searchPlaceholder": "按名字、简介或地点搜索…",
+    "search": "搜索成员",
+    "cityOrRegion": "城市或地区",
+    "genderIdentity": "性别认同",
+    "showOnly": "仅显示",
+    "verifiedOnly": "已验证的个人资料",
+    "businessOnly": "商家账户",
+    "faceOnly": "露脸照片",
+    "education": {
+      "highSchool": "高中",
+      "someCollege": "大学肄业",
+      "bachelor": "学士",
+      "master": "硕士",
+      "phd": "博士",
+      "trade": "职业学校"
+    },
+    "count": "人数：{{n}}",
+    "filtered": "已筛选",
+    "sort": {
+      "newest": "最新成员",
+      "oldest": "最早成员"
+    },
+    "anonymous": "匿名成员",
+    "none": "未找到成员",
+    "tryOther": "请尝试其他搜索词或筛选条件。",
+    "noneYet": "暂无成员资料。"
+  },
+  "filterMenu": {
+    "active": "已启用的筛选",
+    "remove": "移除筛选“{{name}}”"
+  },
+  "authDialog": {
+    "failed": "登录失败",
+    "captcha": "请完成验证码后重试。",
+    "later": "请稍后重试。",
+    "lede": "登录后可保存行程、关注活动、结识朋友。",
+    "email": "电子邮箱",
+    "passwordHint": "输入密码",
+    "signingIn": "正在登录…",
+    "newHere": "第一次使用 Queer Guide？"
+  },
+  "socialLinks": {
+    "title": "社交账号",
+    "copiedBody": "将其粘贴到要验证的账号简介中。",
+    "confirmed": "{{platform}}：已确认此账号属于你。",
+    "notYet": "尚未验证",
+    "notYetBody": "请将你的个人资料链接加入简介后重试。",
+    "verifyFailed": "验证失败",
+    "verifyFailedBody": "请先保存链接再验证。部分平台无法读取。",
+    "saved": "社交账号已保存",
+    "savedBody": "你的链接已更新。",
+    "saveFailed": "保存失败。请重试。",
+    "paste": "粘贴社交账号链接（例如 https://bsky.app/profile/you.bsky.social）",
+    "detected": "已识别：{{platform}}",
+    "howTo": "要验证账号，请将此链接加入其简介，然后点击“验证”：",
+    "verify": "验证",
+    "verified": "已验证",
+    "checking": "正在检查…",
+    "copyLink": "复制个人资料链接",
+    "selfLinked": "自行关联",
+    "makeFeatured": "设为精选",
+    "linkTitle": "链接标题",
+    "linkTitleHint": "标题（可选）",
+    "section": "分区标题",
+    "sectionHint": "分区标题（可选）"
   }
 }

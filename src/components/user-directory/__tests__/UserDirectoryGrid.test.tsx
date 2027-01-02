@@ -2,6 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi } from 'vitest';
+import '@/i18n';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { expectNoNestedInteractive } from '@/test/test-utils';
@@ -108,7 +109,7 @@ describe('UserDirectoryGrid', () => {
     );
     expect(screen.getByText('Alex')).toBeInTheDocument();
     expect(screen.getByText('Sam')).toBeInTheDocument();
-    expect(screen.getByText('2 people')).toBeInTheDocument();
+    expect(screen.getByText('People: 2')).toBeInTheDocument();
   });
 
   it('shows gender, pronouns, age, place and occupation to members, and none of it to visitors', () => {
