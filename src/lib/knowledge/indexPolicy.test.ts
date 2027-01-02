@@ -10,6 +10,30 @@ import { placeTagRedirect } from '../placeTagRedirects';
 import { termIntros } from './termIntros';
 import { placeTagEdgeLocation } from '../../../functions/_lib/placeTagRedirect';
 describe('Knowledge term destinations', () => {
+  it('serves restored articles directly in browser, edge and sitemap', () => {
+    for (const slug of [
+      'festival',
+      'conference',
+      'workshop',
+      'student',
+      'model',
+      'science',
+      'doppelkopf',
+      'villa',
+      'strawberry',
+      'martial-arts',
+      'married',
+      'triathlon',
+      'engaged',
+      'hedonistic',
+      'staff',
+      'guitarist',
+    ]) {
+      expect(knowledgeRedirect(slug)).toBeNull();
+      expect(placeTagEdgeLocation('/tags/' + slug, 'de', 'en', '')).toBeNull();
+      expect(includeKnowledgeSitemapEntry(slug)).toBe(true);
+    }
+  });
   it('keeps each grouped term addressable at its original individual route', () => {
     expect(articleByTerm.size).toBe(301);
     expect([...termsByArticle.values()].flat()).toHaveLength(301);

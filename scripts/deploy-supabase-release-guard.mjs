@@ -30,6 +30,8 @@ const HOLD_VERSIONS = new Set([
   '99991798716184',
 ]);
 const HOLD_BLOBS = new Set([
+  '00a861673ea79035b64d2bace3b104e7c5728ddb', // retain_confirmed_archive_on_empty_import
+  'ac825bab0c64d44570f6d944a3ae8b5c7953f352', // retain_confirmed_geographic_archives
   '5a1ca919232bb48156b8dc24a48be74a6a7e3b27', // pace_cms_quality
   '16f1f11251d46d88cd53413dffe18640b5c7dbf8', // exclude_confirmed_nonvenue_archives
   'f4a5dcc9fd70db0562f912e6a9d967ce0e6f0fd0', // reject_rounded_unverified_venue_pins
@@ -732,6 +734,18 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     path: 'supabase/migrations/99991798873296_pace_cms_quality.sql',
     blob: '5a1ca919232bb48156b8dc24a48be74a6a7e3b27',
     digest: '92ef33deac0435faeae55ee2a606b736',
+  },
+  {
+    version: '20270102075947',
+    path: 'supabase/migrations/20270102075947_retain_confirmed_geographic_archives.sql',
+    blob: 'ac825bab0c64d44570f6d944a3ae8b5c7953f352',
+    digest: 'd53bf821bb0cfef5e24d39a20ef384c7',
+  },
+  {
+    version: '20270102081202',
+    path: 'supabase/migrations/20270102081202_retain_confirmed_archive_on_empty_import.sql',
+    blob: '00a861673ea79035b64d2bace3b104e7c5728ddb',
+    digest: 'f1e6291417952e735aa5b69c2b4a14c1',
   },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept
