@@ -139,11 +139,15 @@ it('keeps archived non-venues out of the queue after import without blocking res
       create table venues(review_status text, seo_indexable boolean, enrichment_status jsonb);
       grant select,insert,update on venues to service_role;`);
     await db.exec(read('20270102075947_retain_confirmed_geographic_archives.sql'));
+    await db.exec(read('20270102081202_retain_confirmed_archive_on_empty_import.sql'));
     await db.exec(`create trigger confirmed before insert or update on venues
       for each row execute function api_private.preserve_confirmed_nonvenue();
       set role service_role;
       insert into venues values ('approved',true,'{"nonvenue_candidate":{"status":"confirmed","archived":{"review_status":"approved"}}}');
       update venues set review_status='approved',seo_indexable=true,enrichment_status=null;
+      update venues set review_status='approved',seo_indexable=true,enrichment_status='null';
+      update venues set review_status='approved',seo_indexable=true,enrichment_status='{"nonvenue_candidate":null}';
+      update venues set review_status='approved',seo_indexable=true,enrichment_status='{"nonvenue_candidate":{}}';
       update venues set review_status='approved',seo_indexable=true,enrichment_status='{"fresh":1}';`);
     expect((await db.query('select * from venues')).rows).toEqual([
       {
