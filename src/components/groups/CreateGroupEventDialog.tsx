@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import {
   Dialog,
@@ -22,6 +23,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CalendarIcon, Plus } from '@/components/icons';
 import { format } from 'date-fns';
+import { dateFnsLocaleFor } from '@/i18n/dateFnsLocale';
 import { CreateGroupEventData } from '@/hooks/useGroupEvents';
 import { useEventTypeOptions } from '@/lib/eventTypes';
 
@@ -31,6 +33,8 @@ interface CreateGroupEventDialogProps {
 }
 
 export function CreateGroupEventDialog({ onCreateEvent, isCreating }: CreateGroupEventDialogProps) {
+  const { t, i18n } = useTranslation();
+  const locale = dateFnsLocaleFor(i18n?.language);
   const eventTypeOptions = useEventTypeOptions();
   const [open, setOpen] = useState(false);
   const [startDate, setStartDate] = useState<Date>();
@@ -113,45 +117,47 @@ export function CreateGroupEventDialog({ onCreateEvent, isCreating }: CreateGrou
       <DialogTrigger asChild>
         <Button>
           <Plus size={16} className="mr-2" />
-          Create Event
+          {t('groups.event.create', 'Create event')}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Create Group Event</DialogTitle>
+          <DialogTitle>{t('groups.event.createTitle', 'Create group event')}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
-              <Label htmlFor="title">Event Title *</Label>
+              <Label htmlFor="title">{t('groups.event.title', 'Event title *')}</Label>
               <Input
                 id="title"
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                placeholder="Enter event title"
+                placeholder={t('groups.event.titlePlaceholder', 'Enter event title')}
                 required
               />
             </div>
 
             <div className="md:col-span-2">
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="description">{t('groups.form.description', 'Description')}</Label>
               <Textarea
                 id="description"
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                placeholder="Describe your event"
+                placeholder={t('groups.event.describe', 'Describe your event')}
                 rows={3}
               />
             </div>
 
             <div>
-              <Label>Start Date *</Label>
+              <Label>{t('groups.event.startDate', 'Start date *')}</Label>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button variant="soft">
                     <CalendarIcon size={16} className="mr-2" />
-                    {startDate ? format(startDate, 'PPP') : 'Select start date'}
+                    {startDate
+                      ? format(startDate, 'PPP', { locale })
+                      : t('groups.event.selectStart', 'Select start date')}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent>
@@ -167,12 +173,14 @@ export function CreateGroupEventDialog({ onCreateEvent, isCreating }: CreateGrou
             </div>
 
             <div>
-              <Label>End Date</Label>
+              <Label>{t('groups.event.endDate', 'End date')}</Label>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button variant="soft">
                     <CalendarIcon size={16} className="mr-2" />
-                    {endDate ? format(endDate, 'PPP') : 'Select end date'}
+                    {endDate
+                      ? format(endDate, 'PPP', { locale })
+                      : t('groups.event.selectEnd', 'Select end date')}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent>
@@ -188,7 +196,7 @@ export function CreateGroupEventDialog({ onCreateEvent, isCreating }: CreateGrou
             </div>
 
             <div>
-              <Label htmlFor="event_type">Event Type</Label>
+              <Label htmlFor="event_type">{t('groups.event.type', 'Event type')}</Label>
               <Select
                 value={formData.event_type}
                 onValueChange={(value) => setFormData({ ...formData, event_type: value })}
@@ -207,43 +215,43 @@ export function CreateGroupEventDialog({ onCreateEvent, isCreating }: CreateGrou
             </div>
 
             <div>
-              <Label htmlFor="city">City *</Label>
+              <Label htmlFor="city">{t('groups.event.city', 'City *')}</Label>
               <Input
                 id="city"
                 value={formData.city}
                 onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                placeholder="Event city"
+                placeholder={t('groups.event.cityPlaceholder', 'Event city')}
                 required
               />
             </div>
 
             <div>
-              <Label htmlFor="venue_name">Venue Name</Label>
+              <Label htmlFor="venue_name">{t('groups.event.venue', 'Venue name')}</Label>
               <Input
                 id="venue_name"
                 value={formData.venue_name}
                 onChange={(e) => setFormData({ ...formData, venue_name: e.target.value })}
-                placeholder="Venue name"
+                placeholder={t('groups.event.venue', 'Venue name')}
               />
             </div>
 
             <div>
-              <Label htmlFor="state">State</Label>
+              <Label htmlFor="state">{t('groups.event.state', 'State or region')}</Label>
               <Input
                 id="state"
                 value={formData.state}
                 onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                placeholder="State"
+                placeholder={t('groups.event.state', 'State or region')}
               />
             </div>
 
             <div className="md:col-span-2">
-              <Label htmlFor="address">Address</Label>
+              <Label htmlFor="address">{t('groups.event.address', 'Address')}</Label>
               <Input
                 id="address"
                 value={formData.address}
                 onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                placeholder="Event address"
+                placeholder={t('groups.event.addressPlaceholder', 'Event address')}
               />
             </div>
 
@@ -254,14 +262,14 @@ export function CreateGroupEventDialog({ onCreateEvent, isCreating }: CreateGrou
                   checked={formData.is_free}
                   onCheckedChange={(checked) => setFormData({ ...formData, is_free: checked })}
                 />
-                <Label htmlFor="is_free">Free Event</Label>
+                <Label htmlFor="is_free">{t('groups.event.free', 'Free event')}</Label>
               </div>
             </div>
 
             {!formData.is_free && (
               <>
                 <div>
-                  <Label htmlFor="price_min">Min Price ($)</Label>
+                  <Label htmlFor="price_min">{t('groups.event.minPrice', 'Min price ($)')}</Label>
                   <Input
                     id="price_min"
                     type="number"
@@ -273,7 +281,7 @@ export function CreateGroupEventDialog({ onCreateEvent, isCreating }: CreateGrou
                 </div>
 
                 <div>
-                  <Label htmlFor="price_max">Max Price ($)</Label>
+                  <Label htmlFor="price_max">{t('groups.event.maxPrice', 'Max price ($)')}</Label>
                   <Input
                     id="price_max"
                     type="number"
@@ -287,56 +295,66 @@ export function CreateGroupEventDialog({ onCreateEvent, isCreating }: CreateGrou
             )}
 
             <div>
-              <Label htmlFor="max_attendees">Max Attendees</Label>
+              <Label htmlFor="max_attendees">
+                {t('groups.event.maxAttendees', 'Max attendees')}
+              </Label>
               <Input
                 id="max_attendees"
                 type="number"
                 value={formData.max_attendees}
                 onChange={(e) => setFormData({ ...formData, max_attendees: e.target.value })}
-                placeholder="Unlimited"
+                placeholder={t('groups.event.unlimited', 'Unlimited')}
               />
             </div>
 
             <div>
-              <Label htmlFor="age_restriction">Age Restriction</Label>
+              <Label htmlFor="age_restriction">{t('groups.event.age', 'Age restriction')}</Label>
               <Select
                 value={formData.age_restriction}
                 onValueChange={(value) => setFormData({ ...formData, age_restriction: value })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select age restriction" />
+                  <SelectValue
+                    placeholder={t('groups.event.agePlaceholder', 'Select age restriction')}
+                  />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">No restriction</SelectItem>
+                  <SelectItem value="">
+                    {t('groups.event.noRestriction', 'No restriction')}
+                  </SelectItem>
                   <SelectItem value="18+">18+</SelectItem>
                   <SelectItem value="21+">21+</SelectItem>
-                  <SelectItem value="all-ages">All ages</SelectItem>
+                  <SelectItem value="all-ages">{t('groups.event.allAges', 'All ages')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div>
-              <Label htmlFor="organizer_name">Organizer Name</Label>
+              <Label htmlFor="organizer_name">
+                {t('groups.event.organizerName', 'Organizer name')}
+              </Label>
               <Input
                 id="organizer_name"
                 value={formData.organizer_name}
                 onChange={(e) => setFormData({ ...formData, organizer_name: e.target.value })}
-                placeholder="Event organizer"
+                placeholder={t('groups.event.organizerPlaceholder', 'Event organizer')}
               />
             </div>
 
             <div>
-              <Label htmlFor="organizer_contact">Organizer Contact</Label>
+              <Label htmlFor="organizer_contact">
+                {t('groups.event.organizerContact', 'Organizer contact')}
+              </Label>
               <Input
                 id="organizer_contact"
                 value={formData.organizer_contact}
                 onChange={(e) => setFormData({ ...formData, organizer_contact: e.target.value })}
-                placeholder="Contact information"
+                placeholder={t('groups.event.contactPlaceholder', 'Contact information')}
               />
             </div>
 
             <div>
-              <Label htmlFor="website">Website</Label>
+              <Label htmlFor="website">{t('common.website', 'Website')}</Label>
               <Input
                 id="website"
                 value={formData.website}
@@ -346,7 +364,7 @@ export function CreateGroupEventDialog({ onCreateEvent, isCreating }: CreateGrou
             </div>
 
             <div>
-              <Label htmlFor="ticket_url">Ticket URL</Label>
+              <Label htmlFor="ticket_url">{t('groups.event.ticketUrl', 'Ticket URL')}</Label>
               <Input
                 id="ticket_url"
                 value={formData.ticket_url}
@@ -363,13 +381,15 @@ export function CreateGroupEventDialog({ onCreateEvent, isCreating }: CreateGrou
               onClick={() => setOpen(false)}
               disabled={isCreating}
             >
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
             <Button
               type="submit"
               disabled={isCreating || !startDate || !formData.title || !formData.city}
             >
-              {isCreating ? 'Creating...' : 'Create Event'}
+              {isCreating
+                ? t('groups.form.creating', 'Creating...')
+                : t('groups.event.create', 'Create event')}
             </Button>
           </div>
         </form>

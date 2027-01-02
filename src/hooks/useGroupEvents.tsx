@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { mirrorRsvp } from '@/hooks/blueskyActivity';
 import { supabase } from '@/integrations/supabase/client';
@@ -103,11 +104,17 @@ export function usePublicGroupMeetup(groupId?: string, enabled = true) {
 export const useGroupEvents = (groupId: string) => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const eventsKey = ['group-events', groupId, user?.id ?? null] as const;
 
   // Fetch group events
-  const { data: events = [], isLoading, isError, refetch } = useQuery({
+  const {
+    data: events = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: eventsKey,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -174,14 +181,17 @@ export const useGroupEvents = (groupId: string) => {
       queryClient.invalidateQueries({ queryKey: eventsKey });
       queryClient.invalidateQueries({ queryKey: publicMeetupKey });
       toast({
-        title: 'Event created',
-        description: 'Your group event has been created successfully.',
+        title: t('groups.event.createdTitle', 'Event created'),
+        description: t(
+          'groups.event.createdText',
+          'Your group event has been created successfully.',
+        ),
       });
     },
     onError: (error) => {
       toast({
-        title: 'Error',
-        description: 'Failed to create event. Please try again.',
+        title: t('common.error', 'Error'),
+        description: t('groups.event.createFailed', 'Failed to create event. Please try again.'),
         variant: 'destructive',
       });
       console.error('Error creating event:', error);
@@ -204,14 +214,14 @@ export const useGroupEvents = (groupId: string) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: eventsKey });
       toast({
-        title: 'Joined event',
-        description: "You've successfully joined the event.",
+        title: t('groups.event.joinedTitle', 'Joined event'),
+        description: t('groups.event.joinedText', "You've successfully joined the event."),
       });
     },
     onError: (error) => {
       toast({
-        title: 'Error',
-        description: 'Failed to join event. Please try again.',
+        title: t('common.error', 'Error'),
+        description: t('groups.event.joinFailed', 'Failed to join event. Please try again.'),
         variant: 'destructive',
       });
       console.error('Error joining event:', error);
@@ -233,14 +243,14 @@ export const useGroupEvents = (groupId: string) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: eventsKey });
       toast({
-        title: 'Left event',
-        description: "You've left the event.",
+        title: t('groups.event.leftTitle', 'Left event'),
+        description: t('groups.event.leftText', "You've left the event."),
       });
     },
     onError: (error) => {
       toast({
-        title: 'Error',
-        description: 'Failed to leave event. Please try again.',
+        title: t('common.error', 'Error'),
+        description: t('groups.event.leaveFailed', 'Failed to leave event. Please try again.'),
         variant: 'destructive',
       });
       console.error('Error leaving event:', error);
@@ -262,14 +272,14 @@ export const useGroupEvents = (groupId: string) => {
       queryClient.invalidateQueries({ queryKey: eventsKey });
       queryClient.invalidateQueries({ queryKey: publicMeetupKey });
       toast({
-        title: 'Event deleted',
-        description: 'The event has been deleted successfully.',
+        title: t('groups.event.deletedTitle', 'Event deleted'),
+        description: t('groups.event.deletedText', 'The event has been deleted successfully.'),
       });
     },
     onError: (error) => {
       toast({
-        title: 'Error',
-        description: 'Failed to delete event. Please try again.',
+        title: t('common.error', 'Error'),
+        description: t('groups.event.deleteFailed', 'Failed to delete event. Please try again.'),
         variant: 'destructive',
       });
       console.error('Error deleting event:', error);

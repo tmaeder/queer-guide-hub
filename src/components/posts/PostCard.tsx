@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { easing } from '@/lib/motion';
@@ -43,6 +44,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { formatDistanceToNow } from 'date-fns';
+import { dateFnsLocaleFor } from '@/i18n/dateFnsLocale';
 import { CommunityPost } from '@/hooks/useCommunityPosts';
 import { CommentsSection } from './CommentsSection';
 import { ReportContentDialog } from '@/components/moderation/ReportContentDialog';
@@ -67,6 +69,7 @@ interface PostCardProps {
 export const PostCard = ({ post, onLike, onUnlike, onDelete, moderation }: PostCardProps) => {
   const { user } = useAuth();
   const reduced = useReducedMotion() ?? false;
+  const { t, i18n } = useTranslation();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showComments, setShowComments] = useState(false);
   const [showReportDialog, setShowReportDialog] = useState(false);
@@ -87,7 +90,9 @@ export const PostCard = ({ post, onLike, onUnlike, onDelete, moderation }: PostC
 
   const handleShare = async () => {
     const url = `${window.location.origin}/posts/${post.id}`;
-    const title = `${post.profiles?.display_name}'s Post`;
+    const title = t('posts.shareTitle', 'Post by {{name}}', {
+      name: post.profiles?.display_name || t('common.unknownUser', 'Someone'),
+    });
     const text = post.content.slice(0, 100) + (post.content.length > 100 ? '...' : '');
 
     if (navigator.share && navigator.canShare && navigator.canShare({ title, text, url })) {
@@ -206,7 +211,7 @@ export const PostCard = ({ post, onLike, onUnlike, onDelete, moderation }: PostC
                   className="bg-muted rounded-element flex items-center justify-center text-muted-foreground"
                   style={{ aspectRatio: '16/9' }}
                 >
-                  +{post.images.length - 4} more
+                  {t('posts.more', '+{{n}} more', { n: post.images.length - 4 })}
                 </div>
               )}
             </div>
@@ -264,7 +269,7 @@ export const PostCard = ({ post, onLike, onUnlike, onDelete, moderation }: PostC
         {post.post_type === 'poll' && post.poll_options && (
           <Card>
             <CardContent style={{ flexDirection: 'column' }} className="p-4 flex gap-4">
-              <p className="font-medium">Poll</p>
+              <p className="font-medium">{t('posts.type.poll', 'Poll')}</p>
               <div className="flex flex-col gap-2">
                 {(post.poll_options as { options?: string[] })?.options?.map(
                   (option: string, index: number) => (
@@ -288,7 +293,9 @@ export const PostCard = ({ post, onLike, onUnlike, onDelete, moderation }: PostC
                   ),
                 ) || []}
               </div>
-              <span className="text-xs text-muted-foreground">Voting not yet implemented</span>
+              <span className="text-xs text-muted-foreground">
+                {t('posts.noVoting', 'Voting is not available yet')}
+              </span>
             </CardContent>
           </Card>
         )}
@@ -317,14 +324,17 @@ export const PostCard = ({ post, onLike, onUnlike, onDelete, moderation }: PostC
                 style={{ color: 'inherit' }}
                 className="font-medium no-underline"
               >
-                {post.profiles?.display_name || 'Unknown User'}
+                {post.profiles?.display_name || t('common.unknownUser', 'Someone')}
               </LocalizedLink>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <span>
                   {(() => {
                     const d = post.created_at ? new Date(post.created_at) : null;
                     return d && !Number.isNaN(d.getTime())
-                      ? formatDistanceToNow(d, { addSuffix: true })
+                      ? formatDistanceToNow(d, {
+                          addSuffix: true,
+                          locale: dateFnsLocaleFor(i18n?.language),
+                        })
                       : '';
                   })()}
                 </span>
@@ -337,7 +347,7 @@ export const PostCard = ({ post, onLike, onUnlike, onDelete, moderation }: PostC
                   <>
                     <span>&bull;</span>
                     <Badge variant="outline" className="text-xs capitalize">
-                      {post.post_type}
+                      {t(`posts.type.${post.post_type}`, { defaultValue: post.post_type })}
                     </Badge>
                   </>
                 )}
@@ -352,7 +362,7 @@ export const PostCard = ({ post, onLike, onUnlike, onDelete, moderation }: PostC
                   variant="ghost"
                   size="icon"
                   style={{ height: 32, width: 32 }}
-                  aria-label="More options"
+                  aria-label={t('events.detail.moreOptions', 'More options')}
                 >
                   <MoreHorizontal size={16} />
                 </Button>
@@ -362,14 +372,14 @@ export const PostCard = ({ post, onLike, onUnlike, onDelete, moderation }: PostC
                   <>
                     <DropdownMenuItem>
                       <Edit size={16} className="mr-2" />
-                      Edit Post
+                      {t('posts.edit', 'Edit post')}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       className="text-destructive"
                       onClick={() => setShowDeleteDialog(true)}
                     >
                       <Trash2 size={16} className="mr-2" />
-                      Delete Post
+                      {t('posts.delete', 'Delete post')}
                     </DropdownMenuItem>
                   </>
                 )}
@@ -382,7 +392,9 @@ export const PostCard = ({ post, onLike, onUnlike, onDelete, moderation }: PostC
                     ) : (
                       <UserPlus size={16} className="mr-2" />
                     )}
-                    {following ? 'Unfollow' : 'Follow'}
+                    {following
+                      ? t('home.news.unfollow', 'Unfollow')
+                      : t('profile.follow', 'Follow')}
                   </DropdownMenuItem>
                 )}
                 {!isOwnPost && user && (
@@ -480,13 +492,16 @@ export const PostCard = ({ post, onLike, onUnlike, onDelete, moderation }: PostC
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Post</AlertDialogTitle>
+            <AlertDialogTitle>{t('posts.delete', 'Delete post')}</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete this post? This action cannot be undone.
+              {t(
+                'posts.deleteText',
+                'Are you sure you want to delete this post? This action cannot be undone.',
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t('common.cancel', 'Cancel')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 onDelete?.(post.id);
@@ -494,7 +509,7 @@ export const PostCard = ({ post, onLike, onUnlike, onDelete, moderation }: PostC
               }}
               className="bg-destructive text-destructive-foreground"
             >
-              Delete
+              {t('common.delete', 'Delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

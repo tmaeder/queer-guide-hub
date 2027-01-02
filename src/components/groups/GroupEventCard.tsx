@@ -1,3 +1,5 @@
+import { useEventTypeLabel } from '@/lib/eventTypes';
+import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '@/lib/currency';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -37,6 +39,8 @@ export function GroupEventCard({
   isDeleting,
   canManage,
 }: GroupEventCardProps) {
+  const { t } = useTranslation();
+  const eventType = useEventTypeLabel(event.event_type);
   const formatEventDate = (startDate: string, endDate?: string) => {
     return formatEventDateTime(startDate, endDate);
   };
@@ -55,7 +59,7 @@ export function GroupEventCard({
             </div>
           </div>
           <Badge variant="secondary" className="border-0 font-medium">
-            {event.event_type}
+            {eventType}
           </Badge>
         </div>
       </CardHeader>
@@ -89,8 +93,9 @@ export function GroupEventCard({
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4 text-muted-foreground" />
               <p className="text-sm">
-                {event.attendee_count || 0} attending
-                {event.max_attendees && ` • ${event.max_attendees} max`}
+                {t('groups.event.attending', '{{n}} attending', { n: event.attendee_count || 0 })}
+                {event.max_attendees &&
+                  ` • ${t('groups.event.max', '{{n}} max', { n: event.max_attendees })}`}
               </p>
             </div>
 
@@ -108,7 +113,7 @@ export function GroupEventCard({
             {event.is_free && (
               <div className="flex items-center gap-2">
                 <DollarSign className="w-4 h-4 text-muted-foreground" />
-                <p className="text-sm font-medium">Free</p>
+                <p className="text-sm font-medium">{t('groups.event.freeLabel', 'Free')}</p>
               </div>
             )}
 
@@ -130,7 +135,9 @@ export function GroupEventCard({
                   disabled={isLeaving}
                 >
                   <UserMinus className="w-4 h-4 mr-2" />
-                  {isLeaving ? 'Leaving...' : 'Leave'}
+                  {isLeaving
+                    ? t('groups.event.leaving', 'Leaving...')
+                    : t('groups.event.leave', 'Leave')}
                 </Button>
               ) : (
                 <Button
@@ -142,7 +149,9 @@ export function GroupEventCard({
                   }
                 >
                   <UserPlus className="w-4 h-4 mr-2" />
-                  {isJoining ? 'Joining...' : 'Join'}
+                  {isJoining
+                    ? t('groups.event.joining', 'Joining...')
+                    : t('groups.event.join', 'Join')}
                 </Button>
               )}
 
@@ -154,7 +163,9 @@ export function GroupEventCard({
                     rel="noopener noreferrer"
                   >
                     <ExternalLink className="w-4 h-4 mr-2" />
-                    {event.ticket_url ? 'Tickets' : 'Website'}
+                    {event.ticket_url
+                      ? t('groups.event.tickets', 'Tickets')
+                      : t('common.website', 'Website')}
                   </a>
                 </Button>
               )}
@@ -166,6 +177,7 @@ export function GroupEventCard({
                 size="sm"
                 onClick={() => onDeleteEvent(event.id)}
                 disabled={isDeleting}
+                aria-label={t('groups.event.delete', 'Delete event')}
               >
                 <Trash2 className="w-4 h-4 text-destructive" />
               </Button>

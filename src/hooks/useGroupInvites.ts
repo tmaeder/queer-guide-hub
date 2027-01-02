@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { untypedRpc } from '@/integrations/supabase/untyped';
 import { useToast } from '@/hooks/use-toast';
@@ -28,6 +29,7 @@ export function inviteUrl(token: string): string {
 /** Invite friends to a group + create shareable links + accept by token. */
 export function useGroupInvites() {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   const inviteFriends = useMutation({
@@ -42,12 +44,16 @@ export function useGroupInvites() {
     onSuccess: (data) => {
       const n = Array.isArray(data) ? data.length : 0;
       toast({
-        title: 'Invites sent',
-        description: n === 1 ? '1 friend invited.' : `${n} friends invited.`,
+        title: t('groups.toast.invitesSent', 'Invites sent'),
+        description: t('groups.toast.invitedCount', 'Invited: {{n}}', { n }),
       });
     },
     onError: (error) => {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+      toast({
+        title: t('common.error', 'Error'),
+        description: error.message,
+        variant: 'destructive',
+      });
     },
   });
 
@@ -76,7 +82,7 @@ export function useGroupInvites() {
     onSuccess: () => invalidateGroupQueries(queryClient),
     onError: (error) => {
       toast({
-        title: 'Could not accept invite',
+        title: t('groups.toast.inviteFailed', 'Could not accept invite'),
         description: error.message,
         variant: 'destructive',
       });

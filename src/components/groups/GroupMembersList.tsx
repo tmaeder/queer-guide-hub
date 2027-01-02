@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -55,6 +56,7 @@ export function GroupMembersList({
   onMembersChanged,
 }: GroupMembersListProps) {
   const { user } = useAuth();
+  const { t, i18n } = useTranslation();
   const [removingId, setRemovingId] = useState<string | null>(null);
   const { changeRole, removeMember } = useGroupMemberManagement(groupId);
   const getRoleIcon = (role: string) => {
@@ -114,11 +116,13 @@ export function GroupMembersList({
                     >
                       <span className="flex items-center gap-1">
                         {getRoleIcon(member.role)}
-                        {member.role}
+                        {t(`groups.role.${member.role}`, { defaultValue: member.role })}
                       </span>
                     </Badge>
                     <span className="text-xs text-muted-foreground">
-                      Joined {new Date(member.joined_at).toLocaleDateString()}
+                      {t('groups.manage.joined', 'Joined {{date}}', {
+                        date: new Date(member.joined_at).toLocaleDateString(i18n?.language),
+                      })}
                     </span>
                   </div>
                   {member.profiles.social_links &&
@@ -137,7 +141,7 @@ export function GroupMembersList({
                     onClick={() => onStartConversation(member.user_id)}
                   >
                     <MessageSquare size={16} className="mr-2" />
-                    Message
+                    {t('groups.manage.message', 'Message')}
                   </Button>
                 )}
                 {canManage && groupId && member.role !== 'admin' && member.user_id !== user?.id && (
@@ -150,14 +154,16 @@ export function GroupMembersList({
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onClick={() => handleRoleChange(member)}>
                         <ArrowUpDown size={16} className="mr-2" />
-                        {member.role === 'moderator' ? 'Demote to Member' : 'Promote to Moderator'}
+                        {member.role === 'moderator'
+                          ? t('groups.manage.demote', 'Demote to member')
+                          : t('groups.manage.promote', 'Promote to moderator')}
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={() => setRemovingId(member.user_id)}
                         className="text-destructive"
                       >
                         <UserMinus size={16} className="mr-2" />
-                        Remove from Group
+                        {t('groups.manage.removeFromGroup', 'Remove from group')}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -170,20 +176,23 @@ export function GroupMembersList({
       <AlertDialog open={!!removingId} onOpenChange={(open) => !open && setRemovingId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove Member</AlertDialogTitle>
+            <AlertDialogTitle>{t('groups.manage.removeTitle', 'Remove member')}</AlertDialogTitle>
             <AlertDialogDescription>
-              Remove this member from the group? They can rejoin later.
+              {t(
+                'groups.manage.removeText',
+                'Remove this member from the group? They can rejoin later.',
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t('common.cancel', 'Cancel')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 const m = members.find((x) => x.user_id === removingId);
                 if (m) handleRemove(m);
               }}
             >
-              Remove
+              {t('common.remove', 'Remove')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
