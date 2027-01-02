@@ -1,3 +1,4 @@
+import { SUPERSEDED_SALON_PHOTO } from '../../src/lib/tags/tagFigureVisibility';
 import { boundArticleBody, cleanContent, cleanExcerpt } from '../../src/utils/htmlDecode';
 import { newsOriginalPage } from '../../src/lib/newsOriginalPage';
 import {
@@ -2437,7 +2438,13 @@ export function tagOgImage(
     is_adult?: unknown;
   } | null,
 ): string | null {
-  if (!row || row.is_adult === true || row.image_explicit === true) return null;
+  if (
+    !row ||
+    row.is_adult === true ||
+    row.image_explicit === true ||
+    row.image_url === SUPERSEDED_SALON_PHOTO
+  )
+    return null;
   return typeof row.image_url === 'string' && /^https:\/\//.test(row.image_url)
     ? row.image_url
     : null;
