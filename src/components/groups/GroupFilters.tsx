@@ -16,11 +16,11 @@ interface GroupFiltersProps {
 }
 
 const filterOptions = [
-  { id: 'public', label: 'Public', icon: Globe },
-  { id: 'private', label: 'Private', icon: Lock },
-  { id: 'small', label: 'Under 50', icon: Users },
-  { id: 'medium', label: '50–200', icon: Users },
-  { id: 'large', label: '200+', icon: Users },
+  { id: 'public', label: 'Public', key: 'groups.public', icon: Globe },
+  { id: 'private', label: 'Private', key: 'groups.private', icon: Lock },
+  { id: 'small', label: 'Under 50', key: 'groups.filter.small', icon: Users },
+  { id: 'medium', label: '50–200', key: '', icon: Users },
+  { id: 'large', label: '200+', key: '', icon: Users },
 ];
 
 /**
@@ -81,14 +81,14 @@ export const GroupFilters = ({
         <div className="flex flex-wrap items-center gap-1.5">
           {filterOptions
             .filter(({ id }) => open || activeFilters.includes(id))
-            .map(({ id, label, icon: Icon }) => (
+            .map(({ id, label, key: labelKey, icon: Icon }) => (
               <ToggleChip
                 key={id}
                 pressed={activeFilters.includes(id)}
                 onPressedChange={() => toggleFilter(id)}
                 icon={<Icon size={14} aria-hidden />}
               >
-                {label}
+                {labelKey ? t(labelKey, { defaultValue: label }) : label}
               </ToggleChip>
             ))}
           {hasActiveFilters && (
@@ -113,7 +113,7 @@ export const GroupFilters = ({
           compact
           selectedTags={selectedTags}
           onTagsChange={onTagsChange}
-          placeholder="Filter by tags"
+          placeholder={t('groups.filter.tags', 'Filter by tags')}
           maxTags={3}
           allowCustomTags={false}
         />
