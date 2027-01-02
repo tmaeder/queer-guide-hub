@@ -130,3 +130,38 @@ update event_sources set payload=jsonb_set(payload,'{normalized,location,address
     await db.close();
   }
 }, 30000);
+
+it('keeps archived non-venues out of the queue after import without blocking restore', async () => {
+  const db = new PGlite();
+  try {
+    await db.exec(`create schema api_private;
+      create role anon; create role authenticated; create role service_role;
+      create table venues(review_status text, seo_indexable boolean, enrichment_status jsonb);
+      grant select,insert,update on venues to service_role;`);
+    await db.exec(read('20270102075947_retain_confirmed_geographic_archives.sql'));
+    await db.exec(`create trigger confirmed before insert or update on venues
+      for each row execute function api_private.preserve_confirmed_nonvenue();
+      set role service_role;
+      insert into venues values ('approved',true,'{"nonvenue_candidate":{"status":"confirmed","archived":{"review_status":"approved"}}}');
+      update venues set review_status='approved',seo_indexable=true,enrichment_status=null;
+      update venues set review_status='approved',seo_indexable=true,enrichment_status='{"fresh":1}';`);
+    expect((await db.query('select * from venues')).rows).toEqual([
+      {
+        review_status: 'archived',
+        seo_indexable: false,
+        enrichment_status: {
+          fresh: 1,
+          nonvenue_candidate: { status: 'confirmed', archived: { review_status: 'approved' } },
+        },
+      },
+    ]);
+    await db.exec(`update venues set review_status='approved',seo_indexable=true,
+      enrichment_status='{"nonvenue_candidate":{"status":"rejected"}}';
+      update venues set enrichment_status='{}';`);
+    expect((await db.query('select * from venues')).rows).toEqual([
+      { review_status: 'approved', seo_indexable: true, enrichment_status: {} },
+    ]);
+  } finally {
+    await db.close();
+  }
+});
