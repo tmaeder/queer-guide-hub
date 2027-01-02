@@ -164,14 +164,10 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
   },
   'intimate-partner-violence': {
-    file: 'articles/intimate-partner-violence',
-    alt: 'A purple ribbon on the memorial to victims of domestic violence in Ashdod.',
-    position: '50% 45%',
-    credit: 'Nizzan Cohen · WebP rendition',
-    source:
-      'https://commons.wikimedia.org/wiki/File:Domestic_violence_memorial_monument_in_Ashdod.jpg',
-    license: 'CC BY 4.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by/4.0',
+    file: 'articles/intimate-partner-violence-0b1e52747b',
+    alt: 'Loops of purple ribbon on a pale background',
+    source: 'https://unsplash.com/photos/4j4MsKkQexg',
+    credit: 'Mohammed Kara · Unsplash · WebP rendition',
   },
   pansexuality: {
     file: 'articles/pansexuality',
@@ -3713,13 +3709,10 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
   },
   collared: {
-    file: 'articles/collared',
-    alt: 'Black leather collar with a buckle by Les Cuirs d’Agathe',
-    source:
-      'https://commons.wikimedia.org/wiki/File:BDSM_leather_collar_with_carvings_by_Les_Cuirs_dAgathe_(DSC02452).jpg',
-    credit: 'Trougnouf (Benoit Brummer) · WebP rendition',
-    license: 'CC BY 4.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    file: 'articles/collared-b0317a9bc3',
+    alt: 'Black choker with hanging details above a dark jacket',
+    source: 'https://unsplash.com/photos/upOjeS6d_0g',
+    credit: 'Marjan Sadeghi · Unsplash · WebP rendition',
   },
   'sock-puppet': {
     file: 'articles/sock-puppet',
@@ -5358,10 +5351,10 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Jamal Yaliyev · Unsplash · WebP rendition',
   },
   'gender-expansive': {
-    file: 'articles/gender-expansive',
-    alt: 'Hands reaching toward each other in front of a Progress Pride flag',
-    source: 'https://www.pexels.com/photo/12289189/',
-    credit: 'Lisett Kruusimäe · Pexels · WebP rendition',
+    file: 'articles/gender-expansive-1ec8aafba6',
+    alt: 'Several Pride flags flying together against a blue sky',
+    source: 'https://www.pexels.com/photo/24286138/',
+    credit: 'Hert Niks · Pexels · WebP rendition',
   },
   'wpath-standards-of-care': {
     file: 'articles/wpath-standards-of-care',
@@ -6868,10 +6861,10 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Reproductive Health Supplies Coalition · Unsplash · WebP rendition',
   },
   'trans-woman': {
-    file: 'articles/trans-woman',
-    alt: 'Placard reading Trans Rights Are Human Rights',
-    source: 'https://unsplash.com/photos/20CzChg9JkI',
-    credit: 'Gabriel Dalton · Unsplash · WebP rendition',
+    file: 'articles/trans-woman-fa221ec8fa',
+    alt: 'Transgender Pride colours on folds of satin',
+    source: 'https://unsplash.com/photos/aSNHfvzHTkI',
+    credit: 'Lena Balk · Unsplash · WebP rendition',
   },
   'sexual-identity': {
     file: 'articles/sexual-identity-54808918eb',
@@ -8401,12 +8394,10 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
   },
   'impact-bottom': {
-    file: 'articles/impact-bottom',
-    alt: 'Wall rack with paddles, straps and a brush',
-    source: 'https://commons.wikimedia.org/wiki/File:BDSM_Dungeon_Equipment.jpg',
-    credit: 'David Shankbone · WebP rendition',
-    license: 'CC BY-SA 3.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+    file: 'articles/impact-bottom-5e16350f63',
+    alt: 'Rows of leather belts in red, brown and black',
+    source: 'https://unsplash.com/photos/H3OZUg_n478',
+    credit: 'Max Nayman · Unsplash · WebP rendition',
   },
   'bondage-bottom': {
     file: 'articles/bondage-bottom',
@@ -8417,12 +8408,10 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
   },
   'spanking-fetish': {
-    file: 'articles/spanking-fetish',
-    alt: 'Wooden paddle resting on folded red fabric',
-    source: 'https://commons.wikimedia.org/wiki/File:Paddle_BDSM_en_bois.jpg',
-    credit: 'La Dame Dom · WebP rendition',
-    license: 'CC BY-SA 4.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    file: 'articles/spanking-fetish-76e160b257',
+    alt: 'Wooden hairbrush beside a comb and grooming supplies',
+    source: 'https://www.pexels.com/photo/30988730/',
+    credit: 'Nati · Pexels · WebP rendition',
   },
   'sensation-stimulation-devices': {
     file: 'articles/sensation-stimulation-devices',
@@ -8442,12 +8431,10 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
   },
   fetishist: {
-    file: 'articles/fetishist',
-    alt: 'Three masks in a Prague museum display case',
-    source: 'https://commons.wikimedia.org/wiki/File:3MasksSexMachinesMuseum.jpg',
-    credit: 'Barbara from Milan, Italy · WebP rendition',
-    license: 'CC BY 2.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
+    file: 'articles/fetishist-8cda043386',
+    alt: 'Shiny black leather boot with black laces',
+    source: 'https://unsplash.com/photos/HZ22StdciS8',
+    credit: 'Ryo Tanaka · Unsplash · WebP rendition',
   },
   'whistleblower-protection': {
     file: 'articles/whistleblower-protection-21bd2748b4',
@@ -15170,7 +15157,7 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
   },
   'spreader-bar': {
     file: 'articles/spreader-bar',
-    alt: 'Row of metal bars with rounded ends',
+    alt: 'Row of metal bars with round ends',
     source: 'https://www.pexels.com/photo/28215392/',
     credit: 'Nic Wood · Pexels · WebP rendition',
   },
@@ -16521,12 +16508,10 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
   },
   'g-spot': {
-    file: 'articles/g-spot',
-    alt: 'Gynaecological examination chair and ultrasound equipment',
-    source: 'https://commons.wikimedia.org/wiki/File:Chair_for_gynaecological_examination.jpg',
-    credit: 'Sciencia58 · WebP rendition',
-    license: 'CC0',
-    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    file: 'articles/g-spot-c12e32c99f',
+    alt: 'Clinical examination room with an ultrasound machine',
+    source: 'https://unsplash.com/photos/iJvniDBO-ZY',
+    credit: 'Wonderlane · Unsplash · WebP rendition',
   },
   anus: {
     file: 'articles/anus',
@@ -16782,13 +16767,10 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Markus Spiske · Unsplash · WebP rendition',
   },
   clitoris: {
-    file: 'articles/clitoris',
-    alt: 'Educator pointing to a cross-sectional model of pelvic anatomy',
-    source:
-      'https://commons.wikimedia.org/wiki/File:Healthcare_professional_educating_on_pelvic_floor.jpg',
-    credit: 'MelConfidentiel · WebP rendition',
-    license: 'CC BY 4.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    file: 'articles/clitoris-810da58ac8',
+    alt: 'Sex education demonstration with teaching aids and a reproductive anatomy chart',
+    source: 'https://www.pexels.com/photo/6770148/',
+    credit: 'cottonbro studio · Pexels · WebP rendition',
   },
   'cis-man': {
     file: 'articles/cis-man',

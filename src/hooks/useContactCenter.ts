@@ -217,16 +217,23 @@ export function useContactContext(ticketId: string, search: string) {
   });
   const invite = useMutation({
     mutationFn: async (item: ManagementInvitation) => {
-      const { error } = item.invitation_id
-        ? await untypedRpc('contact_center_resend_invitation', {
-            p_ticket: ticketId,
-            p_invitation: item.invitation_id,
-          })
-        : await untypedRpc('contact_center_invite', {
+      const { error } = item.can_invite_sender
+        ? await untypedRpc('contact_center_invite_sender', {
             p_ticket: ticketId,
             p_doc: item.doc_id,
             p_email: item.email,
-          });
+            p_replace: item.invitation_id ?? null,
+          })
+        : item.invitation_id
+          ? await untypedRpc('contact_center_resend_invitation', {
+              p_ticket: ticketId,
+              p_invitation: item.invitation_id,
+            })
+          : await untypedRpc('contact_center_invite', {
+              p_ticket: ticketId,
+              p_doc: item.doc_id,
+              p_email: item.email,
+            });
       if (error) throw new Error(error.message);
     },
     onSuccess: (_, item) =>
@@ -253,6 +260,8 @@ export interface ManagementInvitation {
   city: string | null;
   email: string;
   can_send: boolean;
+  can_invite_sender?: boolean;
+  private_invitation?: boolean;
   invitation_id: string | null;
   origin: 'outreach' | 'self_service' | null;
   can_resend: boolean;
