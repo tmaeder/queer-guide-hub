@@ -30,6 +30,7 @@ const HOLD_VERSIONS = new Set([
   '99991798716184',
 ]);
 const HOLD_BLOBS = new Set([
+  '900d0ac6e7454eafcee0b4d292dc2a7802d8e144', // cms_quality_headroom
   '00a861673ea79035b64d2bace3b104e7c5728ddb', // retain_confirmed_archive_on_empty_import
   'ac825bab0c64d44570f6d944a3ae8b5c7953f352', // retain_confirmed_geographic_archives
   '5a1ca919232bb48156b8dc24a48be74a6a7e3b27', // pace_cms_quality
@@ -746,6 +747,12 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     path: 'supabase/migrations/20270102081202_retain_confirmed_archive_on_empty_import.sql',
     blob: '00a861673ea79035b64d2bace3b104e7c5728ddb',
     digest: 'f1e6291417952e735aa5b69c2b4a14c1',
+  },
+  {
+    version: '99991798876498',
+    path: 'supabase/migrations/99991798876498_cms_quality_headroom.sql',
+    blob: '900d0ac6e7454eafcee0b4d292dc2a7802d8e144',
+    digest: '14d9629882806ea36a4a6e3fda3604a3',
   },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept

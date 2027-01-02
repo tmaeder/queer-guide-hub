@@ -69,7 +69,7 @@ for (const width of [390, 1280]) {
       await page.screenshot({ path: testInfo.outputPath('topic-photo.png'), fullPage: true });
     });
   }
-  for (const slug of ['peer-support', 'massage-oil', 'punk']) {
+  for (const slug of ['science', 'peer-support', 'massage-oil', 'punk']) {
     test(`illustrative ${slug} video autoplays and fills article cover at ${width}px`, async ({
       page,
     }, testInfo) => {

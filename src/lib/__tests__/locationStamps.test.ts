@@ -243,9 +243,17 @@ describe('recording', () => {
 });
 
 describe('high-risk locations', () => {
-  const stored = async () =>
-    JSON.stringify((await db.query('select * from api_private.location_stamps')).rows) +
-    JSON.stringify(await attempts());
+  // Timestamp seconds such as 52.593 can match the latitude fixture.
+  const stored = async () => {
+    const stamps = (await db.query('select * from api_private.location_stamps')).rows;
+    return JSON.stringify([...stamps, ...(await attempts())], (key, value) =>
+      ['verified_at', 'first_seen_at', 'last_seen_at', 'accepted_at'].includes(key) &&
+      typeof value === 'string' &&
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)
+        ? undefined
+        : value,
+    );
+  };
 
   it('keeps city and country only, and no note', async () => {
     await db.query('update public.venues set safety_gated = true where id = $1', [VENUE]);
