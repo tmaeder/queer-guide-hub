@@ -1,5 +1,5 @@
 {
-  "total": 387,
+  "total": 384,
   "files": {
     "src/components/admin/CloudflareDashboard.tsx": {
       "react-hooks/set-state-in-effect": 1
@@ -727,7 +727,7 @@
       "react-hooks/immutability": 1
     },
     "src/pages/CountryDetail.parts.tsx": {
-      "@typescript-eslint/no-explicit-any": 8
+      "@typescript-eslint/no-explicit-any": 6
     },
     "src/pages/EntityDetail.tsx": {
       "react-hooks/exhaustive-deps": 2
@@ -818,7 +818,7 @@
       "react-hooks/set-state-in-effect": 1
     },
     "src/pages/city-detail/types.ts": {
-      "@typescript-eslint/no-explicit-any": 7
+      "@typescript-eslint/no-explicit-any": 6
     },
     "src/pages/intimate/IntimateDiscovery.tsx": {
       "react-hooks/set-state-in-effect": 1

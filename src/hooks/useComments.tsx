@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
@@ -24,6 +25,7 @@ export interface CreateCommentData {
 export const useComments = (postId: string) => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   // Fetch comments for a post
@@ -122,13 +124,13 @@ export const useComments = (postId: string) => {
       queryClient.invalidateQueries({ queryKey: ['post-comments', postId] });
       queryClient.invalidateQueries({ queryKey: ['community-posts'] });
       toast({
-        title: 'Comment added',
-        description: 'Your comment has been posted successfully.',
+        title: t('posts.comment.addedTitle', 'Comment added'),
+        description: t('posts.comment.addedText', 'Your comment has been posted successfully.'),
       });
     },
     onError: (error) => {
       toast({
-        title: 'Failed to post comment',
+        title: t('posts.comment.addFailed', 'Failed to post comment'),
         description: error.message,
         variant: 'destructive',
       });
@@ -215,13 +217,13 @@ export const useComments = (postId: string) => {
       queryClient.invalidateQueries({ queryKey: ['post-comments', postId] });
       queryClient.invalidateQueries({ queryKey: ['community-posts'] });
       toast({
-        title: 'Comment deleted',
-        description: 'Your comment has been deleted successfully.',
+        title: t('posts.comment.deletedTitle', 'Comment deleted'),
+        description: t('posts.comment.deletedText', 'Your comment has been deleted successfully.'),
       });
     },
     onError: (error) => {
       toast({
-        title: 'Failed to delete comment',
+        title: t('posts.comment.deleteFailed', 'Failed to delete comment'),
         description: error.message,
         variant: 'destructive',
       });

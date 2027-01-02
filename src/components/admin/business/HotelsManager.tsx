@@ -4,9 +4,9 @@ import { hotelListConfig } from './organisationListConfigs';
 import { FieldRenderer } from '@/components/cms/fields/FieldRenderer';
 /**
  * Hotels registry in the Organisation workspace. The shared CMS list owns
- * presentation; existing hotel hooks and dialogs own protected mutations.
+ * presentation; existing hotel hooks own protected mutations.
  */
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, useEffect, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -19,19 +19,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from '@/components/ui/dialog';
+import { ContentBullet } from '@/components/cms/ContentBullet';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
 import { createHotel, deleteHotel, regenerateSafetyNote, updateHotel } from '@/hooks/useHotels';
 import { useAddressResolver } from '@/hooks/useAddressResolver';
 import { LocationAutocomplete } from '@/components/ui/location-autocomplete';
 import { useQueryClient } from '@tanstack/react-query';
-import { RefreshCw } from '@/components/icons';
+import { RefreshCw, Save, X, Building2, MapPin, Phone, Shield, Eye } from '@/components/icons';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router';
 import { withPrivateEmail } from '@/lib/cms/privateEmail';
@@ -106,12 +101,31 @@ function updatePropertyLocation(
   };
 }
 
-export function HotelsManager() {
+const hotelSections = [
+  ['Property', Building2],
+  ['Location', MapPin],
+  ['Booking & contact', Phone],
+  ['Queer safety', Shield],
+  ['Visibility', Eye],
+] as const;
+
+export function HotelsManager({
+  onEditingChange,
+}: {
+  onEditingChange?: (editing: boolean) => void;
+}) {
   const { user } = useAuth();
   const { resolveAddress } = useAddressResolver();
   const queryClient = useQueryClient();
 
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [section, setSection] = useState('Property');
+  const [initial, setInitial] = useState(emptyForm);
+  useEffect(() => {
+    onEditingChange?.(editing);
+    return () => onEditingChange?.(false);
+  }, [editing, onEditingChange]);
   const [editingHotel, setEditingHotel] = useState<HotelRow | null>(null);
   const locationRequest = useRef(0);
   // Hotel rows arrive without `email` (not readable through the table). The stored
@@ -159,6 +173,8 @@ export function HotelsManager() {
     locationRequest.current += 1;
     emailRequest.current += 1;
     loadedEmail.current = null;
+    setInitial(emptyForm);
+    setSection('Property');
     setFormData(emptyForm);
     setEditingHotel(null);
   };
@@ -166,7 +182,7 @@ export function HotelsManager() {
   const handleEdit = (hotel: HotelRow) => {
     locationRequest.current += 1;
     setEditingHotel(hotel);
-    setFormData({
+    const values = {
       name: hotel.name || '',
       description: hotel.description || '',
       hotel_type: hotel.hotel_type || 'hotel',
@@ -185,14 +201,18 @@ export function HotelsManager() {
       lgbtq_friendly: hotel.lgbtq_friendly ?? true,
       featured: hotel.featured ?? false,
       verified: hotel.verified ?? false,
-    });
-    setIsDialogOpen(true);
+    };
+    setInitial(values);
+    setFormData(values);
+    setSection('Property');
+    setEditing(true);
     loadedEmail.current = null;
     const request = ++emailRequest.current;
     void withPrivateEmail('hotels', { id: hotel.id }).then((row) => {
       if (request !== emailRequest.current || !('email' in row)) return;
       const stored = typeof row.email === 'string' ? row.email : '';
       loadedEmail.current = stored;
+      setInitial((fields) => ({ ...fields, email: stored }));
       setFormData((p) => ({ ...p, email: p.email || stored }));
     });
   };
@@ -211,7 +231,9 @@ export function HotelsManager() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     if (!formData.name.trim()) {
+      setSection('Property');
       toast.error('Name is required');
       return;
     }
@@ -238,12 +260,14 @@ export function HotelsManager() {
       featured: formData.featured,
       verified: formData.verified,
     };
-    if (editingHotel && loadedEmail.current === null && !formData.email.trim()) delete payload.email;
+    if (editingHotel && loadedEmail.current === null && !formData.email.trim())
+      delete payload.email;
     if ((formData as Record<string, unknown>).city_id)
       payload.city_id = (formData as Record<string, unknown>).city_id;
     if ((formData as Record<string, unknown>).country_id)
       payload.country_id = (formData as Record<string, unknown>).country_id;
 
+    setSaving(true);
     try {
       if (editingHotel) {
         const saved = await updateHotel(editingHotel.id, payload as Record<string, unknown>);
@@ -266,13 +290,311 @@ export function HotelsManager() {
         toast.success('Hotel created');
       }
       resetForm();
-      setIsDialogOpen(false);
+      setEditing(false);
       setListVersion((v) => v + 1);
       invalidateTable();
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to save');
+    } finally {
+      setSaving(false);
     }
   };
+
+  if (editing) {
+    const dirty = JSON.stringify(formData) !== JSON.stringify(initial);
+    const close = () => {
+      if (dirty && !window.confirm('You have unsaved changes. Are you sure you want to close?'))
+        return;
+      resetForm();
+      setEditing(false);
+    };
+    return (
+      <form
+        onSubmit={handleSubmit}
+        onInvalid={(event) => {
+          if (!(event.target instanceof HTMLElement)) return;
+          const group = event.target.closest('[data-section]')?.getAttribute('data-section');
+          if (group) setSection(group);
+        }}
+      >
+        <div className="flex flex-wrap items-center gap-4 rounded-t-container border-b-[3px] border-foreground bg-card p-4">
+          <ContentBullet id="hotels" size={38} />
+          <div className="min-w-0 flex-1">
+            <p className="text-xs leading-tight text-muted-foreground">
+              {editingHotel ? 'Hotel' : 'Hotel · Not saved yet'}
+            </p>
+            <h1 className="truncate text-xl font-bold">{formData.name || 'New hotel'}</h1>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button type="submit" disabled={!dirty || saving || regenBusy}>
+              <Save size={16} />
+              {saving ? 'Saving…' : 'Save'}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Close editor"
+              disabled={saving || regenBusy}
+              onClick={close}
+            >
+              <X size={18} />
+            </Button>
+          </div>
+        </div>
+        <Tabs value={section} onValueChange={setSection} className="mt-4 rounded-container bg-card">
+          <TabsList
+            aria-label="Hotel sections"
+            className="h-auto w-full flex-wrap gap-1 overflow-visible"
+          >
+            {hotelSections.map(([label, Icon]) => (
+              <TabsTrigger
+                key={label}
+                value={label}
+                className="h-auto min-h-11 max-w-full whitespace-normal gap-1.5 px-2"
+              >
+                <Icon size={16} />
+                {label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <HotelFormSection title="Property">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="hotel-name">Name *</Label>
+              <Input
+                id="hotel-name"
+                value={formData.name}
+                onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
+                required
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <FieldRenderer
+                field={{
+                  name: 'hotel-desc',
+                  label: 'Description',
+                  type: 'textarea',
+                  group: 'basic',
+                }}
+                value={formData.description}
+                onChange={(next) => setFormData((p) => ({ ...p, description: String(next ?? '') }))}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label>Type</Label>
+              <Select
+                value={formData.hotel_type}
+                onValueChange={(v) => setFormData((p) => ({ ...p, hotel_type: v }))}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {HOTEL_TYPES.map((t) => (
+                    <SelectItem key={t.value} value={t.value}>
+                      {t.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </HotelFormSection>
+          <HotelFormSection title="Location">
+            <LocationAutocomplete
+              value={formData.address}
+              requirePropertyAddress
+              onChange={async (address, coordinates, components) => {
+                const request = ++locationRequest.current;
+                const validated =
+                  !!coordinates && validPropertyPoint(coordinates.lat, coordinates.lng);
+                const point =
+                  validated && coordinates
+                    ? { latitude: coordinates.lat, longitude: coordinates.lng }
+                    : {};
+                setFormData((p) =>
+                  updatePropertyLocation(
+                    p,
+                    {
+                      address,
+                      ...point,
+                      ...(components?.city ? { city: components.city } : {}),
+                      ...(components?.country ? { country: components.country } : {}),
+                    },
+                    validated,
+                  ),
+                );
+                if (components?.country) {
+                  const resolved = await resolveAddress(
+                    components.city,
+                    components.country,
+                    validated ? coordinates?.lat : undefined,
+                    validated ? coordinates?.lng : undefined,
+                  );
+                  if (resolved && request === locationRequest.current) {
+                    setFormData((p) =>
+                      updatePropertyLocation(
+                        p,
+                        {
+                          ...(resolved.city_name ? { city: resolved.city_name } : {}),
+                          ...(resolved.country_name ? { country: resolved.country_name } : {}),
+                          city_id: resolved.city_id || '',
+                          country_id: resolved.country_id || '',
+                          ...point,
+                        },
+                        validated,
+                      ),
+                    );
+                  }
+                }
+              }}
+              placeholder="Search for hotel address..."
+              label="Address"
+            />
+            <p className="text-xs text-muted-foreground">
+              Changing the address or locality clears the old map pin until a property is selected.
+            </p>
+            <div className="flex gap-4">
+              <div className="flex flex-col gap-2 flex-1">
+                <Label htmlFor="hotel-city">City</Label>
+                <Input
+                  id="hotel-city"
+                  value={formData.city}
+                  onChange={(e) => {
+                    locationRequest.current += 1;
+                    setFormData((p) => updatePropertyLocation(p, { city: e.target.value }));
+                  }}
+                />
+              </div>
+              <div className="flex flex-col gap-2 flex-1">
+                <Label htmlFor="hotel-country">Country</Label>
+                <Input
+                  id="hotel-country"
+                  value={formData.country}
+                  onChange={(e) => {
+                    locationRequest.current += 1;
+                    setFormData((p) => updatePropertyLocation(p, { country: e.target.value }));
+                  }}
+                />
+              </div>
+            </div>
+          </HotelFormSection>
+          <HotelFormSection title="Booking & contact">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="hotel-website">Website</Label>
+              <Input
+                id="hotel-website"
+                value={formData.website}
+                onChange={(e) => setFormData((p) => ({ ...p, website: e.target.value }))}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="hotel-booking">Booking URL</Label>
+              <Input
+                id="hotel-booking"
+                value={formData.booking_url}
+                onChange={(e) => setFormData((p) => ({ ...p, booking_url: e.target.value }))}
+              />
+            </div>
+            <div className="flex gap-4">
+              <div className="flex flex-col gap-2 flex-1">
+                <Label htmlFor="hotel-phone">Phone</Label>
+                <Input
+                  id="hotel-phone"
+                  value={formData.phone}
+                  onChange={(e) => setFormData((p) => ({ ...p, phone: e.target.value }))}
+                />
+              </div>
+              <div className="flex flex-col gap-2 flex-1">
+                <Label htmlFor="hotel-email">Email</Label>
+                <Input
+                  id="hotel-email"
+                  value={formData.email}
+                  onChange={(e) => setFormData((p) => ({ ...p, email: e.target.value }))}
+                />
+              </div>
+            </div>
+            <div className="flex gap-4">
+              <div className="flex flex-col gap-2 flex-1">
+                <Label htmlFor="hotel-stars">Star Rating</Label>
+                <Input
+                  id="hotel-stars"
+                  type="number"
+                  min={1}
+                  max={5}
+                  step={0.5}
+                  value={formData.star_rating}
+                  onChange={(e) => setFormData((p) => ({ ...p, star_rating: e.target.value }))}
+                />
+              </div>
+              <div className="flex flex-col gap-2 flex-1">
+                <Label htmlFor="hotel-price">Price Range (1-4)</Label>
+                <Input
+                  id="hotel-price"
+                  type="number"
+                  min={1}
+                  max={4}
+                  value={formData.price_range}
+                  onChange={(e) => setFormData((p) => ({ ...p, price_range: e.target.value }))}
+                />
+              </div>
+            </div>
+          </HotelFormSection>
+          <HotelFormSection title="Queer safety">
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="hotel-safety">Queer Safety Notes</Label>
+                {editingHotel && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={regenBusy}
+                    onClick={handleRegenerateSafety}
+                  >
+                    <RefreshCw size={13} className="mr-1" /> Regenerate from signals
+                  </Button>
+                )}
+              </div>
+              <Textarea
+                id="hotel-safety"
+                value={formData.queer_safety_notes}
+                onChange={(e) => setFormData((p) => ({ ...p, queer_safety_notes: e.target.value }))}
+                rows={2}
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch
+                id="hotel-lgbtq"
+                checked={formData.lgbtq_friendly}
+                onCheckedChange={(c) => setFormData((p) => ({ ...p, lgbtq_friendly: c }))}
+              />
+              <Label htmlFor="hotel-lgbtq">LGBTQ+ Friendly</Label>
+            </div>
+          </HotelFormSection>
+          <HotelFormSection title="Visibility">
+            <div className="flex gap-4 flex-wrap">
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="hotel-featured"
+                  checked={formData.featured}
+                  onCheckedChange={(c) => setFormData((p) => ({ ...p, featured: c }))}
+                />
+                <Label htmlFor="hotel-featured">Featured</Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="hotel-verified"
+                  checked={formData.verified}
+                  onCheckedChange={(c) => setFormData((p) => ({ ...p, verified: c }))}
+                />
+                <Label htmlFor="hotel-verified">Verified</Label>
+              </div>
+            </div>
+          </HotelFormSection>
+        </Tabs>
+      </form>
+    );
+  }
 
   return (
     <>
@@ -319,7 +641,7 @@ export function HotelsManager() {
         )}
         onCreate={() => {
           resetForm();
-          setIsDialogOpen(true);
+          setEditing(true);
         }}
         onEditRow={(row) => handleEdit(row as unknown as HotelRow)}
         rowActions={(row, refresh) => [
@@ -334,273 +656,6 @@ export function HotelsManager() {
           },
         ]}
       />
-      <Dialog
-        open={isDialogOpen}
-        onOpenChange={(open) => {
-          if (!open) locationRequest.current += 1;
-          setIsDialogOpen(open);
-        }}
-      >
-        <DialogContent style={{ maxWidth: 600, maxHeight: '90vh' }} className="overflow-auto">
-          <DialogHeader>
-            <DialogTitle>{editingHotel ? 'Edit hotel' : 'New hotel'}</DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-6 mt-4">
-            <HotelFormSection title="Property">
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="hotel-name">Name *</Label>
-                <Input
-                  id="hotel-name"
-                  value={formData.name}
-                  onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
-                  required
-                />
-              </div>
-              <div className="flex flex-col gap-2">
-                <FieldRenderer
-                  field={{
-                    name: 'hotel-desc',
-                    label: 'Description',
-                    type: 'textarea',
-                    group: 'basic',
-                  }}
-                  value={formData.description}
-                  onChange={(next) =>
-                    setFormData((p) => ({ ...p, description: String(next ?? '') }))
-                  }
-                />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label>Type</Label>
-                <Select
-                  value={formData.hotel_type}
-                  onValueChange={(v) => setFormData((p) => ({ ...p, hotel_type: v }))}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {HOTEL_TYPES.map((t) => (
-                      <SelectItem key={t.value} value={t.value}>
-                        {t.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </HotelFormSection>
-            <HotelFormSection title="Location">
-              <LocationAutocomplete
-                value={formData.address}
-                requirePropertyAddress
-                onChange={async (address, coordinates, components) => {
-                  const request = ++locationRequest.current;
-                  const validated =
-                    !!coordinates && validPropertyPoint(coordinates.lat, coordinates.lng);
-                  const point =
-                    validated && coordinates
-                      ? { latitude: coordinates.lat, longitude: coordinates.lng }
-                      : {};
-                  setFormData((p) =>
-                    updatePropertyLocation(
-                      p,
-                      {
-                        address,
-                        ...point,
-                        ...(components?.city ? { city: components.city } : {}),
-                        ...(components?.country ? { country: components.country } : {}),
-                      },
-                      validated,
-                    ),
-                  );
-                  if (components?.country) {
-                    const resolved = await resolveAddress(
-                      components.city,
-                      components.country,
-                      validated ? coordinates?.lat : undefined,
-                      validated ? coordinates?.lng : undefined,
-                    );
-                    if (resolved && request === locationRequest.current) {
-                      setFormData((p) =>
-                        updatePropertyLocation(
-                          p,
-                          {
-                            ...(resolved.city_name ? { city: resolved.city_name } : {}),
-                            ...(resolved.country_name ? { country: resolved.country_name } : {}),
-                            city_id: resolved.city_id || '',
-                            country_id: resolved.country_id || '',
-                            ...point,
-                          },
-                          validated,
-                        ),
-                      );
-                    }
-                  }
-                }}
-                placeholder="Search for hotel address..."
-                label="Address"
-              />
-              <p className="text-xs text-muted-foreground">
-                Changing the address or locality clears the old map pin until a property is
-                selected.
-              </p>
-              <div className="flex gap-4">
-                <div className="flex flex-col gap-2 flex-1">
-                  <Label htmlFor="hotel-city">City</Label>
-                  <Input
-                    id="hotel-city"
-                    value={formData.city}
-                    onChange={(e) => {
-                      locationRequest.current += 1;
-                      setFormData((p) => updatePropertyLocation(p, { city: e.target.value }));
-                    }}
-                  />
-                </div>
-                <div className="flex flex-col gap-2 flex-1">
-                  <Label htmlFor="hotel-country">Country</Label>
-                  <Input
-                    id="hotel-country"
-                    value={formData.country}
-                    onChange={(e) => {
-                      locationRequest.current += 1;
-                      setFormData((p) => updatePropertyLocation(p, { country: e.target.value }));
-                    }}
-                  />
-                </div>
-              </div>
-            </HotelFormSection>
-            <HotelFormSection title="Booking & contact">
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="hotel-website">Website</Label>
-                <Input
-                  id="hotel-website"
-                  value={formData.website}
-                  onChange={(e) => setFormData((p) => ({ ...p, website: e.target.value }))}
-                />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="hotel-booking">Booking URL</Label>
-                <Input
-                  id="hotel-booking"
-                  value={formData.booking_url}
-                  onChange={(e) => setFormData((p) => ({ ...p, booking_url: e.target.value }))}
-                />
-              </div>
-              <div className="flex gap-4">
-                <div className="flex flex-col gap-2 flex-1">
-                  <Label htmlFor="hotel-phone">Phone</Label>
-                  <Input
-                    id="hotel-phone"
-                    value={formData.phone}
-                    onChange={(e) => setFormData((p) => ({ ...p, phone: e.target.value }))}
-                  />
-                </div>
-                <div className="flex flex-col gap-2 flex-1">
-                  <Label htmlFor="hotel-email">Email</Label>
-                  <Input
-                    id="hotel-email"
-                    value={formData.email}
-                    onChange={(e) => setFormData((p) => ({ ...p, email: e.target.value }))}
-                  />
-                </div>
-              </div>
-              <div className="flex gap-4">
-                <div className="flex flex-col gap-2 flex-1">
-                  <Label htmlFor="hotel-stars">Star Rating</Label>
-                  <Input
-                    id="hotel-stars"
-                    type="number"
-                    min={1}
-                    max={5}
-                    step={0.5}
-                    value={formData.star_rating}
-                    onChange={(e) => setFormData((p) => ({ ...p, star_rating: e.target.value }))}
-                  />
-                </div>
-                <div className="flex flex-col gap-2 flex-1">
-                  <Label htmlFor="hotel-price">Price Range (1-4)</Label>
-                  <Input
-                    id="hotel-price"
-                    type="number"
-                    min={1}
-                    max={4}
-                    value={formData.price_range}
-                    onChange={(e) => setFormData((p) => ({ ...p, price_range: e.target.value }))}
-                  />
-                </div>
-              </div>
-            </HotelFormSection>
-            <HotelFormSection title="Queer safety">
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between gap-2">
-                  <Label htmlFor="hotel-safety">Queer Safety Notes</Label>
-                  {editingHotel && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={regenBusy}
-                      onClick={handleRegenerateSafety}
-                    >
-                      <RefreshCw size={13} className="mr-1" /> Regenerate from signals
-                    </Button>
-                  )}
-                </div>
-                <Textarea
-                  id="hotel-safety"
-                  value={formData.queer_safety_notes}
-                  onChange={(e) =>
-                    setFormData((p) => ({ ...p, queer_safety_notes: e.target.value }))
-                  }
-                  rows={2}
-                />
-              </div>
-              <div className="flex items-center gap-2">
-                <Switch
-                  id="hotel-lgbtq"
-                  checked={formData.lgbtq_friendly}
-                  onCheckedChange={(c) => setFormData((p) => ({ ...p, lgbtq_friendly: c }))}
-                />
-                <Label htmlFor="hotel-lgbtq">LGBTQ+ Friendly</Label>
-              </div>
-            </HotelFormSection>
-            <HotelFormSection title="Visibility">
-              <div className="flex gap-4 flex-wrap">
-                <div className="flex items-center gap-2">
-                  <Switch
-                    id="hotel-featured"
-                    checked={formData.featured}
-                    onCheckedChange={(c) => setFormData((p) => ({ ...p, featured: c }))}
-                  />
-                  <Label htmlFor="hotel-featured">Featured</Label>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Switch
-                    id="hotel-verified"
-                    checked={formData.verified}
-                    onCheckedChange={(c) => setFormData((p) => ({ ...p, verified: c }))}
-                  />
-                  <Label htmlFor="hotel-verified">Verified</Label>
-                </div>
-              </div>
-            </HotelFormSection>
-            <DialogFooter className="sticky bottom-0 -mx-6 -mb-6 border-t border-border-hairline bg-surface-container-highest px-6 py-4">
-              <Button
-                variant="outline"
-                type="button"
-                onClick={() => {
-                  resetForm();
-                  setIsDialogOpen(false);
-                  setListVersion((v) => v + 1);
-                }}
-              >
-                Cancel
-              </Button>
-              <Button type="submit">Save</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }
@@ -608,11 +663,13 @@ export function HotelsManager() {
 /** Names the task a block of hotel fields belongs to, like the CMS editor's tabs. */
 function HotelFormSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <fieldset className="flex flex-col gap-4">
-      <legend className="mb-2 text-2xs font-bold uppercase tracking-wide text-muted-foreground">
-        {title}
-      </legend>
+    <TabsContent
+      value={title}
+      forceMount
+      data-section={title}
+      className="mt-0 flex flex-col gap-4 p-4 sm:p-6 data-[state=inactive]:hidden"
+    >
       {children}
-    </fieldset>
+    </TabsContent>
   );
 }
