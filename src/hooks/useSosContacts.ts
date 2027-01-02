@@ -4,8 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 
-/** Settings → Security scrolls to the SOS contacts for this field. */
-export const SOS_SETTINGS_PATH = '/settings/security?field=sos';
+export const SOS_SETTINGS_PATH = '/settings/sos';
 
 interface SosContactState {
   /** What applies to a friend without a mark: 'all' alerts them, 'chosen' does not. */

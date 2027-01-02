@@ -11,6 +11,7 @@ export const SETTINGS_SECTIONS = [
   'display',
   'privacy',
   'security',
+  'sos',
   'data',
 ] as const;
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
@@ -35,6 +36,7 @@ const LEGACY_SECTIONS: Record<string, ProfileEditorSection> = {
   security: 'security',
   username: 'profile',
   password: 'security',
+  sos: 'sos',
   verification: 'data',
   verify: 'data',
   authenticity: 'data',

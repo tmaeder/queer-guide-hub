@@ -5003,7 +5003,12 @@
       "withLocation": "Sent an SOS with their location. Open it now.",
       "noLocation": "Sent an SOS. Open it now.",
       "chosen": "{{name}} chose you as an SOS contact",
-      "chosenBody": "Read what this means and how to be reachable."
+      "chosenBody": "Read what this means and how to be reachable.",
+      "stillNeeds": "{{name}} still needs help",
+      "nobodyYet": "Nobody has spoken with {{name}} yet",
+      "nobodyBody": "The SOS is still open. Please get in touch.",
+      "staysOpen": "Your SOS stays open",
+      "askedAgain": "{{contact}} asked the others for help again"
     },
     "alert": {
       "pageTitle": "Urgent message",
@@ -5039,7 +5044,9 @@
       "sendTitle": "Send",
       "send": "Open the Hub menu, tap “SOS” at the top and confirm.",
       "thenTitle": "What happens",
-      "then": "Your contacts get a message right away, with your location if your device shares it."
+      "then": "Your contacts get a message right away, with your location if your device shares it.",
+      "endTitle": "End it",
+      "end": "Once you are safe, tap “I am okay”. The SOS ends when someone has spoken with you."
     },
     "practice": {
       "button": "Practice SOS",
@@ -5055,6 +5062,48 @@
       "locationHint": "With a real SOS, your device may ask for your location. Allow it, so your contacts can find you.",
       "again": "Practice again",
       "finish": "Done"
+    },
+    "status": {
+      "failed": "That did not work. Please try again.",
+      "loadFailed": "Could not load what has happened since.",
+      "openMine": "View your open SOS",
+      "someone": "Someone",
+      "outcome": "How it ended",
+      "good": "All good",
+      "sent": "SOS sent",
+      "now": "What is happening",
+      "since": "since {{time}}",
+      "answer": "Please answer the phone.",
+      "youOk": "You said: I am okay",
+      "talkOpen": "Still open: the conversation",
+      "endsWhen": "The SOS ends as soon as someone has spoken with you.",
+      "iAmOk": "I am okay",
+      "iAmOkHint": "Someone will then speak with you briefly. Only that ends the SOS.",
+      "speakTitle": "Please speak with each other",
+      "who": "Who is getting in touch?",
+      "nobody": "Nobody yet.",
+      "takeHint": "The others who were alerted will see your name.",
+      "call": "Calling is best. A text message can be written by someone else.",
+      "goodHint": "Ends the SOS. Everyone learns that you two spoke, and the location is deleted.",
+      "help": "Still needs help",
+      "helpHint": "The SOS stays open. Everyone is notified again.",
+      "endedMine": "Your SOS has ended",
+      "locationGone": "Deleted with the all clear.",
+      "spokeBy": "{{contact}} spoke with {{name}}",
+      "spokeYou": "{{contact}} spoke with you",
+      "spokeMe": "You spoke with {{name}}",
+      "contactYou": "{{contact}} is getting in touch with you",
+      "speakBody": "The SOS stays open until someone has spoken with {{name}}.",
+      "youTake": "You are getting in touch with {{name}}",
+      "theyTake": "{{contact}} is getting in touch with {{name}}",
+      "take": "I will get in touch with {{name}}",
+      "spoke": "I have spoken with {{name}}",
+      "howIs": "How is {{name}}?",
+      "onlyIf": "Only confirm this if you have really spoken with {{name}}.",
+      "clear": "All clear for {{name}}",
+      "saysOk": "{{name}} says: I am okay",
+      "alerted_one": "{{count}} person alerted",
+      "alerted_other": "{{count}} people alerted"
     }
   },
   "home": {
@@ -7735,6 +7784,7 @@
       "avatarTitle": "Avatar & profile picture",
       "vibeTitle": "Your vibe & what you’re here for",
       "descriptions": {
+        "sos": "Who gets a message when you send an SOS.",
         "dating": "Choose who you want to meet. Your optional intimate details are shown only to opted-in adults.",
         "body": "Your build, height, weight and clothing sizes. Build, height and weight are private unless you show them on your profile. Sizes are never shown there; the shop uses them to filter listings."
       }
@@ -13104,5 +13154,80 @@
     "clearPreference": "Clear alert preference",
     "savePreference": "Save alert preference",
     "history": "Reading history"
+  },
+  "orgList": {
+    "title": "Organizations",
+    "lede": "Find queer organizations to turn to, learn from, or get involved with.",
+    "introLabel": "Organizations to get to know",
+    "tab": {
+      "all": "Overview",
+      "support": "Support",
+      "advocacy": "Advocacy",
+      "publisher": "News outlets",
+      "seller": "Shops",
+      "organizer": "Organisers",
+      "community": "Community",
+      "venue": "Venues"
+    },
+    "seeAll": "All: {{name}}",
+    "search": "Search organizations",
+    "searchPlaceholder": "Search organizations by name",
+    "allCountries": "All countries",
+    "filterKind": "Filter by kind",
+    "noMatch": "No organizations match “{{q}}”.",
+    "noMatchIn": "No organizations match “{{q}}” ({{country}}).",
+    "noneIn": "No organizations yet: {{country}}",
+    "none": "No organizations yet.",
+    "showAllCountries": "Show all countries",
+    "clearSearch": "Clear search",
+    "role": {
+      "hotel": "Accommodation",
+      "brand": "Brand",
+      "affiliate_partner": "Partner"
+    },
+    "dissolved": "Dissolved {{year}}"
+  },
+  "savedTab": {
+    "loadFailed": "Failed to load saved items. Please try again.",
+    "loading": "Loading your saved items…",
+    "count": "Saved items: {{n}}",
+    "type": {
+      "venue": "Venue",
+      "event": "Event",
+      "marketplace": "Product",
+      "news": "News"
+    },
+    "subscribe": "Subscribe to events calendar",
+    "subscribeText": "Subscribe to your saved events in any calendar application that supports iCal feeds.",
+    "url": "Calendar subscription URL:",
+    "inApp": "Subscribe in calendar app",
+    "inAppText": "Copy the URL above and add it as a new calendar subscription in your preferred calendar app.",
+    "stepsGoogle": "Settings → Add calendar → From URL",
+    "stepsApple": "File → New Calendar Subscription",
+    "stepsOutlook": "Add calendar → Subscribe from web",
+    "copyUrl": "Copy subscription URL",
+    "file": "Download calendar file",
+    "fileText": "Download a one-time .ics file that you can import into any calendar application.",
+    "fileNote": "Downloaded files do not update when you save new events. Use the subscription URL for automatic updates.",
+    "downloadIcs": "Download .ics file",
+    "emptyTitle": "Nothing saved yet",
+    "emptyText": "Heart the things you love and find them here.",
+    "browseVenues": "Browse venues",
+    "shareTitle": "My marketplace favorites",
+    "linkCopiedText": "Share link copied to clipboard.",
+    "shareList": "Share list",
+    "cal": {
+      "signIn": "Sign in first",
+      "signInText": "Please sign in to get your calendar feed.",
+      "urlFailed": "Failed to generate calendar feed URL.",
+      "copied": "Calendar URL copied",
+      "copiedText": "You can now paste this URL into your calendar application to subscribe to your favorite events.",
+      "copyFailed": "Copy failed",
+      "copyFailedText": "Please manually copy the URL from the dialog.",
+      "downloaded": "Calendar downloaded",
+      "downloadedText": "Your favorite events calendar has been downloaded as an .ics file.",
+      "downloadFailed": "Download failed",
+      "downloadFailedText": "Failed to download the calendar file."
+    }
   }
 }

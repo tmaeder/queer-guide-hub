@@ -18,6 +18,16 @@ With SOS, a member alerts their friends on Queer Guide and, where possible, shar
 
 The next SOS is possible after 5 minutes. The server enforces this. With **Practice SOS** above the list of SOS contacts, members can try the steps. It sends nothing and does not start the 5 minutes.
 
+## How an SOS ends
+
+1. Once the person is safe, they tap **I am okay** on the page of their SOS. Everyone alerted is told and asked to speak with them. The SOS stays open.
+2. Whoever takes care of it taps **I will get in touch**. The others then see that person's name.
+3. After the conversation they tap **I have spoken** and choose **All good** or **Still needs help**.
+4. With **All good**, the SOS has ended, everyone gets the all clear, and the location is deleted. With **Still needs help**, the SOS stays open and the others are notified again.
+5. If nobody confirms a conversation for about 15 minutes, everyone is reminded once.
+
+The person who sent the SOS cannot end it alone, so nobody can force them to. The app cannot check whether a conversation really took place. After 7 days, answers are no longer possible.
+
 ## Who receives an SOS
 
 Members set this in the profile menu under **SOS contacts**, where every friend has a switch. The same list is in Hub → Friends → SOS contacts and in Settings → Sign-in & security. The confirmation before sending says who is alerted.
@@ -37,7 +47,9 @@ Members set this in the profile menu under **SOS contacts**, where every friend 
 
 | Information | Who sees it | For how long |
 | --- | --- | --- |
-| Location | sender and recipients, while they are friends | scheduled hourly deletion after 7 days; monitor delays |
+| Location | sender and recipients, while they are friends | until the all clear, otherwise scheduled hourly deletion after 7 days; monitor delays |
+| Everyone who was alerted | the sender only | stays |
+| Who is getting in touch and who confirmed the conversation | sender and recipients | stays |
 | That an SOS was sent, when and by whom | sender and recipients | stays |
 | Push notification on the lock screen | anyone who sees the phone | only “Urgent message”, without name or location |
 
@@ -62,10 +74,13 @@ Go through these points together:
 5. Are push notifications turned on for their device? On an iPhone, the web app has to be added to the home screen first.
 
 **“I cannot see a location”**
-Either it was not shared, or it was deleted after 7 days. The page says which. A deleted location cannot be restored in the app.
+Either it was not shared, or it was deleted with the all clear or after 7 days. The page says which. A deleted location cannot be restored in the app.
 
 **“This SOS is not available to you”**
 The SOS was not sent to this account, or the friendship has ended. Do not say which one it is: that concerns only the sender.
+
+**“I want to take back my SOS”**
+An SOS that was sent cannot be deleted. The person taps **I am okay** and then speaks briefly with one of the people alerted, who confirms the conversation and thereby ends the SOS. They find their SOS in the inbox.
 
 **“Someone is misusing SOS”**
 Advise them to block the person. After that, no SOS from them arrives. If that is not enough, check the account under **System → Trust & safety** (`/admin/trust`, admins only).
@@ -80,7 +95,9 @@ They have to ask the person to switch them off. Alternatively, they can end the 
 - Do not pause it. `/sos` promises members that locations are deleted after 7 days.
 - If it shows “Paused” or “Needs attention”, fix it the same day. Otherwise locations are kept longer than promised.
 
-**Push notifications.** The server tries to send them up to three times. Once an SOS is more than an hour old, no push notification is sent. The inbox alert is not affected.
+**Reminder after 15 minutes.** The automation **Sends reminders to members** (search for “sos”) runs every 5 minutes and reminds people at most once per SOS. `/sos` promises this too: do not pause it.
+
+**Push notifications.** The server tries to send them up to three times. Once an SOS is more than an hour old, no push notification is sent for it. The sender never gets a push about it, only the inbox entry: their phone may be in someone else's hands. The inbox alert is not affected.
 
 ## Known gaps
 

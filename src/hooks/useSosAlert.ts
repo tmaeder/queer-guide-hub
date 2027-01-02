@@ -20,8 +20,10 @@ export interface SosAlert {
 /**
  * One SOS. Null when it does not exist or was not sent to this member: the
  * database does not say which. Opening it marks the inbox alert as read.
+ *
+ * `latest` is the time of its latest news: those are read as well once shown.
  */
-export function useSosAlert(alertId: string | undefined) {
+export function useSosAlert(alertId: string | undefined, latest?: string | null) {
   const { user } = useAuth();
   const markRead = useMarkAlertRead();
   const query = useQuery({
@@ -58,7 +60,7 @@ export function useSosAlert(alertId: string | undefined) {
       .then(({ data }) =>
         data?.forEach((n) => mutate({ id: `notif_${n.id}`, unread: true } as InboxItem)),
       );
-  }, [loadedId, userId, mutate]);
+  }, [loadedId, userId, mutate, latest]);
 
   return query;
 }
