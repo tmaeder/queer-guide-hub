@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Star, Clock, Radio, MapPin, TrendingUp, Users, Heart } from '@/components/icons';
 import { TransitIcon } from '@/components/transit/TransitIcon';
 import type { TransitIconName } from '@/components/transit/transitIconPaths';
@@ -47,11 +48,12 @@ function MarkerGlyph({ icon, size = 20 }: { icon: TransitIconName; size?: number
 
 /** Small signal pills shared across variants. */
 function Signals({ point, compact }: { point: MapStation; compact?: boolean }) {
+  const { t } = useTranslation();
   const price = priceLabel(point.priceRange);
   const dist = point.distanceKm != null ? formatDistance(point.distanceKm * 1000) : null;
   const countdown = point.type === 'events' && !point.live ? timeUntil(point.startDate) : null;
-  // "Trending" = editorially featured AND high trust. Honest proxy until a
-  // real engagement/check-in signal exists; otherwise just "Featured".
+  // t('map.card.trending', 'Trending') = editorially featured AND high trust. Honest proxy until a
+  // real engagement/check-in signal exists; otherwise just t('common.featured', 'Featured').
   const trending = point.featured && (point.trustScore ?? 0) >= 80;
 
   // Compact (rail): one fixed, non-wrapping line so every card is the same
@@ -62,12 +64,12 @@ function Signals({ point, compact }: { point: MapStation; compact?: boolean }) {
       point.type === 'venues' && point.openNow === true ? (
         <Badge variant="soft" className="gap-1">
           <Clock className="h-3 w-3" aria-hidden />
-          Open now
+          {t('map.quick.openNow', 'Open now')}
         </Badge>
       ) : point.type === 'events' && point.live ? (
         <Badge variant="soft" className="gap-1">
           <Radio className="h-3 w-3" aria-hidden />
-          On now
+          {t('events.timing.ongoing', 'On now')}
         </Badge>
       ) : countdown ? (
         <Badge variant="soft" className="gap-1">
@@ -77,17 +79,17 @@ function Signals({ point, compact }: { point: MapStation; compact?: boolean }) {
       ) : trending ? (
         <Badge variant="soft" className="gap-1">
           <TrendingUp className="h-3 w-3" aria-hidden />
-          Trending
+          {t('map.card.trending', 'Trending')}
         </Badge>
       ) : point.featured ? (
         <Badge variant="soft" className="gap-1">
           <Star className="h-3 w-3" aria-hidden />
-          Featured
+          {t('common.featured', 'Featured')}
         </Badge>
       ) : point.favorited ? (
         <Badge variant="soft" className="gap-1">
           <Heart className="h-3 w-3 fill-current" aria-hidden />
-          Saved
+          {t('common.saved', 'Saved')}
         </Badge>
       ) : null;
     const secondary = dist ? (
@@ -112,32 +114,32 @@ function Signals({ point, compact }: { point: MapStation; compact?: boolean }) {
       {point.favorited && (
         <Badge variant="soft" className="gap-1">
           <Heart className="h-3 w-3 fill-current" aria-hidden />
-          Saved
+          {t('common.saved', 'Saved')}
         </Badge>
       )}
       {trending ? (
         <Badge variant="soft" className="gap-1">
           <TrendingUp className="h-3 w-3" aria-hidden />
-          Trending
+          {t('map.card.trending', 'Trending')}
         </Badge>
       ) : (
         point.featured && (
           <Badge variant="soft" className="gap-1">
             <Star className="h-3 w-3" aria-hidden />
-            Featured
+            {t('common.featured', 'Featured')}
           </Badge>
         )
       )}
       {point.type === 'venues' && point.openNow === true && (
         <Badge variant="soft" className="gap-1">
           <Clock className="h-3 w-3" aria-hidden />
-          Open now
+          {t('map.quick.openNow', 'Open now')}
         </Badge>
       )}
       {point.type === 'events' && point.live && (
         <Badge variant="soft" className="gap-1">
           <Radio className="h-3 w-3" aria-hidden />
-          On now
+          {t('events.timing.ongoing', 'On now')}
         </Badge>
       )}
       {countdown && (
@@ -149,7 +151,7 @@ function Signals({ point, compact }: { point: MapStation; compact?: boolean }) {
       {point.type === 'events' && (point.attendeeCount ?? 0) > 0 && (
         <Badge variant="outline" className="gap-1">
           <Users className="h-3 w-3" aria-hidden />
-          {point.attendeeCount} going
+          {t('map.card.going', 'Going: {{n}}', { n: point.attendeeCount })}
         </Badge>
       )}
       {price && <Badge variant="outline">{price}</Badge>}
@@ -175,13 +177,16 @@ export function MapEntityCard({
   onShare,
   className,
 }: MapEntityCardProps) {
+  const { t } = useTranslation();
   const icon = iconForMarker(point.type, point.category);
   const fallbackTheme = FALLBACK_THEME[point.type] ?? 'default';
   // "other" is a non-informative catch-all category — drop it from the label.
   const cat = point.category && point.category.toLowerCase() !== 'other' ? point.category : '';
   const metaLine =
     point.type === 'venues'
-      ? [categoryLabel(cat), point.city].filter(Boolean).join(' · ')
+      ? [cat && t(`venueCategories.${cat}`, { defaultValue: categoryLabel(cat) }), point.city]
+          .filter(Boolean)
+          .join(' · ')
       : point.type === 'events'
         ? [point.subtitle, point.venueName || point.city].filter(Boolean).join(' · ')
         : point.subtitle;
@@ -306,7 +311,7 @@ export function MapEntityCard({
               onClick={() => onNavigate(point.linkTo!)}
               className="inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-element bg-foreground px-4 text-13 font-bold text-background hover:opacity-90"
             >
-              View details
+              {t('map.popup.viewDetails', 'View details')}
             </button>
           )}
           {/* Every pin, detail page or not, can be walked to. */}
@@ -314,21 +319,21 @@ export function MapEntityCard({
             href={`https://www.google.com/maps/dir/?api=1&destination=${point.lat},${point.lng}`}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Directions"
-            title="Directions"
+            aria-label={t('pages.venueDetail.directions', 'Directions')}
+            title={t('pages.venueDetail.directions', 'Directions')}
             className={`no-underline inline-flex h-11 items-center justify-center gap-1.5 rounded-element bg-muted text-13 font-bold text-foreground hover:bg-foreground hover:text-background ${
               point.linkTo && onNavigate ? 'w-11 shrink-0' : 'flex-1 px-4'
             }`}
           >
             <TransitIcon name="locate" size={18} aria-hidden />
-            {!(point.linkTo && onNavigate) && 'Directions'}
+            {!(point.linkTo && onNavigate) && t('pages.venueDetail.directions', 'Directions')}
           </a>
           {point.linkTo && onShare && (
             <button
               type="button"
               onClick={() => onShare(point)}
-              aria-label="Share"
-              title="Share"
+              aria-label={t('common.share', 'Share')}
+              title={t('common.share', 'Share')}
               className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-element bg-muted text-foreground hover:bg-foreground hover:text-background"
             >
               <TransitIcon name="share" size={18} aria-hidden />

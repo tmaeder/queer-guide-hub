@@ -78,7 +78,7 @@ const VALID_VIEWS = new Set(['grid', 'map']);
 
 const Venues = () => {
   const { tweens } = useMotionTokens();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useLocalizedNavigate();
   const { user } = useAuth();
 
@@ -430,15 +430,23 @@ const Venues = () => {
                 if (typeof currentFilters.city === 'string' && currentFilters.city)
                   parts.push(currentFilters.city);
                 if (typeof currentFilters.category === 'string' && currentFilters.category)
-                  parts.push(currentFilters.category.replace(/[_-]/g, ' '));
+                  parts.push(
+                    t(`venueCategories.${currentFilters.category}`, {
+                      defaultValue: currentFilters.category.replace(/[_-]/g, ' '),
+                    }),
+                  );
                 return (
                   <p className="text-sm font-medium text-muted-foreground" aria-live="polite">
-                    {shown.toLocaleString()} venue{shown !== 1 ? 's' : ''}
+                    {!hasActiveFilters && datasetTotal !== null && datasetTotal > shown
+                      ? t('venues.resultCountOf', 'Venues: {{n}} of {{total}}', {
+                          n: shown.toLocaleString(i18n?.language),
+                          total: datasetTotal.toLocaleString(i18n?.language),
+                        })
+                      : t('venues.resultCount', 'Venues: {{n}}', {
+                          n: shown.toLocaleString(i18n?.language),
+                        })}
                     {parts.length > 0 && (
                       <span className="ml-1 text-xs">· {parts.join(' · ')}</span>
-                    )}
-                    {!hasActiveFilters && datasetTotal !== null && datasetTotal > shown && (
-                      <span className="ml-1 text-xs">of {datasetTotal.toLocaleString()}</span>
                     )}
                   </p>
                 );
