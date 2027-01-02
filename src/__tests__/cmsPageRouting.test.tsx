@@ -39,10 +39,6 @@ vi.mock('@/components/security/AdminRouteGuard', () => ({
   AdminRouteGuard: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
-vi.mock('@/components/motion', () => ({
-  MotionPage: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-}));
-
 // Mirror the real Page.tsx param read so the test catches not just "a CMS page
 // rendered" but "the right slug reached it".
 vi.mock('@/pages/Page', async () => {

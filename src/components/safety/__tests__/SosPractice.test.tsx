@@ -13,6 +13,7 @@ const h = vi.hoisted(() => ({
   friends: ['alex', 'sam'],
   off: [] as string[],
 }));
+vi.mock('@/hooks/useSosStatus', () => ({ useOpenSos: () => null }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: h.rpc } }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'me' } }) }));
 vi.mock('@/hooks/useProfile', () => ({

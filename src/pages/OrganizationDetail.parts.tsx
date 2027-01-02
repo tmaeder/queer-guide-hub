@@ -7,7 +7,6 @@ import { NestedEntityCard } from '@/components/transit/NestedEntityCard';
 import { MapInset } from '@/components/transit/MapInset';
 import { PhotoInset } from '@/components/transit/PhotoInset';
 import { EntitySocialLinks } from '@/components/entity/EntitySocialLinks';
-import { orgRoleLabel } from '@/lib/entityKindLabels';
 import { ShareMenu } from '@/components/share/ShareMenu';
 import { ReportButton } from '@/components/moderation/ReportButton';
 import { AdminEditButton } from '@/components/admin/AdminEditButton';
@@ -23,7 +22,6 @@ import {
   useOrganizationArticles,
   useOrganizationDescriptionI18n,
   type Organization,
-  type OrgRole,
 } from '@/hooks/useOrganization';
 import { MachineTranslatedText } from '@/components/content/MachineTranslatedText';
 import { contentLocaleKey } from '@/lib/localizeContent';
@@ -253,11 +251,6 @@ export function OrgServiceSummary({ org }: { org: Organization }) {
       )}
     </ul>
   );
-}
-
-/** Kept as the org-page name for the shared label map in `EntityKindChips`. */
-export function roleLabel(role: OrgRole, t: TFunction): string {
-  return orgRoleLabel(role, t);
 }
 
 /** Cover photo — what the old hero carried that is not the masthead. Rendered

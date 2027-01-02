@@ -56,9 +56,9 @@ export function TripSuggestions({ tripId, places }: Props) {
   const [addingId, setAddingId] = useState<string | null>(null);
 
   const filters: Array<{ key: 'all' | 'venue' | 'event'; label: string }> = [
-    { key: 'all', label: 'All' },
-    { key: 'venue', label: 'Places' },
-    { key: 'event', label: 'Events' },
+    { key: 'all', label: t('search.all', 'All') },
+    { key: 'venue', label: t('knowledge.sections.places.label', 'Places') },
+    { key: 'event', label: t('pages.events.title', 'Events') },
   ];
 
   const cityIds = useMemo(() => {
@@ -135,15 +135,23 @@ export function TripSuggestions({ tripId, places }: Props) {
 
   const handleAdd = async (item: SuggestionItem) => {
     if (!item.geo) {
-      toast({ title: 'Could not add', description: 'Missing place data.', variant: 'destructive' });
+      toast({
+        title: t('trips.suggestions.cannotAdd', 'Could not add'),
+        description: t('trips.suggestions.missingData', 'Missing place data.'),
+        variant: 'destructive',
+      });
       return;
     }
     setAddingId(item.id);
     try {
       await addPlacesBulk.mutateAsync({ tripId, rows: [tripPlaceRowFromGeo(item.geo)] });
-      toast({ title: 'Added to trip' });
+      toast({ title: t('trips.bookingAssistant.addedToast', 'Added to trip') });
     } catch (err) {
-      toast({ title: 'Failed to add', description: String(err), variant: 'destructive' });
+      toast({
+        title: t('trips.bookingAssistant.addFailedToast', 'Failed to add'),
+        description: String(err),
+        variant: 'destructive',
+      });
     } finally {
       setAddingId(null);
     }
@@ -153,7 +161,9 @@ export function TripSuggestions({ tripId, places }: Props) {
     return (
       <Card>
         <CardContent>
-          <p className="text-sm text-muted-foreground text-center">Add cities to see suggestions</p>
+          <p className="text-sm text-muted-foreground text-center">
+            {t('trips.suggestions.addCities', 'Add cities to see suggestions')}
+          </p>
         </CardContent>
       </Card>
     );
@@ -214,7 +224,9 @@ export function TripSuggestions({ tripId, places }: Props) {
           return (
             <div key={cityId} className="mb-4">
               <span className="text-xs text-muted-foreground font-semibold mb-1 block">
-                Suggested for {city?.name || 'Unknown City'}
+                {t('trips.suggestions.forCity', 'Suggested for {{city}}', {
+                  city: city?.name || t('trips.suggestions.unknownCity', 'Unknown city'),
+                })}
               </span>
 
               {cityItems.map((item) => {
@@ -247,7 +259,7 @@ export function TripSuggestions({ tripId, places }: Props) {
                       ) : (
                         <Plus size={12} />
                       )}
-                      Add
+                      {t('trips.itinerary.add', 'Add')}
                     </Button>
                   </div>
                 );
@@ -258,7 +270,7 @@ export function TripSuggestions({ tripId, places }: Props) {
 
       {!isLoading && filtered.length === 0 && (
         <p className="text-sm text-muted-foreground text-center py-4">
-          No suggestions right now. Try another filter.
+          {t('trips.suggestions.none', 'No suggestions right now. Try another filter.')}
         </p>
       )}
     </div>

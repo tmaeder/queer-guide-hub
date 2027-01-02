@@ -2,6 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import '@/i18n';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
@@ -82,7 +83,7 @@ describe('Organizations directory', () => {
           opts.tags?.join(',') === 'fisting,piss-play',
       ),
     ).toBe(true);
-    expect(screen.queryByRole('button', { name: 'All support →' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'All: Support →' })).toBeNull();
   });
   it('opens on an overview of what the lede promises, not on venues', () => {
     // As a flat list, "All" returned 100 venue identities on prod and nothing else.
@@ -108,7 +109,7 @@ describe('Organizations directory', () => {
 
   it('opens a full kind from its overview section', () => {
     renderAt();
-    fireEvent.click(screen.getByRole('button', { name: 'All support →' }));
+    fireEvent.click(screen.getByRole('button', { name: 'All: Support →' }));
     expect(screen.getByRole('button', { name: 'Support' })).toHaveAttribute('aria-pressed', 'true');
   });
 

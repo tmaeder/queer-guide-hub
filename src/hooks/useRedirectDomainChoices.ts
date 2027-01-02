@@ -37,6 +37,7 @@ export function useRedirectDomainChoices(
   return {
     query,
     selected,
+    hasOverride: !!override && override.userId === userId,
     hostname,
     domainId: selected || null,
     valid,

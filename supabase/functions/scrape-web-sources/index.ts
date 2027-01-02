@@ -1237,6 +1237,21 @@ function dedupeItems(items: ExtractedItem[]): ExtractedItem[] {
 
 // ─── Process a Single Source ────────────────────────────────────────────────
 
+// This job covers fetch and staging. Independent drains own validation and publication.
+export function scrapeJobOutcome(staged: number, skipped: number, failed: number) {
+  const successful = staged + skipped > 0 && failed === 0
+  return {
+    status: successful ? 'completed' : 'failed',
+    pipeline_stage: successful ? (staged ? 'staged' : 'completed') : 'failed',
+    items_fetched: staged,
+    items_deduplicated: skipped,
+    failed_records: failed,
+    completed_at: new Date().toISOString(),
+    phase: 'cleanup',
+    progress_percentage: 100,
+  }
+}
+
 export async function processSource(
   supabase: ReturnType<typeof getServiceClient>,
   source: ScrapeSource,
@@ -1266,6 +1281,8 @@ export async function processSource(
   }
 
   const startTime = Date.now()
+  let jobId: string | undefined
+  let runId: string | undefined
   let allItems: ExtractedItem[] = []
   let pagesCrawled = 0
 
@@ -1338,6 +1355,7 @@ export async function processSource(
     console.log(`[${source.slug}] Extracted ${itemsFound} items from ${pagesCrawled} pages`)
 
     if (itemsFound === 0) {
+      if (dryRun) return { source_slug: source.slug, items_found: 0, items_staged: 0, pages_crawled: pagesCrawled, error: 'No items extracted' }
       // Still update last_run_at so this source isn't re-dispatched every cycle
       await supabase.from('scrape_sources').update({
         last_run_at: new Date().toISOString(),
@@ -1390,7 +1408,8 @@ export async function processSource(
     }
 
     // ── Create scrape_run ────────────────────────────────────
-    const { data: run } = await supabase
+    jobId = job.id
+    const { data: run, error: runError } = await supabase
       .from('scrape_runs')
       .insert({
         source_id: source.id,
@@ -1403,6 +1422,9 @@ export async function processSource(
       })
       .select('id')
       .single()
+
+    if (runError || !run) throw new Error(runError?.message || 'Failed to create scrape run')
+    runId = run.id
 
     // ── Stage items into ingestion_staging ────────────────────
     const rejected: Record<string, number> = {}
@@ -1440,17 +1462,23 @@ export async function processSource(
     }
 
     // ── Update scrape_run ────────────────────────────────────
-    const successful = itemsStaged + itemsSkipped > 0 && itemsFailed === 0
+    const outcome = scrapeJobOutcome(itemsStaged, itemsSkipped, itemsFailed)
+    const successful = outcome.status === 'completed'
     const stagingError = itemsFailed > 0 ? `${itemsFailed} staging writes failed` : 'No items staged'
-    const duration = Date.now() - startTime
-    if (run) {
-      await supabase.from('scrape_runs').update({
-        status: successful ? 'completed' : 'failed',
-        items_staged: itemsStaged,
-        completed_at: new Date().toISOString(),
-        duration_ms: duration,
-      }).eq('id', run.id)
-    }
+    const { error: finishError } = await supabase.from('scrape_runs').update({
+      status: outcome.status,
+      items_staged: itemsStaged,
+      items_duplicate: itemsSkipped,
+      items_error: itemsFailed,
+      error_message: successful ? null : stagingError,
+      completed_at: outcome.completed_at,
+      duration_ms: Date.now() - startTime,
+    }).eq('id', run.id)
+    if (finishError) throw new Error(finishError.message)
+    runId = undefined
+    const { error: jobFinishError } = await supabase.from('import_jobs_enhanced').update(outcome).eq('id', job.id)
+    if (jobFinishError) throw new Error(jobFinishError.message)
+    jobId = undefined
 
     // ── Update scrape_source ─────────────────────────────────
     await supabase.from('scrape_sources').update({
@@ -1461,13 +1489,6 @@ export async function processSource(
       total_items_fetched: (source.total_items_fetched || 0) + itemsStaged,
       consecutive_failures: successful ? 0 : (source.consecutive_failures || 0) + 1,
     }).eq('id', source.id)
-
-    // ── Update import job ────────────────────────────────────
-    await supabase.from('import_jobs_enhanced').update({
-      items_fetched: itemsStaged,
-      pipeline_stage: itemsStaged > 0 ? 'ai_validation' : 'completed',
-      status: itemsStaged > 0 ? 'processing' : 'completed',
-    }).eq('id', job.id)
 
     // The canonical pg_cron drains validate, deduplicate and review these rows.
     // Starting the venue DAG here refetched unrelated sources and stranded products.
@@ -1482,6 +1503,11 @@ export async function processSource(
     }
   } catch (err) {
     const errorMsg = (err as Error).message
+
+    if (dryRun) return { source_slug: source.slug, items_found: 0, items_staged: 0, pages_crawled: pagesCrawled, error: errorMsg }
+    const failure = { status: 'failed', completed_at: new Date().toISOString() }
+    if (runId) await supabase.from('scrape_runs').update({ ...failure, error_message: errorMsg }).eq('id', runId)
+    if (jobId) await supabase.from('import_jobs_enhanced').update({ ...failure, pipeline_stage: 'failed' }).eq('id', jobId)
 
     // Update source with failure
     await supabase.from('scrape_sources').update({

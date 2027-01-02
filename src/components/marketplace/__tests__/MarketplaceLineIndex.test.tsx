@@ -6,10 +6,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 
 const departmentCounts = vi.fn();
+let loadingPhotos = false;
 
 vi.mock('@/hooks/useMarketplaceQueries', () => ({
   useMarketplaceDepartmentCounts: () => departmentCounts(),
-  useDepartmentPhotos: () => ({ data: {}, loading: false }),
+  useDepartmentPhotos: () => ({ data: {}, loading: loadingPhotos }),
 }));
 vi.mock('@/hooks/useAdultContent', () => ({
   useAdultAcknowledgement: () => ({ acknowledged: false }),
@@ -24,6 +25,7 @@ import { MarketplaceLineIndex } from '../MarketplaceLineIndex';
 
 beforeEach(() => {
   departmentCounts.mockReset();
+  loadingPhotos = false;
 });
 
 describe('MarketplaceLineIndex', () => {
@@ -40,6 +42,13 @@ describe('MarketplaceLineIndex', () => {
       data: [{ slug: 'apparel', count: 42 }],
       loading: false,
     });
+    loadingPhotos = true;
+    rerender(<MarketplaceLineIndex />);
+    expect(screen.getByRole('region', { name: 'Departments' })).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
+    loadingPhotos = false;
     rerender(<MarketplaceLineIndex />);
 
     expect(screen.getByRole('region', { name: 'Departments' })).toHaveAttribute(

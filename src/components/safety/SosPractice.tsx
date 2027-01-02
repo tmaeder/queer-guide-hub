@@ -123,6 +123,12 @@ function PracticeSteps({ confirmText, onClose }: { confirmText: string; onClose:
               'With a real SOS, your device may ask for your location. Allow it, so your contacts can find you.',
             )}
           </p>
+          <p className="text-sm">
+            {t(
+              'sos.quick.end',
+              'Once you are safe, tap “I am okay”. The SOS ends when someone has spoken with you.',
+            )}
+          </p>
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setStep('tap')}>
               {t('sos.practice.again', 'Practice again')}

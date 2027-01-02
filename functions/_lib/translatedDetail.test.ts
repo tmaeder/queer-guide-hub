@@ -94,3 +94,31 @@ describe('translated city detail', () => {
     expect(detail?.translatedLocales).toEqual(['de']);
   });
 });
+
+describe('translated village detail', () => {
+  const village = {
+    name: 'Chueca',
+    slug: 'chueca',
+    description: 'In central Madrid.',
+    description_i18n: { de: 'Im Zentrum von Madrid.', fr: ' ' },
+    seo_indexable: true,
+  };
+
+  it('uses the translation for crawler copy, metadata and the destination URL', async () => {
+    stub({ queer_villages: [village] });
+    const detail = await resolveDetailRoute(ENV, '/villages/chueca', 'de');
+    expect(detail?.body).toContain('Im Zentrum von Madrid.');
+    expect(detail?.meta.description).toBe('Im Zentrum von Madrid.');
+    expect(detail?.translatedLocales).toEqual(['de']);
+    expect(detail?.jsonLd).toContain('https://queer.guide/de/villages/chueca');
+    expect(detail?.indexable).toBe(true);
+  });
+
+  it('retains noindex and falls back to English for empty translations', async () => {
+    stub({ queer_villages: [{ ...village, seo_indexable: false }] });
+    const detail = await resolveDetailRoute(ENV, '/villages/chueca', 'fr');
+    expect(detail?.body).toContain('In central Madrid.');
+    expect(detail?.translatedLocales).toEqual(['de']);
+    expect(detail?.indexable).toBe(false);
+  });
+});

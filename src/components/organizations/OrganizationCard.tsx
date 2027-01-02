@@ -1,23 +1,19 @@
+import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Image } from '@/components/ui/Image';
 import { StationBadge } from '@/components/ui/StationBadge';
 import { CardHoverEffect } from '@/components/effects/CardHoverEffect';
+import { orgRoleLabel } from '@/lib/entityKindLabels';
 import { orgGlyph } from '@/lib/cardGlyphs';
 import type { OrgListItem, OrgRole } from '@/hooks/useOrganization';
 import { useKinkCardTags } from '@/hooks/useKinkFilterTerms';
 import { TagChipRow } from '@/components/tags/TagChipRow';
 import { descriptionSummary } from '@/lib/descriptionText';
 
-const ORG_ROLE_LABEL: Partial<Record<OrgRole, string>> = {
-  support: 'Support organization',
-  advocacy: 'Advocacy group',
-  publisher: 'News outlet',
-  seller: 'Shop',
-  venue: 'Physical venue',
-  organizer: 'Organiser',
-  community: 'Community',
+/** Roles `orgRoleLabel` does not know: they never appear on a business detail page. */
+const CARD_ONLY_ROLES: Partial<Record<OrgRole, string>> = {
   hotel: 'Accommodation',
   brand: 'Brand',
   affiliate_partner: 'Partner',
@@ -36,12 +32,15 @@ function lifespanYear(value: string | null): string | null {
  * when there is a picture, then an eyebrow, the name and the blurb.
  */
 export function OrganizationCard({ org }: { org: OrgListItem }) {
+  const { t } = useTranslation();
   const blurb = org.editorial_hook || descriptionSummary(org.description);
   const dissolved = lifespanYear(org.dissolved_at);
   const glyph = orgGlyph(org.roles);
   const src = org.cover_image_url || org.logo_url;
   const isLogo = !org.cover_image_url && !!org.logo_url;
-  const roleLabels = org.roles.map((r) => ORG_ROLE_LABEL[r]).filter(Boolean) as string[];
+  const roleLabels = org.roles.map((r) =>
+    CARD_ONLY_ROLES[r] ? t(`orgList.role.${r}`, CARD_ONLY_ROLES[r] as string) : orgRoleLabel(r, t),
+  );
   const tags = useKinkCardTags(org.tags);
 
   return (
@@ -84,7 +83,9 @@ export function OrganizationCard({ org }: { org: OrgListItem }) {
               are deranked in search rather than presented as live. */}
           {dissolved && (
             <div>
-              <Badge variant="outline">Dissolved {dissolved}</Badge>
+              <Badge variant="outline">
+                {t('orgList.dissolved', 'Dissolved {{year}}', { year: dissolved })}
+              </Badge>
             </div>
           )}
         </div>

@@ -19381,36 +19381,57 @@ export type Database = {
       sos_alerts: {
         Row: {
           accuracy: number | null
+          contact_at: string | null
+          contact_id: string | null
           created_at: string
           id: string
           lat: number | null
           lng: number | null
           location_deleted_at: string | null
           message: string | null
+          ok_at: string | null
+          reminded_at: string | null
           resolved_at: string | null
           sender_id: string
+          spoke_at: string | null
+          spoke_by: string | null
+          spoke_ok: boolean | null
         }
         Insert: {
           accuracy?: number | null
+          contact_at?: string | null
+          contact_id?: string | null
           created_at?: string
           id?: string
           lat?: number | null
           lng?: number | null
           location_deleted_at?: string | null
           message?: string | null
+          ok_at?: string | null
+          reminded_at?: string | null
           resolved_at?: string | null
           sender_id: string
+          spoke_at?: string | null
+          spoke_by?: string | null
+          spoke_ok?: boolean | null
         }
         Update: {
           accuracy?: number | null
+          contact_at?: string | null
+          contact_id?: string | null
           created_at?: string
           id?: string
           lat?: number | null
           lng?: number | null
           location_deleted_at?: string | null
           message?: string | null
+          ok_at?: string | null
+          reminded_at?: string | null
           resolved_at?: string | null
           sender_id?: string
+          spoke_at?: string | null
+          spoke_by?: string | null
+          spoke_ok?: boolean | null
         }
         Relationships: []
       }
@@ -38146,6 +38167,13 @@ export type Database = {
         Returns: Json
       }
       sos_audience_set: { Args: { p_audience: string }; Returns: undefined }
+      sos_confirm_talk: {
+        Args: { p_alert: string; p_ok: boolean }
+        Returns: undefined
+      }
+      sos_report_ok: { Args: { p_alert: string }; Returns: undefined }
+      sos_status: { Args: { p_alert: string }; Returns: Json }
+      sos_take_contact: { Args: { p_alert: string }; Returns: undefined }
       sos_recipient_set: {
         Args: { p_contact: string; p_on: boolean }
         Returns: undefined

@@ -14,19 +14,26 @@ import {
 } from '@/components/ui/alert-dialog';
 import { SOS_ROUND, SOS_ROUND_ALARM } from '@/components/safety/sosRound';
 import { useSOS } from '@/hooks/useSOS';
+import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useSosAudience } from '@/hooks/useSosAudience';
+import { useOpenSos } from '@/hooks/useSosStatus';
 import { cn } from '@/lib/utils';
 
 /**
  * The round SOS button in the Hub menu's status row, two taps from any page. It
  * always asks before sending. Who it alerts is in its accessible name and in the
- * confirmation. Members without friends do not see it: nobody could be alerted.
+ * confirmation. After sending, it opens the page of that SOS, and leads back there
+ * during the wait. Members without friends do not see it: nobody could be alerted.
  */
 export function SosSendBar({ onNavigate }: { onNavigate: () => void }) {
   const { t } = useTranslation();
   const { friendIds, recipientIds, confirmText, hasLoaded, loaded, error, refetch } =
     useSosAudience();
   const { sendSOS, canSend, loading, cooldownSeconds } = useSOS(recipientIds);
+
+  const openId = useOpenSos();
+  const navigate = useLocalizedNavigate();
+  const openLabel = t('sos.status.openMine', 'View your open SOS');
 
   const title = t('sos.sendTitle', 'Send SOS');
   const short = t('sos.button', 'SOS');
@@ -65,6 +72,27 @@ export function SosSendBar({ onNavigate }: { onNavigate: () => void }) {
   }
 
   const wait = `${Math.floor(cooldownSeconds / 60)}:${String(cooldownSeconds % 60).padStart(2, '0')}`;
+  if (openId && cooldownSeconds > 0) {
+    return (
+      <LocalizedLink
+        to={`/sos/${openId}`}
+        onClick={onNavigate}
+        aria-label={`${openLabel}, ${wait}`}
+        title={openLabel}
+        className={cn(SOS_ROUND, SOS_ROUND_ALARM)}
+      >
+        {wait}
+      </LocalizedLink>
+    );
+  }
+
+  const sendAndOpen = async () => {
+    const id = await sendSOS();
+    if (!id) return;
+    onNavigate();
+    navigate(`/sos/${id}`);
+  };
+
   let detail = '';
   if (loading) detail = t('sos.sending');
   else if (cooldownSeconds > 0) detail = wait;
@@ -101,10 +129,19 @@ export function SosSendBar({ onNavigate }: { onNavigate: () => void }) {
             {t('sos.howItWorks', 'How SOS works')}
           </LocalizedLink>
         </p>
+        {openId && (
+          <LocalizedLink
+            to={`/sos/${openId}`}
+            onClick={onNavigate}
+            className="self-start text-sm font-bold underline"
+          >
+            {openLabel}
+          </LocalizedLink>
+        )}
         <AlertDialogFooter>
           <AlertDialogCancel>{t('common.cancel', 'Cancel')}</AlertDialogCancel>
           <AlertDialogAction
-            onClick={sendSOS}
+            onClick={() => void sendAndOpen()}
             className="bg-destructive text-destructive-foreground"
           >
             <Siren size={16} className="mr-1.5" />

@@ -295,6 +295,29 @@ it('retains the original reviewed event and organization location replay tests o
       { relation: 'events', digest: 'bd94004773612365d793b4e066fe0582', tgenabled: 'O' },
       { relation: 'organizations', digest: 'ac7673b75252afcf71939aeb06ce4f32', tgenabled: 'O' },
     ]);
+    await db.exec(`
+      alter table events add data_source text, add external_id text, add city text, add city_raw text,
+        add city_place_id bigint, add venue_name text, add description text, add organizer_id uuid, add status text;
+    `);
+    await db.exec(migration('20270101154915_guard_reviewed_event_pin_context'));
+    await db.exec(replay);
+    await db.exec(`
+      update review_queue set review_type='city_link_conflict',
+        details=details||jsonb_build_object('reviewed_event_context',
+          md5(jsonb_build_array(null,null,null,null,null,null,null,null,null)::text))
+        where entity_type='event';
+      set role service_role;
+      update events set latitude=35.000001,longitude=-100;
+    `);
+    const pin = 'select latitude::float8 as lat from events';
+    expect((await db.query(pin)).rows).toEqual([{ lat: null }]);
+    await db.exec("update events set description='Confirmed venue',latitude=35,longitude=-100");
+    expect((await db.query(pin)).rows).toEqual([{ lat: 35 }]);
+    await db.exec(
+      'update events set description=null,latitude=null,longitude=null;update events set latitude=36,longitude=-100',
+    );
+    expect((await db.query(pin)).rows).toEqual([{ lat: 36 }]);
+    await db.exec('reset role');
   });
 }, 60_000);
 
@@ -367,6 +390,30 @@ it('runs the exact opted-in distance postal context regression on synthetic reco
         )
       ).rows,
     ).toEqual([{ guard: true }]);
+    await db.exec('alter table venues add country text');
+    await db.exec(migration('20270102072325_keep_verified_embedded_us_zip'));
+    await db.exec(`
+      insert into venues(id,name,address,country,safety_gated,gated_location_private)
+      values(gen_random_uuid(),'Inn','123 Road, Town, AK 99712, USA','US',false,false);
+    `);
+    const context = async () =>
+      (
+        await db.query<{ key: string }>(
+          "select api_private.distance_postal_context('venue',id) as key from venues",
+        )
+      ).rows[0].key;
+    const before = await context();
+    expect(before).toBeTruthy();
+    await db.exec("update venues set postal_code='99712'");
+    expect(await context()).toBe(before);
+    await db.exec("update venues set postal_code='99713'");
+    expect(await context()).not.toBe(before);
+    await db.exec("update venues set postal_code='99712',country='CA'");
+    expect(await context()).not.toBe(before);
+    await db.exec("update venues set country='US',address='124 Road, Town, AK 99712, USA'");
+    expect(await context()).not.toBe(before);
+    await db.exec('update venues set safety_gated=true');
+    expect(await context()).toBeNull();
   });
 }, 60_000);
 

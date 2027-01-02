@@ -70,7 +70,13 @@ export function useVenueCategoryOptions(selected?: unknown): VenueCategoryOption
     value,
     label: t(`venueCategories.${value}`, { defaultValue: FALLBACK_LABELS[value] }),
   }));
-  return useClassificationOptions('venue_category', fallback, selected);
+  const options = useClassificationOptions('venue_category', fallback, selected);
+  // Managed options carry the English seed label. Translate it unless an admin renamed it.
+  return options.map((option) =>
+    option.label === FALLBACK_LABELS[option.value]
+      ? { ...option, label: t(`venueCategories.${option.value}`, { defaultValue: option.label }) }
+      : option,
+  );
 }
 
 /**

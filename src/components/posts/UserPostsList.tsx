@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { ReactNode } from 'react';
 import { PostCard } from './PostCard';
 import { CreatePostDialog } from './CreatePostDialog';
@@ -19,6 +20,7 @@ interface UserPostsListProps {
 
 export const UserPostsList = ({ userId, isOwnProfile, limit, heading }: UserPostsListProps) => {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const { posts, isLoading, likePost, unlikePost, deletePost, isLikingPost, isDeletingPost } =
     useCommunityPosts(userId);
   // On a profile, labels still blur media; a muted author's own page stays readable (as on Bluesky).
@@ -58,18 +60,23 @@ export const UserPostsList = ({ userId, isOwnProfile, limit, heading }: UserPost
         <CardContent>
           <Users size={48} style={{ margin: '0 auto 16px' }} className="text-muted-foreground" />
           <h6 className="text-base font-medium mb-2">
-            {isOwnProfile ? "You haven't posted anything yet" : 'No posts yet'}
+            {isOwnProfile
+              ? t('posts.list.emptyOwn', "You haven't posted anything yet")
+              : t('groups.page.noPosts', 'No posts yet')}
           </h6>
           <p className="text-muted-foreground mb-4">
             {isOwnProfile
-              ? 'Share your thoughts, experiences, or ask questions with the community.'
-              : "This user hasn't shared any posts yet."}
+              ? t(
+                  'posts.list.emptyOwnText',
+                  'Share your thoughts, experiences, or ask questions with the community.',
+                )
+              : t('posts.list.emptyOther', 'No posts here yet.')}
           </p>
           {isOwnProfile && user && (
             <CreatePostDialog>
               <Button>
                 <PenSquare size={16} className="mr-2" />
-                Create Your First Post
+                {t('posts.list.first', 'Create your first post')}
               </Button>
             </CreatePostDialog>
           )}
@@ -88,7 +95,7 @@ export const UserPostsList = ({ userId, isOwnProfile, limit, heading }: UserPost
             <CreatePostDialog>
               <Button variant="outline">
                 <PenSquare size={16} className="mr-2" />
-                What's on your mind?
+                {t('groups.post.onYourMind', "What's on your mind?")}
               </Button>
             </CreatePostDialog>
           </CardContent>

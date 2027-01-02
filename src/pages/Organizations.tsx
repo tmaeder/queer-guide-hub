@@ -1,3 +1,5 @@
+import { countryNameFromCode } from '@/lib/localizedCountryName';
+import { useTranslation } from 'react-i18next';
 import { packPhotoGrid } from '@/components/ui/photoGrid';
 import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { useMemo, useState } from 'react';
@@ -61,7 +63,7 @@ const OVERVIEW_SIZE = 8;
 
 /**
  * Roles that can be empty. Measured on prod: Community returned 0 rows and
- * Organisers 1, so a tab for each was a click into "No organizations yet."
+ * Organisers 1, so a tab for each was a click into t('orgList.none', 'No organizations yet.')
  * Each is probed with one row and its tab shows only when the probe finds one.
  */
 const PROBED = new Set(['organizer', 'community']);
@@ -87,6 +89,7 @@ function OverviewSection({
   onOpen: (id: string) => void;
   countryCode?: string;
 }) {
+  const { t } = useTranslation();
   const { data: orgs = [], isLoading } = useOrganizationsList({
     role: tab.role,
     countryCode,
@@ -99,14 +102,14 @@ function OverviewSection({
       <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id={`orgs-${tab.id}`} className="flex items-center gap-2 font-display text-headline">
           {Icon && <Icon size={22} aria-hidden="true" />}
-          {tab.label}
+          {t(`orgList.tab.${tab.id}`, tab.label)}
         </h2>
         <button
           type="button"
           onClick={() => onOpen(tab.id)}
           className="text-15 font-bold hover:underline"
         >
-          All {tab.label.toLowerCase()} →
+          {t('orgList.seeAll', 'All: {{name}}', { name: t(`orgList.tab.${tab.id}`, tab.label) })} →
         </button>
       </div>
       {isLoading ? (
@@ -123,6 +126,7 @@ function OverviewSection({
 }
 
 export default function Organizations() {
+  const { t, i18n } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get('role') || 'all';
   const [active, setActive] = useState(TABS.some((t) => t.id === tabParam) ? tabParam : 'all');
@@ -136,13 +140,23 @@ export default function Organizations() {
   const { data: countries = [] } = useOrganizationCountries();
   const region = useHomeRegion();
   const nearCode = region.countryCode?.toUpperCase() ?? '';
-  const countryName = countries.find((c) => c.code.toUpperCase() === country)?.name ?? country;
+  const locale = i18n?.language ?? 'en';
+  const countryOptions = countries
+    .map((c) => ({
+      code: c.code.toUpperCase(),
+      name: countryNameFromCode(c.code.toUpperCase(), locale) ?? c.name,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, locale));
+  const countryName =
+    countryNameFromCode(country, locale) ??
+    countries.find((c) => c.code.toUpperCase() === country)?.name ??
+    country;
 
   useMeta({
     ...HUB_META['/organizations'],
     canonicalPath: '/organizations',
   });
-  useBreadcrumbs([{ label: 'Organizations' }]);
+  useBreadcrumbs([{ label: t('orgList.title', 'Organizations') }]);
 
   // One-row probes for the roles that can be empty.
   const { data: organizerProbe = [] } = useOrganizationsList({
@@ -199,8 +213,8 @@ export default function Organizations() {
     (org) => !org.dissolved_at && org.slug && org.id !== supportLead?.id,
   );
   const introductions = [
-    { org: supportLead, label: 'Support' },
-    { org: advocacyLead, label: 'Advocacy' },
+    { org: supportLead, label: t('orgList.tab.support', 'Support') },
+    { org: advocacyLead, label: t('orgList.tab.advocacy', 'Advocacy') },
   ];
   const { data: orgs = [], isLoading } = useOrganizationsList({
     role,
@@ -246,15 +260,18 @@ export default function Organizations() {
       <header className="mb-4 grid min-w-0 grid-cols-1 items-end gap-4 md:grid-cols-2 md:gap-8">
         <div>
           <h1 className="font-display text-headline leading-tight md:text-display">
-            Organizations
+            {t('orgList.title', 'Organizations')}
           </h1>
           <p className="mt-1 max-w-reading text-pretty text-15 text-muted-foreground">
-            Find queer organizations to turn to, learn from, or get involved with.
+            {t(
+              'orgList.lede',
+              'Find queer organizations to turn to, learn from, or get involved with.',
+            )}
           </p>
         </div>
         {showOverview && (supportLead || advocacyLead) && (
           <ul
-            aria-label="Organizations to get to know"
+            aria-label={t('orgList.introLabel', 'Organizations to get to know')}
             className="divide-y divide-border border-y border-border"
           >
             {introductions.map(
@@ -306,7 +323,7 @@ export default function Organizations() {
       <div className="mb-2 flex flex-wrap gap-2">
         <label className="flex h-11 min-w-0 basis-full items-center gap-2 bg-card px-4 shadow-soft rounded-container sm:basis-0 sm:flex-1">
           <Search size={20} aria-hidden="true" className="shrink-0 text-muted-foreground" />
-          <span className="sr-only">Search organizations</span>
+          <span className="sr-only">{t('orgList.search', 'Search organizations')}</span>
           <input
             type="search"
             value={query}
@@ -314,24 +331,24 @@ export default function Organizations() {
               setQuery(e.target.value);
               updateParams({ q: e.target.value.trim() });
             }}
-            placeholder="Search organizations by name"
+            placeholder={t('orgList.searchPlaceholder', 'Search organizations by name')}
             className="h-full min-w-0 flex-1 bg-transparent text-base outline-none md:text-15"
           />
         </label>
         <label className="flex h-11 min-w-0 flex-1 items-center gap-2 bg-card px-4 shadow-soft rounded-container sm:max-w-56">
           <MapPin size={20} aria-hidden="true" className="shrink-0 text-muted-foreground" />
-          <span className="sr-only">Country</span>
+          <span className="sr-only">{t('map.entityType.country', 'Country')}</span>
           <select
             value={country}
             onChange={(e) => updateParams({ country: e.target.value })}
             className="h-full min-w-0 flex-1 bg-transparent text-base outline-none md:text-15"
           >
-            <option value="">All countries</option>
+            <option value="">{t('orgList.allCountries', 'All countries')}</option>
             {country && !countries.some((c) => c.code.toUpperCase() === country) && (
               <option value={country}>{country}</option>
             )}
-            {countries.map((c) => (
-              <option key={c.code} value={c.code.toUpperCase()}>
+            {countryOptions.map((c) => (
+              <option key={c.code} value={c.code}>
                 {c.name}
               </option>
             ))}
@@ -344,7 +361,7 @@ export default function Organizations() {
             onClick={() => updateParams({ country: nearCode })}
           >
             <MapPin size={16} aria-hidden="true" />
-            Near me
+            {t('search.nearMe', 'Near me')}
           </Button>
         )}
       </div>
@@ -352,7 +369,7 @@ export default function Organizations() {
       <div
         className="-mx-4 mb-6 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden"
         role="group"
-        aria-label="Filter by kind"
+        aria-label={t('orgList.filterKind', 'Filter by kind')}
       >
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -369,7 +386,7 @@ export default function Organizations() {
               }`}
             >
               {Icon && <Icon size={15} aria-hidden="true" />}
-              {tab.label}
+              {t(`orgList.tab.${tab.id}`, tab.label)}
             </button>
           );
         })}
@@ -385,14 +402,19 @@ export default function Organizations() {
         <div className="flex flex-col items-start gap-4">
           <p className="text-muted-foreground">
             {q
-              ? `No organizations match “${q}”${country ? ` in ${countryName}` : ''}.`
+              ? country
+                ? t('orgList.noMatchIn', 'No organizations match “{{q}}” ({{country}}).', {
+                    q,
+                    country: countryName,
+                  })
+                : t('orgList.noMatch', 'No organizations match “{{q}}”.', { q })
               : country
-                ? `No organizations in ${countryName} yet.`
-                : 'No organizations yet.'}
+                ? t('orgList.noneIn', 'No organizations yet: {{country}}', { country: countryName })
+                : t('orgList.none', 'No organizations yet.')}
           </p>
           {country && (
             <Button variant="outline" onClick={() => updateParams({ country: '' })}>
-              Show all countries
+              {t('orgList.showAllCountries', 'Show all countries')}
             </Button>
           )}
           {q && (
@@ -403,7 +425,7 @@ export default function Organizations() {
                 updateParams({ q: '' });
               }}
             >
-              Clear search
+              {t('orgList.clearSearch', 'Clear search')}
             </Button>
           )}
         </div>

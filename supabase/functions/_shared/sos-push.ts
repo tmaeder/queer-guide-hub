@@ -1,3 +1,8 @@
+interface PushText {
+  title: string;
+  body: string;
+}
+
 /**
  * The push for an SOS alert.
  *
@@ -11,21 +16,35 @@ const TEXT = {
   de: { title: 'Dringende Nachricht', body: 'Jemand braucht dich. Jetzt öffnen.' },
 } as const;
 
-export function sosPushPayload(alertId: string) {
+/** News about an SOS that does not call for help: "I am okay", or the all clear. */
+const UPDATE_TEXT = {
+  en: { title: 'Urgent message', body: 'There is an update. Open now.' },
+  de: { title: 'Dringende Nachricht', body: 'Es gibt Neuigkeiten. Jetzt öffnen.' },
+} as const;
+
+/** What can happen after an SOS was sent; see *_sos_all_clear.sql. */
+export const SOS_EVENTS = ['ok', 'help', 'reminder', 'resolved'] as const;
+export type SosEvent = (typeof SOS_EVENTS)[number];
+
+export function sosPushPayload(alertId: string, event?: SosEvent) {
+  const update = event === 'ok' || event === 'resolved';
+  const text = update ? UPDATE_TEXT : TEXT;
   return {
-    ...TEXT.en,
-    text: TEXT,
+    ...text.en,
+    text,
     url: `/sos/${alertId}`,
     tag: `sos:${alertId}`,
-    urgent: true,
+    urgent: event !== 'resolved',
   };
 }
 
 /** The native app shows the text as sent, so it gets both languages. */
-export const SOS_NATIVE_TEXT = {
-  title: `${TEXT.en.title} · ${TEXT.de.title}`,
-  body: `${TEXT.en.body} ${TEXT.de.body}`,
-};
+export function sosNativeText(text: Record<string, PushText>): PushText {
+  return {
+    title: `${text.en.title} · ${text.de.title}`,
+    body: `${text.en.body} ${text.de.body}`,
+  };
+}
 
 /** An SOS older than this is not pushed: a late "open now" misleads. */
 export const SOS_PUSH_MAX_AGE_MS = 60 * 60 * 1000;

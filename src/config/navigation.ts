@@ -17,7 +17,6 @@ import {
   Smile,
   Handshake,
   Home,
-  Settings,
   Mail,
   Info,
   Accessibility,
@@ -542,15 +541,6 @@ export interface NavItem {
   icon: NavIcon;
   labelKey: string;
 }
-
-// Account-scoped rows only. Navigation destinations (You · Community ·
-// Messages) live in the desktop nav, the mobile bottom nav, and the
-// notification bell — the account menu no longer duplicates them. Identity,
-// "View public profile", Admin and Sign out are rendered inline in the Header
-// because they need user.id / role gating.
-export const USER_MENU_ITEMS: NavItem[] = [
-  { to: '/settings', icon: Settings, labelKey: 'header.userMenu.settings' },
-];
 
 export const USER_MODE_VALUES = [
   'dating',

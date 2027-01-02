@@ -1,13 +1,14 @@
 /**
  * "How SOS works", in the languages it has been written in. Everything here is
  * a promise to someone who may be in danger: change it together with send_sos,
- * push-dispatcher (kind "sos"), the sos_alerts read policy and the
- * sos_location_purge job.
+ * push-dispatcher (kind "sos"), the sos_alerts read policy, the all clear
+ * (sos_report_ok, sos_confirm_talk) and the jobs sos_location_purge and
+ * sos_reminders.
  *
  * Other interface languages show English and say so with the language switch.
  */
 interface GuideSection {
-  id: 'sender' | 'contact' | 'privacy' | 'limits';
+  id: 'sender' | 'end' | 'contact' | 'privacy' | 'limits';
   title: string;
   items: string[];
 }
@@ -40,12 +41,23 @@ export const SOS_GUIDE: Record<'en' | 'de', SosGuide> = {
         ],
       },
       {
+        id: 'end',
+        title: 'Ending an SOS',
+        items: [
+          'Once you are safe, open your SOS and tap “I am okay”. Everyone you alerted is told and asked to speak with you. You find it in your inbox, and for 24 hours under “View your open SOS” above your SOS contacts.',
+          'The SOS ends when one of them has spoken with you and confirms that all is well. Then everyone gets the all clear and the location is deleted.',
+          'You cannot end it alone. That protects you if someone else has your phone or puts pressure on you.',
+          'If nobody confirms a conversation within about 15 minutes, everyone is reminded once.',
+        ],
+      },
+      {
         id: 'contact',
         title: 'If someone chose you',
         items: [
           'They trust you to react if they need help. You do not have to do anything right now.',
           'Turn on notifications on every device you use. Without them you see an SOS only when you open Queer Guide. On an iPhone, add Queer Guide to the home screen first.',
           'When an SOS arrives, open it. You see who sent it, when, and the location if it was shared. Call or message them straight away.',
+          'Tap “I will get in touch”, so the others know. After the call, tap “I have spoken” and say whether all is well or help is still needed. We cannot check that you really spoke, so only confirm it if you did.',
           'If you cannot reach them and think they are in danger, call the emergency number for the place where they are and give the location. Where the police can be a risk for queer people, ask them first if you can.',
           'If you do not want to be an SOS contact, ask them to remove you.',
         ],
@@ -56,7 +68,8 @@ export const SOS_GUIDE: Record<'en' | 'de', SosGuide> = {
         items: [
           'Only the people an SOS was sent to can see its location, and only while you are friends on Queer Guide.',
           'The location is where you were when you sent it. It does not follow you.',
-          'We delete the location automatically after 7 days. That an SOS was sent, by whom and when, stays visible to the people who received it.',
+          'The location is deleted with the all clear, and otherwise automatically after 7 days. That an SOS was sent, by whom and when, stays visible to the people who received it.',
+          'The person who sent the SOS sees who was alerted. The others only see who is getting in touch and who confirmed the conversation.',
           'The notification on the phone says “Urgent message”, without your name or location. With discreet notifications on, it says only “New notification”.',
           'People you switch on are told. People you switch off are not.',
         ],
@@ -91,12 +104,23 @@ export const SOS_GUIDE: Record<'en' | 'de', SosGuide> = {
         ],
       },
       {
+        id: 'end',
+        title: 'Ein SOS beenden',
+        items: [
+          'Bist du in Sicherheit, öffne dein SOS und tippe auf „Mir geht es gut“. Alle Alarmierten erfahren davon und werden gebeten, mit dir zu sprechen. Du findest dein SOS im Postfach und 24 Stunden lang unter „Dein offenes SOS ansehen“ über deinen SOS-Kontakten.',
+          'Das SOS endet, wenn jemand von ihnen mit dir gesprochen hat und bestätigt, dass alles gut ist. Dann bekommen alle Entwarnung, und der Standort wird gelöscht.',
+          'Allein kannst du es nicht beenden. Das schützt dich, falls jemand anderes dein Handy hat oder dich unter Druck setzt.',
+          'Bestätigt etwa 15 Minuten lang niemand ein Gespräch, werden alle einmal erinnert.',
+        ],
+      },
+      {
         id: 'contact',
         title: 'Wenn dich jemand ausgewählt hat',
         items: [
           'Die Person vertraut darauf, dass du reagierst, wenn sie Hilfe braucht. Im Moment musst du nichts tun.',
           'Schalte Benachrichtigungen auf jedem Gerät ein, das du nutzt. Ohne sie siehst du ein SOS erst, wenn du Queer Guide öffnest. Auf dem iPhone musst du Queer Guide vorher zum Home-Bildschirm hinzufügen.',
           'Kommt ein SOS an, öffne es. Du siehst, von wem es ist, wann es gesendet wurde und den Standort, falls er geteilt wurde. Ruf die Person sofort an oder schreib ihr.',
+          'Tippe auf „Ich melde mich“, damit die anderen Bescheid wissen. Nach dem Anruf tippst du auf „Ich habe gesprochen“ und gibst an, ob alles gut ist oder noch Hilfe gebraucht wird. Wir können nicht prüfen, ob ihr wirklich gesprochen habt. Bestätige es deshalb nur, wenn es stimmt.',
           'Erreichst du sie nicht und glaubst, dass sie in Gefahr ist, ruf den Notruf für den Ort an, an dem sie ist, und nenne den Standort. Wo die Polizei für queere Menschen ein Risiko sein kann, frag die Person vorher, wenn das möglich ist.',
           'Möchtest du kein SOS-Kontakt sein, bitte die Person, dich zu entfernen.',
         ],
@@ -107,7 +131,8 @@ export const SOS_GUIDE: Record<'en' | 'de', SosGuide> = {
         items: [
           'Den Standort sehen nur die Personen, an die das SOS ging, und nur solange ihr auf Queer Guide befreundet seid.',
           'Der Standort zeigt, wo du beim Senden warst. Er wandert nicht mit.',
-          'Nach 7 Tagen löschen wir den Standort automatisch. Dass und wann du ein SOS gesendet hast, bleibt für die Empfänger*innen sichtbar.',
+          'Mit der Entwarnung wird der Standort gelöscht, sonst automatisch nach 7 Tagen. Dass und wann du ein SOS gesendet hast, bleibt für die Empfänger*innen sichtbar.',
+          'Wer das SOS gesendet hat, sieht, wer alarmiert wurde. Die anderen sehen nur, wer sich meldet und wer das Gespräch bestätigt hat.',
           'Auf dem Handy steht nur „Dringende Nachricht“, ohne deinen Namen oder Standort. Mit diskreten Benachrichtigungen steht dort nur, dass es eine neue Benachrichtigung gibt.',
           'Wen du einschaltest, der erfährt davon. Vom Ausschalten erfährt niemand.',
         ],

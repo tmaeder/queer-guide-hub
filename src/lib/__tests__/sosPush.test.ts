@@ -42,6 +42,17 @@ describe('SOS push', () => {
     expect(JSON.stringify(payload.text)).not.toMatch(/sos|queer|\{\{/i);
   });
 
+  it.each([
+    ['ok', 'Es gibt Neuigkeiten. Jetzt öffnen.', true],
+    ['help', 'Jemand braucht dich. Jetzt öffnen.', true],
+    ['reminder', 'Jemand braucht dich. Jetzt öffnen.', true],
+    ['resolved', 'Es gibt Neuigkeiten. Jetzt öffnen.', false],
+  ] as const)('after the SOS, "%s" says "%s" and replaces the first push', (event, body, stays) => {
+    const n = shown(sosPushPayload('a1', event), 'de-DE');
+    expect(n).toMatchObject({ body, tag: 'sos:a1', renotify: true, requireInteraction: stays });
+    expect(JSON.stringify(sosPushPayload('a1', event).text)).not.toMatch(/sos|okay|gut|\{\{/i);
+  });
+
   it('leaves other pushes as they were', () => {
     const n = shown({ title: 'Alex', body: 'Hi', url: '/messages', tag: 'dm:1' }, 'de-DE');
     expect(n).toMatchObject({ title: 'Alex', body: 'Hi', requireInteraction: false });

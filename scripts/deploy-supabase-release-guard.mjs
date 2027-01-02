@@ -30,6 +30,20 @@ const HOLD_VERSIONS = new Set([
   '99991798716184',
 ]);
 const HOLD_BLOBS = new Set([
+  '900d0ac6e7454eafcee0b4d292dc2a7802d8e144', // cms_quality_headroom
+  '00a861673ea79035b64d2bace3b104e7c5728ddb', // retain_confirmed_archive_on_empty_import
+  'ac825bab0c64d44570f6d944a3ae8b5c7953f352', // retain_confirmed_geographic_archives
+  '5a1ca919232bb48156b8dc24a48be74a6a7e3b27', // pace_cms_quality
+  '16f1f11251d46d88cd53413dffe18640b5c7dbf8', // exclude_confirmed_nonvenue_archives
+  'f4a5dcc9fd70db0562f912e6a9d967ce0e6f0fd0', // reject_rounded_unverified_venue_pins
+  'a61a76e28cd561ab027693c47e813db8b10d1f84', // keep_verified_embedded_us_zip
+  'db8cabd385dd7c68ddb86a7183e8159e1be181d6',
+  '55617a2a04ede6040841bfcba75238931bff6757',
+  '46ed2cf3c113c7c05d3a2f0c2a1924f05f87620e', // lgbtq_archives_round3
+  '4afa190c32571da43ee5ada2d205a3bd9a1e7240', // landmark_kind_stolperstein
+  '03a9dfe589c143fa6662c6fd430b1cd2c01a7cc6', // venue_target_group_review
+  '5204c1fe4e04da9daebed9bb3b8656cc25f307a6', // japanese_address_blocks
+  '8b4cf3b5b878b153f634bd2f0ab111ee7b8d3b02', // validate_japanese_address_blocks
   // Already applied under new versions. Never replay these sources.
   'a155043c578ee9674893f2b4b6a9293241ed962d', // merchant_overview_reads
   'b51fc1b134c0248e507a4e7c866c461cc8d83e9e', // overpass_query_via_db
@@ -517,6 +531,12 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     digest: 'd78ede06e512dad8c813a87addcb7e0b',
   },
   {
+    version: '99991798820516',
+    path: 'supabase/migrations/99991798820516_validate_japanese_address_blocks.sql',
+    blob: '8b4cf3b5b878b153f634bd2f0ab111ee7b8d3b02',
+    digest: '3c00eea71417c66ada774aa57a3fe938',
+  },
+  {
     version: '99991798823001',
     replaces: '99991798813961',
     path: 'supabase/migrations/99991798823001_merchant_overview_reads.sql',
@@ -650,6 +670,90 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     blob: '7077e4be5f6556163e18bf4631d48fc19d798792',
     digest: '51629aad309e16eae0fb1a22fc4b6c6e',
   },
+  {
+    version: '20270101205716',
+    path: 'supabase/migrations/20270101205716_landmark_kind_stolperstein.sql',
+    blob: '4afa190c32571da43ee5ada2d205a3bd9a1e7240',
+    digest: '2dbbe306fe3ffdc3f9a36ea2ef315a1c',
+  },
+  {
+    version: '20270101211846',
+    path: 'supabase/migrations/20270101211846_venue_target_group_review.sql',
+    blob: '03a9dfe589c143fa6662c6fd430b1cd2c01a7cc6',
+    digest: '70fbe778600d133b4500976a06119a4c',
+  },
+  {
+    version: '99991798820515',
+    path: 'supabase/migrations/99991798820515_japanese_address_blocks.sql',
+    blob: '5204c1fe4e04da9daebed9bb3b8656cc25f307a6',
+    digest: 'e2059f0680e31b9b91ad97460da54ae9',
+  },
+  {
+    version: '99991798832862',
+    path: 'supabase/migrations/99991798832862_landmark_off_city_centroid.sql',
+    blob: 'bb28142ed422550c7c78820ea73cbe1ff2f4d275',
+    digest: '5a8ecec1987ea87db5099fc73a5dfc65',
+  },
+  {
+    version: '99991798839991',
+    path: 'supabase/migrations/99991798839991_directory_closure_rejected_404_guard.sql',
+    blob: '20701ab6cb878fa65d9c66d29bc24412e02fb496',
+    digest: 'a5553b5f5a824339551241ee6954e89d',
+  },
+  {
+    version: '99991798839992',
+    path: 'supabase/migrations/99991798839992_directory_review_actor_profile_fk.sql',
+    blob: 'fcffec2678e0f11f86739fbfcc183743c4b31f99',
+    digest: '4d73b4f35de9fa47972bfde0c28e5690',
+  },
+  {
+    version: '20270101215048',
+    path: 'supabase/migrations/20270101215048_lgbtq_archives_round3.sql',
+    blob: '46ed2cf3c113c7c05d3a2f0c2a1924f05f87620e',
+    digest: 'c4256810c62e0d3d9c149154b982448f',
+  },
+  {
+    version: '20270102072325',
+    path: 'supabase/migrations/20270102072325_keep_verified_embedded_us_zip.sql',
+    blob: 'a61a76e28cd561ab027693c47e813db8b10d1f84',
+    digest: 'e27efd39071b2f3d7eea678d2b40a62c',
+  },
+  {
+    version: '20270102073200',
+    path: 'supabase/migrations/20270102073200_reject_rounded_unverified_venue_pins.sql',
+    blob: 'f4a5dcc9fd70db0562f912e6a9d967ce0e6f0fd0',
+    digest: '4af5f812b6c8117722cb7d36220b16ec',
+  },
+  {
+    version: '20270102075037',
+    path: 'supabase/migrations/20270102075037_exclude_confirmed_nonvenue_archives.sql',
+    blob: '16f1f11251d46d88cd53413dffe18640b5c7dbf8',
+    digest: 'e2e56ad4dbaf6fe5217ab42e63e5c9bc',
+  },
+  {
+    version: '99991798873296',
+    path: 'supabase/migrations/99991798873296_pace_cms_quality.sql',
+    blob: '5a1ca919232bb48156b8dc24a48be74a6a7e3b27',
+    digest: '92ef33deac0435faeae55ee2a606b736',
+  },
+  {
+    version: '20270102075947',
+    path: 'supabase/migrations/20270102075947_retain_confirmed_geographic_archives.sql',
+    blob: 'ac825bab0c64d44570f6d944a3ae8b5c7953f352',
+    digest: 'd53bf821bb0cfef5e24d39a20ef384c7',
+  },
+  {
+    version: '20270102081202',
+    path: 'supabase/migrations/20270102081202_retain_confirmed_archive_on_empty_import.sql',
+    blob: '00a861673ea79035b64d2bace3b104e7c5728ddb',
+    digest: 'f1e6291417952e735aa5b69c2b4a14c1',
+  },
+  {
+    version: '99991798876498',
+    path: 'supabase/migrations/99991798876498_cms_quality_headroom.sql',
+    blob: '900d0ac6e7454eafcee0b4d292dc2a7802d8e144',
+    digest: '14d9629882806ea36a4a6e3fda3604a3',
+  },
 ]);
 // No scheduled writer or compatible edge exceptions approved. Never accept
 // caller-provided proof/authorization flags.
@@ -683,6 +787,29 @@ export const REVIEWED = Object.freeze({
       blob: '9535226ca435eb7a7bc1b67979d64be0d0cc04eb',
       digest: '18c464f00d336abd0ded878dc2be1066',
       scope: 'approved_prior_ordinary_no_schedule',
+    },
+  ]),
+  // Merged migrations that never ran and fell below the applied ceiling while
+  // their pull request waited. Each entry allows one move to one later version
+  // with byte-identical SQL, and only while neither version has been applied.
+  reorders: Object.freeze([
+    {
+      from: '99991798739212',
+      to: '99991798824885',
+      name: 'berlin_motzstrasse_google_comparison',
+      blob: '7d82c8450bbaf8752079381d50ed72a0bcf50dad',
+    },
+    {
+      from: '99991798811590',
+      to: '99991798825792',
+      name: 'location_stamps_observe',
+      blob: 'f91903bad9af13fbe168bf3908956dc54a78331f',
+    },
+    {
+      from: '99991798823009',
+      to: '99991798825793',
+      name: 'body_profile_sizes_owner_only',
+      blob: '1070a877d925d386b3a131bab2d84076c6672ceb',
     },
   ]),
   compatibleEdges: Object.freeze([]),
@@ -774,6 +901,18 @@ export function planMigrations({
   // Mandatory reviewed historical package: both source and exact native
   // receipt must exist and match, even if it is already on the base.
   if (!Array.isArray(reviewed.documentary)) return bad('documentary_inventory_unknown');
+  const approvedReorder = (old, next) =>
+    Array.isArray(reviewed.reorders) &&
+    reviewed.reorders.some(
+      (r) =>
+        r.from === old.version &&
+        r.to === next?.version &&
+        r.to > r.from &&
+        [old, next].every((f) => f.blob === r.blob && f.name === r.name) &&
+        !current.has(r.from) &&
+        !remote.has(r.from) &&
+        !remote.has(r.to),
+    );
   const docSeen = new Set();
   for (const receipt of reviewed.documentary) {
     if (
@@ -812,6 +951,7 @@ export function planMigrations({
         (replacement.originalBlob ?? replacement.blob) === f.blob &&
         current.get(replacement.version)?.name === f.name
       ) continue;
+      if ([...current.values()].some((moved) => approvedReorder(f, moved))) continue;
       return bad('base_migration_identity_changed');
     }
   }
@@ -834,7 +974,12 @@ export function planMigrations({
     // Prevent same source at a different execution identity, even when Git
     // reports delete/add instead of a rename.
     for (const prior of [previous, successful]) {
-      if ([...prior.values()].some((old) => old.version !== f.version && old.blob === f.blob))
+      if (
+        [...prior.values()].some(
+          (old) =>
+            old.version !== f.version && old.blob === f.blob && !approvedReorder(old, f),
+        )
+      )
         return bad('moved_execution_identity');
     }
     let sql;

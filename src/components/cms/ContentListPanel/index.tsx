@@ -6,7 +6,8 @@ import { ContentTypeSelect } from './ContentTypeSelect';
  * relative dates, status indicators, and polished empty states.
  */
 
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { lazy, useContext, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { Plus, Search, RefreshCw, X, Waypoints } from '@/components/icons';
 import { contentTypeRegistry } from '@/config/contentTypes';
@@ -42,7 +43,7 @@ import { writableFields } from '@/lib/tableImport/plan';
 import { OPERATOR_LABELS } from './filterOps';
 import { FILTER_LABEL_SUFFIX } from '@/lib/cmsFilterHref';
 import type { Filter } from './viewSpec';
-import type { WorkspaceListOptions } from './workspaceTypes';
+import { WorkspaceHeaderContext, type WorkspaceListOptions } from './workspaceTypes';
 import type { FieldConfig } from '@/types/cms';
 
 const BulkActionsBar = lazy(() =>
@@ -60,6 +61,7 @@ interface ContentListPanelProps extends WorkspaceListOptions {
    * header here silently gave /admin/content/milestones a second one.
    */
   hideHeader?: boolean;
+  afterHeader?: React.ReactNode;
 
   contentTypeId?: string;
   onEdit?: (contentType: string, itemId: string) => void;
@@ -345,6 +347,39 @@ function ContentListPanelBody(props: ContentListPanelProps) {
     />
   ) : null;
 
+  const header = useContext(WorkspaceHeaderContext);
+  const workspaceTools = props.workspace && config && (
+    <div className="flex items-center justify-end gap-2">
+      <AdminToolsPopover label="List tools">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            props.source?.refresh();
+            void c.loadItems();
+          }}
+        >
+          Refresh records
+        </Button>
+        {config.admin?.duplicatesRoute && (
+          <Button variant="ghost" size="sm" asChild>
+            <Link to={config.admin.duplicatesRoute}>Review duplicates</Link>
+          </Button>
+        )}
+        {props.hideHeader && exportActions}
+        {props.tools}
+        {importButton}
+        {config.toolbarActions?.()}
+      </AdminToolsPopover>
+      {config.canCreate !== false && (
+        <Button size="sm" onClick={() => c.onCreate(config.id)}>
+          <Plus size={16} className="mr-1.5" />
+          Add {config.label.singular}
+        </Button>
+      )}
+    </div>
+  );
+
   return (
     <div>
       {/* Archetype A — the fixed header grammar. This route family is 24 of the
@@ -361,48 +396,36 @@ function ContentListPanelBody(props: ContentListPanelProps) {
         wired through useContentList; restructuring that in the same change as
         the header would put a behavioural rewrite inside a layout diff. The
         count rides with the title. */}
-      {props.workspace && config && (
-        <div className="mb-4 flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-center">
-          <p className="text-sm text-muted-foreground tabular-nums">
-            {c.loading
-              ? 'Loading records…'
-              : c.countLoading
-                ? 'Counting records…'
-                : c.loadError
-                  ? 'Record count unavailable'
-                  : `${c.totalCount.toLocaleString()} ${(c.totalCount === 1 ? config.label.singular : config.label.plural).toLowerCase()}`}
-          </p>
-          <div className="flex items-center justify-end gap-2">
-            <AdminToolsPopover label="List tools">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  props.source?.refresh();
-                  void c.loadItems();
-                }}
-              >
-                Refresh records
-              </Button>
-              {config.admin?.duplicatesRoute && (
-                <Button variant="ghost" size="sm" asChild>
-                  <Link to={config.admin.duplicatesRoute}>Review duplicates</Link>
-                </Button>
-              )}
-              {props.hideHeader && exportActions}
-              {props.tools}
-              {importButton}
-              {config.toolbarActions?.()}
-            </AdminToolsPopover>
-            {config.canCreate !== false && (
-              <Button size="sm" onClick={() => c.onCreate(config.id)}>
-                <Plus size={16} className="mr-1.5" />
-                Add {config.label.singular}
-              </Button>
-            )}
-          </div>
-        </div>
-      )}
+      {workspaceTools &&
+        (header
+          ? header.activeId === config?.id && (
+              <>
+                {header.count &&
+                  createPortal(
+                    c.loadError
+                      ? 'Unavailable'
+                      : c.loading || c.countLoading
+                        ? '…'
+                        : c.totalCount.toLocaleString(),
+                    header.count,
+                  )}
+                {header.actions && createPortal(workspaceTools, header.actions)}
+              </>
+            )
+          : config && (
+              <div className="mb-4 flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-center">
+                <p className="text-sm text-muted-foreground tabular-nums">
+                  {c.loading
+                    ? 'Loading records…'
+                    : c.countLoading
+                      ? 'Counting records…'
+                      : c.loadError
+                        ? 'Record count unavailable'
+                        : `${c.totalCount.toLocaleString()} ${(c.totalCount === 1 ? config.label.singular : config.label.plural).toLowerCase()}`}
+                </p>
+                {workspaceTools}
+              </div>
+            ))}
       {c.loadError && (
         <div
           role="alert"
@@ -464,6 +487,7 @@ function ContentListPanelBody(props: ContentListPanelProps) {
         />
       )}
 
+      {props.afterHeader}
       {!props.hideHeader && (
         <div className="mb-4 flex flex-wrap items-center gap-4">
           <ContentTypeSelect contentTypeId={type ?? props.contentTypeId} />
@@ -506,7 +530,7 @@ function ContentListPanelBody(props: ContentListPanelProps) {
         {v.views.length > 0 && viewBar}
 
         {/* Only the table draws the marks; gallery, board and date views do not. */}
-        {(props.operational || !c.view || c.view === 'table') && <StatusLegend />}
+        {(props.operational || !c.view || c.view === 'table') && <StatusLegend language="en" />}
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-0 basis-full flex-1 lg:basis-64">

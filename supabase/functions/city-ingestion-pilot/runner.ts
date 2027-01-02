@@ -42,6 +42,8 @@ export async function runCityStages(
       if (response.success === false || Number(response.items_failed ?? response.failed ?? 0) > 0) {
         throw new Error(`${stage.name}: stage reported failures`)
       }
+      // The SQL commit stops on its time budget. Terminal rows do not wake the queue.
+      if (stage.name === 'commit' && Number(response.items_succeeded) > 0) result.more = true
     } catch (error) {
       result.error = error instanceof Error ? error.message : 'stage_failed'
       result.stages[stage.name] = { ...result.stages[stage.name], error: result.error }

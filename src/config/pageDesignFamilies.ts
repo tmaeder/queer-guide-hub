@@ -93,6 +93,8 @@ const DIRECTORY_PAGES = new Set([
   // /spots is the combined Places + Organizations directory; both of its
   // halves already sit in this family.
   'Spots',
+  // /stolpersteine: every Stolperstein landmark, grouped by country and city.
+  'Stolpersteine',
   'TagsIndex',
   'KnowledgeIndex',
   'KnowledgePlaces',

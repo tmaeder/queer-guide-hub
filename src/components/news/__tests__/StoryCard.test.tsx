@@ -2,6 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi } from 'vitest';
+import '@/i18n';
 import { render, screen, fireEvent } from '@testing-library/react';
 
 vi.mock('@/components/routing/LocalizedLink', () => ({
@@ -27,7 +28,7 @@ describe('StoryCard', () => {
   it('renders title + article count + relative timestamp + link', () => {
     render(<StoryCard story={story} />);
     expect(screen.getByText('Pride 2026 highlights')).toBeInTheDocument();
-    expect(screen.getByText(/7 articles/)).toBeInTheDocument();
+    expect(screen.getByText(/Articles: 7/)).toBeInTheDocument();
     expect(screen.getByText(/Updated.*ago/)).toBeInTheDocument();
     expect(screen.getByRole('link')).toHaveAttribute('href', '/news/story/pride-2026');
   });

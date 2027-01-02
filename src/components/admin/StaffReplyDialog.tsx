@@ -137,6 +137,7 @@ function ReplyComposer({
   );
   const [requestId, setRequestId] = useState(() => savedDraft?.request_id ?? crypto.randomUUID());
   const [attempted, setAttempted] = useState(savedDraft?.locked ?? false);
+  const [sentVersion, setSentVersion] = useState<StaffReply | null>(null);
   const [language, setLanguage] = useState('same');
   const [suggestion, setSuggestion] = useState<{
     text: string;
@@ -144,11 +145,11 @@ function ReplyComposer({
     next_steps: string[];
     basedOn: string;
   } | null>(null);
-  async function persist(lock = false) {
+  async function persist(lock = false, id = requestId) {
     if (!ticketId) return;
     const { error } = await untypedRpc('contact_center_draft_save', {
       p_ticket: ticketId,
-      p_request: requestId,
+      p_request: id,
       p_body: body,
       p_lock: lock || attempted,
     });
@@ -160,13 +161,26 @@ function ReplyComposer({
   });
   const send = useMutation({
     mutationFn: async () => {
-      await persist(true);
+      let id = requestId;
+      if (sentVersion && ticketId) {
+        // Only a confirmed, separate follow-up may retire a sent request ID.
+        const { error } = await untypedRpc('contact_center_draft_clear', {
+          p_ticket: ticketId,
+          p_request: requestId,
+        });
+        if (error) throw new Error(error.message);
+        id = crypto.randomUUID();
+        setRequestId(id);
+        setSentVersion(null);
+        setAttempted(false);
+      }
+      await persist(true, id);
       setAttempted(true);
       const { data, error } = await supabase.functions.invoke('reply-to-staff-message', {
         body: {
           source_type: target.source_type,
           source_id: target.source_id,
-          request_id: requestId,
+          request_id: id,
           body: body.trim(),
         },
       });
@@ -180,13 +194,27 @@ function ReplyComposer({
         } catch {
           /* Keep the same request identity on an uncertain outcome. */
         }
+        if (ticketId && error.context?.status === 409) {
+          const history = await untypedRpc<StaffReply[]>('contact_center_replies', {
+            p_ticket: ticketId,
+          });
+          const previous = history.data?.find((reply) => reply.id === id);
+          if (previous && previous.body.trim() !== body.trim()) {
+            if (['accepted', 'delivered'].includes(previous.delivery_status)) {
+              setSentVersion(previous);
+              message = 'A different version was sent. Sending now will send a second email.';
+            } else if (['queued', 'processing'].includes(previous.delivery_status)) {
+              message = 'A different version is pending. Retry later to check its status.';
+            }
+          }
+        }
         throw new Error(message);
       }
       if (!data?.saved) throw new Error('Reply could not be saved. Retry the same reply.');
       if (ticketId) {
         const cleared = await untypedRpc('contact_center_draft_clear', {
           p_ticket: ticketId,
-          p_request: requestId,
+          p_request: id,
         });
         if (cleared.error)
           toast.error(
@@ -314,7 +342,13 @@ function ReplyComposer({
         <p className="text-xs text-muted-foreground">
           {body.length} / 5,000 characters{ticketId ? ' · Draft saved on Save or Close' : ''}
         </p>
-        {attempted && (
+        {sentVersion && (
+          <details>
+            <summary>Previously sent reply</summary>
+            <p className="whitespace-pre-wrap break-words">{sentVersion.body}</p>
+          </details>
+        )}
+        {attempted && !sentVersion && (
           <p className="text-13 text-muted-foreground">
             Reply already attempted. Retry keeps the same request identity and prevents duplicate
             delivery.
@@ -420,7 +454,7 @@ function ReplyComposer({
           </p>
         ))}
         <DialogFooter>
-          {ticketId && attempted && send.isError && (
+          {ticketId && attempted && !sentVersion && send.isError && (
             <Button variant="outline" disabled={busy} onClick={() => editAgain.mutate()}>
               Edit as new reply
             </Button>
@@ -438,7 +472,13 @@ function ReplyComposer({
             {ticketId && (body.trim() || savedDraft) ? 'Save & close' : 'Close'}
           </Button>
           <Button disabled={busy || !body.trim() || ai.isPending} onClick={() => send.mutate()}>
-            {send.isPending ? 'Sending…' : attempted ? 'Retry reply' : 'Send reply'}
+            {send.isPending
+              ? 'Sending…'
+              : sentVersion
+                ? 'Send separate reply'
+                : attempted
+                  ? 'Retry reply'
+                  : 'Send reply'}
           </Button>
         </DialogFooter>
       </DialogContent>

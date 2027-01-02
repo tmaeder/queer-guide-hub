@@ -171,6 +171,51 @@ test('prior pending ordinary exact reviewed identity may proceed', () => {
   assert.equal(r.ok, true);
   assert.deepEqual(r.pending, [next]);
 });
+test('approved reorder moves only the exact unapplied file to its exact version', () => {
+  const blob = '6'.repeat(40);
+  const from = '99991700000001';
+  const later = String(BigInt(next) + 1n);
+  const entry = { from, to: next, name: 'ordinary', blob };
+  const old = file(from, 'ordinary', blob);
+  const run = (extra = {}, reorders = [entry]) =>
+    plan({
+      previous: inv([...stable, old]),
+      current: inv([...stable, file(next, 'ordinary', blob)]),
+      reviewed: { documentary: [], priorPending: [], compatibleEdges: [], reorders },
+      ...extra,
+    });
+  assert.deepEqual(run().pending, [next]);
+  const changed = 'base_migration_identity_changed';
+  assert.equal(run({}, []).reason, changed);
+  assert.equal(run({}, [{ ...entry, blob: '7'.repeat(40) }]).reason, changed);
+  assert.equal(
+    run({ current: inv([...stable, file(next, 'ordinary', '7'.repeat(40))]) }).reason,
+    changed,
+  );
+  assert.equal(
+    run({ current: inv([...stable, file(next, 'renamed', blob)]) }).reason,
+    changed,
+  );
+  assert.equal(
+    run({ current: inv([...stable, file(later, 'ordinary', blob)]) }).reason,
+    changed,
+  );
+  // Dropping the file, or moving one that already ran, stays blocked.
+  assert.equal(run({ current: inv(stable) }).reason, changed);
+  for (const applied of [from, next])
+    assert.equal(
+      run({ remote: ledger([...remote, row(applied, 'ordinary')], remote.length + 1) }).ok,
+      false,
+    );
+});
+test('shipped reorder entries match the repository files', () => {
+  for (const r of REVIEWED.reorders) {
+    const path = `supabase/migrations/${r.to}_${r.name}.sql`;
+    const blob = execFileSync('git', ['hash-object', path], { encoding: 'utf8' }).trim();
+    assert.equal(blob, r.blob);
+    assert.equal(heldSql(readFileSync(path, 'utf8')), false);
+  }
+});
 test('prior pending approval missing digest not accepted', () => {
   const f = file(next, 'ordinary', '5'.repeat(40));
   reason(
@@ -501,8 +546,8 @@ const docBase = {
     throw Error('documentary SQL must not be read as pending');
   },
 };
-test('actual mandatory 66-entry observed historical package passes exact original receipts, no pending execution', () => {
-  assert.equal(docs.length, 66);
+test('actual mandatory 81-entry observed historical package passes exact original receipts, no pending execution', () => {
+  assert.equal(docs.length, 81);
   assert.deepEqual(planMigrations(docBase), { ok: true, reason: 'aligned', pending: [] });
 });
 test('every missing native or local historical receipt fails closed including both absent', () => {
@@ -987,9 +1032,9 @@ for (const flag of ['MOCK_OSM_SOURCE_FAIL', 'MOCK_OSM_UNAVAILABLE', 'MOCK_OSM_MI
     }),
   );
 
-test('all twenty-seven applied originals retained but none may become a pending execution identity', () => {
+test('all thirty-four applied originals retained but none may become a pending execution identity', () => {
   const applied = docs.filter((r) => r.version >= '99991798707761');
-  assert.equal(applied.length, 27);
+  assert.equal(applied.length, 34);
   for (const receipt of applied) {
     const without = docRows.filter((x) => x.version !== receipt.version);
     assert.equal(
@@ -1006,9 +1051,13 @@ test('all twenty-seven applied originals retained but none may become a pending 
   }
 });
 test('reviewed location migrations cannot be replayed under another version', () => {
-  const locations = docs.filter((r) => r.version.startsWith('20270101'));
-  assert.equal(locations.length, 23);
-  for (const { blob } of locations) {
+  const locations = docs.filter((r) => r.version.startsWith('20270101') || r.version.startsWith('20270102'));
+  assert.equal(locations.length, 31);
+  const alternateSources = [
+    { blob: 'db8cabd385dd7c68ddb86a7183e8159e1be181d6' }, // Archive without trailing newline
+    { blob: '55617a2a04ede6040841bfcba75238931bff6757' }, // Japanese addresses with transaction wrapper
+  ];
+  for (const { blob } of [...locations, ...alternateSources]) {
     const copy = file('99991798810001', 'unexpected_replay', blob);
     assert.equal(
       planMigrations({
@@ -1146,3 +1195,50 @@ test('release only the four intact main migrations, in version order', () => {
     );
   }
 });
+
+test('four exact native documentary sources cannot be replayed as fresh migration blobs', () => {
+  const ids = ['20270101205716','20270101211846','99991798820515','99991798820516'];
+  for (const version of ids) {
+    const r = REVIEWED_DOCUMENTARY.find(x => x.version === version);
+    assert.ok(r);
+    const sql = readFileSync(r.path);
+    const blob = createHash('sha1').update('blob ' + sql.length + '\0').update(sql).digest('hex');
+    assert.equal(blob, r.blob);
+    assert.equal(createHash('md5').update(sql).digest('hex'),r.digest);
+    assert.equal(planMigrations({...docBase,current:inv([a,...docFiles,file('99991798899999','unexpected_replay',blob)])}).reason,'held_execution_identity_present');
+  }
+});
+
+test('native venue audience history remains documentary only; exact protection is sole new pending', () => {
+  const receipt = REVIEWED_DOCUMENTARY.find(r => r.version === '20270101211846');
+  assert.ok(receipt);
+  const original = file(receipt.version, 'venue_target_group_review', receipt.blob);
+  const pendingPath = 'supabase/migrations/99991798841400_accept_exact_venue_audience.sql';
+  const pendingSql = readFileSync(pendingPath);
+  const pendingBlob = createHash('sha1').update('blob ' + pendingSql.length + '\0').update(pendingSql).digest('hex');
+  const prospective = file('99991798841400', 'accept_exact_venue_audience', pendingBlob);
+  assert.match(pendingSql.toString('utf8'), /create or replace function public\.accept_exact_venue_audience_20270101\(/);
+  assert.doesNotMatch(pendingSql.toString('utf8'), /select\s+public\.accept_exact_venue_audience_20270101\(/i);
+  const latestApplied = file('99991798841399', 'schlagernackt_2027_date_and_addresses', '55f5c687ccf52778aac2a765e441ad204361325f');
+  const latestReceipt = row('99991798841399', 'schlagernackt_2027_date_and_addresses', '872852b09d8c3ab0488db09d8442202c');
+  const rr = [...remote, row(receipt.version, 'venue_target_group_review', receipt.digest), latestReceipt];
+  const approved = { documentary: [receipt], priorPending: [], compatibleEdges: [] };
+  const settings = {
+    current: inv([...stable, original, latestApplied, prospective]),
+    previous: inv([...stable, latestApplied]),
+    successful: inv([...stable, latestApplied]),
+    remote: ledger(rr, rr.length),
+    readPendingSql: (f) => {
+      assert.equal(f.version, '99991798841400');
+      return pendingSql.toString('utf8');
+    },
+    reviewed: approved,
+  };
+  assert.deepEqual(plan(settings), { ok: true, reason: 'ordinary_or_exact_reviewed_pending', pending: ['99991798841400'] });
+  reason({ ...settings, remote: ledger([...remote, row(receipt.version, 'venue_target_group_review', '0'.repeat(32)), latestReceipt], rr.length) }, 'documentary_receipt_missing_or_mismatch');
+  reason({ ...settings, current: inv([...stable, file(receipt.version, 'venue_target_group_review', '0'.repeat(40)), latestApplied, prospective]) }, 'documentary_receipt_missing_or_mismatch');
+  reason({ ...settings, remote: ledger([...remote, latestReceipt], remote.length+1) }, 'documentary_receipt_missing_or_mismatch');
+  reason({ ...settings, current: inv([...stable, original, latestApplied, file('99991798839993', 'accept_exact_venue_audience', pendingBlob)]) }, 'out_of_order_pending');
+  reason({ ...settings, remote: ledger([...rr, row('20270101205716', 'unreviewed_unrelated')], rr.length+1) }, 'remote_only_migration');
+});
+

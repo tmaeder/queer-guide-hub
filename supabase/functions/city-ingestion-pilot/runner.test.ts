@@ -15,3 +15,20 @@ Deno.test('a failing stage stops the run before commit', async () => {
   assertEquals(seen, ['normalize', 'validate', 'dedup'])
   assertEquals(r.error, 'dedup: stage reported failures')
 })
+
+Deno.test('time-limited city commits keep the queue awake until an empty pass', async () => {
+  for (const committed of [2, 1, 0]) {
+    const result = await runCityStages(async stage => ({
+      items_succeeded: stage.name === 'commit' ? committed : 5,
+    }))
+    assertEquals(result.more, committed > 0)
+    assertEquals(result.error, null)
+  }
+})
+
+Deno.test('partial commit errors leave retry timing to the failure backoff', async () => {
+  const result = await runCityStages(async stage =>
+    stage.name === 'commit' ? { items_succeeded: 1, items_failed: 1 } : {})
+  assertEquals(result.more, false)
+  assertEquals(result.error, 'commit: stage reported failures')
+})

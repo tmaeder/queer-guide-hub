@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { useAuth } from './useAuth';
 import { useToast } from './use-toast';
@@ -7,15 +8,16 @@ export const useCalendarFeed = () => {
   const [loading, setLoading] = useState(false);
   const { user } = useAuth();
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   // Token generation moved server-side for security; using calendar-token edge function
 
   const getCalendarFeedUrl = async (): Promise<string | null> => {
     if (!user) {
       toast({
-        title: "Authentication required",
-        description: "Please sign in to get your calendar feed.",
-        variant: "destructive",
+        title: t('savedTab.cal.signIn', 'Sign in first'),
+        description: t('savedTab.cal.signInText', 'Please sign in to get your calendar feed.'),
+        variant: 'destructive',
       });
       return null;
     }
@@ -28,9 +30,9 @@ export const useCalendarFeed = () => {
     } catch (error) {
       console.error('Error generating calendar feed URL:', error);
       toast({
-        title: "Error",
-        description: "Failed to generate calendar feed URL.",
-        variant: "destructive",
+        title: t('common.error', 'Error'),
+        description: t('savedTab.cal.urlFailed', 'Failed to generate calendar feed URL.'),
+        variant: 'destructive',
       });
       return null;
     } finally {
@@ -44,15 +46,21 @@ export const useCalendarFeed = () => {
       try {
         await navigator.clipboard.writeText(url);
         toast({
-          title: "Calendar URL copied!",
-          description: "You can now paste this URL into your calendar application to subscribe to your favorite events.",
+          title: t('savedTab.cal.copied', 'Calendar URL copied'),
+          description: t(
+            'savedTab.cal.copiedText',
+            'You can now paste this URL into your calendar application to subscribe to your favorite events.',
+          ),
         });
       } catch (error) {
         console.error('Error copying to clipboard:', error);
         toast({
-          title: "Copy failed",
-          description: "Please manually copy the URL from the dialog.",
-          variant: "destructive",
+          title: t('savedTab.cal.copyFailed', 'Copy failed'),
+          description: t(
+            'savedTab.cal.copyFailedText',
+            'Please manually copy the URL from the dialog.',
+          ),
+          variant: 'destructive',
         });
       }
     }
@@ -64,7 +72,7 @@ export const useCalendarFeed = () => {
       try {
         const response = await fetch(url);
         if (!response.ok) throw new Error('Failed to fetch calendar');
-        
+
         const blob = await response.blob();
         const downloadUrl = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -76,15 +84,21 @@ export const useCalendarFeed = () => {
         window.URL.revokeObjectURL(downloadUrl);
 
         toast({
-          title: "Calendar downloaded!",
-          description: "Your favorite events calendar has been downloaded as an .ics file.",
+          title: t('savedTab.cal.downloaded', 'Calendar downloaded'),
+          description: t(
+            'savedTab.cal.downloadedText',
+            'Your favorite events calendar has been downloaded as an .ics file.',
+          ),
         });
       } catch (error) {
         console.error('Error downloading calendar:', error);
         toast({
-          title: "Download failed",
-          description: "Failed to download the calendar file.",
-          variant: "destructive",
+          title: t('savedTab.cal.downloadFailed', 'Download failed'),
+          description: t(
+            'savedTab.cal.downloadFailedText',
+            'Failed to download the calendar file.',
+          ),
+          variant: 'destructive',
         });
       }
     }
