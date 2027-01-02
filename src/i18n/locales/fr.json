@@ -7514,6 +7514,7 @@
       "avatarTitle": "Avatar et photo de profil",
       "vibeTitle": "Ton vibe et ce que tu cherches ici",
       "descriptions": {
+        "sos": "Qui reçoit un message quand tu envoies un SOS.",
         "dating": "Choisis qui tu veux rencontrer. Tes détails intimes facultatifs ne sont visibles que par les adultes qui l’ont activé.",
         "body": "Ta silhouette, ta taille, ton poids et tes tailles de vêtements. Silhouette, taille et poids restent privés sauf si tu les affiches sur ton profil. Les tailles de vêtements n’y apparaissent jamais ; la boutique s’en sert pour filtrer les articles."
       }

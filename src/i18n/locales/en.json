@@ -7784,6 +7784,7 @@
       "avatarTitle": "Avatar & profile picture",
       "vibeTitle": "Your vibe & what you’re here for",
       "descriptions": {
+        "sos": "Who gets a message when you send an SOS.",
         "dating": "Choose who you want to meet. Your optional intimate details are shown only to opted-in adults.",
         "body": "Your build, height, weight and clothing sizes. Build, height and weight are private unless you show them on your profile. Sizes are never shown there; the shop uses them to filter listings."
       }
