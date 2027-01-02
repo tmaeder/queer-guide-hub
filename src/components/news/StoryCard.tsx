@@ -2,6 +2,8 @@ import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { ExternalImg } from '@/components/ui/ExternalImg';
 import { Layers, Clock } from '@/components/icons';
 import { formatDistanceToNow } from 'date-fns';
+import { dateFnsLocaleFor } from '@/i18n/dateFnsLocale';
+import { useTranslation } from 'react-i18next';
 import { safeText } from '@/utils/safeDisplay';
 import { cleanTitle, cleanNewsPreview } from '@/utils/htmlDecode';
 import { resolveNewsImage } from '@/utils/resolveNewsImage';
@@ -17,6 +19,7 @@ interface StoryCardProps {
 }
 
 export const StoryCard = ({ story, hero, imageAsset, tone = 'paper' }: StoryCardProps) => {
+  const { t, i18n } = useTranslation();
   const [imgFailed, setImgFailed] = useState(false);
   const source = resolveNewsImage({
     imageUrl: hero?.image_url,
@@ -38,7 +41,7 @@ export const StoryCard = ({ story, hero, imageAsset, tone = 'paper' }: StoryCard
       <div className="flex flex-1 flex-col gap-4 p-6 md:p-8">
         <p className="m-0 flex items-center gap-2 text-xs font-semibold">
           <Layers size={16} aria-hidden="true" />
-          {story.article_count} articles
+          {t('pages.news.articleCount', 'Articles: {{n}}', { n: story.article_count })}
         </p>
         <h3 className="m-0 break-words font-display text-headline leading-tight group-hover:underline underline-offset-4">
           {title}
@@ -47,7 +50,12 @@ export const StoryCard = ({ story, hero, imageAsset, tone = 'paper' }: StoryCard
         <div className="mt-auto flex items-center gap-2 pt-4 text-xs leading-relaxed">
           <Clock size={16} aria-hidden="true" />
           <span>
-            Updated {formatDistanceToNow(new Date(story.last_updated_at), { addSuffix: true })}
+            {t('pages.news.updated', 'Updated {{time}}', {
+              time: formatDistanceToNow(new Date(story.last_updated_at), {
+                addSuffix: true,
+                locale: dateFnsLocaleFor(i18n?.language),
+              }),
+            })}
           </span>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -17,6 +18,7 @@ import {
 } from '@/components/icons';
 import { GroupPost } from '@/hooks/useGroupPosts';
 import { formatDistanceToNow } from 'date-fns';
+import { dateFnsLocaleFor } from '@/i18n/dateFnsLocale';
 
 interface GroupPostCardProps {
   post: GroupPost;
@@ -37,6 +39,7 @@ export const GroupPostCard = ({
   canManage = false,
   className,
 }: GroupPostCardProps) => {
+  const { t, i18n } = useTranslation();
   const [showPollResults, setShowPollResults] = useState(false);
 
   const handleLikeToggle = () => {
@@ -113,7 +116,8 @@ export const GroupPostCard = ({
 
                 {showPollResults && (
                   <p className="text-xs text-muted-foreground px-2">
-                    {votePercentage.toFixed(1)}% ({0} votes)
+                    {votePercentage.toFixed(1)}% ({t('groups.post.votes', 'Votes: {{n}}', { n: 0 })}
+                    )
                   </p>
                 )}
               </div>
@@ -123,12 +127,16 @@ export const GroupPostCard = ({
 
         <div className="flex items-center justify-between mt-4 pt-2">
           <Button variant="ghost" size="sm" onClick={() => setShowPollResults(!showPollResults)}>
-            {showPollResults ? 'Hide Results' : 'Show Results'}
+            {showPollResults
+              ? t('groups.post.hideResults', 'Hide results')
+              : t('groups.post.showResults', 'Show results')}
           </Button>
 
           <div className="flex items-center gap-1">
             <Users size={12} />
-            <p className="text-xs text-muted-foreground">{totalVotes} votes</p>
+            <p className="text-xs text-muted-foreground">
+              {t('groups.post.votes', 'Votes: {{n}}', { n: totalVotes })}
+            </p>
           </div>
         </div>
       </div>
@@ -149,7 +157,7 @@ export const GroupPostCard = ({
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
                   <p className="text-sm font-medium">
-                    {post.profiles?.display_name || 'Unknown User'}
+                    {post.profiles?.display_name || t('common.unknownUser', 'Someone')}
                   </p>
 
                   <div className="flex items-center gap-1">
@@ -157,7 +165,7 @@ export const GroupPostCard = ({
                       <Badge variant="secondary" className="border-0">
                         <span className="flex items-center gap-1 text-xs">
                           <Megaphone size={12} />
-                          Announcement
+                          {t('groups.post.announcement', 'Announcement')}
                         </span>
                       </Badge>
                     )}
@@ -169,7 +177,10 @@ export const GroupPostCard = ({
                 <div className="flex items-center gap-1">
                   <Clock size={12} />
                   <p className="text-xs text-muted-foreground">
-                    {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
+                    {formatDistanceToNow(new Date(post.created_at), {
+                      addSuffix: true,
+                      locale: dateFnsLocaleFor(i18n?.language),
+                    })}
                   </p>
                 </div>
               </div>
