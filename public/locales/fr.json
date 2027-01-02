@@ -13192,5 +13192,80 @@
     "clearPreference": "Retirer la préférence d'alerte",
     "savePreference": "Enregistrer la préférence d'alerte",
     "history": "Historique de lecture"
+  },
+  "orgList": {
+    "title": "Organisations",
+    "lede": "Des organisations queer à contacter, pour apprendre ou pour s'engager.",
+    "introLabel": "Organisations à connaître",
+    "tab": {
+      "all": "Aperçu",
+      "support": "Soutien",
+      "advocacy": "Plaidoyer",
+      "publisher": "Médias",
+      "seller": "Boutiques",
+      "organizer": "Organisateurs d'événements",
+      "community": "Communauté",
+      "venue": "Lieux"
+    },
+    "seeAll": "Tout : {{name}}",
+    "search": "Rechercher des organisations",
+    "searchPlaceholder": "Rechercher une organisation par nom",
+    "allCountries": "Tous les pays",
+    "filterKind": "Filtrer par type",
+    "noMatch": "Aucune organisation ne correspond à « {{q}} ».",
+    "noMatchIn": "Aucune organisation ne correspond à « {{q}} » ({{country}}).",
+    "noneIn": "Pas encore d'organisations : {{country}}",
+    "none": "Pas encore d'organisations.",
+    "showAllCountries": "Afficher tous les pays",
+    "clearSearch": "Effacer la recherche",
+    "role": {
+      "hotel": "Hébergement",
+      "brand": "Marque",
+      "affiliate_partner": "Partenaire"
+    },
+    "dissolved": "Dissoute en {{year}}"
+  },
+  "savedTab": {
+    "loadFailed": "Impossible de charger tes favoris. Réessaie.",
+    "loading": "Chargement de tes favoris…",
+    "count": "Favoris : {{n}}",
+    "type": {
+      "venue": "Lieu",
+      "event": "Événement",
+      "marketplace": "Produit",
+      "news": "Actualité"
+    },
+    "subscribe": "S'abonner au calendrier des événements",
+    "subscribeText": "Abonne-toi à tes événements enregistrés dans toute appli de calendrier compatible iCal.",
+    "url": "URL d'abonnement au calendrier :",
+    "inApp": "S'abonner dans l'appli de calendrier",
+    "inAppText": "Copie l'URL ci-dessus et ajoute-la comme nouvel abonnement dans ton appli de calendrier.",
+    "stepsGoogle": "Paramètres → Ajouter un agenda → À partir de l'URL",
+    "stepsApple": "Fichier → Nouvel abonnement à un calendrier",
+    "stepsOutlook": "Ajouter un calendrier → S'abonner à partir du web",
+    "copyUrl": "Copier l'URL d'abonnement",
+    "file": "Télécharger le fichier de calendrier",
+    "fileText": "Télécharge un fichier .ics unique à importer dans n'importe quel calendrier.",
+    "fileNote": "Les fichiers téléchargés ne se mettent pas à jour quand tu enregistres de nouveaux événements. Pour cela, utilise l'URL d'abonnement.",
+    "downloadIcs": "Télécharger le fichier .ics",
+    "emptyTitle": "Rien d'enregistré pour l'instant",
+    "emptyText": "Touche le cœur de ce qui te plaît et retrouve-le ici.",
+    "browseVenues": "Voir les lieux",
+    "shareTitle": "Mes favoris de la boutique",
+    "linkCopiedText": "Lien copié dans le presse-papiers.",
+    "shareList": "Partager la liste",
+    "cal": {
+      "signIn": "Connecte-toi d'abord",
+      "signInText": "Connecte-toi pour obtenir ton calendrier.",
+      "urlFailed": "Impossible de créer l'URL du calendrier.",
+      "copied": "URL du calendrier copiée",
+      "copiedText": "Colle cette URL dans ton appli de calendrier pour t'abonner à tes événements enregistrés.",
+      "copyFailed": "Échec de la copie",
+      "copyFailedText": "Copie l'URL à la main depuis la fenêtre.",
+      "downloaded": "Calendrier téléchargé",
+      "downloadedText": "Tes événements enregistrés ont été téléchargés en fichier .ics.",
+      "downloadFailed": "Échec du téléchargement",
+      "downloadFailedText": "Impossible de télécharger le fichier de calendrier."
+    }
   }
 }

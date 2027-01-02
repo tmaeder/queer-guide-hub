@@ -13187,5 +13187,80 @@
     "clearPreference": "Benachrichtigung nicht mehr vormerken",
     "savePreference": "Benachrichtigung vormerken",
     "history": "Leseverlauf"
+  },
+  "orgList": {
+    "title": "Organisationen",
+    "lede": "Queere Organisationen, an die du dich wenden, von denen du lernen und bei denen du mitmachen kannst.",
+    "introLabel": "Organisationen zum Kennenlernen",
+    "tab": {
+      "all": "Übersicht",
+      "support": "Unterstützung",
+      "advocacy": "Interessenvertretung",
+      "publisher": "Medien",
+      "seller": "Shops",
+      "organizer": "Veranstalter*innen",
+      "community": "Community",
+      "venue": "Orte"
+    },
+    "seeAll": "Alle: {{name}}",
+    "search": "Organisationen suchen",
+    "searchPlaceholder": "Organisation nach Namen suchen",
+    "allCountries": "Alle Länder",
+    "filterKind": "Nach Art filtern",
+    "noMatch": "Keine Organisation passt zu „{{q}}“.",
+    "noMatchIn": "Keine Organisation passt zu „{{q}}“ ({{country}}).",
+    "noneIn": "Noch keine Organisationen: {{country}}",
+    "none": "Noch keine Organisationen.",
+    "showAllCountries": "Alle Länder anzeigen",
+    "clearSearch": "Suche löschen",
+    "role": {
+      "hotel": "Unterkunft",
+      "brand": "Marke",
+      "affiliate_partner": "Partner"
+    },
+    "dissolved": "Aufgelöst {{year}}"
+  },
+  "savedTab": {
+    "loadFailed": "Gemerktes konnte nicht geladen werden. Bitte versuch es noch einmal.",
+    "loading": "Gemerktes wird geladen…",
+    "count": "Gemerkt: {{n}}",
+    "type": {
+      "venue": "Ort",
+      "event": "Veranstaltung",
+      "marketplace": "Produkt",
+      "news": "News"
+    },
+    "subscribe": "Veranstaltungskalender abonnieren",
+    "subscribeText": "Abonniere deine gemerkten Veranstaltungen in jeder Kalender-App, die iCal unterstützt.",
+    "url": "Adresse des Kalender-Abos:",
+    "inApp": "In der Kalender-App abonnieren",
+    "inAppText": "Kopiere die Adresse oben und füge sie in deiner Kalender-App als neues Abo hinzu.",
+    "stepsGoogle": "Einstellungen → Kalender hinzufügen → Per URL",
+    "stepsApple": "Ablage → Neues Kalenderabonnement",
+    "stepsOutlook": "Kalender hinzufügen → Aus dem Internet abonnieren",
+    "copyUrl": "Abo-Adresse kopieren",
+    "file": "Kalenderdatei herunterladen",
+    "fileText": "Lade einmalig eine .ics-Datei herunter, die du in jeden Kalender importieren kannst.",
+    "fileNote": "Heruntergeladene Dateien ändern sich nicht, wenn du neue Veranstaltungen merkst. Für automatische Aktualisierung nimm die Abo-Adresse.",
+    "downloadIcs": ".ics-Datei herunterladen",
+    "emptyTitle": "Noch nichts gemerkt",
+    "emptyText": "Tippe auf das Herz, dann findest du es hier wieder.",
+    "browseVenues": "Orte ansehen",
+    "shareTitle": "Meine Favoriten vom Marktplatz",
+    "linkCopiedText": "Der Link zum Teilen ist in der Zwischenablage.",
+    "shareList": "Liste teilen",
+    "cal": {
+      "signIn": "Bitte melde dich an",
+      "signInText": "Für dein Kalender-Abo musst du angemeldet sein.",
+      "urlFailed": "Die Adresse für das Kalender-Abo konnte nicht erstellt werden.",
+      "copied": "Kalender-Adresse kopiert",
+      "copiedText": "Füge die Adresse jetzt in deiner Kalender-App ein, um deine gemerkten Veranstaltungen zu abonnieren.",
+      "copyFailed": "Kopieren hat nicht geklappt",
+      "copyFailedText": "Bitte kopiere die Adresse von Hand aus dem Fenster.",
+      "downloaded": "Kalender heruntergeladen",
+      "downloadedText": "Deine gemerkten Veranstaltungen wurden als .ics-Datei gespeichert.",
+      "downloadFailed": "Herunterladen hat nicht geklappt",
+      "downloadFailedText": "Die Kalenderdatei konnte nicht heruntergeladen werden."
+    }
   }
 }

@@ -13187,5 +13187,80 @@
     "clearPreference": "清除提醒偏好",
     "savePreference": "保存提醒偏好",
     "history": "阅读记录"
+  },
+  "orgList": {
+    "title": "组织",
+    "lede": "可以求助、学习或参与的酷儿组织。",
+    "introLabel": "值得了解的组织",
+    "tab": {
+      "all": "概览",
+      "support": "支持",
+      "advocacy": "倡导",
+      "publisher": "新闻媒体",
+      "seller": "商店",
+      "organizer": "活动主办方",
+      "community": "社区",
+      "venue": "场所"
+    },
+    "seeAll": "全部：{{name}}",
+    "search": "搜索组织",
+    "searchPlaceholder": "按名称搜索组织",
+    "allCountries": "所有国家",
+    "filterKind": "按类型筛选",
+    "noMatch": "没有与“{{q}}”匹配的组织。",
+    "noMatchIn": "没有与“{{q}}”匹配的组织（{{country}}）。",
+    "noneIn": "暂无组织：{{country}}",
+    "none": "暂无组织。",
+    "showAllCountries": "显示所有国家",
+    "clearSearch": "清除搜索",
+    "role": {
+      "hotel": "住宿",
+      "brand": "品牌",
+      "affiliate_partner": "合作伙伴"
+    },
+    "dissolved": "{{year}} 年解散"
+  },
+  "savedTab": {
+    "loadFailed": "无法加载收藏内容，请重试。",
+    "loading": "正在加载收藏…",
+    "count": "收藏：{{n}}",
+    "type": {
+      "venue": "场所",
+      "event": "活动",
+      "marketplace": "商品",
+      "news": "新闻"
+    },
+    "subscribe": "订阅活动日历",
+    "subscribeText": "可在任何支持 iCal 的日历应用中订阅你收藏的活动。",
+    "url": "日历订阅网址：",
+    "inApp": "在日历应用中订阅",
+    "inAppText": "复制上方网址，并在你的日历应用中添加为新订阅。",
+    "stepsGoogle": "设置 → 添加日历 → 通过网址添加",
+    "stepsApple": "文件 → 新建日历订阅",
+    "stepsOutlook": "添加日历 → 从 Web 订阅",
+    "copyUrl": "复制订阅网址",
+    "file": "下载日历文件",
+    "fileText": "下载一次性的 .ics 文件，可导入任何日历应用。",
+    "fileNote": "已下载的文件不会随新收藏的活动更新。如需自动更新，请使用订阅网址。",
+    "downloadIcs": "下载 .ics 文件",
+    "emptyTitle": "还没有收藏",
+    "emptyText": "点击心形图标，收藏的内容会显示在这里。",
+    "browseVenues": "浏览场所",
+    "shareTitle": "我的商城收藏",
+    "linkCopiedText": "分享链接已复制到剪贴板。",
+    "shareList": "分享清单",
+    "cal": {
+      "signIn": "请先登录",
+      "signInText": "登录后即可获取你的日历订阅。",
+      "urlFailed": "无法生成日历订阅网址。",
+      "copied": "已复制日历网址",
+      "copiedText": "将此网址粘贴到你的日历应用，即可订阅你收藏的活动。",
+      "copyFailed": "复制失败",
+      "copyFailedText": "请从对话框中手动复制网址。",
+      "downloaded": "日历已下载",
+      "downloadedText": "你收藏的活动已下载为 .ics 文件。",
+      "downloadFailed": "下载失败",
+      "downloadFailedText": "无法下载日历文件。"
+    }
   }
 }
