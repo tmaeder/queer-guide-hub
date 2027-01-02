@@ -524,6 +524,12 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     digest: 'd78ede06e512dad8c813a87addcb7e0b',
   },
   {
+    version: '99991798820516',
+    path: 'supabase/migrations/99991798820516_validate_japanese_address_blocks.sql',
+    blob: '8b4cf3b5b878b153f634bd2f0ab111ee7b8d3b02',
+    digest: '3c00eea71417c66ada774aa57a3fe938',
+  },
+  {
     version: '99991798823001',
     replaces: '99991798813961',
     path: 'supabase/migrations/99991798823001_merchant_overview_reads.sql',
@@ -674,12 +680,6 @@ export const REVIEWED_DOCUMENTARY = Object.freeze([
     path: 'supabase/migrations/99991798820515_japanese_address_blocks.sql',
     blob: '5204c1fe4e04da9daebed9bb3b8656cc25f307a6',
     digest: 'e2059f0680e31b9b91ad97460da54ae9',
-  },
-  {
-    version: '99991798820516',
-    path: 'supabase/migrations/99991798820516_validate_japanese_address_blocks.sql',
-    blob: '8b4cf3b5b878b153f634bd2f0ab111ee7b8d3b02',
-    digest: '3c00eea71417c66ada774aa57a3fe938',
   },
   {
     version: '99991798832862',
