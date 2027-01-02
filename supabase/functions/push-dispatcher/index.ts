@@ -5,7 +5,8 @@
  * 20260418010000_push_subscriptions.sql):
  *   * `{ kind: "next_item" }` — iterate reservations starting in 25–35 min.
  *   * `{ kind: "doc_expiry" }` — iterate trip_documents with 30/7 days left.
- *   * `{ kind: "sos", alert_id }` — everyone an SOS was sent to.
+ *   * `{ kind: "sos", alert_id, event? }` — everyone an SOS was sent to; with an
+ *     event (ok, help, reminder, resolved) the people `sos_push_audience` names.
  *   * `{ user_id, title, body, url, tag }` — direct test invocation.
  *
  * Stale-endpoint handling: a 404 or 410 response from the push service
@@ -24,7 +25,13 @@ import webpush from 'https://esm.sh/web-push@3.6.7';
 import { getCorsHeaders, requireInternalOrAdmin } from '../_shared/supabase-client.ts';
 import { apnsConfigFromEnv, sendApns } from '../_shared/apns.ts';
 import { discreetPush, isDiscreet } from '../_shared/discreet.ts';
-import { SOS_NATIVE_TEXT, SOS_PUSH_MAX_AGE_MS, sosPushPayload } from '../_shared/sos-push.ts';
+import {
+  SOS_EVENTS,
+  SOS_PUSH_MAX_AGE_MS,
+  type SosEvent,
+  sosNativeText,
+  sosPushPayload,
+} from '../_shared/sos-push.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -83,9 +90,9 @@ async function sendToIos(userId: string, payload: PushPayload, discreet: boolean
     : payload.tag?.startsWith('call:')
       ? { title: 'Incoming call', body: 'Open the app to answer.' }
       : payload.tag?.startsWith('sos:')
-        ? discreet
+        ? discreet || !payload.text
           ? { title: payload.title, body: payload.body }
-          : SOS_NATIVE_TEXT
+          : sosNativeText(payload.text)
       : { title: 'Reminder', body: 'Open the app to see it.' };
   await Promise.all(
     (rows ?? []).map(async (row: { id: string; token: string }) => {
@@ -229,25 +236,40 @@ async function handleDm(): Promise<number> {
 
 // Not subject to do-not-disturb or the message-push switch: both are about
 // everyday messages. Throws on a database error so the job runner tries again.
-async function handleSos(alertId: string): Promise<number> {
+async function handleSos(alertId: string, event?: SosEvent): Promise<number> {
+  const userIds = event ? await sosEventAudience(alertId, event) : await sosRecipients(alertId);
+  const outcomes = await Promise.allSettled(
+    userIds.map((id) => sendToUser(id, sosPushPayload(alertId, event))),
+  );
+  const failed = outcomes.filter((o) => o.status === 'rejected');
+  if (failed.length) throw new Error(`sos push failed for ${failed.length} recipient(s)`);
+  return outcomes.length;
+}
+
+async function sosEventAudience(alertId: string, event: SosEvent): Promise<string[]> {
+  const { data, error } = await admin.rpc('sos_push_audience', {
+    p_alert: alertId,
+    p_event: event,
+  });
+  if (error) throw error;
+  return (data ?? []) as string[];
+}
+
+async function sosRecipients(alertId: string): Promise<string[]> {
   const { data: alert, error: alertError } = await admin
     .from('sos_alerts')
-    .select('created_at')
+    .select('created_at, resolved_at')
     .eq('id', alertId)
     .maybeSingle();
   if (alertError) throw alertError;
-  if (!alert || Date.now() - Date.parse(alert.created_at) > SOS_PUSH_MAX_AGE_MS) return 0;
+  if (!alert || alert.resolved_at) return [];
+  if (Date.now() - Date.parse(alert.created_at) > SOS_PUSH_MAX_AGE_MS) return [];
   const { data, error } = await admin
     .from('sos_alert_recipients')
     .select('user_id')
     .eq('alert_id', alertId);
   if (error) throw error;
-  const outcomes = await Promise.allSettled(
-    (data ?? []).map((r: { user_id: string }) => sendToUser(r.user_id, sosPushPayload(alertId))),
-  );
-  const failed = outcomes.filter((o) => o.status === 'rejected');
-  if (failed.length) throw new Error(`sos push failed for ${failed.length} recipient(s)`);
-  return outcomes.length;
+  return (data ?? []).map((r: { user_id: string }) => r.user_id);
 }
 
 Deno.serve(async (req) => {
@@ -312,13 +334,14 @@ Deno.serve(async (req) => {
 
     if (kind === 'sos') {
       const alertId = body.alert_id;
-      if (typeof alertId !== 'string' || !alertId) {
-        return new Response(JSON.stringify({ error: 'alert_id required' }), {
+      const event = body.event as SosEvent | undefined;
+      if (typeof alertId !== 'string' || !alertId || (event && !SOS_EVENTS.includes(event))) {
+        return new Response(JSON.stringify({ error: 'alert_id or event invalid' }), {
           status: 400,
           headers: { ...cors, 'Content-Type': 'application/json' },
         });
       }
-      const sent = await handleSos(alertId);
+      const sent = await handleSos(alertId, event);
       return new Response(JSON.stringify({ ok: true, sent }), {
         headers: { ...cors, 'Content-Type': 'application/json' },
       });

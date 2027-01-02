@@ -1198,6 +1198,7 @@ export const AppRoutes = () => {
           <Route path="settings/intimate" element={<LocalizedRedirect to="/settings/dating" />} />
           <Route path="settings/privacy" element={<SettingsPage section="privacy" />} />
           <Route path="settings/security" element={<SettingsPage section="security" />} />
+          <Route path="settings/sos" element={<SettingsPage section="sos" />} />
           <Route path="settings/notifications" element={<SettingsPage section="notifications" />} />
           <Route path="settings/travel" element={<SettingsPage section="travel" />} />
           <Route path="settings/display" element={<SettingsPage section="display" />} />

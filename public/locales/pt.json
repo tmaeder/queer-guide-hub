@@ -4728,7 +4728,12 @@
       "withLocation": "Enviou um SOS com a localização. Abra agora.",
       "noLocation": "Enviou um SOS. Abra agora.",
       "chosen": "{{name}} escolheu você como contato SOS",
-      "chosenBody": "Leia o que isso significa e como ficar disponível."
+      "chosenBody": "Leia o que isso significa e como ficar disponível.",
+      "stillNeeds": "{{name}} ainda precisa de ajuda",
+      "nobodyYet": "Ninguém falou com {{name}} ainda",
+      "nobodyBody": "O SOS continua aberto. Entre em contato, por favor.",
+      "staysOpen": "Seu SOS continua aberto",
+      "askedAgain": "{{contact}} pediu ajuda às outras pessoas de novo"
     },
     "alert": {
       "pageTitle": "Mensagem urgente",
@@ -4764,7 +4769,9 @@
       "sendTitle": "Envie",
       "send": "Abra o menu Hub, toque em “SOS” no topo e confirme.",
       "thenTitle": "O que acontece",
-      "then": "Seus contatos recebem uma mensagem na hora, com sua localização se o dispositivo a compartilhar."
+      "then": "Seus contatos recebem uma mensagem na hora, com sua localização se o dispositivo a compartilhar.",
+      "endTitle": "Encerre",
+      "end": "Quando estiver em segurança, toque em “Estou bem”. O SOS termina quando alguém tiver falado com você."
     },
     "practice": {
       "button": "Praticar o SOS",
@@ -4780,6 +4787,49 @@
       "locationHint": "Em um SOS real, seu dispositivo pode pedir sua localização. Permita, para que seus contatos possam encontrar você.",
       "again": "Praticar de novo",
       "finish": "Pronto"
+    },
+    "status": {
+      "failed": "Não funcionou. Tente de novo.",
+      "loadFailed": "Não foi possível carregar o que aconteceu desde então.",
+      "openMine": "Ver seu SOS aberto",
+      "someone": "Alguém",
+      "outcome": "Como terminou",
+      "good": "Tudo bem",
+      "sent": "SOS enviado",
+      "now": "O que está acontecendo",
+      "since": "desde {{time}}",
+      "answer": "Atenda o telefone, por favor.",
+      "youOk": "Você avisou: estou bem",
+      "talkOpen": "Ainda falta: a conversa",
+      "endsWhen": "O SOS termina assim que alguém tiver falado com você.",
+      "iAmOk": "Estou bem",
+      "iAmOkHint": "Depois alguém vai falar rapidamente com você. Só então o SOS termina.",
+      "speakTitle": "Conversem rapidamente, por favor",
+      "who": "Quem vai entrar em contato?",
+      "nobody": "Ninguém ainda.",
+      "takeHint": "As outras pessoas avisadas verão seu nome.",
+      "call": "O melhor é ligar. Uma mensagem de texto pode ser escrita por outra pessoa.",
+      "goodHint": "Encerra o SOS. Todos ficam sabendo que vocês conversaram, e a localização é excluída.",
+      "help": "Ainda precisa de ajuda",
+      "helpHint": "O SOS continua aberto. Todos são avisados de novo.",
+      "endedMine": "Seu SOS terminou",
+      "locationGone": "Excluída no fim do SOS.",
+      "spokeBy": "{{contact}} falou com {{name}}",
+      "spokeYou": "{{contact}} falou com você",
+      "spokeMe": "Você falou com {{name}}",
+      "contactYou": "{{contact}} está entrando em contato com você",
+      "speakBody": "O SOS continua aberto até alguém falar com {{name}}.",
+      "youTake": "Você está entrando em contato com {{name}}",
+      "theyTake": "{{contact}} está entrando em contato com {{name}}",
+      "take": "Vou entrar em contato com {{name}}",
+      "spoke": "Falei com {{name}}",
+      "howIs": "Como está {{name}}?",
+      "onlyIf": "Confirme só se você realmente falou com {{name}}.",
+      "clear": "Fim do alerta para {{name}}",
+      "saysOk": "{{name}} avisa: estou bem",
+      "alerted_one": "{{count}} pessoa avisada",
+      "alerted_many": "{{count}} pessoas avisadas",
+      "alerted_other": "{{count}} pessoas avisadas"
     }
   },
   "home": {
@@ -7460,6 +7510,7 @@
       "avatarTitle": "Avatar e foto do perfil",
       "vibeTitle": "Sua vibe e o que você busca aqui",
       "descriptions": {
+        "sos": "Quem recebe uma mensagem quando você envia um SOS.",
         "dating": "Escolha quem você quer conhecer. Seus detalhes íntimos opcionais aparecem só para adultos que optaram por isso.",
         "body": "Seu porte, altura, peso e tamanhos de roupa. Porte, altura e peso são privados, a menos que você os mostre no perfil. Os tamanhos nunca aparecem lá; a loja os usa para filtrar os itens."
       }
@@ -13137,5 +13188,80 @@
     "clearPreference": "Remover preferência de aviso",
     "savePreference": "Salvar preferência de aviso",
     "history": "Histórico de leitura"
+  },
+  "orgList": {
+    "title": "Organizações",
+    "lede": "Organizações queer para pedir apoio, aprender ou participar.",
+    "introLabel": "Organizações para conhecer",
+    "tab": {
+      "all": "Visão geral",
+      "support": "Apoio",
+      "advocacy": "Ativismo",
+      "publisher": "Veículos de notícias",
+      "seller": "Lojas",
+      "organizer": "Organização de eventos",
+      "community": "Comunidade",
+      "venue": "Locais"
+    },
+    "seeAll": "Tudo: {{name}}",
+    "search": "Buscar organizações",
+    "searchPlaceholder": "Buscar organizações por nome",
+    "allCountries": "Todos os países",
+    "filterKind": "Filtrar por tipo",
+    "noMatch": "Nenhuma organização corresponde a “{{q}}”.",
+    "noMatchIn": "Nenhuma organização corresponde a “{{q}}” ({{country}}).",
+    "noneIn": "Ainda não há organizações: {{country}}",
+    "none": "Ainda não há organizações.",
+    "showAllCountries": "Mostrar todos os países",
+    "clearSearch": "Limpar busca",
+    "role": {
+      "hotel": "Hospedagem",
+      "brand": "Marca",
+      "affiliate_partner": "Parceria"
+    },
+    "dissolved": "Encerrada em {{year}}"
+  },
+  "savedTab": {
+    "loadFailed": "Não foi possível carregar seus salvos. Tente de novo.",
+    "loading": "Carregando seus salvos…",
+    "count": "Salvos: {{n}}",
+    "type": {
+      "venue": "Local",
+      "event": "Evento",
+      "marketplace": "Produto",
+      "news": "Notícia"
+    },
+    "subscribe": "Assinar calendário de eventos",
+    "subscribeText": "Assine seus eventos salvos em qualquer app de calendário compatível com iCal.",
+    "url": "URL de assinatura do calendário:",
+    "inApp": "Assinar no app de calendário",
+    "inAppText": "Copie a URL acima e adicione como nova assinatura no seu app de calendário.",
+    "stepsGoogle": "Configurações → Adicionar agenda → Do URL",
+    "stepsApple": "Arquivo → Nova Assinatura de Calendário",
+    "stepsOutlook": "Adicionar calendário → Assinar da Web",
+    "copyUrl": "Copiar URL de assinatura",
+    "file": "Baixar arquivo de calendário",
+    "fileText": "Baixe um arquivo .ics avulso para importar em qualquer calendário.",
+    "fileNote": "Arquivos baixados não são atualizados quando você salva novos eventos. Para isso, use a URL de assinatura.",
+    "downloadIcs": "Baixar arquivo .ics",
+    "emptyTitle": "Nada salvo ainda",
+    "emptyText": "Toque no coração do que você gosta e encontre tudo aqui.",
+    "browseVenues": "Ver locais",
+    "shareTitle": "Meus favoritos da loja",
+    "linkCopiedText": "Link copiado para a área de transferência.",
+    "shareList": "Compartilhar lista",
+    "cal": {
+      "signIn": "Entre primeiro",
+      "signInText": "Entre para obter seu calendário.",
+      "urlFailed": "Não foi possível criar a URL do calendário.",
+      "copied": "URL do calendário copiada",
+      "copiedText": "Cole esta URL no seu app de calendário para assinar seus eventos salvos.",
+      "copyFailed": "Não foi possível copiar",
+      "copyFailedText": "Copie a URL manualmente na janela.",
+      "downloaded": "Calendário baixado",
+      "downloadedText": "Seus eventos salvos foram baixados como arquivo .ics.",
+      "downloadFailed": "Não foi possível baixar",
+      "downloadFailedText": "Não foi possível baixar o arquivo de calendário."
+    }
   }
 }

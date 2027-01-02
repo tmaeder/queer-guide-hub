@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
@@ -84,6 +85,7 @@ export function SavedTab() {
   const { user } = useAuth();
   const navigate = useLocalizedNavigate();
   const { toast } = useToast();
+  const { t, i18n } = useTranslation();
   const {
     loading: calendarLoading,
     copyCalendarFeedUrl,
@@ -174,8 +176,8 @@ export function SavedTab() {
       setFavorites(transformedFavorites);
     } catch (_error) {
       toast({
-        title: 'Error',
-        description: 'Failed to load saved items. Please try again.',
+        title: t('common.error', 'Error'),
+        description: t('savedTab.loadFailed', 'Failed to load saved items. Please try again.'),
         variant: 'destructive',
       });
     } finally {
@@ -241,7 +243,9 @@ export function SavedTab() {
                 <div className="flex items-center justify-between gap-2 px-4 pt-2">
                   <Badge variant="secondary">
                     {getIcon()}
-                    <span className="ml-1 capitalize">{item.type}</span>
+                    <span className="ml-1">
+                      {t(`savedTab.type.${item.type}`, { defaultValue: item.type })}
+                    </span>
                   </Badge>
                   <FavoriteButton itemId={item.id} type={item.type} variant="ghost" />
                 </div>
@@ -290,7 +294,7 @@ export function SavedTab() {
                 <Button asChild variant="outline" size="sm">
                   <LocalizedLink to={getItemUrl()}>
                     <ExternalLink size={12} className="mr-1" />
-                    View
+                    {t('inbox.notification.view', 'View')}
                   </LocalizedLink>
                 </Button>
               </div>
@@ -317,7 +321,9 @@ export function SavedTab() {
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
                     {getIcon()}
-                    <Badge variant="secondary">{item.type}</Badge>
+                    <Badge variant="secondary">
+                      {t(`savedTab.type.${item.type}`, { defaultValue: item.type })}
+                    </Badge>
                     {item.category && <Badge variant="outline">{item.category}</Badge>}
                   </div>
                   <h6 className="font-semibold text-xl leading-tight mb-2 transition-colors duration-fast group-hover:text-primary">
@@ -338,7 +344,7 @@ export function SavedTab() {
                     {item.date && (
                       <div className="flex items-center gap-1">
                         <Calendar size={12} />
-                        {new Date(item.date).toLocaleDateString()}
+                        {new Date(item.date).toLocaleDateString(i18n?.language)}
                       </div>
                     )}
                     {item.rating && (
@@ -357,7 +363,7 @@ export function SavedTab() {
                   <Button asChild variant="outline" size="sm">
                     <LocalizedLink to={getItemUrl()}>
                       <ExternalLink size={12} className="mr-1" />
-                      View Details
+                      {t('map.popup.viewDetails', 'View details')}
                     </LocalizedLink>
                   </Button>
                   <AddSavedToTripButton item={item} />
@@ -383,13 +389,15 @@ export function SavedTab() {
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
-          {loading ? 'Loading your saved items…' : `${getTotalCount()} saved items`}
+          {loading
+            ? t('savedTab.loading', 'Loading your saved items…')
+            : t('savedTab.count', 'Saved items: {{n}}', { n: getTotalCount() })}
         </p>
         {!loading && getTotalCount() > 0 && (
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" onClick={() => navigate('/hub/plans')}>
               <CalendarDays size={16} className="mr-1.5" />
-              My calendar
+              {t('calendar.title', 'My calendar')}
             </Button>
             {getEventCount() > 0 && (
               <Button
@@ -399,7 +407,7 @@ export function SavedTab() {
                 disabled={calendarLoading}
               >
                 <CalendarDays size={16} className="mr-1.5" />
-                Subscribe to Events Calendar
+                {t('savedTab.subscribe', 'Subscribe to events calendar')}
               </Button>
             )}
             <div className="flex items-center rounded-element">
@@ -407,7 +415,7 @@ export function SavedTab() {
                 variant={viewMode === 'list' ? 'default' : 'ghost'}
                 size="sm"
                 onClick={() => setViewMode('list')}
-                aria-label="List view"
+                aria-label={t('search.viewMode.list', 'List view')}
               >
                 <List size={16} />
               </Button>
@@ -415,7 +423,7 @@ export function SavedTab() {
                 variant={viewMode === 'grid' ? 'default' : 'ghost'}
                 size="sm"
                 onClick={() => setViewMode('grid')}
-                aria-label="Grid view"
+                aria-label={t('search.viewMode.grid', 'Grid view')}
               >
                 <Grid size={16} />
               </Button>
@@ -430,16 +438,19 @@ export function SavedTab() {
           <DialogHeader>
             <DialogTitle>
               <CalendarDays size={20} />
-              Subscribe to Your Events Calendar
+              {t('savedTab.subscribe', 'Subscribe to events calendar')}
             </DialogTitle>
             <DialogDescription>
-              Subscribe to your saved events in any calendar application that supports iCal feeds.
+              {t(
+                'savedTab.subscribeText',
+                'Subscribe to your saved events in any calendar application that supports iCal feeds.',
+              )}
             </DialogDescription>
           </DialogHeader>
 
           <div className="flex flex-col gap-4">
             <div className="p-4 bg-accent rounded-element">
-              <p className="font-medium mb-2">Calendar Subscription URL:</p>
+              <p className="font-medium mb-2">{t('savedTab.url', 'Calendar subscription URL:')}</p>
               <div className="flex items-center gap-2">
                 <code className="flex-1 p-2 bg-background rounded-badge text-sm font-mono break-all">
                   {calendarUrl}
@@ -458,22 +469,27 @@ export function SavedTab() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Card>
                 <CardHeader>
-                  <CardTitle>Subscribe in Calendar App</CardTitle>
+                  <CardTitle>{t('savedTab.inApp', 'Subscribe in calendar app')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-muted-foreground">
-                    Copy the URL above and add it as a new calendar subscription in your preferred
-                    calendar app.
+                    {t(
+                      'savedTab.inAppText',
+                      'Copy the URL above and add it as a new calendar subscription in your preferred calendar app.',
+                    )}
                   </p>
                   <div className="flex flex-col gap-2 text-sm">
                     <div>
-                      <strong>Google Calendar:</strong> Settings &rarr; Add calendar &rarr; From URL
+                      <strong>Google Calendar:</strong>{' '}
+                      {t('savedTab.stepsGoogle', 'Settings → Add calendar → From URL')}
                     </div>
                     <div>
-                      <strong>Apple Calendar:</strong> File &rarr; New Calendar Subscription
+                      <strong>Apple Calendar:</strong>{' '}
+                      {t('savedTab.stepsApple', 'File → New Calendar Subscription')}
                     </div>
                     <div>
-                      <strong>Outlook:</strong> Add calendar &rarr; Subscribe from web
+                      <strong>Outlook:</strong>{' '}
+                      {t('savedTab.stepsOutlook', 'Add calendar → Subscribe from web')}
                     </div>
                   </div>
                   <Button
@@ -483,22 +499,27 @@ export function SavedTab() {
                     disabled={calendarLoading}
                   >
                     <LinkIcon size={16} className="mr-2" />
-                    Copy Subscription URL
+                    {t('savedTab.copyUrl', 'Copy subscription URL')}
                   </Button>
                 </CardContent>
               </Card>
 
               <Card>
                 <CardHeader>
-                  <CardTitle>Download Calendar File</CardTitle>
+                  <CardTitle>{t('savedTab.file', 'Download calendar file')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-muted-foreground">
-                    Download a one-time .ics file that you can import into any calendar application.
+                    {t(
+                      'savedTab.fileText',
+                      'Download a one-time .ics file that you can import into any calendar application.',
+                    )}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Note: Downloaded files won't automatically update when you save new events. Use
-                    the subscription URL for automatic updates.
+                    {t(
+                      'savedTab.fileNote',
+                      'Downloaded files do not update when you save new events. Use the subscription URL for automatic updates.',
+                    )}
                   </p>
                   <Button
                     variant="outline"
@@ -507,7 +528,7 @@ export function SavedTab() {
                     disabled={calendarLoading}
                   >
                     <Download size={16} className="mr-2" />
-                    Download .ics File
+                    {t('savedTab.downloadIcs', 'Download .ics file')}
                   </Button>
                 </CardContent>
               </Card>
@@ -522,15 +543,15 @@ export function SavedTab() {
       ) : getTotalCount() === 0 ? (
         <EmptyState
           icon={Heart}
-          title="Nothing saved yet"
-          description="Heart the things you love and find them here."
+          title={t('savedTab.emptyTitle', 'Nothing saved yet')}
+          description={t('savedTab.emptyText', 'Heart the things you love and find them here.')}
           mood="encouraging"
           primaryAction={{
-            label: 'Browse Events',
+            label: t('calendar.browseEvents', 'Browse events'),
             onClick: () => navigate('/events'),
           }}
           secondaryAction={{
-            label: 'Browse Venues',
+            label: t('savedTab.browseVenues', 'Browse venues'),
             onClick: () => navigate('/venues'),
             variant: 'outline',
           }}
@@ -544,23 +565,23 @@ export function SavedTab() {
               return (
                 <>
                   <TabsTrigger value="all" className={lineTab}>
-                    All ({getTabCount('all')})
+                    {t('search.all', 'All')} ({getTabCount('all')})
                   </TabsTrigger>
                   <TabsTrigger value="venue" className={lineTab}>
                     <MapPin size={12} />
-                    Venues ({getTabCount('venue')})
+                    {t('venues.title', 'Venues')} ({getTabCount('venue')})
                   </TabsTrigger>
                   <TabsTrigger value="event" className={lineTab}>
                     <Calendar size={12} />
-                    Events ({getTabCount('event')})
+                    {t('pages.events.title', 'Events')} ({getTabCount('event')})
                   </TabsTrigger>
                   <TabsTrigger value="marketplace" className={lineTab}>
                     <ShoppingBag size={12} />
-                    Marketplace ({getTabCount('marketplace')})
+                    {t('marketplace.title', 'Marketplace')} ({getTabCount('marketplace')})
                   </TabsTrigger>
                   <TabsTrigger value="news" className={lineTab}>
                     <Newspaper size={12} />
-                    News ({getTabCount('news')})
+                    {t('nav.news', 'News')} ({getTabCount('news')})
                   </TabsTrigger>
                 </>
               );
@@ -584,12 +605,18 @@ export function SavedTab() {
                       const url = `${window.location.origin}/marketplace/share?${params.toString()}`;
                       try {
                         if (navigator.share) {
-                          await navigator.share({ title: 'My marketplace favorites', url });
+                          await navigator.share({
+                            title: t('savedTab.shareTitle', 'My marketplace favorites'),
+                            url,
+                          });
                         } else {
                           await navigator.clipboard.writeText(url);
                           toast({
-                            title: 'Link copied',
-                            description: 'Share link copied to clipboard.',
+                            title: t('pages.news.linkCopied', 'Link copied'),
+                            description: t(
+                              'savedTab.linkCopiedText',
+                              'Share link copied to clipboard.',
+                            ),
                           });
                         }
                       } catch {
@@ -598,7 +625,7 @@ export function SavedTab() {
                     }}
                   >
                     <LinkIcon size={14} className="mr-1.5" aria-hidden="true" />
-                    Share list
+                    {t('savedTab.shareList', 'Share list')}
                   </Button>
                 </div>
               )}

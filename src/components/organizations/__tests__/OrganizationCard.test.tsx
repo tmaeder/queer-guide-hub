@@ -2,6 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi } from 'vitest';
+import '@/i18n';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { expectNoNestedInteractive } from '@/test/test-utils';

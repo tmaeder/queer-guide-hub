@@ -6,7 +6,6 @@ import {
   ChevronDown,
   LogOut,
   Shield,
-  Siren,
   SlidersHorizontal,
   User,
 } from '@/components/icons';
@@ -30,10 +29,9 @@ import { lazyRetry } from '@/utils/lazyRetry';
 import { cn } from '@/lib/utils';
 import {
   SETTINGS_GROUPS,
-  SETTINGS_NAV,
   useSettingsGroupLabels,
+  useSettingsSectionTitles,
 } from '@/components/profile/settingsNav';
-import { SosContactList } from '@/components/safety/SosContactList';
 import { useSosCount } from '@/hooks/useSosCount';
 import type { SettingsSection } from '@/lib/profileEditing';
 import type { ProfileEditorHandle } from '@/components/profile/ProfileEditor';
@@ -45,8 +43,6 @@ const GROUP_LINE: Record<string, { icon: typeof User; track: Track }> = {
   Preferences: { icon: SlidersHorizontal, track: 'blue' },
   Account: { icon: Shield, track: 'green' },
 };
-
-const SOS_LINE = 'sos';
 
 // Save bars stick to the bottom of the menu's scroll box, not above the dock.
 const EDITOR_STYLE = { '--settings-sticky-bottom': '0px' } as CSSProperties;
@@ -71,6 +67,7 @@ export function YouMenuBody({
   const { profile } = useProfile();
   const { isAdmin, isModerator } = useAdminRoles();
   const groupLabels = useSettingsGroupLabels();
+  const titles = useSettingsSectionTitles();
   const [section, setSection] = useState<SettingsSection | null>(null);
   // Survives opening a section, so Back lands on the same open line.
   const [openGroup, setOpenGroup] = useState<string | null>(null);
@@ -99,7 +96,6 @@ export function YouMenuBody({
   const avatarSrc = (profile?.avatar_url as string | null | undefined) || undefined;
   const avatarInitial = (displayName || user.email || 'U').charAt(0).toUpperCase();
   const name = displayName || (username ? `@${username}` : t('header.userMenu.you', 'You'));
-  const label = (s: SettingsSection) => t(`settings.sections.${s}.title`, SETTINGS_NAV[s].label);
 
   // Flush a pending autosave before leaving the open section.
   const back = async () => {
@@ -203,7 +199,7 @@ export function YouMenuBody({
                     <span className="text-15 font-bold">{groupLabels[g.label] ?? g.label}</span>
                     {!expanded && (
                       <span className="truncate text-13 text-muted-foreground">
-                        {g.sections.map(label).join(' · ')}
+                        {g.sections.map((s) => titles[s]).join(' · ')}
                       </span>
                     )}
                   </span>
@@ -237,7 +233,10 @@ export function YouMenuBody({
                           state="open"
                           className="absolute start-3.5 top-1/2 -translate-y-1/2"
                         />
-                        {label(s)}
+                        <span className="flex min-w-0 flex-col py-1">
+                          <span>{titles[s]}</span>
+                          {s === 'sos' && <SosSummary />}
+                        </span>
                       </button>
                     </li>
                   ))}
@@ -245,11 +244,6 @@ export function YouMenuBody({
               </li>
             );
           })}
-          <SosLine
-            panelId={`${baseId}-sos`}
-            expanded={openGroup === SOS_LINE}
-            onToggle={() => setOpenGroup(openGroup === SOS_LINE ? null : SOS_LINE)}
-          />
         </ul>
       </nav>
 
@@ -276,60 +270,21 @@ export function YouMenuBody({
   );
 }
 
-/** Last line of the menu: who gets your SOS, switched right here. */
-function SosLine({
-  panelId,
-  expanded,
-  onToggle,
-}: {
-  panelId: string;
-  expanded: boolean;
-  onToggle: () => void;
-}) {
+/** How many friends get the SOS, on its station in the menu. */
+function SosSummary() {
   const { t } = useTranslation();
   const { ready, on, total } = useSosCount();
+  if (!ready) return null;
   return (
-    <li>
-      <button
-        type="button"
-        aria-expanded={expanded}
-        aria-controls={panelId}
-        onClick={onToggle}
-        className="flex min-h-14 w-full items-center gap-2.5 rounded-element px-1.5 py-1.5 text-start transition-colors hover:bg-muted"
-      >
-        <span
-          aria-hidden
-          className="grid size-8 shrink-0 place-items-center rounded-full bg-destructive text-destructive-foreground"
-        >
-          <Siren size={16} aria-hidden />
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-15 font-bold">{t('sos.contacts.title', 'SOS contacts')}</span>
-          {ready && (
-            <span className="truncate text-13 text-muted-foreground">
-              {total === 0
-                ? t('sos.noFriends', 'Add friends to use SOS')
-                : t('sos.contacts.summary', {
-                    on,
-                    total,
-                    defaultValue: '{{on}} of {{total}} friends get your SOS',
-                  })}
-            </span>
-          )}
-        </span>
-        <ChevronDown
-          size={18}
-          aria-hidden
-          className={cn(
-            'shrink-0 transition-transform motion-reduce:transition-none',
-            expanded && 'rotate-180',
-          )}
-        />
-      </button>
-      <div id={panelId} hidden={!expanded} className="px-1.5 pb-2 pt-1">
-        {expanded && <SosContactList />}
-      </div>
-    </li>
+    <span className="truncate text-13 font-normal text-muted-foreground">
+      {total === 0
+        ? t('sos.noFriends', 'Add friends to use SOS')
+        : t('sos.contacts.summary', {
+            on,
+            total,
+            defaultValue: '{{on}} of {{total}} friends get your SOS',
+          })}
+    </span>
   );
 }
 

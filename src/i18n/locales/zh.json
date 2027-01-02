@@ -4728,7 +4728,12 @@
       "withLocation": "发送了附带位置的 SOS。请立即打开。",
       "noLocation": "发送了 SOS。请立即打开。",
       "chosen": "{{name}} 将你选为 SOS 联系人",
-      "chosenBody": "了解这意味着什么，以及如何保持联络畅通。"
+      "chosenBody": "了解这意味着什么，以及如何保持联络畅通。",
+      "stillNeeds": "{{name}} 仍需要帮助",
+      "nobodyYet": "还没有人与 {{name}} 通话",
+      "nobodyBody": "SOS 仍未结束，请尽快联系。",
+      "staysOpen": "你的 SOS 保持开启",
+      "askedAgain": "{{contact}} 已再次请其他人帮忙"
     },
     "alert": {
       "pageTitle": "紧急消息",
@@ -4764,7 +4769,9 @@
       "sendTitle": "发送",
       "send": "打开“中心”菜单，点按顶部的“SOS”并确认。",
       "thenTitle": "接下来",
-      "then": "你的联系人会立即收到消息；如果你的设备共享位置，也会包含你的位置。"
+      "then": "你的联系人会立即收到消息；如果你的设备共享位置，也会包含你的位置。",
+      "endTitle": "结束",
+      "end": "安全后，点按“我没事”。有人与你通话后，SOS 就会结束。"
     },
     "practice": {
       "button": "练习 SOS",
@@ -4780,6 +4787,48 @@
       "locationHint": "发送真正的 SOS 时，设备可能会请求你的位置。请允许，以便联系人找到你。",
       "again": "再练习一次",
       "finish": "完成"
+    },
+    "status": {
+      "failed": "操作未成功，请重试。",
+      "loadFailed": "无法加载之后的情况。",
+      "openMine": "查看你未结束的 SOS",
+      "someone": "有人",
+      "outcome": "结果",
+      "good": "一切安好",
+      "sent": "SOS 已发送",
+      "now": "当前情况",
+      "since": "自 {{time}} 起",
+      "answer": "请接听电话。",
+      "youOk": "你已报告：我没事",
+      "talkOpen": "尚待完成：通话",
+      "endsWhen": "有人与你通话后，SOS 就会结束。",
+      "iAmOk": "我没事",
+      "iAmOkHint": "之后会有人与你简短通话。通话后 SOS 才会结束。",
+      "speakTitle": "请互相简短通话",
+      "who": "谁来联系？",
+      "nobody": "还没有人。",
+      "takeHint": "其他收到通知的人会看到你的名字。",
+      "call": "最好打电话。文字消息可能是别人写的。",
+      "goodHint": "结束 SOS。所有人都会得知你们已通话，位置会被删除。",
+      "help": "仍需要帮助",
+      "helpHint": "SOS 保持开启，所有人会再次收到通知。",
+      "endedMine": "你的 SOS 已结束",
+      "locationGone": "已随 SOS 结束删除。",
+      "spokeBy": "{{contact}} 已与 {{name}} 通话",
+      "spokeYou": "{{contact}} 已与你通话",
+      "spokeMe": "你已与 {{name}} 通话",
+      "contactYou": "{{contact}} 正在联系你",
+      "speakBody": "在有人与 {{name}} 通话之前，SOS 保持开启。",
+      "youTake": "你正在联系 {{name}}",
+      "theyTake": "{{contact}} 正在联系 {{name}}",
+      "take": "我来联系 {{name}}",
+      "spoke": "我已与 {{name}} 通话",
+      "howIs": "{{name}} 怎么样？",
+      "onlyIf": "只有真正与 {{name}} 通话后才确认。",
+      "clear": "{{name}} 已平安",
+      "saysOk": "{{name}} 报告：我没事",
+      "alerted_one": "已通知 {{count}} 人",
+      "alerted_other": "已通知 {{count}} 人"
     }
   },
   "home": {
@@ -7460,6 +7509,7 @@
       "avatarTitle": "头像和个人资料照片",
       "vibeTitle": "你的氛围和来这里的目的",
       "descriptions": {
+        "sos": "你发送 SOS 时谁会收到消息。",
         "dating": "选择你想认识的人。你可选的私密信息只向已选择加入的成年人显示。",
         "body": "你的体型、身高、体重和服装尺码。体型、身高和体重默认保密，除非你在个人资料中展示。服装尺码不会显示在那里，仅供商店筛选商品。"
       }
@@ -13137,5 +13187,80 @@
     "clearPreference": "清除提醒偏好",
     "savePreference": "保存提醒偏好",
     "history": "阅读记录"
+  },
+  "orgList": {
+    "title": "组织",
+    "lede": "可以求助、学习或参与的酷儿组织。",
+    "introLabel": "值得了解的组织",
+    "tab": {
+      "all": "概览",
+      "support": "支持",
+      "advocacy": "倡导",
+      "publisher": "新闻媒体",
+      "seller": "商店",
+      "organizer": "活动主办方",
+      "community": "社区",
+      "venue": "场所"
+    },
+    "seeAll": "全部：{{name}}",
+    "search": "搜索组织",
+    "searchPlaceholder": "按名称搜索组织",
+    "allCountries": "所有国家",
+    "filterKind": "按类型筛选",
+    "noMatch": "没有与“{{q}}”匹配的组织。",
+    "noMatchIn": "没有与“{{q}}”匹配的组织（{{country}}）。",
+    "noneIn": "暂无组织：{{country}}",
+    "none": "暂无组织。",
+    "showAllCountries": "显示所有国家",
+    "clearSearch": "清除搜索",
+    "role": {
+      "hotel": "住宿",
+      "brand": "品牌",
+      "affiliate_partner": "合作伙伴"
+    },
+    "dissolved": "{{year}} 年解散"
+  },
+  "savedTab": {
+    "loadFailed": "无法加载收藏内容，请重试。",
+    "loading": "正在加载收藏…",
+    "count": "收藏：{{n}}",
+    "type": {
+      "venue": "场所",
+      "event": "活动",
+      "marketplace": "商品",
+      "news": "新闻"
+    },
+    "subscribe": "订阅活动日历",
+    "subscribeText": "可在任何支持 iCal 的日历应用中订阅你收藏的活动。",
+    "url": "日历订阅网址：",
+    "inApp": "在日历应用中订阅",
+    "inAppText": "复制上方网址，并在你的日历应用中添加为新订阅。",
+    "stepsGoogle": "设置 → 添加日历 → 通过网址添加",
+    "stepsApple": "文件 → 新建日历订阅",
+    "stepsOutlook": "添加日历 → 从 Web 订阅",
+    "copyUrl": "复制订阅网址",
+    "file": "下载日历文件",
+    "fileText": "下载一次性的 .ics 文件，可导入任何日历应用。",
+    "fileNote": "已下载的文件不会随新收藏的活动更新。如需自动更新，请使用订阅网址。",
+    "downloadIcs": "下载 .ics 文件",
+    "emptyTitle": "还没有收藏",
+    "emptyText": "点击心形图标，收藏的内容会显示在这里。",
+    "browseVenues": "浏览场所",
+    "shareTitle": "我的商城收藏",
+    "linkCopiedText": "分享链接已复制到剪贴板。",
+    "shareList": "分享清单",
+    "cal": {
+      "signIn": "请先登录",
+      "signInText": "登录后即可获取你的日历订阅。",
+      "urlFailed": "无法生成日历订阅网址。",
+      "copied": "已复制日历网址",
+      "copiedText": "将此网址粘贴到你的日历应用，即可订阅你收藏的活动。",
+      "copyFailed": "复制失败",
+      "copyFailedText": "请从对话框中手动复制网址。",
+      "downloaded": "日历已下载",
+      "downloadedText": "你收藏的活动已下载为 .ics 文件。",
+      "downloadFailed": "下载失败",
+      "downloadFailedText": "无法下载日历文件。"
+    }
   }
 }
