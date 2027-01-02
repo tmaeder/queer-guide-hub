@@ -6,8 +6,8 @@
 import { useTranslation } from 'react-i18next';
 import type { StatusTone } from './types';
 
-export function StatusLegend() {
-  const { t } = useTranslation();
+export function StatusLegend({ language }: { language?: string }) {
+  const { t } = useTranslation(undefined, { lng: language });
   const entries: [StatusTone, string][] = [
     ['live', t('cms.statusLegend.live', 'Live')],
     ['review', t('cms.statusLegend.review', 'Needs review')],

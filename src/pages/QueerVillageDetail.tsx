@@ -1,3 +1,4 @@
+import { localizedField } from '@/lib/localizeContent';
 import { Heart } from '@/components/icons';
 import { DestinationPhoto } from '@/components/geo/DestinationPhoto';
 import { useEffect, useMemo, useState } from 'react';
@@ -387,7 +388,11 @@ export default function QueerVillageDetail() {
           />
         ) : undefined
       }
-      lead={<GlossaryLinkedText text={village.description} />}
+      lead={
+        <GlossaryLinkedText
+          text={localizedField(village.description, village.description_i18n, i18n.language)}
+        />
+      }
       tags={
         <div className="flex flex-col gap-4">
           <p className="text-13 tabular-nums text-muted-foreground">{census.join(' · ')}</p>

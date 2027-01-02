@@ -112,16 +112,6 @@ export interface MilestoneAnniversary {
   featured: boolean;
 }
 
-export const MILESTONE_CATEGORIES: MilestoneCategory[] = [
-  'uprising-movement',
-  'law-equality',
-  'law-decriminalization',
-  'law-criminalization',
-  'depathologization',
-  'persecution-destruction',
-  'other',
-];
-
 export function milestoneCategoryLabelKey(category: MilestoneCategory): string {
   return `milestones.category.${category}`;
 }

@@ -8,7 +8,6 @@ type City = Database['public']['Tables']['cities']['Row'];
 
 // Extended types with joins (re-exported for consumers that need them)
 export type { Country, City };
-export type CountryWithRegions = Tables<'countries'> & { regions?: Tables<'regions'> };
 export type CityWithCountry = Tables<'cities'> & { countries?: Tables<'countries'> };
 
 /**

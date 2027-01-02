@@ -49,10 +49,6 @@ vi.mock('@/components/admin/shell/AdminShell', () => ({
   AdminShell: () => <Outlet />,
 }));
 
-vi.mock('@/components/motion', () => ({
-  MotionPage: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-}));
-
 vi.mock('@/pages/admin/AdminNotFound', () => ({
   default: () => <div>ADMIN_NOT_FOUND_SENTINEL</div>,
 }));

@@ -24,13 +24,7 @@
  */
 
 import type { LazyExoticComponent, ComponentType } from 'react';
-import type { OverallRisk } from '@/hooks/useRiskVisual';
 import type { Track } from '@/components/transit/routeBulletMap';
-
-/** The four tiers of the locked trip-safety traffic light, verbatim. Sharing
- *  the type (rather than restating four string literals) is what stops a fifth
- *  tier being invented here and drifting from TripSafetyBriefing. */
-export type RiskTier = OverallRisk;
 
 export type { Track };
 

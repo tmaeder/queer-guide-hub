@@ -1,10 +1,8 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Calendar } from '@/components/ui/calendar';
 import { Button } from '@/components/ui/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useTranslation } from 'react-i18next';
 import type { DateRange } from 'react-day-picker';
-import { TransitIcon } from '@/components/transit/TransitIcon';
 
 function fmt(d: Date | undefined): string {
   return d ? d.toISOString().slice(0, 10) : '';
@@ -92,48 +90,5 @@ export const TimeRangePicker = ({
         </Button>
       </div>
     </div>
-  );
-};
-
-interface TimePopoverProps {
-  value?: { start: string; end: string };
-  onChange: (next: { start: string; end: string } | undefined) => void;
-  trigger?: React.ReactNode;
-}
-
-/**
- * Date-range picker for the Time filter chip. Two-month inline calendar;
- * commit applies the range, clear removes the filter entirely.
- */
-export const TimePopover = ({ value, onChange, trigger }: TimePopoverProps) => {
-  const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        {trigger ?? (
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-label={t('map.time.label', { defaultValue: 'Time range' })}
-            title={t('map.time.label', { defaultValue: 'Time range' })}
-            className="h-8 px-2"
-          >
-            <span className="mr-1.5 inline-flex">
-              <TransitIcon name="events" size={18} />
-            </span>
-            <span className="text-xs">
-              {value
-                ? `${value.start} → ${value.end}`
-                : t('map.time.anyTime', { defaultValue: 'Any time' })}
-            </span>
-          </Button>
-        )}
-      </PopoverTrigger>
-      <PopoverContent align="end" className="w-auto p-0 overflow-hidden">
-        <TimeRangePicker value={value} onChange={onChange} onDone={() => setOpen(false)} />
-      </PopoverContent>
-    </Popover>
   );
 };

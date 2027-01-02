@@ -78,14 +78,14 @@ export function MarketplaceLineIndex({ activeDepartment }: { activeDepartment?: 
     .filter((d) => acknowledged || !ADULT_DEPARTMENTS.has(d))
     .map((d) => ({ slug: d, count: counts.get(d) ?? 0 }));
 
-  const { data: photos } = useDepartmentPhotos(
+  const { data: photos, loading: loadingPhotos } = useDepartmentPhotos(
     tiles.filter((t) => !ADULT_DEPARTMENTS.has(t.slug)).map((t) => t.slug),
   );
 
   if (!loading && tiles.length === 0) return null;
 
   return (
-    <section aria-labelledby="category-tiles" aria-busy={loading}>
+    <section aria-labelledby="category-tiles" aria-busy={loading || loadingPhotos}>
       <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id="category-tiles" className="font-display text-display">
           {t('marketplace.departmentsHeading', 'Departments')}

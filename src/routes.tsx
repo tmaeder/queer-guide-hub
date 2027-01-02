@@ -148,6 +148,7 @@ const Hotels = lazyRetry(() => import('./pages/Hotels'));
 const HotelDetail = lazyRetry(() => import('./pages/HotelDetail'));
 const QueerVillageDetail = lazyRetry(() => import('./pages/QueerVillageDetail'));
 const PlaceDetail = lazyRetry(() => import('./pages/PlaceDetail'));
+const Stolpersteine = lazyRetry(() => import('./pages/Stolpersteine'));
 // Festival brands (public.festivals) and their editions — see docs/plans/2026-11-22-festival-multi-event-structure-design.md
 const Festivals = lazyRetry(() => import('./pages/Festivals'));
 const FestivalDetail = lazyRetry(() => import('./pages/FestivalDetail'));
@@ -837,6 +838,7 @@ export const AppRoutes = () => {
           <Route path="villages" element={<LocalizedRedirect to="/travel" />} />
           <Route path="villages/:slug" element={<QueerVillageDetail />} />
           <Route path="place/:slug" element={<PlaceDetail />} />
+          <Route path="stolpersteine" element={<Stolpersteine />} />
           <Route path="festivals" element={<Festivals />} />
           <Route path="festivals/:slug" element={<FestivalDetail />} />
           {/* Intent Router. Top-level nav names the JOB, not the table.
