@@ -21,7 +21,7 @@
  */
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.50.5';
-import webpush from 'https://esm.sh/web-push@3.6.7';
+import * as webpush from 'https://esm.sh/web-push@3.6.7';
 import { getCorsHeaders, requireInternalOrAdmin } from '../_shared/supabase-client.ts';
 import { apnsConfigFromEnv, sendApns } from '../_shared/apns.ts';
 import { discreetPush, isDiscreet } from '../_shared/discreet.ts';
