@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import { PasskeyButton } from '@/components/auth/PasskeyButton';
@@ -29,6 +30,7 @@ export function AuthDialog({ open, onOpenChange, defaultMode = 'signin' }: AuthD
   const [loading, setLoading] = useState(false);
   const { signIn } = useAuth();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const navigate = useLocalizedNavigate();
   const location = useLocation();
   const signupUrl = `/auth?mode=signup&source=auth_dialog&redirect=${encodeURIComponent(
@@ -52,8 +54,8 @@ export function AuthDialog({ open, onOpenChange, defaultMode = 'signin' }: AuthD
 
     if (captchaRequired && !captchaToken) {
       toast({
-        title: 'Sign in failed',
-        description: 'Please complete the captcha and try again.',
+        title: t('authDialog.failed', 'Sign in failed'),
+        description: t('authDialog.captcha', 'Please complete the captcha and try again.'),
         variant: 'destructive',
       });
       return;
@@ -69,8 +71,8 @@ export function AuthDialog({ open, onOpenChange, defaultMode = 'signin' }: AuthD
         const msg =
           error instanceof Error ? error.message : (error as { message?: string })?.message;
         toast({
-          title: 'Sign in failed',
-          description: msg ?? 'Please try again later.',
+          title: t('authDialog.failed', 'Sign in failed'),
+          description: msg ?? t('authDialog.later', 'Please try again later.'),
           variant: 'destructive',
         });
       } else {
@@ -79,8 +81,8 @@ export function AuthDialog({ open, onOpenChange, defaultMode = 'signin' }: AuthD
     } catch (_error) {
       resetCaptcha();
       toast({
-        title: 'Something went wrong',
-        description: 'Please try again later.',
+        title: t('errorToast.title', 'Something went wrong'),
+        description: t('authDialog.later', 'Please try again later.'),
         variant: 'destructive',
       });
     } finally {
@@ -118,15 +120,17 @@ export function AuthDialog({ open, onOpenChange, defaultMode = 'signin' }: AuthD
             <div className="mb-6 flex items-center justify-center">
               <Wordmark className="text-title text-foreground" />
             </div>
-            <DialogTitle className="text-center text-headline">Welcome back</DialogTitle>
+            <DialogTitle className="text-center text-headline">
+              {t('auth.welcomeBack', 'Welcome back')}
+            </DialogTitle>
             <p className="mt-1 text-center text-sm text-muted-foreground">
-              Sign in to save trips, follow events and meet people.
+              {t('authDialog.lede', 'Sign in to save trips, follow events and meet people.')}
             </p>
             <ul className="mt-4 flex flex-wrap justify-center gap-2" aria-hidden>
               {[
-                [Luggage, 'Trips'],
-                [CalendarDays, 'Events'],
-                [Users, 'People'],
+                [Luggage, t('breadcrumb.trips', 'Trips')],
+                [CalendarDays, t('pages.events.title', 'Events')],
+                [Users, t('header.nav.people', 'People')],
               ].map(([Icon, label]) => (
                 <li
                   key={label as string}
@@ -145,7 +149,7 @@ export function AuthDialog({ open, onOpenChange, defaultMode = 'signin' }: AuthD
             <form onSubmit={handleSubmit} className="flex flex-col gap-6">
               <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="email">Email Address</Label>
+                  <Label htmlFor="email">{t('authDialog.email', 'Email address')}</Label>
                   <div className="relative">
                     <Mail
                       size={16}
@@ -166,7 +170,7 @@ export function AuthDialog({ open, onOpenChange, defaultMode = 'signin' }: AuthD
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="password">Password</Label>
+                  <Label htmlFor="password">{t('auth.fields.password', 'Password')}</Label>
                   <div className="relative">
                     <Lock
                       size={16}
@@ -177,7 +181,7 @@ export function AuthDialog({ open, onOpenChange, defaultMode = 'signin' }: AuthD
                       id="password"
                       type={showPassword ? 'text' : 'password'}
                       autoComplete="current-password"
-                      placeholder="Enter your password"
+                      placeholder={t('authDialog.passwordHint', 'Enter your password')}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       className="h-12 ps-10 pr-12"
@@ -188,7 +192,11 @@ export function AuthDialog({ open, onOpenChange, defaultMode = 'signin' }: AuthD
                       variant="ghost"
                       size="sm"
                       className="absolute inset-y-0 right-0 h-full min-h-0 rounded-l-none px-4 text-muted-foreground hover:bg-transparent hover:text-foreground"
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      aria-label={
+                        showPassword
+                          ? t('auth.hidePassword', 'Hide password')
+                          : t('auth.showPassword', 'Show password')
+                      }
                       onClick={() => setShowPassword(!showPassword)}
                       disabled={loading}
                     >
@@ -209,10 +217,10 @@ export function AuthDialog({ open, onOpenChange, defaultMode = 'signin' }: AuthD
                 {loading ? (
                   <>
                     <TrackLoader size={16} className="mr-2" />
-                    Signing in...
+                    {t('authDialog.signingIn', 'Signing in...')}
                   </>
                 ) : (
-                  'Sign In'
+                  t('auth.signIn', 'Sign in')
                 )}
               </Button>
             </form>
@@ -220,13 +228,13 @@ export function AuthDialog({ open, onOpenChange, defaultMode = 'signin' }: AuthD
             <div className="mt-6 flex items-center gap-4" aria-hidden>
               <span className="h-px flex-1 bg-border" />
               <span className="text-2xs font-bold uppercase tracking-wide text-muted-foreground">
-                New to Queer Guide?
+                {t('authDialog.newHere', 'New to Queer Guide?')}
               </span>
               <span className="h-px flex-1 bg-border" />
             </div>
-            <p className="sr-only">New to Queer Guide?</p>
+            <p className="sr-only">{t('authDialog.newHere', 'New to Queer Guide?')}</p>
             <Button variant="outline" onClick={goToSignUp} className="mt-4 h-12 w-full">
-              Create account
+              {t('auth.createAccount', 'Create account')}
             </Button>
           </div>
         </div>

@@ -12138,7 +12138,26 @@
     "emptyBody": "不具合やアイデアはありますか。送信すると、ここに表示され、他の人が投票できます。",
     "filterLabel": "状況で絞り込む",
     "columnEmpty": "まだ何もありません。",
-    "signInToVote": "投票するとサインイン画面に移動し、その後ここに戻ります。"
+    "signInToVote": "投票するとサインイン画面に移動し、その後ここに戻ります。",
+    "boardTitle": "コミュニティの声",
+    "boardLede": "コミュニティからのアイデア、不具合、改善案。大事だと思うものに投票してください。",
+    "status": {
+      "new": "新着",
+      "under_review": "確認中",
+      "planned": "予定",
+      "in_progress": "対応中",
+      "done": "完了"
+    },
+    "category": {
+      "bug": "不具合",
+      "idea": "アイデア",
+      "improvement": "改善",
+      "content-idea": "コンテンツ"
+    },
+    "votes": "投票数：{{n}}",
+    "removeVote": "投票を取り消す",
+    "upvote": "賛成する",
+    "loginToVote": "投票するにはログイン"
   },
   "newsStory": {
     "sameHeadlineAs": "先の{{publisher}}の報道と同じ見出し",
@@ -13367,5 +13386,72 @@
     "provider": "予約サイト・会社",
     "providerExample": "例：Booking.com、Ryanair",
     "url": "予約ページのURL"
+  },
+  "memberList": {
+    "searchPlaceholder": "名前、自己紹介、場所で検索…",
+    "search": "メンバーを検索",
+    "cityOrRegion": "都市または地域",
+    "genderIdentity": "性自認",
+    "showOnly": "表示を限定",
+    "verifiedOnly": "確認済みプロフィール",
+    "businessOnly": "ビジネスアカウント",
+    "faceOnly": "顔写真あり",
+    "education": {
+      "highSchool": "高校",
+      "someCollege": "大学中退",
+      "bachelor": "学士",
+      "master": "修士",
+      "phd": "博士",
+      "trade": "専門学校"
+    },
+    "count": "人数：{{n}}",
+    "filtered": "絞り込み中",
+    "sort": {
+      "newest": "新しいメンバー順",
+      "oldest": "古いメンバー順"
+    },
+    "anonymous": "匿名メンバー",
+    "none": "メンバーが見つかりません",
+    "tryOther": "検索語や絞り込みを変えてみてください。",
+    "noneYet": "表示できるメンバーはまだいません。"
+  },
+  "filterMenu": {
+    "active": "適用中の絞り込み",
+    "remove": "絞り込み「{{name}}」を解除"
+  },
+  "authDialog": {
+    "failed": "サインインできませんでした",
+    "captcha": "キャプチャを完了して、もう一度お試しください。",
+    "later": "しばらくしてからもう一度お試しください。",
+    "lede": "サインインすると、旅行の保存、イベントのフォロー、人との出会いができます。",
+    "email": "メールアドレス",
+    "passwordHint": "パスワードを入力",
+    "signingIn": "サインイン中…",
+    "newHere": "Queer Guideは初めてですか？"
+  },
+  "socialLinks": {
+    "title": "SNSプロフィール",
+    "copiedBody": "確認したいアカウントの自己紹介に貼り付けてください。",
+    "confirmed": "{{platform}}：あなたのアカウントであることを確認しました。",
+    "notYet": "まだ確認されていません",
+    "notYetBody": "自己紹介にプロフィールのリンクを追加して、もう一度お試しください。",
+    "verifyFailed": "確認できませんでした",
+    "verifyFailedBody": "先にリンクを保存してから確認してください。読み取れないサービスもあります。",
+    "saved": "SNSプロフィールを保存しました",
+    "savedBody": "リンクは最新です。",
+    "saveFailed": "保存できませんでした。もう一度お試しください。",
+    "paste": "SNSのURLを貼り付け（例：https://bsky.app/profile/you.bsky.social）",
+    "detected": "検出：{{platform}}",
+    "howTo": "アカウントを確認するには、自己紹介にこのリンクを追加して「確認」をクリックしてください：",
+    "verify": "確認",
+    "verified": "確認済み",
+    "checking": "確認中…",
+    "copyLink": "プロフィールのリンクをコピー",
+    "selfLinked": "本人がリンク",
+    "makeFeatured": "注目に設定",
+    "linkTitle": "リンクのタイトル",
+    "linkTitleHint": "タイトル（任意）",
+    "section": "セクションの見出し",
+    "sectionHint": "セクションの見出し（任意）"
   }
 }

@@ -41,7 +41,7 @@ export default function FeedbackBoard() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useLocalizedNavigate();
   // The open item and the status filter live in the URL, so a selected item
   // can be shared (/feedback?item=<id>) and survives the trip through sign-in.
@@ -137,7 +137,7 @@ export default function FeedbackBoard() {
   if (isLoading) {
     return (
       <PageContainer className="text-center">
-        <TrackLoader size={32} label="Loading" className="mx-auto" />
+        <TrackLoader size={32} label={t('common.loading', 'Loading')} className="mx-auto" />
       </PageContainer>
     );
   }
@@ -151,8 +151,11 @@ export default function FeedbackBoard() {
   return (
     <PageContainer flush className="py-4">
       <PageHeader
-        title="Community Feedback"
-        subtitle="Ideas, bugs, and improvements from the community. Vote on what matters most."
+        title={t('feedback.boardTitle', 'Community feedback')}
+        subtitle={t(
+          'feedback.boardLede',
+          'Ideas, bugs, and improvements from the community. Vote on what matters most.',
+        )}
       />
       {items.length > 0 && <div className="mt-4">{sendFeedback}</div>}
 
@@ -205,7 +208,8 @@ export default function FeedbackBoard() {
                   aria-pressed={active}
                   onClick={() => updateParam('status', c.id === 'all' ? null : c.id)}
                 >
-                  {c.label} <span className="tabular-nums">{count}</span>
+                  {c.id === 'all' ? t('search.all', 'All') : t(`feedback.status.${c.id}`, c.label)}{' '}
+                  <span className="tabular-nums">{count}</span>
                 </Button>
               );
             })}
@@ -226,7 +230,7 @@ export default function FeedbackBoard() {
                     className="flex items-center gap-2 mb-4 pb-2 border-b"
                     style={{ borderColor: col.color }}
                   >
-                    <p className="text-sm font-bold">{col.label}</p>
+                    <p className="text-sm font-bold">{t(`feedback.status.${col.id}`, col.label)}</p>
                     <Badge className="text-2xs" variant="secondary">
                       {colItems.length}
                     </Badge>
@@ -283,7 +287,7 @@ export default function FeedbackBoard() {
                       className="inline-flex gap-1"
                     >
                       <Icon style={{ width: 12, height: 12 }} />
-                      {cat.label}
+                      {t(`feedback.category.${selectedItem.data.category}`, cat.label)}
                     </Badge>
                   );
                 })()}
@@ -295,7 +299,7 @@ export default function FeedbackBoard() {
                       style={{ backgroundColor: col.color }}
                       className="text-background"
                     >
-                      {col.label}
+                      {t(`feedback.status.${col.id}`, col.label)}
                     </Badge>
                   ) : null;
                 })()}
@@ -321,8 +325,7 @@ export default function FeedbackBoard() {
                   }}
                 >
                   <ChevronUp size={14} />
-                  {voteCountFor(selectedItem)} vote
-                  {voteCountFor(selectedItem) !== 1 ? 's' : ''}
+                  {t('feedback.votes', 'Votes: {{n}}', { n: voteCountFor(selectedItem) })}
                 </Button>
                 {!user && (
                   <span className="text-xs text-muted-foreground">
@@ -332,7 +335,7 @@ export default function FeedbackBoard() {
                 <div className="flex items-center gap-1">
                   <Clock size={12} className="text-muted-foreground" />
                   <span className="text-xs text-muted-foreground">
-                    {new Date(selectedItem.submitted_at).toLocaleDateString('en-US', {
+                    {new Date(selectedItem.submitted_at).toLocaleDateString(i18n?.language, {
                       month: 'short',
                       day: 'numeric',
                       year: 'numeric',

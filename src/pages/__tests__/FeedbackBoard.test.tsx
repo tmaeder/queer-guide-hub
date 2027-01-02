@@ -2,6 +2,7 @@
  * @vitest-environment jsdom
  */
 import { beforeEach, describe, it, expect, vi } from 'vitest';
+import '@/i18n';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -62,7 +63,7 @@ describe('FeedbackBoard', () => {
     renderBoard();
     expect(await screen.findByText('No feedback yet.')).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Send feedback' })).toHaveLength(1);
-    expect(screen.queryByText('Under Review')).toBeNull();
+    expect(screen.queryByText('Under review')).toBeNull();
   });
 
   it('tells a failed load apart from an empty board', async () => {
@@ -70,7 +71,7 @@ describe('FeedbackBoard', () => {
     renderBoard();
     expect(await screen.findByText('The feedback board did not load')).toBeTruthy();
     expect(screen.queryByText('No feedback yet.')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^try again$/i })).toBeTruthy();
   });
 
   it('opens an item from ?item= so it can be shared', async () => {
@@ -94,7 +95,7 @@ describe('FeedbackBoard', () => {
     state.fetch.mockResolvedValue([item('a', 'new', 'Dark map')]);
     renderBoard('/feedback?item=a');
     await screen.findByRole('dialog');
-    fireEvent.click(screen.getByRole('button', { name: /2 votes/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Votes: 2/ }));
     expect(screen.getByTestId('where').textContent).toBe(
       `/auth?redirect=${encodeURIComponent('/feedback?item=a')}`,
     );
@@ -106,7 +107,7 @@ describe('FeedbackBoard', () => {
     state.toggle.mockRejectedValue(new Error('denied'));
     renderBoard('/feedback?item=a');
     await screen.findByRole('dialog');
-    fireEvent.click(screen.getByRole('button', { name: /2 votes/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Votes: 2/ }));
     await vi.waitFor(() =>
       expect(state.toast).toHaveBeenCalledWith(
         expect.objectContaining({ title: 'Your vote did not save' }),

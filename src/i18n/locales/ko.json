@@ -12138,7 +12138,26 @@
     "emptyBody": "버그를 발견했거나 아이디어가 있나요? 보내면 여기에 표시되어 다른 사람들이 투표할 수 있습니다.",
     "filterLabel": "상태별로 필터링",
     "columnEmpty": "아직 아무것도 없습니다.",
-    "signInToVote": "투표하면 로그인 화면으로 이동했다가 이곳으로 돌아옵니다."
+    "signInToVote": "투표하면 로그인 화면으로 이동했다가 이곳으로 돌아옵니다.",
+    "boardTitle": "커뮤니티 의견",
+    "boardLede": "커뮤니티의 아이디어, 버그, 개선 제안입니다. 가장 중요한 것에 투표하세요.",
+    "status": {
+      "new": "신규",
+      "under_review": "검토 중",
+      "planned": "예정됨",
+      "in_progress": "진행 중",
+      "done": "완료"
+    },
+    "category": {
+      "bug": "버그",
+      "idea": "아이디어",
+      "improvement": "개선",
+      "content-idea": "콘텐츠"
+    },
+    "votes": "투표: {{n}}",
+    "removeVote": "투표 취소",
+    "upvote": "추천",
+    "loginToVote": "로그인하고 투표하기"
   },
   "newsStory": {
     "sameHeadlineAs": "앞선 {{publisher}} 보도와 같은 제목",
@@ -13367,5 +13386,72 @@
     "provider": "제공 업체",
     "providerExample": "예: Booking.com, Ryanair",
     "url": "예약 링크"
+  },
+  "memberList": {
+    "searchPlaceholder": "이름, 소개, 지역으로 검색…",
+    "search": "회원 검색",
+    "cityOrRegion": "도시 또는 지역",
+    "genderIdentity": "성별 정체성",
+    "showOnly": "다음만 보기",
+    "verifiedOnly": "인증된 프로필",
+    "businessOnly": "비즈니스 계정",
+    "faceOnly": "얼굴 사진",
+    "education": {
+      "highSchool": "고등학교",
+      "someCollege": "대학 중퇴",
+      "bachelor": "학사",
+      "master": "석사",
+      "phd": "박사",
+      "trade": "직업학교"
+    },
+    "count": "인원: {{n}}",
+    "filtered": "필터 적용됨",
+    "sort": {
+      "newest": "최신 회원순",
+      "oldest": "오래된 회원순"
+    },
+    "anonymous": "익명 회원",
+    "none": "회원을 찾지 못했습니다",
+    "tryOther": "검색어나 필터를 바꿔 보세요.",
+    "noneYet": "아직 표시할 회원 프로필이 없습니다."
+  },
+  "filterMenu": {
+    "active": "적용된 필터",
+    "remove": "{{name}} 필터 제거"
+  },
+  "authDialog": {
+    "failed": "로그인하지 못했습니다",
+    "captcha": "캡차를 완료한 뒤 다시 시도하세요.",
+    "later": "나중에 다시 시도하세요.",
+    "lede": "로그인하면 여행을 저장하고, 행사를 팔로우하고, 사람들을 만날 수 있습니다.",
+    "email": "이메일 주소",
+    "passwordHint": "비밀번호 입력",
+    "signingIn": "로그인 중…",
+    "newHere": "Queer Guide가 처음인가요?"
+  },
+  "socialLinks": {
+    "title": "소셜 프로필",
+    "copiedBody": "인증하려는 계정의 소개란에 붙여넣으세요.",
+    "confirmed": "{{platform}}: 내 계정으로 확인되었습니다.",
+    "notYet": "아직 인증되지 않음",
+    "notYetBody": "소개란에 프로필 링크를 추가한 뒤 다시 시도하세요.",
+    "verifyFailed": "인증하지 못했습니다",
+    "verifyFailedBody": "먼저 링크를 저장한 뒤 인증하세요. 일부 플랫폼은 읽을 수 없습니다.",
+    "saved": "소셜 프로필을 저장했습니다",
+    "savedBody": "링크가 최신 상태입니다.",
+    "saveFailed": "저장하지 못했습니다. 다시 시도하세요.",
+    "paste": "소셜 프로필 링크 붙여넣기 (예: https://bsky.app/profile/you.bsky.social)",
+    "detected": "감지됨: {{platform}}",
+    "howTo": "계정을 인증하려면 소개란에 이 링크를 추가한 뒤 ‘인증’을 클릭하세요:",
+    "verify": "인증",
+    "verified": "인증됨",
+    "checking": "확인 중…",
+    "copyLink": "프로필 링크 복사",
+    "selfLinked": "본인이 연결함",
+    "makeFeatured": "추천으로 설정",
+    "linkTitle": "링크 제목",
+    "linkTitleHint": "제목 (선택)",
+    "section": "섹션 제목",
+    "sectionHint": "섹션 제목 (선택)"
   }
 }

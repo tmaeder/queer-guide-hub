@@ -78,9 +78,14 @@ export const UserDirectoryGrid = ({
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <p className="m-0 text-sm" aria-live="polite">
             <span className="font-semibold">
-              {profiles.length} {profiles.length === 1 ? 'person' : 'people'}
+              {t('memberList.count', 'People: {{n}}', { n: profiles.length })}
             </span>
-            {activeFiltersCount > 0 && <span className="text-muted-foreground"> · filtered</span>}
+            {activeFiltersCount > 0 && (
+              <span className="text-muted-foreground">
+                {' '}
+                · {t('memberList.filtered', 'filtered')}
+              </span>
+            )}
           </p>
           <Select
             value={filters.sortBy}
@@ -100,10 +105,18 @@ export const UserDirectoryGrid = ({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="match">Best match</SelectItem>
-              <SelectItem value="newest">Newest members</SelectItem>
-              <SelectItem value="oldest">Oldest members</SelectItem>
-              <SelectItem value="alphabetical">Alphabetical</SelectItem>
+              <SelectItem value="match">
+                {t('pages.travel.packages.bestMatch', 'Best match')}
+              </SelectItem>
+              <SelectItem value="newest">
+                {t('memberList.sort.newest', 'Newest members')}
+              </SelectItem>
+              <SelectItem value="oldest">
+                {t('memberList.sort.oldest', 'Oldest members')}
+              </SelectItem>
+              <SelectItem value="alphabetical">
+                {t('trips.toolbar.sort.alphabetical', 'Alphabetical')}
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -119,7 +132,7 @@ export const UserDirectoryGrid = ({
         >
           {profiles.map((profile) => {
             const dating = !!datingIds?.has(profile.user_id);
-            const name = profile.display_name || 'Anonymous member';
+            const name = profile.display_name || t('memberList.anonymous', 'Anonymous member');
             const meta = isAuthed
               ? [
                   profile.gender_identity,
@@ -148,8 +161,8 @@ export const UserDirectoryGrid = ({
                       profile.verified_identity ? (
                         <span
                           role="img"
-                          aria-label="Verified"
-                          title="Verified"
+                          aria-label={t('profile.verified', 'Verified')}
+                          title={t('profile.verified', 'Verified')}
                           className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-foreground text-background shadow-soft"
                         >
                           <Check size={10} aria-hidden />
@@ -177,7 +190,11 @@ export const UserDirectoryGrid = ({
                   />
                 )}
                 {isAuthed && profile.occupation && (
-                  <DetailLine icon={Briefcase} label="Occupation" value={profile.occupation} />
+                  <DetailLine
+                    icon={Briefcase}
+                    label={t('settings.basicInfo.occupation', 'Occupation')}
+                    value={profile.occupation}
+                  />
                 )}
                 {(dating || profile.is_business) && (
                   <div className="flex flex-wrap items-center gap-1">
@@ -193,13 +210,13 @@ export const UserDirectoryGrid = ({
                         )}
                       >
                         <Heart size={10} aria-hidden />
-                        Dating
+                        {t('profile.tabs.dating', 'Dating')}
                       </LocalizedLink>
                     )}
                     {profile.is_business && (
                       <span className={cn(TAG, 'bg-surface-container')}>
                         <Briefcase size={10} aria-hidden />
-                        Business
+                        {t('venues.detail.business', 'Business')}
                       </span>
                     )}
                   </div>
@@ -234,17 +251,19 @@ export const UserDirectoryGrid = ({
       {profiles && profiles.length === 0 && (isAuthed || !!filters.searchQuery) && (
         <section role="status" className="flex flex-col items-start gap-4 py-8">
           <div className="flex flex-col gap-2">
-            <h2 className="text-xl font-semibold text-foreground">No members found</h2>
+            <h2 className="text-xl font-semibold text-foreground">
+              {t('memberList.none', 'No members found')}
+            </h2>
             <p className="text-muted-foreground max-w-reading">
               {filters.searchQuery || activeFiltersCount > 0
-                ? 'Try adjusting your search terms or filters.'
-                : 'No member profiles to show yet.'}
+                ? t('memberList.tryOther', 'Try adjusting your search terms or filters.')
+                : t('memberList.noneYet', 'No member profiles to show yet.')}
             </p>
           </div>
           {(filters.searchQuery || activeFiltersCount > 0) && (
             <Button variant="soft" onClick={clearAllFilters} className="gap-2">
               <X size={16} />
-              Clear all filters
+              {t('pages.news.clearAllFilters', 'Clear all filters')}
             </Button>
           )}
         </section>
