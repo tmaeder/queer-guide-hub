@@ -813,10 +813,11 @@ const JUNK_P31 =
 // Event trees list award winners and festival jurors as people; being in one
 // is no evidence of an LGBTQ connection, so people come only from activist trees.
 const PERSON_NEVER_VIA =
-  /^(Catégorie:Événement LGBT|Catégorie:Marche des fiertés|Catégorie:Festival (de cinéma )?LGBT|Kategorie:LGBT-Veranstaltung|Categoría:(Eventos|Orgullo|Festivales de cine) LGBT|Categoria:(Eventi LGBT|Festival cinematografici LGBT))$/;
+  /^(Catégorie:Événement LGBT|Catégorie:Marche des fiertés|Catégorie:Festival (de cinéma )?LGBT|Kategorie:LGBT-Veranstaltung|Categoría:(Eventos|Orgullo|Festivales de cine) LGBT|Categoria:(Eventi LGBT|Festival cinematografici LGBT|Eventos LGBT|Festivais de cinema LGBT))$/;
 
 /** Hand-read: concepts, single editions, awards, chains and buildings. */
 const NOT_ROUTED = new Set([
+  'International Conference on Bisexuality',
   // es: Categoría:Eventos LGBT, not recurring festivals
   'International Drag Day',
   'T Boy Wrestling',
@@ -861,6 +862,7 @@ const NOT_ROUTED = new Set([
 
 /** Wikipedia name -> existing festival slug (same festival, different name). */
 export const FESTIVAL_SAME = new Map([
+  ['Madrid Pride', 'mado-madrid-pride'],
   // es: Categoría:Eventos LGBT
   ['Metro Manila Pride March', 'metro-manila-pride'],
   ['Guadalajara Gay Pride', 'guadalajara-pride'],
