@@ -42,6 +42,7 @@ import { ProposalGroupDetail } from '@/components/admin/review-workspace/Proposa
 import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
 import { ReviewDecisionHeader } from '@/components/admin/review-workspace/ReviewDecisionHeader';
 import { ReviewAutomationPanel } from '@/components/admin/review-workspace/ReviewAutomationPanel';
+import { ExactVenueAudienceAcceptance } from '@/components/admin/review-workspace/ExactVenueAudienceAcceptance';
 import { ReviewSyncNotice } from '@/components/admin/review-workspace/ReviewSyncNotice';
 import { VenueBundleQueue } from '@/components/admin/review-workspace/VenueBundleQueue';
 import { JevReviewStatus } from '@/components/admin/review-workspace/JevReviewStatus';
@@ -1101,6 +1102,7 @@ function StandardReviewQueue() {
       {view === 'review' && !detailOpen && !round && (
         <div className="shrink-0 px-4 md:px-6">
           <ReviewSyncNotice />
+          <ExactVenueAudienceAcceptance onApplied={() => void query.refetch()} />
           <JevReviewStatus
             alertOnly
             inspectionDisabled={busy}
