@@ -84,6 +84,7 @@ for (const width of [390, 1280]) {
       }
       const video = page.locator('#photo video');
       await expect(video).toBeVisible({ timeout: 20_000 });
+      await expect(page).toHaveURL((url) => url.pathname === `/tags/${slug}`);
       await expect(video).toHaveAttribute('autoplay', '');
       await expect(video).toHaveAttribute('loop', '');
       await expect(video).not.toHaveAttribute('controls');
