@@ -133,6 +133,18 @@ describe('Management invitations', () => {
     fireEvent.click(screen.getByText('Confirm send'));
     expect(ctx.invite.mutate).toHaveBeenCalledWith(item, expect.any(Object));
   });
+  it('confirms the private sender address without changing public details', () => {
+    const ctx = mocks.context();
+    const privateItem = { ...item, can_send: false, can_invite_sender: true };
+    ctx.invitations.data = [privateItem];
+    mount();
+    fireEvent.click(screen.getByText('Invite sender privately'));
+    expect(screen.getByText(item.email)).toBeVisible();
+    expect(screen.getByText(/public contact details stay unchanged/)).toBeVisible();
+    expect(ctx.invite.mutate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Confirm send'));
+    expect(ctx.invite.mutate).toHaveBeenCalledWith(privateItem, expect.any(Object));
+  });
   it('separates delivery from acceptance and inserts guidance without a token', () => {
     const ctx = mocks.context();
     ctx.invitations.data = [
