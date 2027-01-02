@@ -19,7 +19,6 @@ vi.mock('@/hooks/useUserIntent', async () => {
     await vi.importActual<typeof import('@/hooks/useUserIntent')>('@/hooks/useUserIntent');
   return {
     LOOKING_FOR_OPTIONS: actual.LOOKING_FOR_OPTIONS,
-    LOOKING_FOR_LABELS: actual.LOOKING_FOR_LABELS,
     useUserIntent: () => ({
       lookingFor: ['friends'],
       toggleLookingFor,

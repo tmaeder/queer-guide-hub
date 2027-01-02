@@ -1,48 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { ChevronDown, ChevronRight } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import type { ReviewItem } from '@/hooks/useAdminReview';
 import { reviewAge, reviewImage, reviewQuestion, reviewTypeLabel } from './reviewContracts';
 import { ReviewThumb } from './ReviewMedia';
 import { reviewBlockerAction } from './reviewEvidence';
-
-/** Group header: the shared question and how many cases ask it. */
-export function ReviewGroupHeader({
-  question,
-  description,
-  count,
-  open,
-  onToggle,
-}: {
-  question: string;
-  description?: string;
-  count: number;
-  open: boolean;
-  onToggle: () => void;
-}) {
-  const Icon = open ? ChevronDown : ChevronRight;
-  return (
-    <button
-      type="button"
-      aria-expanded={open}
-      onClick={onToggle}
-      className="sticky top-0 z-10 flex min-h-10 w-full items-center gap-2 bg-muted px-4 text-left text-xs font-semibold text-foreground"
-    >
-      <Icon size={14} className="shrink-0 text-muted-foreground" />
-      <span className="min-w-0 flex-1 text-left">
-        <span className="block text-sm font-semibold">{question}</span>
-        {description && (
-          <span className="mt-1 block text-xs font-normal leading-relaxed text-muted-foreground">
-            {description}
-          </span>
-        )}
-      </span>
-      <span className="shrink-0 rounded-badge bg-card px-2 py-0.5 tabular-nums text-foreground">
-        {count} {count === 1 ? 'review' : 'reviews'}
-      </span>
-    </button>
-  );
-}
 
 /** One case: thumbnail, name, one short line. Detail and evidence live in the panel. */
 export function ReviewListRow({

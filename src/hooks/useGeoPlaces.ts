@@ -398,13 +398,6 @@ export function useGeoChildren(parentId: string | null) {
   });
 }
 
-export interface GeoMoveResult {
-  moved: string;
-  type: string;
-  new_parent: string;
-  repaired?: Record<string, number>;
-}
-
 /** Full landmark profile row (admin edit dialog). */
 export function useLandmarkProfile(placeId: string | undefined, enabled: boolean) {
   return useQuery({

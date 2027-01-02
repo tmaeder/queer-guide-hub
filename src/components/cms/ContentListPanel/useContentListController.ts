@@ -103,9 +103,9 @@ export function useContentListController({
   const sortDir: SortDir = sorts[0]?.dir ?? initialSortDir;
   // `filters` is an ORDERED LIST, not a map keyed by field: two filters on the
   // same field (price >= 1 AND price <= 4) are legal and a map cannot hold them.
-  const [filters, setFilters] = useState<Filter[]>(
-    () => normalizeSpec({ filters: persisted?.filters }, config ?? null).filters.filter(
-      f => contentTypeId !== 'taxonomy_terms' || f.id !== 'url-taxonomy',
+  const [filters, setFilters] = useState<Filter[]>(() =>
+    normalizeSpec({ filters: persisted?.filters }, config ?? null).filters.filter(
+      (f) => contentTypeId !== 'taxonomy_terms' || f.id !== 'url-taxonomy',
     ),
   );
   // Ordered list of VISIBLE fields. Replaces the old subtractive
@@ -179,8 +179,11 @@ export function useContentListController({
   // Load dynamic filter options (e.g. country/city dropdowns).
   useEffect(() => {
     let cancelled = false;
-    const dynFields = filterFields.filter((f) => f.dynamicOptions &&
-      (!f.dynamicOptions.searchByLabel || filters.some(filter => filter.field === f.name)));
+    const dynFields = filterFields.filter(
+      (f) =>
+        f.dynamicOptions &&
+        (!f.dynamicOptions.searchByLabel || filters.some((filter) => filter.field === f.name)),
+    );
     if (dynFields.length === 0) return;
 
     Promise.all(
@@ -393,7 +396,9 @@ export function useContentListController({
                   .select('id', { count: 'exact', head: true })
                   .eq(venueCountForeignKey, id);
                 query = applyArchivedView(
-                  query as never, type.lifecycle?.archive, 'live',
+                  query as never,
+                  type.lifecycle?.archive,
+                  'live',
                 ) as typeof query;
                 return applyMergedView(query as never, type.merge, 'unmerged') as typeof query;
               },
@@ -665,5 +670,3 @@ export function useContentListController({
     toggleSelect,
   };
 }
-
-export type ContentListController = ReturnType<typeof useContentListController>;

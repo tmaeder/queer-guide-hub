@@ -58,6 +58,4 @@ export const storyColumns = [
   { id: 'resolved', label: 'Resolved', color: 'hsl(var(--foreground))' },
 ] as const;
 
-export type StoryKanbanStatus = (typeof storyColumns)[number]['id'];
-
 export const storyStatusSet = new Set<string>(storyColumns.map((c) => c.id));
