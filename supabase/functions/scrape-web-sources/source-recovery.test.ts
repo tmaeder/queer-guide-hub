@@ -104,3 +104,23 @@ Deno.test('Travel Gay explicit refusals and challenge stop at the original reque
     globalThis.fetch = savedFetch
   }
 })
+
+Deno.test('scrape jobs finish at staging and preserve failures including partial writes', () => {
+  for (const [staged, skipped, failed, status, stage] of [
+    [2, 0, 0, 'completed', 'staged'], [0, 3, 0, 'completed', 'completed'],
+    [0, 0, 0, 'failed', 'failed'], [2, 1, 1, 'failed', 'failed'],
+  ] as const) {
+    const outcome = mod.scrapeJobOutcome(staged, skipped, failed)
+    assertEquals([outcome.status, outcome.pipeline_stage, outcome.items_fetched, outcome.items_deduplicated, outcome.failed_records],
+      [status, stage, staged, skipped, failed])
+    assertEquals(Number.isFinite(Date.parse(outcome.completed_at)), true)
+  }
+})
+
+Deno.test('failed scrape previews never update source health', async () => {
+  let writes = 0
+  const client = { from() { writes++; throw Error('unexpected write') } } as unknown as Parameters<typeof mod.processSource>[0]
+  const result = await mod.processSource(client, source({ scrape_method: 'unknown' }), true)
+  assertEquals(result.error, 'Unknown scrape method: unknown')
+  assertEquals(writes, 0)
+})
